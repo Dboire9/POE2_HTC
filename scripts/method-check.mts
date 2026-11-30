@@ -18,7 +18,7 @@ import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { runSolve, type SolveProgress } from '../src/lib/solve.ts';
 import { limitsFor } from '../src/lib/searchEffort.ts';
 import { methodRequest, type LabRequest } from '../src/lib/methodRules.ts';
-import type { Method, TargetInput } from '../src/lib/engineTypes.ts';
+import type { Condition, Method, MoveSpec, TargetInput } from '../src/lib/engineTypes.ts';
 
 const GATE_SECONDS = 20;
 const effort = process.argv[2] ?? 'standard';
@@ -42,6 +42,25 @@ const HAND: Method = {
   otherwise: { currency: 'restart' },
 };
 
+/** A method as the panel reads it, roughly: one line per rule. */
+function describe(m: Method): string[] {
+  const names = CRAFTS[which]!.map((t) => data.mods.get(t.modId)?.text ?? t.modId);
+  const test = (c: Condition): string => {
+    switch (c.kind) {
+      case 'rarity': return c.is[0]!.toUpperCase() + c.is.slice(1);
+      case 'slot': return `${names[c.slot]} ${c.is}`;
+      case 'junk': return `${c.side === 'total' ? 'modifiers' : `${c.side}es`} you did not ask for ${c.op} ${c.n}`;
+      case 'open': return `open ${c.side}es ${c.op} ${c.n}`;
+      case 'bone': return `Desecrated modifier ${c.is}`;
+    }
+  };
+  const move = (mv: MoveSpec): string => Object.values(mv).join(' ');
+  return [
+    ...m.rules.map((r, k) => `Rule ${k + 1}: ${r.when.map(test).join(', ') || 'Always'} → ${move(r.move)}`),
+    `Otherwise → ${move(m.otherwise)}`,
+  ];
+}
+
 const lab: LabRequest = { kind: 'lab', from: { baseId: 'Wands', level: 82 }, targets: CRAFTS[which]!, effort: limitsFor(effort) };
 let t0 = performance.now();
 const solved = runSolve(eng, lab);
@@ -61,13 +80,17 @@ for (const [name, method] of [['Start from the best plan', 'best'], ['Check my m
   const total = (end - t0) / 1000;
   const each = stages.map(([ph, t], k) => `${ph} ${(((stages[k + 1]?.[1] ?? end) - t) / 1000).toFixed(2)} s`).join(' · ');
   const r = got.method;
-  const said = r.ok ? `costs ${Math.round(r.cost).toLocaleString('en-US')} ex (best ${r.best.bound} ${Math.round(r.best.cost).toLocaleString('en-US')})`
-    : `stops: ${r.stop.message.slice(0, 90)}`;
+  const said = !r ? 'not checked'
+    : r.ok ? `costs ${Math.round(r.cost).toLocaleString('en-US')} ex (best ${r.best.bound} ${Math.round(r.best.cost).toLocaleString('en-US')})`
+      : `stops: ${r.stop.message.slice(0, 90)}`;
   const pre = got.prefilled;
-  const rules = pre ? ` · ${pre.method.rules.length} rules, ${pre.faithful ? 'faithful' : 'in part'}${pre.complete ? '' : ', STOPPED EARLY'}` : '';
-  const late = total > GATE_SECONDS || (pre !== undefined && !pre.complete);
+  const rules = !pre ? ''
+    : pre.kind === 'whole' ? ` · the whole plan, ${pre.method.rules.length} rules${pre.complete ? '' : ', STOPPED EARLY'}`
+      : ` · its first moves, ${pre.method.rules.length} rules (the whole plan: ${pre.wholeRules} rules, ${pre.why === 'long' ? 'over the cap' : 'only in part'})`;
+  const late = total > GATE_SECONDS || (pre?.kind === 'whole' && !pre.complete);
   if (late) bad++;
   console.log(`  ${name.padEnd(26)} ${total.toFixed(2).padStart(6)} s  [${each}]  ${said}${rules}${late ? '  ← OVER' : ''}`);
+  if (pre?.kind === 'first-moves') for (const line of describe(pre.method)) console.log(`      ${line}`);
 }
 console.log(bad === 0 ? 'GATE PASSED' : `GATE FAILED on ${bad}`);
 process.exit(bad === 0 ? 0 : 1);

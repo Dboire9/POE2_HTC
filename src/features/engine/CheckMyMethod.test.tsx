@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { loadShippedPatch } from '../../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../../packages/optimizer/src/frozenPrices.ts';
 import { SolveCancelled } from '../../lib/engineClient';
-import type { EngineMarkovResult, EngineMethodResult, EnginePrefilled, Method, TargetInput } from '../../lib/engineTypes';
+import type { EngineMarkovResult, EngineMethodResult, EngineWholePlan, Method, TargetInput } from '../../lib/engineTypes';
 import { methodRequest, methodSig, readMethod, type LabRequest } from '../../lib/methodRules';
 import { runSolve, type SolveProgress, type SolveRequest, type SolveResult } from '../../lib/solve';
-import CheckMyMethod from './CheckMyMethod';
+import CheckMyMethod, { FIRST_MOVES_NEXT, FIRST_MOVES_SAID } from './CheckMyMethod';
 
 // The panel against a real solve on the frozen sheet; only the worker is stood in for, so each test says
 // when its check answers and with what. What a check FINDS is methodCheck.test.ts's.
@@ -24,7 +24,10 @@ const anyTier = (modId: string): TargetInput => ({ modId, tierDisplay: data.mods
 const targets = [anyTier('Wands/IncreasedMana'), anyTier('Wands/WeaponSpellDamage'), anyTier('Wands/Intelligence')];
 const req: LabRequest = { kind: 'lab', from: { baseId: 'Wands', level: 82 }, targets, baseCost: 1 };
 const markov = (runSolve(engine, req) as { markov: EngineMarkovResult }).markov;
-/** What the worker answers to "Start from the best plan" on this craft: the short rules, checked. */
+/**
+ * What the worker answers to "Start from the best plan" on this craft: two of its plan's items read alike
+ * to every rule, so only its first moves, unchecked (methodCheck.test.ts).
+ */
 const fromBest = runSolve(engine, methodRequest(req, 'best', markov));
 
 /** The next check the panel sends: answer it, fail it, or watch it be cancelled. */
@@ -35,8 +38,10 @@ function nextCheck() {
   const cancel = vi.fn(() => fail(new SolveCancelled()));
   mocks.solve.mockReturnValueOnce({ promise, cancel });
   return {
-    answer: (method: EngineMethodResult, prefilled?: EnginePrefilled) =>
+    answer: (method: EngineMethodResult, prefilled?: EngineWholePlan) =>
       answer({ kind: 'method', method, ...(prefilled ? { prefilled } : {}) }),
+    /** The worker's own answer, as it came. */
+    raw: (r: SolveResult) => answer(r),
     fail, cancel,
   };
 }
@@ -93,7 +98,7 @@ describe('Check my method', () => {
     expect(screen.getByRole('button', { name: 'Check my method' })).toBeDisabled();
 
     const pre = fromBest.prefilled!;
-    check.answer(ok, { method: pre.method, faithful: true, complete: true });
+    check.answer(ok, { kind: 'whole', method: pre.method, complete: true });
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
     // Saved for this craft as soon as it is written.
     expect(readMethod(methodSig(req))).toEqual(pre.method);
@@ -113,6 +118,45 @@ describe('Check my method', () => {
     expect(screen.getByRole('region', { name: 'What a craft can cost with your method' })).toHaveTextContent(
       '1,000 crafts played out, following your method; each counts the 1 ex base it starts from.');
     expect(screen.getByText(/costed keeping the offered modifier the best plan would keep/)).toBeInTheDocument();
+  });
+
+  it('a plan too intricate for a short list: its first moves fill in with one sentence, unchecked — then Check works', async () => {
+    // The maintainer's call (2026-11-30): first moves alone rarely finish a craft, so no automatic check
+    // (and no red "never finishes"); an earlier result is cleared.
+    const user = userEvent.setup();
+    const before = nextCheck();
+    render(<CheckMyMethod {...props} />);
+    await open(user);
+    await user.click(screen.getByRole('button', { name: 'Check my method' }));
+    before.answer(ok);
+    await screen.findByText(/^Your method:/);
+
+    const filled = nextCheck();
+    await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(2));
+    const pre = fromBest.prefilled!;
+    if (pre.kind !== 'first-moves') throw new Error('this craft fills in whole');
+    filled.raw({ kind: 'method', prefilled: { ...pre, why: 'long' } });
+    await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
+    expect(screen.getByText(/^The best plan for this craft is too intricate/)).toHaveTextContent(
+      `${FIRST_MOVES_SAID.long} ${FIRST_MOVES_NEXT}`);
+    expect(FIRST_MOVES_SAID.long).toBe('The best plan for this craft is too intricate to write as a short list of rules.');
+    expect(FIRST_MOVES_NEXT).toBe('Here are its first moves: add your own rules from there, then press Check my method.');
+    expect(screen.queryByText(/^Your method:/)).toBeNull();
+    expect(screen.queryByText('Your method could not be costed')).toBeNull();
+    expect(screen.queryByText(/These rules play a move as good as/)).toBeNull();
+    expect(readMethod(methodSig(req))).toEqual(pre.method);
+
+    // The player presses Check: the rules as filled in are what is checked, and the answer shows.
+    const check = nextCheck();
+    const button = screen.getByRole('button', { name: 'Check my method' });
+    expect(button).toBeEnabled();
+    await user.click(button);
+    await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(3));
+    expect((sent() as Extract<SolveRequest, { kind: 'method' }>).method).toEqual(pre.method);
+    check.answer(ok);
+    expect(await screen.findByText(/^Your method:/)).toBeInTheDocument();
+    expect(screen.queryByText(/You have changed your method since this check/)).toBeNull();
   });
 
   it('against a best plan that is only a bound, shows the method’s cost alone and says why', async () => {
@@ -159,11 +203,10 @@ describe('Check my method', () => {
     await open(user);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
     const pre = fromBest.prefilled!;
-    filled.answer(fromBest.method, pre);
+    filled.raw(fromBest);
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
-    // This craft's Essence twin lets two of the plan's items read alike (methodCheck.test.ts), and it says so.
-    expect(pre.faithful).toBe(false);
-    expect(screen.getByText(/These rules follow the best plan only in part/)).toBeInTheDocument();
+    // This craft's Essence twin lets two of the plan's items read alike (methodCheck.test.ts): first moves.
+    expect(screen.getByText(new RegExp(FIRST_MOVES_SAID['in-part']))).toBeInTheDocument();
 
     const r = pre.method.rules.findIndex((x) => x.move.currency === 'essence');
     expect(r).toBeGreaterThan(0);
@@ -174,7 +217,7 @@ describe('Check my method', () => {
     const changed = (sent() as Extract<SolveRequest, { kind: 'method' }>).method as Method;
     expect(changed.rules.map((x) => x.move.currency)).toEqual(pre.method.rules.map((x, k) => (k === r ? 'annul' : x.move.currency)));
     // The worker's own answer to that method.
-    check.answer(runSolve(engine, methodRequest(req, changed, markov)).method);
+    check.raw(runSolve(engine, methodRequest(req, changed, markov)));
 
     expect(await screen.findByText(/^Your method never finishes: Rule \d+ plays Annul/)).toBeInTheDocument();
     const flagged = screen.getByText('The check stopped on this rule');
@@ -264,7 +307,7 @@ describe('Check my method', () => {
     await open(user);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
     const pre = fromBest.prefilled!;
-    check.answer(ok, { method: pre.method, faithful: true, complete: false });
+    check.answer(ok, { kind: 'whole', method: pre.method, complete: false });
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
     expect(screen.getByText(/These rules play a move as good as the best plan’s/)).toHaveTextContent(
       'Shortening them took too long and stopped early, so some rules may keep tests they could do without.');

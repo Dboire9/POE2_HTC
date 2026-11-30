@@ -42,7 +42,7 @@ import { markovUses } from '../../packages/optimizer/src/markovUses.ts';
 import {
   bestValues, checkWith, methodCraft, methodPlayer, sameLattice, type Method, type MethodCraft,
 } from '../../packages/optimizer/src/markovMethod.ts';
-import { methodFromBest } from '../../packages/optimizer/src/markovMethodPrefill.ts';
+import { prefillFromBest } from '../../packages/optimizer/src/markovMethodFirstMoves.ts';
 import type { ReplayOptions } from '../../packages/optimizer/src/markovReplay.ts';
 import { mapMethod, methodUnavailable } from './methodWords.ts';
 import {
@@ -51,7 +51,7 @@ import {
 import type {
   EngineBase, EngineMod, EngineBaseMods, EngineResult, TargetInput,
   ExistingItem, CurrencyAction, AltTargetInput, EngineAlternatives, EngineMarkovResult,
-  EnginePriceBasis, RuneChoice, EngineMethodBest, EngineMethodResult, EnginePrefilled,
+  EnginePriceBasis, RuneChoice, EngineMethodBest, EngineMethodResult, EngineWholePlan, EngineFirstMoves,
 } from './engineTypes.ts';
 import {
   prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason,
@@ -383,17 +383,19 @@ export type MethodPhase = 'rebuild' | 'bestPlan' | 'shorten' | 'check';
  * read off that table — never solved again. Only where no table was given (or none fits) is the best plan
  * solved, once, on the request's own clock. A best plan that is only a bound gives the method's cost alone.
  *
- * `method: 'best'` is "Start from the best plan": the best plan written as short rules (`methodFromBest`,
- * markovMethodPrefill.ts) — each keeping only the tests it needs, and costing exactly what the best plan
- * costs — and checked at once. It is worked out here, on the lattice, because what a rule needs is judged
- * at the states the method reaches. `prefilled` carries those rules; absent where the craft would not set up.
+ * `method: 'best'` is "Start from the best plan": the best plan written as short rules (`prefillFromBest`,
+ * markovMethodFirstMoves.ts) — each keeping only the tests it needs, and costing exactly what the best plan
+ * costs — and checked at once. Where those rules run over `RULE_CAP` or cannot say the plan exactly, only
+ * its first moves are written, and NOT checked (`prefilled.kind`). It is worked out here, on the lattice,
+ * because what a rule needs is judged at the states the plan reaches. `prefilled` carries the rules;
+ * absent where the craft would not set up.
  *
  * `report` hears each stage as it goes (`MethodPhase`, 0–1 within it); the play-out reports through `replay`.
  */
 export function checkItemMethod(
   eng: Engine, item: ExistingItem, targets: readonly TargetInput[], opts: MarkovOptions, method: Method | 'best',
   best?: EngineMethodBest, replay?: ReplayOptions, report?: (phase: MethodPhase, fraction: number) => void,
-): { readonly result: EngineMethodResult; readonly prefilled?: EnginePrefilled } {
+): MethodAnswer {
   const { data, prices } = eng;
   const state = buildItemState(data, item);
   const named = toTierTargets(data, targets);
@@ -426,14 +428,27 @@ export function checkItemMethod(
   if ('refused' in values) return { result: methodUnavailable(values.refused) };
   report?.('bestPlan', 1);
   const pl = methodPlayer(craft, values.V);
-  const pre = method === 'best' ? methodFromBest(pl, report ? { onProgress: (f) => { report('shorten', f); } } : {}) : undefined;
+  const pre = method === 'best' ? prefillFromBest(pl, report ? { onProgress: (f) => { report('shorten', f); } } : {}) : undefined;
+  if (pre?.kind === 'first-moves') {
+    // Not checked: first moves alone rarely finish a craft, and "never finishes" is no answer to "start here".
+    report?.('shorten', 1);
+    return { prefilled: { kind: 'first-moves', method: pre.method, why: pre.why, wholeRules: pre.whole.rules } };
+  }
   report?.('check', 0);
-  const check = checkWith(pl, values.bound, method === 'best' ? pre!.method : method, replay ? { replay } : {});
+  const check = checkWith(pl, values.bound, pre ? pre.method : method as Method, replay ? { replay } : {});
   return {
     result: mapMethod(data, check, targets),
-    ...(pre ? { prefilled: { method: pre.method, faithful: pre.faithful, complete: pre.complete } } : {}),
+    ...(pre ? { prefilled: { kind: 'whole', method: pre.method, complete: pre.complete } } : {}),
   };
 }
+
+/**
+ * A method check's answer: the check, with the whole best plan's rules on "Start from the best plan" — or,
+ * where that plan is too intricate for a short list, only its first moves and no check.
+ */
+export type MethodAnswer =
+  | { readonly result: EngineMethodResult; readonly prefilled?: EngineWholePlan }
+  | { readonly result?: undefined; readonly prefilled: EngineFirstMoves };
 
 /**
  * Whether `rest` (a target list with some targets dropped) numbers its slots as `all` does: every slot of

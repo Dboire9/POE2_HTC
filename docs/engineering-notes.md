@@ -1402,8 +1402,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   gap stays zero. That judgement needs the lattice, hence the worker. Two drop orders (counts first, slots
   first) are tried and the shorter kept: the 3-mod frozen-sheet Wand goes from 7 rules / 49 tests to 4 / 10.
   Where two states the plan plays differently read alike to every rule (an Essence twin present while the
-  rolled mod below tier blocks the same slot) no rule set is exact; it says "only in part" and the check
-  shows the gap.
+  rolled mod below tier blocks the same slot) no rule set is exact (`faithful` false). Since 2026-11-30 such
+  a plan is never filled in whole: see "fills in the whole plan only when it is short and exact" below.
   Visits are exact (`markovVisits`), so V^π = Σ visits × cost per play, and "where it costs you" is
   visits(s) × (Q*(s, a_π) − V*(s)): by the performance-difference identity these sum to V^π − V*(start),
   asserted to 1e-9. That needs an exact V*: against a bound the panel shows the method's cost alone.
@@ -1477,10 +1477,46 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   | Three T1 (Spell Damage, Cast Speed, Spell Crit), Standard, Start from the best plan | 2.1 | 2.5 |
   | The same, a hand-written method | 2.6 | 3.1 |
 
-  The three-target rows are the play-out's clock either way (single runs spread ~40%). **Left open:** on the
-  exact five-target plan the shortened rules are long (457 rules, 2,694 tests) and only in part the best
-  plan (+409,617 ex, 42%): many of its states read alike to every rule. That is what rules can say, not the
-  speed; the panel says "only in part" and shows the gap.
+  The three-target rows are the play-out's clock either way (single runs spread ~40%). On the exact
+  five-target plan the shortened rules were long (457 rules, 2,694 tests) and only in part the best plan
+  (+409,617 ex, 42%): many of its states read alike to every rule. That is what rules can say, not the
+  speed — settled by the next entry.
+
+- **"Start from the best plan" fills in the whole plan only when it is short and exact; otherwise its first
+  moves, unchecked (the maintainer's call, 2026-11-30; `prefillFromBest`, markovMethodFirstMoves.ts).** The
+  five-target T1 Wand above filled in ~180 rules at Standard and 457 at Exhaustive, the latter still +42%
+  over the best plan — nobody reads or edits that. So the whole plan is filled in, and checked at once, only
+  when its shortened rules number at most `RULE_CAP` (20) AND are exact (`faithful`). Otherwise the worker
+  writes the plan's FIRST MOVES — at most `FIRST_MOVES_MAX` (6) rules — and does NOT check them: first moves
+  alone rarely finish a craft, and an automatic red "never finishes" would read as a verdict on the plan.
+  The panel says one sentence (too intricate / cannot be written exactly as rules, then "Here are its first
+  moves: add your own rules from there, then press Check my method"); `prefilled.kind` says which case, and
+  the result then carries no `method`. A small plan that is only in part the best plan gets first moves
+  too: no list of rules says it exactly, so the old "only in part" whole list is gone from the panel.
+  **What "first moves" are, as built:** the plan's items in order of its expected visits over a whole craft
+  (`markovVisits` on the best plan's own moves, start overs included) — the white base, then the Magic items
+  one Transmutation makes, then the first Rare items — taken while their rules, shortened, fit in six; the
+  first item that would need a seventh ends the list (an item the rules or Otherwise already play well costs
+  nothing). Each starts as an exact rule in the order the plan first meets it and is shortened by the same
+  steps as the whole plan (`shorten`), but judged differently, since a partial method cannot finish: at
+  EVERY item the best plan reaches where a rule applies, its move must be as good as the best plan's, and
+  every chosen item must still be played well — by a rule or by Otherwise. So a rule is never wrong on the
+  plan's items however short; what no rule reads falls to Otherwise. Otherwise is the whole plan's (a start
+  over where the craft can start over — the plan's own move wherever it gives up, so "Magic with a junk
+  modifier" needs no rule). A start over never counts as playing the white base well: with a free base it
+  ties the best move and goes nowhere (as in `methodFromBest`). The judge is bitsets over the plan's items;
+  the whole step adds milliseconds after the whole-plan shortening it starts from. On the five-target Wand
+  at Standard (the ceiling without Desecration, 181 rules over the cap) it gives: Normal → Transmute
+  (Greater); Magic with Chaos Damage, no Cast Speed, no Spell Crit, nothing unasked → Augment (Greater);
+  Magic with the Spell Damage + Mana hybrid → Regal; Magic with Spell Damage, no Spell Crit → Regal; Magic
+  with only Spell Crit, nothing unasked → Augment (Greater); Rare without Chaos Damage, Spell Damage or Cast
+  Speed and no unasked prefix → Exalt; Otherwise start over. On the exact plan (Exhaustive, 457 rules, only
+  in part) "Magic with only Cast Speed, nothing unasked → Augment (Greater)" replaces the Spell Damage
+  Regal, the hybrid's Regal also asks for no Cast Speed and no Spell Crit, and the Rare rule for no Spell Crit
+  (`scripts/method-check.mts` prints them; "Start from the best plan" ≈ 2 s either way, unchecked). Tests:
+  markovMethodFirstMoves.test.ts (the cap to the rule, through a `ruleCap` option only tests pass; first
+  moves right wherever they apply, read without the bitsets; most visited first), the five-mod craft over
+  the real cap in markovMethodPrefill.test.ts, methodCheck.test.ts and CheckMyMethod.test.tsx.
 
 ## Tablets
 

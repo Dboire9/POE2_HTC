@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/ui/button';
 import type { Engine, EngineMarkovResult } from '../../lib/engine';
-import type { EngineMethodResult, Method, MethodRule, MoveSpec } from '../../lib/engineTypes';
+import type { EngineFirstMoves, EngineMethodResult, Method, MethodRule, MoveSpec } from '../../lib/engineTypes';
 import type { Rates } from '../../lib/currency';
 import {
   emptyMethod, methodCraftInfo, methodRequest, methodSig, newRule, readMethod, writeMethod, type LabRequest,
@@ -18,6 +18,18 @@ interface Checked {
   readonly method: string;
   readonly result: EngineMethodResult;
 }
+
+/** What "Start from the best plan" filled in: the whole plan (checked with it), or only its first moves. */
+type Prefilled =
+  | { readonly kind: 'whole'; readonly complete: boolean }
+  | { readonly kind: 'first-moves'; readonly why: EngineFirstMoves['why'] };
+
+/** Said beside the first moves: why only they were filled in, and what to do next. */
+export const FIRST_MOVES_SAID: Record<EngineFirstMoves['why'], string> = {
+  long: 'The best plan for this craft is too intricate to write as a short list of rules.',
+  'in-part': 'The best plan for this craft cannot be written exactly as rules: some of its items read alike to every rule.',
+};
+export const FIRST_MOVES_NEXT = 'Here are its first moves: add your own rules from there, then press Check my method.';
 
 /** "Rule 3" → 2, "Otherwise" → 'otherwise': the row a stop names. */
 const rowOf = (rule: string | undefined): number | 'otherwise' | undefined => {
@@ -57,7 +69,7 @@ const CheckMyMethod: React.FC<{
   const sig = methodSig(req);
   const [open, setOpen] = useState(false);
   const [method, setMethodState] = useState<Method>(() => readMethod(sig) ?? emptyMethod(info));
-  const [prefilled, setPrefilled] = useState<{ readonly faithful: boolean; readonly complete: boolean } | null>(null);
+  const [prefilled, setPrefilled] = useState<Prefilled | null>(null);
   const [checked, setChecked] = useState<Checked | null>(null);
   const [error, setError] = useState<string | null>(null);
   const runner = useSolveRunner();
@@ -77,16 +89,26 @@ const CheckMyMethod: React.FC<{
     setPrefilled(null);
   };
 
-  /** Check `m` — or, for 'best', have the worker write the best plan as rules, fill them in and check them. */
+  /**
+   * Check `m` — or, for 'best', have the worker write the best plan as rules, fill them in and check them.
+   * Where the plan is too intricate for a short list, the worker writes only its first moves and does not
+   * check them: they fill in with a sentence saying so, and no result (an old one is cleared).
+   */
   const check = (m: Method | 'best'): void => {
     setError(null);
     const asked = m === 'best' ? method : m;
     runner.run(methodRequest(req, m, markov), {
       onResult: (res) => {
         if (res.kind !== 'method') return;
+        if (res.method === undefined) {
+          setMethod(res.prefilled.method);
+          setPrefilled({ kind: 'first-moves', why: res.prefilled.why });
+          setChecked(null);
+          return;
+        }
         if (res.prefilled) {
           setMethod(res.prefilled.method);
-          setPrefilled({ faithful: res.prefilled.faithful, complete: res.prefilled.complete });
+          setPrefilled({ kind: 'whole', complete: res.prefilled.complete });
         }
         setChecked({ run, method: JSON.stringify(res.prefilled?.method ?? asked), result: res.method });
       },
@@ -170,13 +192,15 @@ const CheckMyMethod: React.FC<{
             )}
             <Button size="sm" onClick={() => check(method)} disabled={waiting}>Check my method</Button>
           </div>
-          {prefilled && (
+          {prefilled?.kind === 'whole' && (
             <p className="text-[11px] text-muted-foreground">
-              {prefilled.faithful
-                ? 'These rules play a move as good as the best plan’s at every item they reach, so they cost what it costs. Each rule keeps only the tests needed to tell those items apart.'
-                : 'These rules follow the best plan only in part: some of its items read alike to every rule, so the earlier rule plays at both.'}
+              These rules play a move as good as the best plan’s at every item they reach, so they cost what it
+              costs. Each rule keeps only the tests needed to tell those items apart.
               {!prefilled.complete && ' Shortening them took too long and stopped early, so some rules may keep tests they could do without.'}
             </p>
+          )}
+          {prefilled?.kind === 'first-moves' && (
+            <p className="text-xs">{FIRST_MOVES_SAID[prefilled.why]} {FIRST_MOVES_NEXT}</p>
           )}
           {busy && !runner.computing && (
             <p className="text-[11px] text-muted-foreground">The check waits for the plan being worked out above.</p>

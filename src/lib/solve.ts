@@ -16,7 +16,7 @@ import {
 } from './engine.ts';
 import type {
   AltTargetInput, EngineAlternatives, EngineMarkovResult, EngineMethodBest, EngineMethodResult, EnginePriceBasis,
-  EnginePrefilled, EngineResult, ExistingItem, Method, TargetInput,
+  EngineFirstMoves, EngineResult, EngineWholePlan, ExistingItem, Method, TargetInput,
 } from './engineTypes.ts';
 import { FOUND_BASE_WEIGHT, FOUND_PRICES } from '../../packages/optimizer/src/foundPrices.ts';
 import type { MarkovProgress, WatchMod } from '../../packages/optimizer/src/markovFromItem.ts';
@@ -148,8 +148,8 @@ export type SolveRequest =
    * hands back its result's table (`EngineMarkovResult.routes`) and bound, so the best plan is not solved
    * again. Always played out too, as Play it out is. A found-sheet craft is not checked: its costs are
    * scarcity weights, not prices. `method: 'best'` is "Start from the best plan": the worker writes the
-   * best plan as short rules (markovMethodPrefill.ts) and checks them, and the result carries them in
-   * `prefilled`.
+   * best plan as short rules (markovMethodFirstMoves.ts) and checks them, and the result carries them in
+   * `prefilled` — or, where the plan is too intricate for a short list, only its first moves, unchecked.
    */
   | ({
       readonly kind: 'method';
@@ -177,11 +177,16 @@ export type SolveResult =
       readonly basis?: EnginePriceBasis;
     }
   | { readonly kind: 'item'; readonly plan: EngineResult; readonly markov: EngineMarkovResult }
-  | {
-      readonly kind: 'method'; readonly method: EngineMethodResult;
-      /** On `method: 'best'`: the rules that were checked — the best plan, each rule only the tests it needs. */
-      readonly prefilled?: EnginePrefilled;
-    };
+  | MethodSolveResult;
+
+/**
+ * A method check's answer. On `method: 'best'`, `prefilled` is the rules written: the whole best plan,
+ * checked (`method` beside it), or — where it is too intricate for a short list — its first moves, with
+ * no check (`method` absent: first moves alone rarely finish a craft).
+ */
+export type MethodSolveResult =
+  | { readonly kind: 'method'; readonly method: EngineMethodResult; readonly prefilled?: EngineWholePlan }
+  | { readonly kind: 'method'; readonly method?: undefined; readonly prefilled: EngineFirstMoves };
 
 /**
  * Every phase that can report. `item` runs the MDP's three; `lab` runs planning, the MDP (on a big
@@ -375,8 +380,11 @@ type MethodRequest = Extract<SolveRequest, { readonly kind: 'method' }>;
 /** Perform one solve. Pure compute — no Worker, no DOM — so tests can call it directly. Its result is of
  *  the request's kind: a method check answers a method check, a craft a craft. */
 export function runSolve(
+  eng: Engine, req: MethodRequest & { readonly method: Method }, onProgress?: (p: SolveProgress) => void,
+): Extract<MethodSolveResult, { readonly method: EngineMethodResult }>;
+export function runSolve(
   eng: Engine, req: MethodRequest, onProgress?: (p: SolveProgress) => void,
-): Extract<SolveResult, { readonly kind: 'method' }>;
+): MethodSolveResult;
 export function runSolve(
   eng: Engine, req: Exclude<SolveRequest, MethodRequest>, onProgress?: (p: SolveProgress) => void,
 ): Exclude<SolveResult, { readonly kind: 'method' }>;
@@ -501,12 +509,13 @@ export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveP
       }
       : undefined;
     report?.('rebuild', 0);
-    const { result, prefilled } = checkItemMethod(eng, item, req.targets, opts, req.method, req.best, {
+    const answer = checkItemMethod(eng, item, req.targets, opts, req.method, req.best, {
       runs: REPLAY_RUNS, seed: 1, maxMillis: PLAYOUT_MILLIS,
       onProgress: (fraction: number): void => onProgress?.({ phase: 'playMethod', fraction: within(spans.playMethod, fraction, 1) }),
     }, report);
+    if (!answer.result) return { kind: 'method', prefilled: answer.prefilled };
     onProgress?.({ phase: 'playMethod', fraction: 1 });
-    return { kind: 'method', method: result, ...(prefilled ? { prefilled } : {}) };
+    return { kind: 'method', method: answer.result, ...(answer.prefilled ? { prefilled: answer.prefilled } : {}) };
   }
 
   const from = req.from;

@@ -9,6 +9,7 @@ import {
   type Method, type MethodPlayer,
 } from './markovMethod.ts';
 import { judge, methodFromBest, walkingJudge, type Step } from './markovMethodPrefill.ts';
+import { FIRST_MOVES_MAX, RULE_CAP, prefillFromBest } from './markovMethodFirstMoves.ts';
 import { ruleReader } from './markovMethodReading.ts';
 import type { Condition, MethodRule } from './markovMethod.ts';
 import type { TierTarget } from './optimize.ts';
@@ -229,5 +230,11 @@ describe('a five-mod craft', () => {
     expect(pre.after.rules * 2).toBeLessThan(pre.before.rules);
     expect(pre.faithful).toBe(true);
     expect(exact(pl, pre.method)).toBe(true);
+    // Exact, but too long to read (2026-11-30): "Start from the best plan" writes its first moves instead.
+    expect(pre.after.rules).toBeGreaterThan(RULE_CAP);
+    const got = prefillFromBest(pl);
+    if (got.kind !== 'first-moves') throw new Error(`filled in ${got.method.rules.length} rules whole`);
+    expect(got).toMatchObject({ why: 'long', whole: pre.after, faithful: true });
+    expect(got.method.rules.length).toBeLessThanOrEqual(FIRST_MOVES_MAX);
   });
 });

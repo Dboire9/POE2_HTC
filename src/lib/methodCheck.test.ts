@@ -5,6 +5,7 @@ import { listMods } from './engine.ts';
 import type { EngineMethodResult, Method, TargetInput } from './engineTypes.ts';
 import { neverFinishes } from './methodWords.ts';
 import { runSolve, type SolveProgress } from './solve.ts';
+import { FIRST_MOVES_MAX, RULE_CAP } from '../../packages/optimizer/src/markovMethodFirstMoves.ts';
 
 // "Check my method" end to end through `runSolve`, as the worker runs it: a Plan-tab solve first, then the
 // method request handing back its table, so the best plan is not solved again. On the frozen sheet.
@@ -32,7 +33,8 @@ const expert: Method = {
   otherwise: { currency: 'exalt', strength: 'base' },
 };
 
-const okOf = (r: EngineMethodResult) => {
+const okOf = (r: EngineMethodResult | undefined) => {
+  if (!r) throw new Error('not checked');
   if (!r.ok) throw new Error(r.stop.message);
   return r;
 };
@@ -128,18 +130,19 @@ describe('a method that never finishes, in words', () => {
   });
 });
 
+// A craft whose states every rule can tell apart (no Essence twin sharing a slot with a rolled mod).
+const plain = [any('Wands/IncreasedMana'), any('Wands/Intelligence'), any('Wands/IncreasedCastSpeed')];
+const plainLab = runSolve(eng, { kind: 'lab', from, targets: plain, baseCost: 1 });
+const plainBest = { routes: plainLab.markov.routes!, bound: plainLab.markov.bound };
+
 describe('Start from the best plan', () => {
   it('the worker writes the best plan as short rules and checks them at once: no gap', () => {
-    // A craft whose states every rule can tell apart (no Essence twin sharing a slot with a rolled mod).
-    const plain = [any('Wands/IncreasedMana'), any('Wands/Intelligence'), any('Wands/IncreasedCastSpeed')];
-    const solved = runSolve(eng, { kind: 'lab', from, targets: plain, baseCost: 1 });
-    expect(solved.markov.bound).toBe('exact');
-    const got = runSolve(eng, {
-      kind: 'method', from, targets: plain, baseCost: 1, method: 'best',
-      best: { routes: solved.markov.routes!, bound: solved.markov.bound },
-    });
+    expect(plainLab.markov.bound).toBe('exact');
+    const got = runSolve(eng, { kind: 'method', from, targets: plain, baseCost: 1, method: 'best', best: plainBest });
     const pre = got.prefilled!;
-    expect(pre.faithful).toBe(true);
+    // Short and exact: the whole plan, checked (2026-11-30: only such a plan is filled in whole).
+    expect(pre.kind).toBe('whole');
+    expect(pre.method.rules.length).toBeLessThanOrEqual(RULE_CAP);
     // Each rule keeps only some of what an exact rule says: the rarity, every slot, both junk counts, the bone.
     const exactTests = 1 + plain.length + 2 + 1;
     for (const rule of pre.method.rules) expect(rule.when.length).toBeLessThan(exactTests);
@@ -151,16 +154,26 @@ describe('Start from the best plan', () => {
     expect(m.replay?.costPercentiles).toHaveLength(101);
   });
 
-  it('where two of the plan’s items read alike to every rule, it says so, and the check shows the gap', () => {
+  it('where two of the plan’s items read alike to every rule, it writes only the first moves, and checks nothing', () => {
+    // The maintainer's call (2026-11-30): a plan no rules say exactly is filled in as its first moves, and
+    // the player presses Check once they have added their own — first moves alone rarely finish a craft.
     const got = runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: 'best', best });
-    expect(got.prefilled!.faithful).toBe(false);
-    expect(okOf(got.method).gap!).toBeGreaterThan(0);
+    expect(got.method).toBeUndefined();
+    const pre = got.prefilled!;
+    if (pre.kind !== 'first-moves') throw new Error('filled in whole');
+    expect(pre.why).toBe('in-part');
+    expect(pre.method.rules.length).toBeGreaterThan(0);
+    expect(pre.method.rules.length).toBeLessThanOrEqual(FIRST_MOVES_MAX);
+    expect(pre.method.rules[0]).toMatchObject({ when: [{ kind: 'rarity', is: 'normal' }] });
+    // Those rules, checked as written: the check answers (whatever it finds).
+    expect(runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: pre.method, best }).method).toBeDefined();
   });
 
   it('one later rule changed so every craft ends in a start over: the check names that rule, not Rule 1', () => {
     // A player's report (2026-11-26): the best plan's rules, Rule 4 changed, and "never finishes from: A
     // white base (Rule 1 plays Transmute (Greater) there)" — the start is the first state of any method
     // where nothing finishes. The rule that Annuls the Magic item the Essence would have made Rare is.
+    // Since 2026-11-30 this craft's plan fills in as its first moves; the player changes one and checks.
     const pre = runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: 'best', best }).prefilled!;
     const r = pre.method.rules.findIndex((x) => x.move.currency === 'essence');
     expect(r).toBeGreaterThan(0);
@@ -179,12 +192,19 @@ describe('a check says what it is doing, and never solves the best plan again', 
 
   it('Start from the best plan: rebuilding, reading the best plan, shortening, checking, playing it out — forward only', () => {
     const seen: SolveProgress[] = [];
-    runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: 'best', best }, (p) => seen.push(p));
+    runSolve(eng, { kind: 'method', from, targets: plain, baseCost: 1, method: 'best', best: plainBest }, (p) => seen.push(p));
     expect(stages(seen)).toEqual(['rebuild', 'bestPlan', 'shorten', 'check', 'playMethod']);
     for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
     // The bar moves inside the stages, not only between them.
     expect(new Set(seen.filter((p) => p.phase === 'shorten').map((p) => p.fraction)).size).toBeGreaterThan(2);
     expect(seen.at(-1)).toEqual({ phase: 'playMethod', fraction: 1 });
+  });
+
+  it('first moves only: rebuilding, reading the best plan, shortening — and no check', () => {
+    const seen: SolveProgress[] = [];
+    runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: 'best', best }, (p) => seen.push(p));
+    expect(stages(seen)).toEqual(['rebuild', 'bestPlan', 'shorten']);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
   });
 
   it('a plain check has no shortening', () => {

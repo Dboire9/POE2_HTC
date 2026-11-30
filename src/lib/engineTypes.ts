@@ -628,13 +628,28 @@ export type EngineMethodResult =
     readonly notes: readonly string[];
   };
 
-/** "Start from the best plan": the rules it wrote (markovMethodPrefill.ts), as the check hands them back. */
-export interface EnginePrefilled {
+/**
+ * "Start from the best plan": the rules it wrote (markovMethodFirstMoves.ts `prefillFromBest`), as the
+ * worker hands them back — the whole plan, checked at once, or only its first moves, not checked.
+ */
+export type EnginePrefilled = EngineWholePlan | EngineFirstMoves;
+
+/** The whole best plan as rules: at most `RULE_CAP` of them, and exact — they cost what it costs. */
+export interface EngineWholePlan {
+  readonly kind: 'whole';
   readonly method: Method;
-  /** They play a move as good as the best plan's everywhere they go, so they cost what it costs. */
-  readonly faithful: boolean;
   /** The shortening ran to its end; false when its clock ran out (the rules are exact, only longer). */
   readonly complete: boolean;
+}
+
+/** The best plan is too intricate for a short list of rules: only its first moves, for the player to build on. */
+export interface EngineFirstMoves {
+  readonly kind: 'first-moves';
+  readonly method: Method;
+  /** 'long': the whole plan as rules runs over the cap; 'in-part': no rules say the whole plan exactly. */
+  readonly why: 'long' | 'in-part';
+  /** How many rules the whole plan took, shortened. */
+  readonly wholeRules: number;
 }
 
 /** What the best plan's result hands a method check, so it can reuse the solve (`EngineMarkovResult`). */

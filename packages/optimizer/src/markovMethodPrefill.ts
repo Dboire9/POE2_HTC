@@ -80,7 +80,7 @@ export const SHORTEN_MILLIS = 8_000;
 export const sizeOf = (m: Method): MethodSize => ({ rules: m.rules.length, tests: m.rules.reduce((s, r) => s + r.when.length, 0) });
 
 /** The order tests read in a rule: rarity, then the slots in order, then the counts, then the bone. */
-function readingOrder(c: Condition): number {
+export function readingOrder(c: Condition): number {
   switch (c.kind) {
     case 'rarity': return 0;
     case 'slot': return 1 + c.slot / 1000;
@@ -96,7 +96,7 @@ function readingOrder(c: Condition): number {
  * the counts first keeps slot tests ("Magic, slot 1 there → Regal" three times over), dropping the slots
  * first keeps the counts ("Magic, no junk → Regal" once). Rarity goes last in both: it reads best.
  */
-const DROP_ORDERS: readonly ((c: Condition) => number)[] = [
+export const DROP_ORDERS: readonly ((c: Condition) => number)[] = [
   (c) => -readingOrder(c),
   (c) => (c.kind === 'slot' ? -10 - c.slot / 1000 : -readingOrder(c)),
 ];
@@ -104,8 +104,23 @@ const DROP_ORDERS: readonly ((c: Condition) => number)[] = [
 /** At most this many rounds over the rules; a round that changes nothing ends it sooner. */
 const ROUNDS = 4;
 
-/** The best plan as short rules, over the craft `pl` plays on (its V* the best plan's values). */
-export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}): PrefilledMethod {
+/** The best plan read move by move over the craft `pl` plays on — what both prefills start from. */
+export interface BestPlan {
+  /** The best plan's move at a state and the bar a move there must clear (Q* of the best move, up to rounding). */
+  readonly at: (i: number) => { readonly spec: MoveSpec; readonly res: Resolved; readonly bar: number } | null;
+  /** A move as good as the best plan's at `i`. */
+  readonly goodHere: (i: number, mv: Resolved | Unresolved | undefined) => boolean;
+  /** The states the best plan reaches from the start, in the order it first meets them (goals included). */
+  readonly reached: readonly number[];
+  /** The Otherwise row: a start over where the craft can start over, else the move the plan plays most. */
+  readonly otherwise: MoveSpec;
+  /** One spec object per move, so the player's cache is shared by every rule and every trial. */
+  readonly shared: (m: MoveSpec) => MoveSpec;
+  /** The craft has bones: an exact rule names where the Desecration's mark sits. */
+  readonly bones: boolean;
+}
+
+export function bestPlanOf(pl: MethodPlayer): BestPlan {
   const { craft, V, start } = pl;
   const { problem: p, lattice: l } = craft;
   const frame = tableFrame(p, l);
@@ -113,7 +128,6 @@ export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}): Pre
   let bones = false;
   for (let i = 0; i < l.N && !bones; i++) bones = pl.state(i).flagged !== 0;
 
-  // One spec object per move, so the player's cache is shared by every rule and every trial.
   const specs = new Map<string, MoveSpec>();
   const shared = (m: MoveSpec): MoveSpec => {
     const id = JSON.stringify(m);
@@ -123,7 +137,6 @@ export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}): Pre
     return m;
   };
 
-  // The best plan's move at a state and the bar a move there must clear: Q* of the best move (V* up to rounding).
   const best = new Map<number, { spec: MoveSpec; res: Resolved; bar: number } | null>();
   const bestAt = (i: number): { spec: MoveSpec; res: Resolved; bar: number } | null => {
     let b = best.get(i);
@@ -136,7 +149,6 @@ export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}): Pre
     return b;
   };
 
-  // The best plan's own walk: the states it reaches, in the order it first meets them.
   const reached: number[] = [start];
   const seen = new Uint8Array(l.N);
   seen[start] = 1;
@@ -157,6 +169,13 @@ export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}): Pre
     const b = bestAt(i);
     return b !== null && mv !== undefined && 'q' in mv && mv.q <= b.bar;
   };
+  return { at: bestAt, goodHere, reached, otherwise, shared, bones };
+}
+
+/** The best plan as short rules, over the craft `pl` plays on (its V* the best plan's values). */
+export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}, plan: BestPlan = bestPlanOf(pl)): PrefilledMethod {
+  const l = pl.craft.lattice;
+  const { at: bestAt, goodHere, reached, otherwise, bones } = plan;
 
   // The exact method: a rule for each state the best plan reaches where it plays anything but Otherwise.
   // Not "where Otherwise does as well": with a free base, starting over at the white base ties the best
@@ -248,7 +267,7 @@ export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}): Pre
 }
 
 /** The one rarity a move works on, where it has one (the action space's gates; an Essence works on two). */
-function rarityFor(m: MoveSpec): McRarity | undefined {
+export function rarityFor(m: MoveSpec): McRarity | undefined {
   switch (m.currency) {
     case 'transmute': return 'normal';
     case 'augment': case 'regal': return 'magic';
@@ -290,7 +309,7 @@ const OTHER = 0x7fffffff;
 const UNKNOWN = -1;
 
 /** One spelling per test, so a test's states are worked out once. */
-const testKey = (c: Condition): string => {
+export const testKey = (c: Condition): string => {
   switch (c.kind) {
     case 'slot': return `s${c.slot}${c.is}`;
     case 'junk': case 'open': return `${c.kind}${c.side}${c.op}${c.n}`;
@@ -539,7 +558,7 @@ export function walkingJudge(
 }
 
 /** The greedy shortening (see the top of this file): `j` judges each step; tests tried in `dropOrder`. */
-function shorten(
+export function shorten(
   j: Judge, dropOrder: (c: Condition) => number, outOfTime: () => boolean, progress: (fraction: number) => void,
 ): MethodRule[] {
   for (let round = 0, changed = true; round < ROUNDS && changed && !outOfTime(); round++) {

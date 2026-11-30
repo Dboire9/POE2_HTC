@@ -405,9 +405,14 @@ with ↑ ↓, remove them with ✕. Your rules are kept in this browser for that
 
 Not sure where to begin? **Start from the best plan** fills in the best plan as rules and checks them
 straight away — then change what you would do differently. Each rule keeps only the tests it needs, and
-together they cost exactly what the best plan costs. On a few crafts two of the plan's items read alike to
-every rule (a test reads a slot, not which of its alternatives is on the item); then it says the rules
-follow the plan only in part, and the check shows what that costs.
+together they cost exactly what the best plan costs. That is for a plan that fits in 20 rules or fewer:
+on a big craft the best plan can take hundreds (a five-modifier top-tier Wand took 457), which nobody
+can read. Then — and on the few crafts where no rules can say the plan exactly, because two of its items
+read alike to every rule (a test reads a slot, not which of its alternatives is on the item) — it fills in
+only the plan's **first moves**: up to six rules for the items the plan passes most often, the white base
+first. Wherever one of them applies on the way the best plan goes, it plays a move as good as the best
+plan's (where two items read alike, the move for the first of them). Everything else falls to Otherwise. It does not check them on its own — a few first moves rarely finish a
+craft. Add your own rules from there, then press **Check my method**.
 
 Press **Check my method**:
 

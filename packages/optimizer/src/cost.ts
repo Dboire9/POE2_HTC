@@ -63,7 +63,7 @@ export interface PricedStep {
   readonly essenceLevel?: string;
   /** Side constraint that costs a Sinistral/Dextral omen on exalt and desecrate. */
   readonly constrainTo?: AffixType;
-  /** Side (or Light) omen on annul and perfect-essence; Whittling on chaos. */
+  /** Side (or Light) omen on annul and perfect-essence; Whittling and/or an Erasure side on chaos. */
   readonly omen?: AnnulOmen | EssenceOmen | ChaosOmen;
   /** Which boss pool a desecration draws from — each is its own omen. */
   readonly boss?: DesecrationBossOmen;
@@ -220,9 +220,16 @@ export function stepOmenIds(step: PricedStep): string[] {
     // — constrain what a Chaos Orb REMOVES ("will remove only prefix modifiers"), whereas this field
     // tunes what the step ADDS (`addOpts` feeds it to the exalt half). They are different mechanics
     // that happen to share a word. Nothing emits a chaos `constrainTo` today, so the field is inert;
-    // pricing it as Erasure would charge for an omen that does something else.
+    // pricing it as Erasure would charge for an omen that does something else. (Erasure itself is
+    // `omen: 'sinistral' | 'dextral'`, priced below.)
     case 'chaos':
-      return step.omen === 'whittling' ? ['OmenofWhittling'] : [];
+      // The Erasure omens (traced 2026-12-10) take the Chaos Orb's REMOVAL side; `whittling-*` spends both.
+      if (step.omen === 'whittling') return ['OmenofWhittling'];
+      if (step.omen === 'sinistral') return ['OmenofSinistralErasure'];
+      if (step.omen === 'dextral') return ['OmenofDextralErasure'];
+      if (step.omen === 'whittling-sinistral') return ['OmenofWhittling', 'OmenofSinistralErasure'];
+      if (step.omen === 'whittling-dextral') return ['OmenofWhittling', 'OmenofDextralErasure'];
+      return [];
     // The Omen of Greater Exaltation is not optional on this step — it IS the step. A `greater-exalt`
     // without it is just an Exalt, which the plan vocabulary already has, so there is no unomened
     // variant to branch on the way `constrainTo` branches above.

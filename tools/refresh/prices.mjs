@@ -16,6 +16,7 @@
 //
 // Usage: node tools/refresh/prices.mjs [--league "Runes of Aldur"] [--patch 0.5.0] [--dry-run]
 
+import { OMEN_KEYS, omenId } from './omenKeys.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,10 +109,6 @@ const ESSENCE_PREFIX = { LESSER: 'lesser-', NORMAL: '', GREATER: 'greater-', PER
  * the orb they modify, a drifted omen:orb ratio changes which plans the optimizer recommends. Storing
  * the quote and converting late keeps the whole sheet on one consistent exchange rate.
  */
-/** poe.ninja's id for an omen: OmenofSinistralAnnulment -> omen-of-sinistral-annulment. */
-const omenId = (key) =>
-  key.replace(/^Omenof/, 'Omen-of-').replace(/(?<!^)(?=[A-Z])/g, '-').toLowerCase().replace(/-+/g, '-');
-
 /**
  * Live omen prices from the Ritual feed, in exalt-equivalents, falling back to the stored quote.
  *
@@ -142,15 +139,6 @@ function priceOmens(feedLines, quotes, exalt, rates) {
   return { omens, fallback, thin };
 }
 
-/** Omens this app prices. Anything here missing from BOTH the feed and the quotes is reported. */
-const OMEN_KEYS = [
-  'OmenofSinistralAnnulment', 'OmenofDextralAnnulment', 'OmenofLight',
-  'OmenofSinistralExaltation', 'OmenofDextralExaltation', 'OmenofGreaterExaltation',
-  'OmenofSinistralCrystallisation', 'OmenofDextralCrystallisation',
-  'OmenofSinistralNecromancy', 'OmenofDextralNecromancy', 'OmenofAbyssalEchoes',
-  'OmenoftheBlackblooded', 'OmenoftheLiege', 'OmenoftheSovereign',
-  'OmenofWhittling',
-];
 
 
 /** A name as poe.ninja slugs it: "The Runebinders Alloy" → the-runebinders-alloy. */

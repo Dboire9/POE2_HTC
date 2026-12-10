@@ -51,7 +51,7 @@ export type PlanStep =
   // A Chaos Orb on a Rare item: remove the existing `remove` mod (uniformly at random) and add the new
   // `add` mod to any open side (weighted). `constrainTo`/`tier`/`minTierIndex` tune the add. The natural
   // home for this is the craft-from-existing-item flow (rerolling an item you already hold).
-  // `omen: 'whittling'` is the Omen of Whittling — it makes the REMOVAL deterministic (the
+  // `omen` (ChaosOmen) shapes the REMOVAL: 'whittling' = the Omen of Whittling, it makes it deterministic (the
   // lowest-level modifier) instead of uniform. `constrainTo` is a different axis and tunes the ADD.
   | ({ currency: 'chaos'; remove: string; constrainTo?: AffixType; omen?: ChaosOmen } & AddFields)
   | { currency: 'annul'; remove: string; omen?: AnnulOmen }

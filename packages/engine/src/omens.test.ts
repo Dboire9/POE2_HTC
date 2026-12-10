@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import type { ItemBase, ItemState, Mod, PatchData, PlacedMod } from './index.ts';
+import type { ChaosOmen, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './index.ts';
 import {
   annulProbability, chaosProbability, chaosRemovalProbability, desecrationBossProbability,
   desecrationProbability, exaltProbability, lowestLevelMods, perfectEssenceProbability,
@@ -232,5 +232,112 @@ describe('Omen of Whittling — a Chaos Orb removes the lowest-level modifier', 
     const whittled = chaosProbability(data, item, 'S1', 'S1', { omen: 'whittling' });
     expect(plain).toBeGreaterThan(0);
     expect(whittled).toBeCloseTo(plain * 3, 12); // 1 instead of 1/3 on the removal
+  });
+});
+
+// --- Omens of Sinistral / Dextral Erasure: a CHAOS omen that removes only one side ----------------
+// Traced to poe2db 2026-12-10: "your next Chaos Orb will remove only prefix modifiers" (internal id
+// OmenOnChaosPrefix) / "...only suffix modifiers" (OmenOnChaosSuffix). The text says nothing about
+// fractured mods, about Whittling, or about an empty side, so those three are RULINGS (see ChaosOmen):
+// uniform among the non-fractured mods of the side; Erasure + Whittling = the lowest-LEVEL mod of that
+// side, ties uniform; an empty side removes nothing (probability 0 for every mod).
+describe('Omens of Sinistral / Dextral Erasure — a Chaos Orb removes only one side', () => {
+  const tier = (name: string, ilvl: number) => ({ name, ilvl, weight: 100, ranges: [] });
+  const mod = (id: string, type: 'prefix' | 'suffix', family: string): Mod =>
+    ({ id, source: 'normal', type, family, tags: [], text: null,
+       tiers: [tier('low', 10), tier('mid', 40), tier('high', 70)] });
+  const base: ItemBase = {
+    id: 'B', name: 'B', category: 'C',
+    pools: {
+      normal: { prefixes: ['P1', 'P2'], suffixes: ['S1', 'S2'] },
+      desecrated: { prefixes: [], suffixes: [] },
+      essence: { prefixes: [], suffixes: [] },
+    },
+  };
+  const data: PatchData = {
+    patch: 't',
+    mods: new Map([
+      ['P1', mod('P1', 'prefix', 'Fa')], ['P2', mod('P2', 'prefix', 'Fb')],
+      ['S1', mod('S1', 'suffix', 'Fs')], ['S2', mod('S2', 'suffix', 'Ft')],
+    ]),
+    bases: new Map([['B', base]]),
+  };
+  // P1 high (70), P2 mid (40) | S1 low (10, the lowest on the item), S2 mid (40).
+  const item: ItemState = {
+    base, level: 100, rarity: 'rare',
+    prefixes: [{ modId: 'P1', tierName: 'high' }, { modId: 'P2', tierName: 'mid' }],
+    suffixes: [{ modId: 'S1', tierName: 'low' }, { modId: 'S2', tierName: 'mid' }],
+  };
+  const p = (it: ItemState, id: string, omen: ChaosOmen) => chaosRemovalProbability(data, it, id, omen);
+
+  it('Sinistral alone: uniform over the prefixes, 0 on a suffix', () => {
+    expect(p(item, 'P1', 'sinistral')).toBeCloseTo(1 / 2, 12);
+    expect(p(item, 'P2', 'sinistral')).toBeCloseTo(1 / 2, 12);
+    expect(p(item, 'S1', 'sinistral')).toBe(0);
+    expect(p(item, 'S2', 'sinistral')).toBe(0);
+  });
+
+  it('Dextral alone: uniform over the suffixes, 0 on a prefix', () => {
+    expect(p(item, 'S1', 'dextral')).toBeCloseTo(1 / 2, 12);
+    expect(p(item, 'S2', 'dextral')).toBeCloseTo(1 / 2, 12);
+    expect(p(item, 'P1', 'dextral')).toBe(0);
+  });
+
+  it('a fractured mod on the side is never removed, and the others share the odds', () => {
+    const frac: ItemState = { ...item, prefixes: [{ modId: 'P1', tierName: 'high', fractured: true }, { modId: 'P2', tierName: 'mid' }] };
+    expect(p(frac, 'P1', 'sinistral')).toBe(0);
+    expect(p(frac, 'P2', 'sinistral')).toBe(1);
+  });
+
+  it('a side holding only fractured mods has nothing to remove', () => {
+    const allFrac: ItemState = { ...item, prefixes: [{ modId: 'P1', tierName: 'high', fractured: true }, { modId: 'P2', tierName: 'mid', fractured: true }] };
+    for (const id of ['P1', 'P2', 'S1', 'S2']) expect(p(allFrac, id, 'sinistral')).toBe(0);
+  });
+
+  it('an empty side removes nothing, for any mod, with or without Whittling', () => {
+    const noSuffix: ItemState = { ...item, suffixes: [] };
+    for (const omen of ['dextral', 'whittling-dextral'] as const) {
+      for (const id of ['P1', 'P2']) expect(p(noSuffix, id, omen)).toBe(0);
+    }
+    expect(chaosProbability(data, noSuffix, 'P1', 'S1', { omen: 'dextral' })).toBe(0);
+  });
+
+  it('Erasure + Whittling takes the lowest level OF THAT SIDE, not of the item (ruling)', () => {
+    // The item's lowest is S1 (10). Whittling alone takes it; Sinistral + Whittling looks at prefixes only.
+    expect(p(item, 'S1', 'whittling')).toBe(1);
+    expect(p(item, 'P2', 'whittling-sinistral')).toBe(1);
+    expect(p(item, 'P1', 'whittling-sinistral')).toBe(0);
+    expect(p(item, 'S1', 'whittling-sinistral')).toBe(0);
+    expect(p(item, 'S1', 'whittling-dextral')).toBe(1);
+    expect(p(item, 'S2', 'whittling-dextral')).toBe(0);
+    expect(p(item, 'P2', 'whittling-dextral')).toBe(0);
+  });
+
+  it('Erasure + Whittling splits a tie on the side uniformly, and ignores a tie elsewhere (ruling)', () => {
+    const tied: ItemState = { ...item, prefixes: [{ modId: 'P1', tierName: 'mid' }, { modId: 'P2', tierName: 'mid' }] };
+    expect(p(tied, 'P1', 'whittling-sinistral')).toBeCloseTo(1 / 2, 12);
+    expect(p(tied, 'P2', 'whittling-sinistral')).toBeCloseTo(1 / 2, 12);
+    expect(p(tied, 'S1', 'whittling-sinistral')).toBe(0);
+    // Both suffixes at mid (40) tie too, on their own side; the prefixes' tie does not enter.
+    const tiedBoth: ItemState = { ...tied, suffixes: [{ modId: 'S1', tierName: 'mid' }, { modId: 'S2', tierName: 'mid' }] };
+    expect(p(tiedBoth, 'S1', 'whittling-dextral')).toBeCloseTo(1 / 2, 12);
+    expect(p(tiedBoth, 'P1', 'whittling-dextral')).toBe(0);
+  });
+
+  it('a fractured mod is skipped when Erasure + Whittling pick the side\'s lowest', () => {
+    const frac: ItemState = { ...item, suffixes: [{ modId: 'S1', tierName: 'low', fractured: true }, { modId: 'S2', tierName: 'mid' }] };
+    expect(p(frac, 'S1', 'whittling-dextral')).toBe(0);
+    expect(p(frac, 'S2', 'whittling-dextral')).toBe(1);
+  });
+
+  it('flows through chaosProbability: only the removal factor changes', () => {
+    const plain = chaosProbability(data, item, 'P1', 'P1');
+    const sided = chaosProbability(data, item, 'P1', 'P1', { omen: 'sinistral' });
+    expect(plain).toBeGreaterThan(0);
+    expect(sided).toBeCloseTo(plain * 2, 12); // 1/2 on the removal instead of 1/4
+  });
+
+  it('the existing omens are unchanged: none is uniform over all four', () => {
+    for (const id of ['P1', 'P2', 'S1', 'S2']) expect(p(item, id, 'none')).toBeCloseTo(1 / 4, 12);
   });
 });

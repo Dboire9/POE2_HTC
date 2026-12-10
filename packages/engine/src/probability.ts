@@ -214,11 +214,21 @@ export type AnnulOmen = 'none' | 'sinistral' | 'dextral' | 'light';
  * mid-range), so "lowest tier" would have no well-defined meaning on an item carrying both. Item
  * level is one scale for every mod on the item, and every tier already carries its `ilvl`.
  *
- * The Sinistral/Dextral Erasure omens ("remove only prefix/suffix modifiers") are the other two chaos
- * omens and are deliberately NOT modelled here yet — see `stepOmenIds` in the optimizer for why the
- * `constrainTo` field on a chaos step is a different thing from them.
+ * `sinistral` / `dextral` are the Omens of Sinistral / Dextral Erasure. Traced to poe2db 2026-12-10:
+ * *"While this item is active in your inventory your next Chaos Orb will remove only prefix
+ * modifiers"* (`Metadata/Items/Currency/OmenOnChaosPrefix`) and *"...only suffix modifiers"*
+ * (`Metadata/Items/Currency/OmenOnChaosSuffix`). The text names the side and nothing else. Three
+ * things it does not say are RULINGS here, not game rules (docs/copy-audit.md):
+ *   - the removal is UNIFORM among the non-fractured mods of that side (as a Sinistral/Dextral
+ *     Annulment is; the fractured exclusion is the engine-wide one);
+ *   - `whittling-sinistral` / `whittling-dextral` (both omens on one Chaos Orb) remove the lowest-LEVEL
+ *     mod OF THAT SIDE, ties uniform. poe2db says nothing about the two stacking;
+ *   - a side with no removable mod: the orb has no outcome here (every removal probability is 0).
+ *     What the game does (refuse, or waste the orb) is untraced, so a planner must not offer the step.
+ *
+ * The `constrainTo` field on a chaos step is a different thing: it tunes what the step ADDS.
  */
-export type ChaosOmen = 'none' | 'whittling';
+export type ChaosOmen = 'none' | 'whittling' | 'sinistral' | 'dextral' | 'whittling-sinistral' | 'whittling-dextral';
 
 /**
  * The modifiers an Omen of Whittling would consider "lowest level" on this item.
@@ -230,8 +240,11 @@ export type ChaosOmen = 'none' | 'whittling';
  * honouring a step's `minTierIndex` before this could mean anything: while every mid-plan add landed
  * at tier 0 — the lowest ilvl a mod has — everything a plan added tied for lowest.
  */
-export function lowestLevelMods(data: PatchData, item: ItemState): string[] {
-  const placed = [...item.prefixes, ...item.suffixes].filter((p) => !p.fractured);
+export function lowestLevelMods(data: PatchData, item: ItemState, side?: AffixType): string[] {
+  // With `side` (an Erasure omen stacked on Whittling — a ruling, see `ChaosOmen`) only that side's
+  // mods compete for "lowest".
+  const sideMods = side === 'prefix' ? item.prefixes : side === 'suffix' ? item.suffixes : [...item.prefixes, ...item.suffixes];
+  const placed = sideMods.filter((p) => !p.fractured);
   const levelOf = (p: PlacedMod): number => {
     const mod = data.mods.get(p.modId);
     const tier = mod?.tiers.find((t) => t.name === p.tierName);
@@ -327,10 +340,17 @@ export function chaosProbability(
 export function chaosRemovalProbability(
   data: PatchData, item: ItemState, removeModId: string, omen: ChaosOmen = 'none',
 ): number {
-  if (omen !== 'whittling') return annulProbability(data, item, removeModId);
+  const side: AffixType | undefined = omen === 'sinistral' || omen === 'whittling-sinistral' ? 'prefix'
+    : omen === 'dextral' || omen === 'whittling-dextral' ? 'suffix' : undefined;
+  const whittles = omen === 'whittling' || omen === 'whittling-sinistral' || omen === 'whittling-dextral';
+  if (!whittles) {
+    // No omen, or an Erasure alone: uniform over the removable mods of the side (a side omen's
+    // Annulment arithmetic is the same — fractured excluded, 0 when the side is empty).
+    return annulProbability(data, item, removeModId, { omen: side === 'prefix' ? 'sinistral' : side === 'suffix' ? 'dextral' : 'none' });
+  }
   const placed = [...item.prefixes, ...item.suffixes].find((p) => p.modId === removeModId);
   if (!placed || placed.fractured === true) return 0;
-  const lowest = lowestLevelMods(data, item);
+  const lowest = lowestLevelMods(data, item, side);
   return lowest.includes(removeModId) ? 1 / lowest.length : 0;
 }
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Mod, PatchData, PlanResult, PlanStep } from '../../engine/src/index.ts';
 import { loadPatch } from '../../engine/src/index.ts';
-import { allowsStep, cheapestEssenceLevel, essenceLevelOf, planExpectedCost, pricesForBase, stepCost } from './cost.ts';
+import { allowsStep, cheapestEssenceLevel, essenceLevelOf, planExpectedCost, pricesForBase, stepAvailable, stepCost, stepIsPriced, stepOmenIds } from './cost.ts';
 import type { Prices } from './cost.ts';
 import { loadPrices } from './loadPrices.ts';
 import { optimizeCost } from './optimize.ts';
@@ -259,5 +259,49 @@ describe('a bone has two grades, priced apart, and the Echoes omen rides on eith
     const noEchoes = { excluded: new Set(['OmenofAbyssalEchoes']) };
     expect(allowsStep(noEchoes, { currency: 'desecrate' })).toBe(true);
     expect(allowsStep(noEchoes, { currency: 'desecrate', echoes: true })).toBe(false);
+  });
+});
+
+// --- Omens of Sinistral / Dextral Erasure on a Chaos Orb (traced 2026-12-10) ------------------------
+// A chaos step carrying `omen: 'sinistral' | 'dextral'` spends the Erasure omen; `whittling-*` spends
+// Whittling AND the Erasure. An unpriced omen makes the step UNAVAILABLE (never free).
+describe('a Chaos Orb with an Erasure omen is priced and gated like any omen step', () => {
+  const sheet: Prices = {
+    currency: { chaos: 2 },
+    omens: { OmenofSinistralErasure: 5, OmenofDextralErasure: 7, OmenofWhittling: 11 },
+  };
+  const without = (id: string): Prices =>
+    ({ ...sheet, omens: Object.fromEntries(Object.entries(sheet.omens).filter(([k]) => k !== id)) });
+
+  it('names the omen each side spends', () => {
+    expect(stepOmenIds({ currency: 'chaos', omen: 'sinistral' })).toEqual(['OmenofSinistralErasure']);
+    expect(stepOmenIds({ currency: 'chaos', omen: 'dextral' })).toEqual(['OmenofDextralErasure']);
+    expect(stepOmenIds({ currency: 'chaos', omen: 'whittling-sinistral' })).toEqual(['OmenofWhittling', 'OmenofSinistralErasure']);
+    expect(stepOmenIds({ currency: 'chaos', omen: 'whittling-dextral' })).toEqual(['OmenofWhittling', 'OmenofDextralErasure']);
+    expect(stepOmenIds({ currency: 'chaos' })).toEqual([]);
+  });
+
+  it('is unavailable when its omen is unpriced', () => {
+    expect(stepIsPriced(without('OmenofSinistralErasure'), { currency: 'chaos', omen: 'sinistral' })).toBe(false);
+    expect(stepAvailable(without('OmenofDextralErasure'), undefined, { currency: 'chaos', omen: 'dextral' })).toBe(false);
+    // The stacked step needs BOTH omens.
+    expect(stepIsPriced(without('OmenofWhittling'), { currency: 'chaos', omen: 'whittling-sinistral' })).toBe(false);
+    expect(stepIsPriced(without('OmenofSinistralErasure'), { currency: 'chaos', omen: 'whittling-sinistral' })).toBe(false);
+    // The other side's omen does not stand in for it.
+    expect(stepIsPriced(without('OmenofSinistralErasure'), { currency: 'chaos', omen: 'dextral' })).toBe(true);
+  });
+
+  it('costs the orb plus the omen when priced', () => {
+    expect(stepIsPriced(sheet, { currency: 'chaos', omen: 'sinistral' })).toBe(true);
+    expect(stepCost(sheet, { currency: 'chaos', omen: 'sinistral' })).toBe(2 + 5);
+    expect(stepCost(sheet, { currency: 'chaos', omen: 'dextral' })).toBe(2 + 7);
+    expect(stepCost(sheet, { currency: 'chaos', omen: 'whittling-dextral' })).toBe(2 + 11 + 7);
+    expect(stepCost(sheet, { currency: 'chaos' })).toBe(2);
+  });
+
+  it('a player who is without the omen excludes the step', () => {
+    const policy = { excluded: new Set(['OmenofSinistralErasure']) };
+    expect(stepAvailable(sheet, policy, { currency: 'chaos', omen: 'sinistral' })).toBe(false);
+    expect(stepAvailable(sheet, policy, { currency: 'chaos', omen: 'dextral' })).toBe(true);
   });
 });

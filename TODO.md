@@ -1058,7 +1058,7 @@ the field, or model the Erasure omens properly as a removal constraint (the chao
 Sinistral/Dextral Annulment, which `annulProbability` already does). `stepOmenIds` now carries that
 warning at the call site.
 
-**Planned in §27** (ladder planner), phases 0–1.
+**Planned in §27** (ladder planner), phases 0–1. **Phase 0 done 2026-12-10:** the Erasure omens are traced, priced by the bot and modelled in `chaosRemovalProbability` / `stepOmenIds` (`omen: 'sinistral' | 'dextral' | 'whittling-sinistral' | 'whittling-dextral'`); the step planners and the MDP still do not emit them (phase 1).
 
 ---
 
@@ -1613,7 +1613,7 @@ win by starting over, and the player should see that rather than be told a rule.
 
 ### Phases — each measured; a phase that changes no answer is reverted (§5d, §14a)
 
-0. **Price and trace the Erasure omens.** Neither Sinistral nor Dextral Erasure is in `prices.json`'s
+0. **DONE 2026-12-10 — Price and trace the Erasure omens.** Traced (ids `OmenOnChaosPrefix` / `OmenOnChaosSuffix`; stacking, fractured and empty-side behaviour untraced, so rulings), priced (`OMEN_KEYS`; both lines on the Ritual feed), modelled (`ChaosOmen`, `chaosRemovalProbability`, `stepOmenIds`) and tested; no planner emits them yet. Was: Neither Sinistral nor Dextral Erasure is in `prices.json`'s
    omens (Whittling is, via poe.ninja `type=Ritual`). Trace exact text and internal ids on poe2db
    first — §12 had Whittling's mechanic wrong until it was traced.
 1. **Erasure in the step planners** (closes §12c): a removal constraint on a chaos step, the chaos

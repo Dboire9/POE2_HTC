@@ -5585,3 +5585,68 @@ many of its states read alike to every rule. Why: engineering-notes, "Check my m
   assumption note, the "≥ x" unconverged display, the stacked mobile columns, the warm-start fetch and
   the cache headers are verified by jsdom and reading only. jsdom has no layout engine and no network,
   so responsive behaviour and caching in particular are untested by anything here.
+
+## Standard vs Exhaustive on the build-up set (TODO 34) (2026-12-10)
+
+`scripts/standard-ceiling.mts`: the 24 build-up crafts of `scripts/build-up.mts` (Wands, Rings, Amulets,
+Body Armour (str); second and first tier; 4, 5 and 6 targets; white base, item level 82), the two streamer
+items, and the five-T1 Wand of `scripts/method-check.mts` — 27 crafts. Each through `runSolve`
+(`kind: 'lab'`) at `limitsFor('standard')` and at `limitsFor('exhaustive')`, bones as priced. Sheet
+`prices.json` `updated` 2026-11-26 (the day before the case was found, so the numbers are comparable);
+machine `nproc` 16.
+
+```
+npx tsx scripts/standard-ceiling.mts --effort standard --out std1.jsonl      # one process, nothing else running
+npx tsx scripts/standard-ceiling.mts --effort exhaustive --only <name> --out x.jsonl   # three processes at once
+```
+
+Standard was run alone (one process, sequential, 131 s in all). Exhaustive was split over three processes.
+The three crafts that ran past 15 s at Standard (Wand 5 T1, Wands x6 T1, Amulets x6 T1) were run again alone:
+same answers, 20.8 / 22.9 / 20.4 s. Peak memory seen with the three Exhaustive processes running: about
+3.5 GB used on the machine. Seconds are wall time of the whole `runSolve`; the 15 s clock is not the whole
+solve (a Standard solve that ends on the clock took about 21 s).
+
+| Craft | Standard | s | states | Exhaustive | s | states | Ratio | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Wands x4 T2 | 3530.467840929227 | 0.5 | 2737 | 3530.467840929227 | 0.7 | 2737 |  | same |
+| Wands x5 T2 | 29683.119231583838 | 1.3 | 6557 | 29683.119231583838 | 1.3 | 6557 |  | same |
+| Wands x6 T2 | 99058.74268683852 | 6.6 | 15729 | 99058.74268683852 | 8.0 | 15729 |  | same |
+| Wands x4 T1 | 20748.544604688264 | 0.5 | 2737 | 20748.544604688264 | 0.7 | 2737 |  | same |
+| Wands x5 T1 | 144713.84191762176 | 1.8 | 6557 | 144713.84191762176 | 2.2 | 6557 |  | same |
+| Wands x6 T1 | 851556.4618109693 | 21.6 | 15729 | 851556.4618109693 | 21.7 | 15729 |  | same |
+| Rings x4 T2 | 3708.438832184838 | 0.5 | 3413 | 3708.438832184838 | 0.6 | 3413 |  | same |
+| Rings x5 T2 | 12830.477155312914 | 1.3 | 8169 | 12830.477155312914 | 1.3 | 8169 |  | same |
+| Rings x6 T2 | 32690.22286246324 | 5.1 | 27909 | 32690.22286246324 | 5.1 | 27909 |  | same |
+| Rings x4 T1 | 15916.957090266693 | 0.5 | 3413 | 15916.957090266693 | 0.5 | 3413 |  | same |
+| Rings x5 T1 | 52305.92831758169 | 1.3 | 8169 | 52305.92831758169 | 1.6 | 8169 |  | same |
+| Rings x6 T1 | 138228.02507434128 | 6.0 | 27909 | 138228.02507434128 | 5.9 | 27909 |  | same |
+| Amulets x4 T2 | 9448.098971450927 | 0.6 | 3413 | 9448.098971450927 | 0.7 | 3413 |  | same |
+| Amulets x5 T2 | 34609.74795490087 | 1.8 | 8169 | 34609.74795490087 | 1.5 | 8169 |  | same |
+| Amulets x6 T2 | 79368.4476295663 | 8.4 | 27909 | 79368.4476295663 | 8.0 | 27909 |  | same |
+| Amulets x4 T1 | 44034.802876453374 | 0.6 | 3413 | 44034.802876453374 | 0.6 | 3413 |  | same |
+| Amulets x5 T1 | 103535.61165995822 | 2.3 | 8169 | 103535.61165995822 | 2.2 | 8169 |  | same |
+| Amulets x6 T1 | 383227.5620227568 | 21.9 | 27909 | 383227.5620227568 | 20.6 | 27909 |  | same |
+| Body_Armours_str x4 T2 | 1373.5849048636533 | 0.4 | 2737 | 1373.5849048636533 | 0.6 | 2737 |  | same |
+| Body_Armours_str x5 T2 | 4903.244598697473 | 1.2 | 6557 | 4903.244598697473 | 1.3 | 6557 |  | same |
+| Body_Armours_str x6 T2 | 16521.95119393907 | 3.6 | 15729 | 16521.95119393907 | 4.3 | 15729 |  | same |
+| Body_Armours_str x4 T1 | 8334.302970370707 | 0.5 | 2737 | 8334.302970370707 | 0.6 | 2737 |  | same |
+| Body_Armours_str x5 T1 | 23291.14223681006 | 1.7 | 6557 | 23291.14223681006 | 2.2 | 6557 |  | same |
+| Body_Armours_str x6 T1 | 92810.10694856285 | 8.9 | 15729 | 92810.10694856285 | 9.8 | 15729 |  | same |
+| streamer item 1 (Maelström Twirl) | 254889.81739434766 | 3.0 | 15729 | 254889.81739434766 | 5.6 | 15729 |  | same |
+| streamer item 9 (Morbid Bane) | 14866.526862843997 | 3.2 | 15729 | 14866.526862843997 | 3.8 | 15729 |  | same |
+| Wand 5 T1 (method-check) | ≤ 22845098.328203786 (no bones) | 20.8 | 1345 | 970748.5845755615 | 32.9 | 6557 | 23.53x | CEILING |
+
+Summary.
+
+- **1 of 27 crafts** answers a ceiling at Standard: the five-T1 Wand, **≤ 22,845,098.33 ex** (the plan without
+  Desecration, 1,345 states, 20.8 s; again 20.8 s on the second run) against **970,748.58 ex** exact at
+  Exhaustive (6,557 states, 32.9 s): ratio **23.53x**. The known case reproduces: the sheet moved no number
+  of it since 2026-11-26. With one ceiling, the worst and the median ratio are both 23.53x.
+- The other 26 crafts settle exactly at Standard, to the last digit the same as at Exhaustive. None settled at
+  Standard and differed at Exhaustive; none was left without a number by either effort; none is a ceiling at
+  both.
+- Surprising: the Wand that falls back is not the biggest solve. Wands x6 T1 and Amulets x6 T1 (15,729 and
+  27,909 states) take 20 to 23 s at Standard and still settle exactly, so the 15 s clock does not cut a solve
+  that is converging. The five-T1 Wand has the same 6,557 states as Wands x5 T1 (settled in 1.8 s) but is the
+  slowest to converge once Desecration is in (32.9 s at Exhaustive), so Standard gives up on it and returns the
+  bone-free ceiling (1,345 states). The sheet has not moved the case: 970,749 and about 22.8M reproduce.

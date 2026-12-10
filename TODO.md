@@ -1811,6 +1811,13 @@ Standard while Exhaustive settles, and by how much. Then choose: a longer Standa
 fall back, a note on a bone-free ceiling ("Exhaustive may find a much cheaper plan"), or the bone solve
 seeded harder so it settles within Standard.
 
+Measured 2026-12-10 (docs/validation.md, "Standard vs Exhaustive on the build-up set (TODO 34)", sheet
+2026-11-26): of 27 crafts (the 24 build-up crafts, two streamer items, the five-T1 Wand) **only the five-T1
+Wand** answers a ceiling at Standard (22,845,098 ex without Desecration, 20.8 s) where Exhaustive settles
+exactly (970,749 ex, 32.9 s): 23.53x. The other 26 settle exactly at Standard and match Exhaustive to the
+last digit; none was left without a number. Still OPEN: the ceiling is rare in this set but the one case is
+large. `scripts/standard-ceiling.mts` reruns it.
+
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 
 The definition written on 2026-09-01 was: §7 the docs describe the app that exists, §8 prices refresh

@@ -5669,3 +5669,62 @@ plan without Desecration settled exactly and finishes the craft (a ceiling in ha
   Exhaustive's 20,000,000, in the same 6,557 states and ~20 s.
 - **On the sheet of 2026-12-07 the Wand gives no number at Standard (32 s), with or without the fix** — a
   different case from this one (no ceiling is in hand there); not investigated here.
+
+## The ladder planner against the MDP (2026-12-10; TODO 27, phase 2)
+
+`ladderFromItem` (`packages/optimizer/src/ladder*.ts`, design in `docs/ladder-design.md`): the cheapest craft that
+never risks a locked mod other than the last one locked, solved exactly, with today's moves only (Exalted Orbs at
+every priced strength and side omen, Annulments with a side omen, plain Chaos). Without Whittling or Erasure it is
+a sub-policy-class of the MDP, so **ladder >= MDP is a machine check: any violation is a bug**. Run:
+`npx tsx scripts/ladder.mts <dir holding the sheet> 4 1e-8`, alone, on the 2026-11-26 sheet (`prices.json` of
+commit 37090bd, read from a scratch directory, the repo's sheet untouched); `nproc` 16. Each craft starts from an
+EMPTY RARE at item level 82 (the ladder starts from a Rare; the MDP is asked the same question, no restart).
+Targets are the build-up lists of `scripts/build-up.mts`: the first two prefixes and two suffixes of the base, at
+their second and first tier.
+
+| craft | ladder E | MDP E | ratio | states | ladder s | MDP s | feasible |
+|---|---|---|---|---|---|---|---|
+| Wands x4 T2 | 263,267.6753 | 79,186.9806 | 3.3246 | 1,016 | 1.36 | 6.42 | exact |
+| Wands x4 T1 | 950,971.0930 | 247,852.4809 | 3.8368 | 1,016 | 8.51 | 24.99 | exact |
+| Rings x4 T2 | 389,807.9224 | 55,691.0587 | 6.9995 | 1,016 | 0.99 | 8.28 | exact |
+| Rings x4 T1 | 1,366,137.5782 | 173,670.4458 | 7.8663 | 1,016 | 3.50 | 16.54 | exact |
+| Amulets x4 T2 | 746,783.5233 | 128,845.0155 | 5.7960 | 1,016 | 2.32 | 10.56 | exact |
+| Amulets x4 T1 | 2,674,150.2649 | 311,802.5095 | 8.5764 | 1,016 | 8.44 | 28.57 | exact |
+
+**GATE PASSED: ladder >= MDP in all six crafts** (ratios 3.3x to 8.6x). The big savings are not expected before
+phase 3; the ladder pays here for refusing every move that could take a locked mod. The five- and six-target
+crafts (Wands, Rings and Amulets, T2 and T1: 12 crafts; `scripts/ladder.mts <dir> 5` and `6`) have **no legal ladder** — `feasible: false`, 3,316 and
+12,040 states searched in 0.2 and 0.6 s — while the MDP solves them. The cause was not traced craft by craft; the
+witness lists, for the start state, each move and why it fails. 12,040 states for six targets at 3/3 is the
+design's count (section 4), reached by the forward search.
+
+**Solver choice.** `solveLattice` (the MDP's value iteration) on the ladder lattice, no `ladderSolve.ts`.
+Same answers at tolerance 1e-8 and 1e-12 to 2e-11 relative (Wands x4 T1: 950,971.09298 and 950,971.09300), 0.5 s
+for a 314-state three-target Wand, 1.0 to 8.5 s for the 1,016-state crafts above. Renumbering the states so the
+goal side has the low indices (to make each sweep carry progress further) changed no time (Wands x3 T2 0.46 to 0.50 s
+and Rings x4 T2 1.27 to 1.30 s, both ways, interleaved twice) and was dropped.
+
+**Hand-computed fixture** (design section 9; `ladder.test.ts`, exact to 1e-9): F2 (two prefixes, one suffix)
+ladder 28/3 against MDP 7; the values of the states the policy reaches (bj 8, baj 7, b0 19/3, aj 48/5, a0 7.4,
+s0j 9.8); with the side-Annulment omen at 0 the ladder is 20/3 against 16/3, at 0.5 22/3 against 37/6; F1 (one
+slot a side) equal at 20/3.
+
+**Monte Carlo** (`ladderReplay.test.ts`, the MDP replay's own dice through `createItemDraws`; frozen sheet for real
+data). `lockedLostBeyondLast`, `unmodelled` and `offPlan` are 0 in every run.
+
+- F2, 60,000 crafts, seed 7: mean 9.3727 against 9.3333 exact, SE 0.0272 (z = 1.45); falls per craft 1.1787
+  against the model's 1.1667; seven (state, move) pairs seen 1,000 times, worst |z| 2.36.
+- A craft with an off-tier roll (a blocked target) and a held mod, and a craft whose best move is a plain Chaos
+  (40,000 crafts): each within 3 SE of the exact value, every (state, move) pair seen 1,000 times within 4 SE.
+- Real data, a Wand (Mana and Spell Damage prefixes, Intelligence suffix, one tier below the top), item level 82,
+  empty Rare, frozen sheet: ladder 68,359.86 ex against MDP 57,970.97; 20,000 crafts, seed 21: mean 68,755.31, SE
+  346.60 (z = 1.14); falls per craft 17.82 against the model's 17.76; 16 (state, move) pairs, worst |z| 2.17.
+  The `junkFamilies` mean-field is in play here and did not separate from the dice at this size.
+
+**Mutation checks** (each made, the two test files run, undone): a move may lose any locked mod, 11 of 18 tests
+failed; legality guards the first locked mod instead of the last, 9; a loss does not pop the stack, 11; a landing
+goes under the stack, 9; the lattice keeps illegal moves, 11; the worst start order is taken, 1; the replay does
+not pop on a loss, 4; a side Annulment ignores its side in the replay, 4; the replay's Chaos removes nothing, 1
+(of 19; it survived the first 18 until a craft whose best move is a Chaos was added); each of the three counters
+disabled in turn (`lockedLostBeyondLast`, `unmodelled`, `offPlan`), 1 each (of 20; they survived until a test
+fed the replay a policy with an illegal move, an outcome the model lacks, and a state with no move).

@@ -8,6 +8,10 @@ export type {
   OptimizedPlan, OptimizeOptions, OptimizeCostOptions, CostedPlan, AddCurrency,
   TierTarget, ParetoPlan, ParetoResult, OptimizeParetoOptions,
 } from './optimize.ts';
+export { ladderFromItem, DEFAULT_MAX_STATES } from './ladder.ts';
+export type {
+  LadderOptions, LadderResult, LadderRung, LadderCase, LadderWitness, LadderOutcomeKind, LadderReplayOptions, LadderReplayReport,
+} from './ladder.ts';
 export { NO_SPARE } from './slots.ts';
 export type { Spare } from './slots.ts';
 export { alternativesFromWhite, alternativesFromItem, compareCloseness } from './alternatives.ts';

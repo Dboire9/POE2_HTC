@@ -18,6 +18,7 @@ what enforces it, in `docs/copy-audit.md`. The entries dated up to 2026-09-23 we
 - [Data pipeline and what ships](#data-pipeline-and-what-ships)
 - [Reading real items: pastes, profiles, streamer gear](#reading-real-items-pastes-profiles-streamer-gear)
 - [The MDP solver (true expected cost)](#the-mdp-solver-true-expected-cost)
+- [The ladder planner (never risk a locked mod)](#the-ladder-planner-never-risk-a-locked-mod)
 - [The step planners](#the-step-planners)
 - [Prices](#prices)
 - [The app](#the-app)
@@ -1079,6 +1080,62 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   iteration at a tight tolerance is the referee, not either solve's `exact`**: on one craft the built-up
   and plain numbers parted by 0.3%, both `exact`, and value iteration at 1e-12 sided with the build-up —
   the OLD two-phase solve had stopped on a dearer policy (TODO 29).
+
+## The ladder planner (never risk a locked mod)
+
+Built 2026-12-10 (TODO 27, phase 2). The design, its proofs and the worked numbers are in
+`docs/ladder-design.md`; this is the part that has to survive a refactor. Files: `ladderState.ts` (state and
+legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the no-ladder witness),
+`ladderReplay.ts` (Monte Carlo), `ladder.ts` (`ladderFromItem`). No UI and no `solve.ts` request yet.
+
+- **The ladder is the MDP with a legality rule, solved exactly.** Same craft (`resolveProblem`), same moves
+  and odds (`createActionSpace`), same prices; only which moves a state may play differs. With today's moves
+  (Exalts at every strength and side omen, Annulments with a side omen, plain Chaos) a ladder policy is an
+  MDP policy that reads history, so V_ladder >= V_MDP; it is 28/3 against 7 on the worked example and equal
+  on a craft with no spare slot (20/3). The renewal form of TODO 27 (`(c + f E) / p` per rung) is the value
+  of one policy and is wrong whenever a failed attempt does not return to the same state (5.5 where the
+  exact answer is 19/3); it is not used.
+- **The state carries the ORDER of the locked mods**, not (L, Y): after a fall the new "last" is the mod
+  locked before the lost one, and (L, Y) forgets who that is. State = (stack, blocked, jp, js, obstacles);
+  `(mask(stack) | fractured | obstacles, blocked, jp, js)` is an MDP `McState`, which is how the ladder asks
+  `actionsOf` what a move does. The ladder builds its action space WITHOUT the canonicalising encoder: a
+  relabelling inside the stack changes which mod is last.
+- **Legality is net effect:** a move is legal iff every outcome with positive probability loses no locked mod
+  except the last. A Chaos that removes a locked mod and re-adds it at its tier is the same key, hence no
+  loss; one that removes it and adds something else loses it. Without Whittling or Erasure a plain Annulment
+  or Chaos is legal only with one locked mod (or none); a side Annulment only when that side holds no locked
+  mod but the last. Exalts never remove anything.
+- **A landing pushes, a loss pops.** Any target that lands is pushed (not only the one aimed at), so the
+  lattice holds every order the dice can produce. Only states reachable under legal moves exist: a state is
+  found by forward search from the start, never enumerated (12,040 states for six targets at 3/3 against
+  the MDP's 2,916).
+- **No legal ladder is an answer, not an error:** `feasible: false`, the reason, and a witness listing each
+  move of the start with why it is out ("could remove A, locked and not the last"; "never changes the item").
+  Measured 2026-12-10 on the 2026-11-26 sheet: 5 and 6 target Wands at T2 have none. The likely cause is
+  the legality rule itself (a junk mod on a side holding two locked mods is removed only by a move that could
+  take a locked one); the witness names it per craft, and no craft was traced by hand. Removing that
+  limit is what phase 3 (Whittling, Erasure) is for.
+- **Held targets: the order is a free choice.** With k >= 2 target mods already on the item the lattice has
+  k! start states and the best one is reported (`startOrders` lists all, at most 720).
+- **Refuses, by name:** below Rare, a craft that needs a Desecration or carries a bone-placed mod, a target
+  only an essence or a bone can place, more than six held targets, and everything `resolveProblem` refuses.
+  Past `maxStates` (400,000) it refuses rather than approximate.
+- **The solver is the MDP's value iteration, unchanged** (`solveLattice` on a lattice built by
+  `ladderLattice.ts`, which needed only `SolveProblem`, a `Pick` of the three problem fields it reads). A
+  dedicated solver (`ladderSolve.ts`, policy iteration with exact evaluation) was weighed against the
+  measurement and not built: the time is the sweeps of the unchanged solver (the same behaviour the MDP's
+  value iteration has on a craft that costs ~1e6 ex), not the lattice. Measured 2026-12-10, alone, 2026-11-26 sheet: 314 states 0.5 s
+  (3-target Wand T2), 1,016 states 1.3 s (Rings x4 T2) to 8.8 s (Wands x4 T1), the same answer at 1e-8 and
+  1e-12 to 2e-11 relative; a state-order flip (goal side to the low indices) changed nothing. Revisit if
+  phase 3's class lattice makes a feasible craft slow.
+- **The replay checks supports, not just means** (`ladderReplay.ts`, the MDP replay's own dice through
+  `createItemDraws`): `lockedLostBeyondLast`, `unmodelled` and `offPlan` must be 0, and every (state, move)
+  pair seen 1,000 times must match the model's outcome odds within 4 SE. The table is what localises a
+  disagreement to a state and a move; a mean 3% off does not. The `junkFamilies` mean-field is inherited
+  (exact when the craft has one junk family, as in the fixtures; the real-data craft agrees within 3 SE).
+- **The two byte-identical extractions** that made this possible: `prob1` out of `buildLattice`
+  (`markovLattice.ts`) and `createItemDraws` out of `replayPolicy` (`markovReplay.ts`). Both were held by
+  `markovSplit.test.ts`, `markovReplay.test.ts` and the siblings and throwaway fixtures, unchanged.
 
 ## The step planners
 

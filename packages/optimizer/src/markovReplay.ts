@@ -159,128 +159,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   const limits = limitsOf(start.base);
   const level = start.level;
 
-  /*
-   * The normal pool, flattened once: prefixes then suffixes, each mod with its families as small
-   * integers. A replay rolls millions of times, and deciding "is this family on the item?" by string
-   * lookup for every mod of every roll was most of its cost.
-   */
-  const famIndex = new Map<string, number>();
-  const famsOf = (mod: Mod): number[] => familiesOf(mod).map((f) => {
-    let k = famIndex.get(f);
-    if (k === undefined) { k = famIndex.size; famIndex.set(f, k); }
-    return k;
-  });
-  const poolIds = [...start.base.pools.normal.prefixes, ...start.base.pools.normal.suffixes];
-  const nPrefix = start.base.pools.normal.prefixes.length;
-  const poolMods = poolIds.map((id) => resolveMod(data, id));
-  const poolFams = poolMods.map(famsOf);
-  const placedFams = new Map<string, readonly number[]>();
-  const famsOfPlaced = (modId: string): readonly number[] => {
-    let f = placedFams.get(modId);
-    if (!f) { f = famsOf(resolveMod(data, modId)); placedFams.set(modId, f); }
-    return f;
-  };
-  // Sized after every pool family is indexed; a held mod from outside the pool can add a few more.
-  let occupied = new Uint8Array(famIndex.size + 16);
-  const scratch = new Float64Array(poolMods.length);
-
-  /** How many mods a side holds at a rarity: none on a white item, one when Magic, the base's own cap when Rare. */
-  const capOf = (rarity: Rarity, side: AffixType): number =>
-    (rarity === 'rare' ? (side === 'prefix' ? limits.prefixes : limits.suffixes) : rarity === 'magic' ? 1 : 0);
-
-  /** Every pool mod's weight inside [floor, item level] — the window `modTierWeight` sums — once per floor. */
-  const weightCache = new Map<number, Float64Array>();
-  const weightsAt = (floor: number): Float64Array => {
-    let w = weightCache.get(floor);
-    if (!w) { w = Float64Array.from(poolMods, (m) => modTierWeight(m, floor, level)); weightCache.set(floor, w); }
-    return w;
-  };
-
-  /**
-   * One random mod by weight from the open sides, the game's way: every family already on the item is
-   * out of the draw, the junk's included — which is exactly the part the lattice cannot see.
-   * `undefined` when nothing at all can roll.
-   */
-  const add = (item: ItemState, floor: number, side: AffixType | undefined, into: Rarity): ItemState | undefined => {
-    const onItem = [...item.prefixes, ...item.suffixes];
-    for (const p of onItem) {
-      for (const f of famsOfPlaced(p.modId)) {
-        if (f >= occupied.length) { const grown = new Uint8Array(f * 2 + 16); grown.set(occupied); occupied = grown; }
-        occupied[f] = 1;
-      }
-    }
-    const weights = weightsAt(floor);
-    const prefixOpen = side !== 'suffix' && item.prefixes.length < capOf(into, 'prefix');
-    const suffixOpen = side !== 'prefix' && item.suffixes.length < capOf(into, 'suffix');
-    let total = 0;
-    for (let i = 0; i < poolMods.length; i++) {
-      let w = (i < nPrefix ? prefixOpen : suffixOpen) ? weights[i]! : 0;
-      if (w > 0) for (const f of poolFams[i]!) if (occupied[f] === 1) { w = 0; break; }
-      scratch[i] = w;
-      total += w;
-    }
-    for (const p of onItem) for (const f of famsOfPlaced(p.modId)) occupied[f] = 0;
-    if (total <= 0) return undefined;
-    let r = rng() * total;
-    // The last mod with any weight takes whatever floating-point residue survives the loop — the draw an
-    // exact comparison would have made anyway.
-    let pick = -1;
-    for (let i = 0; i < poolMods.length; i++) {
-      if (scratch[i]! <= 0) continue;
-      pick = i;
-      r -= scratch[i]!;
-      if (r < 0) break;
-    }
-    const mod = poolMods[pick]!;
-    const placed: PlacedMod = { modId: mod.id, tierName: pickTier(mod, floor) };
-    if (valued.has(mod.id)) rolled.set(placed, rollValue(mod, placed.tierName));
-    return place(item, pick < nPrefix ? 'prefix' : 'suffix', placed, into);
-  };
-
-  /** A value inside the tier's range for its first stat, uniformly — whole numbers when the range is. */
-  const rollValue = (mod: Mod, tierName: string): number => {
-    const range = mod.tiers.find((t) => t.name === tierName)?.ranges[0];
-    const lo = range?.[0] ?? 0;
-    const hi = range?.[1] ?? lo;
-    return Number.isInteger(lo) && Number.isInteger(hi) ? lo + Math.floor(rng() * (hi - lo + 1)) : lo + rng() * (hi - lo);
-  };
-
-  /** Which tier the mod lands at, by tier weight inside the window — it decides present or blocked. */
-  const pickTier = (mod: Mod, floor: number): string => {
-    let r = rng() * modTierWeight(mod, floor, level);
-    let last = '';
-    for (const t of mod.tiers) {
-      if (t.ilvl < floor || t.ilvl > level || t.weight <= 0) continue;
-      last = t.name;
-      r -= t.weight;
-      if (r < 0) return t.name;
-    }
-    return last;
-  };
-
-  const place = (item: ItemState, side: AffixType, placed: PlacedMod, rarity: Rarity): ItemState => ({
-    ...item,
-    rarity,
-    prefixes: side === 'prefix' ? [...item.prefixes, placed] : item.prefixes,
-    suffixes: side === 'suffix' ? [...item.suffixes, placed] : item.suffixes,
-  });
-
-  /**
-   * One uniformly random removable mod gone, optionally from one side only (an Annulment omen) — or, with
-   * `lowest`, only from the mods an Omen of Whittling would take: the lowest-level ones on the real tiers
-   * they rolled (`lowestLevelMods`), uniformly among the tied.
-   */
-  const remove = (item: ItemState, side?: AffixType, lowest?: ReadonlySet<string>): ItemState => {
-    const slots: [AffixType, number][] = [];
-    const takes = (p: PlacedMod): boolean => !p.fractured && (!lowest || lowest.has(p.modId));
-    if (side !== 'suffix') item.prefixes.forEach((p, i) => { if (takes(p)) slots.push(['prefix', i]); });
-    if (side !== 'prefix') item.suffixes.forEach((p, i) => { if (takes(p)) slots.push(['suffix', i]); });
-    if (slots.length === 0) return item;
-    const [sd, drop] = slots[Math.floor(rng() * slots.length)]!;
-    return sd === 'prefix'
-      ? { ...item, prefixes: item.prefixes.filter((_, i) => i !== drop) }
-      : { ...item, suffixes: item.suffixes.filter((_, i) => i !== drop) };
-  };
+  const { add, remove, place, pickTier, capOf } = createItemDraws(data, start, rng, valued, rolled);
 
   /** The mod a Desecration placed: marked by the bone, or from the desecrated pool (`classifyStart`'s rule). */
   const isFlagged = (p: PlacedMod): boolean => p.desecrated === true || data.mods.get(p.modId)?.source === 'desecrated';
@@ -580,4 +459,138 @@ export function percentiles(xs: readonly number[]): number[] {
   const sorted = [...xs].sort((a, b) => a - b);
   if (sorted.length === 0) return [];
   return Array.from({ length: 101 }, (_, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))]!);
+}
+
+/** The real-item dice the replays share: one random mod by weight, one removal, where a tier lands. Extracted
+ *  unchanged from `replayPolicy` (2026-12-10) so the ladder replay rolls EXACTLY the same dice as the MDP's. */
+export function createItemDraws(
+  data: PatchData, start: ItemState, rng: () => number,
+  valued: ReadonlySet<string>, rolled: WeakMap<PlacedMod, number>,
+) {
+  const limits = limitsOf(start.base);
+  const level = start.level;
+
+/*
+ * The normal pool, flattened once: prefixes then suffixes, each mod with its families as small
+ * integers. A replay rolls millions of times, and deciding "is this family on the item?" by string
+ * lookup for every mod of every roll was most of its cost.
+ */
+const famIndex = new Map<string, number>();
+const famsOf = (mod: Mod): number[] => familiesOf(mod).map((f) => {
+  let k = famIndex.get(f);
+  if (k === undefined) { k = famIndex.size; famIndex.set(f, k); }
+  return k;
+});
+const poolIds = [...start.base.pools.normal.prefixes, ...start.base.pools.normal.suffixes];
+const nPrefix = start.base.pools.normal.prefixes.length;
+const poolMods = poolIds.map((id) => resolveMod(data, id));
+const poolFams = poolMods.map(famsOf);
+const placedFams = new Map<string, readonly number[]>();
+const famsOfPlaced = (modId: string): readonly number[] => {
+  let f = placedFams.get(modId);
+  if (!f) { f = famsOf(resolveMod(data, modId)); placedFams.set(modId, f); }
+  return f;
+};
+// Sized after every pool family is indexed; a held mod from outside the pool can add a few more.
+let occupied = new Uint8Array(famIndex.size + 16);
+const scratch = new Float64Array(poolMods.length);
+
+/** How many mods a side holds at a rarity: none on a white item, one when Magic, the base's own cap when Rare. */
+const capOf = (rarity: Rarity, side: AffixType): number =>
+  (rarity === 'rare' ? (side === 'prefix' ? limits.prefixes : limits.suffixes) : rarity === 'magic' ? 1 : 0);
+
+/** Every pool mod's weight inside [floor, item level] — the window `modTierWeight` sums — once per floor. */
+const weightCache = new Map<number, Float64Array>();
+const weightsAt = (floor: number): Float64Array => {
+  let w = weightCache.get(floor);
+  if (!w) { w = Float64Array.from(poolMods, (m) => modTierWeight(m, floor, level)); weightCache.set(floor, w); }
+  return w;
+};
+
+/**
+ * One random mod by weight from the open sides, the game's way: every family already on the item is
+ * out of the draw, the junk's included — which is exactly the part the lattice cannot see.
+ * `undefined` when nothing at all can roll.
+ */
+const add = (item: ItemState, floor: number, side: AffixType | undefined, into: Rarity): ItemState | undefined => {
+  const onItem = [...item.prefixes, ...item.suffixes];
+  for (const p of onItem) {
+    for (const f of famsOfPlaced(p.modId)) {
+      if (f >= occupied.length) { const grown = new Uint8Array(f * 2 + 16); grown.set(occupied); occupied = grown; }
+      occupied[f] = 1;
+    }
+  }
+  const weights = weightsAt(floor);
+  const prefixOpen = side !== 'suffix' && item.prefixes.length < capOf(into, 'prefix');
+  const suffixOpen = side !== 'prefix' && item.suffixes.length < capOf(into, 'suffix');
+  let total = 0;
+  for (let i = 0; i < poolMods.length; i++) {
+    let w = (i < nPrefix ? prefixOpen : suffixOpen) ? weights[i]! : 0;
+    if (w > 0) for (const f of poolFams[i]!) if (occupied[f] === 1) { w = 0; break; }
+    scratch[i] = w;
+    total += w;
+  }
+  for (const p of onItem) for (const f of famsOfPlaced(p.modId)) occupied[f] = 0;
+  if (total <= 0) return undefined;
+  let r = rng() * total;
+  // The last mod with any weight takes whatever floating-point residue survives the loop — the draw an
+  // exact comparison would have made anyway.
+  let pick = -1;
+  for (let i = 0; i < poolMods.length; i++) {
+    if (scratch[i]! <= 0) continue;
+    pick = i;
+    r -= scratch[i]!;
+    if (r < 0) break;
+  }
+  const mod = poolMods[pick]!;
+  const placed: PlacedMod = { modId: mod.id, tierName: pickTier(mod, floor) };
+  if (valued.has(mod.id)) rolled.set(placed, rollValue(mod, placed.tierName));
+  return place(item, pick < nPrefix ? 'prefix' : 'suffix', placed, into);
+};
+
+/** A value inside the tier's range for its first stat, uniformly — whole numbers when the range is. */
+const rollValue = (mod: Mod, tierName: string): number => {
+  const range = mod.tiers.find((t) => t.name === tierName)?.ranges[0];
+  const lo = range?.[0] ?? 0;
+  const hi = range?.[1] ?? lo;
+  return Number.isInteger(lo) && Number.isInteger(hi) ? lo + Math.floor(rng() * (hi - lo + 1)) : lo + rng() * (hi - lo);
+};
+
+/** Which tier the mod lands at, by tier weight inside the window — it decides present or blocked. */
+const pickTier = (mod: Mod, floor: number): string => {
+  let r = rng() * modTierWeight(mod, floor, level);
+  let last = '';
+  for (const t of mod.tiers) {
+    if (t.ilvl < floor || t.ilvl > level || t.weight <= 0) continue;
+    last = t.name;
+    r -= t.weight;
+    if (r < 0) return t.name;
+  }
+  return last;
+};
+
+const place = (item: ItemState, side: AffixType, placed: PlacedMod, rarity: Rarity): ItemState => ({
+  ...item,
+  rarity,
+  prefixes: side === 'prefix' ? [...item.prefixes, placed] : item.prefixes,
+  suffixes: side === 'suffix' ? [...item.suffixes, placed] : item.suffixes,
+});
+
+/**
+ * One uniformly random removable mod gone, optionally from one side only (an Annulment omen) — or, with
+ * `lowest`, only from the mods an Omen of Whittling would take: the lowest-level ones on the real tiers
+ * they rolled (`lowestLevelMods`), uniformly among the tied.
+ */
+const remove = (item: ItemState, side?: AffixType, lowest?: ReadonlySet<string>): ItemState => {
+  const slots: [AffixType, number][] = [];
+  const takes = (p: PlacedMod): boolean => !p.fractured && (!lowest || lowest.has(p.modId));
+  if (side !== 'suffix') item.prefixes.forEach((p, i) => { if (takes(p)) slots.push(['prefix', i]); });
+  if (side !== 'prefix') item.suffixes.forEach((p, i) => { if (takes(p)) slots.push(['suffix', i]); });
+  if (slots.length === 0) return item;
+  const [sd, drop] = slots[Math.floor(rng() * slots.length)]!;
+  return sd === 'prefix'
+    ? { ...item, prefixes: item.prefixes.filter((_, i) => i !== drop) }
+    : { ...item, suffixes: item.suffixes.filter((_, i) => i !== drop) };
+};
+  return { add, remove, place, pickTier, capOf };
 }

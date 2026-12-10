@@ -202,46 +202,51 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     const gi = idxOfState.get(k);
     if (gi !== undefined) { isGoalIdx[gi] = 1; finishCost[gi] = fillCostOf(decodeState(k)); }
   }
-  const prob1 = (withRestart: boolean): Uint8Array => {
-    const inS = new Uint8Array(N).fill(1);
-    const reachable = new Uint8Array(N);
-    for (let round = 0; round < N; round++) {
-      reachable.fill(0);
-      for (let i = 0; i < N; i++) if (isGoalIdx[i] === 1 && inS[i] === 1) reachable[i] = 1;
-      for (let changed = true; changed;) {
-        changed = false;
-        for (let i = 0; i < N; i++) {
-          if (reachable[i] === 1 || inS[i] !== 1) continue;
-          for (const act of compiled[i]!) {
-            if (act.isRestart && !withRestart) continue;
-            let escapes = false;
-            let touches = false;
-            for (let j = 0; j < act.to.length; j++) {
-              const to = act.to[j]!;
-              if (inS[to] !== 1) { escapes = true; break; }
-              if (reachable[to] === 1) touches = true;
-            }
-            // Every outcome stays inside S, and at least one of them already reaches the goal.
-            if (!escapes && touches) { reachable[i] = 1; changed = true; break; }
-          }
-        }
-      }
-      let shrank = false;
-      for (let i = 0; i < N; i++) {
-        if (inS[i] === 1 && reachable[i] !== 1) { inS[i] = 0; shrank = true; }
-      }
-      if (!shrank) break;
-    }
-    return inS;
-  };
   const canRestart = opts.restartCost !== undefined;
-  const canReachPushForward = prob1(false);
-  const canReach = canRestart ? prob1(true) : canReachPushForward;
+  const canReachPushForward = prob1(N, compiled, isGoalIdx, false);
+  const canReach = canRestart ? prob1(N, compiled, isGoalIdx, true) : canReachPushForward;
 
   return {
     rarities, allStates, goalKeys, goalKey, idxOfState, N, compiled, cheapestAction, widestOffer,
     isGoalIdx, finishCost, canRestart, canReachPushForward, canReach,
   };
+}
+
+/** The almost-sure reachability fixpoint (Prob1), lifted out of `buildLattice` unchanged so the ladder planner
+ *  can run it over its own lattice: the states from which some policy reaches a goal with probability 1. */
+export function prob1(
+  N: number, compiled: readonly (readonly CompiledAction[])[], isGoalIdx: Uint8Array, withRestart: boolean,
+): Uint8Array {
+  const inS = new Uint8Array(N).fill(1);
+  const reachable = new Uint8Array(N);
+  for (let round = 0; round < N; round++) {
+    reachable.fill(0);
+    for (let i = 0; i < N; i++) if (isGoalIdx[i] === 1 && inS[i] === 1) reachable[i] = 1;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let i = 0; i < N; i++) {
+        if (reachable[i] === 1 || inS[i] !== 1) continue;
+        for (const act of compiled[i]!) {
+          if (act.isRestart && !withRestart) continue;
+          let escapes = false;
+          let touches = false;
+          for (let j = 0; j < act.to.length; j++) {
+            const to = act.to[j]!;
+            if (inS[to] !== 1) { escapes = true; break; }
+            if (reachable[to] === 1) touches = true;
+          }
+          // Every outcome stays inside S, and at least one of them already reaches the goal.
+          if (!escapes && touches) { reachable[i] = 1; changed = true; break; }
+        }
+      }
+    }
+    let shrank = false;
+    for (let i = 0; i < N; i++) {
+      if (inS[i] === 1 && reachable[i] !== 1) { inS[i] = 0; shrank = true; }
+    }
+    if (!shrank) break;
+  }
+  return inS;
 }
 
 export type McLattice = Exclude<ReturnType<typeof buildLattice>, { answer: unknown }>;

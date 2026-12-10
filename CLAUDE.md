@@ -191,6 +191,7 @@ Each was built or weighed, measured and turned down; the notes say why.
 | `tools/refresh/`, `shipMods.ts`, `vite.config.ts`, tablet data, display units | Data pipeline and what ships |
 | pastes, profiles, `resolveMods`, the Streamer gear tab | Reading real items |
 | `markov*.ts` — the model, its speed, how results are read | The MDP solver |
+| `ladder*.ts` — the never-risk-a-locked-mod planner | The ladder planner (and `docs/ladder-design.md`) |
 | `optimize.ts`, `fromItem.ts`, `alternatives.ts`, `leverDp.ts` | The step planners |
 | `prices.json`, `prices.mjs`, `cost.ts`, the price bot | Prices |
 | `src/` panels, Search effort, trade links | The app |

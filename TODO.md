@@ -1549,7 +1549,7 @@ a Desecration's keep order and the Echoes reroll line, the place kept per browse
 - **Spend is the plan's average per move**, not what was paid: a reroll taken or not with the Echoes
   omen is counted at its expected cost either way.
 
-## 27. A ladder planner — design the craft so most states never matter — OPEN, planned 2026-10-28
+## 27. A ladder planner — design the craft so most states never matter — OPEN, planned 2026-10-28 (phases 0 and 2 done 2026-12-10)
 
 **Source.** Belton, "The Ladder Crafting Method" (https://www.youtube.com/watch?v=wLCthzpIrfE, patch
 0.2, April 2025), a perfect Spike Spear; the design below is the maintainer's reading of it
@@ -1578,38 +1578,18 @@ locked mod sits at a STRICTLY higher level than anything the rung can put on the
 lowest-level mod is always the newcomer. Erasure narrows the same test to one side (lowest-level
 SUFFIX), which is how a rung can be legal on one side while the other side holds lower mods.
 
-**Where the invariant bends: ties and high rolls.** A Chaos re-adds from the whole pool, so it can roll
-a mod at or above a locked mod's level (the spear's ilvl-81 flat Fire/Cold/Lightning against the
-ilvl-81 hybrid). Those are not new states, they are the rung's ENUMERATED contingencies: their
-probability comes straight from pool weights at levels ≥ the lowest locked level, and each maps to a
-named recovery (a Whittle coin flip, an Erasure, a side Annulment) that ends back on this rung or ONE
-rung down. If a rung's contingencies cannot all be routed back to this rung or the one below, the rung
-is illegal and the search drops that order.
-
-**Each rung's cost — a renewal, no lattice.** One attempt costs `c` and ends in success (p), a retry
-of this rung (r), or a one-rung fall (f), with p + r + f = 1. A fall re-climbs the rung below, whose
-cost is already known, so
-
-    E(rung k) = (c + f · E(rung k−1 re-entry)) / p
-
-closed form, the same renewal shape the MDP's `evaluateClosedForm` uses. The first rung has an empty
-L and needs no invariant — chaos-spam the rarest mod onto a one-mod item, as the spear does.
-
-**The ladder search — a DP over (locked set, last mod locked).** A fall loses the mod locked MOST
-RECENTLY, so a rung's re-entry cost depends on which mod that was: E(rung k−1 re-entry) is the cost of
-re-landing Y from L \ {Y}. The DP state is therefore (L, Y) — with n ≤ 6 targets, at most 6 · 32 = 192:
-
-    cost(L, Y) = min over legal (X, move) of [ E(rung: L → L ∪ {X} | fall re-lands Y) + cost(L ∪ {X}, X) ]
-    cost(all, ·) = 0
-
-Exact for what it models, small enough to run every order, and it finds "highest level first" and
-"one side first" by itself where they pay — neither is hard-coded. A target set with NO legal ladder
-is reported as such ("this craft cannot be laddered; here is the MDP route") rather than forced.
+**The formulation is in `docs/ladder-design.md` (2026-12-10), which replaces the (L, Y) DP and the per-rung
+closed form that stood here.** The ladder is the MDP with a legality rule — a move is legal iff no outcome
+can take a locked mod other than the last one locked — solved exactly over a state that carries the ORDER of
+the locked mods. The renewal form `(c + f E) / p` is the value of one policy and is wrong when a retry does
+not return to the same state (5.5 against an exact 19/3 on the worked example); the ties and high rolls of
+the first design become states in which a Whittled Chaos is illegal, not modelled falls (design §7). Ties,
+high rolls and mixed-kind lowest classes are refused by the model, never mispriced.
 
 **The MDP stays — as the comparison.** Same craft, both numbers: the ladder (no progress ever lost
-beyond one rung) and the MDP optimum (anything goes, restarts included). The gap is the price of
-safety. On a mirror-tier craft it should be near zero; on a cheap white base or a tablet the MDP may
-win by starting over, and the player should see that rather than be told a rule.
+beyond the last rung) and the MDP optimum (anything goes). The gap is the price of safety. With today's
+moves it is large (3x to 9x on the build-up crafts, docs/validation.md 2026-12-10) and some crafts have no
+legal ladder at all; the value arrives with phase 3.
 
 ### Phases — each measured; a phase that changes no answer is reverted (§5d, §14a)
 
@@ -1619,9 +1599,14 @@ win by starting over, and the player should see that rather than be told a rule.
 1. **Erasure in the step planners** (closes §12c): a removal constraint on a chaos step, the chaos
    analogue of `annulProbability`'s side omens, priced through `stepOmenIds`, gated in `levers.ts`.
    Do not price `constrainTo` as Erasure (§12c says why).
-2. **The ladder core, with today's moves only** (exalt, chaos, annul and its side omens, fractures):
-   the invariant check, the per-rung renewal cost, the DP over locked sets. Hand-computed tests on the
-   synthetic fixture first — a two-rung craft whose E is worked on paper.
+2. **DONE 2026-12-10 — The ladder core, with today's moves only** (exalt, chaos, annul and its side omens,
+   fractures): `ladder*.ts`, exact, tested against the hand-computed worked example (28/3 against the MDP's
+   7), `V_ladder >= V_MDP`, legality on every edge, and a Monte Carlo (mean within 3 SE; no locked mod lost
+   beyond the last; every outcome modelled). **Result: on 4-target build-up crafts (Wands, Rings, Amulets,
+   T2 and T1) the ladder costs 3.3x to 8.6x the MDP, ladder >= MDP everywhere; 5- and 6-target Wands have
+   no legal ladder** (the machine check, as designed — the savings are phase 3). Solver: the MDP's value
+   iteration, no `ladderSolve.ts` needed (1-9 s per feasible craft). Not wired to the app (no `solve.ts`
+   request). Details: engineering-notes "The ladder planner", validation.md 2026-12-10.
 3. **Whittling and Erasure inside rungs**: the tie and high-roll contingencies, their recoveries, the
    one-rung fall. Tie rule as modelled today (uniform among tied, §12); the video also says 50/50 —
    cite it in docs/validation.md as supporting, not as proof.

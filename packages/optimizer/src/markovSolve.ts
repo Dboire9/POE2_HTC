@@ -11,7 +11,10 @@ import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
 import type { McLattice } from './markovLattice.ts';
 
-export function solveLattice(p: McProblem, l: McLattice, opts: MarkovOptions, fail: Refuse) {
+/** What the solve reads of the problem — named so the ladder planner, which has no `McProblem`, can call it. */
+export type SolveProblem = Pick<McProblem, 'list' | 'idsOf' | 'restartKey'>;
+
+export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions, fail: Refuse) {
   const { list, idsOf, restartKey } = p;
   const {
     N, allStates, canReach, canReachPushForward, canRestart, cheapestAction, compiled, finishCost, idxOfState, isGoalIdx,

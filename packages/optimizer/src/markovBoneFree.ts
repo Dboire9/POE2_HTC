@@ -40,6 +40,14 @@ export { BONE_KEYS };
 export interface BoneFreeOptions {
   /** The clock the solve without bones gets, apart from the one with them (`MarkovOptions.maxMillis`). */
   readonly maxMillis?: number;
+  /**
+   * The clock the solve WITH bones gets when the plan without them settled exactly and finishes this
+   * craft — so a ceiling is already in hand (TODO 34). It never shortens: the solve keeps the larger of
+   * this and `MarkovOptions.maxMillis`. Absent ⇒ the solve with bones keeps `MarkovOptions.maxMillis`,
+   * which is what the tests rely on. A craft that settles sooner is unaffected; only one that would
+   * have fallen back to the ceiling waits longer.
+   */
+  readonly withBonesMillis?: number;
   /** Its progress, apart from the solve with bones: they are two solves, each from nothing. */
   readonly onProgress?: (p: MarkovProgress) => void;
   /**
@@ -95,7 +103,11 @@ export function markovBoneFreeFirst(
     ...(first.onProgress ? { onProgress: first.onProgress } : {}),
   }, first.smaller);
   const seed = free.feasible && free.bound === 'exact' ? free.routes : undefined;
-  const res = markovFromItem(data, prices, start, targets, seed ? { ...opts, seedFrom: seed } : opts);
+  // A ceiling in hand — the plan without bones settled (it seeds) and finishes this craft — is what makes
+  // waiting longer for the solve with bones safe: if it still runs out, that ceiling answers as always.
+  const longer = craft.finishes && first.withBonesMillis !== undefined
+    ? { maxMillis: Math.max(opts.maxMillis ?? 0, first.withBonesMillis) } : {};
+  const res = markovFromItem(data, prices, start, targets, seed ? { ...opts, ...longer, seedFrom: seed } : opts);
   if (!craft.finishes) return res;
   // Nothing, or a ceiling: what a solve that can start over leaves when it runs out.
   const unsettled = res.stoppedEarly === true || (res.feasible && res.bound === 'upper');

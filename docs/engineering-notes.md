@@ -1044,6 +1044,17 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   plan without bones answers as a CEILING (`lowerCeiling`, `withoutBones`): playable, so bones can only
   lower it. Its clock is its own, the same as the solve with bones, and the bar gives it the first 75%
   of the model's span ("Solving it without Desecration first…").
+  **The solve with bones gets a longer clock, but only with that ceiling in hand** (2026-12-10, TODO 34,
+  `BoneFreeOptions.withBonesMillis`, `EffortLimits.withBonesMillis`): the five-top-tier Wand needs ~15 s
+  for it, so at Standard's 15 s it landed on the margin and sometimes answered the ceiling, 23.5x too
+  high (970,749 ex exact; ≤ 22.8M). Standard now gives that solve 60 s, counted from the start of the
+  compute like `clockLeft`, and only when the plan without bones settled exactly and finishes the craft
+  — then waiting costs the player nothing worse than a wait, since the ceiling still answers if it runs
+  out. Without a ceiling (no plan to fall back on) the normal clock stands: a longer wait there could
+  end in no number after a minute. A craft that settles sooner is not slowed: the solver stops when it
+  settles. The sweep cap does not bind (Standard's 100,000 sweeps; the Wand settles in 6,557 states with
+  the same answer at 20 M). Quick and Exhaustive keep their clocks (`withBonesMillis` = `maxMillis`).
+  The progress bar is not clock-based, so it keeps its meaning when the clock is longer.
 
 - **A big from-white craft is BUILT UP from its smaller crafts, never solved unseeded** (2026-11-13,
   `markovBuildUp.ts`, TODO 20). A plan for the craft with one slot group fewer is a proper plan here

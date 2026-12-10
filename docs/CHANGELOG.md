@@ -32,6 +32,10 @@ Since 1.2.0 (2026-11-15).
 
 ### Fixed
 
+- **Big crafts with Desecration no longer show a cost many times too high at the default Search effort.**
+  A five-top-tier Wand showed "≤ 22.8M ex" at Standard where Exhaustive settles at 970,749 ex: the solver
+  gave up on the Desecration plan after 15 s. At Standard it now waits up to about a minute for it, only
+  when it has a plan without Desecration to fall back on; crafts that settle sooner take no longer.
 - **A page your browser translates no longer crashes.** With Chrome or Edge translating the site (into
   Chinese, in the report), opening the step-by-step routes ended in "Something went wrong": the
   translator replaces the page's text, and the app's next update tripped over it. The page now carries

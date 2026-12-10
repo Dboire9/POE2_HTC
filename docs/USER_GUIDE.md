@@ -672,7 +672,7 @@ A dropdown next to the compute button, with three settings:
 | Setting | Time | Use |
 |---|---|---|
 | **Quick** | a couple of seconds | Likeliest to come back asking for longer instead of an answer |
-| **Standard** | ~25 s on a big budgeted craft | The default |
+| **Standard** | ~25 s on a big budgeted craft; a minute or two on the biggest crafts with Desecration | The default |
 | **Exhaustive** | minutes | For crafts nothing shorter can finish — every one measured settled inside five |
 
 Effort is not about accuracy of the maths — every probability shown is exact at every setting. It's about

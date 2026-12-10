@@ -30,6 +30,18 @@ describe('the effort presets', () => {
     }
   });
 
+  // TODO 34: the solve with Desecration may wait longer than the effort's normal clock once the plan
+  // without it is in hand. Standard is the only rung that adds to it; Quick keeps its short wait and
+  // Exhaustive already has its 900 s. Pinned by value: this is what keeps a big Wand from a 23x ceiling.
+  it('gives the solve with Desecration a longer clock at Standard only', () => {
+    const by = Object.fromEntries(EFFORT_PRESETS.map((p) => [p.id, p.limits]));
+    expect(by['quick']!.withBonesMillis).toBe(by['quick']!.maxMillis);
+    expect(by['standard']!.withBonesMillis).toBe(60_000);
+    expect(by['standard']!.withBonesMillis).toBeGreaterThan(by['standard']!.maxMillis);
+    expect(by['exhaustive']!.withBonesMillis).toBe(by['exhaustive']!.maxMillis);
+    for (const p of EFFORT_PRESETS) expect(p.limits.withBonesMillis!).toBeGreaterThanOrEqual(p.limits.maxMillis);
+  });
+
   /**
    * The top preset is derived, not named — otherwise adding a tier above it silently leaves the
    * "you are already at the maximum" message pointing at the old top, which then tells the user to

@@ -5650,3 +5650,22 @@ Summary.
   that is converging. The five-T1 Wand has the same 6,557 states as Wands x5 T1 (settled in 1.8 s) but is the
   slowest to converge once Desecration is in (32.9 s at Exhaustive), so Standard gives up on it and returns the
   bone-free ceiling (1,345 states). The sheet has not moved the case: 970,749 and about 22.8M reproduce.
+
+### Follow-up (2026-12-10): a longer clock for the solve with bones
+
+The fix: at Standard the solve with Desecration gets 60 s (`withBonesMillis`) instead of 15 s, only when the
+plan without Desecration settled exactly and finishes the craft (a ceiling in hand). Rerun with
+`npx tsx scripts/standard-ceiling.mts --effort standard --out <file>`, alone, on the 2026-11-26 sheet
+(`prices.json` of commit 37090bd put in place for the run, then restored); `nproc` 16.
+
+- **Wand 5 T1: exact 970,748.5845755615 ex at Standard**, 6,557 states, 23.5 s (again 21.0 s and 21.3 s; 20.3 s
+  on an earlier run) — equal to Exhaustive's 970,748.5845755615. Was ≤ 22,845,098.33 (no bones), 20.8 s.
+- The other 26 crafts: the same numbers to the last digit as the table above, states unchanged, times within
+  the noise (the whole 27-craft run 128 s against 131 s; Wands x6 T1 20.5 s, Amulets x6 T1 20.7 s).
+- Without the fix on the same machine and sheet the Wand is on the margin: three runs gave ≤ 22,845,098.33
+  (20.6 s), exact (20.2 s) and exact (20.0 s). The with-bones solve needs about 15 s and Standard's clock
+  leaves it about that, so the ceiling shows when the machine is a little slower (this table's run was).
+- Standard's `maxSweeps` of 100,000 does not bind: the Wand settles at Standard with the same answer as at
+  Exhaustive's 20,000,000, in the same 6,557 states and ~20 s.
+- **On the sheet of 2026-12-07 the Wand gives no number at Standard (32 s), with or without the fix** — a
+  different case from this one (no ceiling is in hand there); not investigated here.

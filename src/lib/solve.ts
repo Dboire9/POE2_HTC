@@ -70,6 +70,8 @@ interface ExcludingRequest {
    */
   readonly effort?: {
     readonly maxMillis: number;
+    /** The longer clock for the solve with Desecration once the plan without it has settled (TODO 34). */
+    readonly withBonesMillis?: number;
     readonly maxNodes: number;
     /** Value-iteration sweeps. Absent ⇒ the solver's own default, which is what tests rely on. */
     readonly maxSweeps?: number;
@@ -581,6 +583,11 @@ export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveP
     onProgress?.({ phase, fraction: within(span, toFraction(pr) * 1000, 1000) });
   };
   const mdpClock = clockLeft();
+  // What is left of the longer clock, counted from the same start as `mdpClock` (the budget search, if
+  // any, has already spent its part). Only a clock for the solve with bones; the later phases have
+  // their own caps (`maxNodes`), so none is starved by it.
+  const bonesClock = eff?.withBonesMillis === undefined ? undefined
+    : Math.max(2_000, eff.withBonesMillis - (Date.now() - started));
   const model = markovOrReason(() => optimizeItemMarkov(sheet, mdpItem, req.targets, spared(withSweepLimit(withPolicy({
     ...(watch ? { replay: {
       runs: REPLAY_RUNS, seed: 1, watch, maxMillis: req.watch ? REPLAY_MILLIS : PLAYOUT_MILLIS,
@@ -602,6 +609,7 @@ export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveP
     // The solve without bones gets a clock of its own, the same as the one with them: its plan seeds
     // that solve, or answers as a ceiling if it runs out.
     ...(mdpClock === undefined ? {} : { maxMillis: mdpClock }),
+    ...(bonesClock === undefined ? {} : { withBonesMillis: bonesClock }),
     ...(onProgress
       ? {
           onProgress: (pr: MarkovProgress): void => { freeRan = true; report('withoutBones', [rest()[0], split()], pr); },

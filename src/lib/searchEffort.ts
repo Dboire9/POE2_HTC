@@ -24,6 +24,16 @@ export interface EffortLimits {
    * by `maxNodes`, and `clockLeft()` hands the model only what is left over.
    */
   readonly maxMillis: number;
+  /**
+   * The longer clock the solve WITH Desecration gets when the plan without it has already settled and
+   * finishes the craft (TODO 34; `BoneFreeOptions.withBonesMillis`). That plan is a ceiling in hand, so
+   * waiting longer for the real answer cannot leave the player with nothing; if it still runs out, the
+   * ceiling is shown as before. A craft that settles sooner never waits: the solver stops when it
+   * settles. Measured: the five-top-tier Wand needed ~27 s of it where Standard's 15 s gave a ceiling
+   * 23.5x too high. Equal to `maxMillis` where there is nothing to add (Quick keeps its short wait,
+   * Exhaustive already has 900 s). Absent in tests, like `maxMillis`.
+   */
+  readonly withBonesMillis?: number;
   /** Relaxed targets the budget search may evaluate. Each costs a full Pareto run, so this is the
    *  dominant cost of a budgeted craft. */
   readonly maxNodes: number;
@@ -133,20 +143,20 @@ export const EFFORT_PRESETS: readonly EffortPreset[] = [
     id: 'quick',
     label: 'Quick',
     hint: 'A couple of seconds. Likeliest to come back asking for longer instead of an answer.',
-    limits: { maxMillis: 2_000, maxNodes: 100, maxSweeps: 25_000, solver: 'policy' },
+    limits: { maxMillis: 2_000, withBonesMillis: 2_000, maxNodes: 100, maxSweeps: 25_000, solver: 'policy' },
   },
   {
     id: 'standard',
     label: 'Standard',
-    hint: 'The default — around 25s on a big budgeted craft.',
-    limits: { maxMillis: 15_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' },
+    hint: 'The default — around 25s on a big budgeted craft, a minute or two on the biggest crafts with Desecration.',
+    limits: { maxMillis: 15_000, withBonesMillis: 60_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' },
   },
   {
     id: 'exhaustive',
     label: 'Exhaustive',
     hint: 'Minutes. For the crafts nothing shorter can finish — every one measured settled inside five.',
     limits: {
-      maxMillis: 900_000, maxNodes: 4_000, maxSweeps: 20_000_000, solver: 'policy',
+      maxMillis: 900_000, withBonesMillis: 900_000, maxNodes: 4_000, maxSweeps: 20_000_000, solver: 'policy',
     },
   },
 ];

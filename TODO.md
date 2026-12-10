@@ -1797,7 +1797,11 @@ A `PlacedMod` carries a `tierName`, and these read it back as the FIRST tier wit
 Not fixed. What a fix needs: a placed mod that names its tier unambiguously (an index, or names made
 unique in `tools/refresh/`), and a measurement of which of these readers a real craft reaches.
 
-## 34. At Standard a big craft can answer a ceiling 23x its exact cost — OPEN, found 2026-11-27
+## 34. At Standard a big craft can answer a ceiling 23x its exact cost — DONE 2026-12-10 (found 2026-11-27)
+
+Done 2026-12-10: Standard gives the solve with Desecration 60 s (`withBonesMillis`) once the plan without it has
+settled and finishes the craft; the Wand is exact at Standard (970,748.58 ex, ~21 s), the other 26 unchanged
+(docs/validation.md, follow-up). The text below is the investigation.
 
 Found while timing Check my method (docs/validation.md, 2026-11-27). A Wand at item level 82, five top-tier
 targets (Chaos Damage, Spell Damage + Mana, Spell Damage; Cast Speed, Spell Critical Hit Chance), live sheet
@@ -1815,8 +1819,22 @@ Measured 2026-12-10 (docs/validation.md, "Standard vs Exhaustive on the build-up
 2026-11-26): of 27 crafts (the 24 build-up crafts, two streamer items, the five-T1 Wand) **only the five-T1
 Wand** answers a ceiling at Standard (22,845,098 ex without Desecration, 20.8 s) where Exhaustive settles
 exactly (970,749 ex, 32.9 s): 23.53x. The other 26 settle exactly at Standard and match Exhaustive to the
-last digit; none was left without a number. Still OPEN: the ceiling is rare in this set but the one case is
+last digit; none was left without a number. The ceiling was rare in this set, but the one case was
 large. `scripts/standard-ceiling.mts` reruns it.
+
+## 35. On the 2026-12-07 sheet the five-T1 Wand gets no number at Standard — OPEN, found 2026-12-10
+
+Found while checking TODO 34's fix. The same Wand (item level 82; Chaos Damage, Spell Damage + Mana, Spell
+Damage; Cast Speed, Spell Critical Hit Chance, all T1) on the sheet of 2026-12-07: at **Standard** the plan
+without Desecration runs out of its own 15 s (1.4 s → 16.5 s), so there is no ceiling to fall back on and
+no seed; the solve with Desecration then runs out too, and the panel says "raise Search effort" after 32 s.
+TODO 34's longer clock does not apply (it needs the plan without Desecration settled). At **Exhaustive**
+the plan without Desecration alone ran out of its whole 15-minute clock (1.4 s → 901.5 s). On the 2026-11-26 sheet the same
+phase settled in seconds, so a price move made the craft without Desecration much harder to solve.
+
+First step: find which prices moved between the two sheets and why they slow the plan without
+Desecration (a currency now cheap enough to be worth a long loop?). Then decide whether the plan without
+Desecration needs its own longer clock, or the solve a better seed.
 
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 

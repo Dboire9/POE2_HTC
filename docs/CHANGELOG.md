@@ -32,6 +32,7 @@ Since 1.2.0 (2026-11-15).
 
 ### Fixed
 
+- **Opening the site through Google Translate's web page no longer breaks.** The planner cannot run inside that copy of the page, so it now says so at the top and links to the same page on poe2htc.com, where your browser's own Translate works.
 - **Big crafts with Desecration no longer show a cost many times too high at the default Search effort.**
   A five-top-tier Wand showed "≤ 22.8M ex" at Standard where Exhaustive settles at 970,749 ex: the solver
   gave up on the Desecration plan after 15 s. At Standard it now waits up to about a minute for it, only

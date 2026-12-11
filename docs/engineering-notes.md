@@ -1327,6 +1327,20 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 
 `src/`.
 
+- **The planner cannot run inside Google Translate's web proxy — `WorkerBlocked` (2026-12-11).** Sentry,
+  Chrome 159 / Windows: `SecurityError: Failed to construct 'Worker': Script at
+  'https://poe2htc.com/static/js/engine.worker-CuONO74U.js' cannot be accessed from origin
+  'https://poe2htc-com.translate.goog'`, thrown from `spawn` ← `prewarm` ← `useEngine`'s effect. The proxy
+  serves the page from Google's origin while the worker script stays on poe2htc.com, and a browser refuses
+  a cross-origin worker. Decided against making it run (a blob worker would also need the worker's data
+  fetches to cross the proxy — untestable here — and widening CORS on the site is not wanted). Instead
+  `engineClient.spawn` catches the construction failure whatever its host, remembers it (`workerBlocked()`),
+  `prewarm` returns quietly and `solve` rejects with `WorkerBlocked`; `useEngine` returns `blocked` and
+  `EngineLab` shows `WorkerBlockedNotice` above every state, up front. The caught error is the source of
+  truth, not the hostname: `translate.goog` only picks the wording (`workerBlocked.ts`). Not sent to Sentry,
+  like `AppUpdated`: nothing the app does fixes it, and no breadcrumb was added — the report's URL already
+  says where it happened. The built-in browser Translate (same origin) is the supported path
+  (`translateGuard.ts`). Tests: `workerBlocked.test.ts`, `WorkerBlockedNotice.test.tsx`.
 - **A translated page must not crash on React's next update — `src/lib/translateGuard.ts` (2026-11-26).**
   Chrome and Edge translate by replacing text nodes with `<font>` elements, so React later removes (or
   inserts before) a node that is no longer a child, the DOM throws `NotFoundError`, and the error boundary

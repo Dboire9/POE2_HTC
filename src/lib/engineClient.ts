@@ -11,6 +11,7 @@
 import type { SolveProgress, SolveRequest, SolveResult } from './solve.ts';
 import type { WorkerRequest, WorkerResponse } from './engine.worker.ts';
 import { reportError } from './sentry.ts';
+import { blockedSentence } from './workerBlocked.ts';
 
 /** Thrown into the rejected promise when a solve is cancelled or superseded. Not a failure. */
 export class SolveCancelled extends Error {
@@ -68,6 +69,21 @@ export async function servesNewerBuild(
   }
 }
 
+/**
+ * The browser refused to construct the worker at all (a `SecurityError`) — seen 2026-12-11 on Google
+ * Translate's web proxy (`*.translate.goog`), where the page runs on Google's origin and the worker
+ * script stays on poe2htc.com. Not a crash and not reported: nothing the app does can fix it, and the
+ * same player would file one issue per visit. `message` is the sentence the screen shows.
+ */
+export class WorkerBlocked extends Error {
+  constructor(hostname: string = typeof location === 'undefined' ? '' : location.hostname) {
+    super(blockedSentence(hostname));
+    this.name = 'WorkerBlocked';
+  }
+}
+
+export const isWorkerBlocked = (e: unknown): boolean => e instanceof WorkerBlocked;
+
 export interface SolveHandle {
   readonly promise: Promise<SolveResult>;
   /** Stop the solve. The promise rejects with SolveCancelled, which callers should swallow. */
@@ -82,6 +98,8 @@ interface InFlight {
 }
 
 let worker: Worker | null = null;
+/** Set once the browser has refused to construct a worker; it will refuse again, so never retried. */
+let blocked: WorkerBlocked | null = null;
 let inFlight: InFlight | null = null;
 let nextId = 1;
 
@@ -123,8 +141,15 @@ async function failureOf(message: string, stack: string | undefined, origin: str
   return fromWorker(message, stack, origin);
 }
 
-function spawn(): Worker {
-  const w = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
+function spawn(): Worker | null {
+  if (blocked) return null;
+  let w: Worker;
+  try {
+    w = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' });
+  } catch {
+    blocked = new WorkerBlocked();
+    return null;
+  }
   w.onmessage = (e: MessageEvent<WorkerResponse>) => {
     const msg = e.data;
     // A late message from a superseded request: ignore rather than resolve the wrong solve.
@@ -165,6 +190,9 @@ export function prewarm(): void {
   if (!worker) worker = spawn();
 }
 
+/** Did the browser refuse to start the worker? Known right after `prewarm()`; the screen says so up front. */
+export const workerBlocked = (): WorkerBlocked | null => blocked;
+
 /** Kill the current worker and stand up a replacement, so the next solve starts warm. */
 function replaceWorker(): void {
   worker?.terminate();
@@ -180,6 +208,10 @@ export function solve(req: SolveRequest, onProgress?: (p: SolveProgress) => void
   if (!worker) worker = spawn();
 
   const id = nextId++;
+  if (!worker) {
+    const err = blocked ?? new WorkerBlocked();
+    return { promise: Promise.reject(err), cancel: () => {} };
+  }
   let settle: Pick<InFlight, 'resolve' | 'reject'>;
   const promise = new Promise<SolveResult>((resolve, reject) => { settle = { resolve, reject }; });
   inFlight = { id, ...settle!, ...(onProgress ? { onProgress } : {}) };

@@ -5,6 +5,7 @@ import { decodeWorkspace, getWorkspace, setWorkspace, useMode } from '../../lib/
 import { toast } from 'sonner';
 import StreamerGear, { DEFAULT_ROUTES, type GearRoutes } from './StreamerGear';
 import ItemActions from './ItemActions';
+import WorkerBlockedNotice from './WorkerBlockedNotice';
 // Lazy, like the guide: the Tablets tab brings its own data (weights, trade ids, the curated list) and
 // a player who never opens it should not download them.
 const TabletsTab = lazy(() => import('../tablets/TabletsTab'));
@@ -23,7 +24,8 @@ import { useLabCraft } from './useLabCraft';
  * It also owns the Plan tab's state (`useLabCraft`), because this component never unmounts — see there.
  */
 const EngineLab: React.FC = () => {
-  const { engine, loadErr } = useEngine(useDefaultBase('lab'));
+  const { engine, loadErr, blocked } = useEngine(useDefaultBase('lab'));
+  const blockedNotice = blocked ? <WorkerBlockedNotice message={blocked} /> : null;
   const data = engine?.data ?? null;
   const lab = useLabCraft(engine);
   const [mode, setMode] = useMode();
@@ -61,14 +63,19 @@ const EngineLab: React.FC = () => {
 
   if (loadErr) {
     return (
-      <Card className="p-6">
-        <p className="text-destructive font-medium">Failed to load engine data</p>
-        <p className="text-sm text-muted-foreground mt-1">{loadErr}</p>
-      </Card>
+      <>
+        {blockedNotice}
+        <Card className="p-6">
+          <p className="text-destructive font-medium">Failed to load engine data</p>
+          <p className="text-sm text-muted-foreground mt-1">{loadErr}</p>
+        </Card>
+      </>
     );
   }
   if (!data) {
     return (
+      <>
+      {blockedNotice}
       <div className="flex items-center gap-3 p-8 text-muted-foreground">
         {/* The label is WRAPPED, and there is no bare text node beside the spinner — `gap-3`
               supplies the space that a literal one used to. Chrome and Edge translate a page by
@@ -80,6 +87,7 @@ const EngineLab: React.FC = () => {
               React removes is still there. */}
         <Spinner /><span>Loading patch data…</span>
       </div>
+      </>
     );
   }
 
@@ -88,6 +96,7 @@ const EngineLab: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      {blockedNotice}
       <UserGuide />
 
       <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-sm">

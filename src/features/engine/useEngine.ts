@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listBases, loadEngine, type Engine } from '../../lib/engine';
-import { prewarm } from '../../lib/engineClient';
+import { prewarm, workerBlocked } from '../../lib/engineClient';
 import { useField } from '../../lib/workspace';
 
 /**
@@ -8,19 +8,24 @@ import { useField } from '../../lib/workspace';
  * alongside the load, so the first Compute does not also pay for spinning one up and fetching the
  * snapshot into it.
  *
+ * `blocked` is the sentence to show when the browser would not start the worker (see `WorkerBlockedNotice`).
+ *
  * `onLoad` runs once the engine is there (the gear tabs default their base from it). Pass a STABLE
  * function: the load re-runs when it changes.
  */
-export function useEngine(onLoad?: (eng: Engine) => void): { readonly engine: Engine | null; readonly loadErr: string | null } {
+export function useEngine(onLoad?: (eng: Engine) => void): { readonly engine: Engine | null; readonly loadErr: string | null; readonly blocked: string | null } {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
+  // Started here, once, rather than in the effect: the browser may refuse the worker outright (Google
+  // Translate's proxy), and the first render can then say so up front instead of at Compute. `prewarm` is
+  // idempotent, so a double-invoked initializer is harmless.
+  const [blocked] = useState<string | null>(() => { prewarm(); return workerBlocked()?.message ?? null; });
   useEffect(() => {
-    prewarm();
     loadEngine()
       .then((eng) => { setEngine(eng); onLoad?.(eng); })
       .catch((e: unknown) => setLoadErr(e instanceof Error ? e.message : String(e)));
   }, [onLoad]);
-  return { engine, loadErr };
+  return { engine, loadErr, blocked };
 }
 
 /**

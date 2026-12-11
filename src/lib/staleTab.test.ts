@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 /**
  * A TAB OLDER THAN THE LIVE SITE.
  *
- * Every asset URL is content-hashed, and the daily price refresh replaces `prices.json` — which renames
+ * Every asset URL is content-hashed, and the price refresh (daily then, hourly since 2026-12-11) replaces `prices.json` — which renames
  * it, and every chunk that names it. A tab opened before a refresh and asked to solve after it requests
  * files the new deployment no longer has. Seen in the wild on 2026-09-18: a tab opened at 00:10 UTC,
  * the refresh deployed at 06:22, the first Compute at 07:26 failed with

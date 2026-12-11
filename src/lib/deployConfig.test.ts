@@ -265,7 +265,7 @@ function describePrStep(wf: string): void {
 }
 
 /**
- * The price bot merges to `main` on its own, daily, at 06:00 UTC with nobody watching — so its
+ * The price bot merges to `main` on its own, hourly, with nobody watching — so its
  * safeguards are the ones least likely to be noticed when they stop working, and nothing else in the
  * suite executes that file. Same reasoning as `vercel.json` above, and the same limitation: these are
  * assertions about TEXT, not about what GitHub will do with it. They pin decisions, not behaviour.
@@ -327,6 +327,31 @@ describe('the price refresh bot cannot merge quietly', () => {
 });
 
 /**
+ * Hourly since 2026-12-11 (the maintainer's ruling): the cadence, the no-overlap rule and the carry of
+ * the new-league clock from the bot's own PR branch are all in the workflow TEXT, so they are pinned as
+ * text. The behaviour behind them (`leagueSinceFor`, `challengeLeague`) is run in priceDepth.test.mjs.
+ */
+describe('the price bot runs hourly, one run at a time', () => {
+  const wf = readFileSync('.github/workflows/refresh-prices.yml', 'utf8');
+
+  it('is scheduled every hour and can still be run by hand', () => {
+    expect(wf).toMatch(/- cron: '0 \* \* \* \*'/);
+    expect(wf).toMatch(/workflow_dispatch:/);
+  });
+
+  /** Cancelling would kill a run between its force-push and its merge: a clean PR left unmerged. */
+  it('never overlaps runs and never cancels one in flight', () => {
+    expect(wf).toMatch(/\nconcurrency:\n {2}group: refresh-prices\n {2}cancel-in-progress: false\n/);
+  });
+
+  /** A held PR never reaches main, so without this the hold's clock restarts every hour. */
+  it('hands the script the sheet on its own open PR branch', () => {
+    expect(wf).toMatch(/git fetch --depth=1 origin chore\/refresh-prices/);
+    expect(wf).toMatch(/--carry-from \/tmp\/carry-prices\.json/);
+  });
+});
+
+/**
  * The league-age hold, which is in the refresh SCRIPT rather than the workflow.
  *
  * The check used to be `prev.league !== league` — an EVENT, which fires on the changeover day and
@@ -339,9 +364,9 @@ describe('early-league prices are held for a read', () => {
   const verdict = readFileSync('tools/refresh/priceDepth.mjs', 'utf8');
 
   it('holds on the league AGE, not only on the changeover day', () => {
-    expect(verdict).toMatch(/leagueHoldDays/);
-    expect(verdict).toMatch(/leagueAgeDays < DEPTH\.leagueHoldDays/);
-    expect(script).toMatch(/leagueAgeDays,/);
+    expect(verdict).toMatch(/leagueHoldHours/);
+    expect(verdict).toMatch(/leagueAgeHours < DEPTH\.leagueHoldHours/);
+    expect(script).toMatch(/leagueAgeHours: ageHours,/);
   });
 
   /** poe.ninja's /leagues serves `id` and `name` and no start date, so the sheet has to record when
@@ -351,7 +376,8 @@ describe('early-league prices are held for a read', () => {
     const sheet = JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8')) as {
       league?: string; leagueSince?: string;
     };
-    expect(sheet.leagueSince).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // A date alone (the sheets of before 2026-12-11) or a full ISO timestamp (the hold is in hours).
+    expect(sheet.leagueSince).toMatch(/^\d{4}-\d{2}-\d{2}(T[\d:.]+Z)?$/);
     expect(sheet.league).toBeTruthy();
   });
 });

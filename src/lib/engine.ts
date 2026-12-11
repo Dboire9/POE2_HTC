@@ -103,7 +103,7 @@ let cache: Promise<Engine> | null = null;
  * is the plain-text page "The page could not be found". That surfaced in the issue tracker as
  * `Unexpected token 'T', "The page c"... is not valid JSON` — true, and useless: it names neither the
  * file nor the 404, which is the whole story. The usual cause is a tab older than the live site: these
- * URLs are content-hashed and the daily price refresh replaces `prices.json`, so a tab opened before it
+ * URLs are content-hashed and the hourly price refresh replaces `prices.json`, so a tab opened before it
  * asks for a file the new deployment no longer has. `engineClient` recognises that case and tells the
  * player to reload; this makes sure every OTHER case at least says what failed.
  */

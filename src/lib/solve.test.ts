@@ -613,7 +613,7 @@ describe('a planner that declines does not delete the other one', () => {
 describe('policy iteration answers where value iteration can only bound', () => {
   // FROZEN prices for this block alone. The claim is about the SOLVERS — that policy iteration is
   // exact where value iteration can only bound, at the same sweep budget — but whether a given craft
-  // is hard enough to separate them depends on what the orbs cost, and the sheet now refreshes daily.
+  // is hard enough to separate them depends on what the orbs cost, and the sheet now refreshes hourly.
   // On 2026-09-02 the omens went live from poe.ninja's Ritual feed and this craft became easy enough
   // that VI settled it too, so the test failed while asserting something still true of the solvers.
   // Everything else in this file keeps reading the shipped sheet.

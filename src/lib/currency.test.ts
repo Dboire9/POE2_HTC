@@ -4,7 +4,7 @@ import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 
 // Real rates from a real sheet, so the thresholds are exercised against the actual economy rather
 // than round numbers that flatter the code — but a FROZEN one, because this file asserts the exact
-// string the ladder produces ("22.6K div") and the shipped sheet now refreshes daily. The economy
+// string the ladder produces ("22.6K div") and the shipped sheet now refreshes hourly. The economy
 // this reads is real; it is simply always 2026-09-01's. See frozenPrices.ts.
 const sheet = loadFrozenPrices();
 const rates = { chaos: sheet.currency.chaos!, divine: sheet.currency.divine! };

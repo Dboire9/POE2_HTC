@@ -131,10 +131,10 @@ re-decides after every single orb, and this omen is a promise not to. Both behav
 One belt entry rather than twenty, because all twenty of the game's belt bases share an identical
 craftable pool. They differ only in their implicit, which is fixed on the base and can't be crafted.
 
-### Prices update themselves, every day
+### Prices update themselves, every hour
 
-The sheet comes from poe.ninja and refreshes daily on its own. It won't accept a price from a market
-too thin to mean anything — a currency nobody traded yesterday isn't a currency you can buy today —
+The sheet comes from poe.ninja and refreshes every hour on its own (daily until 2026-12-11). It won't accept a price from a market
+too thin to mean anything — a currency nobody has traded lately isn't a currency you can buy today —
 and the app tells you when it was last updated and which numbers are still estimates.
 
 This matters more than it sounds. The site ranks routes **by cost**, so a wrong relative price doesn't

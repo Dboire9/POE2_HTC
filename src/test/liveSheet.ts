@@ -1,5 +1,5 @@
 // Node-only, test-facing: which test files read the LIVE price sheet (`data/patches/0.5.0/prices.json`,
-// rewritten daily by the price bot). One definition shared by the allowlist test
+// rewritten hourly by the price bot). One definition shared by the allowlist test
 // (`liveSheetReaders.test.ts`) and the market sweep (`scripts/market-sweep.mts`), so the files the
 // sweep exercises are exactly the files the allowlist vouches for.
 //

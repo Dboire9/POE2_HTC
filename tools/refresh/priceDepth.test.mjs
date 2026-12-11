@@ -1,15 +1,18 @@
-// When the daily price PR merges by itself (priceDepth.mjs). The ruling of 2026-11-18: poe.ninja is
+// When the hourly price PR merges by itself (priceDepth.mjs). The ruling of 2026-11-18: poe.ninja is
 // the reference and a normal day merges unattended; only a new league or a feed-wide event holds it.
 
 import { describe, it, expect } from 'vitest';
-import { DEPTH, depthBlockers, depthIndex, keepPreviousIfThin, suspectsIn } from './priceDepth.mjs';
+import {
+  DEPTH, challengeLeague, depthBlockers, depthIndex, isPermanentLeague, keepPreviousIfThin, leagueAgeHours, newLeaguePrevious,
+  leagueSinceFor, suspectsIn,
+} from './priceDepth.mjs';
 
 /** An ordinary day well into a league: nothing thin, essences churning as usual. */
 const normalDay = {
   prevLeague: 'Forbidden Rites',
   league: 'Forbidden Rites',
   leagueSince: '2026-09-05',
-  leagueAgeDays: 74,
+  leagueAgeHours: 74 * 24,
   thinCount: 0,
   thinTotal: 25,
   essShare: 0.5,
@@ -40,18 +43,25 @@ describe('depthBlockers', () => {
     expect(held[0]).toMatch(/^7 of 25 currency\/bone lines thin and moving at once/);
   });
 
-  it('holds a league change', () => {
-    const held = depthBlockers({ ...normalDay, prevLeague: 'Runes of Aldur', leagueSince: '2026-11-18', leagueAgeDays: 0 });
+  it('holds a league change inside the hold, and names both leagues', () => {
+    const held = depthBlockers({ ...normalDay, prevLeague: 'Runes of Aldur', leagueSince: '2026-11-18T06:00:00.000Z', leagueAgeHours: 0 });
     expect(held).toHaveLength(1);
     expect(held[0]).toMatch(/^LEAGUE CHANGED: Runes of Aldur -> Forbidden Rites/);
   });
 
-  it('holds the first days of a league, and lets the day after the hold through', () => {
-    const day3 = depthBlockers({ ...normalDay, leagueSince: '2026-11-16', leagueAgeDays: 2 });
-    expect(day3).toHaveLength(1);
-    expect(day3[0]).toMatch(/^day 3 of Forbidden Rites/);
-    expect(depthBlockers({ ...normalDay, leagueAgeDays: DEPTH.leagueHoldDays - 1 })).toHaveLength(1);
-    expect(depthBlockers({ ...normalDay, leagueAgeDays: DEPTH.leagueHoldDays })).toEqual([]);
+  // The hold is hours, from when the bot first saw the league (2026-12-11; it was 7 days).
+  it('holds for an hour after first sight and lets the run at one hour through', () => {
+    expect(DEPTH.leagueHoldHours).toBe(1);
+    const first = depthBlockers({ ...normalDay, leagueSince: '2026-12-12T07:00:00.000Z', leagueAgeHours: 0.5 });
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatch(/first seen 2026-12-12T07:00:00.000Z; held for the first 1 hour/);
+    expect(depthBlockers({ ...normalDay, leagueAgeHours: 1 })).toEqual([]);
+  });
+
+  // The hold must end even though main's sheet is still on the OLD league: the clock is carried, so
+  // the age is the true one and the league change alone no longer holds forever.
+  it('lets a league change through once it is past the hold', () => {
+    expect(depthBlockers({ ...normalDay, prevLeague: 'Forbidden Rites', league: 'Next League', leagueAgeHours: 1.2 })).toEqual([]);
   });
 
   it('holds when essentially every essence line moves at once', () => {
@@ -98,5 +108,80 @@ describe('suspectsIn', () => {
     ]);
     const ids = [['regal_greater', 'greater-regal-orb'], ['regal_perfect', 'perfect-regal-orb'], ['chaos', 'chaos'], ['vaal', 'vaal']];
     expect(suspectsIn(index, ids, 'currency').map((x) => x.name)).toEqual(['regal_greater']);
+  });
+});
+
+describe('leagueAgeHours', () => {
+  const now = Date.parse('2026-12-12T08:00:00.000Z');
+  it('reads an ISO timestamp in hours', () => {
+    expect(leagueAgeHours('2026-12-12T07:30:00.000Z', now)).toBe(0.5);
+    expect(leagueAgeHours('2026-12-12T07:00:00.000Z', now)).toBe(1);
+  });
+  it('still reads an old date-only value, as midnight UTC', () => {
+    expect(leagueAgeHours('2026-09-05', Date.parse('2026-09-06T00:00:00.000Z'))).toBe(24);
+    expect(leagueAgeHours('2026-12-12', now)).toBe(8);
+  });
+  it('treats an unreadable value as just seen, which holds', () => {
+    expect(leagueAgeHours('', now)).toBe(0);
+    expect(leagueAgeHours(undefined, now)).toBe(0);
+  });
+});
+
+describe('leagueSinceFor', () => {
+  const now = '2026-12-12T09:00:00.000Z';
+  const prev = { league: 'Forbidden Rites', leagueSince: '2026-09-05' };
+  it('keeps main\'s own record while the league is unchanged', () => {
+    expect(leagueSinceFor({ league: 'Forbidden Rites', prev, carry: undefined, now })).toBe('2026-09-05');
+  });
+  it('starts the clock now on first sight of a league', () => {
+    expect(leagueSinceFor({ league: 'Next League', prev, carry: undefined, now })).toBe(now);
+  });
+  // Main is still on the old league because the held PR never merged: without the carry every run would
+  // read "first sight" and the hold would never end.
+  it('carries the clock from the bot PR branch when it saw this league first', () => {
+    const carry = { league: 'Next League', leagueSince: '2026-12-12T07:00:00.000Z' };
+    expect(leagueSinceFor({ league: 'Next League', prev, carry, now })).toBe('2026-12-12T07:00:00.000Z');
+  });
+  it('ignores a carried sheet for a different league', () => {
+    const carry = { league: 'Standard', leagueSince: '2026-12-09T07:00:00.000Z' };
+    expect(leagueSinceFor({ league: 'Next League', prev, carry, now })).toBe(now);
+  });
+});
+
+describe('between leagues', () => {
+  const ids = (...xs) => xs.map((id) => ({ id, name: id }));
+  it('has no challenge league when only the permanent economies are listed', () => {
+    expect(challengeLeague(ids('Standard', 'Hardcore'))).toBeUndefined();
+    expect(challengeLeague(ids('Standard', 'Hardcore', 'HC Standard', 'SSF Standard', 'Hardcore SSF', 'Ruthless', 'Early Access'))).toBeUndefined();
+    expect(challengeLeague([])).toBeUndefined();
+  });
+  it('picks the first temporary league, never its hardcore twin or Standard', () => {
+    expect(challengeLeague(ids('Forbidden Rites', 'HC Forbidden Rites', 'Standard', 'Hardcore'))).toBe('Forbidden Rites');
+    expect(challengeLeague(ids('Standard', 'Next League', 'Hardcore'))).toBe('Next League');
+  });
+  it('tells a league name from a permanent one by its words', () => {
+    expect(isPermanentLeague('HC Early Access')).toBe(true);
+    expect(isPermanentLeague('Standard')).toBe(true);
+    expect(isPermanentLeague('Conquerors of Wraeclast')).toBe(false);
+    expect(isPermanentLeague('HC Conquerors of Wraeclast')).toBe(false);
+  });
+});
+
+// The maintainer's ruling, 2026-12-11: on the first run of a NEW league a thin line takes the new
+// league's quote, because its "previous" price is the old economy's (often 5-50x off).
+describe('newLeaguePrevious', () => {
+  const prev = { chaos: 30.53, regal: 2.83 };
+  const fresh = { chaos: 357.2, regal: 2.767 };
+  const thin = new Set(['chaos']);
+
+  it('keeps the previous price for a thin line within the same league', () => {
+    const r = keepPreviousIfThin(fresh, newLeaguePrevious(prev, false), thin);
+    expect(r.prices).toEqual({ chaos: 30.53, regal: 2.767 });
+  });
+
+  it('takes the new league\'s thin quote on a league change, listed as unbacked', () => {
+    const r = keepPreviousIfThin(fresh, newLeaguePrevious(prev, true), thin);
+    expect(r.prices).toEqual({ chaos: 357.2, regal: 2.767 });
+    expect(r.unbacked).toEqual(['chaos']);
   });
 });

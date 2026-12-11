@@ -17,7 +17,7 @@ const AppUpdatedNotice: React.FC = () => (
   <Card className="p-4 space-y-2 border-sky-500/50 bg-sky-500/5" role="alert">
     <p className="text-sm font-medium">poe2htc was updated since you opened this tab</p>
     <p className="text-sm text-muted-foreground">
-      The site is updated often — the prices every morning — and this tab is still running the version
+      The site is updated often — the prices as often as every hour — and this tab is still running the version
       from before, so the files it needs to plan a craft have been replaced. Reload to get the new one.
       Your targets are saved in this browser and come back with it.
     </p>

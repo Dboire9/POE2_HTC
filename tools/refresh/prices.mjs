@@ -15,13 +15,19 @@
 // runtime, and behaves identically in the web and Electron builds.
 //
 // Usage: node tools/refresh/prices.mjs [--league "Runes of Aldur"] [--patch 0.5.0] [--dry-run]
+//                                      [--carry-from path/to/prices.json]
+//
+// With no --league it follows the current temporary challenge league, and between leagues (only
+// Standard / Hardcore and their variants listed) it leaves the sheet alone. `--carry-from` is the
+// sheet on the bot's own open PR branch, which the workflow passes so the new-league hold can end
+// (see `leagueSinceFor`).
 
 import { OMEN_KEYS, omenId } from './omenKeys.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { omenPageUrl, priceProvenance } from './priceProvenance.mjs';
-import { DEPTH, depthBlockers, depthIndex, keepPreviousIfThin, suspectsIn } from './priceDepth.mjs';
+import { DEPTH, challengeLeague, depthBlockers, depthIndex, keepPreviousIfThin, leagueAgeHours, leagueSinceFor, newLeaguePrevious, suspectsIn } from './priceDepth.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const API = 'https://poe.ninja/poe2/api/economy';
@@ -116,7 +122,7 @@ const ESSENCE_PREFIX = { LESSER: 'lesser-', NORMAL: '', GREATER: 'greater-', PER
  * and its quote is kept instead of taken. Measured 2026-09-02, that is 2 of 14 — the Blackblooded (23
  * a day) and the Sovereign (7) — while Whittling trades 839.
  */
-function priceOmens(feedLines, quotes, exalt, rates) {
+function priceOmens(feedLines, quotes, exalt, rates, newLeague = false) {
   const lines = new Map(feedLines.map((l) => [l.id, l]));
   const omens = {};
   const fallback = [];
@@ -129,6 +135,9 @@ function priceOmens(feedLines, quotes, exalt, rates) {
       continue;
     }
     if (line) thin.push(`${key} (${Math.round(units)}/day)`);
+    // On a NEW league the stored quotes are the old economy's: a thin line of the right market beats
+    // them (the maintainer's ruling, 2026-12-11; `newLeaguePrevious`).
+    if (line && line.primaryValue && newLeague) { omens[key] = Number((line.primaryValue / exalt).toPrecision(4)); continue; }
     const q = quotes?.[key];
     if (!q) continue; // no live line and no quote: leave the key absent rather than mint a free omen
     const rate = rates[q.unit];
@@ -290,9 +299,19 @@ async function main() {
   const leagues = await getJson(`${API}/leagues`);
   // The first entry is the current temporary challenge league, which is the economy people actually
   // craft in; Standard prices are a different (and much thinner) market.
-  const league = arg('league', leagues[0]?.id);
-  if (!league) throw new Error('could not determine a league');
-  console.log(`league: ${league}   (available: ${leagues.map((l) => l.id).join(', ')})`);
+  //
+  // BETWEEN LEAGUES there is none: /leagues then lists only Standard, Hardcore and their variants, and
+  // following leagues[0] meant pricing the sheet from Standard (2026-12-08 on, PR #91). The sheet is
+  // left as it is and the run exits 0 with no PR. An explicit `--league` still prices whatever it names.
+  const explicit = arg('league', undefined);
+  const league = explicit ?? challengeLeague(leagues);
+  console.log(`leagues listed: ${leagues.map((l) => l.id).join(', ')}`);
+  if (!league) {
+    if (!leagues.length) throw new Error('could not determine a league');
+    console.log('between leagues: no challenge league, sheet unchanged');
+    return;
+  }
+  console.log(`league: ${league}`);
 
   const cur = await getJson(`${API}/exchange/current/overview?league=${encodeURIComponent(league)}&type=Currency`);
   const lines = new Map(cur.lines.map((l) => [l.id, l]));
@@ -301,18 +320,31 @@ async function main() {
   // Everything is quoted against the exchange's "primary" currency (divine); we store
   // exalt-equivalents, so divide through by the Exalted Orb's own primary value.
   const exalt = lines.get('exalted')?.primaryValue;
-  if (!exalt) throw new Error('no Exalted Orb in the feed — cannot compute exalt-equivalents');
-
+  // A league that is LISTED before it has launched has an empty market. When the sheet is not on it
+  // yet, that is "not open", not a broken feed: leave the sheet alone. If the sheet is already on this
+  // league, or the league was named explicitly, an empty feed is a failure and says so below.
   const file = join(ROOT, `data/patches/${PATCH}/prices.json`);
   const prev = JSON.parse(readFileSync(file, 'utf8'));
+  if (!exalt && !explicit && cur.lines.length === 0 && prev.league !== league) {
+    console.log(`league ${league} is listed but its market is empty (not launched yet): sheet unchanged`);
+    return;
+  }
+  if (!exalt) throw new Error('no Exalted Orb in the feed — cannot compute exalt-equivalents');
+
   const prices = { ...prev.prices };
 
-  // When this sheet first saw the league, which is how `leagueHoldDays` knows the league's age. It
-  // carries forward untouched while the league is the same, and resets the day it changes; an older
-  // sheet with no such field is treated as "seen today", so the first run after this lands holds for
-  // a week rather than claiming an age it never recorded.
-  const today = new Date().toISOString().slice(0, 10);
-  const leagueSince = prev.league === league && typeof prev.leagueSince === 'string' ? prev.leagueSince : today;
+  // When this sheet first saw the league, which is how `leagueHoldHours` knows its age: an ISO
+  // timestamp, or the date-only value an older sheet holds. Main's own record wins; failing that, the
+  // sheet on the bot's open PR branch (`--carry-from`), because a held PR never reaches main and the
+  // clock would otherwise restart on every hourly run (`leagueSinceFor`).
+  const now = new Date();
+  let carry;
+  const carryPath = arg('carry-from', undefined);
+  if (carryPath) {
+    try { carry = JSON.parse(readFileSync(carryPath, 'utf8')); } catch { console.log(`  (no usable sheet at --carry-from ${carryPath}; first sight starts now)`); }
+  }
+  const leagueSince = leagueSinceFor({ league, prev, carry, now: now.toISOString() });
+  const today = now.toISOString().slice(0, 10);
 
   // Thin-and-moving is decided BEFORE a price is taken, so a quote with no market behind it never
   // reaches the sheet: that key keeps its previous price instead (`keepPreviousIfThin`).
@@ -324,7 +356,12 @@ async function main() {
     if (!line) { missing.push(`${key} (${id})`); continue; }
     curFresh[key] = Number((line.primaryValue / exalt).toPrecision(4));
   }
-  const curTaken = keepPreviousIfThin(curFresh, prev.prices, new Set(curThin.map((x) => x.name)));
+  // A thin line keeps its previous price — but on the first run of a NEW league "previous" is the old
+  // league's economy, often 5-50x off, so there it takes the new league's thin quote instead (the
+  // maintainer's ruling, 2026-12-11). Such lines are listed as taken-thin, and the quarter-thin blocker
+  // still holds a feed that is thin across the board.
+  const newLeague = prev.league !== league;
+  const curTaken = keepPreviousIfThin(curFresh, newLeaguePrevious(prev.prices, newLeague), new Set(curThin.map((x) => x.name)));
   let changed = 0;   // CURRENCY-map moves only; `totalMoved` below counts the whole sheet.
   for (const [key, value] of Object.entries(curTaken.prices)) {
     if (prices[key] !== value) {
@@ -350,7 +387,7 @@ async function main() {
     boneFresh[bone] = Number(v.toPrecision(4));
   }
   // Same rule as the currency above; a bone's previous price lives in `bones`, not `prices`.
-  const boneTaken = keepPreviousIfThin(boneFresh, prev.bones, new Set(boneThin.map((x) => x.name)));
+  const boneTaken = keepPreviousIfThin(boneFresh, newLeaguePrevious(prev.bones, newLeague), new Set(boneThin.map((x) => x.name)));
   const bones = boneTaken.prices;
   for (const [bone, v] of Object.entries(bones)) {
     console.log(`  ${bone.padEnd(12)} ${String(v).padStart(9)}   (${BONES[bone]})`);
@@ -440,7 +477,7 @@ async function main() {
   console.log(`  runes: ${runesPriced} modelled rune(s) priced of ${(runeFeed.lines ?? []).length} lines`);
 
   const ritualFeed = await getJson(`${API}/exchange/current/overview?league=${encodeURIComponent(league)}&type=Ritual`);
-  const { omens, fallback, thin } = priceOmens(ritualFeed.lines, prev.omenQuotes, exalt, rates);
+  const { omens, fallback, thin } = priceOmens(ritualFeed.lines, prev.omenQuotes, exalt, rates, newLeague);
   console.log(`\nomens (1 chaos = ${rates.chaos.toFixed(2)}ex, 1 divine = ${rates.divine.toFixed(2)}ex):`);
   console.log(`  ${Object.keys(omens).length - fallback.length} of ${Object.keys(omens).length} priced live from type=Ritual (${ritualFeed.lines.length} lines).`);
   if (thin.length) console.log(`  too thin to trust, kept the stored quote: ${thin.join(', ')}`);
@@ -486,12 +523,12 @@ async function main() {
 
   // The gate the CI workflow reads. See DEPTH (priceDepth.mjs) for what holds the PR and what does
   // not; an essence key restored above is reported and does not.
-  const leagueAgeDays = Math.floor((Date.now() - Date.parse(leagueSince)) / 86_400_000);
+  const ageHours = leagueAgeHours(leagueSince, now.getTime());
   const blockers = depthBlockers({
     prevLeague: prev.league,
     league,
     leagueSince,
-    leagueAgeDays,
+    leagueAgeHours: ageHours,
     thinCount: hard.length,
     thinTotal: Object.keys(CURRENCY).length + Object.keys(BONES).length,
     essShare,
@@ -553,6 +590,12 @@ async function main() {
 
   if (DRY) {
     console.log(`\n--dry-run: ${summary}; not writing.`);
+    return;
+  }
+  // An hourly run that finds nothing moved must leave the file byte-identical, or the `updated` date
+  // alone would open a PR every midnight. The workflow's `git diff --quiet` is then the whole test.
+  if (JSON.stringify({ ...out, updated: prev.updated }) === JSON.stringify(prev)) {
+    console.log(`\nno price moved: ${summary}; sheet unchanged.`);
     return;
   }
   writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);

@@ -43,7 +43,7 @@ must agree.
 | `base_items.json` | same pipeline | each base's prefix/suffix pools as mod-id lists |
 | `essences.json` | derived from essence-sourced mods | essence → strength → forced mod ids |
 | `currencies.json` | authored catalog | currency identity + omens; mechanics stay in engine code |
-| `prices.json` | poe.ninja, daily, by `tools/refresh/prices.mjs` | exalt-equivalent prices for the cost model |
+| `prices.json` | poe.ninja, hourly, by `tools/refresh/prices.mjs` | exalt-equivalent prices for the cost model |
 | `weights_overrides.json` | hand-authored, community-verified | **always wins over `mods.json`** |
 
 Each file is stamped `{"patch","generated","source"}`.
@@ -82,7 +82,7 @@ The refresh pipeline is `refresh.mjs` (RePoE structure) → `apply_weights.mjs` 
 npm run update-prices         # tools/refresh/prices.mjs : poe.ninja -> prices.json
 ```
 
-`.github/workflows/refresh-prices.yml` runs this daily, opens a pull request, and merges it by itself
+`.github/workflows/refresh-prices.yml` runs this every hour, opens a pull request, and merges it by itself
 when the script's last line reads `DEPTH-VERDICT: clean` and the whole test suite passes on the new
 sheet. poe.ninja is the reference, so a single bad quote never holds the refresh — the script handles
 it and reports it:
@@ -93,10 +93,11 @@ it and reports it:
   would price it at 0); essences are thin every day by nature.
 
 What does hold the PR for a human (`depthBlockers` in `tools/refresh/priceDepth.mjs`, tested in
-`priceDepth.test.mjs`): a league change and the first 7 days of a league, which are handled by hand;
+`priceDepth.test.mjs`): the first hour after the bot first sees a new league (`leagueHoldHours`; it was 7 days, handled by hand, until 2026-12-11);
 more than a quarter of the sheet's currency and bone lines thin-and-moving in one run (the feed
 breaking, not a market); and 90% or more of the essence lines moving at once. The reasons are in
-`engineering-notes.md`, "Prices".
+`engineering-notes.md`, "Prices". Between leagues (only Standard / Hardcore and variants listed) the
+script leaves the sheet alone.
 
 > `tools/extractor/` (the original Java-source extractor that produced the `0.5` snapshot) and the old
 > Java round-trip gate are historical — they targeted the retired Java engine and are no longer part

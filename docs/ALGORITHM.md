@@ -166,7 +166,7 @@ move at a time.
   2,500, measured from 40 bones' offers in game (`tools/refresh/apply_pools.mjs`). It affects a
   Desecration without a boss omen only.
 - **Rune modifier pools.** A rune that adds its own pool has no published weight either.
-- **Prices** are poe.ninja's, refreshed daily. A few are inferred or hand-copied when nothing trades; the
+- **Prices** are poe.ninja's, refreshed hourly. A few are inferred or hand-copied when nothing trades; the
   price note names them.
 - **Ties under Whittling.** When several mods share the lowest level, one is taken uniformly (untraced).
 
@@ -192,5 +192,5 @@ modelled anywhere.
   logged in [validation.md](validation.md).
 - **The Java original.** The mechanics ported from the old engine are pinned to frozen golden outputs.
 - **Frozen prices.** Tests that assert an exact cost read a price sheet frozen on 2026-08-22, so the
-  daily refresh cannot move them; everything else reads the live sheet, and the price bot runs the
+  hourly refresh cannot move them; everything else reads the live sheet, and the price bot runs the
   whole suite before it merges.

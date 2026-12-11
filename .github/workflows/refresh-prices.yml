@@ -2,7 +2,7 @@ name: Refresh prices
 
 # The optimizer RANKS plans by cost, so a stale *relative* price changes which route it recommends,
 # not just the total printed on it. `npm run update-prices` has always existed and always depended on
-# someone remembering; this runs it daily and opens a pull request with the result.
+# someone remembering; this runs it every hour and opens a pull request with the result.
 #
 # It opens a pull request either way, because that is the audit trail — but it MERGES the PR itself
 # when the data looks trustworthy, so the normal week needs nobody. TWO independent questions decide
@@ -28,32 +28,56 @@ name: Refresh prices
 # than by holding ~1,500 good prices: a currency or bone that goes thin-and-moving keeps its previous
 # price (as a too-thin omen keeps its stored quote), and an essence the feed did not list keeps its
 # previous price rather than dropping to 0. Both are listed in the PR body, and neither holds it.
-# What holds it (since 2026-11-18): the first 7 days of a league, which is handled by hand; more than
-# a quarter of the currency and bone lines thin-and-moving in one run, which is the feed breaking
-# rather than a market; and essentially every essence line moving at once, a rollover by another name.
+# What holds it: the first HOUR after the bot first sees a new league (since 2026-12-11; it was the
+# first 7 days, handled by hand, from 2026-11-18); more than a quarter of the currency and bone lines
+# thin-and-moving in one run, which is the feed breaking rather than a market; essentially every
+# essence line moving at once, a rollover by another name; and a failing test suite.
+#
+# Hourly since 2026-12-11 (the maintainer's ruling). Two consequences are handled in this file:
+#   - the new-league hold is measured in hours from when the bot FIRST SAW the league, and a held PR
+#     never reaches main, so each run starts by reading the sheet on the bot's own open PR branch and
+#     hands its league / first-seen time to the script (`--carry-from`); without that the clock would
+#     restart every hour and the hold would never end;
+#   - between leagues (only Standard / Hardcore and variants listed) the script leaves the sheet
+#     alone and exits 0, so nothing below opens a PR.
 
 on:
   schedule:
-    # Daily, 06:00 UTC. A scheduled run always uses the default branch, which is what the PR targets.
+    # Hourly, on the hour (2026-12-11; it was daily at 06:00 UTC). A scheduled run always uses the
+    # default branch, which is what the PR targets. GitHub may start a scheduled run some minutes
+    # late under load, which only matters to the 1-hour new-league hold by making it one run longer.
     #
-    # Daily rather than weekly, and it costs poe.ninja almost nothing: one run is SEVEN requests
-    # (/leagues, then the Currency, Abyss, Essences, Verisium, Runes and Ritual overviews), from one runner, with a descriptive
-    # User-Agent. Their stated ask — quoted in prices.mjs's header — is that clients not call the
-    # endpoints from end-user machines; the committed-snapshot design already honours that, and a
-    # thousand players still generate zero requests. This moves 7 requests, not 7,000.
+    # It still costs poe.ninja almost nothing: one run is SEVEN requests (/leagues, then the Currency,
+    # Abyss, Essences, Verisium, Runes and Ritual overviews), from one runner, with a descriptive
+    # User-Agent — 168 a day now, from one machine. Their stated ask — quoted in prices.mjs's header —
+    # is that clients not call the endpoints from end-user machines; the committed-snapshot design
+    # already honours that, and a thousand players still generate zero requests.
     #
-    # It is also self-throttling in two ways that make daily cheap to LIVE with, which was the real
-    # question. If no price moved the job stops at the diff check and opens nothing, so quiet weeks
-    # stay silent. And because it force-pushes one fixed branch, daily updates a single PR rather than
-    # stacking seven — with the diff always measured against the default branch, so what a reviewer
-    # reads is "everything since the last merge" rather than "since yesterday".
-    - cron: '0 6 * * *'
+    # It is self-throttling in two ways that make hourly cheap to LIVE with. If no price moved the job
+    # stops at the diff check and opens nothing (prices.mjs does not even rewrite the file, so the
+    # `updated` date alone never makes a PR), so quiet hours stay silent. And because it force-pushes
+    # one fixed branch, hourly updates a single PR rather than stacking them — with the diff always
+    # measured against the default branch, so what a reviewer reads is "everything since the last merge".
+    #
+    # Every merge redeploys the site, so it can now redeploy up to hourly (docs/engineering-notes.md,
+    # "Deploy, monitoring and security").
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       league:
         description: 'poe.ninja league id (blank = the current temporary league)'
         required: false
         type: string
+
+# Runs never overlap, and a run that is already going is NEVER cancelled. Each run force-pushes a fixed
+# branch and then opens, edits and merges one PR; cancelling one between the push and the merge would
+# leave a clean PR unmerged with no failure to show for it, which is the quiet outcome this file exists
+# to prevent. With `cancel-in-progress: false` the next hourly run waits for the current one (a suite
+# run is minutes, not an hour) and GitHub keeps only the newest waiting run, so a slow stretch cannot
+# build a queue. One group for schedule and workflow_dispatch alike.
+concurrency:
+  group: refresh-prices
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -79,6 +103,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The new-league clock (`leagueSince`) lives in the sheet, and a HELD pull request never reaches
+      # main, so main's sheet alone would restart the clock on every run. The bot's own open PR branch
+      # carries the real one: fetch it when it exists and hand its sheet to the script. A missing branch
+      # (no open PR) is the normal case and is not an error. Nothing here is trusted beyond a league
+      # name and a timestamp read by `leagueSinceFor`, and only when the league matches.
+      - name: Read the sheet on the bot's open PR branch, if there is one
+        id: carry
+        shell: bash
+        run: |
+          set -uo pipefail
+          rm -f /tmp/carry-prices.json
+          if git fetch --depth=1 origin chore/refresh-prices && git show FETCH_HEAD:data/patches/0.5.0/prices.json > /tmp/carry-prices.json; then
+            echo "Carrying the league clock from chore/refresh-prices."
+          else
+            rm -f /tmp/carry-prices.json
+            echo "No chore/refresh-prices branch: first sight of any new league starts now."
+          fi
+
       # `tee` so the console output is BOTH visible in the Actions log and captured for the PR body.
       # `pipefail` because the pipe would otherwise mask a non-zero exit from the script — the exact
       # trap that let a failing check look green during the 2026-09 optimizer work.
@@ -94,6 +136,7 @@ jobs:
           set -euo pipefail
           league_arg=()
           if [ -n "${LEAGUE:-}" ]; then league_arg=(--league "$LEAGUE"); fi
+          if [ -f /tmp/carry-prices.json ]; then league_arg+=(--carry-from /tmp/carry-prices.json); fi
           node tools/refresh/prices.mjs "${league_arg[@]}" 2>&1 | tee /tmp/refresh.log
 
       - name: Did anything change, and does the data look trustworthy?
@@ -197,8 +240,8 @@ jobs:
           git add data/patches
           git commit -m "Refresh prices from poe.ninja"
 
-          # Force-push a FIXED branch so a weekly re-run updates the one open PR instead of piling up
-          # a new one every Monday. Nothing but this job ever writes here, so there is no work to lose.
+          # Force-push a FIXED branch so an hourly re-run updates the one open PR instead of piling up
+          # a new one every hour. Nothing but this job ever writes here, so there is no work to lose.
           git push --force origin "$branch"
 
           # The omenQuotes staleness warning is the one part of the refresh a bot cannot do: poe.ninja
@@ -211,12 +254,12 @@ jobs:
           fi
 
           {
-            echo "Automated daily refresh of \`data/patches/0.5.0/prices.json\` from poe.ninja."
+            echo "Automated hourly refresh of \`data/patches/0.5.0/prices.json\` from poe.ninja."
             echo
             if [ "$VERDICT" = clean ]; then
               echo "> [!NOTE]"
-              echo "> Market-depth check passed, so this **merges itself**: the league is past its first week"
-              echo "> and no feed-wide event was detected. Any currency or bone quote too thin to trust kept"
+              echo "> Market-depth check passed, so this **merges itself**: the league is past its first hour"
+              echo "> since the bot saw it, and no feed-wide event was detected. Any currency or bone quote too thin to trust kept"
               echo "> its previous price, and any essence with no live quote kept its own; both are listed"
               echo "> under the warnings below, for information."
             else
@@ -224,8 +267,8 @@ jobs:
               echo "> **Held for review — not merged.**"
               echo "$WHY" | sed 's/^/> /'
               echo ">"
-              echo "> Only what a bot cannot judge holds a refresh: the first 7 days of a league (a league"
-              echo "> start is handled by hand), more than a quarter of the currency and bone lines thin and"
+              echo "> Only what a bot cannot judge holds a refresh: the first hour after the bot sees a new"
+              echo "> league (the next hourly run merges it if it still looks sound), more than a quarter of the currency and bone lines thin and"
               echo "> moving at once (the feed breaking, not a market), essentially every essence line moving"
               echo "> at once, or a failing test suite. A single thin quote never holds it — that price keeps"
               echo "> its previous value. Check the depth table in the full output below before merging."
@@ -270,9 +313,9 @@ jobs:
               echo "</details>"
             fi
             echo
-            echo "On the week a new league starts the script correctly follows poe.ninja to the new"
-            echo "league and every price legitimately moves 5-50x. Its first 7 days are held for review"
-            echo "rather than merged, because a league start is handled by hand."
+            echo "When a new league starts the script correctly follows poe.ninja to it and every price"
+            echo "legitimately moves 5-50x. The first hour after the bot sees the league is held for review;"
+            echo "the next hourly run, which reads the time it was first seen from this PR's branch, merges."
             echo
             echo "<details><summary>Full refresh output</summary>"
             echo

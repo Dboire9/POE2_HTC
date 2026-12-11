@@ -21,7 +21,7 @@
 
 A web app that works out **how to craft the item you want in Path of Exile 2**, and what it will cost.
 It runs the probability math exactly — no simulation, no sampling — over the real 0.5.0 modifier pools,
-prices every route from a daily poe.ninja sheet, and shows you the trade-off between the cheapest way
+prices every route from an hourly poe.ninja sheet, and shows you the trade-off between the cheapest way
 and the surest way. The crafting runs entirely in your browser, and there is nothing to install.
 
 **Try it now at [poe2htc.com](https://poe2htc.com)** · **Join us on [Discord](https://discord.gg/RvxCWyFF3D)**
@@ -161,7 +161,7 @@ because the frontier can only restart where a real crafter would recover.
 
 **Key properties:**
 - Exact, sampling-noise-free probability for each step and the plan as a whole
-- Costs in exalt-equivalents from a poe.ninja price sheet refreshed daily, so plans can be ranked by money
+- Costs in exalt-equivalents from a poe.ninja price sheet refreshed hourly, so plans can be ranked by money
 - Full PoE2 semantics: rarity transitions, orb strengths, omens, essences, desecration, family
   exclusion, item-level gates, currency tier floors, fractured mods
 - Honest bounds: when a solve doesn't fully settle, the app prints "≥ x" or "≤ x" rather than a
@@ -186,7 +186,7 @@ For the maths, see [How it works](docs/ALGORITHM.md).**
   `data/streamers/` is the streamer-gear snapshot, built by `tools/streamers/`
 - **Server**: `api/feedback.ts` is the one server function — the *Rate the app* endpoint, a Vercel
   Function behind Vercel's BotID. Nothing else runs on a server.
-- **Automation**: a GitHub workflow refreshes the price sheet from poe.ninja every day and merges its own
+- **Automation**: a GitHub workflow refreshes the price sheet from poe.ninja every hour and merges its own
   pull request when the market data passes a liquidity check
 
 **The verify chain** — what CI runs on every push:
@@ -289,7 +289,7 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
 - [x] **Omen of Greater Exaltation** — one Exalted Orb landing two modifiers, searched by the step
       planner (the policy solver was measured in 2026-09 and never plays it: it re-decides after every
       orb, and this omen is a promise not to)
-- [x] **Automated daily price refresh** — the sheet updates itself from poe.ninja and merges its own
+- [x] **Automated hourly price refresh** (daily until 2026-12-11) — the sheet updates itself from poe.ninja and merges its own
       pull request when the market data passes a liquidity check
 - [x] **Share links** — a craft travels as a URL, and the workspace survives a reload
 - [x] **Streamer gear** — real endgame items from streamers' characters, sent straight to the planner

@@ -27,9 +27,9 @@ export const isCancelled = (e: unknown): boolean => e instanceof SolveCancelled;
  * The site was redeployed after this tab loaded, and the solve needed a file the new deployment no
  * longer has. Not a failure of the solver, and not reported as one — the only fix is a reload.
  *
- * It happens every day, not only when code ships: every asset URL is content-hashed, the price sheet
- * is refreshed each morning, and that changes the hash of `prices.json` and of every chunk that names
- * it — the entry and the worker included. A tab left open overnight therefore points at files that
+ * It happens whenever prices move, not only when code ships (up to every hour since 2026-12-11; daily
+ * before): every asset URL is content-hashed, the price sheet is refreshed every hour, and that changes the hash of `prices.json` and of every chunk that names
+ * it — the entry and the worker included. A tab left open for a few hours therefore points at files that
  * are gone. First seen as `Unexpected token 'T', "The page c"... is not valid JSON` (Vercel's text 404
  * page, parsed as the price sheet), reported as a solver crash.
  */
@@ -133,7 +133,7 @@ function fromWorker(message: string, stack: string | undefined, origin: string):
  * reported `SolverError` otherwise.
  *
  * The staleness check runs FIRST so a redeploy never reaches the issue tracker. It would otherwise land
- * there daily, as a "crash", for every player who left the tab open across the morning price refresh —
+ * there as often as hourly, as a "crash", for every player who left the tab open across a price refresh —
  * burying the reports that `SolverError` exists to surface.
  */
 async function failureOf(message: string, stack: string | undefined, origin: string): Promise<Error> {

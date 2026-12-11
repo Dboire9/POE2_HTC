@@ -2,7 +2,7 @@ import { test, expect, type ConsoleMessage, type Locator, type Page } from '@pla
 
 /**
  * Five smoke tests. See playwright.config.ts for why they exist and what they deliberately do NOT
- * assert: never a cost VALUE. Those move with the price sheet — which now refreshes daily — and with
+ * assert: never a cost VALUE. Those move with the price sheet — which now refreshes hourly — and with
  * every solver improvement. A smoke test that pinned one would fail for reasons that are not defects,
  * which is exactly the mistake that broke the price-refresh automation on its first run.
  */

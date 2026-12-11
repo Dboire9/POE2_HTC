@@ -11,6 +11,10 @@ Since 1.2.0 (2026-11-15).
 
 ### Added
 
+- **A notice while a new league launches.** A line at the top of every tab: "New league: prices will be
+  updated about 8 hours after launch, then every hour." You can dismiss it; it is switched on and off in
+  `data/notice.json` without a code change. "Every hour" is the price bot's schedule; "about 8 hours" is the
+  maintainer's expectation of when a new league's market has depth, not something the app measures.
 - **Check my method, on the Plan tab.** Under the true expected cost, write how you craft as rules — if the
   item looks like this, play that orb; otherwise, this one — and the app prices your way exactly against the
   best plan: what it costs per finished item, how much more than the best plan, the spread of one craft, and
@@ -29,6 +33,15 @@ Since 1.2.0 (2026-11-15).
   item level exists behind an option the app does not pass: played out on real items it cost up to four
   times what it promised, so the true cost still does not use the omen (the step-by-step routes do, as
   before). `scripts/whittling.mts` is the check a next attempt must pass.
+
+### Changed
+
+- **Prices refresh every hour, not once a day.** The price bot now runs hourly and merges when a price
+  moved. When a new league appears it may start merging an hour after it first sees it (it was held for
+  the first 7 days), and between leagues, with only Standard and Hardcore listed, it leaves the sheet as it
+  is instead of following Standard. On a new league, a price with few trades yet takes the new league's
+  quote, never the old league's price. Because the site redeploys when prices move, a tab left open can show
+  the "updated since you opened this tab" card more often.
 
 ### Fixed
 

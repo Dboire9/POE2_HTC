@@ -30,7 +30,7 @@ const post = (msg: WorkerResponse): void => { (self as unknown as DedicatedWorke
  * `prewarm()` spawns this worker at page load "so the first Compute doesn't also pay for startup" — but
  * the part of startup that matters is the fetch, and it did not begin until the first request. That gap
  * is not only slow, it is where a real failure lived: the data URLs are content-hashed, the price sheet
- * is replaced every morning, and a tab opened at night and first computed after the refresh asked the
+ * is replaced whenever a price refresh merges (hourly now, daily when this was found), and a tab opened before a refresh and first computed after it asked the
  * NEW deployment for the OLD file — `Unexpected token 'T', "The page c"... is not valid JSON`, seen in
  * the wild at 07:26 on a tab opened at 00:10, an hour after the 06:22 refresh. Fetching now does it
  * while the page and its files are the same build, and it is almost always an HTTP-cache hit, because

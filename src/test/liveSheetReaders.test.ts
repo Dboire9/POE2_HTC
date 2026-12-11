@@ -7,7 +7,7 @@ import { findLiveSheetReaders, liveSheetReads } from './liveSheet.ts';
 /**
  * Every test that reads the LIVE price sheet, and why it may.
  *
- * The price bot runs the whole suite against each day's poe.ninja sheet and holds the update when a
+ * The price bot runs the whole suite against each hour's poe.ninja sheet and holds the update when a
  * test fails, so a test asserting a market fact there keeps stale prices on the site on a day nothing is
  * broken (the maintainer's ruling, 2026-11-18: poe.ninja is the reference; only a BROKEN sheet — a price
  * missing, zero, collapsed onto one value — may fail a test). A test that pins a number derived from
@@ -95,7 +95,7 @@ describe('which tests read the live price sheet', () => {
     const unlisted = [...readers].filter(([file]) => !(file in ALLOWED));
     const message = unlisted.map(([file, how]) => `${file} reads the live price sheet (${how.join('; ')}).`).join('\n')
       + '\nA test that pins a number derived from prices must read loadFrozenPrices() '
-      + '(packages/optimizer/src/frozenPrices.ts): the daily price bot runs the whole suite, and a market '
+      + '(packages/optimizer/src/frozenPrices.ts): the hourly price bot runs the whole suite, and a market '
       + 'move must never fail it. If the sheet itself is the subject, or the test holds at any price, add '
       + 'the file to ALLOWED in src/test/liveSheetReaders.test.ts with its reason — after '
       + '`npx tsx scripts/market-sweep.mts` ends GATE PASSED with it in.';

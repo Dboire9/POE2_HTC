@@ -321,7 +321,7 @@ describe('engine facade — the Quick check prices what the routes charge', () =
     const plain = acts.find((a) => a.label === 'Orb of Annulment')!;
     const light = acts.find((a) => /Omen of Light/.test(a.label))!;
     // This sum used to be written out by hand here — a second copy of `stepCost`, which is the shape
-    // the D8 mispricing hid in. Asserted relationally so the daily price refresh can't break it.
+    // the D8 mispricing hid in. Asserted relationally so the hourly price refresh can't break it.
     expect(light.cost).toBeCloseTo(plain.cost + shipped.prices.omens['OmenofLight']!, 9);
   });
 

@@ -29,7 +29,7 @@ code is one function, `api/feedback.ts`.
   `engine.worker.ts` (thin adapter) → `engineClient.ts` (cancel = terminate + respawn). The main thread
   keeps its own copy of the data for the mod lists it filters as you type — keep that duplication.
 - `data/patches/0.5.0/` — the shipped game data (RePoE + poe2db, cross-checked exact against Craft of
-  Exile) and `prices.json` (poe.ninja, refreshed daily by a bot). `data/patches/0.5/` is the frozen
+  Exile) and `prices.json` (poe.ninja, refreshed hourly by a bot). `data/patches/0.5/` is the frozen
   Java-era anchor for the differential tests and nothing else. `data/tablets/` — tablet weights, the
   curated watch list, tablet trade ids. `data/trade/` — gear trade ids. `data/streamers/` — streamer gear.
 - `tools/refresh/` — the data pipeline (`run.sh` → `refresh.mjs` → `apply_*.mjs`; `prices.mjs`).
@@ -71,7 +71,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **Work lands on `beta`; production is `main`.** Commit, push `beta`, check CI. **`main` moves only when
   the maintainer says so** — then fast-forward it to `beta`. Vercel builds every branch, so `beta` has its
   own preview.
-- **Never force-push.** Two bots merge straight to `main` — prices daily (`refresh-prices.yml`), streamer
+- **Never force-push.** Two bots merge straight to `main` — prices hourly (`refresh-prices.yml`), streamer
   gear on Mondays (`refresh-streamers.yml`) — so `main` is often ahead of `beta`: merge `main` into `beta`,
   then push. A direct push to `main` prints `remote: Bypassed rule
   violations` — expected.
@@ -122,7 +122,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   `isEssenceMod`, exclusion `familiesOf`, a base's prices `pricesForBase`.
 - **A share link (`?s=`) is untrusted input.** It decodes through `WireIn`, one `clamp*` per field; a bad
   link decodes to `null` and never throws.
-- **The site redeploys daily** (the price refresh renames every hashed asset), so an open tab goes stale:
+- **The site redeploys up to hourly** (every price refresh that moves a price renames every hashed asset), so an open tab goes stale:
   a new lazy fetch or chunk routes its failure through `failureOf` / `servesNewerBuild`.
 - **Solvers report progress only when the displayed value changes** — a `postMessage` per sweep once
   turned a 24 s solve into a ten-minute wait.
@@ -146,7 +146,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 
 - **Mutation-check every regression test**: undo the fix and watch it fail. Several tests here passed
   against the bug they were written for, with a plausible reason attached.
-- **An exact-cost assertion reads `loadFrozenPrices()`**, never the shipped sheet, which changes daily.
+- **An exact-cost assertion reads `loadFrozenPrices()`**, never the shipped sheet, which changes hourly.
   A test may read the live sheet only when the sheet is its subject or it holds at any price — listed with
   its reason in `src/test/liveSheetReaders.test.ts`, proven by `scripts/market-sweep.mts` (GATE PASSED).
 - **Code the browser runs is tested on `loadShippedPatch`** — the shipped mods file has no `tiers[].stats`.
@@ -196,7 +196,7 @@ Each was built or weighed, measured and turned down; the notes say why.
 | `prices.json`, `prices.mjs`, `cost.ts`, the price bot | Prices |
 | `src/` panels, Search effort, trade links | The app |
 | `src/features/tablets/`, `src/lib/tablet*.ts` | Tablets |
-| `vercel.json`, the CSP, Sentry, `api/feedback.ts`, the daily deploy, `e2e/` | Deploy, monitoring and security |
+| `vercel.json`, the CSP, Sentry, `api/feedback.ts`, the hourly deploy, `e2e/` | Deploy, monitoring and security |
 | `markovReplay.ts`, `scripts/policy-vs-mc.mts`, timings | Testing and measuring |
 
 **Keeping this useful**: learn something the hard way → the rule goes here in one line, the story in the

@@ -23,6 +23,11 @@ vi.mock('./features/engine/EngineLab', async () => {
   };
 });
 
+// The shipped flag changes by hand when a league settles, so the App test pins its own.
+vi.mock('../data/notice.json', () => ({
+  default: { leagueLaunch: { enabled: true, text: 'New league: prices will be updated about 8 hours after launch, then every hour.' } },
+}));
+
 import App from './App';
 
 beforeEach(() => {
@@ -31,6 +36,18 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => { window.location.hash = ''; });
+
+describe('the league notice', () => {
+  it('sits above the lab and the guide, on every tab', () => {
+    render(<App />);
+    const notice = screen.getByRole('status');
+    expect(notice).toHaveTextContent('New league: prices will be updated about 8 hours after launch, then every hour.');
+    // Before the lab in the document, and not inside the lab's hideable wrapper.
+    expect(notice.compareDocumentPosition(screen.getByText('the crafting lab')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('the crafting lab').closest('[hidden]')).toBeNull();
+    expect(notice.closest('[hidden]')).toBeNull();
+  });
+});
 
 describe('the guide route', () => {
   it('shows the lab, not the guide, on arrival', () => {

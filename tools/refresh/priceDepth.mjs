@@ -1,4 +1,4 @@
-// Market depth and the refresh verdict: which quotes are trusted, and when the daily price PR is held.
+// Market depth and the refresh verdict: which quotes are trusted, and when the hourly price PR is held.
 //
 // Kept apart from prices.mjs, which fetches on import, so the rules that decide whether the bot merges
 // by itself can be tested (priceDepth.test.mjs) rather than only read.
@@ -49,18 +49,24 @@ export const DEPTH = {
    */
   minEssenceUnits: 1,
   /**
-   * Days after a league starts during which every refresh is held for a human to read.
+   * Hours after the bot FIRST SEES a new league during which its refresh is held, not merged.
    *
-   * The changeover DAY was already named as a blocker, and that was not enough: the moment its PR
-   * merges, `prev.league` is the new league and day 2 sails through auto-merged. The week after a
-   * league starts is exactly when the sheet is least trustworthy — the whole economy is repricing —
-   * and it is when the alloy collapse shipped. A league start is handled by hand.
+   * History: until 2026-12-11 this was `leagueHoldDays: 7`. The changeover DAY was already named as a
+   * blocker and that was not enough: the moment its PR merged, `prev.league` was the new league and
+   * day 2 sailed through unread, and the first week is when the whole economy reprices (it is when
+   * the 2026-09-05 alloy collapse shipped). So the first week of a league was handled by hand.
    *
-   * A hold is one click, not a wall. The PR is open, titled REVIEW NEEDED, and mergeable the moment
-   * it has been looked at, which is what keeps "players need the site on day one" true: it is the
-   * unattended merge that stops, not the data.
+   * The maintainer's ruling of 2026-12-11 replaced it: the bot runs every hour and may start merging
+   * ONE HOUR after it first sees a league. The site says prices are updated about 8 hours after
+   * launch (the maintainer's expectation of when a market has depth), and what protects the sheet in
+   * between is not the hold but the per-line depth rules below (a thin-and-moving line keeps its
+   * previous price; a quarter of them at once holds) and the whole test suite.
+   *
+   * The hold is still a hold, not a wall: the PR is open, titled REVIEW NEEDED, and one click merges
+   * it. The age is measured from `leagueSince`, which the workflow carries from the bot's own open PR
+   * branch because a held PR never lands on main (see `leagueSinceFor`).
    */
-  leagueHoldDays: 7,
+  leagueHoldHours: 1,
   /**
    * Share of essence lines moving that means a feed-level EVENT rather than the usual churn.
    *
@@ -118,6 +124,15 @@ export function suspectsIn(index, ids, label) {
  * @param {Record<string, number> | undefined} prev   key -> the sheet's previous price
  * @param {Set<string>} thin   keys whose line is thin and moving today
  */
+/**
+ * The previous prices a thin line may fall back to: none on the first run of a new league, whose
+ * "previous" is the old economy (the maintainer's ruling, 2026-12-11 — a thin quote of the right market
+ * beats a dead league's price). `keepPreviousIfThin` then takes the thin quote and lists it as unbacked.
+ */
+export function newLeaguePrevious(prev, newLeague) {
+  return newLeague ? undefined : prev;
+}
+
 export function keepPreviousIfThin(fresh, prev, thin) {
   const prices = {};
   const kept = [];
@@ -147,30 +162,27 @@ export function keepPreviousIfThin(fresh, prev, thin) {
  * @param {object} a
  * @param {string | undefined} a.prevLeague   the league the previous sheet was built from
  * @param {string} a.league                   the league this run priced
- * @param {string} a.leagueSince              when the sheet first saw `league`
- * @param {number} a.leagueAgeDays            whole days since `leagueSince`
+ * @param {string} a.leagueSince              ISO timestamp (or an older date-only value) the bot first saw `league`
+ * @param {number} a.leagueAgeHours           hours since `leagueSince` (`leagueAgeHours`)
  * @param {number} a.thinCount                currency + bone lines thin and moving today
  * @param {number} a.thinTotal                currency + bone keys the sheet uses
  * @param {number} a.essShare                 share of essence lines that moved over `spikePct`
  */
-export function depthBlockers({ prevLeague, league, leagueSince, leagueAgeDays, thinCount, thinTotal, essShare }) {
+export function depthBlockers({ prevLeague, league, leagueSince, leagueAgeHours, thinCount, thinTotal, essShare }) {
   const blockers = [];
-  // A LEAGUE CHANGE is the one case worth naming outright rather than inferring from price movement.
-  // On the first days of a league almost nothing has traded, so every price is thin, volatile, or
-  // simply absent — and the ones that DO exist are not yet the prices anyone will pay a week later.
+  // A new league is the one case worth naming outright rather than inferring from price movement:
+  // on its first hours almost nothing has traded, so every price is thin, volatile, or absent.
   //
-  // It is an AGE, not an event, and that is the fix for what the event version missed: `prev.league`
-  // becomes the new league the instant the changeover PR merges, so a one-shot check guards day 1 and
-  // waves through days 2-7 — the rest of the week the economy spends repricing.
-  //
-  // poe.ninja's /leagues serves no start date (checked: `id` and `name`, nothing else), so the sheet
-  // records when this refresh FIRST SAW the league. That is a lower bound on the league's age, which
-  // is the safe direction: a sheet that missed the first days holds for slightly longer than needed
-  // rather than shorter.
-  if (prevLeague && prevLeague !== league) {
-    blockers.push(`LEAGUE CHANGED: ${prevLeague} -> ${league}. Early-league prices are thin and move fast; read the whole diff before merging`);
-  } else if (leagueAgeDays < DEPTH.leagueHoldDays) {
-    blockers.push(`day ${leagueAgeDays + 1} of ${league} (first seen ${leagueSince}); prices are held for a read for the first ${DEPTH.leagueHoldDays} days of a league`);
+  // It is an AGE, not an event: `prev.league` becomes the new league the instant a changeover PR
+  // merges, so a one-shot check guards the first run and waves through the rest. The age is measured
+  // from `leagueSince`, when this bot FIRST SAW the league (poe.ninja's /leagues serves `id` and `name`
+  // and nothing else — checked 2026-12-11 — so there is no start date to read). That is a lower bound
+  // on the league's age, the safe direction: a missed start holds slightly longer, never shorter.
+  if (leagueAgeHours < DEPTH.leagueHoldHours) {
+    const hold = `held for the first ${DEPTH.leagueHoldHours} hour${DEPTH.leagueHoldHours === 1 ? '' : 's'} after the bot first saw a league`;
+    blockers.push(prevLeague && prevLeague !== league
+      ? `LEAGUE CHANGED: ${prevLeague} -> ${league} (first seen ${leagueSince}); ${hold}. Early-league prices are thin and move fast; read the whole diff before merging`
+      : `${league} first seen ${leagueSince}; ${hold}`);
   }
   if (thinTotal > 0 && thinCount / thinTotal > DEPTH.thinShareToBlock) {
     blockers.push(`${thinCount} of ${thinTotal} currency/bone lines thin and moving at once (over ${DEPTH.thinShareToBlock * 100}%): the feed looks broken, not the market`);
@@ -179,4 +191,57 @@ export function depthBlockers({ prevLeague, league, leagueSince, leagueAgeDays, 
     blockers.push(`${(essShare * 100).toFixed(0)}% of essence lines moved over ${DEPTH.spikePct}%`);
   }
   return blockers;
+}
+
+/**
+ * Hours since the bot first saw the league. `leagueSince` is an ISO timestamp; a sheet written before
+ * 2026-12-11 holds a date-only value, which `Date.parse` reads as midnight UTC. An unreadable value
+ * counts as "just now" (0), which holds: the safe reading of "I don't know" is "a human looks".
+ */
+export function leagueAgeHours(leagueSince, now = Date.now()) {
+  const t = Date.parse(leagueSince);
+  return Number.isNaN(t) ? 0 : Math.max(0, (now - t) / 3_600_000);
+}
+
+/**
+ * When the sheet first saw `league`, which is how the hold knows its age.
+ *
+ * A held PR never lands on `main`, and every run reads main's sheet, so main alone would restart the
+ * clock on every run and the hold would never end. The workflow therefore also hands over the sheet on
+ * the bot's own open PR branch (`carry`, from `--carry-from`): when main is still on the OLD league and
+ * that branch already saw this one, its timestamp is the real one. Order: main's own record, then the
+ * branch's, then now. A `carry` for a different league is ignored.
+ *
+ * @param {object} a
+ * @param {string} a.league
+ * @param {{ league?: string, leagueSince?: string } | undefined} a.prev    main's sheet
+ * @param {{ league?: string, leagueSince?: string } | undefined} a.carry   the bot's open PR branch's sheet
+ * @param {string} a.now   ISO timestamp for a league seen for the first time
+ */
+export function leagueSinceFor({ league, prev, carry, now }) {
+  if (prev?.league === league && typeof prev.leagueSince === 'string') return prev.leagueSince;
+  if (carry?.league === league && typeof carry.leagueSince === 'string') return carry.leagueSince;
+  return now;
+}
+
+/** Words that make a league id permanent (Standard, Hardcore, Early Access) or a variant of one. */
+const PERMANENT_WORDS = new Set(['standard', 'hardcore', 'hc', 'ssf', 'ruthless', 'solo', 'early', 'access']);
+
+/**
+ * Is this league id one of the permanent economies or a variant of one? poe.ninja's /leagues serves
+ * only `id` and `name` (checked 2026-12-11: no start date, no "temporary" flag), so the test has to be
+ * the name: every word of it is a permanent-league word ("Standard", "HC Standard", "Hardcore SSF",
+ * "Early Access"). A temporary league has a name of its own ("Forbidden Rites").
+ */
+export function isPermanentLeague(id) {
+  const words = String(id).toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  return words.length > 0 && words.every((w) => PERMANENT_WORDS.has(w));
+}
+
+/**
+ * The current temporary challenge league: the first non-permanent entry of /leagues. None means the
+ * game is between leagues, and the sheet must not follow Standard (a different, far thinner market).
+ */
+export function challengeLeague(leagues) {
+  return leagues.find((l) => l?.id && !isPermanentLeague(l.id))?.id;
 }

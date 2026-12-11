@@ -11,6 +11,7 @@ import WhatNext, { WHAT_NEXT_PANEL_ID } from './features/engine/WhatNext';
 // bindings, so this inlines the string; the manifest itself is not in the bundle (verified).
 import { version } from '../package.json';
 import { useIsGuide } from './lib/guideRoute';
+import LeagueNotice from './features/engine/LeagueNotice';
 
 // The guide is ~30 kB of prose that most visits never open, and the entry chunk is the thing
 // `preloadPatchData` exists to keep small — so it loads on demand, like the Sentry SDK.
@@ -125,6 +126,9 @@ export default function App() {
       </header>
 
       <main className="container py-3 sm:py-4 px-3 sm:px-4 space-y-3">
+        {/* Above the guide and the lab alike, so it shows on every tab and on the guide page. Turned on
+            and off in data/notice.json (LeagueNotice). */}
+        <LeagueNotice />
         {showGuide && (
           <Suspense fallback={<p className="text-xs text-muted-foreground">Loading the guide…</p>}>
             <GuidePage />

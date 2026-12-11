@@ -785,7 +785,7 @@ HOLD. An unscoped `.first()` hits the wrong one and leaves `Compute plan` disabl
 one target mod above" — a failure that looks like a broken button and is really a mis-aimed click.
 
 Deliberately NOT done, per the section's own instruction: no assertion anywhere on a cost VALUE. With
-the price sheet now refreshing daily that would have been a guaranteed false red — which is exactly
+the price sheet now refreshing daily (hourly since 2026-12-11) that would have been a guaranteed false red — which is exactly
 what broke the refresh automation on its first run (see 8).
 
 ---
@@ -1721,7 +1721,7 @@ answers in about 1.4 s.) What stays open:
 - **Minion has three crafts**: the snapshot holds one minion build, and the rest of its gear is not
   minion-specific. A refresh that brings another could add a fourth — by hand: the list is static, and the
   weekly gear refresh does not change it (`SOURCED` in the script says whether it still matches the file).
-- **No cost on the cards**, deliberately: the price sheet moves daily, and the card would quote a number
+- **No cost on the cards**, deliberately: the price sheet moves hourly, and the card would quote a number
   the solve then contradicts.
 
 ## 32. Starter recipes: a first weapon from what drops — DONE 2026-11-15

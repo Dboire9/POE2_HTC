@@ -275,13 +275,17 @@ export function pricesForBase(prices: Prices, base: ItemBase): Prices {
     const { desecrate: _preserved, desecrate_ancient: _ancient, ...currency } = prices.currency;
     return { ...prices, currency };
   }
-  const preserved = prices.bones?.[bone];
-  const ancient = prices.bones?.[`${bone}_ancient`];
-  if (preserved === undefined && ancient === undefined) return prices;
+  if (prices.bones === undefined) return prices;
+  const preserved = prices.bones[bone];
+  const ancient = prices.bones[`${bone}_ancient`];
+  // With a bones block the base's own bone is the ONLY price for each grade: a grade it lacks is
+  // unavailable, and the flat key must not stand in for it (2026-12-12: a new league had not traded the
+  // Ancient bones yet, and the flat `desecrate_ancient` priced them at the old league's 1,040 ex).
+  const { desecrate: _preserved, desecrate_ancient: _ancient, ...currency } = prices.currency;
   return {
     ...prices,
     currency: {
-      ...prices.currency,
+      ...currency,
       ...(preserved === undefined ? {} : { desecrate: preserved }),
       ...(ancient === undefined ? {} : { desecrate_ancient: ancient }),
     },

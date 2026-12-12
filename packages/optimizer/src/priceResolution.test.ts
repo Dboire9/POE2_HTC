@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { loadPatch } from '../../engine/src/loadPatch.ts';
 import { loadPrices } from './loadPrices.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
-import { indexPrices, pricesForBase, stepCost } from './cost.ts';
+import { indexPrices, pricesForBase, stepAvailable, stepCost, type PricedStep } from './cost.ts';
 
 // Two prices used to be single numbers standing in for whole families of items, and both were wrong
 // by more than the amount that changes a recommendation:
@@ -125,7 +125,7 @@ describe('no shipped price is zero', () => {
   const mustBePositive = [
     'transmute', 'augment', 'regal', 'exalt', 'chaos', 'annul', 'alchemy', 'desecrate',
     'transmute_greater', 'augment_greater', 'regal_greater', 'exalt_greater', 'chaos_greater',
-    'transmute_perfect', 'augment_perfect', 'regal_perfect', 'exalt_perfect', 'chaos_perfect',
+    'augment_perfect',
     // The per-LEVEL essence fallbacks, which `essenceKey` reaches whenever a specific essence has no
     // entry of its own. These are the keys the rebuild deletes and may fail to restore.
     'essence_lesser', 'essence', 'essence_greater', 'perfect_essence',
@@ -134,6 +134,27 @@ describe('no shipped price is zero', () => {
   it.each(mustBePositive)('%s has a positive price', (key) => {
     expect(prices.currency[key], `${key} is missing or zero — stepCost would charge nothing for it`)
       .toBeGreaterThan(0);
+  });
+
+  // The Perfect orbs trade only once a league has been going a while: a new league's first hours list none
+  // (2026-12-12), and the refresh then DELETES the line rather than carry the old league's price. Absent is
+  // UNAVAILABLE (stepIsPriced), which is not free — so the guard is the two-sided one: a key that is on the
+  // sheet is positive, and a key that is not on it takes the step out of both planners. A zero, or an
+  // absent key that still lets a step through, is the bug this exists for.
+  const perfectOrbs: [string, PricedStep][] = [
+    ['transmute_perfect', { currency: 'transmute', tier: 'perfect' }],
+    ['regal_perfect', { currency: 'regal', tier: 'perfect' }],
+    ['exalt_perfect', { currency: 'exalt', tier: 'perfect' }],
+    ['chaos_perfect', { currency: 'chaos', tier: 'perfect' }],
+  ];
+  it.each(perfectOrbs)('%s is positive when listed, and its step is unavailable when not', (key, step) => {
+    const listed = prices.currency[key];
+    if (listed === undefined) {
+      expect(stepAvailable(prices, undefined, step), `${key} is absent yet a step on it is offered`).toBe(false);
+    } else {
+      expect(listed, `${key} is listed at zero — stepCost would charge nothing for it`).toBeGreaterThan(0);
+      expect(stepAvailable(prices, undefined, step)).toBe(true);
+    }
   });
 
   it('every omen the app can spend is priced', () => {

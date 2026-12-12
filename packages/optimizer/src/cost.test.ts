@@ -244,6 +244,20 @@ describe('a bone has two grades, priced apart, and the Echoes omen rides on eith
     expect(stepCost(p, { currency: 'desecrate', ancient: true })).toBe(50);
   });
 
+  // 2026-12-12: a new league had not traded the Ancient bones yet, and the flat `desecrate_ancient` key
+  // (the old league's 1,040 ex) priced them anyway. With a bones block, a grade the base's bone lacks
+  // is unavailable.
+  it('leaves a grade unpriced when the base’s bone lacks it, whatever the flat keys say', () => {
+    const fresh: Prices = {
+      currency: { desecrate: 9, desecrate_ancient: 1040 }, omens: {},
+      bones: { jawbone: 1, rib: 2 },
+    };
+    const p = pricesForBase(fresh, wands);
+    expect(p.currency['desecrate']).toBe(1);
+    expect(p.currency['desecrate_ancient']).toBeUndefined();
+    expect(stepIsPriced(p, { currency: 'desecrate', ancient: true })).toBe(false);
+  });
+
   /** Spent only on a reroll, so it is no part of the up-front price — the solver and the Quick check
    *  add its expected spend themselves. */
   it('leaves the omen out of the up-front price, since it is spent only on a reroll', () => {

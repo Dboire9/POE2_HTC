@@ -74,8 +74,11 @@ describe('the action space never offers two spellings of one move', () => {
         }
       }
     }
-    // The invariant is only worth asserting if there were actions to assert it over.
-    expect(checked).toBeGreaterThan(1000);
+    // The invariant is only worth asserting if there were actions to assert it over. The count depends on
+    // which currencies the sheet prices (an unpriced Perfect orb is no action): 972 on a new league's first
+    // sheet (2026-12-12), over 1000 once the Perfect orbs trade. The floor is a "this ran over a real
+    // lattice" check, so it sits well under the smaller figure rather than on either.
+    expect(checked).toBeGreaterThan(500);
   });
 
   /**

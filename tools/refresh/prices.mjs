@@ -349,18 +349,21 @@ async function main() {
   // Thin-and-moving is decided BEFORE a price is taken, so a quote with no market behind it never
   // reaches the sheet: that key keeps its previous price instead (`keepPreviousIfThin`).
   const curThin = suspectsIn(curDepth, Object.entries(CURRENCY), 'currency');
+  // A new league: the last sheet is the old league's economy, so nothing may fall back to it.
+  const newLeague = prev.league !== league;
   const missing = [];
   const curFresh = {};
   for (const [key, id] of Object.entries(CURRENCY)) {
     const line = lines.get(id);
-    if (!line) { missing.push(`${key} (${id})`); continue; }
+    // Not listed yet on a new league (the Perfect orbs, 2026-12-12): UNAVAILABLE, not the old league's
+    // price — which there was 5-50x off. Within a league a missing line keeps its last price as before.
+    if (!line) { missing.push(`${key} (${id})`); if (newLeague) delete prices[key]; continue; }
     curFresh[key] = Number((line.primaryValue / exalt).toPrecision(4));
   }
   // A thin line keeps its previous price — but on the first run of a NEW league "previous" is the old
   // league's economy, often 5-50x off, so there it takes the new league's thin quote instead (the
   // maintainer's ruling, 2026-12-11). Such lines are listed as taken-thin, and the quarter-thin blocker
   // still holds a feed that is thin across the board.
-  const newLeague = prev.league !== league;
   const curTaken = keepPreviousIfThin(curFresh, newLeaguePrevious(prev.prices, newLeague), new Set(curThin.map((x) => x.name)));
   let changed = 0;   // CURRENCY-map moves only; `totalMoved` below counts the whole sheet.
   for (const [key, value] of Object.entries(curTaken.prices)) {
@@ -431,8 +434,11 @@ async function main() {
   }
   // `desecrationBoneFor` treats an unmapped category as armour, so the flat fallback key mirrors the
   // rib price rather than keeping the old 0.5 guess.
-  if (bones.rib !== undefined) prices.desecrate = bones.rib;
-  if (bones.rib_ancient !== undefined) prices.desecrate_ancient = bones.rib_ancient;
+  // A bone the feed did not list is UNAVAILABLE, never the last sheet's price: on a new league that
+  // price is the old economy's (2026-12-12, the Ancient bones were not yet traded and the flat key kept
+  // Forbidden Rites' 1,040 ex).
+  if (bones.rib !== undefined) prices.desecrate = bones.rib; else delete prices.desecrate;
+  if (bones.rib_ancient !== undefined) prices.desecrate_ancient = bones.rib_ancient; else delete prices.desecrate_ancient;
   console.log(`\nessences: ${Object.keys(essencePrices).length} (level, mod) prices from ${essFeed.lines.length} live lines`);
   if (untraded) {
     console.log(`  ${untraded} of ${essFeed.lines.length} listed lines moved under ${DEPTH.minEssenceUnits} unit(s)/day and were IGNORED as quotes rather than markets.`);

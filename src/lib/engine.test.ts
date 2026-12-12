@@ -327,11 +327,16 @@ describe('engine facade — the Quick check prices what the routes charge', () =
 
   it('offers an Ancient bone, drawn at modifier level 40 and charged the Ancient jawbone', () => {
     const acts = currencyActions(shipped, wand, { addModId: 'Wands/Intelligence' });
-    const ancient = acts.find((a) => a.label === 'Desecration (Ancient bone)')!;
+    const found = acts.find((a) => a.label === 'Desecration (Ancient bone)');
+    // Holds at any price: a sheet whose market has not traded the Ancient jawbone (a new league's first
+    // hours, 2026-12-12) prices none, and then the row must not be offered at all — never at another
+    // bone's or an old league's price.
+    if (shipped.prices.bones?.['jawbone_ancient'] === undefined) { expect(found).toBeUndefined(); return; }
+    const ancient = found!;
     const draw = desecrationProbability(shipped.data, buildItemState(shipped.data, wand), 'Wands/Intelligence',
       { floor: ANCIENT_BONE_FLOOR });
     expect(ancient.prob).toBeCloseTo(1 - (1 - draw) ** 3, 12);
-    expect(ancient.cost).toBeCloseTo(shipped.prices.bones!['jawbone_ancient']!, 9);
+    expect(ancient.cost).toBeCloseTo(shipped.prices.bones['jawbone_ancient'], 9);
   });
 
   it('offers each bone again with an Omen of Abyssal Echoes: six draws, the omen spent only on a miss', () => {

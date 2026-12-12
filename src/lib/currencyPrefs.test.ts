@@ -7,6 +7,7 @@ import {
   describeGroup, getExclusions, setExclusions, toExcludedKeys, useExclusions,
   DEFAULT_EXCLUSIONS,
 } from './currencyPrefs';
+import { currencyKey } from '../../packages/optimizer/src/cost';
 
 // The UI speaks in groups ("I don't have Chaos Orbs"); the planners speak in price-sheet keys. This is
 // the translation, and a mistake in it is silent: the app would look like it excluded something while
@@ -129,7 +130,12 @@ describe('toExcludedKeys — group settings become price-sheet keys', () => {
     const engineSource = readFileSync(
       join(__dirname, '../../packages/optimizer/src/cost.ts'), 'utf8',
     );
-    const known = new Set([...Object.keys(sheet.prices), ...Object.keys(sheet.omens)]);
+    // The orb strengths come from the engine's own key function, not from what today's sheet lists: a
+    // new league's first hours carry no Perfect orb (2026-12-12), and `exalt_perfect` is no typo then.
+    const strengthKeys = ['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((currency) =>
+      (['greater', 'perfect'] as const).map((tier) =>
+        currencyKey({ currency: currency as 'chaos', tier })));
+    const known = new Set([...Object.keys(sheet.prices), ...Object.keys(sheet.omens), ...strengthKeys]);
     const everything = Object.fromEntries(ALL_GROUPS.map((g) => [g.id, { only: [] }]));
     for (const key of toExcludedKeys(everything)) {
       const real = known.has(key) || engineSource.includes(`'${key}'`);

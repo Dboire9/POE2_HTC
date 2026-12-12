@@ -15,10 +15,23 @@ import { FLAG_NONE, decodeState, encodeState, sideIndexOf, type McTarget } from 
 // UNAVAILABLE through the real gates — not free, and not merely absent from a table nobody reads.
 
 const data = loadPatch('data/patches/0.5.0');
-// The SHIPPED trade sheet, read only for its key names and as the control that proves each withheld
-// step is real and reachable. No number from it is asserted.
+// The SHIPPED trade sheet, read only for its key names and (completed, below) as the control that proves
+// each withheld step is real and reachable. No number from it is asserted.
 const trade = loadPrices('data/patches/0.5.0');
 const staves = data.bases.get('Quarterstaves')!;
+// The control sheet: the trade sheet with every currency a withheld step needs present. A market may not
+// have traded one yet (a new league's first hours list no Perfect orb and no Ancient bone, 2026-12-12), and
+// then the control would read "the step is not real" for a step that is — so the keys the sheet lacks are
+// filled in at 1. Only AVAILABILITY is asked of this sheet; no number from it is asserted anywhere.
+const control = ((): Prices => {
+  const currency = { ...trade.currency };
+  for (const orb of ['transmute', 'augment', 'regal', 'exalt', 'chaos']) {
+    for (const tier of ['greater', 'perfect']) currency[`${orb}_${tier}`] ??= 1;
+  }
+  const bones = { ...trade.bones };
+  for (const bone of ['jawbone', 'rib', 'collarbone']) bones[`${bone}_ancient`] ??= 1;
+  return { ...trade, currency, bones };
+})();
 const found = pricesForBase(FOUND_PRICES, staves);
 
 const PHYS = 'Quarterstaves/LocalPhysicalDamage';
@@ -117,7 +130,7 @@ describe('through the real gates: what a beginner has is offered at its weight, 
     expect(stepAvailable(found, undefined, step)).toBe(false);
     // The control: the trade sheet, resolved for the same base, does offer it — so the step is real and
     // it is the found sheet, not the step, that keeps it out.
-    expect(stepAvailable(pricesForBase(trade, staves), undefined, step)).toBe(true);
+    expect(stepAvailable(pricesForBase(control, staves), undefined, step)).toBe(true);
   });
 });
 
@@ -155,8 +168,8 @@ describe('the MDP offers nothing the found sheet does not price', () => {
     return states.flatMap((s) => space.actionsOf(s).map((d) => d.action));
   };
 
-  it('on the trade sheet these states reach every action a beginner lacks (the control)', () => {
-    const acts = actionsOn(trade);
+  it('on a sheet that prices everything these states reach every action a beginner lacks (the control)', () => {
+    const acts = actionsOn(control);
     for (const kind of ['annul', 'desecrate', 'perfect-essence'] as const) {
       expect(acts.some((a) => a.currency === kind)).toBe(true);
     }

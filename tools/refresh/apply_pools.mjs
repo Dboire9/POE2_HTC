@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Build the ESSENCE and DESECRATED pools for patch 0.5.0 from the cached poe2db pages and merge them
-// into data/patches/0.5.0/{mods,base_items}.json (+ emit essences.json).
+// Build the ESSENCE and DESECRATED pools for the selected patch (patch.mjs) from the cached poe2db pages and merge them
+// into data/patches/<patch>/{mods,base_items}.json (+ emit essences.json).
 //
 // Why a separate step from refresh.mjs/apply_weights.mjs: RePoE's mods_by_base carries only the normal
 // craft pools, so refresh.mjs (RePoE structure) can't see essence/desecrated. poe2db, however, embeds
@@ -21,18 +21,15 @@
 //     no Perfect essences, so perfect_essence stays deferred (engine anchored on the 0.5 snapshot).
 //
 // Usage: node tools/refresh/apply_pools.mjs
-// Reads:  data/patches/0.5.0/{mods,base_items}.json + tools/refresh/cache/poe2db/*.html
-// Writes: data/patches/0.5.0/{mods,base_items,essences}.json ; prints a coverage summary.
+// Reads:  data/patches/<patch>/{mods,base_items}.json + tools/refresh/cache/poe2db/*.html
+// Writes: data/patches/<patch>/{mods,base_items,essences}.json ; prints a coverage summary.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { parsePoe2dbHtml } from './poe2db.mjs';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = join(ROOT, 'data/patches/0.5.0');
-const PDB = join(ROOT, 'tools/refresh/cache/poe2db');
-const GENERATED = '2026-07-13';
+import { CATEGORY_CLASS, attributeTag as variantAttributeTag, pageName } from './variants.mjs';
+import { PATCH, PATCH_INFO, PATCH_DIR as OUT, POE2DB_DIR as PDB } from './patch.mjs';
+const GENERATED = PATCH_INFO.poolsGenerated;
 
 /**
  * The spawn weight every DESECRATED mod is given. poe2db publishes none (it reports a literal 1 for
@@ -60,15 +57,6 @@ const GENERATED = '2026-07-13';
  */
 export const DESECRATED_ASSUMED_WEIGHT = 2500;
 
-const ARMOUR_CATS = new Set(['Body_Armours', 'Boots', 'Gloves', 'Helmets', 'Shields']);
-const CATEGORY_CLASS = {
-  Wands: 'Wands', Sceptres: 'Sceptres', Bows: 'Bows', Crossbows: 'Crossbows',
-  Quarterstaves: 'Quarterstaves', Staves: 'Staves', Spears: 'Spears',
-  OneHand_Maces: 'One_Hand_Maces', TwoHand_Maces: 'Two_Hand_Maces',
-  Foci: 'Foci', Quivers: 'Quivers', Bucklers: 'Bucklers', Amulets: 'Amulets', Rings: 'Rings',
-  Belts: 'Belts',
-};
-const pageName = (base) => (ARMOUR_CATS.has(base.category) ? base.id : CATEGORY_CLASS[base.category]);
 const BOSS_TAGS = new Set(['amanamu_mod', 'kurgal_mod', 'ulaman_mod']);
 
 // An armour/shield page embeds the essence & desecrated tables once PER attribute variant, each row
@@ -76,14 +64,8 @@ const BOSS_TAGS = new Set(['amanamu_mod', 'kurgal_mod', 'ulaman_mod']);
 // pool for ONE base we keep only rows for that base's attribute (mirroring refresh.mjs/pickVariant):
 // a row is kept if it has NO attribute-discriminator tag (attribute-agnostic) or carries THIS base's.
 const DISC = /^(?:str|dex|int)(?:_(?:str|dex|int))*_(?:armour|shield)$/;
-function attributeTag(base) {
-  const m = base.id.match(/_(str|dex|int)((?:_(?:str|dex|int))*)$/);
-  if (!m) return null; // weapons / jewellery / bucklers / foci / quivers — no attribute variants
-  const combo = (m[1] + m[2]).split('_').filter(Boolean);
-  const sorted = ['str', 'dex', 'int'].filter((a) => combo.includes(a));
-  const kind = base.category === 'Shields' ? 'shield' : 'armour';
-  return `${sorted.join('_')}_${kind}`;
-}
+// The attribute a base requires, read by the same rule refresh.mjs uses (variants.mjs) — one copy.
+const attributeTag = (base) => variantAttributeTag(base.id, CATEGORY_CLASS[base.category]);
 function keepForBase(row, attrTag) {
   const disc = (row.tags || []).filter((t) => DISC.test(t));
   if (disc.length === 0) return true;      // attribute-agnostic row → applies to every variant
@@ -309,7 +291,7 @@ function slug(text) {
 // ---- emit -------------------------------------------------------------------------------------
 modsFile.mods.sort((a, b) => a.id.localeCompare(b.id));
 modsFile.count = modsFile.mods.length;
-modsFile.source = 'NORMAL structure from RePoE-fork PoE2 dump (client 4.5.4.3) + NORMAL weights from '
+modsFile.source = `NORMAL structure from RePoE-fork PoE2 dump (client ${PATCH_INFO.client}) + NORMAL weights from `
   + 'poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages '
   + 'by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both '
   + 'deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE '
@@ -330,14 +312,14 @@ const essences = [...essenceMap.entries()]
 writeFileSync(join(OUT, 'mods.json'), JSON.stringify(modsFile, null, 2) + '\n');
 writeFileSync(join(OUT, 'base_items.json'), JSON.stringify(basesFile, null, 2) + '\n');
 writeFileSync(join(OUT, 'essences.json'), JSON.stringify({
-  patch: '0.5.0', generated: GENERATED,
+  patch: PATCH, generated: GENERATED,
   source: 'poe2db per-class essence rows, grouped by essence -> level -> forced mod ids (apply_pools.mjs)',
   count: essences.length, essences,
 }, null, 2) + '\n');
 
 const bySrc = {};
 for (const m of modsFile.mods) bySrc[m.source] = (bySrc[m.source] || 0) + 1;
-console.log('apply_pools.mjs — merged essence + desecrated + perfect_essence into 0.5.0');
+console.log('apply_pools.mjs — merged essence + desecrated + perfect_essence into ' + PATCH);
 console.log(`  desecrated: ${desecratedAdded}   essence: ${essenceAdded}   perfect_essence: ${perfectAdded}`);
 console.log(`  mods by source now:`, bySrc);
 console.log(`  essences (distinct): ${essences.length}   total mods: ${modsFile.count}`);

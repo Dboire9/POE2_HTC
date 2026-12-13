@@ -20,11 +20,12 @@
 // listings. Tightening it needs the trade site's own stat list, read by hand.
 //
 // Usage: node tools/refresh/tablet_trade_stats.mjs
-// Reads:  data/patches/0.5.0/mods.json (+ the pinned EE2 file over the network)
+// Reads:  data/patches/<patch>/mods.json (tools/refresh/patch.mjs; POE_PATCH) (+ the pinned EE2 file over the network)
 // Writes: data/tablets/trade-stats.json
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { PATCH_DIR } from './patch.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -58,7 +59,7 @@ for (const row of rows) {
   }
 }
 
-const mods = JSON.parse(readFileSync(join(ROOT, 'data/patches/0.5.0/mods.json'), 'utf8')).mods
+const mods = JSON.parse(readFileSync(join(PATCH_DIR, 'mods.json'), 'utf8')).mods
   .filter((m) => m.id.startsWith('Tablets/'));
 const stats = {};
 const missing = [];

@@ -85,6 +85,20 @@ export function stripHtml(s) {
     .trim();
 }
 
+/**
+ * Is this a class page poe2db has not weighted yet? Every normal mod reads DropChance 1 (equivalently:
+ * the weights sum to the mod count) — what 1.0.0's Swords and Daggers looked like on 2026-12-13. A real
+ * page cannot be all 1: its weights run from the tens to several thousand. An empty list is not
+ * "placeholder", it is no page.
+ */
+export function isPlaceholderPage(normalRows) {
+  return normalRows.length > 0 && normalRows.every((r) => r.weight === 1);
+}
+
+/** A class page that lists no modifiers at all (`ModsView([])`) — poe2db has the class but not its
+ *  mods yet. Nothing to join; the base keeps RePoE's own spawn weights, and is flagged. */
+export const isEmptyPage = (normalRows) => normalRows.length === 0;
+
 // Group a pool's flat tier list into mods: (type, family) -> tiers sorted by ilvl.
 export function groupByFamily(mods) {
   const groups = new Map();

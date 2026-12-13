@@ -7,7 +7,7 @@
 // and deleted once that was measured.
 
 import { describe, it, expect } from 'vitest';
-import { stripHtml } from './poe2db.mjs';
+import { stripHtml, isPlaceholderPage, isEmptyPage } from './poe2db.mjs';
 
 describe('stripHtml — turning poe2db’s HTML fragment into mod text', () => {
   it('drops tags and keeps the text', () => {
@@ -64,5 +64,22 @@ describe('stripHtml — one pass is already a fixed point (the CodeQL false posi
     for (const s of ['<scr<script>ipt>', '<<script>script>', '<a<b>c>', '<<b>b>bold']) {
       expect(stripHtml(s), s).not.toMatch(/<[^>]+>/);
     }
+  });
+});
+
+// poe2db publishes a new class before it weights it: 1.0.0's Swords, Daggers and shields read DropChance 1 on
+// every mod, and Crest Shields list no modifiers at all (2026-12-13). apply_weights flags such a base
+// `weightsPlaceholder` for whatever replaces the weights; these pin what counts.
+describe('placeholder pages', () => {
+  const rows = (...ws) => ws.map((weight) => ({ weight }));
+  it('all weights 1 is a placeholder; any real weight is not', () => {
+    expect(isPlaceholderPage(rows(1, 1, 1))).toBe(true);
+    expect(isPlaceholderPage(rows(1, 1000, 1))).toBe(false);
+    expect(isPlaceholderPage(rows(0, 1))).toBe(false);
+  });
+  it('an empty page is not "all 1" but is empty', () => {
+    expect(isPlaceholderPage([])).toBe(false);
+    expect(isEmptyPage([])).toBe(true);
+    expect(isEmptyPage(rows(1))).toBe(false);
   });
 });

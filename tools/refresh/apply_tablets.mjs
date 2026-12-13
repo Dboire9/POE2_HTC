@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Build the three Precursor Tablets the Tablets tab crafts — Ritual, Overseer and Temple — and merge
-// them into data/patches/0.5.0/{mods,base_items}.json. Idempotent: every `Tablets…` entry is replaced.
+// them into data/patches/<patch>/{mods,base_items}.json. Idempotent: every `Tablets…` entry is replaced.
 //
 // STRUCTURE comes from RePoE, exactly as refresh.mjs reads it for gear: which modifiers a tablet can
 // roll (its `mods_by_base` group, found by the tablet's metadata id), each one's side, text, stat ranges
@@ -15,20 +15,18 @@
 // modifiers once the Arbiter of Ash is beaten), and no crafted modifier: no Essence touches a tablet.
 //
 // Usage: node tools/refresh/apply_tablets.mjs [repoeDir=tools/refresh/cache]
-// Reads:  data/patches/0.5.0/{mods,base_items}.json, data/tablets/morce-faster.json,
+// Reads:  data/patches/<patch>/{mods,base_items}.json, data/tablets/morce-faster.json,
 //         <repoeDir>/repoe_{mods,mods_by_base,base_items}.json
-// Writes: data/patches/0.5.0/{mods,base_items}.json
+// Writes: data/patches/<patch>/{mods,base_items}.json
 
 import { shownRange } from './displayUnits.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { ROOT, CACHE_DIR, PATCH_DIR as PATCH } from './patch.mjs';
 import { cleanText } from './variants.mjs';
 import { templateFixedRoll } from './modText.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const REPOE = process.argv[2] || join(ROOT, 'tools/refresh/cache');
-const PATCH = join(ROOT, 'data/patches/0.5.0');
+const REPOE = process.argv[2] || CACHE_DIR;
 const load = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
 const repoeMods = load(join(REPOE, 'repoe_mods.json'));

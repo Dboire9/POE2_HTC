@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Build the six RUNE POOLS — the modifiers a "Can roll <X> modifiers" rune unlocks — and merge them
-// into data/patches/0.5.0/{mods,base_items}.json as `base.pools.rune[<runeId>]`.
+// into data/patches/<patch>/{mods,base_items}.json as `base.pools.rune[<runeId>]`.
 //
 // WHERE THEY COME FROM. Each pool is a real tag in the game's own data: `destruction`, `chronomancy`,
 // `marksman`, `decay`, `berserking` and `soul` are all in RePoE's tags.json, and 128 modifiers carry
@@ -29,20 +29,17 @@
 //
 // Usage: npx tsx tools/refresh/apply_runes.mjs   (tsx, because the rune table lives in runes.ts and is
 //        not worth a second copy here — which rune unlocks which pool is the app's own rule)
-// Reads:  data/patches/0.5.0/{mods,base_items}.json + tools/refresh/cache/repoe_{mods,mods_by_base}.json
-// Writes: data/patches/0.5.0/{mods,base_items}.json ; prints a coverage summary.
+// Reads:  data/patches/<patch>/{mods,base_items}.json + tools/refresh/cache/repoe_{mods,mods_by_base}.json
+// Writes: data/patches/<patch>/{mods,base_items}.json ; prints a coverage summary.
 
 import { shownRange } from './displayUnits.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { PATCH, PATCH_DIR as OUT, CACHE_DIR as CACHE } from './patch.mjs';
 import { CATEGORY_CLASS, attributeTag, pickVariant, resolveWeight, cleanText } from './variants.mjs';
 import { templateFixedRoll } from './modText.mjs';
 import { RUNES } from '../../packages/engine/src/runes.ts';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = join(ROOT, 'data/patches/0.5.0');
-const CACHE = join(ROOT, 'tools/refresh/cache');
 
 /**
  * The spawn weight every rune-pool modifier is given.
@@ -166,7 +163,7 @@ basesFile.items.sort((a, b) => a.id.localeCompare(b.id));
 writeFileSync(join(OUT, 'mods.json'), JSON.stringify(modsFile, null, 2) + '\n');
 writeFileSync(join(OUT, 'base_items.json'), JSON.stringify(basesFile, null, 2) + '\n');
 
-console.log('apply_runes.mjs — rune pools merged into 0.5.0');
+console.log('apply_runes.mjs — rune pools merged into ' + PATCH);
 for (const [id, r] of perRune) {
   console.log(`  ${id.padEnd(20)} ${r.tag.padEnd(12)} ${String(r.bases).padStart(2)} bases  ${String(r.mods).padStart(3)} mods`);
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Phase-0 data refresh: regenerate our-schema mod/base data for patch 0.5.0 from the authoritative
-// RePoE-fork PoE2 dump (game client 4.5.4.3). NORMAL-craft pools only in this pass (essence /
+// Phase-0 data refresh: regenerate our-schema mod/base data for the selected patch (tools/refresh/patch.mjs,
+// POE_PATCH; default the newest) from the authoritative RePoE-fork PoE2 dump. NORMAL-craft pools only in this pass (essence /
 // desecrated / perfect_essence are deferred — they are not in RePoE's mods_by_base normal pools).
 //
 // Source of truth:
@@ -9,9 +9,9 @@
 // Weights here are game-file weights (outdated for many mods per CLAUDE.md); community-verified
 // corrections belong in weights_overrides.json and win at load time. This pass does NOT invent them.
 //
-// Output: data/patches/0.5.0/{mods,base_items}.json  (staged; does not touch the 0.5 Java baseline).
+// Output: data/patches/<patch>/{mods,base_items}.json  (staged; does not touch the 0.5 Java baseline).
 //
-// Usage: node tools/refresh/refresh.mjs [repoeDir=tools/refresh/cache] [outDir=data/patches/0.5.0] [baselineDir=data/patches/0.5]
+// Usage: node tools/refresh/refresh.mjs [repoeDir=tools/refresh/cache] [outDir=data/patches/<patch>] [baselineDir=data/patches/0.5]
 
 import { shownRange } from './displayUnits.mjs';
 import { templateFixedRoll } from './modText.mjs';
@@ -24,18 +24,16 @@ import {
   CATEGORY_CLASS, SPECIALIZER, attributeTag, pickVariant, cleanText, resolveWeight,
 } from './variants.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { PATCH, PATCH_INFO, PATCH_DIR, BASELINE_DIR as DEFAULT_BASELINE, CACHE_DIR } from './patch.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const REPOE_DIR = process.argv[2] || join(ROOT, 'tools/refresh/cache');
-const OUT_DIR = process.argv[3] || join(ROOT, 'data/patches/0.5.0');
-const BASELINE_DIR = process.argv[4] || join(ROOT, 'data/patches/0.5');
-const PATCH = '0.5.0';
-const GENERATED = '2026-07-04';
-const SOURCE = 'regenerated from RePoE-fork PoE2 dump (client 4.5.4.3); NORMAL pools only '
+const REPOE_DIR = process.argv[2] || CACHE_DIR;
+const OUT_DIR = process.argv[3] || PATCH_DIR;
+const BASELINE_DIR = process.argv[4] || DEFAULT_BASELINE;
+const GENERATED = PATCH_INFO.generated;
+const SOURCE = `regenerated from RePoE-fork PoE2 dump (client ${PATCH_INFO.client}); NORMAL pools only `
   + '(essence/desecrated deferred). Structure (tiers/ilvl/ranges/pools) is authoritative; WEIGHTS are '
-  + 'game-file placeholders (uniformly 1/0 in the 0.5 dump) and MUST be replaced by community-verified '
+  + 'game-file placeholders (uniformly 1/0 in the dump) and MUST be replaced by community-verified '
   + 'weights via weights_overrides.json before probabilities are meaningful.';
 
 const load = (dir, f) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
@@ -63,9 +61,10 @@ const repoeBaseItems = load(REPOE_DIR, 'repoe_base_items.json');
 // implicit is fixed on the base rather than rolled, so no currency in this model can touch it.
 // Twenty entries would be twenty identical rows in the picker — four of them literally sharing the
 // name "Runemastered Heavy Belt".
-const EXTRA_BASES = [
-  { id: 'Belts', name: 'Belts', category: 'Belts' },
-];
+//
+// The list is per patch (patch.mjs): 1.0.0 adds the three sword/dagger classes and the three shield
+// classes that replaced `Shields`.
+const EXTRA_BASES = PATCH_INFO.extraBases;
 
 // --- build one of our mods from a RePoE group ------------------------------------------------
 // modIds: the tier mod ids for this group (keys of the mods_by_base group object; its VALUES are
@@ -140,7 +139,11 @@ const mods = new Map(); // id -> mod
 const items = [];
 const mapping = []; // for the log
 
-for (const base of [...baseline.items, ...EXTRA_BASES]) {
+const roster = [
+  ...baseline.items.filter((b) => !PATCH_INFO.dropCategories.includes(b.category)),
+  ...EXTRA_BASES,
+];
+for (const base of roster) {
   const cls = CATEGORY_CLASS[base.category];
   if (!cls) { warn(`no class mapping for category ${base.category} (base ${base.id})`); continue; }
   const attrTag = attributeTag(base.id, cls);

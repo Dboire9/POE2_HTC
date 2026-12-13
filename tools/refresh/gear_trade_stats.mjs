@@ -24,11 +24,12 @@
 // per line, `null` for a line with no trade stat.
 //
 // Usage: node tools/refresh/gear_trade_stats.mjs
-// Reads:  data/patches/0.5.0/mods.json (+ the pinned EE2 file over the network)
+// Reads:  data/patches/<patch>/mods.json (tools/refresh/patch.mjs; POE_PATCH) (+ the pinned EE2 file over the network)
 // Writes: data/trade/gear-stats.json
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { PATCH_DIR } from './patch.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -62,7 +63,7 @@ for (const row of ee2) {
   }
 }
 
-const modsFile = JSON.parse(readFileSync(join(ROOT, 'data/patches/0.5.0/mods.json'), 'utf8'));
+const modsFile = JSON.parse(readFileSync(join(PATCH_DIR, 'mods.json'), 'utf8'));
 const mods = (Array.isArray(modsFile) ? modsFile : Object.values(modsFile.mods ?? modsFile))
   .filter((m) => !m.id.startsWith('Tablets/'))
   .sort((a, b) => (a.id < b.id ? -1 : 1));

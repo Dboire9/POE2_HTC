@@ -18,8 +18,32 @@ export const CATEGORY_CLASS = {
   Foci: 'Foci', Quivers: 'Quivers', Bucklers: 'Bucklers',
   Amulets: 'Amulets', Rings: 'Rings', Belts: 'Belts',
   Body_Armours: 'Body Armours', Boots: 'Boots', Gloves: 'Gloves', Helmets: 'Helmets',
-  Shields: 'Shields',
+  Shields: 'Shields', // 0.5.0 only: 1.0.0 split it into the three below
+  OneHand_Swords: 'One Hand Swords', TwoHand_Swords: 'Two Hand Swords', Daggers: 'Daggers',
+  Tower_Shields: 'Tower Shields', Targes: 'Targes', Crest_Shields: 'Crest Shields',
 };
+
+/** Page name on poe2db.tw/us/<name> per category, for the categories that are ONE page. Armour
+ *  categories (Body_Armours, Boots, Gloves, Helmets, and 0.5.0's Shields) are one page per attribute
+ *  variant, named by base id — see `pageName`. Kept here so apply_weights, apply_pools and the fetcher
+ *  cannot disagree (they used to hold three copies of this map). */
+export const POE2DB_PAGE = {
+  Wands: 'Wands', Sceptres: 'Sceptres', Bows: 'Bows', Crossbows: 'Crossbows',
+  Quarterstaves: 'Quarterstaves', Staves: 'Staves', Spears: 'Spears',
+  OneHand_Maces: 'One_Hand_Maces', TwoHand_Maces: 'Two_Hand_Maces',
+  OneHand_Swords: 'One_Hand_Swords', TwoHand_Swords: 'Two_Hand_Swords', Daggers: 'Daggers',
+  Foci: 'Foci', Quivers: 'Quivers', Bucklers: 'Bucklers', Amulets: 'Amulets', Rings: 'Rings',
+  Belts: 'Belts',
+  Tower_Shields: 'Tower_Shields', Targes: 'Targes', Crest_Shields: 'Crest_Shields',
+};
+export const ARMOUR_CATS = new Set(['Body_Armours', 'Boots', 'Gloves', 'Helmets', 'Shields']);
+export const pageName = (base) => (ARMOUR_CATS.has(base.category) ? base.id : POE2DB_PAGE[base.category]);
+
+/** 1.0.0's shield classes each carry ONE attribute, so the base id has no `_str` suffix to read it from. */
+export const SHIELD_ATTRIBUTE = {
+  Tower_Shields: 'str_shield', Targes: 'str_dex_shield', Crest_Shields: 'str_int_shield',
+};
+const SHIELD_CLASSES = new Set(['Shields', 'Tower Shields', 'Targes', 'Crest Shields']);
 
 // Tags that mark a NON-canonical (specialised) base variant; the generic base has none of them. A
 // variant carrying nothing but these beyond a row's own tags, and rolling its pool, is that row's TWIN
@@ -27,17 +51,20 @@ export const CATEGORY_CLASS = {
 export const SPECIALIZER = new Set([
   'ezomyte_basetype', 'maraketh_basetype', 'vaal_basetype', 'karui_basetype',
   'runeforged', 'not_for_sale', 'demigods',
+  // New in 1.0.0 (RePoE 1.0.0.2.8): two more base-type families, on every weapon and armour class.
+  'oriath_basetype', 'thebeast_basetype',
 ]);
 export const isSpecializer = (t) => SPECIALIZER.has(t) || /^no_.*_spell_mods$/.test(t);
 
 /** Attribute tag a base requires, from its id suffix (Body_Armours_str_int -> str_int_armour). */
 export function attributeTag(baseId, cls) {
+  if (SHIELD_ATTRIBUTE[baseId]) return SHIELD_ATTRIBUTE[baseId];
   const m = baseId.match(/_(str|dex|int)((?:_(?:str|dex|int))*)$/);
   if (!m) return null;
   const combo = (m[1] + m[2]).split('_').filter(Boolean);
   const order = ['str', 'dex', 'int'];
   const sorted = order.filter((a) => combo.includes(a));
-  if (cls === 'Shields') return sorted.join('_') + '_shield'; // str_shield, str_dex_shield, ...
+  if (SHIELD_CLASSES.has(cls)) return sorted.join('_') + '_shield'; // str_shield, str_dex_shield, ...
   return sorted.join('_') + '_armour'; // str_armour, str_int_armour, ...
 }
 

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { loadPatch } from './loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 import { baseNameIndex, findBase } from './baseLookup.ts';
 
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 const index = baseNameIndex(data);
 
 describe('resolving a printed base name to a base id', () => {

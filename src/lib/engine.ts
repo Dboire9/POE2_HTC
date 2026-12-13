@@ -60,12 +60,12 @@ import {
 
 // Fetched as URLs (Vite copies them to /assets) rather than imported as modules, so the big JSON is
 // lazily loaded and never inflates the main bundle or the TS type-checker.
-// The app ships the 0.5.0 (poe2db) snapshot — cross-checked against Craft of Exile (docs/validation.md,
-// "External cross-check, round 2"). The Java-extracted 0.5 data stays only as the engine-vs-Java
-// differential anchor in the test suite; it is stale vs the live game for several bases.
-import modsUrl from '../../data/patches/0.5.0/mods.json?url';
-import basesUrl from '../../data/patches/0.5.0/base_items.json?url';
-import pricesUrl from '../../data/patches/0.5.0/prices.json?url';
+// The app ships the patch named in data/shipped-patch.json (poe2db + RePoE), through the `@shipped` alias
+// that vite.config.ts and vitest.config.ts both define. The 0.5.0 data stays frozen as the anchor for
+// exact-value tests, and the Java-extracted 0.5 data as the engine-vs-Java differential anchor.
+import modsUrl from '@shipped/mods.json?url';
+import basesUrl from '@shipped/base_items.json?url';
+import pricesUrl from '@shipped/prices.json?url';
 
 // Re-export the UI-shaped types so components keep importing them from '../../lib/engine'.
 export { modFamilies, isRollable } from './engineTypes.ts';

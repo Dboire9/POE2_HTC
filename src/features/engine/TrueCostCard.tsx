@@ -10,6 +10,7 @@ import CraftAlong from './CraftAlong';
 import CostSpread, { type PlayOut } from './CostSpread';
 import FoundUses from './FoundUses';
 import PriceBasisNote from './PriceBasisNote';
+import EstimatedOddsNote, { type OddsSubject } from './EstimatedOddsNote';
 
 /**
  * The true expected cost of a craft and its policy route — the card both gear tabs draw.
@@ -46,8 +47,13 @@ const TrueCostCard: React.FC<{
   method?: React.ReactNode;
   /** The sheet the solve ran on, when it is not the trade sheet (`SolveResult.basis`). */
   basis?: EnginePriceBasis | undefined;
+  /**
+   * The base and targets the solve ran on, so the card can say when its odds rest on estimated weights
+   * (`EstimatedOddsNote`). Both gear tabs pass it; without it the card says nothing about weights.
+   */
+  odds?: OddsSubject | undefined;
   children?: React.ReactNode;
-}> = ({ markov, rates, spare, along, playOut, budget, sale, sell, method, basis, children }) => {
+}> = ({ markov, rates, spare, along, playOut, budget, sale, sell, method, basis, odds, children }) => {
   const craftAlong = (found: boolean) => along && markov.routes && (
     <CraftAlong
       key={along.sig} engine={along.engine} markov={markov} tab={along.tab} sig={along.sig} rates={rates}
@@ -59,6 +65,7 @@ const TrueCostCard: React.FC<{
       <Card className="p-4 space-y-3">
         <h3 className="text-sm font-bold">What you’ll use</h3>
         <FoundUses markov={markov} />
+        {odds && <EstimatedOddsNote odds={odds} what="odds" />}
         <PriceBasisNote basis={basis} />
         <p className="text-sm font-medium">{STOP_LINE}</p>
         {children}
@@ -78,6 +85,7 @@ const TrueCostCard: React.FC<{
           {formatBoundedCost(markov.bound, markov.expectedCost, rates)}
         </span>
       </div>
+      {odds && <EstimatedOddsNote odds={odds} />}
       {children}
       <CostSpread markov={markov} rates={rates} playOut={playOut} budget={budget} sale={sale} />
       {sell}

@@ -5134,7 +5134,7 @@ already excludes Desecration), the third accepts an Essence as the step that mak
 **The question.** The "Or try one" card grew from four crafts to build-type chips — Caster, Attack, Minion,
 Defence — with three or four crafts each, and every card now says "From a/an <class> build". That line
 has to be true, so each craft is cut from ONE item a tracked build wears in the gear snapshot
-`data/streamers/0.5.0.json` (2026-09-16; 5 characters, 37 Rare items): its targets are a subset of the
+`data/streamers/snapshot.json` (2026-09-16; 5 characters, 37 Rare items): its targets are a subset of the
 modifiers that item ROLLED, on the same base, at the tier it wears or a lower one. The item's Desecrated,
 Fractured, Essence and Perfect Essence modifiers do not count, nor is magic-find filler kept; only what
 the base rolls normally (`pools.normal`). Each must settle EXACTLY at Standard in about two seconds, at a
@@ -5878,3 +5878,96 @@ pools kept, ambiguity guessed, the sibling desecrated copy losing its RePoE chec
 helper ignoring desecrated and essence pools, ignoring the base flag, the target filter, and the unknown-target filter and predicate. Two guards in the
 rule 2 source filter (the mod flag and the base flag) cover for each other, so removing one alone is not
 visible; removing both is.
+
+## The site on 1.0.0: what moved, measured (2026-12-13)
+
+The shipped data is `data/patches/1.0.0` (`data/shipped-patch.json`); `data/patches/0.5.0` is the frozen anchor.
+What the app and the tests read, and why, is in docs/engineering-notes.md ("The site ships 1.0.0, named in ONE
+file"). The measurements below are on the 1.0.0 data and the price sheet of 2026-12-13 (the first day of the
+league), `nproc` 16, each run alone.
+
+### Starter recipes (`npx tsx scripts/starter-recipes.mts`)
+
+All 146 offered rows are exact and the plan is the same on the live and the frozen trade sheet. The stated base
+ranges moved with the data and were re-measured, not widened by hand:
+
+| Recipe | Stated before (0.5.0, 2026-11-15) | Measured on 1.0.0 | Stated now |
+|---|---|---|---|
+| fast-attacking Quarterstaff, Spear, One and Two Hand Mace | 4–11 | 4.00–9.84 | 3–10 |
+| fast-casting Wand, Staff | 3–16 | 2.83–10.00 | 2–10 |
+| ally-boosting Sceptre | 3–16 | 3.19–16.21 | 3–17 |
+| every other recipe (the six easy ones, Bow and Crossbow better) | unchanged | unchanged | unchanged |
+
+The Wand's and Staff's recipe modifiers are renamed ("increased Spell Damage" is "more Spell Damage", with the
+same eight tiers at the same weights: `WandMoreSpellDamage`, `StaffMoreSpellDamage` and their Mana hybrids), and
+their spell-level modifier moved from the suffixes to the prefixes, which takes weight out of the suffix pool
+(Wands' normal suffixes at item level 8: 11,700 → 6,500). The attack recipes' modifiers are the same ids on the
+same tiers and weights; their pools lost no weight, and the easy ones did not move. **No recipe for Swords or
+Daggers**: their weights are estimates.
+
+### Example crafts (`npx tsx scripts/example-crafts.mts`)
+
+All 15 settle exactly in 0.3–2.0 s at Standard on the live sheet. One craft changed: the caster Wand's
+"Spell Damage and Mana" is `WandMoreSpellDamageManaHybrid` (third tier, as before). The other 14 are untouched.
+The "cut from a tracked item" check reads the renamed modifier as the one the 0.5.0 snapshot's item wore
+(`WORN_AS`): 15 of 15.
+
+### Standard against the build-up set (`npx tsx scripts/standard-ceiling.mts --effort standard`)
+
+The 27 crafts of the 2026-12-10 table, on the 1.0.0 data and the sheet of 2026-12-13, alone, 192 s in all.
+**26 settle exactly at Standard; one no longer does.** `Amulets x6 T1` (six first-tier targets on an Amulet) came
+back without a number after 36.1 s, twice; at Exhaustive it settles exactly at **98,614.91 ex** in 197.6 s. On
+the 0.5.0 data it settled at Standard in 21.9 s. The five-T1 Wand, which was the one ceiling in the 2026-12-10
+table, now settles exactly at Standard (119,505.34 ex, 31.1 s).
+
+Costs fell by 1.1x–26x against the 2026-12-10 table in every row. That is not a finding about the data: the sheet
+is the first day of a new league's market, and the data also moved. The rows do not compare as a regression test: the five-T1 Wand lost its Chaos Damage prefix in 1.0.0 (Wands now
+roll spell-skill levels on the prefix side), so the craft is the same shape on a Chaos Spell Skills level; the two
+streamer items are the 0.5.0 snapshot read on 1.0.0 data, with the four modifiers the data no longer has left off.
+
+| Craft | 2026-12-10 (0.5.0, sheet 2026-11-26) | s | 1.0.0 (sheet 2026-12-13) | s | states |
+|---|---|---|---|---|---|
+| Wands x4 T2 | 3,530.47 | 0.5 | 1,357.93 | 0.7 | 2737 |
+| Wands x5 T2 | 29,683.12 | 1.3 | 5,176.56 | 1.6 | 6557 |
+| Wands x6 T2 | 99,058.74 | 6.6 | 7,946.19 | 4.9 | 15729 |
+| Wands x4 T1 | 20,748.54 | 0.5 | 5,321.32 | 0.7 | 2737 |
+| Wands x5 T1 | 144,713.84 | 1.8 | 23,813.68 | 3.8 | 6557 |
+| Wands x6 T1 | 851,556.46 | 21.6 | 42,353.05 | 31.4 | 15729 |
+| Rings x4 T2 | 3,708.44 | 0.5 | 1,387.45 | 0.7 | 3413 |
+| Rings x5 T2 | 12,830.48 | 1.3 | 2,574.07 | 1.7 | 8169 |
+| Rings x6 T2 | 32,690.22 | 5.1 | 5,222.87 | 7.1 | 27909 |
+| Rings x4 T1 | 15,916.96 | 0.5 | 4,709.52 | 0.7 | 3413 |
+| Rings x5 T1 | 52,305.93 | 1.3 | 7,960.44 | 2.4 | 8169 |
+| Rings x6 T1 | 138,228.03 | 6.0 | 26,911.39 | 13.1 | 27909 |
+| Amulets x4 T2 | 9,448.10 | 0.6 | 3,544.29 | 0.9 | 3413 |
+| Amulets x5 T2 | 34,609.75 | 1.8 | 6,020.67 | 2.7 | 8169 |
+| Amulets x6 T2 | 79,368.45 | 8.4 | 14,726.77 | 10.5 | 27909 |
+| Amulets x4 T1 | 44,034.80 | 0.6 | 9,972.37 | 0.8 | 3413 |
+| Amulets x5 T1 | 103,535.61 | 2.3 | 22,740.28 | 11.4 | 8169 |
+| Amulets x6 T1 | 383,227.56 | 21.9 | **no number** | 36.1 | — |
+| Body_Armours_str x4 T2 | 1,373.58 | 0.4 | 828.48 | 0.5 | 2737 |
+| Body_Armours_str x5 T2 | 4,903.24 | 1.2 | 1,327.80 | 1.3 | 6557 |
+| Body_Armours_str x6 T2 | 16,521.95 | 3.6 | 3,799.68 | 4.1 | 15729 |
+| Body_Armours_str x4 T1 | 8,334.30 | 0.5 | 2,804.59 | 0.6 | 2737 |
+| Body_Armours_str x5 T1 | 23,291.14 | 1.7 | 5,602.85 | 2.2 | 6557 |
+| Body_Armours_str x6 T1 | 92,810.11 | 8.9 | 21,732.85 | 14.4 | 15729 |
+| streamer item 1 (Maelström Twirl) | 254,889.82 | 3.0 | 239,882.72 | 3.7 | 15729 |
+| streamer item 9 (Morbid Bane) | 14,866.53 | 3.2 | 562.18 | 1.3 | 6557 |
+| Wand 5 T1 (method-check) | 22,845,098.33 (ceiling) | 20.8 | 119,505.34 | 31.1 | 6557 |
+
+Re-run alone to separate load from data: the second Standard run of `Amulets x6 T1` read the same (no number,
+36.0 s), and `scripts/standard-ceiling.mts` was not changed except for the patch it reads and the Wand ids.
+Nothing else in the table is a ceiling or a no-answer.
+
+### Market sweep (`npx tsx scripts/market-sweep.mts --ref <commit> --history data/patches/0.5.0/prices.json`)
+
+**GATE PASSED.** 17 test files (the ones that read the shipped patch's sheet) against 122 sheets: the 2 that
+exist for 1.0.0, the 116 that `data/patches/0.5.0/prices.json` recorded until 2026-12-13 (relabelled with the
+patch — the same market filed under another folder; `--history` is new for this: 1.0.0's sheet is days old), and
+the four synthetic markets; 1,346 s. 29 tests fail on some sheet and none of them gates: 27 only for want of a key the sheet predates (a sheet from before the rune
+keys, the ancient bones and the 1.0.0 essences cannot hold one, and each passes once the keys are copied in from
+today's), and two on content, both on sheets from before 2026-10-14 (not gated): `alloys.test.ts` "gives them
+their own prices" on four sheets of 2026-08-22 to 2026-09-02 that really had Alloys on one price (the collapse
+it was written for), and `PriceBasisNote.test.tsx` on the 2026-08-22 sheet, whose caveat reads differently. The sweep ran from a commit made with `git stash create`, because 1.0.0's regenerated sheet is not committed.
+The allowlist (`src/test/liveSheetReaders.test.ts`) is down from 31 files to 17: the 15 price-independent readers
+that stayed on 0.5.0's data read a sheet nothing rewrites now, and `shippedPatch.test.ts` joined.

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listBases, loadEngine, type Engine } from '../../lib/engine';
 import { prewarm, workerBlocked } from '../../lib/engineClient';
-import { useField } from '../../lib/workspace';
+import { toast } from 'sonner';
+import { getWorkspace, migrateWorkspace, renamedNote, setWorkspace, useField } from '../../lib/workspace';
 
 /**
  * The patch data and price sheet, for a screen that needs them — and the solver worker started
@@ -37,6 +38,19 @@ export function useEngine(onLoad?: (eng: Engine) => void): { readonly engine: En
 export function useDefaultBase(section: 'lab' | 'item'): (eng: Engine) => void {
   const [, setBaseId] = useField(section, 'baseId');
   return useCallback((eng: Engine) => {
+    // What the browser remembers can name a base this patch has renamed or lost (1.0.0 split `Shields_*`).
+    // Done here, once the data is in, and before the default below, so a lost base falls to the default.
+    const moved = migrateWorkspace(getWorkspace(), eng.data);
+    if (moved) {
+      setWorkspace(moved.workspace);
+      const note = [
+        moved.dropped.length > 0
+          ? `${moved.dropped.length} entr${moved.dropped.length === 1 ? 'y' : 'ies'} in your saved craft aren’t part of this build and were left out.`
+          : '',
+        renamedNote(moved.renamed, eng.data),
+      ].filter(Boolean).join(' ');
+      if (note) toast.info('Your saved craft was updated', { description: note });
+    }
     const bases = listBases(eng.data);
     setBaseId((b) => b || bases.find((x) => x.id === 'Wands')?.id || bases[0]?.id || '');
   }, [setBaseId]);

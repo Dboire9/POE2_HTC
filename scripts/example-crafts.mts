@@ -13,7 +13,7 @@
 // `*` marks a craft the app ships as it stands. Time it alone: a loaded machine spreads it.
 //
 // Each card says "From a <class> build", so each craft is real gear: its targets are modifiers ONE item
-// in `data/streamers/0.5.0.json` rolled — on the same base, worn by that class, not Desecrated, not
+// in `data/streamers/snapshot.json` rolled — on the same base, worn by that class, not Desecrated, not
 // Fractured (an Essence's or a Perfect Essence's modifier has its own id, so it never matches) — at that
 // tier or a lower one. The candidates are such items trimmed to the modifiers that make them what they
 // are for the build type, with tiers lowered where the craft would not settle, or would cost more than a
@@ -24,7 +24,7 @@
 // refreshed weekly, so a streamer swapping an item would turn this red while the app is right — the list
 // was cut from the snapshot of 2026-09-16, and the claim is about that snapshot.
 import { readFileSync } from 'node:fs';
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { runSolve } from '../src/lib/solve.ts';
 import { limitsFor } from '../src/lib/searchEffort.ts';
@@ -52,24 +52,24 @@ const CANDIDATES: readonly Candidate[] = [
   // Invoker, Wand: +Level of all Cold Spell Skills T1, Mana T2, Spell Damage and Mana T3, Intelligence T2.
   {
     category: 'caster', build: 'Invoker', name: 'A caster Wand',
-    mods: 'Spell Damage and Mana, +Level of all Cold Spell Skills, Intelligence',
-    goal: goal('Wands', [['WeaponSpellDamageAndMana', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['Intelligence', 2]]),
+    mods: 'More Spell Damage and Mana, +Level of all Cold Spell Skills, Intelligence',
+    goal: goal('Wands', [['WandMoreSpellDamageManaHybrid', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['Intelligence', 2]]),
   },
   {
     category: 'caster', build: 'Invoker', name: 'A caster Wand, lower tiers',
-    mods: 'Spell Damage and Mana, +Level of all Cold Spell Skills, Intelligence',
-    goal: goal('Wands', [['WeaponSpellDamageAndMana', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 2], ['Intelligence', 3]]),
+    mods: 'More Spell Damage and Mana, +Level of all Cold Spell Skills, Intelligence',
+    goal: goal('Wands', [['WandMoreSpellDamageManaHybrid', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 2], ['Intelligence', 3]]),
   },
   {
     category: 'caster', build: 'Invoker', name: 'A caster Wand, with Mana',
-    mods: 'Spell Damage and Mana, +Level of all Cold Spell Skills, Mana',
-    goal: goal('Wands', [['WeaponSpellDamageAndMana', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['IncreasedMana', 2]]),
+    mods: 'More Spell Damage and Mana, +Level of all Cold Spell Skills, Mana',
+    goal: goal('Wands', [['WandMoreSpellDamageManaHybrid', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['IncreasedMana', 2]]),
   },
   {
     category: 'caster', build: 'Invoker', name: 'A cold caster Wand, all four',
-    mods: 'Spell Damage and Mana, +Level of all Cold Spell Skills, Mana, Intelligence',
+    mods: 'More Spell Damage and Mana, +Level of all Cold Spell Skills, Mana, Intelligence',
     goal: goal('Wands', [
-      ['WeaponSpellDamageAndMana', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['IncreasedMana', 2], ['Intelligence', 2],
+      ['WandMoreSpellDamageManaHybrid', 3], ['GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['IncreasedMana', 2], ['Intelligence', 2],
     ]),
   },
   // Gemling Legionnaire, Staff: Spell Damage T1, Damage as Extra Fire T1 (its Fire Spell level is
@@ -77,12 +77,12 @@ const CANDIDATES: readonly Candidate[] = [
   {
     category: 'caster', build: 'Gemling Legionnaire', name: 'A fire caster Staff',
     mods: 'Spell Damage, Damage as Extra Fire',
-    goal: goal('Staves', [['WeaponSpellDamage', 1], ['DamageGainedAsFire', 1]]),
+    goal: goal('Staves', [['StaffMoreSpellDamage', 1], ['DamageGainedAsFire', 1]]),
   },
   {
     category: 'caster', build: 'Gemling Legionnaire', name: 'A fire caster Staff, T2',
     mods: 'Spell Damage, Damage as Extra Fire',
-    goal: goal('Staves', [['WeaponSpellDamage', 2], ['DamageGainedAsFire', 2]]),
+    goal: goal('Staves', [['StaffMoreSpellDamage', 2], ['DamageGainedAsFire', 2]]),
   },
   // Invoker, Amulet: +Level of all Spell Skills T1, Mana T3, Intelligence T4, Strength T2.
   {
@@ -410,7 +410,7 @@ const filter = (process.argv[3] ?? '').toLowerCase();
 const crafts: readonly { category: string; build?: string; name: string; goal: CraftGoal }[] =
   (which === 'candidates' ? CANDIDATES : EXAMPLE_CRAFTS).filter((c) => !filter || c.category.toLowerCase().includes(filter) || c.name.toLowerCase().includes(filter));
 
-const patch = 'data/patches/0.5.0';
+const patch = SHIPPED_PATCH_DIR;
 const data = loadShippedPatch(patch);
 const eng = { data, prices: loadPrices(patch) };
 const sheetDate = (JSON.parse(readFileSync(`${patch}/prices.json`, 'utf8')) as { updated?: string }).updated ?? '?';
@@ -420,11 +420,21 @@ interface TrackedItem {
   readonly baseId: string;
   readonly mods: readonly { readonly modId: string; readonly tierDisplay: number; readonly fractured?: boolean; readonly desecrated?: boolean }[];
 }
-const gearFile = JSON.parse(readFileSync('data/streamers/0.5.0.json', 'utf8')) as {
+const gearFile = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as {
   updated?: string;
   characters: readonly { className: string; items: readonly TrackedItem[] }[];
 };
 const gear = gearFile.characters;
+/**
+ * A modifier the snapshot (read on 0.5.0) knows by an id the 1.0.0 data renamed: the Wand's "increased Spell
+ * Damage and Mana" became "more Spell Damage and Mana" with the same tiers and weights. The craft is that item's
+ * modifier under its new id, so the sourcing check reads it as the old one.
+ */
+const WORN_AS: Readonly<Record<string, string>> = {
+  'Wands/WandMoreSpellDamageManaHybrid': 'Wands/WeaponSpellDamageAndMana',
+  'Staves/StaffMoreSpellDamage': 'Staves/WeaponSpellDamage',
+  'Wands/WandMoreSpellDamage': 'Wands/WeaponSpellDamage',
+};
 /** The tracked item the craft is cut from, as "Class Slot": one item on its base, of its build's class (any
  *  class when it names none), that ROLLED every target at the tier asked or better. Null when none did. */
 const sourceOf = (build: string | undefined, g: CraftGoal): string | null => {
@@ -433,7 +443,7 @@ const sourceOf = (build: string | undefined, g: CraftGoal): string | null => {
     for (const it of ch.items) {
       if (it.baseId !== g.baseId) continue;
       const rolled = g.targets.every((t) => it.mods.some((m) =>
-        m.modId === t.modId && !m.fractured && !m.desecrated && t.tierDisplay >= m.tierDisplay));
+        m.modId === (WORN_AS[t.modId] ?? t.modId) && !m.fractured && !m.desecrated && t.tierDisplay >= m.tierDisplay));
       if (rolled) return `${ch.className} ${it.slot}`;
     }
   }

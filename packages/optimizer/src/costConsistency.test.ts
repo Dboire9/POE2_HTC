@@ -218,7 +218,8 @@ describe('cross-model consistency on the shipped sheet', () => {
   it('agrees on every pair using the real 0.5.0 prices, not just synthetic ones', async () => {
     // Loaded lazily so this file stays pure/browser-safe apart from this one case.
     const { loadPrices } = await import('./loadPrices.ts');
-    const real = loadPrices('data/patches/0.5.0');
+    const { SHIPPED_PATCH_DIR } = await import('../../engine/src/loadPatch.ts');
+    const real = loadPrices(SHIPPED_PATCH_DIR);
     for (const { name, action, step } of PAIRS) {
       expect(actionCostOf(real, action), name).toBeCloseTo(stepCost(real, step), 12);
     }

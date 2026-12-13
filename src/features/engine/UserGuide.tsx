@@ -137,7 +137,7 @@ const UserGuide: React.FC = () => {
         <div className="px-3 pb-3 space-y-3 border-t border-border pt-2">
           <p className={P}>
             Tell it what item you want. It works out how to craft it and what that will cost — exact
-            probability maths over the real 0.5.0 modifier pools, priced from a live poe.ninja sheet.
+            probability maths over the game’s real modifier pools, priced from a live poe.ninja sheet.
           </p>
 
           <div className="space-y-1">

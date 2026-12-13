@@ -16,7 +16,7 @@
 // the cheapest action, so two ways to the same answer may part in the last digits; `tight` says whether
 // they reach the same optimum.
 import { readFileSync } from 'node:fs';
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { markovFromItem, type MarkovOptions } from '../packages/optimizer/src/markovFromItem.ts';
 import { BONE_KEYS, markovBoneFreeFirst } from '../packages/optimizer/src/markovBoneFree.ts';
@@ -31,8 +31,8 @@ const plainMs = Number(process.argv[3] ?? 120) * 1000;
 const bones = process.argv[4] !== 'nobones';
 const tight = process.argv[5] === 'tight';
 const limit = tight ? 1e-9 : 1e-5;
-const data = loadShippedPatch('data/patches/0.5.0');
-const eng = { data, prices: loadPrices('data/patches/0.5.0') };
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const eng = { data, prices: loadPrices(SHIPPED_PATCH_DIR) };
 
 const crafts: { name: string; baseId: string; level: number; targets: TargetInput[] }[] = [];
 for (const baseId of ['Wands', 'Rings', 'Amulets', 'Body_Armours_str']) {
@@ -45,7 +45,7 @@ for (const baseId of ['Wands', 'Rings', 'Amulets', 'Body_Armours_str']) {
     }
   }
 }
-const file = JSON.parse(readFileSync('data/streamers/0.5.0.json', 'utf8')) as StreamerFile;
+const file = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as StreamerFile;
 const z = file.characters.find((c) => c.profile.startsWith('Zizaran'))!;
 for (const i of [1, 9]) {
   const goal = readGear(data, z.items[i]!).goal;

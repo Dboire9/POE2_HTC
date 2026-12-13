@@ -7,6 +7,7 @@ import AppUpdatedNotice from './AppUpdatedNotice';
 import FrontierView from './FrontierView';
 import RoutesToggle from './RoutesToggle';
 import PriceBasisNote from './PriceBasisNote';
+import { oddsEstimated } from './EstimatedOddsNote';
 import { GearTradeLink } from './GearTradeLink';
 import WhatToBuy from './WhatToBuy';
 import { ItemWorth } from './ItemWorth';
@@ -29,6 +30,10 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const finishAdvice = topped
     ? <>This is <strong>{EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label}</strong> already — the craft is beyond what the solver can settle.</>
     : <>Raise <strong>Search effort</strong> and compute again to let it finish.</>;
+  // What the answers on screen were solved for — see LabResults.
+  const odds = engine && solvedFor
+    ? { data: engine.data, baseId: solvedFor.baseId, modIds: solvedFor.targets.map((t) => t.modId) }
+    : undefined;
   return (
     <>
       {/* This panel used to show TWO cost totals and the note described only one of them, labelled
@@ -72,7 +77,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
       )}
       {plan && !planErr && markov?.applicable && markov.feasible && (
         <TrueCostCard
-          markov={markov} rates={rates} spare={markovSpare}
+          markov={markov} rates={rates} spare={markovSpare} odds={odds}
           along={engine && alongSig ? { engine, tab: 'item', sig: alongSig, plain: 'Your item' } : undefined}
           playOut={{ run: playOut, busy: computing }}
         >
@@ -111,7 +116,12 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
             — it is honest about how crafting actually behaves; the price sheet it is multiplied by is
             still an estimate.
           </p>
-          {engine && <PriceBasisNote basis={priceBasis(engine)} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom} />}
+          {engine && (
+            <PriceBasisNote
+              basis={priceBasis(engine)} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom}
+              oddsEstimated={oddsEstimated(odds)}
+            />
+          )}
         </TrueCostCard>
       )}
       {plan && !planErr && trueCostAnswered && (
@@ -119,6 +129,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
       )}
       {plan && !planErr && (!trueCostAnswered || showRoutes) && (
         <FrontierView
+          odds={odds}
           priceBasis={engine ? priceBasis(engine) : undefined}
           result={plan}
           title="Step-by-step routes (per-plan view)"

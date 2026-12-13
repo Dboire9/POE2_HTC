@@ -56,7 +56,18 @@ vi.mock('../../lib/engine', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/engine')>();
   return {
     ...actual,
-    loadEngine: () => Promise.resolve({ data: { mods: new Map() } as never, prices: { currency: {}, omens: {} } as never }),
+    // `Staves` carries the data's own tag for estimated weights, so the note about them has something to read;
+    // `Wands`, the default base, is not in the map and so is nothing the data tags.
+    loadEngine: () => Promise.resolve({
+      data: {
+        patch: '9.9.9', mods: new Map(),
+        bases: new Map([['Staves', {
+          id: 'Staves', weightsAssumed: true,
+          pools: { normal: { prefixes: [], suffixes: [] }, desecrated: { prefixes: [], suffixes: [] }, essence: { prefixes: [], suffixes: [] } },
+        }]]),
+      } as never,
+      prices: { currency: {}, omens: {} } as never,
+    }),
     listBases: () => [
       { id: 'Wands', name: 'Wands', category: 'weapon' },
       { id: 'Staves', name: 'Staves', category: 'weapon' },
@@ -889,5 +900,36 @@ describe('ItemActions — playing the plan out', () => {
     expect(await screen.findByText(/Half the crafts cost less than/)).toHaveTextContent(
       'Half the crafts cost less than 5 ex. The luckiest 1 in 10 costs under 1 ex; the unluckiest 1 in 10 more than 9 ex.');
     mocks.optimizeItemMarkov.mockReturnValue(okMarkov);
+  });
+});
+
+/**
+ * The Item tab under its true cost: when the base's weights are estimates (the data tags them), the card says so.
+ * docs/copy-audit.md rows 124-127; the sentences themselves are held in EstimatedOddsNote.test.tsx.
+ */
+describe('ItemActions — odds on a base whose weights are estimated', () => {
+  async function planOn(user: ReturnType<typeof userEvent.setup>, importFirst: boolean) {
+    render(<ItemActions />);
+    await screen.findByRole('button', { name: /apply a test import/i });
+    if (importFirst) await user.click(screen.getByRole('button', { name: /apply a test import/i }));
+    await user.click(await screen.findByRole('button', { name: 'Full plan to a target' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    await user.click(screen.getByRole('button', { name: 'Compute plan' }));
+    await screen.findByRole('heading', { name: /True expected cost/i });
+  }
+
+  it('says the odds are estimated, in the true-cost card, and not that they are exact', async () => {
+    const user = userEvent.setup();
+    await planOn(user, true);
+    const card = screen.getByRole('heading', { name: /True expected cost/i }).closest('.bg-card') as HTMLElement;
+    expect(card.querySelector('[data-note="estimated-odds"]')).toHaveTextContent(
+      'Odds on this base are estimated: poe2db has not published every 9.9.9 weight for it yet.',
+    );
+  });
+
+  it('says nothing of the kind on a base the data does not tag', async () => {
+    const user = userEvent.setup();
+    await planOn(user, false);
+    expect(document.querySelector('[data-note="estimated-odds"]')).toBeNull();
   });
 });

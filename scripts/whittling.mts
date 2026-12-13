@@ -36,7 +36,7 @@
 // The six-target crafts take minutes each; `--only Wands,frozen` runs a subset (a craft whose name holds
 // any of the texts), so up to six can run side by side. Their solve times are shown, but measure time with
 // nothing else running.
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { whiteItem } from '../packages/engine/src/index.ts';
 import type { PatchData } from '../packages/engine/src/types.ts';
 import { pricesForBase, type Prices } from '../packages/optimizer/src/cost.ts';
@@ -57,8 +57,8 @@ const solveMs = Number(arg('seconds') ?? 300) * 1000;
 const replayMs = Number(arg('replay-seconds') ?? 300) * 1000;
 const OMEN = 'OmenofWhittling';
 
-const data = loadShippedPatch('data/patches/0.5.0');
-const today = loadPrices('data/patches/0.5.0');
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const today = loadPrices(SHIPPED_PATCH_DIR);
 const frozen = loadFrozenPrices();
 const withOmen = (p: Prices, price: number): Prices => ({ ...p, omens: { ...p.omens, [OMEN]: price } });
 

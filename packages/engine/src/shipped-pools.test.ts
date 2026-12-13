@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import type { ItemState } from './index.ts';
 import { loadPatch, essenceForcedProbability, desecrationProbability, desecrationBossProbability } from './index.ts';
 import type { DesecrationBossOmen } from './probability.ts';
+import { SHIPPED_PATCH, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 
-// The essence + desecrated pools the app SHIPS (0.5.0, built from poe2db by tools/refresh/apply_pools.mjs).
+// The essence + desecrated pools the app SHIPS (the patch in data/shipped-patch.json, built from poe2db by tools/refresh/apply_pools.mjs).
 // Unlike the hand-computed synthetic tests, these exercise the real shipped data so a bad refresh (empty
 // pools, mis-sourced mods, lost boss tags) is caught. Mods are looked up DYNAMICALLY by pool/source/tag
 // so the tests survive a re-refresh (ids like `.../Desecrated_X_2` are order-dependent — never hardcode).
 
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 const item = (baseId: string, rarity: ItemState['rarity']): ItemState =>
   ({ base: data.bases.get(baseId)!, level: 100, rarity, prefixes: [], suffixes: [] });
 
@@ -18,7 +19,7 @@ const BOSS_OMEN: Record<string, DesecrationBossOmen> = {
   kurgal_mod: 'blackblooded', amanamu_mod: 'liege', ulaman_mod: 'sovereign',
 };
 
-describe('0.5.0 shipped essence pool', () => {
+describe(`${SHIPPED_PATCH} shipped essence pool`, () => {
   it('every essence-pool entry is a regular OR perfect essence mod with ≥1 tier', () => {
     let regular = 0; let perfect = 0;
     for (const base of data.bases.values()) {
@@ -42,7 +43,7 @@ describe('0.5.0 shipped essence pool', () => {
         const m = data.mods.get(id)!;
         if (m.source === 'perfect_essence') { mod = m; break outer; }
       }
-    expect(mod, 'a perfect-essence mod exists in 0.5.0').toBeDefined();
+    expect(mod, 'a perfect-essence mod exists in the shipped data').toBeDefined();
     // The `!`s are NOT redundant: `expect(...).toBeDefined()` is a runtime assertion vitest cannot
     // express as a type predicate, so `mod` stays `Mod | undefined` to the compiler. ESLint's
     // no-unnecessary-type-assertion disagrees because it reads this file against a project where the
@@ -63,7 +64,7 @@ describe('0.5.0 shipped essence pool', () => {
   });
 });
 
-describe('0.5.0 shipped desecrated pool', () => {
+describe(`${SHIPPED_PATCH} shipped desecrated pool`, () => {
   it('every desecrated entry resolves to a source=desecrated mod with a positive weight', () => {
     let seen = 0;
     for (const base of data.bases.values())
@@ -126,7 +127,7 @@ describe('the measured desecrated weight', () => {
   });
 
   const modsFileSource = (): string =>
-    (JSON.parse(readFileSync('data/patches/0.5.0/mods.json', 'utf8')) as { source: string }).source;
+    (JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/mods.json`, 'utf8')) as { source: string }).source;
 
   it('is declared as an assumption in the snapshot\u2019s own provenance', () => {
     // A future reader must be able to find out that this number was chosen, not measured.

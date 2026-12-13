@@ -10,7 +10,7 @@ pure-TypeScript engine (`packages/engine`) reads it directly — there is no dat
 
 ## Two patch datasets
 
-- **`data/patches/0.5.0/`** — the **dataset the app ships**. Structure (bases, mods, tiers, ilvls,
+- **`data/patches/1.0.0/`** — the **dataset the app ships** (named once, in `data/shipped-patch.json`; `data/patches/0.5.0/` is the frozen previous patch that exact-value tests read). What follows describes the pipeline that built both. Structure (bases, mods, tiers, ilvls,
   ranges, pools) from the RePoE-fork PoE2 dump; **normal spawn weights from poe2db community data**,
   joined onto the structure by `(base, type, family, ilvl)`. Cross-checked *exact* against Craft of
   Exile for Wands / Amulets / Rings / Body Armour / Quivers (see [validation.md](validation.md),

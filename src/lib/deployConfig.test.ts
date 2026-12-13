@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, exist
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
 // Two things that broke a deploy and a CI run respectively, neither of which any existing test could
 // have caught: both are about files that ship without being executed by the suite.
@@ -373,7 +374,7 @@ describe('early-league prices are held for a read', () => {
    *  it first saw the league. Without the field there is no age and the hold cannot work. */
   it('records when the league was first seen, and the sheet carries it', () => {
     expect(script).toMatch(/leagueSince/);
-    const sheet = JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8')) as {
+    const sheet = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')) as {
       league?: string; leagueSince?: string;
     };
     // A date alone (the sheets of before 2026-12-11) or a full ISO timestamp (the hold is in hours).
@@ -441,7 +442,7 @@ describe('the streamer refresh bot cannot merge quietly either', () => {
       const read = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '');
       return { status: r.status, out: read('out'), git: read('git.calls') };
     }
-    const header = '--- a/data/streamers/0.5.0.json\n+++ b/data/streamers/0.5.0.json\n@@ -3 +3 @@\n';
+    const header = '--- a/data/streamers/snapshot.json\n+++ b/data/streamers/snapshot.json\n@@ -3 +3 @@\n';
 
     it('opens nothing when only the date moved, and puts the file back', () => {
       const r = runDiff(`${header}-  "updated": "2026-09-17",\n+  "updated": "2026-09-24",\n`, 'STREAMERS-VERDICT: clean\n');

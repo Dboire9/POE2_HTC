@@ -1,5 +1,6 @@
 import React from 'react';
 import PriceBasisNote from './PriceBasisNote';
+import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
 import type { EnginePriceBasis } from '../../lib/engine';
 import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
@@ -9,7 +10,9 @@ import { exactExalts, formatChance, formatIn, pickUnit } from '../../lib/currenc
 /** The (expected cost ↔ success probability) frontier: one card per non-dominated plan. */
 const FrontierView: React.FC<{
   result: EngineResult; title?: string; emptyHint?: React.ReactNode; priceBasis?: EnginePriceBasis;
-}> = ({ result, title, emptyHint, priceBasis }) => {
+  /** The base and targets the routes were planned for: says when their odds rest on estimated weights. */
+  odds?: OddsSubject;
+}> = ({ result, title, emptyHint, priceBasis, odds }) => {
   // ONE unit down the column, so the cards can be read by comparing the same figure — which is what a
   // shared unit buys. It was once shared across DIFFERENT quantities too, and on a long-shot craft
   // (expected 1e14 ex, per-attempt 357 ex) that rendered 357 ex as "0.98 div".
@@ -43,7 +46,13 @@ const FrontierView: React.FC<{
       </div>
     </div>
 
-    {priceBasis && <PriceBasisNote basis={priceBasis} exactOdds={!result.assumedOdds} assumedFrom={result.assumedFrom} />}
+    {odds && <EstimatedOddsNote odds={odds} />}
+    {priceBasis && (
+      <PriceBasisNote
+        basis={priceBasis} exactOdds={!result.assumedOdds} assumedFrom={result.assumedFrom}
+        oddsEstimated={oddsEstimated(odds)}
+      />
+    )}
 
     {result.frontier.length === 0 ? (
       <Card className="p-6 text-center text-sm text-muted-foreground space-y-1">

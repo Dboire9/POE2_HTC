@@ -25,7 +25,7 @@
  * this check, not a result about those items.
  */
 import { readFileSync } from 'node:fs';
-import { loadPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { markovFromItem, actionCostOf } from '../packages/optimizer/src/markovFromItem.ts';
 import { mulberry32 } from '../packages/optimizer/src/simulate.ts';
@@ -33,7 +33,7 @@ import type { ItemState, PatchData } from '../packages/engine/src/types.ts';
 
 const RUNS = Number(process.argv[2] ?? 4000);
 const SEEDS = Number(process.argv[3] ?? 8);
-const PATCH = 'data/patches/0.5.0';
+const PATCH = SHIPPED_PATCH_DIR;
 
 const data = loadPatch(PATCH);
 const prices = loadPrices(PATCH);

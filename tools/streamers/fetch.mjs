@@ -2,7 +2,8 @@
 // Fetch configured poe.ninja profiles, resolve their gear against the shipped patch data, and write
 // the ANSWER — base ids, mod ids, tier numbers — for the app to load.
 //
-// Usage: node tools/streamers/fetch.mjs [--patch 0.5.0] [--dry-run]
+// Usage: node tools/streamers/fetch.mjs [--patch <patch>] [--dry-run]   (default: the shipped patch,
+// data/shipped-patch.json; the snapshot is data/streamers/snapshot.json and records the patch it was read on)
 //
 // WHY A JOB AND NOT THE BROWSER, twice over. The resolution needs `tiers[].stats`, which `shipMods.ts`
 // strips from the asset the browser downloads — so it has to happen where the full mods file is. And
@@ -33,7 +34,8 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 };
-const PATCH = arg('patch', '0.5.0');
+const SHIPPED = JSON.parse(readFileSync(join(ROOT, 'data/shipped-patch.json'), 'utf8')).patch;
+const PATCH = arg('patch', SHIPPED);
 const DRY = process.argv.includes('--dry-run');
 
 async function getJson(url) {
@@ -92,7 +94,7 @@ async function main() {
     }
   }
 
-  const file = join(ROOT, `data/streamers/${PATCH}.json`);
+  const file = join(ROOT, `data/streamers/snapshot.json`);
   // Nothing read at all is poe.ninja down or the endpoint changed — never "every streamer quit". Writing
   // it would publish an empty tab, and an empty list passes every test, so the weekly job
   // (refresh-streamers.yml) would merge it. Keep the last sheet and fail loudly instead.

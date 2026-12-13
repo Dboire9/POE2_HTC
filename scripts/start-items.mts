@@ -12,7 +12,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { serialize } from 'node:v8';
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { indexPrices } from '../packages/optimizer/src/cost.ts';
 import { optimizeItemMarkov, routeFor } from '../src/lib/engine.ts';
 import { readGear } from '../src/lib/streamerGear.ts';
@@ -22,10 +22,10 @@ import { startOptions } from '../src/lib/startingItem.ts';
 // "(" in a name as syntax.
 const who = process.argv[2] ?? 'fubgun';
 const budget = Number(process.argv[3] ?? 900_000);
-const data = loadShippedPatch('data/patches/0.5.0');
-const sheet = JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8'));
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const sheet = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8'));
 const eng = { data, prices: indexPrices(sheet) };
-const character = JSON.parse(readFileSync('data/streamers/0.5.0.json', 'utf8')).characters
+const character = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')).characters
   .find((c: { profile: string }) => c.profile.includes(who));
 // The item with a slot of alternatives is the Aldur-rune staff; any other profile takes its first item.
 const item = character.items.find((i: { familyConflict?: unknown[] }) => (i.familyConflict?.length ?? 0) > 0) ?? character.items[0];

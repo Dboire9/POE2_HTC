@@ -14,7 +14,7 @@
 // works (data lives in data/patches/<patch>/, never in source), needs no backend, cannot fail at
 // runtime, and behaves identically in the web and Electron builds.
 //
-// Usage: node tools/refresh/prices.mjs [--league "Runes of Aldur"] [--patch 0.5.0] [--dry-run]
+// Usage: node tools/refresh/prices.mjs [--league "Runes of Aldur"] [--patch <patch>] [--dry-run]
 //                                      [--carry-from path/to/prices.json]
 //
 // With no --league it follows the current temporary challenge league, and between leagues (only
@@ -39,7 +39,8 @@ const arg = (name, fallback) => {
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 };
 const DRY = process.argv.includes('--dry-run');
-const PATCH = arg('patch', '0.5.0');
+// The default is the patch the site ships, named once in data/shipped-patch.json.
+const PATCH = arg('patch', JSON.parse(readFileSync(join(ROOT, 'data/shipped-patch.json'), 'utf8')).patch);
 
 /**
  * Our price key → poe.ninja currency id. Only unambiguous 1:1 mappings live here; anything needing a
@@ -429,7 +430,12 @@ async function main() {
   for (const key of Object.keys(prices)) if (key.startsWith('essence')) delete prices[key];
   Object.assign(prices, essencePrices);
   const restored = [];
+  // A key for a base the patch no longer has (1.0.0 split `Shields_*` into three new classes) can never be
+  // read, so keeping it forever would only litter the sheet: it is dropped, not restored.
+  const baseIds = new Set((JSON.parse(readFileSync(join(ROOT, `data/patches/${PATCH}/base_items.json`), 'utf8')).items ?? []).map((b) => b.id));
   for (const [k, v] of Object.entries(essenceBefore)) {
+    const base = /^essence:[^:]+:([^/]+)\//.exec(k)?.[1];
+    if (base && baseIds.size > 0 && !baseIds.has(base)) continue;
     if (prices[k] === undefined) { prices[k] = v; restored.push(k); }
   }
   // `desecrationBoneFor` treats an unmapped category as armour, so the flat fallback key mirrors the

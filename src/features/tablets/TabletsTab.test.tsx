@@ -2,14 +2,14 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
-import { loadShippedPatch } from '../../../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import { indexPrices } from '../../../packages/optimizer/src/cost.ts';
 import type { EngineMarkovResult } from '../../lib/engineTypes';
 import TabletsTab from './TabletsTab';
 import { formatIn } from '../../lib/currency';
 
-const data = loadShippedPatch('data/patches/0.5.0');
-const prices = indexPrices(JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8')));
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const prices = indexPrices(JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')));
 // The trade search is pointed at the league the sheet priced, so it is spelled from the sheet: a
 // literal league name here failed this file on every sheet from before the 2026-09-05 rollover, and would
 // fail the price bot on the next one.
@@ -78,7 +78,7 @@ describe('the Tablets tab — picking what you want', () => {
   it('warns that a modifier read from few sightings is a rough estimate', async () => {
     await open();
     // 54 sightings across the three sheets — the one weight the data moved off Morce Faster's ladder.
-    const undertaking = screen.getByText(/additional random Modifiers/);
+    const undertaking = screen.getByText(/additional random Modifier/);
     expect(undertaking.parentElement?.textContent).toMatch(/seen 54 times/);
   });
 
@@ -437,7 +437,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     expect(vi.mocked(solve).mock.calls[0]![0]).toMatchObject({ sell: [0] });
     expect(await screen.findByText(/Type what one of these sells for/)).toBeInTheDocument();
 
-    const row = (await screen.findByText(/additional random Modifiers/, { selector: 'li > span' })).closest('li')!;
+    const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '1000');
     await user.tab();
     // The same craft, solved again with that price sent along.
@@ -512,7 +512,7 @@ describe('the Tablets tab — what else you might roll', () => {
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /What does it cost/ }));
 
-    const row = (await screen.findByText(/additional random Modifiers/, { selector: 'li > span' })).closest('li')!;
+    const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     expect(row.textContent).toMatch(/turns up in 23% of crafts/);
     // Weight 41 of the Ritual suffix pool's 7,491.
     expect(row.textContent).toMatch(/1 in 183 rolls on that side/);
@@ -555,7 +555,7 @@ describe('the Tablets tab — what else you might roll', () => {
       within(screen.getByText(title).closest('section')!).getAllByRole('listitem').map((li) => li.textContent ?? '');
     expect(await screen.findByText('Jackpot')).toBeInTheDocument();
     expect(tier('Jackpot')).toEqual([
-      expect.stringMatching(/additional random Modifiers.*turns up in 4% of crafts/),
+      expect.stringMatching(/additional random Modifier.*turns up in 4% of crafts/),
       expect.stringMatching(/Unique Monsters.*turns up in 7% of crafts/),
     ]);
     expect(tier('Good')).toEqual([
@@ -575,7 +575,7 @@ describe('the Tablets tab — what else you might roll', () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /What does it cost/ }));
-    const row = (await screen.findByText(/additional random Modifiers/, { selector: 'li > span' })).closest('li')!;
+    const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '5000');
     await user.tab();
     expect(await screen.findByText(/worth more than the tablet you asked for/)).toBeInTheDocument();

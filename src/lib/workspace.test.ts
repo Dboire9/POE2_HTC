@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { PREFS_PREFIX } from './currencyPrefs';
 import {
-  STORAGE_KEY, decodeWorkspace, defaultWorkspace, encodeWorkspace, getWorkspace, setWorkspace,
-  useField, type Workspace,
+  STORAGE_KEY, decodeWorkspace, defaultWorkspace, encodeWorkspace, getWorkspace, migrateWorkspace, renamedNote,
+  setWorkspace, useField, type Workspace,
 } from './workspace';
 
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 const wands = data.bases.get('Wands')!;
 const P = wands.pools.normal.prefixes.slice(0, 3);
 const S = wands.pools.normal.suffixes.slice(0, 2);
@@ -303,6 +303,77 @@ describe('URL codec — a link that decodes cleanly must not smuggle a wrong TYP
     const out = decodeWorkspace(lab({ b: 'NoSuchBase' }), data);
     expect(out!.workspace.lab.baseId).toBe('');
     expect(out!.dropped).toEqual(['NoSuchBase']);
+  });
+});
+
+/**
+ * 1.0.0 split `Shields_str`, `Shields_str_dex` and `Shields_str_int` into Tower Shields, Targes and Crest
+ * Shields, one for one. A link or a saved craft made before that holds the old ids, and the planner would
+ * have found no base: the data now says which class replaced which (`base_items.json` `renamedBases`, written
+ * by the refresh from `tools/refresh/patch.mjs`), and the app reads it.
+ */
+describe('a base this patch renamed or split still opens', () => {
+  const RENAMED = [['Shields_str', 'Tower_Shields'], ['Shields_str_dex', 'Targes'], ['Shields_str_int', 'Crest_Shields']] as const;
+  const idOf = (base: string): string => data.bases.get(base)!.pools.normal.prefixes[0]!;
+  /** What a build before 1.0.0 wrote: the old base id, and its mods under that id. */
+  const old = (from: string, to: string): Workspace => {
+    const tail = idOf(to).slice(to.length + 1);
+    return {
+      ...defaultWorkspace(), mode: 'plan',
+      lab: { ...defaultWorkspace().lab, baseId: from, targets: [{ modId: `${from}/${tail}`, tierDisplay: 2 }] },
+      item: { ...defaultWorkspace().item, baseId: from, prefixes: [{ modId: `${from}/${tail}`, tierDisplay: 1 }] },
+    };
+  };
+
+  it.each(RENAMED)('carries a link on %s over to %s, with its modifiers, and says it moved', (from, to) => {
+    const out = decodeWorkspace(encodeWorkspace(old(from, to)), data)!;
+    expect(out.workspace.lab.baseId).toBe(to);
+    expect(out.workspace.item.baseId).toBe(to);
+    expect(out.workspace.lab.targets).toEqual([{ modId: idOf(to), tierDisplay: 2 }]);
+    expect(out.workspace.item.prefixes).toEqual([{ modId: idOf(to), tierDisplay: 1 }]);
+    expect(out.dropped, 'a base that moved is not a loss').toEqual([]);
+    expect(out.renamed).toEqual([[from, to]]);
+  });
+
+  it('still drops a modifier the successor no longer has, by name, while carrying the base', () => {
+    const ws = old('Shields_str', 'Tower_Shields');
+    const gone = { ...ws, lab: { ...ws.lab, targets: [...ws.lab.targets, { modId: 'Shields_str/NoSuchModifier', tierDisplay: 1 }] } };
+    const out = decodeWorkspace(encodeWorkspace(gone), data)!;
+    expect(out.workspace.lab.baseId).toBe('Tower_Shields');
+    expect(out.dropped).toEqual(['Tower_Shields/NoSuchModifier']);
+  });
+
+  it('reports a base with no successor as gone, the way it always did', () => {
+    const out = decodeWorkspace(encodeWorkspace(old('Shields_dex', 'Targes')), data)!;
+    expect(out.workspace.lab.baseId).toBe('');
+    expect(out.dropped).toContain('Shields_dex');
+    expect(out.renamed).toEqual([]);
+  });
+
+  it('follows the DATA, not a list in the app: a patch that maps nothing renames nothing', () => {
+    const bare = { ...data, renamedBases: new Map<string, string>() };
+    const out = decodeWorkspace(encodeWorkspace(old('Shields_str', 'Tower_Shields')), bare)!;
+    expect(out.workspace.lab.baseId).toBe('');
+    expect(out.dropped).toContain('Shields_str');
+  });
+
+  it('brings a saved workspace up to date, and leaves a current one exactly as it was', () => {
+    const moved = migrateWorkspace(old('Shields_str_dex', 'Targes'), data)!;
+    expect(moved.workspace.lab.baseId).toBe('Targes');
+    expect(moved.workspace.item.baseId).toBe('Targes');
+    expect(moved.renamed).toEqual([['Shields_str_dex', 'Targes']]);
+    expect(migrateWorkspace(filled(), data)).toBeNull();
+    expect(migrateWorkspace(defaultWorkspace(), data)).toBeNull();
+  });
+
+  it('leaves the work alone when the data holds no bases at all, which is a failed load', () => {
+    expect(migrateWorkspace(old('Shields_str', 'Tower_Shields'), { ...data, bases: new Map() })).toBeNull();
+  });
+
+  it('names the new class on screen from the data', () => {
+    expect(renamedNote([['Shields_str', 'Tower_Shields']], data))
+      .toBe(`In the ${data.patch} game data “Shields_str” is now Tower Shields; the modifiers it still has were kept.`);
+    expect(renamedNote([], data)).toBe('');
   });
 });
 

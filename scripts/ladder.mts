@@ -9,16 +9,16 @@
 //
 // `sheetDir` holds a prices.json (default: the shipped sheet, data/patches/0.5.0); `targets` is how many
 // targets per craft (default 4).
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { ladderFromItem } from '../packages/optimizer/src/ladder.ts';
 import { markovFromItem } from '../packages/optimizer/src/markovFromItem.ts';
 import { buildItemState, toTierTargets } from '../src/lib/engineMap.ts';
 
-const dir = process.argv[2] ?? 'data/patches/0.5.0';
+const dir = process.argv[2] ?? SHIPPED_PATCH_DIR;
 const count = Number(process.argv[3] ?? 4);
 const tolerance = Number(process.argv[4] ?? 1e-8);
-const data = loadShippedPatch('data/patches/0.5.0');
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 const prices = loadPrices(dir);
 
 console.log(`sheet ${dir}, ${count} targets, tolerance ${tolerance}`);

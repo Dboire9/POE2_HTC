@@ -253,6 +253,10 @@ writeJson(join(OUT_DIR, 'mods.json'), {
 });
 writeJson(join(OUT_DIR, 'base_items.json'), {
   patch: PATCH, generated: GENERATED, source: SOURCE, count: items.length,
+  // Old base id -> the id that replaced it, so a share link or saved workspace made before a class was
+  // renamed or split still opens (1.0.0: Shields_* -> Tower_Shields / Targes / Crest_Shields). The app reads
+  // it through `currentBaseId`; the map lives here, in the data, and nowhere in the UI.
+  ...(PATCH_INFO.renamedBases ? { renamedBases: PATCH_INFO.renamedBases } : {}),
   items: items.sort((a, b) => a.id.localeCompare(b.id)),
 });
 

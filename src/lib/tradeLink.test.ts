@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { loadPatch } from '../../packages/engine/src/index.ts';
 import { TABLET_CATEGORY } from '../../packages/engine/src/types.ts';
 import { FULL_USES, tradeUrl } from './tradeLink';
+import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
 const query = (url: string): unknown =>
   JSON.parse(decodeURIComponent(new URL(url).search.replace(/^\?q=/, '')));
@@ -66,7 +67,7 @@ describe('the shipped trade ids', () => {
   const file = JSON.parse(readFileSync('data/tablets/trade-stats.json', 'utf8')) as {
     readonly stats: Record<string, { readonly ids: string[]; readonly ambiguous?: boolean }>;
   };
-  const data = loadPatch('data/patches/0.5.0');
+  const data = loadPatch(SHIPPED_PATCH_DIR);
 
   it('covers every tablet modifier, and nothing else', () => {
     const mods = [...data.bases.values()]

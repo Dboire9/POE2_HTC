@@ -3,6 +3,11 @@
   "generated": "2026-12-13",
   "source": "regenerated from RePoE-fork PoE2 dump (client 1.0.0.2.8); NORMAL pools only (essence/desecrated deferred). Structure (tiers/ilvl/ranges/pools) is authoritative; WEIGHTS are game-file placeholders (uniformly 1/0 in the dump) and MUST be replaced by community-verified weights via weights_overrides.json before probabilities are meaningful.",
   "count": 58,
+  "renamedBases": {
+    "Shields_str": "Tower_Shields",
+    "Shields_str_dex": "Targes",
+    "Shields_str_int": "Crest_Shields"
+  },
   "items": [
     {
       "id": "Amulets",
@@ -2492,6 +2497,16 @@
             "Daggers/PerfectEssence_SoulCore",
             "Daggers/PerfectEssence_Strength"
           ]
+        },
+        "rune": {
+          "thruds-might": {
+            "prefixes": [],
+            "suffixes": [
+              "Daggers/Rune_destruction_PhysicalModifierEffect",
+              "Daggers/Rune_destruction_ElementalModifierEffect",
+              "Daggers/Rune_destruction_ChaosModifierEffect"
+            ]
+          }
         }
       },
       "weightsPlaceholder": true,
@@ -4659,6 +4674,16 @@
             "OneHand_Swords/PerfectEssence_SoulCore",
             "OneHand_Swords/PerfectEssence_Strength"
           ]
+        },
+        "rune": {
+          "thruds-might": {
+            "prefixes": [],
+            "suffixes": [
+              "OneHand_Swords/Rune_destruction_PhysicalModifierEffect",
+              "OneHand_Swords/Rune_destruction_ElementalModifierEffect",
+              "OneHand_Swords/Rune_destruction_ChaosModifierEffect"
+            ]
+          }
         }
       },
       "weightsPlaceholder": true,
@@ -6465,6 +6490,16 @@
             "TwoHand_Swords/PerfectEssence_SoulCore",
             "TwoHand_Swords/PerfectEssence_Strength"
           ]
+        },
+        "rune": {
+          "thruds-might": {
+            "prefixes": [],
+            "suffixes": [
+              "TwoHand_Swords/Rune_destruction_PhysicalModifierEffect",
+              "TwoHand_Swords/Rune_destruction_ElementalModifierEffect",
+              "TwoHand_Swords/Rune_destruction_ChaosModifierEffect"
+            ]
+          }
         }
       },
       "weightsPlaceholder": true,

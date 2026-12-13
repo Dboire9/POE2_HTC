@@ -14,7 +14,7 @@
 // produced it — a plan on screen that no longer matches the item above it is worse than no plan.
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
-import type { PatchData } from '../../packages/engine/src/types.ts';
+import { currentBaseId, type PatchData } from '../../packages/engine/src/types.ts';
 import { isEssenceMod } from '../../packages/engine/src/probability.ts';
 import { RUNE_BY_ID } from '../../packages/engine/src/runes.ts';
 import type { Spare } from '../../packages/optimizer/src/slots.ts';
@@ -350,6 +350,12 @@ export interface DecodeResult {
    *  reported so we don't silently plan something different from what was shared. Empty ids are not
    *  losses and never appear here; see `knownBase`. */
   readonly dropped: readonly string[];
+  /**
+   * Bases the link named under an id this patch has since renamed or split, as `[old id, new id]`
+   * (`PatchData.renamedBases`, from the data). They were carried over, so they are NOT in `dropped`; the
+   * caller says so, because the base the player gets is not under the name the link used.
+   */
+  readonly renamed: readonly (readonly [string, string])[];
 }
 
 /**
@@ -393,9 +399,17 @@ function decodeOrThrow(payload: string, data: PatchData): DecodeResult | null {
   // An EMPTY base id means "none chosen yet", not "an id this build lost". Reporting it as dropped made
   // a link shared from a fresh workspace announce "2 mods in the link no longer exist" — two counts, no
   // mods, nothing missing. `dropped` drives a user-facing message, so only real losses belong in it.
+  const renamed: [string, string][] = [];
   const knownBase = (id: unknown): string => {
     if (typeof id !== 'string' || !id) return '';
     if (data.bases.has(id)) return id;
+    // An id this patch renamed or split one-for-one still opens (1.0.0: Shields_str -> Tower_Shields): the
+    // data names the successor, not this file. Any other id is a real loss and goes the dropped way.
+    const next = currentBaseId(data, id);
+    if (next !== undefined) {
+      if (!renamed.some(([from]) => from === id)) renamed.push([id, next]);
+      return next;
+    }
     dropped.push(id);
     return '';
   };
@@ -518,7 +532,35 @@ function decodeOrThrow(payload: string, data: PatchData): DecodeResult | null {
       },
     },
     dropped,
+    renamed,
   };
+}
+
+/**
+ * The sentence for a link or saved craft whose base was renamed, or "" when none was. Names come from the
+ * data, never from here: the old id is whatever the link carried, so it is quoted as written.
+ */
+export function renamedNote(renamed: readonly (readonly [string, string])[], data: PatchData): string {
+  if (renamed.length === 0) return '';
+  const moved = renamed.map(([from, to]) => `“${from}” is now ${data.bases.get(to)?.name ?? to}`).join(', ');
+  return `In the ${data.patch} game data ${moved}; the modifiers it still has were kept.`;
+}
+
+/**
+ * A saved workspace brought up to date with the loaded patch, or null when nothing in it needs it.
+ *
+ * What the browser remembers was written by an older build, and a base it names can be gone since: the
+ * 1.0.0 data has no `Shields_str`, and a Plan tab restored with one would list nothing. This sends the
+ * workspace through the same door a share link uses (`encodeWorkspace` then `decodeWorkspace`, which is what
+ * "one encoding serves both" is for), so a renamed base is carried to its successor, a base with none is
+ * cleared, and every modifier the new data lacks is dropped and reported rather than quietly kept.
+ * A workspace whose bases all exist is left exactly as it was.
+ */
+export function migrateWorkspace(ws: Workspace, data: PatchData): DecodeResult | null {
+  // Data with no bases at all is a failed load, and nothing to validate against: leave the work alone.
+  if (data.bases.size === 0) return null;
+  const stale = [ws.lab.baseId, ws.item.baseId].some((id) => id !== '' && !data.bases.has(id));
+  return stale ? decodeWorkspace(encodeWorkspace(ws), data) : null;
 }
 
 // ── Store ─────────────────────────────────────────────────────────────────────

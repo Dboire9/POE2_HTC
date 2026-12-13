@@ -7,10 +7,13 @@
 //
 // They are filed by build type — Caster, Attack, Minion, Defence (`EXAMPLE_CATEGORIES`) — so a player
 // finds a craft for the kind of character they play, and each is cut from ONE item a tracked build
-// wears in the gear snapshot `data/streamers/0.5.0.json` of 2026-09-16: a subset of the modifiers that
+// wears in the gear snapshot `data/streamers/snapshot.json` of 2026-09-16: a subset of the modifiers that
 // item rolled (its Desecrated, Fractured, Essence and Perfect Essence modifiers do not count), at the
 // tier it wears or a lower one. `build` is that item's class, which the card names. The list is static:
 // the weekly gear refresh does not change it, so the claim holds for the snapshot it was cut from.
+// On the 1.0.0 data (2026-12-13) one id had to move: the Wand's "Spell Damage and Mana" became "More Spell
+// Damage and Mana" (`WandMoreSpellDamageManaHybrid`, the same seven tiers at the same weights). The snapshot
+// is still 0.5.0's, so the claim "worn by that class" is about the snapshot, not about 1.0.0 gear.
 // Only a category that holds a craft gets a chip.
 
 import type { CraftGoal } from './engineTypes';
@@ -46,10 +49,10 @@ export const EXAMPLE_CRAFTS: readonly ExampleCraft[] = [
   // ---- Caster ----
   {
     name: 'A caster Wand',
-    mods: 'Spell Damage and Mana, +Level of all Cold Spell Skills, Intelligence',
+    mods: 'More Spell Damage and Mana, +Level of all Cold Spell Skills, Intelligence',
     category: 'caster',
     build: 'Invoker',
-    goal: goal('Wands', [['Wands/WeaponSpellDamageAndMana', 3], ['Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['Wands/Intelligence', 2]]),
+    goal: goal('Wands', [['Wands/WandMoreSpellDamageManaHybrid', 3], ['Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon', 1], ['Wands/Intelligence', 2]]),
   },
   {
     name: 'A caster Amulet',

@@ -23,7 +23,7 @@
 // frozen trade sheet (the found basis must read neither); its stated `bases` is the floor and ceiling of
 // what it measured; and each weapon's easy recipe uses fewer bases than its better one at every level
 // both are offered and measured. Time it alone: a loaded machine spreads it.
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { loadFrozenPrices } from '../packages/optimizer/src/frozenPrices.ts';
 import { FOUND_BASE_WEIGHT, FOUND_PRICES, FOUND_WEIGHTS } from '../packages/optimizer/src/foundPrices.ts';
@@ -36,7 +36,7 @@ import type { EngineMarkovResult, TargetInput } from '../src/lib/engineTypes.ts'
 import type { Engine } from '../src/lib/engine.ts';
 import { STARTER_RECIPES, TIER_SLACK, modWords, targetsAt, type StarterRecipe } from '../src/lib/starterRecipes.ts';
 
-const patch = 'data/patches/0.5.0';
+const patch = SHIPPED_PATCH_DIR;
 const data = loadShippedPatch(patch);
 /** The engine the app holds: the live trade sheet. A found-basis solve must not read it. */
 const live: Engine = { data, prices: loadPrices(patch) };
@@ -80,7 +80,9 @@ const PCT = 'LocalPhysicalDamagePercent';
 const ELE = ['LocalFireDamage', 'LocalColdDamage', 'LocalLightningDamage'];
 const PCT_ACC = 'LocalIncreasedPhysicalDamagePercentAndAccuracyRating';
 const ELE_PCT = 'IncreasedWeaponElementalDamagePercent';
-const SPELLS = ['WeaponSpellDamage', 'WeaponSpellDamageAndMana'];
+// 1.0.0: "more Spell Damage", one id per class (`WandMoreSpellDamage`, `StaffMoreSpellDamage`).
+const spellIds = (baseId: string): [string, string] =>
+  (baseId === 'Wands' ? ['WandMoreSpellDamage', 'WandMoreSpellDamageManaHybrid'] : ['StaffMoreSpellDamage', 'StaffMoreSpellDamageManaHybrid']);
 const CAST = 'IncreasedCastSpeed';
 
 const shapes = (weapon: string, baseId: string): Omit<Candidate, 'slack'>[] => {
@@ -98,11 +100,12 @@ const shapes = (weapon: string, baseId: string): Omit<Candidate, 'slack'>[] => {
     ];
   }
   if (CASTER.includes(baseId)) {
+    const [SPELL, SPELL_MANA] = spellIds(baseId);
     return [
-      c('a', 'spell + cast', [['WeaponSpellDamage'], [CAST]]),
-      c('b', 'spell + cast + spell level', [['WeaponSpellDamage'], [CAST], ['GlobalIncreaseSpellSkillGemLevelWeapon']]),
-      c('c1', 'any(spell, spell+mana) + cast', [SPELLS, [CAST]]),
-      c('c2', 'spell + cast + any(spell+mana, mana)', [['WeaponSpellDamage'], [CAST], ['WeaponSpellDamageAndMana', 'IncreasedMana']]),
+      c('a', 'spell + cast', [[SPELL], [CAST]]),
+      c('b', 'spell + cast + spell level', [[SPELL], [CAST], ['GlobalIncreaseSpellSkillGemLevelWeapon']]),
+      c('c1', 'any(spell, spell+mana) + cast', [[SPELL, SPELL_MANA], [CAST]]),
+      c('c2', 'spell + cast + any(spell+mana, mana)', [[SPELL], [CAST], [SPELL_MANA, 'IncreasedMana']]),
     ];
   }
   return [
@@ -124,10 +127,13 @@ const WEAPONS: readonly [string, string][] = [
 const CANDIDATES: readonly Candidate[] = [
   ...WEAPONS.flatMap(([weapon, baseId]) => shapes(weapon, baseId).flatMap((c) => [1, 2].map((slack) => ({ ...c, slack })))),
   // The shipped caster recipe on each element-locked base: the same modifiers, on a smaller pool.
-  ...CASTER.flatMap((parent) => ['fire', 'cold', 'lightning', 'physical', 'chaos'].map((e) => ({
-    weapon: `${parent === 'Wands' ? 'Wand' : 'Staff'} (${e})`, shape: 'v', slack: TIER_SLACK,
-    recipe: recipe('any(spell, spell+mana) + cast', `${parent}_${e}`, [SPELLS, [CAST]], parent),
-  }))),
+  ...CASTER.flatMap((parent) => ['fire', 'cold', 'lightning', 'physical', 'chaos'].map((e) => {
+    const [spell, spellMana] = spellIds(parent);
+    return {
+      weapon: `${parent === 'Wands' ? 'Wand' : 'Staff'} (${e})`, shape: 'v', slack: TIER_SLACK,
+      recipe: recipe('any(spell, spell+mana) + cast', `${parent}_${e}`, [[spell, spellMana], [CAST]], parent),
+    };
+  })),
 ];
 
 // ---- one solve, read the way the card will read it ----

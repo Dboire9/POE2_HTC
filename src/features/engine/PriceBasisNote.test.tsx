@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import PriceBasisNote from './PriceBasisNote';
 import { indexPrices } from '../../../packages/optimizer/src/cost.ts';
 import { loadPrices } from '../../../packages/optimizer/src/loadPrices.ts';
+import { SHIPPED_PATCH, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import { priceBasis } from '../../lib/engine';
 
 // Costs in this app are exact probabilities multiplied by a price sheet. The shipped sheet is now part
@@ -55,15 +56,15 @@ describe('the rendered sentence reads as English', () => {
 });
 
 describe('priceBasis — reads the shipped sheet honestly', () => {
-  it('flags the shipped 0.5.0 prices as estimated, from their own stated provenance', () => {
-    const basis = priceBasis({ prices: loadPrices('data/patches/0.5.0') });
+  it('flags the shipped prices as estimated, from their own stated provenance', () => {
+    const basis = priceBasis({ prices: loadPrices(SHIPPED_PATCH_DIR) });
     // Live poe.ninja data, except what the sheet names: essence variants nobody is trading, and omens too
     // thin to price live, which fall back to a hand-copied quote (tools/refresh/priceProvenance.mjs).
     // WHICH of those applies is the market's business on the day, so this asserts only the promise the
     // code makes: an estimated sheet always says what is estimated.
     expect(basis.estimated).toBe(true);
     expect(basis.caveat).toMatch(/^All prices are live market data, except .+\.$/);
-    expect(basis.patch).toBe('0.5.0');
+    expect(basis.patch).toBe(SHIPPED_PATCH);
     expect(basis.asOf).toBeTruthy();
   });
 

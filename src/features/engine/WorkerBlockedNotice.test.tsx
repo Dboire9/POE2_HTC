@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 // Real engineClient: the Worker constructor is what refuses, as in the 2026-12-11 Sentry report.
 vi.mock('../../lib/engine', async (orig) => ({
   ...(await orig<typeof import('../../lib/engine')>()),
-  loadEngine: () => Promise.resolve({ data: { mods: new Map() } as never, prices: { currency: {}, omens: {} } as never }),
+  loadEngine: () => Promise.resolve({ data: { mods: new Map(), bases: new Map() } as never, prices: { currency: {}, omens: {} } as never }),
   listBases: () => [{ id: 'Wands', name: 'Wands', category: 'weapon' }],
   listMods: () => ({ prefixes: [], suffixes: [] }),
   listDesecrated: () => [],

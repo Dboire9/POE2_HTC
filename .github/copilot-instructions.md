@@ -11,7 +11,7 @@ the original Java backend was retired.
 - `packages/engine/` — the crafting engine: pure, no I/O, no DOM. Probability math lives here.
 - `packages/optimizer/` — cost model and search on top of it, including the from-item MDP
   (`markovFromItem.ts` + `markovState.ts` + `markovActions.ts`).
-- `data/patches/<patch>/*.json` — versioned game data. The app ships `0.5.0`.
+- `data/patches/<patch>/*.json` — versioned game data. The app ships the patch named in `data/shipped-patch.json` (1.0.0); `0.5.0` is the frozen anchor for exact-value tests.
 
 ## Commands
 
@@ -34,7 +34,7 @@ There is no lint script.
   are frozen goldens from the retired Java engine. Keep them green; a divergence means investigate, not
   average.
 - **`data/patches/0.5` is frozen** — it exists only as that anchor. Never regenerate it. The app ships
-  `0.5.0`.
+  the patch in `data/shipped-patch.json` (1.0.0).
 - **Analytic first.** Exact weight-pool math; Monte Carlo only to validate, never in the hot path.
 - Strict TypeScript. No `any` in `packages/engine` or `packages/optimizer`. Probabilities are f64 in
   [0,1] internally; format as percentages only at the UI edge. Prices in exalt-equivalents.

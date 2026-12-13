@@ -472,6 +472,54 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   Amulets' Cast Speed do not turn their bases into estimates. The browser file grows 50 KB raw, 2.8 KB brotli.
   Detail, counts and every number: docs/validation.md "Inferred weights for 1.0.0".
 
+- **The site ships 1.0.0, named in ONE file** (2026-12-13, `data/shipped-patch.json`). The app imports its three
+  data files through the `@shipped` alias (`vite.config.ts` and `vitest.config.ts` read the file; `tsconfig.json`
+  cannot, so its `paths` line is held to it by `src/lib/shippedPatch.test.ts`, and tsx needs that line too: the
+  measurement scripts load `src/lib/engine.ts`). Scripts and tests import `SHIPPED_PATCH_DIR` from `loadPatch.ts`.
+  The price bot and the streamer job default to it; the workflow reads it with `node -p`. **0.5.0 stays as the
+  frozen anchor**: its mods, bases and prices are never regenerated, and its sheet is no longer refreshed, so a
+  test that reads it holds still like `loadFrozenPrices()` — `classifySheetPath` calls it `anchor`, and the live-sheet
+  allowlist shrank to the tests that read the SHIPPED sheet (15 price-independent readers that stayed on 0.5.0
+  data left it). The subject tests moved with the sheet (`priceResolution`, `costConsistency`, `alloys`,
+  `currencyPrefs`, `deployConfig`, the rune-price checks, `PriceBasisNote`), because the bot's guard has to guard
+  the sheet the bot writes. **What stayed on 0.5.0**: every golden and every exact value (the markov, planner and
+  alternatives suites), the frozen streamer fixture (resolved on 0.5.0 mod ids), `methodCheck`/`methodRules`, and
+  the engine-facade exact cases. **What moved and its numbers changed with the data**, each traced: a Wand's spell
+  level ladder is four tiers, not five; the Wand's and Staff's "increased Spell Damage" are now `WandMoreSpellDamage` /
+  `StaffMoreSpellDamage` (same tiers, same weights; their spell-level modifier moved from the suffixes to the prefixes,
+  so the starter recipes' base counts were re-measured: Quarterstaff, Spear and Mace 4–11 → 3–10, Wand and Staff
+  3–16 → 2–10, Sceptre 3–16 → 3–17); a tablet's "additional random Modifier" rolls 1, not 1–2, so three veryGood
+  watch entries (priced at "2 additional") were removed; the frozen price sheet carries no Tower/Targe/Crest
+  essence keys, which is fine (missing = unavailable). Tablet rows came out of the pipeline alphabetical, so
+  `listTablets` fixes Ritual, Overseer, Temple.
+- **Old base ids are a map in the data** (2026-12-13): `renamedBases` in `base_items.json`, written by `refresh.mjs`
+  from `patch.mjs`, read by `currentBaseId` (`types.ts`). `decodeWorkspace` carries `Shields_str`/`_str_dex`/`_str_int`
+  to Tower Shields / Targes / Crest Shields (mods re-prefixed; a mod the new class lacks is dropped and counted as
+  before) and returns `renamed` so the toast says so; a saved workspace goes through the same door on load
+  (`migrateWorkspace`, called from `useDefaultBase`, which skips data with no bases at all — a failed load). Any
+  other vanished id stays on the old "aren't part of this build" path.
+- **The 1.0.0 classes in the engine and the app**: swords and daggers take the jawbone (the dump's bone text,
+  "Weapon or Quiver", did not change) and so allow boss omens; the shield classes take the rib as `Shields` did.
+  `BONE_BY_CATEGORY` is exported and a test requires every shipped category to be named in it, since the fallthrough is
+  the rib. Weapon runes (`WEAPONS` in `runes.ts`) now include the three, and `apply_runes.mjs` gave each three
+  Thrud's Might modifiers (the other destruction modifiers are gated off swords and daggers by the dump's own
+  spawn weights: 410 rune modifiers, was 401). The trade categories are Exiled Exchange 2's own (`weapon.onesword`,
+  `weapon.twosword`, `weapon.dagger`, and `armour.shield` for all three shield classes). **`gear-stats.json` was
+  regenerated on 1.0.0 against the SAME pinned EE2 commit** (193 of 3,273 modifier lines have no trade stat, 5.9%,
+  against 60 of 3,086 on 0.5.0): EE2's newest `stats.ndjson` wraps 42 rows in `{ resolve, stats: [...] }`, and
+  reading it by merging each wrapper's stats per wording finds 44 more lines but changes the ids of 49 others
+  (Item Rarity among them), which cannot be checked without the trade site. Not taken; "#% more Spell Damage" is
+  in neither file. A search holding such a line already says it is loose.
+- **Estimated weights are said where a cost or an odds is shown** (2026-12-13, `EstimatedOddsNote`, `assumedWeightsFor`):
+  under the true cost on both gear tabs and on the found-sheet card, above the step routes, and on Quick odds once a
+  modifier is picked. `PriceBasisNote` no longer says "the odds are exact" over such a base (`oddsEstimated`).
+  Starter recipes and example crafts on estimated bases carry it too, as they must.
+- **The streamer snapshot is kept and labelled** (2026-12-13): the weekly job got 404 on every profile once the new
+  league started, so `data/streamers/snapshot.json` (renamed from `0.5.0.json`; the job writes it, with the `patch` it
+  was read on) is the 0.5.0 file. Measured against 1.0.0: 209 of 213 modifier ids still resolve, 4 do not (Staves'
+  and Wands' Spell Damage, Staves' Fire Damage, Spears' Critical Hit Chance) and `readGear` already leaves each off
+  with a sentence; the panel now says when the file's patch differs from the data's.
+
 ## Reading real items: pastes, profiles, streamer gear
 
 - **CRAFTED TIERS CARRY THE GAME'S OWN MODIFIER IDS, as `tiers[].codes`** — a FILE field like

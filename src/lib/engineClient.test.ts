@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
 // `loadEngine` fetches the snapshot by URL, which jsdom cannot resolve from a root-relative path.
 // Feed it the same data off disk instead: the point of this file is the message protocol, and the
@@ -7,7 +7,7 @@ import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
 vi.mock('./engine.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./engine.ts')>();
   const { loadPrices } = await import('../../packages/optimizer/src/loadPrices.ts');
-  const eng = { data: loadPatch('data/patches/0.5.0'), prices: loadPrices('data/patches/0.5.0') };
+  const eng = { data: loadPatch(SHIPPED_PATCH_DIR), prices: loadPrices(SHIPPED_PATCH_DIR) };
   return { ...actual, loadEngine: () => Promise.resolve(eng) };
 });
 
@@ -20,7 +20,12 @@ import { listMods } from './engine.ts';
 // and a break there produces exactly the symptom that is hard to diagnose from a screenshot: the
 // elapsed timer keeps counting (it is local to the component) while the bar never moves, because the
 // progress messages never arrive.
-const mods = listMods(loadPatch('data/patches/0.5.0'), 'Wands');
+// Named, not "the first in the list": on 1.0.0 the first Wand suffix is one whose weight poe2db has not
+// published (kept at 1), a target so rare that the solve takes seconds instead of milliseconds and this
+// file's protocol tests time out. The protocol does not care which mods; it does care that they settle.
+const mods = listMods(loadPatch(SHIPPED_PATCH_DIR), 'Wands');
+const PREFIX = mods.prefixes.find((m) => m.id === 'Wands/IncreasedMana')!;
+const SUFFIX = mods.suffixes.find((m) => m.id === 'Wands/IncreasedCastSpeed')!;
 // The item must NOT already satisfy `targets`. It used to: the item held p0 and s0 and the targets
 // were p0 and s0 at the same tier, so the start state was already the goal — and `markovFromItem` now
 // short-circuits that in ~1 ms without building a state space (see its `isAccepting` guard). Every
@@ -29,12 +34,12 @@ const mods = listMods(loadPatch('data/patches/0.5.0'), 'Wands');
 // that waste existed. Hold ONE of them and ask for both.
 const item = {
   baseId: 'Wands', level: 82, rarity: 'rare' as const,
-  prefixes: [{ modId: mods.prefixes[0]!.id, tierDisplay: 99 }],
+  prefixes: [{ modId: PREFIX.id, tierDisplay: 99 }],
   suffixes: [],
 };
 const targets = [
-  { modId: mods.prefixes[0]!.id, tierDisplay: 99 },
-  { modId: mods.suffixes[0]!.id, tierDisplay: 99 },
+  { modId: PREFIX.id, tierDisplay: 99 },
+  { modId: SUFFIX.id, tierDisplay: 99 },
 ];
 
 describe('engineClient — the progress messages actually reach the caller', () => {

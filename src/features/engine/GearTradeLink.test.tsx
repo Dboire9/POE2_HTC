@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
-import { loadShippedPatch } from '../../../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import { indexPrices } from '../../../packages/optimizer/src/cost.ts';
 import type { EngineHolding, EngineMarkovResult } from '../../lib/engineTypes';
 import { DEFAULT_EFFORT } from '../../lib/searchEffort';
@@ -13,10 +13,10 @@ import WhatToBuy from './WhatToBuy';
 afterEach(cleanup);
 
 // The real data, as the browser gets it, and the real price sheet — its league is the one searched.
-const data = loadShippedPatch('data/patches/0.5.0');
-const engine = { data, prices: indexPrices(JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8'))) };
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const engine = { data, prices: indexPrices(JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8'))) };
 const LEAGUE = engine.prices.meta!.league!;
-const SPELL = 'Wands/WeaponSpellDamage';
+const SPELL = 'Wands/SpellCriticalStrikeMultiplier';
 const MANA = 'Wands/IncreasedMana';
 const targets = [{ modId: SPELL, tierDisplay: 1 }, { modId: MANA, tierDisplay: 3 }];
 
@@ -35,10 +35,10 @@ describe('a trade search for an item of gear', () => {
     const q = searchOf(await screen.findByRole('link', { name: 'Search on trade for the finished item' }));
     expect(q.status).toEqual({ option: 'securable' });
     expect(q.filters.type_filters.filters).toEqual({ category: { option: 'weapon.wand' }, rarity: { option: 'nonunique' } });
-    // T1 Spell Damage rolls 105–119; T3 maximum Mana is the third tier from the top.
+    // T1 Critical Spell Damage Bonus rolls 35–39; T3 maximum Mana is the third tier from the top.
     const mins = q.stats.slice(1).map((g) => g.filters[0]!.value?.min);
     const manaT3 = data.mods.get(MANA)!.tiers.at(-3)!.ranges[0]![0];
-    expect(mins).toEqual([105, manaT3]);
+    expect(mins).toEqual([35, manaT3]);
   });
 
   it('draws nothing without a league to search in', () => {
@@ -69,7 +69,7 @@ describe('the items to buy instead', () => {
     );
     const magic = searchOf(await screen.findByRole('link', { name: /Search on trade for Magic · #% increased Spell Damage/ }));
     expect(magic.filters.type_filters.filters['rarity']).toEqual({ option: 'magic' });
-    expect(magic.stats[1]!.filters[0]).toEqual({ id: 'explicit.stat_2974417149', value: { min: 105 }, disabled: false });
+    expect(magic.stats[1]!.filters[0]).toEqual({ id: 'explicit.stat_274716455', value: { min: 35 }, disabled: false });
     const rare = searchOf(screen.getByRole('link', { name: /Search on trade for Rare · \+# to maximum Mana/ }));
     expect(rare.filters.type_filters.filters['rarity']).toEqual({ option: 'rare' });
     expect(screen.getAllByRole('link', { name: /Search on trade for/ })).toHaveLength(3);
@@ -88,7 +88,7 @@ describe('what to look for when you buy one (the Item tab)', () => {
     render(<WhatToBuy markov={markov} trade={{ data, league: LEAGUE, baseId: 'Wands', targets }} />);
     const q = searchOf(await screen.findByRole('link', { name: 'Search on trade for a Rare with #% increased Spell Damage' }));
     expect(q.filters.type_filters.filters['rarity']).toEqual({ option: 'rare' });
-    expect(q.stats[1]!.filters[0]!.value).toEqual({ min: 105 });
+    expect(q.stats[1]!.filters[0]!.value).toEqual({ min: 35 });
   });
 });
 

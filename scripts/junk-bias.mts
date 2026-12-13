@@ -8,7 +8,7 @@
 //   npx tsx scripts/junk-bias.mts [--runs 20000] [--junk-families] [--only <part of a craft's name>]
 //
 // `--junk-families` turns on the mean-field correction (`MarkovOptions.junkFamilies`) to compare.
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../packages/optimizer/src/frozenPrices.ts';
 import { optimizeItemMarkov } from '../src/lib/engine.ts';
 import type { MarkovOptions } from '../packages/optimizer/src/markovFromItem.ts';
@@ -20,7 +20,7 @@ const arg = (name: string, fallback: string): string => {
 const RUNS = Number(arg('runs', '20000'));
 const FIX = process.argv.includes('--junk-families');
 const ONLY = arg('only', '');
-const data = loadShippedPatch('data/patches/0.5.0');
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 const eng = { data, prices: loadFrozenPrices() };
 
 const top = (id: string, fromTop: number) => ({ modId: id, tierDisplay: Math.min(fromTop, data.mods.get(id)!.tiers.length) });

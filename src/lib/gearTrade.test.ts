@@ -1,26 +1,26 @@
 import { describe, it, expect } from 'vitest';
-import { loadShippedPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { TRADE_CATEGORY, gearSearch, loadGearTrade } from './gearTrade.ts';
 import { tradeUrl } from './tradeLink.ts';
 
 // The patch as the BROWSER gets it: no stat ids on the tiers, which is why the trade file is keyed by
 // modifier and reads the tier's value ranges instead.
-const data = loadShippedPatch('data/patches/0.5.0');
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 const trade = await loadGearTrade();
-const EXPLICIT = 'explicit.stat_2974417149'; // #% increased Spell Damage
+const EXPLICIT = 'explicit.stat_274716455'; // +#% Critical Spell Damage Bonus
 
 describe('a trade search for gear', () => {
   it('asks for the modifier at its tier or better, in the base’s class, however it got on the item', () => {
-    const { search, loose } = gearSearch(trade, data, 'Wands', [[{ modId: 'Wands/WeaponSpellDamage', tierDisplay: 1 }]]);
+    const { search, loose } = gearSearch(trade, data, 'Wands', [[{ modId: 'Wands/SpellCriticalStrikeMultiplier', tierDisplay: 1 }]]);
     expect(loose).toBe(false);
     expect(search.category).toBe('weapon.wand');
-    // T1 rolls 105–119: at least 105, as an explicit, desecrated or fractured modifier.
-    expect(search.stats).toEqual([{ ids: [EXPLICIT, 'desecrated.stat_2974417149', 'fractured.stat_2974417149'], value: { min: 105 } }]);
+    // T1 rolls 35–39: at least 35, as an explicit, desecrated or fractured modifier.
+    expect(search.stats).toEqual([{ ids: [EXPLICIT, 'desecrated.stat_274716455', 'fractured.stat_274716455'], value: { min: 35 } }]);
   });
 
   it('asks for no value when any tier will do', () => {
-    const n = data.mods.get('Wands/WeaponSpellDamage')!.tiers.length;
-    const { search } = gearSearch(trade, data, 'Wands', [[{ modId: 'Wands/WeaponSpellDamage', tierDisplay: n }]]);
+    const n = data.mods.get('Wands/SpellCriticalStrikeMultiplier')!.tiers.length;
+    const { search } = gearSearch(trade, data, 'Wands', [[{ modId: 'Wands/SpellCriticalStrikeMultiplier', tierDisplay: n }]]);
     expect(search.stats[0]!.value).toBeUndefined();
   });
 
@@ -32,13 +32,13 @@ describe('a trade search for gear', () => {
 
   it('lets any of a slot’s alternatives fill it, each at its own tier', () => {
     const { search } = gearSearch(trade, data, 'Wands', [[
-      { modId: 'Wands/WeaponSpellDamage', tierDisplay: 1 },
+      { modId: 'Wands/SpellCriticalStrikeMultiplier', tierDisplay: 1 },
       { modId: 'Wands/IncreasedMana', tierDisplay: 1 },
     ]]);
     expect(search.stats).toHaveLength(1);
     const either = search.stats[0]!;
     expect(either.ids).toHaveLength(6);
-    expect(either.values).toEqual([...Array(3).fill({ min: 105 }), ...Array(3).fill({ min: 150 })]);
+    expect(either.values).toEqual([...Array(3).fill({ min: 35 }), ...Array(3).fill({ min: 150 })]);
     // …which the link turns into one "at least one of" group.
     const q = JSON.parse(decodeURIComponent(new URL(tradeUrl({ league: 'L', ...search, rarity: 'rare' })).search.slice(3))) as {
       query: { stats: { type: string; filters: { id: string; value?: unknown }[] }[]; filters: unknown };
@@ -64,9 +64,25 @@ describe('the shipped trade ids', () => {
     expect(gear.filter((id) => !trade.mods[id])).toEqual([]);
     const classes = new Set([...data.bases.values()].map((b) => b.category).filter((c) => c !== 'Tablets'));
     expect([...classes].filter((c) => !TRADE_CATEGORY[c])).toEqual([]);
-    // Nearly every line: what is left is the Abyssal Lord's mark and its kin, which trade has no stat for.
+    // Nearly every line. What is left is the Abyssal Lord's mark and its kin (trade has no stat for them) and the
+    // 1.0.0 modifiers Exiled Exchange 2's pinned data does not know yet, "#% more Spell Damage" and the new
+    // sword and dagger lines among them: 193 of 3,273 lines (5.9%) on 2026-12-13, against 60 of 3,086 (1.9%)
+    // on 0.5.0. A search holding one of them says so (`loose`). Re-pinning the file shrinks it.
     const lines = Object.values(trade.mods).flat();
-    expect(lines.filter((l) => l === null).length / lines.length).toBeLessThan(0.025);
+    expect(lines.filter((l) => l === null).length / lines.length).toBeLessThan(0.07);
+  });
+
+  it('searches the 1.0.0 weapon and shield classes by the category Exiled Exchange 2 maps them to', () => {
+    // pathofexile-trade.ts, `CATEGORY_TO_TRADE_ID` (commit ea5ef6e): Dagger, OneHandedSword and TwoHandedSword
+    // each have their own; Shield, TowerShield, Targe and CrestShield all map to armour.shield.
+    expect(TRADE_CATEGORY['OneHand_Swords']).toBe('weapon.onesword');
+    expect(TRADE_CATEGORY['TwoHand_Swords']).toBe('weapon.twosword');
+    expect(TRADE_CATEGORY['Daggers']).toBe('weapon.dagger');
+    for (const c of ['Tower_Shields', 'Targes', 'Crest_Shields']) expect(TRADE_CATEGORY[c], c).toBe('armour.shield');
+    // …and it reaches the search: a sword mod searched on a sword base names the sword category.
+    const id = [...data.bases.get('OneHand_Swords')!.pools.normal.prefixes].find((m) => trade.mods[m]?.every((l) => l !== null))!;
+    const { search } = gearSearch(trade, data, 'OneHand_Swords', [[{ modId: id, tierDisplay: 1 }]]);
+    expect(search.category).toBe('weapon.onesword');
   });
 
   it('only ever point at explicit, desecrated or fractured stats', () => {

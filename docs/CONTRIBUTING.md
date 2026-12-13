@@ -132,7 +132,7 @@ POE2_HTC/
 ├── packages/
 │   ├── engine/              # Pure-TS crafting engine (probability math)
 │   └── optimizer/           # Pareto cost/success optimizer + MC validation
-├── data/patches/            # Versioned game data (JSON) — app ships 0.5.0
+├── data/patches/            # Versioned game data (JSON) — app ships the patch in shipped-patch.json (1.0.0)
 ├── tools/refresh/           # `npm run update-data` (refresh from poe2db)
 └── .github/                 # CI/CD workflows
 ```

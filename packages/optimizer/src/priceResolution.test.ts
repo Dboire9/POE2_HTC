@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { loadPatch } from '../../engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../../engine/src/loadPatch.ts';
 import { loadPrices } from './loadPrices.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 import { indexPrices, pricesForBase, stepAvailable, stepCost, type PricedStep } from './cost.ts';
@@ -22,9 +22,9 @@ import { indexPrices, pricesForBase, stepAvailable, stepCost, type PricedStep } 
 // So the split below is deliberate and must be kept. **Live** assertions state what the CODE does —
 // this base resolves to that bone, this essence to its own price. **Frozen** assertions state why it
 // was worth doing, in numbers that stay true because the sheet behind them never moves.
-const data = loadPatch('data/patches/0.5.0');
-const prices = loadPrices('data/patches/0.5.0');
-const essences = JSON.parse(readFileSync('data/patches/0.5.0/essences.json', 'utf8')).essences as
+const data = loadPatch(SHIPPED_PATCH_DIR);
+const prices = loadPrices(SHIPPED_PATCH_DIR);
+const essences = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/essences.json`, 'utf8')).essences as
   { name: string; tiers: Record<string, string[]> }[];
 
 const desecrateOn = (baseId: string) =>

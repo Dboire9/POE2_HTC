@@ -36,6 +36,18 @@ Since 1.2.0 (2026-11-15).
 
 ### Changed
 
+- **Game data updated to PoE2 1.0.0.** One Hand Swords, Two Hand Swords and Daggers are now bases you can
+  plan, with their Desecration (the weapon bone), the weapon runes and trade searches. Shields are now Tower
+  Shields, Targes and Crest Shields; a share link or a saved craft made on the old Shields opens on the
+  matching new class and says so. Mod texts, tiers and weights follow 1.0.0 (for example the Wand's Spell
+  Damage is now "more" Spell Damage, and weapon Critical Hit Chance is now a "% increased" modifier). **Some odds are
+  estimated until poe2db publishes 1.0.0 weights:** a craft on a base that has them says "Odds on this base
+  are estimated" under its cost, and when the weight of a modifier you aim at could not be estimated it says
+  that the cost is not meaningful yet. The Tablets watch list lost its "2 additional random Modifiers"
+  entries: a tablet rolls exactly 1 in 1.0.0. The Streamer gear tab still shows the 0.5.0 snapshot (poe.ninja
+  would not serve profiles for the new league) and says so; four of its 213 modifiers no longer exist and are
+  left off with a sentence. The starter recipes keep their weapons (no sword or dagger recipe: their weights
+  are estimates) and their base counts were re-measured on 1.0.0.
 - **Prices refresh every hour, not once a day.** The price bot now runs hourly and merges when a price
   moved. When a new league appears it may start merging an hour after it first sees it (it was held for
   the first 7 days), and between leagues, with only Standard and Hardcore listed, it leaves the sheet as it

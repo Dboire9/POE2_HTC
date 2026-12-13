@@ -2,7 +2,7 @@
   "patch": "1.0.0",
   "generated": "2026-12-13",
   "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.0.2.8) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS ARE AN ASSUMPTION: RePoE publishes 1 for every one of them, so all are set to 1000 — see docs/validation.md. They are NOT observed data.",
-  "count": 3131,
+  "count": 3140,
   "mods": [
     {
       "id": "Amulets/AllAttributes",
@@ -73912,6 +73912,145 @@
       ]
     },
     {
+      "id": "Daggers/Rune_destruction_ChaosModifierEffect",
+      "group": "Rune_ChaosModifierEffect",
+      "field": "Rune_ChaosModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_chaos_mod_effect_+%"
+      ],
+      "family": "ChaosModifierEffect",
+      "tags": [
+        "chaos"
+      ],
+      "text": "#% increased Explicit Chaos Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_chaos_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Daggers/Rune_destruction_ElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_fire_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "fire"
+      ],
+      "text": "#% increased Explicit Fire Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_fire_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_cold_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Daggers/Rune_destruction_PhysicalModifierEffect",
+      "group": "Rune_PhysicalModifierEffect",
+      "field": "Rune_PhysicalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_physical_mod_effect_+%"
+      ],
+      "family": "PhysicalModifierEffect",
+      "tags": [
+        "physical"
+      ],
+      "text": "#% increased Explicit Physical Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              10,
+              15
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_physical_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Foci/ChaosResistance",
       "group": "ChaosResistance",
       "field": "ChaosResistance",
@@ -143641,6 +143780,145 @@
       ]
     },
     {
+      "id": "OneHand_Swords/Rune_destruction_ChaosModifierEffect",
+      "group": "Rune_ChaosModifierEffect",
+      "field": "Rune_ChaosModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_chaos_mod_effect_+%"
+      ],
+      "family": "ChaosModifierEffect",
+      "tags": [
+        "chaos"
+      ],
+      "text": "#% increased Explicit Chaos Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_chaos_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Swords/Rune_destruction_ElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_fire_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "fire"
+      ],
+      "text": "#% increased Explicit Fire Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_fire_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_cold_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Swords/Rune_destruction_PhysicalModifierEffect",
+      "group": "Rune_PhysicalModifierEffect",
+      "field": "Rune_PhysicalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_physical_mod_effect_+%"
+      ],
+      "family": "PhysicalModifierEffect",
+      "tags": [
+        "physical"
+      ],
+      "text": "#% increased Explicit Physical Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              10,
+              15
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_physical_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
       "id": "OneHand_Swords/Strength",
       "group": "Strength",
       "field": "Strength",
@@ -188148,6 +188426,145 @@
             ]
           ],
           "stats": []
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Swords/Rune_destruction_ChaosModifierEffect",
+      "group": "Rune_ChaosModifierEffect",
+      "field": "Rune_ChaosModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_chaos_mod_effect_+%"
+      ],
+      "family": "ChaosModifierEffect",
+      "tags": [
+        "chaos"
+      ],
+      "text": "#% increased Explicit Chaos Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_chaos_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Swords/Rune_destruction_ElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_fire_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "fire"
+      ],
+      "text": "#% increased Explicit Fire Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_fire_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_cold_mod_effect_+%"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Swords/Rune_destruction_PhysicalModifierEffect",
+      "group": "Rune_PhysicalModifierEffect",
+      "field": "Rune_PhysicalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_physical_mod_effect_+%"
+      ],
+      "family": "PhysicalModifierEffect",
+      "tags": [
+        "physical"
+      ],
+      "text": "#% increased Explicit Physical Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              10,
+              15
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_physical_mod_effect_+%"
+          ]
         }
       ]
     },

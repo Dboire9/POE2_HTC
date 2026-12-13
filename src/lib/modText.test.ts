@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { rollLabel, modTextAtTier } from './engineMap.ts';
 import { templateFixedRoll } from '../../tools/refresh/modText.mjs';
-import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import type { EngineMod } from './engineTypes.ts';
 
 // Reported by a player asking for +5: the row read "+1 to Level of all Fire Spell Skills" beside a
 // dropdown reading "T1 · of Inferno · ilvl 81 · 5–5", and joining the two up was left to them. Two
 // separate faults met there — a data one and a display one — so both halves are pinned here.
 
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 
 describe('templateFixedRoll — the data half', () => {
   const tiers = (...ranges: number[][]) => ranges.map((r) => ({ ranges: [r] }));
@@ -92,6 +92,8 @@ describe('modTextAtTier — the display half', () => {
   it('resolves the mod that prompted this', () => {
     const wand = [...data.mods.values()].find((m) => m.id === 'Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon')!;
     expect(wand.text).toBe('+# to Level of all Fire Spell Skills'); // no longer "+1 …"
-    expect(wand.tiers.at(-1)!.ranges[0]).toEqual([5, 5]);           // best tier really is +5
+    // The best tier really is the last one's roll. 1.0.0 trimmed this ladder from +5 to +4 (RePoE 1.0.0.2.8
+    // has four tiers where 0.5.0's had five; docs/refresh-1.0.0-diff.md).
+    expect(wand.tiers.at(-1)!.ranges[0]).toEqual([4, 4]);
   });
 });

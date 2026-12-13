@@ -12,7 +12,14 @@
 // exalt price.
 //
 //   npx tsx scripts/market-sweep.mts [--sheet <prices.json>]... [--days 60] [--jobs N] [--workers K]
-//                                    [--only <test file>]... [--ref origin/main] [--sheets-only]
+//                                    [--only <test file>]... [--ref origin/main] [--history <path>]...
+//                                    [--sheets-only]
+//
+// `--history <path>` adds the history of another file in the repo to the sheets, for a patch that has only just
+// begun: 1.0.0's sheet is days old, and the market it shipped into is the one `data/patches/0.5.0/prices.json`
+// recorded until then (those sheets lack the new keys, so they take the "older shape" path below).
+//
+// A `--history` sheet is relabelled with today's patch: it is the same market filed under another folder.
 //
 // `--sheets-only` runs the --sheet sheets alone, without history or synthetics: for checking that a
 // deliberately broken sheet fails the test written for it. It is not the gate.
@@ -37,8 +44,10 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
 import { availableParallelism, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { findLiveSheetReaders } from '../src/test/liveSheet.ts';
+import { SHIPPED_PATCH } from '../packages/engine/src/loadPatch.ts';
 
-const SHEET_PATH = 'data/patches/0.5.0/prices.json';
+// Repo-relative, because it is also a git path and the path inside each temporary copy of the tree.
+const SHEET_PATH = `data/patches/${SHIPPED_PATCH}/prices.json`;
 const root = process.cwd();
 if (!existsSync(join(root, SHEET_PATH))) throw new Error(`run from the repo root (no ${SHEET_PATH} here)`);
 
@@ -51,6 +60,7 @@ const ref = one('--ref', 'origin/main');
 const workers = Number(one('--workers', '2'));
 const jobs = Number(one('--jobs', String(Math.max(1, Math.floor(availableParallelism() / workers)))));
 const only = many('--only');
+const historyPaths = [SHEET_PATH, ...many('--history')];
 const sheetsOnly = argv.includes('--sheets-only');
 
 // ---- the sheets ---------------------------------------------------------------------------------
@@ -81,10 +91,14 @@ const filled = (text: string): string => {
   return JSON.stringify(s, null, 2);
 };
 const sheets: Sheet[] = [];
-for (const line of sheetsOnly ? [] : git('log', '--format=%H %cs', ref, '--', SHEET_PATH).trim().split('\n')) {
+for (const { path, line } of sheetsOnly ? [] : historyPaths.flatMap((hp) =>
+  git('log', '--format=%H %cs', ref, '--', hp).trim().split('\n').filter(Boolean).map((l) => ({ path: hp, line: l })))) {
   const [sha, date] = line.split(' ') as [string, string];
-  const text = git('show', `${sha}:${SHEET_PATH}`);
-  sheets.push({ label: `${date} ${sha.slice(0, 8)}`, kind: 'history', date, inGate: date >= cutoff, olderShape: missingFrom(JSON.parse(text) as Json), text });
+  const raw = git('show', `${sha}:${path}`);
+  // Another patch's sheet is the same MARKET filed under another label; relabelled, so the tests that hold the
+  // sheet to its patch (and only those) are not failed by a label that was right for its own folder.
+  const text = path === SHEET_PATH ? raw : JSON.stringify({ ...(JSON.parse(raw) as Json), patch: current.patch }, null, 2);
+  sheets.push({ label: `${date} ${sha.slice(0, 8)}${path === SHEET_PATH ? '' : ` (${path.split('/').slice(-2, -1)[0]})`}`, kind: 'history', date, inGate: date >= cutoff, olderShape: missingFrom(JSON.parse(text) as Json), text });
 }
 for (const path of many('--sheet')) {
   const text = readFileSync(path, 'utf8');

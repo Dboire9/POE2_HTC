@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { exaltProbability } from '../../packages/engine/src/probability.ts';
+import { poolTotalWeight } from '../../packages/engine/src/pool.ts';
 import { listBases, listMods } from './engine.ts';
 import { defaultWorkspace, encodeWorkspace, decodeWorkspace } from './workspace.ts';
 
@@ -8,7 +9,7 @@ import { defaultWorkspace, encodeWorkspace, decodeWorkspace } from './workspace.
 // carries `no_fire_spell_mods` and friends, and the mods those gate list the tag at weight 0. A Frigid
 // Wand rolls cold spell mods and no others. `pickVariant` skipped these variants, so the app shipped
 // the unrestricted Attuned Wand as "Wands" — right for 9 of 18 wand bases, wrong for the other 7.
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 const ELEMENTS = ['fire', 'cold', 'lightning', 'physical', 'chaos'] as const;
 const pool = (id: string) => {
   const b = data.bases.get(id)!;
@@ -57,7 +58,10 @@ describe('spell-element base variants', () => {
    *
    * Gated mods stayed in the DENOMINATOR, so the app understated the odds of every mod that IS legal.
    * One exalt onto an empty Rare Wand, for `+X to Level of all Cold Spell Skills`: 2.273% on the
-   * unrestricted base against 3.030% on a Frigid Wand — 1.33x, and it compounds over a craft.
+   * unrestricted base against 3.030% on a Frigid Wand — 1.33x on the 0.5.0 data, and it compounds over a
+   * craft. On the 1.0.0 data it is 2.472% against 3.008% (1.217x): the wand pool's weights moved, so the
+   * ratio is held to what it must be — the unrestricted pool's total weight over the Frigid pool's, both
+   * sides, since an empty Rare takes either — rather than to one decimal that the next refresh moves.
    */
   it('raises the odds of a legal mod, because the illegal ones leave the denominator', () => {
     const COLD = 'Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon';
@@ -67,13 +71,15 @@ describe('spell-element base variants', () => {
     const parent = at('Wands');
     const frigid = at('Wands_cold');
     expect(frigid).toBeGreaterThan(parent);
-    expect(frigid / parent).toBeCloseTo(1.333, 2);
+    const total = (id: string): number => poolTotalWeight(data, [...pool(id)], 0, 82);
+    expect(frigid / parent).toBeCloseTo(total('Wands') / total('Wands_cold'), 9);
+    expect(frigid / parent).toBeGreaterThan(1.1);
   });
 
   it('names the real game bases, which is how a player recognises the row', () => {
     const byId = new Map(listBases(data).map((b) => [b.id, b.name]));
     expect(byId.get('Wands_cold')).toBe('Frigid Wand');
-    expect(byId.get('Wands_fire')).toBe('Volatile Wand');
+    expect(byId.get('Wands_fire')).toBe('Searing Wand, Volatile Wand'); // 1.0.0 added the Searing Wand
     expect(byId.get('Wands_chaos')).toBe('Primordial Wand, Withered Wand');
     // `[DNT…]` is a developer placeholder the game marks Do Not Translate; two sit in the staff pool.
     for (const [, name] of byId) expect(name).not.toMatch(/\[DNT/i);

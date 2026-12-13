@@ -10,7 +10,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { loadPatch } from './loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 import type { ItemBase, PatchData, Pool } from './types.ts';
 
 /**
@@ -37,7 +37,7 @@ interface Baseline {
 }
 
 function auditPatch(patch: string, baseline: Baseline): void {
-  const data: PatchData = loadPatch(`data/patches/${patch}`);
+  const data: PatchData = loadPatch(patch === SHIPPED_PATCH ? SHIPPED_PATCH_DIR : `data/patches/${patch}`);
   const bases: ItemBase[] = [...data.bases.values()];
 
   /** Walk every (base, pool, side, modId) entry. */
@@ -148,7 +148,7 @@ function auditPatch(patch: string, baseline: Baseline): void {
 // mechanics — family exclusion still holds, so this is faithful, not a bug). Everything else stays
 // clean; any new occurrence fails. (The "Mark of the Abyssal Lord" EssenceAbyss mod, which poe2db lists
 // as both a prefix and a suffix, is deduped to one mod in apply_pools.mjs rather than baselined.)
-auditPatch('0.5.0', {
+const BASELINE_0_5_0: Baseline = {
   misslots: new Set(),
   mixedFamilies: new Set([
     'CompanionDamage on Bows', 'CompanionDamage on Spears',
@@ -203,7 +203,27 @@ auditPatch('0.5.0', {
     // reason (markovSiblings.ts). Keyed by the mods' shared id prefix, so one row covers all three tablets.
     'MapAdditionalEssence on Tablets', 'MapAdditionalExile on Tablets', 'MapAdditionalStoneCircle on Tablets',
   ]),
-});
+};
+auditPatch('0.5.0', BASELINE_0_5_0);
+
+// ── The patch the site ships now (data/shipped-patch.json). It is audited against the same baseline: every
+// family span 0.5.0 allows is a mechanic that did not change, and a NEW span fails here to be read.
+// (Skipped when the shipped patch is still 0.5.0, which the line above already audits.)
+//
+// Three spans are new in 1.0.0, each the cross-SOURCE pattern `CompanionDamage on Bows` and
+// `FlaskChargeGeneration on Belts` already baseline — one stat family reached by a normal or perfect-essence
+// mod on one side and a Desecration on the other, different mods by different mechanics, so family exclusion
+// still means an item takes one: Crossbows' `GrenadeCooldownUse` (a normal suffix is new; the desecrated
+// prefix was 0.5.0's) and the new One and Two Hand Swords' `AilmentEffect` (normal and perfect-essence
+// suffixes against the desecrated prefix).
+const BASELINE_SHIPPED: Baseline = {
+  misslots: BASELINE_0_5_0.misslots,
+  mixedFamilies: new Set([
+    ...BASELINE_0_5_0.mixedFamilies,
+    'GrenadeCooldownUse on Crossbows', 'AilmentEffect on OneHand_Swords', 'AilmentEffect on TwoHand_Swords',
+  ]),
+};
+if (SHIPPED_PATCH !== '0.5.0') auditPatch(SHIPPED_PATCH, BASELINE_SHIPPED);
 
 // ── 0.5 — the Java-extracted golden reference (engine differential anchor). Known-ambiguous findings
 // from the Java data, allowed but ratcheted: any NEW occurrence fails. Remove one when it's resolved.

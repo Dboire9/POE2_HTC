@@ -10,7 +10,7 @@
 // run it alone, one process, nothing else heavy running. `--only` matches the craft name (case-insensitive).
 import { appendFileSync, readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { runSolve } from '../src/lib/solve.ts';
 import { limitsFor } from '../src/lib/searchEffort.ts';
@@ -22,9 +22,9 @@ const effortArg = arg('effort') ?? 'both';
 const only = arg('only')?.toLowerCase();
 const out = arg('out');
 const efforts = effortArg === 'both' ? ['standard', 'exhaustive'] : [effortArg];
-const data = loadShippedPatch('data/patches/0.5.0');
-const eng = { data, prices: loadPrices('data/patches/0.5.0') };
-const sheet = (JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8')) as { updated?: string }).updated ?? '?';
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const eng = { data, prices: loadPrices(SHIPPED_PATCH_DIR) };
+const sheet = (JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')) as { updated?: string }).updated ?? '?';
 
 const crafts: { name: string; baseId: string; level: number; targets: TargetInput[] }[] = [];
 for (const baseId of ['Wands', 'Rings', 'Amulets', 'Body_Armours_str']) {
@@ -37,7 +37,7 @@ for (const baseId of ['Wands', 'Rings', 'Amulets', 'Body_Armours_str']) {
     }
   }
 }
-const file = JSON.parse(readFileSync('data/streamers/0.5.0.json', 'utf8')) as StreamerFile;
+const file = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as StreamerFile;
 const z = file.characters.find((c) => c.profile.startsWith('Zizaran'))!;
 for (const i of [1, 9]) {
   const goal = readGear(data, z.items[i]!).goal;
@@ -45,7 +45,7 @@ for (const i of [1, 9]) {
 }
 crafts.push({
   name: 'Wand 5 T1 (method-check)', baseId: 'Wands', level: 82,
-  targets: ['Wands/ChaosDamageWeaponPrefix', 'Wands/WeaponSpellDamageAndMana', 'Wands/WeaponSpellDamage', 'Wands/IncreasedCastSpeed', 'Wands/SpellCriticalStrikeChance']
+  targets: ['Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon', 'Wands/WandMoreSpellDamageManaHybrid', 'Wands/WandMoreSpellDamage', 'Wands/IncreasedCastSpeed', 'Wands/SpellCriticalStrikeChance']
     .map((modId) => ({ modId, tierDisplay: 1 })),
 });
 

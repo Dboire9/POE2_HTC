@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { act, renderHook } from '@testing-library/react';
 import {
   ALL_GROUPS, CURRENCY_GROUPS, OMEN_GROUP, STORAGE_KEY, STRENGTH_GROUP,
@@ -125,8 +126,8 @@ describe('toExcludedKeys — group settings become price-sheet keys', () => {
    * did this week — read from source rather than imported, because `tools/refresh/prices.mjs` calls
    * `main()` at the top level and importing it would run the whole refresh.
    */
-  it('only ever emits keys the price model knows', async () => {
-    const sheet = (await import('../../data/patches/0.5.0/prices.json')).default;
+  it('only ever emits keys the price model knows', () => {
+    const sheet = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')) as { prices: Record<string, number>; omens?: Record<string, number> };
     const engineSource = readFileSync(
       join(__dirname, '../../packages/optimizer/src/cost.ts'), 'utf8',
     );
@@ -135,7 +136,7 @@ describe('toExcludedKeys — group settings become price-sheet keys', () => {
     const strengthKeys = ['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((currency) =>
       (['greater', 'perfect'] as const).map((tier) =>
         currencyKey({ currency: currency as 'chaos', tier })));
-    const known = new Set([...Object.keys(sheet.prices), ...Object.keys(sheet.omens), ...strengthKeys]);
+    const known = new Set([...Object.keys(sheet.prices), ...Object.keys(sheet.omens ?? {}), ...strengthKeys]);
     const everything = Object.fromEntries(ALL_GROUPS.map((g) => [g.id, { only: [] }]));
     for (const key of toExcludedKeys(everything)) {
       const real = known.has(key) || engineSource.includes(`'${key}'`);

@@ -6,7 +6,7 @@ import type { CraftGoal, ImportedItem, ItemModInput, TargetInput } from './engin
 // it needs `tiers[].stats` and `shipMods.ts` strips that column from the asset a browser downloads.
 // Fetched by URL rather than imported as a value, exactly as `loadEngine` fetches the patch — so the
 // bytes are a separate request nobody pays for until they open the panel.
-import streamersUrl from '../../data/streamers/0.5.0.json?url';
+import streamersUrl from '../../data/streamers/snapshot.json?url';
 
 /**
  * A streamer's real gear, offered as a starting point for a craft.

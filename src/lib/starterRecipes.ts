@@ -155,8 +155,12 @@ const slot = (baseId: string, ...mods: readonly (readonly [string, string])[]): 
 
 const PHYS = ['LocalPhysicalDamage', 'Adds Physical Damage'] as const;
 const SPEED = ['LocalIncreasedAttackSpeed', 'increased Attack Speed'] as const;
-const SPELL = ['WeaponSpellDamage', 'increased Spell Damage'] as const;
-const SPELL_MANA = ['WeaponSpellDamageAndMana', 'increased Spell Damage and +maximum Mana'] as const;
+// 1.0.0 turned Wands' and Staves' "increased Spell Damage" into "more Spell Damage", under an id per class
+// (`WandMoreSpellDamage`, `StaffMoreSpellDamage`) — the same eight tiers at the same weights. A recipe's id is
+// built from the weapon's own name for that reason.
+const spell = (weapon: string): readonly [string, string] => [`${weapon}MoreSpellDamage`, 'more Spell Damage'];
+const spellMana = (weapon: string): readonly [string, string] =>
+  [`${weapon}MoreSpellDamageManaHybrid`, 'more Spell Damage and +maximum Mana'];
 const CAST = ['IncreasedCastSpeed', 'increased Cast Speed'] as const;
 const DAMAGE = [
   ['LocalPhysicalDamagePercent', 'increased Physical Damage'],
@@ -213,7 +217,7 @@ const attack = (weapon: string, baseId: string, betterTo: number, easy: Range, b
  */
 const caster = (weapon: string, baseId: string, bases: Range): StarterRecipe => ({
   name: `A fast-casting ${weapon}`, weapon, grade: CASTER_GRADE, baseId,
-  slots: [slot(baseId, SPELL, SPELL_MANA), slot(baseId, CAST)], levels: { from: 8, to: 65 }, bases,
+  slots: [slot(baseId, spell(weapon), spellMana(weapon)), slot(baseId, CAST)], levels: { from: 8, to: 65 }, bases,
 });
 
 /**
@@ -226,18 +230,24 @@ const CASTER_GRADE: StarterGrade = 'better';
 
 /**
  * By weapon, each weapon's easy recipe before its better one. The `bases` ranges are measured
- * (`scripts/starter-recipes.mts`, 2026-11-15) and held by the test: change a weight, a level or a modifier
- * and they are re-measured, never widened by hand.
+ * (`scripts/starter-recipes.mts`, 2026-11-15; re-measured on the 1.0.0 data 2026-12-13, when the better
+ * Quarterstaff, Spear and Mace moved from 4–11 to 3–10, the Wand and Staff from 3–16 to 2–10 — their
+ * pools changed in 1.0.0, the spell-level modifier moving from the suffixes to the prefixes — and the Sceptre
+ * from 3–16 to 3–17) and held by the test: change a weight, a level or a modifier and they are re-measured, never
+ * widened by hand.
+ *
+ * Swords and Daggers have no recipe: their weights are estimated (poe2db has not published 1.0.0's), and a
+ * recipe is a measured claim about odds.
  */
 export const STARTER_RECIPES: readonly StarterRecipe[] = [
   ...attack('Bow', 'Bows', 64, { from: 1, to: 4 }, { from: 3, to: 12 }),
   ...attack('Crossbow', 'Crossbows', 64, { from: 1, to: 4 }, { from: 3, to: 12 }),
-  ...attack('Quarterstaff', 'Quarterstaves', 59, { from: 1, to: 4 }, { from: 4, to: 11 }),
-  ...attack('Spear', 'Spears', 59, { from: 1, to: 4 }, { from: 4, to: 11 }),
-  ...attack('One Hand Mace', 'OneHand_Maces', 59, { from: 1, to: 4 }, { from: 4, to: 11 }),
-  ...attack('Two Hand Mace', 'TwoHand_Maces', 59, { from: 1, to: 4 }, { from: 4, to: 11 }),
-  caster('Wand', 'Wands', { from: 3, to: 16 }),
-  caster('Staff', 'Staves', { from: 3, to: 16 }),
+  ...attack('Quarterstaff', 'Quarterstaves', 59, { from: 1, to: 4 }, { from: 3, to: 10 }),
+  ...attack('Spear', 'Spears', 59, { from: 1, to: 4 }, { from: 3, to: 10 }),
+  ...attack('One Hand Mace', 'OneHand_Maces', 59, { from: 1, to: 4 }, { from: 3, to: 10 }),
+  ...attack('Two Hand Mace', 'TwoHand_Maces', 59, { from: 1, to: 4 }, { from: 3, to: 10 }),
+  caster('Wand', 'Wands', { from: 2, to: 10 }),
+  caster('Staff', 'Staves', { from: 2, to: 10 }),
   // Spirit (or its hybrid with Mana) for more minions and auras, and damage for the allies it keeps. From
   // item level 8, where the Lesser Essence of Command (allies' damage) can roll; to 65, at the edge of the
   // yardstick (45.4 weights, 15.6 bases). Solved clean it stopped at 55: 56 cost 46.1 weights and 20.6 bases,
@@ -252,6 +262,6 @@ export const STARTER_RECIPES: readonly StarterRecipe[] = [
       slot('Sceptres', ['AlliesInPresenceAllDamage', 'Allies in your Presence deal increased Damage']),
     ],
     levels: { from: 8, to: 65 },
-    bases: { from: 3, to: 16 },
+    bases: { from: 3, to: 17 },
   },
 ];

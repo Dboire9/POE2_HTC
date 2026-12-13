@@ -6,6 +6,7 @@ import {
 } from '../../lib/engine';
 import { exactExalts, formatChance, formatCost, type Rates } from '../../lib/currency';
 import { modSourceLabel } from '../../lib/engineMap';
+import EstimatedOddsNote from './EstimatedOddsNote';
 
 const selectCls =
   'h-9 rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
@@ -105,6 +106,11 @@ const QuickCurrencyCheck: React.FC<{
       {actions.length > 0 ? (
         <div className="space-y-2">
           <h2 className="text-lg font-bold">Currency options</h2>
+          {/* The odds below are a weight over the pool's total, so they rest on whatever the base's weights
+              rest on (EstimatedOddsNote); the mod to add is the one whose own weight is in them. */}
+          <EstimatedOddsNote
+            odds={{ data: engine.data, baseId: item.baseId, modIds: addModId ? [addModId] : [] }} what="odds"
+          />
           {actions.map((a) => (
             // Key by label, not currency: Annulment appears twice (plain + Omen of Light) when the
             // sacrifice is a desecrated mod, and those must be distinct React keys.

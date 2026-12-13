@@ -20,7 +20,7 @@
 </div>
 
 A web app that works out **how to craft the item you want in Path of Exile 2**, and what it will cost.
-It runs the probability math exactly — no simulation, no sampling — over the real 0.5.0 modifier pools,
+It runs the probability math exactly — no simulation, no sampling — over the game’s real modifier pools (patch 1.0.0),
 prices every route from an hourly poe.ninja sheet, and shows you the trade-off between the cheapest way
 and the surest way. The crafting runs entirely in your browser, and there is nothing to install.
 
@@ -182,7 +182,7 @@ For the maths, see [How it works](docs/ALGORITHM.md).**
   probability math per currency
 - **Optimizer**: `packages/optimizer` — the Pareto frontier, the from-item planner, and the MDP policy
   solver, with Monte-Carlo self-checks
-- **Data**: `data/patches/<patch>/*.json` — versioned mod, base and price data (the app ships `0.5.0`);
+- **Data**: `data/patches/<patch>/*.json` — versioned mod, base and price data (the app ships the patch named in `data/shipped-patch.json`, 1.0.0; `0.5.0` is the frozen anchor for exact-value tests);
   `data/streamers/` is the streamer-gear snapshot, built by `tools/streamers/`
 - **Server**: `api/feedback.ts` is the one server function — the *Rate the app* endpoint, a Vercel
   Function behind Vercel's BotID. Nothing else runs on a server.
@@ -243,7 +243,7 @@ Everything in `docs/`, so nothing is only findable by knowing it exists.
 | [Development guide](docs/DEVELOPMENT.md) | Setup, project structure, the verify chain. |
 | [Contributing](docs/CONTRIBUTING.md) | How to propose a change. |
 | [Data layer](docs/data-layer.md) | How the patch data is versioned, refreshed and shipped. |
-| [0.5.0 refresh diff](docs/refresh-0.5.0-diff.md) | What changed between the Java-extracted baseline and the poe2db data the app ships. |
+| [1.0.0 refresh diff](docs/refresh-1.0.0-diff.md) | What changed between 0.5.0 and the 1.0.0 data the app ships. (The [0.5.0 diff](docs/refresh-0.5.0-diff.md) is the one from the Java-extracted baseline.) |
 | [API examples](docs/API_EXAMPLES.md) | Calling the engine packages directly. |
 | [Security policy](docs/SECURITY.md) · [Code of conduct](docs/CODE_OF_CONDUCT.md) | |
 

@@ -114,7 +114,9 @@ jobs:
         run: |
           set -uo pipefail
           rm -f /tmp/carry-prices.json
-          if git fetch --depth=1 origin chore/refresh-prices && git show FETCH_HEAD:data/patches/0.5.0/prices.json > /tmp/carry-prices.json; then
+          # The sheet of the patch the site ships, named once in data/shipped-patch.json.
+          patch="$(node -p "require('./data/shipped-patch.json').patch")"
+          if git fetch --depth=1 origin chore/refresh-prices && git show "FETCH_HEAD:data/patches/${patch}/prices.json" > /tmp/carry-prices.json; then
             echo "Carrying the league clock from chore/refresh-prices."
           else
             rm -f /tmp/carry-prices.json
@@ -254,7 +256,7 @@ jobs:
           fi
 
           {
-            echo "Automated hourly refresh of \`data/patches/0.5.0/prices.json\` from poe.ninja."
+            echo "Automated hourly refresh of \`data/patches/$(node -p "require('./data/shipped-patch.json').patch")/prices.json\` from poe.ninja."
             echo
             if [ "$VERDICT" = clean ]; then
               echo "> [!NOTE]"

@@ -71,6 +71,11 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     ? <>This is <strong>{topLabel}</strong> already — the craft is beyond what the solver can settle.</>
     : <>Raise <strong>Search effort</strong> to let it finish.</>;
   const rates = engine ? priceBasis(engine).rates : undefined;
+  // What the answers on screen were solved for — not what the pickers hold now — so the note about
+  // estimated weights is about the craft it sits under.
+  const odds = engine && solvedFor
+    ? { data: engine.data, baseId: solvedFor.baseId, modIds: solvedFor.targets.map((t) => t.modId) }
+    : undefined;
   // The Budget as typed, read against the spread of what a craft costs — blank or unreadable is none.
   const budgetEx = budget.trim() !== '' && Number(budget) > 0 ? Number(budget) : undefined;
   return (
@@ -105,13 +110,13 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           WHITE_BASE_COST in solve.ts). */}
       {markov && !runErr && markov.applicable && markov.feasible && !market && (
         <TrueCostCard
-          markov={markov} rates={undefined} spare={markovSpare} basis={shownBasis}
+          markov={markov} rates={undefined} spare={markovSpare} basis={shownBasis} odds={odds}
           along={engine && alongSig ? { engine, tab: 'lab', sig: alongSig, plain: 'A white base' } : undefined}
         />
       )}
       {markov && !runErr && markov.applicable && markov.feasible && market && (
         <TrueCostCard
-          markov={markov} rates={rates} spare={markovSpare}
+          markov={markov} rates={rates} spare={markovSpare} odds={odds}
           along={engine && alongSig ? { engine, tab: 'lab', sig: alongSig, plain: 'A white base' } : undefined}
           playOut={{ run: playOut, busy: computing }} budget={budgetEx} sale={sale?.ex}
           sell={engine && solvedFor && saleKey !== null && (
@@ -181,7 +186,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
       {result && !runErr && market && (!foldRoutes || showRoutes) && (
         <FrontierView
-          result={result}
+          result={result} odds={odds}
           priceBasis={engine ? priceBasis(engine) : undefined}
           // Behind the fold it is named as the button names it, as on the Item tab.
           {...(foldRoutes ? { title: 'Step-by-step routes (per-plan view)' } : {})}

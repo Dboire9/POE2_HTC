@@ -135,6 +135,23 @@ export interface PatchData {
   readonly patch: string;
   readonly mods: ReadonlyMap<string, Mod>;
   readonly bases: ReadonlyMap<string, ItemBase>;
+  /**
+   * Base ids this patch no longer has, each mapped to the class that replaced it (1.0.0 split `Shields_*`
+   * into Tower Shields, Targes and Crest Shields). Data, not logic: `base_items.json` carries it, written
+   * by the refresh from `tools/refresh/patch.mjs`. Read through `currentBaseId`.
+   */
+  readonly renamedBases?: ReadonlyMap<string, string>;
+}
+
+/**
+ * The id a base goes by in THIS patch: itself where it still exists, its successor where the data says it
+ * was renamed or split one-for-one, and `undefined` where it is gone with no successor. A share link or a
+ * saved workspace holds ids from the build that made it, so this is what keeps an old link opening.
+ */
+export function currentBaseId(data: PatchData, id: string): string | undefined {
+  if (data.bases.has(id)) return id;
+  const next = data.renamedBases?.get(id);
+  return next !== undefined && data.bases.has(next) ? next : undefined;
 }
 
 /** A modifier currently on an item, at a specific tier. */

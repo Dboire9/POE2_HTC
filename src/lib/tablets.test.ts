@@ -3,8 +3,9 @@ import { loadPatch } from '../../packages/engine/src/index.ts';
 import { familiesOf, resolveMod } from '../../packages/engine/src/pool.ts';
 import {CURATED, CURATED_TIERS, ODDS_CREDIT, WATCH_TIERS, listTablets, setPriceKey, ruledOutBy, searchIsLoose, summarizePlan, tradeStatsFor, watchKey, watchList, watchText, type TabletBase, spendBreakdown, plainBreakEven, standInFilters } from './tablets';
 import { shareWithin } from './profit';
+import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 const tablets = listTablets(data);
 const tablet = (id: string): TabletBase => tablets.find((t) => t.id === id)!;
 const ritual = tablet('Tablets_ritual');
@@ -108,7 +109,7 @@ describe('the valuable list', () => {
       const order = watchList(t, []).map((e) => WATCH_TIERS.indexOf(e.tier));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
-    expect(tablets.map((t) => watchList(t, []).length)).toEqual([8, 18, 26]);
+    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25]);
   });
 
   it('keeps the value a set was priced at', () => {
@@ -217,7 +218,7 @@ describe('searching for a Magic tablet already rolled', () => {
 });
 
 describe('a watch list the player changed', () => {
-  const tablets = listTablets(loadPatch('data/patches/0.5.0'));
+  const tablets = listTablets(loadPatch(SHIPPED_PATCH_DIR));
   const ritual = tablets.find((t) => t.id === 'Tablets_ritual')!;
   const omen = [{ id: 'Tablets/RitualOmenChance' }];
   const unique = [{ id: 'Tablets/MapAdditionalUniqueMonsterModifier' }];

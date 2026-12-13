@@ -9,7 +9,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const SHEET = join(ROOT, 'data/patches/0.5.0/prices.json');
+// The sheet the script writes by default: the shipped patch's.
+const SHIPPED = JSON.parse(readFileSync(join(ROOT, 'data/shipped-patch.json'), 'utf8')).patch;
+const SHEET = join(ROOT, `data/patches/${SHIPPED}/prices.json`);
 
 /** A fetch that serves /leagues and fails loudly for anything else: a between-leagues run must not
  *  ask for a single price overview. */

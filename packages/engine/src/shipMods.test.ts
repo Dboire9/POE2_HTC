@@ -11,8 +11,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { ModsFile } from './indexPatch.ts';
 import { shipModsFile, shipModsJson } from './shipMods.ts';
+import { SHIPPED_PATCH_DIR } from './loadPatch.ts';
 
-const RAW_PATH = 'data/patches/0.5.0/mods.json';
+const RAW_PATH = `${SHIPPED_PATCH_DIR}/mods.json`;
 const raw = JSON.parse(readFileSync(RAW_PATH, 'utf8')) as ModsFile;
 
 /**
@@ -25,6 +26,12 @@ const raw = JSON.parse(readFileSync(RAW_PATH, 'utf8')) as ModsFile;
  */
 const DEAD_MOD_FIELDS = ['group', 'field', 'categories'] as const;
 const DEAD_TIER_FIELDS = ['stats', 'codes'] as const;
+/**
+ * Dead on SOME mods only: `weightsPlaceholder` marks a rewritten 1.0.0 mod poe2db still weighs 1 on an
+ * otherwise-weighted page (`apply_weights.mjs`). It is the generator's provenance for the inferred-weights step;
+ * the browser reads `weightsAssumed` and `weightSource`, which are shipped.
+ */
+const SOMETIMES_DEAD_MOD_FIELDS = ['weightsPlaceholder'] as const;
 
 /**
  * The same projection written the OTHER way round — by deleting, where `shipModsFile` builds up.
@@ -41,7 +48,7 @@ function byDeletion(file: ModsFile): unknown {
     // implementation independent of the constructive one, and spelling them out statically would
     // just be the same list twice. Scoped to a deep clone of parsed JSON, so nothing shared is hit.
     /* eslint-disable @typescript-eslint/no-dynamic-delete */
-    for (const k of DEAD_MOD_FIELDS) delete m[k];
+    for (const k of [...DEAD_MOD_FIELDS, ...SOMETIMES_DEAD_MOD_FIELDS]) delete m[k];
     for (const t of m['tiers'] as Record<string, unknown>[]) for (const k of DEAD_TIER_FIELDS) delete t[k];
     /* eslint-enable @typescript-eslint/no-dynamic-delete */
   }
@@ -64,6 +71,9 @@ describe('shipMods — the browser asset is the record minus what nothing reads'
     // (`apply_codes.mjs`), so asking `mods[0]` for `codes` would fail on a field present in its
     // thousands. A count also says more than `toHaveProperty` — it goes red if a refresh emits one.
     const tiers = raw.mods.flatMap((m) => m.tiers as unknown as Record<string, unknown>[]);
+    for (const k of SOMETIMES_DEAD_MOD_FIELDS) {
+      expect(raw.mods.filter((m) => (m as unknown as Record<string, unknown>)[k] !== undefined).length, k).toBeGreaterThan(0);
+    }
     for (const k of DEAD_TIER_FIELDS) {
       expect(tiers.filter((t) => t[k] !== undefined).length, k).toBeGreaterThan(0);
     }

@@ -28,10 +28,14 @@ code is one function, `api/feedback.ts`.
 - **Every solve runs in a Web Worker**: `src/lib/solve.ts` (pure request → result; test here) →
   `engine.worker.ts` (thin adapter) → `engineClient.ts` (cancel = terminate + respawn). The main thread
   keeps its own copy of the data for the mod lists it filters as you type — keep that duplication.
-- `data/patches/0.5.0/` — the shipped game data (RePoE + poe2db, cross-checked exact against Craft of
-  Exile) and `prices.json` (poe.ninja, refreshed hourly by a bot). `data/patches/0.5/` is the frozen
-  Java-era anchor for the differential tests and nothing else. `data/tablets/` — tablet weights, the
-  curated watch list, tablet trade ids. `data/trade/` — gear trade ids. `data/streamers/` — streamer gear.
+- `data/patches/1.0.0/` — the shipped game data (RePoE + poe2db; weights poe2db has not published are
+  inferred and marked) and `prices.json` (poe.ninja, refreshed hourly by a bot). **`data/shipped-patch.json`
+  names the shipped patch once**: the app (`@shipped` alias), the bots, the scripts and the tests whose subject
+  is the shipped data read it through `SHIPPED_PATCH_DIR` (`loadPatch.ts`). `data/patches/0.5.0/` is the frozen
+  anchor for exact-value and golden tests (cross-checked exact against Craft of Exile; its prices are no longer
+  refreshed). `data/patches/0.5/` is the frozen Java-era anchor for the differential tests and nothing else.
+  `data/tablets/` — tablet weights, the curated watch list, tablet trade ids. `data/trade/` — gear trade ids.
+  `data/streamers/snapshot.json` — streamer gear, with the patch it was read on.
 - `tools/refresh/` — the data pipeline (`run.sh` → `refresh.mjs` → `apply_*.mjs`; `prices.mjs`).
   `tools/streamers/` — the streamer gear job. `scripts/` — measurement harnesses (`coe-*`, `policy-vs-mc`).
 - `docs/` — for players: `USER_GUIDE.md`, `CHANGELOG.md`, `WHATS-NEW.md`. For contributors:
@@ -92,7 +96,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **A route says "aims for X", never "add X"** — the player chooses the orb, never the outcome (and
   "most likely lands X" is false whenever the route follows a step's less likely outcome).
 - **A number the app can't know exactly says so on screen**: an assumed weight, an inferred price, a
-  bound instead of an exact cost. Silence reads as a claim of exactness.
+  bound instead of an exact cost. Silence reads as a claim of exactness. An inferred weight (`weightSource`,
+  `weightsAssumed`) is said through `EstimatedOddsNote` / `assumedWeightsFor`, never by a base name.
 - **No personal names in anything committed** — docs, comments, data files, UI copy, commit messages. A
   decision is "the maintainer's call", a report is "a player's", or give just the date. Data a
   third party shared is credited by name where it is shown (Morce Faster's tablet odds; Exiled Exchange 2's
@@ -149,6 +154,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **An exact-cost assertion reads `loadFrozenPrices()`**, never the shipped sheet, which changes hourly.
   A test may read the live sheet only when the sheet is its subject or it holds at any price — listed with
   its reason in `src/test/liveSheetReaders.test.ts`, proven by `scripts/market-sweep.mts` (GATE PASSED).
+- **A test whose subject is the shipped data reads `SHIPPED_PATCH_DIR`; one that asserts an exact value stays on
+  `data/patches/0.5.0`** — never move it to turn it green, and never regenerate a golden to follow the data.
 - **Code the browser runs is tested on `loadShippedPatch`** — the shipped mods file has no `tiers[].stats`.
 - **Never regenerate a golden fixture to turn a test green** (`__fixtures__/*-java.json`,
   `pre-throwaway-frontiers.json`, `pre-sibling-markov.json`) — only for a change meant to move those

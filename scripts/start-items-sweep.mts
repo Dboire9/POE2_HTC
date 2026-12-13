@@ -20,14 +20,14 @@
 // Timings are only comparable between items run alone; under `-P 6` they are for orientation.
 
 import { readFileSync } from 'node:fs';
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { indexPrices } from '../packages/optimizer/src/cost.ts';
 import { routeFrom } from '../packages/optimizer/src/markovRoute.ts';
 import { optimizeItemMarkov, routeFor } from '../src/lib/engine.ts';
 import { readGear, type StreamerFile } from '../src/lib/streamerGear.ts';
 import { startOptions, startSizes } from '../src/lib/startingItem.ts';
 
-const file = JSON.parse(readFileSync('data/streamers/0.5.0.json', 'utf8')) as StreamerFile;
+const file = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as StreamerFile;
 if (process.argv[2] === '--list') {
   for (const c of file.characters) c.items.forEach((_, i) => console.log(`${c.profile} ${i}`));
   process.exit(0);
@@ -37,8 +37,8 @@ const character = file.characters.find((c) => c.profile === profile);
 const item = character?.items[Number(index)];
 if (!character || !item) { console.error(`no item ${index} for ${profile}`); process.exit(1); }
 
-const data = loadShippedPatch('data/patches/0.5.0');
-const eng = { data, prices: indexPrices(JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8'))) };
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const eng = { data, prices: indexPrices(JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8'))) };
 const out: Record<string, unknown> = { profile, index: Number(index), name: item.name };
 const done = (status: string, extra: Record<string, unknown> = {}): never => {
   console.log(JSON.stringify({ ...out, status, ...extra }));

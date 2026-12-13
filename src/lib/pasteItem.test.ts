@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/index.ts';
 import { readPastedItem, itemModsFrom, isSettled, NO_CHOICES, type PasteChoices } from './pasteItem';
+import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 const read = (text: string, choices: PasteChoices = NO_CHOICES) => readPastedItem(data, text, choices);
 
 const item = (body: string, header = 'Item Class: Helmets\nRarity: Rare\nKraken Crest\nMasked Greathelm') =>
@@ -110,7 +111,7 @@ describe('what it will not let you craft', () => {
   it('says so when the base is not in the shipped patch', () => {
     const r = read(item('+219 to Armour', 'Item Class: Bows\nRarity: Rare\nX\nNot A Real Bow'))!;
     expect(r.baseId).toBeUndefined();
-    expect(r.problems.join(' ')).toMatch(/not a base in the 0\.5\.0 data/);
+    expect(r.problems.join(' ')).toMatch(/not a base in the 1\.0\.0 data/);
   });
 });
 

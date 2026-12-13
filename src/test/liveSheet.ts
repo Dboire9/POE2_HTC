@@ -1,5 +1,5 @@
-// Node-only, test-facing: which test files read the LIVE price sheet (`data/patches/0.5.0/prices.json`,
-// rewritten hourly by the price bot). One definition shared by the allowlist test
+// Node-only, test-facing: which test files read the LIVE price sheet (the shipped patch's `prices.json`, named in
+// `data/shipped-patch.json` and rewritten hourly by the price bot). One definition shared by the allowlist test
 // (`liveSheetReaders.test.ts`) and the market sweep (`scripts/market-sweep.mts`), so the files the
 // sweep exercises are exactly the files the allowlist vouches for.
 //
@@ -15,13 +15,15 @@ type Sheet = 'live' | 'frozen' | 'anchor' | 'found';
 
 /**
  * `frozen-patch` is `loadFrozenPrices()`'s fixture; `data/patches/0.5` is the Java-era anchor for the
- * differential tests (never refreshed); `data/found/` is the found sheet, which the bot never touches.
- * Anything else that names a price sheet is the one the bot rewrites.
+ * differential tests, and `data/patches/0.5.0` the previous patch's sheet: neither is ever refreshed any
+ * more (the bot writes the shipped patch's sheet only, since 1.0.0 on 2026-12-13); `data/found/` is the found
+ * sheet, which the bot never touches. Anything else that names a price sheet is the one the bot rewrites —
+ * the shipped patch, whether spelled as `SHIPPED_PATCH_DIR` or as a literal path.
  */
 export function classifySheetPath(text: string): Sheet {
   if (/frozen-patch|FROZEN_PATCH_DIR|loadFrozenPrices/.test(text)) return 'frozen';
   if (/data\/found\//.test(text)) return 'found';
-  if (/patches\/0\.5(?![.\d])/.test(text)) return 'anchor';
+  if (/patches\/0\.5(?:\.0)?(?![.\d])/.test(text)) return 'anchor';
   return 'live';
 }
 

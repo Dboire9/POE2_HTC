@@ -10,7 +10,7 @@
 
 ## 1. The browser facade — `src/lib/engine.ts`
 
-This is what the UI uses. It fetches the shipped patch snapshot (`data/patches/0.5.0/*.json`) once,
+This is what the UI uses. It fetches the shipped patch snapshot (`data/patches/<shipped patch>/*.json`, named in `data/shipped-patch.json`) once,
 indexes it, and exposes a small UI-shaped API. Everything runs client-side; there is no network call.
 
 ### Load the engine, list bases and mods

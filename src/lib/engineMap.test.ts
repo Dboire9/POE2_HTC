@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mapMarkov, mapRoute } from './engineMap';
 import type { EngineMarkovResult } from './engineTypes';
-import { loadShippedPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import { runSolve } from './solve';
 import { stepFor } from './engine';
@@ -233,7 +233,7 @@ describe('mapMarkov — a mod in the way of a target', () => {
  * pasted bow with Cold Damage read as holding Fire.
  */
 describe('mapMarkov — a permutation class names all its members', () => {
-  const data = loadShippedPatch('data/patches/0.5.0');
+  const data = loadShippedPatch(SHIPPED_PATCH_DIR);
   const text = (id: string) => data.mods.get(id)!.text;
 
   it('in Craft along’s outcomes and states, on a starter recipe counted in what drops', () => {

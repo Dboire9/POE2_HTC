@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadShippedPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import { EXAMPLE_CATEGORIES, EXAMPLE_CRAFTS } from './exampleCrafts';
 import { runSolve } from './solve';
@@ -7,7 +7,7 @@ import { limitsFor } from './searchEffort';
 
 // The data the browser gets: an example naming a base or modifier a refresh renamed would load a craft
 // the picker cannot show.
-const data = loadShippedPatch('data/patches/0.5.0');
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 
 describe('the example crafts on an empty Plan tab', () => {
   it('name real bases, and modifiers each base rolls, at tiers they have', () => {

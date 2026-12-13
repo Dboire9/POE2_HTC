@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadPatch, loadShippedPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadPatch, loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
 import { withRunes, usesAssumedPool } from '../../packages/engine/src/runes.ts';
 import { listMods, isRollable, optimize } from './engine.ts';
@@ -18,8 +18,8 @@ import { listMods, isRollable, optimize } from './engine.ts';
  * the picker offers them and the solver rolls them, so a projection that dropped `rune` would leave
  * the app unable to tell a rune modifier from an ordinary one.
  */
-const data = loadPatch('data/patches/0.5.0');
-const shipped = loadShippedPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
+const shipped = loadShippedPatch(SHIPPED_PATCH_DIR);
 const runeMods = [...data.mods.values()].filter((m) => m.rune !== undefined);
 const poolOf = (baseId: string, runeId: string) => data.bases.get(baseId)!.pools.rune?.[runeId];
 
@@ -164,7 +164,7 @@ describe('rune pools — reaching the craft', () => {
   });
 
   it('carries that caveat onto a craft planned with one socketed', () => {
-    const eng = { data, prices: loadPrices('data/patches/0.5.0') };
+    const eng = { data, prices: loadPrices(SHIPPED_PATCH_DIR) };
     const modId = poolOf('Gloves_dex', 'kolrs-hunt')!.prefixes[0]!;
     const res = optimize(eng, 'Gloves_dex', 82,
       [{ modId, tierDisplay: data.mods.get(modId)!.tiers.length }], { runes: ['kolrs-hunt'] });

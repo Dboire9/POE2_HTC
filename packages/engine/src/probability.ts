@@ -594,14 +594,18 @@ const DES_BOSS_TAG: Record<DesecrationBossOmen, string> = {
  */
 export type DesecrationBone = 'jawbone' | 'rib' | 'collarbone';
 
-const BONE_BY_CATEGORY: Record<string, DesecrationBone> = {
-  // "Weapon or Quiver"
+export const BONE_BY_CATEGORY: Record<string, DesecrationBone> = {
+  // "Weapon or Quiver". One and Two Hand Swords and Daggers joined with 1.0.0 (2026-12-13): the 1.0.0.2.8
+  // dump's bone text is unchanged, "Desecrates a Rare Weapon or Quiver", and they are weapons.
   Bows: 'jawbone', Crossbows: 'jawbone', OneHand_Maces: 'jawbone', Quarterstaves: 'jawbone',
   Sceptres: 'jawbone', Spears: 'jawbone', Staves: 'jawbone', TwoHand_Maces: 'jawbone',
+  OneHand_Swords: 'jawbone', TwoHand_Swords: 'jawbone', Daggers: 'jawbone',
   Wands: 'jawbone', Quivers: 'jawbone',
-  // "Armour" — shields, bucklers and foci included: all carry armour/evasion/energy-shield.
+  // "Armour" — shields, bucklers and foci included: all carry armour/evasion/energy-shield. 1.0.0 split
+  // `Shields` into three classes; the bone text did not change, so each takes what Shields took.
+  // (`Shields` stays for the frozen 0.5.0 data the exact-value tests read.)
   Body_Armours: 'rib', Boots: 'rib', Gloves: 'rib', Helmets: 'rib',
-  Shields: 'rib', Bucklers: 'rib', Foci: 'rib',
+  Shields: 'rib', Tower_Shields: 'rib', Targes: 'rib', Crest_Shields: 'rib', Bucklers: 'rib', Foci: 'rib',
   // "Amulet, Ring or Belt"
   // Belts were listed in this comment for weeks before the category existed, and the fallthrough was
   // NOT harmless: `?? 'rib'` would have charged a belt the armour bone (0.41ex against the

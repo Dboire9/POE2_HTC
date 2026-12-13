@@ -4,13 +4,13 @@
 // (as `replay-coverage.mts`), one craft at a time. "bones" is the app's answer, the fallback included.
 //
 //   npx tsx scripts/bone-fallback.mts [effort]        effort: quick | standard (default) | exhaustive
-import { loadPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { runSolve } from '../src/lib/solve.ts';
 import { limitsFor } from '../src/lib/searchEffort.ts';
 
 const effort = process.argv[2] ?? 'standard';
-const eng = { data: loadPatch('data/patches/0.5.0'), prices: loadPrices('data/patches/0.5.0') };
+const eng = { data: loadPatch(SHIPPED_PATCH_DIR), prices: loadPrices(SHIPPED_PATCH_DIR) };
 const tierOf = (id: string, fromTop: number) => ({ modId: id, tierDisplay: Math.min(fromTop, eng.data.mods.get(id)!.tiers.length) });
 const pick = (base: string, n: number) => {
   const b = eng.data.bases.get(base)!;

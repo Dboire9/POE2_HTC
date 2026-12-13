@@ -129,6 +129,16 @@ const StreamerGear: React.FC<{ data: PatchData; routes?: GearRoutes }> = ({ data
             <p className="text-[11px] text-muted-foreground">
               Read from public {file.source} on <strong>{file.updated}</strong> — a snapshot, not live.
             </p>
+            {/* Said whenever the file was read on another patch than the data in use (1.0.0 launched while
+                the weekly job could not read poe.ninja, so the file is still 0.5.0's). Drawn from the file's
+                own `patch` field: nothing here says a version unless the data does. */}
+            {file.patch !== data.patch && (
+              <p className="text-[11px] text-amber-300">
+                This gear was read in game patch {file.patch}, and this app now uses the {data.patch} data. A
+                modifier that {data.patch} no longer has is left off and named below, and every odds and cost
+                is for {data.patch}.
+              </p>
+            )}
 
             {file.characters.length > 1 && (
               <label className="flex items-center gap-2">

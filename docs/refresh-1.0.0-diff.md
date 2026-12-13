@@ -6,7 +6,7 @@ and `data/patches/0.5.0/` (the frozen previous patch). Do not edit by hand; re-r
 ## Summary
 
 - **Rows (bases):** 55 → 58. Added: Daggers, OneHand_Swords, TwoHand_Swords. Replaced one-for-one: Shields_str → Tower_Shields, Shields_str_dex → Targes, Shields_str_int → Crest_Shields. Removed with no successor: none.
-- **Mods (all pools):** 2965 → 3131; **tiers:** 9377 → 9887. By source, normal 1438 → 1500, desecrated 693 → 739, essence 353 → 376, perfect essence 481 → 516.
+- **Mods (all pools):** 2965 → 3140; **tiers:** 9377 → 9905. By source, normal 1438 → 1509, desecrated 693 → 739, essence 353 → 376, perfect essence 481 → 516.
 - **Essences (distinct):** 38 → 38.
 - **poe2db weights are placeholders** (every normal mod DropChance 1, or the page lists no modifiers) for: Crest_Shields, Daggers, OneHand_Swords, Targes, Tower_Shields, TwoHand_Swords. The 0.5.0-vs-1.0.0 weight comparison is skipped for those rows.
 
@@ -41,7 +41,7 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 
 ### Daggers (Daggers)
 
-- 23 base names; normal pool 8 prefixes / 17 suffixes (157 tiers); desecrated 9/9; essence 12/8; rune pools: none.
+- 23 base names; normal pool 8 prefixes / 17 suffixes (157 tiers); desecrated 9/9; essence 12/8; rune pools: thruds-might.
 - weights: **placeholder** (`weightsPlaceholder: true`).
 
 | side | family | text | tiers | item levels |
@@ -74,7 +74,7 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 
 ### OneHand_Swords (One Hand Swords)
 
-- 26 base names; normal pool 8 prefixes / 19 suffixes (161 tiers); desecrated 9/9; essence 12/8; rune pools: none.
+- 26 base names; normal pool 8 prefixes / 19 suffixes (161 tiers); desecrated 9/9; essence 12/8; rune pools: thruds-might.
 - weights: **placeholder** (`weightsPlaceholder: true`).
 
 | side | family | text | tiers | item levels |
@@ -109,7 +109,7 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 
 ### TwoHand_Swords (Two Hand Swords)
 
-- 32 base names; normal pool 8 prefixes / 19 suffixes (161 tiers); desecrated 9/9; essence 11/8; rune pools: none.
+- 32 base names; normal pool 8 prefixes / 19 suffixes (161 tiers); desecrated 9/9; essence 11/8; rune pools: thruds-might.
 - weights: **placeholder** (`weightsPlaceholder: true`).
 
 | side | family | text | tiers | item levels |
@@ -581,6 +581,6 @@ Names a player can hold (`bases` in base_items.json). Rows not listed are unchan
 
 ## Rune pools
 
-- Rows carrying a rune pool: 43 → 43. Gained: none. Lost: none.
+- Rows carrying a rune pool: 43 → 46. Gained: Daggers, OneHand_Swords, TwoHand_Swords. Lost: none.
 - Rune pool weights are the assumed 1000 in both patches (apply_runes.mjs); nothing here is observed data.
 

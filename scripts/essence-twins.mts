@@ -11,7 +11,7 @@
 //
 // The gate: no craft that answers as asked is left without an exact number, and no cost goes UP — an
 // extra alternative can only help, so a rise is a bug (or TODO 29, which value iteration referees).
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { BONE_KEYS } from '../packages/optimizer/src/markovBoneFree.ts';
 import { runSolve } from '../src/lib/solve.ts';
@@ -21,8 +21,8 @@ import type { TargetInput } from '../src/lib/engineTypes.ts';
 
 const effort = process.argv[2] ?? 'standard';
 const bones = process.argv[3] !== 'nobones';
-const data = loadShippedPatch('data/patches/0.5.0');
-const eng = { data, prices: loadPrices('data/patches/0.5.0') };
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const eng = { data, prices: loadPrices(SHIPPED_PATCH_DIR) };
 const NO_ESSENCES = ['essence_lesser', 'essence', 'essence_greater'];
 
 const crafts: { name: string; baseId: string; targets: TargetInput[] }[] = EXAMPLE_CRAFTS.map((e) => ({

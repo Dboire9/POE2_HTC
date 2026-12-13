@@ -49,10 +49,21 @@ export interface TabletBase {
 
 const seenOf = (id: string): number => (morce.weights as Record<string, { seen: number }>)[id]?.seen ?? 0;
 
+/**
+ * The order the tab lists the tablets in. The data file's own order is whatever the pipeline wrote (1.0.0's
+ * came out alphabetical, Overseer first), and that is no reason to move the player's default tablet.
+ */
+const TABLET_ORDER: readonly string[] = ['Tablets_ritual', 'Tablets_overseer', 'Tablets_temple'];
+const orderOf = (id: string): number => {
+  const i = TABLET_ORDER.indexOf(id);
+  return i < 0 ? TABLET_ORDER.length : i;
+};
+
 /** The three tablets, each with what it can roll, commonest first on each side. */
 export function listTablets(data: PatchData): TabletBase[] {
   return [...data.bases.values()]
     .filter((b) => b.category === TABLET_CATEGORY)
+    .sort((a, b) => orderOf(a.id) - orderOf(b.id))
     .map((b) => {
       const side = (ids: readonly string[], type: 'prefix' | 'suffix'): TabletMod[] => {
         const total = ids.reduce((w, id) => w + resolveMod(data, id).tiers[0]!.weight, 0);

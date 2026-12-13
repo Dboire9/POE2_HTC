@@ -11,9 +11,9 @@ const shipped = vi.hoisted((): { eng: unknown } => ({ eng: null }));
 
 vi.mock('../../lib/engine', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/engine')>();
-  const { loadShippedPatch } = await import('../../../packages/engine/src/loadPatch.ts');
+  const { loadShippedPatch, SHIPPED_PATCH_DIR } = await import('../../../packages/engine/src/loadPatch.ts');
   const { loadFrozenPrices } = await import('../../../packages/optimizer/src/frozenPrices.ts');
-  shipped.eng = { data: loadShippedPatch('data/patches/0.5.0'), prices: loadFrozenPrices() };
+  shipped.eng = { data: loadShippedPatch(SHIPPED_PATCH_DIR), prices: loadFrozenPrices() };
   return { ...actual, loadEngine: () => Promise.resolve(shipped.eng) };
 });
 vi.mock('../../lib/solve', async (importOriginal) => {
@@ -261,6 +261,24 @@ describe('a starter recipe, loaded', () => {
     const back = labRequests()[2]!;
     expect(back.kind === 'lab' && back.priceBasis).toBe('found');
     expectNoMarket();
+  });
+
+  // The Bow's weights are the data's own estimates for 1.0.0 (some modifiers poe2db reads 1 on), so the card
+  // says its odds are estimates — on the counted sheet and, flipped, on the trade market's true cost.
+  it('says the odds on the base are estimated, on either sheet', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    await typeLevel(user, 16);
+    await user.click(recipeButton(easyBow));
+    await screen.findByRole('list', { name: 'What you’ll use' });
+    const note = () => document.querySelector('[data-note="estimated-odds"]');
+    await waitFor(() => expect(note()).not.toBeNull());
+    expect(note()).toHaveTextContent(/^Odds on this base are estimated: poe2db has not published/);
+    expect(screen.getByText('What you’ll use').closest('.bg-card')!.contains(note())).toBe(true);
+
+    await user.click(within(screen.getByRole('group', { name: 'How this craft is planned' })).getByRole('button', { name: 'Priced on the trade market' }));
+    const card = (await screen.findByText('True expected cost')).closest('.bg-card')!;
+    expect(card.querySelector('[data-note="estimated-odds"]')).toHaveTextContent(/Odds on this base are estimated/);
   });
 
   it('keeps the sheet when the same craft is solved again, and drops it for a build-type craft', async () => {

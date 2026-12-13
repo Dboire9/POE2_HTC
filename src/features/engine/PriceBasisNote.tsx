@@ -34,12 +34,27 @@ const PriceBasisNote: React.FC<{
   /** WHICH assumption the odds rest on, when `exactOdds` is false. Defaults to the desecrated weight,
    *  which was the only one that existed when this note was written. */
   assumedFrom?: 'desecration' | 'rune-pool' | 'both';
-}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration' }) => {
+  /**
+   * The base's own weights are partly estimates (`EstimatedOddsNote` says which). Then "the odds are
+   * exact" would be false whatever else holds, so it is replaced — never added to — and any other assumption
+   * is named beside it.
+   */
+  oddsEstimated?: boolean;
+}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', oddsEstimated = false }) => {
   // Three whole sentences rather than one frame with the cause spliced in, because the TAIL differs
   // too. An unomened Desecration qualifies its own steps and leaves every other probability exact; a
   // socketed pool rune changes the denominator of every weighted draw, so nothing in the craft is
   // left exact and saying otherwise would be the more comfortable lie.
-  const oddsLine = exactOdds ? (
+  const alsoAssumed = exactOdds ? null : assumedFrom === 'rune-pool' ? (
+    <> A socketed rune’s modifier pool also carries an assumed weight.</>
+  ) : assumedFrom === 'both' ? (
+    <> The spawn weight of desecrated modifiers and the one for the socketed rune’s pool are assumed too.</>
+  ) : (
+    <> A Desecration without a boss omen also rests on an assumed spawn weight for desecrated mods.</>
+  );
+  const oddsLine = oddsEstimated ? (
+    <> The <strong>odds are estimates</strong>, not exact — see the note on this base.{alsoAssumed}</>
+  ) : exactOdds ? (
     <> The <strong>odds are exact</strong> — use costs to compare plans, not to budget precisely.</>
   ) : assumedFrom === 'rune-pool' ? (
     <> A <strong>rune's own modifier pool</strong> is socketed here, and the data source publishes no
@@ -71,7 +86,7 @@ const PriceBasisNote: React.FC<{
     return (
       <p className={`text-[11px] text-muted-foreground ${className ?? ''}`}>
         Costs in {basis.unit ?? 'exalt-equivalents'}
-        {basis.asOf ? `, prices as of ${basis.asOf}` : ''}.{!exactOdds && oddsLine}
+        {basis.asOf ? `, prices as of ${basis.asOf}` : ''}.{(!exactOdds || oddsEstimated) && oddsLine}
       </p>
     );
   }
@@ -86,9 +101,9 @@ const PriceBasisNote: React.FC<{
     <p
       className={`text-[11px] text-amber-300 ${className ?? ''}`}
       title={
-        (exactOdds
+        (exactOdds && !oddsEstimated
           ? 'The crafting odds are exact. '
-          : assumedFrom === 'desecration'
+          : assumedFrom === 'desecration' && !oddsEstimated
             // Only this case may say the REST are exact; a socketed pool rune qualifies every draw.
             ? 'Most crafting odds here are exact; the unomened Desecration steps rest on an assumed spawn weight. '
             : 'Some of the crafting odds here rest on a spawn weight the data source does not publish. ')

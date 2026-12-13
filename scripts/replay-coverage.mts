@@ -3,12 +3,12 @@
 // priced), Standard effort, from white; each craft solved plain and then played out, one after the other.
 //
 //   npx tsx scripts/replay-coverage.mts
-import { loadPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { runSolve } from '../src/lib/solve.ts';
 import { limitsFor } from '../src/lib/searchEffort.ts';
 
-const eng = { data: loadPatch('data/patches/0.5.0'), prices: loadPrices('data/patches/0.5.0') };
+const eng = { data: loadPatch(SHIPPED_PATCH_DIR), prices: loadPrices(SHIPPED_PATCH_DIR) };
 const tierOf = (id: string, fromTop: number) => ({ modId: id, tierDisplay: Math.min(fromTop, eng.data.mods.get(id)!.tiers.length) });
 const pick = (base: string, n: number) => {
   const b = eng.data.bases.get(base)!;

@@ -28,10 +28,16 @@ export const loadGearTrade = (): Promise<GearTrade> =>
 export const TRADE_CATEGORY: Readonly<Record<string, string>> = {
   Amulets: 'accessory.amulet', Rings: 'accessory.ring', Belts: 'accessory.belt',
   Body_Armours: 'armour.chest', Boots: 'armour.boots', Gloves: 'armour.gloves', Helmets: 'armour.helmet',
-  Shields: 'armour.shield', Bucklers: 'armour.buckler', Foci: 'armour.focus', Quivers: 'armour.quiver',
+  Bucklers: 'armour.buckler', Foci: 'armour.focus', Quivers: 'armour.quiver',
   Bows: 'weapon.bow', Crossbows: 'weapon.crossbow', OneHand_Maces: 'weapon.onemace',
   TwoHand_Maces: 'weapon.twomace', Quarterstaves: 'weapon.warstaff', Sceptres: 'weapon.sceptre',
   Spears: 'weapon.spear', Staves: 'weapon.staff', Wands: 'weapon.wand',
+  // 1.0.0 (2026-12-13). Checked against Exiled Exchange 2's `pathofexile-trade.ts` at commit ea5ef6e: its
+  // `CATEGORY_TO_TRADE_ID` maps Dagger -> weapon.dagger, OneHandedSword -> weapon.onesword, TwoHandedSword ->
+  // weapon.twosword, and Shield, TowerShield, Targe and CrestShield ALL -> armour.shield (EE2 knows no finer
+  // shield category, so neither does this). `Shields` stays for the frozen 0.5.0 data.
+  OneHand_Swords: 'weapon.onesword', TwoHand_Swords: 'weapon.twosword', Daggers: 'weapon.dagger',
+  Shields: 'armour.shield', Tower_Shields: 'armour.shield', Targes: 'armour.shield', Crest_Shields: 'armour.shield',
 };
 
 /** One modifier wanted at a tier or better: `tierDisplay` 1 is the best, the mod's tier count is any. */

@@ -13,7 +13,7 @@
 // The gate: each request answers in under GATE_SECONDS, and "Start from the best plan" shortens to the end
 // (`complete`). Before 2026-11-26 the first never answered (stopped after six minutes) at Exhaustive and
 // answered "raise Search effort" after a 15-second solve at Standard.
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { runSolve, type SolveProgress } from '../src/lib/solve.ts';
 import { limitsFor } from '../src/lib/searchEffort.ts';
@@ -23,13 +23,13 @@ import type { Condition, Method, MoveSpec, TargetInput } from '../src/lib/engine
 const GATE_SECONDS = 20;
 const effort = process.argv[2] ?? 'standard';
 const which = process.argv[3] ?? 'five';
-const data = loadShippedPatch('data/patches/0.5.0');
-const eng = { data, prices: loadPrices('data/patches/0.5.0') };
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const eng = { data, prices: loadPrices(SHIPPED_PATCH_DIR) };
 const T1 = (modId: string): TargetInput => ({ modId, tierDisplay: 1 });
 const CRAFTS: Record<string, TargetInput[]> = {
-  five: ['Wands/ChaosDamageWeaponPrefix', 'Wands/WeaponSpellDamageAndMana', 'Wands/WeaponSpellDamage',
+  five: ['Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon', 'Wands/WandMoreSpellDamageManaHybrid', 'Wands/WandMoreSpellDamage',
     'Wands/IncreasedCastSpeed', 'Wands/SpellCriticalStrikeChance'].map(T1),
-  three: ['Wands/WeaponSpellDamage', 'Wands/IncreasedCastSpeed', 'Wands/SpellCriticalStrikeChance'].map(T1),
+  three: ['Wands/WandMoreSpellDamage', 'Wands/IncreasedCastSpeed', 'Wands/SpellCriticalStrikeChance'].map(T1),
 };
 /** Up the rarities, then Exalt while a side has room; start over when none does. */
 const HAND: Method = {

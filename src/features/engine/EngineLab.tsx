@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { Card } from '../../components/ui/card';
 import { Spinner } from '../../components/ui/spinner';
-import { decodeWorkspace, getWorkspace, setWorkspace, useMode } from '../../lib/workspace';
+import { decodeWorkspace, getWorkspace, renamedNote, setWorkspace, useMode } from '../../lib/workspace';
 import { toast } from 'sonner';
 import StreamerGear, { DEFAULT_ROUTES, type GearRoutes } from './StreamerGear';
 import ItemActions from './ItemActions';
@@ -51,12 +51,14 @@ const EngineLab: React.FC = () => {
     // A link carries no price basis: what it opens is priced on the trade market.
     forgetStarter();
     const missing = decoded.dropped.length;
+    const note = renamedNote(decoded.renamed, data);
     toast.success('Loaded from link', {
-      description: missing > 0
+      description: [
         // "mods" was wrong: `dropped` can also hold a base id this build doesn't have. Counting a base
         // as a mod sends the reader looking for a missing modifier that was never the problem.
-        ? `${missing} entr${missing === 1 ? 'y' : 'ies'} in the link aren’t part of this build and were left out.`
-        : undefined,
+        missing > 0 ? `${missing} entr${missing === 1 ? 'y' : 'ies'} in the link aren’t part of this build and were left out.` : '',
+        note,
+      ].filter(Boolean).join(' ') || undefined,
       action: { label: 'Undo', onClick: () => setWorkspace(previous) },
     });
   }, [data, forgetStarter]);

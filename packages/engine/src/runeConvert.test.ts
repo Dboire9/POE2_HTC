@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { loadPatch, loadShippedPatch } from './loadPatch.ts';
+import { loadPatch, loadShippedPatch, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 import { runeRoute, runeOpportunity, runeOpportunities, gainAsExtraByElement } from './runeConvert.ts';
 import { runePriceKey } from './runes.ts';
 import { itemFamilies, resolveMod } from './pool.ts';
@@ -77,7 +77,7 @@ describe('stacking a modifier the family rules allow only once', () => {
   it('prices the rune under a key that cannot collide with a currency', () => {
     const key = runePriceKey('passion-of-aldur');
     expect(key).toBe('rune:passion-of-aldur');
-    const prices = JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8')) as {
+    const prices = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')) as {
       prices: Record<string, number>;
     };
     // `stepCost` charges 0 for a missing key, so an unpriced rune would be FREE and would dominate

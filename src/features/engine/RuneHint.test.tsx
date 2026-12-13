@@ -1,13 +1,13 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import RuneHint from './RuneHint';
-import { loadShippedPatch } from '../../../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import type { Rates } from '../../lib/currency';
 import type { TargetInput } from '../../lib/engineTypes';
 
 // The browser's copy of the patch: this hint runs in the app, where `tiers[].stats` is never downloaded.
 // Against the full file it passed while the app showed no hint at all.
-const data = loadShippedPatch('data/patches/0.5.0');
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 const RATES: Rates = { chaos: 15.55, divine: 190 };
 const PRICED = { 'rune:passion-of-aldur': 12.13 };
 const FIRE = 'Staves/DamageGainedAsFire';

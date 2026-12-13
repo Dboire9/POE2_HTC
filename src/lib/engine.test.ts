@@ -6,7 +6,7 @@ import {
 } from './engine.ts';
 import { ANCIENT_BONE_FLOOR, desecrationProbability } from '../../packages/engine/src/probability.ts';
 import { buildItemState } from './engineMap.ts';
-import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 
@@ -24,7 +24,7 @@ describe('engine facade — base & mod listing', () => {
 
   // The Plan and Item tabs' pickers read this list; tablets are crafted on their own tab.
   it('leaves Precursor Tablets out of the gear bases', () => {
-    const shipped = loadPatch('data/patches/0.5.0');
+    const shipped = loadPatch(SHIPPED_PATCH_DIR);
     expect(shipped.bases.has('Tablets_ritual')).toBe(true);
     expect(listBases(shipped).filter((b) => b.category === 'Tablets')).toEqual([]);
     expect(listBases(shipped).some((b) => b.id === 'Wands')).toBe(true);
@@ -292,14 +292,14 @@ describe('engine facade — the Quick check’s Desecration rows', () => {
   });
 });
 
-// The panel and the planners must quote ONE price for one orb. Run against the SHIPPED 0.5.0 sheet,
+// The panel and the planners must quote ONE price for one orb. Run against the SHIPPED sheet,
 // because it is the one that carries a per-category `bones` block — the 0.5 sheet has a single flat
 // `desecrate` key, under which this whole class of error is invisible.
 describe('engine facade — the Quick check prices what the routes charge', () => {
-  const shipped = { data: loadPatch('data/patches/0.5.0'), prices: loadPrices('data/patches/0.5.0') };
+  const shipped = { data: loadPatch(SHIPPED_PATCH_DIR), prices: loadPrices(SHIPPED_PATCH_DIR) };
   const wand: ExistingItem = {
     baseId: 'Wands', level: 82, rarity: 'rare',
-    prefixes: [{ modId: 'Wands/WeaponSpellDamage', tierDisplay: 1 }], suffixes: [],
+    prefixes: [{ modId: 'Wands/WandMoreSpellDamage', tierDisplay: 1 }], suffixes: [],
   };
 
   it('charges a Wand its OWN bone, not the flat desecrate key', () => {

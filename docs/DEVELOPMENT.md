@@ -54,7 +54,7 @@ the UI.
              ▼
 ┌──────────────────────────────────────────────────────────────┐
 │  data/patches/<patch>/*.json  — mods, base_items, prices,     │
-│  weights_overrides, currencies, essences  (app ships 0.5.0)   │
+│  weights_overrides, currencies, essences  (app ships 1.0.0)   │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -106,10 +106,11 @@ POE2_HTC/
 │       └── *.test.ts
 │
 ├── data/patches/                     # Versioned game data (JSON)
-│   ├── 0.5.0/                        # SHIPPED — poe2db, cross-checked vs Craft of Exile
+│   ├── 1.0.0/                        # SHIPPED (named in data/shipped-patch.json) — RePoE + poe2db
+│   ├── 0.5.0/                        # frozen anchor for exact-value and golden tests; cross-checked vs Craft of Exile
 │   └── 0.5/                          # Java-era snapshot — kept ONLY as the differential anchor
 │
-├── tools/refresh/                    # `npm run update-data` — refresh 0.5.0 from poe2db
+├── tools/refresh/                    # `npm run update-data` — refresh the shipped patch from RePoE and poe2db
 ├── scripts/coe-*.mts                 # Craft of Exile cross-validation harness
 ├── docs/                             # This documentation
 ├── package.json                      # scripts + deps (no pom.xml — Maven is gone)
@@ -248,7 +249,7 @@ same plan within tolerance (see `optimize.test.ts` / `validate.test.ts`). Keep t
 The UI is a single view, the **Engine Lab** (`src/features/engine/`), talking to the engine through
 the facade `src/lib/engine.ts`:
 
-- `loadEngine()` — fetches the shipped patch JSON (`data/patches/0.5.0/*.json?url`) once and indexes it.
+- `loadEngine()` — fetches the shipped patch JSON (`@shipped/*.json?url`, the folder named in `data/shipped-patch.json`) once and indexes it.
 - `listBases(data)` / `listMods(data, baseId)` — populate the pickers.
 - `optimize(eng, baseId, level, targets)` — from-white Pareto frontier for chosen mods/tiers.
 - `currencyActions(eng, item, …)` — "I have this item; what does each currency do, at what per-use odds?"
@@ -264,9 +265,10 @@ the facade `src/lib/engine.ts`:
 Game data lives in versioned JSON, never in source. See [data-layer.md](data-layer.md) for the full
 description. In short:
 
-- **`0.5.0/`** is what the app ships — poe2db-sourced, cross-checked exact against Craft of Exile.
+- **`1.0.0/`** is what the app ships (the patch is named once, in `data/shipped-patch.json`) — RePoE structure and poe2db weights; weights poe2db has not published are inferred and marked (docs/engineering-notes.md).
+- **`0.5.0/`** is frozen: the anchor for exact-value and golden tests, cross-checked exact against Craft of Exile.
 - **`0.5/`** is the frozen Java-era snapshot, retained **only** as the engine's differential anchor.
-- Refresh 0.5.0 from poe2db with `npm run update-data` (pipeline under `tools/refresh/`).
+- Refresh the shipped patch with `npm run update-data` (pipeline under `tools/refresh/`).
 - `weights_overrides.json` (community-verified) always wins over base weights. Data edits need a
   source comment.
 

@@ -60,8 +60,8 @@ the planner? **Hide** folds the card to one line, **Crafts to try**, and it stay
 visit in this browser; click that line to open it again. The card also steps aside by itself once your
 craft has a modifier.
 
-The first load pulls the modifier data for patch 0.5.0 — about 1 MB, and 85 kB over the wire once
-compressed. After that the page works offline.
+The first load pulls the modifier data for patch 1.0.0 — about 1.7 MB, and about 130 kB over the wire
+once compressed (measured 2026-12-13). After that the page works offline.
 
 Running it yourself instead? `npm run dev` serves it at `http://localhost:5173` — see
 [DEVELOPMENT.md](DEVELOPMENT.md).
@@ -87,9 +87,9 @@ works on a level 8 base and a level 60 one.
 | Bow, Crossbow | A hard-hitting … (**Easy**) | Adds Physical Damage, and any one of: increased Physical Damage, increased Physical Damage and Accuracy, Adds Fire, Cold or Lightning Damage | 8–64 | 1–4 |
 | Bow, Crossbow | A fast-attacking … (**Better**) | Adds Physical Damage and increased Attack Speed | 8–64 | 3–12 |
 | Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A hard-hitting … (**Easy**) | as the easy Bow | 8–64 | 1–4 |
-| Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A fast-attacking … (**Better**) | as the better Bow | 8–59 | 4–11 |
-| Wand, Staff | A fast-casting … | increased Spell Damage (or Spell Damage and Mana) and increased Cast Speed | 8–65 | 3–16 |
-| Sceptre | An ally-boosting Sceptre | increased Spirit (or Spirit and Mana) and Allies in your Presence deal increased Damage | 8–65 | 3–16 |
+| Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A fast-attacking … (**Better**) | as the better Bow | 8–59 | 3–10 |
+| Wand, Staff | A fast-casting … | more Spell Damage (or more Spell Damage and Mana) and increased Cast Speed | 8–65 | 2–10 |
+| Sceptre | An ally-boosting Sceptre | increased Spirit (or Spirit and Mana) and Allies in your Presence deal increased Damage | 8–65 | 3–17 |
 
 Start with the **Easy** recipe if you have few bases. The **Better** one makes a stronger weapon and takes
 more of them. A recipe outside its item levels is greyed out, with the reason. Above item level 65 no
@@ -848,7 +848,7 @@ near-identical modifier as well as the one you asked for.
 
 ## Where the numbers come from
 
-**The odds are exact.** They're analytic weight-pool calculations over the real 0.5.0 modifier data —
+**The odds are exact where the data is.** They're analytic weight-pool calculations over the real 1.0.0 modifier data —
 the same arithmetic the game does, not a simulation. They're differential-tested, cross-checked against
 Craft of Exile, and independently validated by a Monte-Carlo simulator. There is no sampling noise
 because there is no sampling.
@@ -861,6 +861,16 @@ says so in amber rather than quietly.
 This matters more than it looks: because the optimizer *ranks plans by cost*, a stale **relative** price
 changes which route it recommends, not just the total on it. Use costs to compare plans; don't budget to
 the last exalt off them.
+
+**Some 1.0.0 weights are estimates, and the app says so.** Path of Exile 2 1.0.0 added One and Two Hand
+Swords and Daggers and split Shields into Tower Shields, Targes and Crest Shields, and poe2db had not
+published every weight for them (or for some rewritten modifiers on other bases) when the data was taken.
+Where the data does not have a weight, the app takes the same modifier's weight from 0.5.0 or from other
+weapons, or — if there is nothing to take — counts it at 1. A craft on a base that has any of these says
+**"Odds on this base are estimated"** in amber, under the cost and above the routes. If the modifier you are
+aiming at is one whose weight could not be estimated, it says **"The weight of … is unknown … so the cost of
+this craft is not meaningful yet"**, and that cost should not be believed. The notes disappear by themselves
+when the data is refreshed with weights poe2db has published.
 
 **One probability is not exact, and the app flags it.** A Desecration used **without** a boss omen draws
 by weight from the combined normal and desecrated pool, and no data source publishes weights for
@@ -1048,7 +1058,7 @@ including in the policy solver's state space.
 **Does it send my data anywhere?** No. The engine runs in your browser; the only network request is
 loading the page and its data files.
 
-**Which patch does it model?** 0.5.0.
+**Which patch does it model?** Path of Exile 2 1.0.0 (Conquerors of Wraeclast). Some of its odds are estimates for now — see [Where the numbers come from](#where-the-numbers-come-from).
 
 **Are the probabilities accurate?** They are exact, with one flagged exception (unomened Desecration —
 see [Where the numbers come from](#where-the-numbers-come-from)). They're cross-checked against Craft of

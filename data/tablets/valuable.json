@@ -47,7 +47,7 @@
         "mods": [
           {
             "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers"
+            "reads": "Map has 1 additional random Modifier"
           },
           {
             "id": "Tablets/RitualAdditionalReroll",
@@ -83,7 +83,7 @@
           },
           {
             "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers"
+            "reads": "Map has 1 additional random Modifier"
           }
         ],
         "price": "~5–15 div"
@@ -99,7 +99,7 @@
           },
           {
             "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers"
+            "reads": "Map has 1 additional random Modifier"
           }
         ],
         "price": "~6–15 div"
@@ -115,7 +115,7 @@
           },
           {
             "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers"
+            "reads": "Map has 1 additional random Modifier"
           }
         ],
         "price": "~7–10 div"
@@ -134,48 +134,6 @@
       }
     ],
     "veryGood": [
-      {
-        "tablets": [
-          "Tablets_ritual"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers",
-            "min": 2,
-            "max": 2
-          }
-        ],
-        "price": "~18 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers",
-            "min": 2,
-            "max": 2
-          }
-        ],
-        "price": "~2 div"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers",
-            "min": 2,
-            "max": 2
-          }
-        ],
-        "price": "~2 div"
-      },
       {
         "tablets": [
           "Tablets_overseer"
@@ -397,7 +355,7 @@
         "mods": [
           {
             "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers",
+            "reads": "Map has 1 additional random Modifier",
             "min": 1,
             "max": 1
           }
@@ -411,7 +369,7 @@
         "mods": [
           {
             "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has # additional random Modifiers",
+            "reads": "Map has 1 additional random Modifier",
             "min": 1,
             "max": 1
           }

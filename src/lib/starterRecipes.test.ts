@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadShippedPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import { MIN_SLOTS, STARTER_RECIPES, TIER_SLACK, modWords, targetsAt, type StarterRecipe } from './starterRecipes';
 import { runSolve } from './solve';
@@ -11,7 +11,7 @@ import type { EngineMarkovResult, ExistingItem, ItemModInput } from './engineTyp
 
 // The data the browser gets: a recipe naming a base or modifier a refresh renamed would plan a craft the
 // picker cannot show.
-const data = loadShippedPatch('data/patches/0.5.0');
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 
 /**
  * The item levels each recipe is held to, with its first and last offered level: the levels
@@ -271,12 +271,12 @@ describe('a starter recipe means what the card says: the other modifiers can be 
   const easyDone: ExistingItem = {
     baseId: 'Bows', level: 16, rarity: 'rare',
     prefixes: [mod('LocalPhysicalDamage', 8), mod('LocalColdDamage', 8), mod('LocalAccuracyRating', 8)],
-    suffixes: [mod('LocalIncreasedAttackSpeed', 1), mod('LocalBaseCriticalStrikeChance', 1), mod('LocalCriticalStrikeMultiplier', 8)],
+    suffixes: [mod('LocalIncreasedAttackSpeed', 1), mod('LocalCriticalStrikeChance', 1), mod('LocalCriticalStrikeMultiplier', 8)],
   };
   const betterDone: ExistingItem = {
     baseId: 'Bows', level: 30, rarity: 'rare',
     prefixes: [mod('LocalPhysicalDamage', 16), mod('LocalColdDamage', 8)],
-    suffixes: [mod('LocalIncreasedAttackSpeed', 22), mod('LocalBaseCriticalStrikeChance', 1)],
+    suffixes: [mod('LocalIncreasedAttackSpeed', 22), mod('LocalCriticalStrikeChance', 1)],
   };
 
   it('starts from a white base with a Transmute', () => {
@@ -295,7 +295,7 @@ describe('a starter recipe means what the card says: the other modifiers can be 
   it('keeps a Magic item that rolled one of the recipe and something unwanted, and finishes it', () => {
     // One recipe modifier and a Critical Hit Chance suffix: the plan puts the other on with its Essence.
     const magic = (level: number, prefix: ItemModInput): ExistingItem =>
-      ({ baseId: 'Bows', level, rarity: 'magic', prefixes: [prefix], suffixes: [mod('LocalBaseCriticalStrikeChance', 1)] });
+      ({ baseId: 'Bows', level, rarity: 'magic', prefixes: [prefix], suffixes: [mod('LocalCriticalStrikeChance', 1)] });
     expect(moveFor(plan('easy', 16), magic(16, mod('LocalPhysicalDamage', 8)))).toEqual({ finished: false, action: 'Lesser Essence of Flames' });
     expect(moveFor(plan('easy', 16), magic(16, mod('LocalColdDamage', 8)))).toEqual({ finished: false, action: 'Lesser Essence of Abrasion' });
     expect(moveFor(plan('better', 30), magic(30, mod('LocalPhysicalDamage', 16)))).toEqual({ finished: false, action: 'Lesser Essence of Haste' });

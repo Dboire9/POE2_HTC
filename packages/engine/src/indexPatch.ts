@@ -5,7 +5,12 @@
 import type { ItemBase, Mod, PatchData } from './types.ts';
 
 export interface ModsFile { readonly patch: string; readonly mods: Mod[]; }
-export interface BasesFile { readonly patch: string; readonly items: ItemBase[]; }
+export interface BasesFile {
+  readonly patch: string;
+  readonly items: ItemBase[];
+  /** Old base id -> the id that replaced it (written by `tools/refresh/refresh.mjs` from `patch.mjs`). */
+  readonly renamedBases?: Readonly<Record<string, string>>;
+}
 
 /** Build a PatchData snapshot from already-parsed JSON (no I/O — usable in browser/worker too). */
 export function indexPatch(modsFile: ModsFile, basesFile: BasesFile): PatchData {
@@ -16,5 +21,9 @@ export function indexPatch(modsFile: ModsFile, basesFile: BasesFile): PatchData 
   for (const m of modsFile.mods) mods.set(m.id, m);
   const bases = new Map<string, ItemBase>();
   for (const b of basesFile.items) bases.set(b.id, b);
-  return { patch: modsFile.patch, mods, bases };
+  const renamed = basesFile.renamedBases;
+  return {
+    patch: modsFile.patch, mods, bases,
+    ...(renamed && Object.keys(renamed).length > 0 ? { renamedBases: new Map(Object.entries(renamed)) } : {}),
+  };
 }

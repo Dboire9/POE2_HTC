@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ALDUR_RUNE_BY_ELEMENT, RUNES, RUNE_BY_ID, aldurEats, runePriceKey, runesFor, withRunes } from './runes.ts';
 import { limitsOf } from './item.ts';
-import { loadPatch } from './loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 
 const data = loadPatch('data/patches/0.5.0');
 const byCategory = (category: string) => {
@@ -92,7 +92,7 @@ describe('withRunes — the base a craft actually runs on', () => {
 });
 
 describe('the sheet and the script', () => {
-  const sheet = JSON.parse(readFileSync('data/patches/0.5.0/prices.json', 'utf8')) as {
+  const sheet = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')) as {
     prices: Record<string, number>;
   };
 
@@ -118,5 +118,42 @@ describe('the sheet and the script', () => {
     expect(block, 'MODELLED_RUNES not found in prices.mjs').toBeDefined();
     const inScript = [...(block ?? '').matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
     expect([...inScript].sort()).toEqual(RUNES.map((r) => r.id).sort());
+  });
+});
+
+// 1.0.0 added One and Two Hand Swords and Daggers. The 1.0.0.2.8 dump says Thrud's Might goes "in a Weapon" and
+// the Aldur runes "in a Rare Weapon", which they are; the shield classes are off-hands, like Bucklers and
+// Foci. So the weapon rune pool reaches the weapons and stops short of the shields — and the pool a base
+// carries (`apply_runes.mjs`, read off the game's spawn weights) is what a socketed rune adds.
+describe('the weapon runes on the 1.0.0 classes', () => {
+  const shipped = loadPatch(SHIPPED_PATCH_DIR);
+  const on = (baseId: string) => runesFor(shipped.bases.get(baseId)!).map((r) => r.id);
+
+  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Daggers'])('fits Thrud’s Might and every Aldur rune to %s', (baseId) => {
+    const ids = on(baseId);
+    for (const id of ['thruds-might', 'passion-of-aldur', 'ire-of-aldur', 'breath-of-aldur', 'betrayal-of-aldur']) {
+      expect(ids, `${id} on ${baseId}`).toContain(id);
+    }
+  });
+
+  it.each(['Tower_Shields', 'Targes', 'Crest_Shields', 'Bucklers', 'Foci'])('fits no weapon rune to the off-hand %s', (baseId) => {
+    const ids = on(baseId);
+    for (const id of ['thruds-might', 'passion-of-aldur', 'betrayal-of-aldur']) expect(ids, `${id} on ${baseId}`).not.toContain(id);
+  });
+
+  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Daggers'])('gives %s a destruction pool in the data, and it rolls once the rune is in', (baseId) => {
+    const base = shipped.bases.get(baseId)!;
+    const pool = base.pools.rune?.['thruds-might'];
+    expect(pool, 'the refresh built the pool').toBeDefined();
+    const ids = [...pool!.prefixes, ...pool!.suffixes];
+    expect(ids.length).toBeGreaterThan(0);
+    const withRune = withRunes(base, ['thruds-might']);
+    for (const id of ids) expect([...withRune.pools.normal.prefixes, ...withRune.pools.normal.suffixes], id).toContain(id);
+    // …and not before: without the rune the base's normal pool does not hold them.
+    for (const id of ids) expect([...base.pools.normal.prefixes, ...base.pools.normal.suffixes], id).not.toContain(id);
+  });
+
+  it('builds no destruction pool for the shield classes', () => {
+    for (const baseId of ['Tower_Shields', 'Targes', 'Crest_Shields']) expect(shipped.bases.get(baseId)!.pools.rune?.['thruds-might'], baseId).toBeUndefined();
   });
 });

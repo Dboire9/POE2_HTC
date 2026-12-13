@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
 import { listPerfectEssences } from './engine.ts';
 import { modSourceLabel } from './engineMap.ts';
@@ -19,8 +19,8 @@ import type { EngineMod } from './engineTypes.ts';
  * level median: ONE fabricated price, 4.331 ex, against a real spread of 3.6 ex to 2,261 ex. On a Wand
  * 8 of 11 perfect-essence targets are Alloys, and the optimizer RANKS by cost.
  */
-const data = loadPatch('data/patches/0.5.0');
-const prices = loadPrices('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
+const prices = loadPrices(SHIPPED_PATCH_DIR);
 const alloys = [...data.mods.values()].filter((m) => m.alloy === true);
 const perfects = [...data.mods.values()].filter((m) => m.source === 'perfect_essence' && m.alloy !== true);
 
@@ -75,8 +75,12 @@ describe('Alloys — price', () => {
     const vals = alloys.map((m) => priceOf(m.id)!);
     const distinct = new Set(vals);
     expect(distinct.size).toBeGreaterThanOrEqual(8); // was exactly 1; there are thirteen Alloys
-    // …and specifically not the generic key they used to collapse onto.
-    expect(distinct.has(prices.currency.perfect_essence!)).toBe(false);
+    // …and specifically not the generic key they used to collapse onto: ALL of them sat on it. A single Alloy
+    // landing on the same number is the market's coincidence, not a collapse (2026-12-13: 29 of 272 Alloy
+    // modifiers trade at 1.663 ex, the generic key's value, beside twelve other prices), so what is held is
+    // that most are not on it.
+    const generic = prices.currency.perfect_essence!;
+    expect(vals.filter((v) => v === generic).length / vals.length).toBeLessThan(0.5);
   });
 
   // An Alloy never needs the fallback, so the only question is whether it should SHAPE one. It should

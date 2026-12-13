@@ -44,12 +44,17 @@ export interface Rune {
 }
 
 /**
- * "Martial Or Caster Weapon" as this data spells it. Foci, Quivers, Bucklers and Shields are
+ * "Martial Or Caster Weapon" as this data spells it. Foci, Quivers, Bucklers and the shield classes are
  * off-hands rather than weapons and are not in it.
+ *
+ * One and Two Hand Swords and Daggers joined with 1.0.0 (2026-12-13). The 1.0.0.2.8 dump describes Thrud's
+ * Might as "in a Weapon" and the Aldur runes as "in a Rare Weapon", which a sword and a dagger are; whether
+ * each destruction modifier then rolls on them is the data's own answer (`apply_runes.mjs` reads the
+ * `spawn_weights`, where a restricted modifier names the weapon classes it must NOT roll on).
  */
 const WEAPONS = [
   'Wands', 'Sceptres', 'Staves', 'Bows', 'Crossbows', 'Quarterstaves', 'Spears',
-  'OneHand_Maces', 'TwoHand_Maces',
+  'OneHand_Maces', 'TwoHand_Maces', 'OneHand_Swords', 'TwoHand_Swords', 'Daggers',
 ] as const;
 
 export const RUNES: readonly Rune[] = [

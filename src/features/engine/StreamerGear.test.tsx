@@ -50,6 +50,20 @@ describe('the streamer gear tab', () => {
     expect(screen.getByText(new RegExp(file.updated))).toBeInTheDocument();
   });
 
+  /**
+   * 1.0.0 launched while the weekly job could not read poe.ninja, so the committed snapshot is the 0.5.0 one
+   * and is read against newer data. The panel must say so, from the file's own `patch` field.
+   */
+  it('says when the gear was read on another game patch than the app’s data', async () => {
+    render(<StreamerGear data={{ ...data, patch: '9.9.9' }} routes={{ own: vi.fn(), scratch: vi.fn(), aim: vi.fn() }} />);
+    expect(await screen.findByText(/This gear was read in game patch 0\.5\.0, and this app now uses the 9\.9\.9 data/)).toBeInTheDocument();
+  });
+
+  it('says nothing about patches when the gear was read on the data’s own', async () => {
+    await open();
+    expect(screen.queryByText(/This gear was read in game patch/)).not.toBeInTheDocument();
+  });
+
   it('shows the modifiers of the item you pick', async () => {
     const { user } = await open();
     const helm = file.characters[0]!.items.find((i) => i.slot === 'Helm')!;

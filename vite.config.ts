@@ -2,6 +2,7 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import path from "path"
 import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
 import { visualizer } from "rollup-plugin-visualizer"
 import type { Plugin } from "vite"
 import { shipModsJson } from "./packages/engine/src/shipMods.ts"
@@ -152,6 +153,9 @@ function warnIfUnmonitored(): Plugin {
 // deploys can never be affected by it. Opens nothing; writes dist/stats.html.
 const analyze = process.env.ANALYZE === "1"
 
+/** The patch the site ships, named once in `data/shipped-patch.json`. */
+const shippedPatch = (JSON.parse(readFileSync(path.resolve(__dirname, "data/shipped-patch.json"), "utf8")) as { patch: string }).patch
+
 export default defineConfig({
   plugins: [
     react(),
@@ -165,6 +169,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // The shipped game data. The patch is named once, in data/shipped-patch.json.
+      "@shipped": path.resolve(__dirname, "data/patches", shippedPatch),
     },
   },
   build: {

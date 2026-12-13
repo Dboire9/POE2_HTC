@@ -3,8 +3,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PasteItem from './PasteItem';
 import { loadPatch } from '../../../packages/engine/src/index.ts';
+import { SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 
-const data = loadPatch('data/patches/0.5.0');
+const data = loadPatch(SHIPPED_PATCH_DIR);
 
 /** The pasted text is itself in the DOM, inside the textarea, so every text query has to look past
  *  it — otherwise "Corrupted" matches the paste as well as the warning about it. */

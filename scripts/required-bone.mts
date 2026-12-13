@@ -8,7 +8,7 @@
 // on `plainSeconds` (default 120). The gate: every craft both settle has the same cost, and none the plain
 // solve settles is left without a number by the app.
 import { readFileSync } from 'node:fs';
-import { loadShippedPatch } from '../packages/engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { markovFromItem } from '../packages/optimizer/src/markovFromItem.ts';
 import { runSolve } from '../src/lib/solve.ts';
@@ -19,8 +19,8 @@ import type { TargetInput } from '../src/lib/engineTypes.ts';
 
 const effort = process.argv[2] ?? 'standard';
 const plainMs = Number(process.argv[3] ?? 120) * 1000;
-const data = loadShippedPatch('data/patches/0.5.0');
-const eng = { data, prices: loadPrices('data/patches/0.5.0') };
+const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+const eng = { data, prices: loadPrices(SHIPPED_PATCH_DIR) };
 
 const tier2 = (id: string): TargetInput => ({ modId: id, tierDisplay: Math.min(2, data.mods.get(id)!.tiers.length) });
 const crafts: { name: string; baseId: string; level: number; targets: TargetInput[] }[] = [];
@@ -31,7 +31,7 @@ for (const baseId of ['Wands', 'Rings', 'Amulets', 'Body_Armours_str']) {
     crafts.push({ name: `${baseId} x${n} + carved`, baseId, level: 82, targets: [...ids.map(tier2), { modId: b.pools.desecrated.suffixes[0]!, tierDisplay: 1 }] });
   }
 }
-const file = JSON.parse(readFileSync('data/streamers/0.5.0.json', 'utf8')) as StreamerFile;
+const file = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as StreamerFile;
 const z = file.characters.find((c) => c.profile.startsWith('Zizaran'))!;
 for (const i of [1, 9]) {
   const goal = readGear(data, z.items[i]!).goal;

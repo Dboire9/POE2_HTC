@@ -6,7 +6,7 @@ and `data/patches/0.5.0/` (the frozen previous patch). Do not edit by hand; re-r
 ## Summary
 
 - **Rows (bases):** 55 → 58. Added: Daggers, OneHand_Swords, TwoHand_Swords. Replaced one-for-one: Shields_str → Tower_Shields, Shields_str_dex → Targes, Shields_str_int → Crest_Shields. Removed with no successor: none.
-- **Mods (all pools):** 2965 → 3105; **tiers:** 9377 → 9851. By source, normal 1438 → 1500, desecrated 693 → 723, essence 353 → 371, perfect essence 481 → 511.
+- **Mods (all pools):** 2965 → 3131; **tiers:** 9377 → 9887. By source, normal 1438 → 1500, desecrated 693 → 739, essence 353 → 376, perfect essence 481 → 516.
 - **Essences (distinct):** 38 → 38.
 - **poe2db weights are placeholders** (every normal mod DropChance 1, or the page lists no modifiers) for: Crest_Shields, Daggers, OneHand_Swords, Targes, Tower_Shields, TwoHand_Swords. The 0.5.0-vs-1.0.0 weight comparison is skipped for those rows.
 
@@ -14,11 +14,11 @@ Changes on rows that exist in both patches (a renamed or split row counts as the
 
 | pool | mods matched | added | removed | text changed | tier ladder changed | ranges changed | weights changed | weights now placeholder |
 |------|-------------:|------:|--------:|-------------:|--------------------:|---------------:|----------------:|------------------------:|
-| normal | 1164 | 118 | 69 | 39 | 4 | 100 | 4 | 38 |
-| desecrated | 654 | 15 | 39 | 54 | 0 | 0 | 0 | 0 |
-| essence | 811 | 12 | 23 | 27 | 2 | 57 | 0 | 0 |
+| normal | 1164 | 118 | 69 | 39 | 4 | 100 | 4 | 32 |
+| desecrated | 666 | 19 | 27 | 54 | 0 | 0 | 0 | 0 |
+| essence | 821 | 12 | 13 | 27 | 2 | 57 | 0 | 0 |
 
-Mods whose every tier is weight 1 on an otherwise-weighted page (`weightsPlaceholder` on the mod): 77 distinct mods in 1.0.0.
+Mods whose every tier is weight 1 on an otherwise-weighted page (`weightsPlaceholder` on the mod): 71 distinct mods in 1.0.0.
 
 (Counts are per base row, so a mod shared by six armour variants counts six times. Weights compare tiers that exist in both patches by item level.)
 
@@ -33,9 +33,9 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 5. Targes: RANGES ranges `IncreasedLife`: 7/11 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+4)
 6. Crest_Shields: RANGES ranges `IncreasedLife`: 7/11 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+4)
 7. Body_Armours: RANGES ranges `IncreasedLife`: 9/13 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+6)
-8. Staves: WEIGHT LOST prefix "#% more Spell Damage" was 4350 summed (13.9% of the old prefix weight), poe2db now lists it at 1 per tier (placeholder)
-9. Wands: WEIGHT LOST prefix "#% more Spell Damage" was 4350 summed (13.9% of the old prefix weight), poe2db now lists it at 1 per tier (placeholder)
-10. Staves: WEIGHT LOST prefix "#% more Spell Damage / +# to maximum Mana" was 4300 summed (13.8% of the old prefix weight), poe2db now lists it at 1 per tier (placeholder)
+8. Bucklers: RANGES ranges `IncreasedLife`: 7/11 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+4)
+9. Tower_Shields: RANGES ranges `IncreasedLife`: 7/11 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+4)
+10. Boots: RANGES ranges `IncreasedLife`: 5/9 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+2)
 
 ## Classes that did not exist before
 
@@ -146,7 +146,7 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 
 - **Shields_str → Tower_Shields**: base names 55 → 55; normal 6p/14s → 6p/14s; desecrated 0/12 → 0/16; essence 4/6 → 4/6. Families only before: none. Only now: none.
 - **Shields_str_dex → Targes**: base names 43 → 43; normal 6p/16s → 6p/16s; desecrated 0/12 → 0/14; essence 4/6 → 4/6. Families only before: none. Only now: none.
-- **Shields_str_int → Crest_Shields**: base names 45 → 45; normal 6p/16s → 6p/16s; desecrated 0/12 → 0/0; essence 4/6 → 0/0. Families only before: none. Only now: none.
+- **Shields_str_int → Crest_Shields**: base names 45 → 45; normal 6p/16s → 6p/16s; desecrated 0/12 → 0/16; essence 4/6 → 4/6. Families only before: none. Only now: none.
 
 Their old ids are not in the new data; anything that holds one (a share link, a saved workspace, a price-sheet key such as `essence:lesser:Shields_str/…`) needs the mapping above.
 
@@ -167,7 +167,6 @@ Rows: Amulets.
 - ranges `SpellDamage`: 6/6 tiers — ilvl 1 [[3,7]]→[[9,14]], ilvl 16 [[8,12]]→[[15,20]], ilvl 33 [[13,17]]→[[21,26]], … (+3)
 - text `IncreaseSocketedGemLevel`: "+# to Level of all Melee Skills" → "+# to Level of all Trap Skills"
 - text `IncreaseSocketedGemLevel`: "+# to Level of all Projectile Skills" → "+# to Level of all Melee Skills"
-- weights `IncreasedCastSpeed`: now PLACEHOLDER (every tier 1; was 6 summed) — `weightsPlaceholder` on the mod
 - weights `IncreaseSocketedGemLevel`: now PLACEHOLDER (every tier 1; was 850 summed) — `weightsPlaceholder` on the mod
 
 ### Belts
@@ -185,7 +184,6 @@ Rows: Body_Armours_dex, Body_Armours_dex_int, Body_Armours_int, Body_Armours_str
 
 - [essence] ranges `IncreasedLife`: 2/3 tiers — ilvl 46 [[85,99]]→[[100,119]], ilvl 54 [[100,119]]→[[120,139]]
 - ranges `IncreasedLife`: 9/13 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+6)
-- weights `EnergyShieldRegeneration`: now PLACEHOLDER (every tier 1; was 3 summed) — `weightsPlaceholder` on the mod _(Body_Armours_dex_int, Body_Armours_int, Body_Armours_str_int)_
 
 ### Boots
 
@@ -226,28 +224,10 @@ Rows: Bucklers.
 
 Rows: Crest_Shields.
 
-- [desecrated] removed suffix `ChanceToTakeCriticalStrike` "Hits have #% reduced Critical Hit Chance against you" (1 tier, item level 65–65)
-- [desecrated] removed suffix `ColdAndChaosDamageResistance` "+#% to Cold and Chaos Resistances" (1 tier, item level 65–65)
-- [desecrated] removed suffix `Dexterity` "+# to Dexterity and Intelligence" (1 tier, item level 65–65)
-- [desecrated] removed suffix `FireAndChaosDamageResistance` "+#% to Fire and Chaos Resistances" (1 tier, item level 65–65)
-- [desecrated] removed suffix `GainManaOnBlock` "# Mana gained when you Block" (1 tier, item level 65–65)
-- [desecrated] removed suffix `LightningAndChaosDamageResistance` "+#% to Lightning and Chaos Resistances" (1 tier, item level 65–65)
-- [desecrated] removed suffix `MaximumBlockChance` "+#% to maximum Block chance" (1 tier, item level 65–65)
-- [desecrated] removed suffix `MaximumResistances` "+1% to all maximum Resistances" (1 tier, item level 65–65)
-- [desecrated] removed suffix `PercentDamageGoesToMana` "#% of Damage taken Recouped as Mana" (1 tier, item level 65–65)
-- [desecrated] removed suffix `ReducedCurseEffect` "#% reduced effect of Curses on you" (1 tier, item level 65–65)
-- [desecrated] removed suffix `Strength` "+# to Strength and Dexterity" (1 tier, item level 65–65)
-- [desecrated] removed suffix `Strength` "+# to Strength and Intelligence" (1 tier, item level 65–65)
-- [essence] removed prefix `EssenceAbyss` "Mark of the Abyssal Lord" (1 tier, item level 1–1)
-- [essence] removed prefix `IncreasedLife` "+# to maximum Life" (3 tiers, item level 16–54)
-- [essence] removed prefix `IncreasedShieldBlockPercentage` "#% increased Block chance" (1 tier, item level 33–33)
-- [essence] removed prefix `LocalRunicWardPercent` "#% increased Runic Ward" (1 tier, item level 25–25)
-- [essence] removed suffix `ChaosResistance` "+#% to Chaos Resistance" (3 tiers, item level 16–56)
-- [essence] removed suffix `ColdResistance` "+#% to Cold Resistance" (3 tiers, item level 14–60)
-- [essence] removed suffix `FireResistance` "+#% to Fire Resistance" (3 tiers, item level 12–60)
-- [essence] removed suffix `GainFlatLifeOnBlock` "Recover # Runic Ward when you Block" (1 tier, item level 13–13)
-- [essence] removed suffix `LightningResistance` "+#% to Lightning Resistance" (3 tiers, item level 13–60)
-- [essence] removed suffix `SummonTotemCastSpeed` "#% increased Totem Placement speed" (1 tier, item level 45–45)
+- [desecrated] added suffix `ElementalDamageTakenRecoupedAsEnergyShield` "#% of Elemental Damage taken Recouped as Energy Shield" (1 tier, item level 65–65)
+- [desecrated] added suffix `EnergyShieldRechargeRateIfBlockedRecently` "#% increased Energy Shield Recharge Rate if you've Blocked Recently" (1 tier, item level 65–65)
+- [desecrated] added suffix `ParriedDebuff` "#% increased Parried Debuff Duration" (1 tier, item level 65–65)
+- [desecrated] added suffix `ParriedDebuff` "#% increased Parried Debuff Magnitude" (1 tier, item level 65–65)
 - ranges `IncreasedLife`: 7/11 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+4)
 
 ### Crossbows
@@ -384,7 +364,6 @@ Rows: Quivers.
 - tiers `ColdDamage`: 9→8, item levels dropped [75]
 - tiers `FireDamage`: 9→8, item levels dropped [75]
 - tiers `LightningDamage`: 9→8, item levels dropped [75]
-- weights `AdditionalArrows`: now PLACEHOLDER (every tier 1; was 2 summed) — `weightsPlaceholder` on the mod
 
 ### Rings
 
@@ -398,7 +377,6 @@ Rows: Rings.
 - ranges `IncreasedChaosDamage`: 6/6 tiers — ilvl 8 [[3,7]]→[[8,12]], ilvl 16 [[8,12]]→[[13,17]], ilvl 33 [[13,17]]→[[18,22]], … (+3)
 - ranges `IncreasedLife`: 4/8 tiers — ilvl 33 [[60,69]]→[[60,79]], ilvl 38 [[70,84]]→[[80,99]], ilvl 46 [[85,99]]→[[100,119]], … (+1)
 - ranges `LightningDamagePercentage`: 6/6 tiers — ilvl 8 [[3,7]]→[[8,12]], ilvl 16 [[8,12]]→[[13,17]], ilvl 33 [[13,17]]→[[18,22]], … (+3)
-- weights `IncreasedCastSpeed`: now PLACEHOLDER (every tier 1; was 5 summed) — `weightsPlaceholder` on the mod
 
 ### Sceptres
 
@@ -598,7 +576,7 @@ Names a player can hold (`bases` in base_items.json). Rows not listed are unchan
 ## Essences (essences.json)
 
 - Distinct essences 38 → 38. New: none. Gone: none.
-- Forced-mod links (essence × level × mod id): 1514 → 1592.
+- Forced-mod links (essence × level × mod id): 1514 → 1612.
 - No essence gained or lost a level (Lesser / Normal / Greater / Perfect).
 
 ## Rune pools

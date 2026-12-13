@@ -44,8 +44,14 @@ export function shipModsFile(file: ModsFile): ModsFile {
       // SHIPPED, unlike `codes`: the picker has to know which rune offers a modifier to show it only
       // when that rune is ticked, and that decision happens in the browser.
       ...(m.rune ? { rune: m.rune } : {}),
+      // SHIPPED: the app says which odds are estimates (`assumedWeightsFor`), so the marks that
+      // tools/refresh/infer_weights.mjs writes must reach the browser. Absent on every real weight.
+      ...(m.weightsAssumed ? { weightsAssumed: true as const } : {}),
       text: m.text,
-      tiers: m.tiers.map((t): Tier => ({ name: t.name, ilvl: t.ilvl, weight: t.weight, ranges: t.ranges })),
+      tiers: m.tiers.map((t): Tier => ({
+        name: t.name, ilvl: t.ilvl, weight: t.weight, ranges: t.ranges,
+        ...(t.weightSource ? { weightSource: t.weightSource } : {}),
+      })),
     })),
   };
 }

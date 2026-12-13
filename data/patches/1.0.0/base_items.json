@@ -135,7 +135,8 @@
             "Amulets/PerfectEssence_DamageTakenGainedAsLife"
           ]
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Belts",
@@ -233,7 +234,8 @@
             "Belts/PerfectEssence_FireDamageTakenRecoupedAsLife"
           ]
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Body_Armours_dex",
@@ -2001,7 +2003,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Bucklers",
@@ -2203,14 +2206,44 @@
         },
         "desecrated": {
           "prefixes": [],
-          "suffixes": []
+          "suffixes": [
+            "Crest_Shields/Desecrated_FireAndChaosDamageResistance",
+            "Crest_Shields/Desecrated_Strength",
+            "Crest_Shields/Desecrated_ReducedCurseEffect",
+            "Crest_Shields/Desecrated_MaximumResistances",
+            "Crest_Shields/Desecrated_ColdAndChaosDamageResistance",
+            "Crest_Shields/Desecrated_Dexterity",
+            "Crest_Shields/Desecrated_PercentDamageGoesToMana",
+            "Crest_Shields/Desecrated_GainManaOnBlock",
+            "Crest_Shields/Desecrated_LightningAndChaosDamageResistance",
+            "Crest_Shields/Desecrated_Strength_2",
+            "Crest_Shields/Desecrated_ChanceToTakeCriticalStrike",
+            "Crest_Shields/Desecrated_MaximumBlockChance",
+            "Crest_Shields/Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
+            "Crest_Shields/Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
+            "Crest_Shields/Desecrated_ParriedDebuff",
+            "Crest_Shields/Desecrated_ParriedDebuff_2"
+          ]
         },
         "essence": {
-          "prefixes": [],
-          "suffixes": []
+          "prefixes": [
+            "Crest_Shields/Essence_IncreasedLife",
+            "Crest_Shields/PerfectEssence_IncreasedShieldBlockPercentage",
+            "Crest_Shields/PerfectEssence_EssenceAbyss",
+            "Crest_Shields/PerfectEssence_LocalRunicWardPercent"
+          ],
+          "suffixes": [
+            "Crest_Shields/Essence_ChaosResistance",
+            "Crest_Shields/Essence_FireResistance",
+            "Crest_Shields/Essence_ColdResistance",
+            "Crest_Shields/Essence_LightningResistance",
+            "Crest_Shields/PerfectEssence_GainFlatLifeOnBlock",
+            "Crest_Shields/PerfectEssence_SummonTotemCastSpeed"
+          ]
         }
       },
-      "weightsPlaceholder": true
+      "weightsPlaceholder": true,
+      "weightsAssumed": true
     },
     {
       "id": "Crossbows",
@@ -2345,7 +2378,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Daggers",
@@ -2460,7 +2494,8 @@
           ]
         }
       },
-      "weightsPlaceholder": true
+      "weightsPlaceholder": true,
+      "weightsAssumed": true
     },
     {
       "id": "Foci",
@@ -2588,7 +2623,8 @@
             "Foci/PerfectEssence_IncreasedCastSpeed"
           ]
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Gloves_dex",
@@ -2744,7 +2780,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Gloves_dex_int",
@@ -2898,7 +2935,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Gloves_int",
@@ -3057,7 +3095,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Gloves_str",
@@ -3215,7 +3254,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Gloves_str_dex",
@@ -3369,7 +3409,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Gloves_str_int",
@@ -3523,7 +3564,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Helmets_dex",
@@ -4498,7 +4540,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "OneHand_Swords",
@@ -4618,7 +4661,8 @@
           ]
         }
       },
-      "weightsPlaceholder": true
+      "weightsPlaceholder": true,
+      "weightsAssumed": true
     },
     {
       "id": "Quarterstaves",
@@ -4748,7 +4792,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Quivers",
@@ -5014,7 +5059,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Spears",
@@ -5153,7 +5199,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Staves",
@@ -5260,7 +5307,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Staves_chaos",
@@ -5349,7 +5397,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Staves_cold",
@@ -5440,7 +5489,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Staves_fire",
@@ -5531,7 +5581,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Staves_lightning",
@@ -5622,7 +5673,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Staves_physical",
@@ -5711,7 +5763,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Tablets_overseer",
@@ -6014,7 +6067,8 @@
           ]
         }
       },
-      "weightsPlaceholder": true
+      "weightsPlaceholder": true,
+      "weightsAssumed": true
     },
     {
       "id": "Tower_Shields",
@@ -6143,7 +6197,8 @@
           ]
         }
       },
-      "weightsPlaceholder": true
+      "weightsPlaceholder": true,
+      "weightsAssumed": true
     },
     {
       "id": "TwoHand_Maces",
@@ -6286,7 +6341,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "TwoHand_Swords",
@@ -6411,7 +6467,8 @@
           ]
         }
       },
-      "weightsPlaceholder": true
+      "weightsPlaceholder": true,
+      "weightsAssumed": true
     },
     {
       "id": "Wands",
@@ -6519,7 +6576,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Wands_chaos",
@@ -6610,7 +6668,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Wands_cold",
@@ -6701,7 +6760,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Wands_fire",
@@ -6793,7 +6853,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Wands_lightning",
@@ -6884,7 +6945,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Wands_physical",
@@ -6974,7 +7036,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     }
   ]
 }

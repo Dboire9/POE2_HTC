@@ -6,6 +6,9 @@
 #   2b. fetch_poe2db.mjs-> download each poe2db class page the roster needs, once, politely (cached)
 #   3. apply_weights.mjs-> overlay poe2db community spawn weights (DropChance) onto them
 #   4. apply_pools.mjs  -> build the essence + desecrated pools from poe2db (+ essences.json)
+#   4b. infer_weights.mjs -> infer the weights poe2db has not published yet (placeholder tiers only; a real
+#                          poe2db weight always wins), marked weightSource / weightsAssumed. After
+#                          apply_pools (it builds the pools a class's page lacks), before apply_codes
 #   5. apply_codes.mjs  -> record the game's own modifier ids on crafted tiers, so the streamer gear
 #                          job can resolve a crafted line (it MUST follow apply_pools, which rebuilds
 #                          those pools and would otherwise leave the codes pointing at nothing)
@@ -38,6 +41,9 @@ node "$ROOT/tools/refresh/refresh.mjs"
 node "$ROOT/tools/refresh/fetch_poe2db.mjs"
 node "$ROOT/tools/refresh/apply_weights.mjs"
 node "$ROOT/tools/refresh/apply_pools.mjs"
+# Options of the inference (defaults decided 2026-12-13; 0 turns one off): see infer_weights.mjs.
+POE_UNMATCHED="${POE_UNMATCHED:-keep}" POE_BRIDGE_SIDE="${POE_BRIDGE_SIDE:-1}" POE_CHAIN_INFERRED="${POE_CHAIN_INFERRED:-1}" \
+  node "$ROOT/tools/refresh/infer_weights.mjs"
 node "$ROOT/tools/refresh/apply_codes.mjs"
 node "$ROOT/tools/refresh/apply_tablets.mjs" "$CACHE"
 npx tsx "$ROOT/tools/refresh/apply_runes.mjs"

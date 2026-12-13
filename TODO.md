@@ -1821,6 +1821,29 @@ First step: find which prices moved between the two sheets and why they slow the
 Desecration (a currency now cheap enough to be worth a long loop?). Then decide whether the plan without
 Desecration needs its own longer clock, or the solve a better seed.
 
+## 36. Replace the inferred 1.0.0 weights when poe2db publishes the real ones — OPEN, 2026-12-13
+
+`data/patches/1.0.0/` ships weights poe2db had not published: 456 tiers on One Hand Swords, Two Hand Swords
+and Daggers (438 from other weapons, 18 from weights those weapons themselves inferred), 127 on rewritten mods
+(71 same slot, 56 that moved between prefix and suffix, from 0.5.0), 425 on Tower Shields, Targes and Crest
+Shields (from 0.5.0; Crest's 26 pool mods built), and 124 tiers in 60 mods kept at weight 1 with no source
+(`placeholder:no-counterpart`: unknown, not estimated). All are marked (`weightSource`, `weightsAssumed`) and the app says the
+odds on those bases are estimates. Nothing needs editing when poe2db catches up; the work is noticing.
+
+**How to check.** Fetch the poe2db class pages again (delete `tools/refresh/cache/poe2db/*.html`, or just the
+placeholder classes: `OneHand_Swords`, `TwoHand_Swords`, `Daggers`, `Tower_Shields`, `Targes`, `Crest_Shields`,
+`Wands`, `Staves`, `Gloves_*`), run `tools/refresh/run.sh`, and read the counts `infer_weights.mjs` prints (they
+are also in `docs/refresh-1.0.0-inferred-weights.md`). Done when `tiers inferred per rule` is empty and
+`bases flagged weightsAssumed` says `(none)`; the `weightsPlaceholder` flags on the mods are the other signal.
+The marks vanish class by class as pages gain weights, so a partial publish is a smaller list, not a failure.
+Then look at what changed: the diff report compares against 0.5.0, so compare the new weights with the inferred
+ones in `git diff data/patches/1.0.0/mods.json` and note where the inference was wrong by more than 2x in
+`docs/validation.md` (that is the evidence for the next time a class is new).
+
+Decided 2026-12-13: `POE_BRIDGE_SIDE` and `POE_CHAIN_INFERRED` are on by default (set to 0 to switch off), and
+the four desecrated mods RePoE offers Crest Shields are added. Left for when real weights arrive: the 60
+no-counterpart mods.
+
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 
 The definition written on 2026-09-01 was: §7 the docs describe the app that exists, §8 prices refresh

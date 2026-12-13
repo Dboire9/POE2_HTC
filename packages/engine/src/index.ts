@@ -5,6 +5,8 @@ export type {
 export { CURRENCY_FLOOR, TABLET_CATEGORY } from './types.ts';
 
 export { resolveMod, modTierWeight, poolTotalWeight, itemFamilies, familyAvailable, familiesOf, excluded } from './pool.ts';
+export { assumedWeightsFor, modAssumed, modUnknown } from './assumedWeights.ts';
+export type { AssumedWeights } from './assumedWeights.ts';
 export { baseNameIndex, findBase, findBaseInName } from './baseLookup.ts';
 export type { BaseMatch } from './baseLookup.ts';
 export { resolveMods, linesOf } from './resolveMods.ts';

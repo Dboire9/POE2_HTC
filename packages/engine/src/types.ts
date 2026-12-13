@@ -22,6 +22,13 @@ export interface Tier {
   /** Read by `valueRatio` (alternatives.ts) to rank how much of the asked-for stat a relaxed tier
    * still guarantees — solver data, not decoration, despite also feeding the picker's labels. */
   readonly ranges: readonly (readonly number[])[];
+  /**
+   * Present only on a tier whose weight did NOT come from poe2db: where it was inferred from
+   * (`inferred:0.5.0-same-base`, `inferred:other-weapons`, …) or `placeholder:no-counterpart` when
+   * nothing could be inferred and poe2db's placeholder 1 was kept. Written by
+   * tools/refresh/infer_weights.mjs; it vanishes by itself when poe2db publishes a real weight.
+   */
+  readonly weightSource?: string;
 }
 
 export interface Mod {
@@ -55,6 +62,8 @@ export interface Mod {
    * rune is chosen — exactly the split `alloy` makes for a currency whose mechanic is unchanged.
    */
   readonly rune?: string;
+  /** Some tier of this mod carries an inferred weight (`Tier.weightSource`) — see `assumedWeightsFor`. */
+  readonly weightsAssumed?: true;
   readonly text: string | null;
   /** Ascending by ilvl: tiers[0] = lowest ilvl (worst), tiers[last] = highest ilvl (best). */
   readonly tiers: readonly Tier[];
@@ -113,6 +122,12 @@ export interface ItemBase {
   };
   /** Absent means the game's own limits — see `ItemLimits` and `limitsOf` (item.ts). */
   readonly limits?: ItemLimits;
+  /**
+   * Some mod in this base's pools carries an inferred weight. Every add's odds depend on the WHOLE
+   * pool's total weight, so this — not just "my target is inferred" — is what makes a craft's odds
+   * estimates. Read it through `assumedWeightsFor` (assumedWeights.ts).
+   */
+  readonly weightsAssumed?: true;
 }
 
 /** A parsed, indexed data snapshot for one patch. The engine takes this — it never does I/O. */

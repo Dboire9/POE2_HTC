@@ -437,6 +437,41 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   showed "1986–2160 Life Regeneration per second" where the game says 33.1–36, and its trade search found
   nothing.
 
+- **A weight poe2db has not published is inferred, marked, and replaced by itself** (2026-12-13,
+  `tools/refresh/infer_weights.mjs`, `inferWeights.mjs`). poe2db had not finished 1.0.0: three new weapon
+  classes and two shield classes read weight 1 everywhere (`weightsPlaceholder` on the base), Crest Shields had
+  no desecrated or essence pools, and 77 rewritten mods read 1 on otherwise-weighted pages (`weightsPlaceholder`
+  on the mod). A tier at 1 beside thousands is not data, and shipping it makes the mod effectively unrollable,
+  so the maintainer decided to infer every placeholder and say so. Order of rules, each recorded per tier in
+  `weightSource`: (1) a rewritten mod takes its 0.5.0 counterpart's weight on the same base, same side and
+  family, by item level, nearest tier at or below where the ladder moved; (2) a new weapon takes the median of
+  the same mod at the same item level on the closest analogue class that has REAL weights (1.0.0 first, 0.5.0
+  after); (3) a renamed shield class takes its 0.5.0 original's weights, and a class whose page lists no
+  desecrated or essence mods gets them from the original where RePoE's 1.0.0 structure has them; (4) anything
+  left keeps weight 1, flagged `placeholder:no-counterpart` (`POE_UNMATCHED=exclude` drops it instead; keep is
+  the default because an excluded mod makes a pasted item that carries it unresolvable; such a target's weight
+  is UNKNOWN, not estimated, and `assumedWeightsFor` reports it as `unknownTargets`). Two extensions are ON by
+  default (2026-12-13, `POE_BRIDGE_SIDE`, `POE_CHAIN_INFERRED`, exported by run.sh): a mod that moved between
+  prefix and suffix takes its 0.5.0 same-text weight (`inferred:0.5.0-other-side`), and a new weapon may take a
+  weight another weapon inferred (`inferred:other-weapons-inferred`).
+  **The replacement rule is the design.** The step runs after `apply_pools.mjs`, looks only at tiers
+  `apply_weights.mjs` flagged from the poe2db page as it is NOW, and clears every mark it ever wrote before it
+  starts. So a tier poe2db weighs for real is never touched; the day a page gains real weights the flag is gone
+  from `apply_weights`, the inferred tags, `weightsAssumed` on the mod and base, and Crest Shields' built pool
+  mods all disappear on the next `run.sh`, with no edit. Two consequences to keep: do not add an inferred
+  number anywhere the step does not own (a hand-edit would survive the refresh as a "real" weight), and do not
+  make the step read its own output as a source (rule 2 refuses a tier that is itself marked; the
+  chain option is the one exception, tagged apart).
+  **The marks, and why the granularity is the base.** `Tier.weightSource`, `Mod.weightsAssumed` and
+  `ItemBase.weightsAssumed` all ship (`shipMods.ts` copies the first two; `base_items.json` is shipped whole).
+  An add's odds are weight(target) / total(pool), so one inferred weight anywhere in the pool moves every
+  target's odds: "this base's pool includes inferred weights" is what the screen must say, with the targets that
+  are themselves inferred named separately. `assumedWeightsFor(data, baseId, targetIds)` returns exactly that
+  and counts both kinds (`hasPlaceholder` for a kept 1). A mod whose 0.5.0 counterpart ALSO weighed 1 on every
+  tier is "confirmed" rather than inferred (poe2db's 1 is 0.5.0's number): 6 mods, nothing tagged, so Rings and
+  Amulets' Cast Speed do not turn their bases into estimates. The browser file grows 50 KB raw, 2.8 KB brotli.
+  Detail, counts and every number: docs/validation.md "Inferred weights for 1.0.0".
+
 ## Reading real items: pastes, profiles, streamer gear
 
 - **CRAFTED TIERS CARRY THE GAME'S OWN MODIFIER IDS, as `tiers[].codes`** — a FILE field like

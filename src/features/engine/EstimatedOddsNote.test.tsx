@@ -9,7 +9,7 @@ import EstimatedOddsNote from './EstimatedOddsNote';
 import FrontierView from './FrontierView';
 import PriceBasisNote from './PriceBasisNote';
 import QuickCurrencyCheck from './QuickCurrencyCheck';
-import { listMods, type EnginePriceBasis, type EngineResult } from '../../lib/engine';
+import { listBases, listMods, type EnginePriceBasis, type EngineResult } from '../../lib/engine';
 
 // What the screen says when the odds of a craft rest on weights poe2db has not published for the patch. The
 // claims are enforced by the data's own tags (`weightSource` on a tier, `weightsAssumed` on a mod and a base),
@@ -172,6 +172,16 @@ describe('where it is drawn', () => {
     expect(container.querySelector(NOTE)).toBeNull();
     expect(container).toHaveTextContent('The odds are estimates, not exact — see the note on this base.');
     expect(container).not.toHaveTextContent(/odds are exact/);
+  });
+
+  // The base picker's hint reads this flag; it comes from the same tags as the note, base by base.
+  it('flags each base in the picker list exactly where the note would show', () => {
+    for (const b of listBases(data)) {
+      expect(b.oddsEstimated ?? false).toBe(assumedWeightsFor(data, b.id).poolAssumed);
+    }
+    const flag = new Map(listBases(data).map((b) => [b.id, b.oddsEstimated ?? false]));
+    expect(flag.get('TwoHand_Swords')).toBe(true);
+    expect(flag.get('Rings')).toBe(false);
   });
 
   it('is absent from the step routes of a base poe2db weighs, which still say exact', () => {

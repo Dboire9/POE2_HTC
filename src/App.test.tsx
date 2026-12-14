@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // A stand-in for EngineLab that holds state the way the real one does (a computed plan, an in-flight
@@ -25,7 +25,10 @@ vi.mock('./features/engine/EngineLab', async () => {
 
 // The shipped flag changes by hand when a league settles, so the App test pins its own.
 vi.mock('../data/notice.json', () => ({
-  default: { leagueLaunch: { enabled: true, text: 'New league: prices will be updated about 8 hours after launch, then every hour.' } },
+  default: {
+    leagueLaunch: { enabled: true, text: 'New league: prices will be updated about 8 hours after launch, then every hour.' },
+    update: { enabled: true, id: 'test-update', badge: 'New', text: 'The game data is now patch 9.9.9.', newCategories: [] },
+  },
 }));
 
 import App from './App';
@@ -40,12 +43,23 @@ afterEach(() => { window.location.hash = ''; });
 describe('the league notice', () => {
   it('sits above the lab and the guide, on every tab', () => {
     render(<App />);
-    const notice = screen.getByRole('status');
+    const notice = screen.getAllByRole('status').find((n) => n.textContent?.includes('New league'))!;
     expect(notice).toHaveTextContent('New league: prices will be updated about 8 hours after launch, then every hour.');
     // Before the lab in the document, and not inside the lab's hideable wrapper.
     expect(notice.compareDocumentPosition(screen.getByText('the crafting lab')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('the crafting lab').closest('[hidden]')).toBeNull();
     expect(notice.closest('[hidden]')).toBeNull();
+  });
+
+  it('shows the update notice beside it, with its badge, each dismissed on its own', async () => {
+    const user = userEvent.setup();
+    window.localStorage.clear();
+    render(<App />);
+    const update = screen.getAllByRole('status').find((n) => n.textContent?.includes('patch 9.9.9'))!;
+    expect(update).toHaveTextContent(/^NewThe game data is now patch 9\.9\.9\.×$/);
+    await user.click(within(update).getByRole('button', { name: 'Dismiss this notice' }));
+    expect(screen.queryByText('The game data is now patch 9.9.9.')).toBeNull();
+    expect(screen.getByText('New league: prices will be updated about 8 hours after launch, then every hour.')).toBeInTheDocument();
   });
 });
 

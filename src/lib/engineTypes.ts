@@ -10,6 +10,11 @@ export interface EngineBase {
   readonly id: string;
   readonly name: string;
   readonly category: string;
+  /**
+   * Some of this base's modifier weights are estimates (`assumedWeightsFor(...).poolAssumed`): poe2db had
+   * not published them for the patch. The base picker says so before any craft is computed.
+   */
+  readonly oddsEstimated?: boolean;
 }
 
 /** One selectable tier of a mod, presented best-first (`display` 1 = T1 = best). */

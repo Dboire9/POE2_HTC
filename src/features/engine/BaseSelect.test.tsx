@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import BaseSelect from './BaseSelect';
+import BaseSelect, { BaseOddsHint } from './BaseSelect';
 import type { EngineBase } from '../../lib/engine';
 
 // The picker splits on ONE axis per category: attributes (armour) or spell element (wands, staves).
@@ -79,5 +79,28 @@ describe('BaseSelect — spell-element variants', () => {
   it('shows no variant menu for a category with one base', () => {
     render(<BaseSelect bases={[base('Amulets', 'Amulets')]} value="Amulets" onChange={vi.fn()} />);
     expect(screen.queryByRole('combobox', { name: /Variant/i })).toBeNull();
+  });
+});
+
+describe('BaseSelect — what a game-data update added', () => {
+  const BASES: EngineBase[] = [
+    { id: 'TwoHand_Swords', name: 'TwoHand_Swords', category: 'TwoHand_Swords', oddsEstimated: true },
+    { id: 'Rings', name: 'Rings', category: 'Rings' },
+  ];
+
+  // From data/notice.json: the marks stand while its update notice is on.
+  it('marks a category the update added as new, and no other', () => {
+    render(<BaseSelect bases={BASES} value="Rings" onChange={vi.fn()} />);
+    const menu = screen.getByRole('combobox', { name: /Base/i });
+    expect(within(menu).getByRole('option', { name: 'Two Hand Swords — new' })).toBeInTheDocument();
+    expect(within(menu).getByRole('option', { name: 'Rings' })).toBeInTheDocument();
+  });
+
+  it('says the odds are estimated as soon as such a base is picked, and not on a base poe2db weighs', () => {
+    const { rerender } = render(<BaseOddsHint bases={BASES} value="TwoHand_Swords" />);
+    expect(document.querySelector('[data-note="base-estimated"]')).toHaveTextContent(
+      'Odds on this base are estimated: poe2db has not published all of its modifier weights for this game patch yet.');
+    rerender(<BaseOddsHint bases={BASES} value="Rings" />);
+    expect(document.querySelector('[data-note="base-estimated"]')).toBeNull();
   });
 });

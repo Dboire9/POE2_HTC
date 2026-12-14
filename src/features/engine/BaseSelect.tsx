@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import type { EngineBase } from '../../lib/engine';
+import notices from '../../../data/notice.json';
 
 // Two-level base picker: a CATEGORY menu (Helmets, Body Armours, Wands, …) plus a VARIANT menu that
 // appears only when the category has attribute variants (the armour/shield Str/Dex/Int splits). Weapons
@@ -9,6 +10,14 @@ import type { EngineBase } from '../../lib/engine';
 const selectCls =
   'h-9 rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
 const labelCls = 'text-xs font-semibold uppercase tracking-wider text-muted-foreground';
+
+/**
+ * The categories a game-data update added, marked "new" in the menu while its notice is on. They come from
+ * `data/notice.json` (`update.newCategories`), so the marks and the notice that explains them go together.
+ */
+const NEW_CATEGORIES: ReadonlySet<string> = new Set(
+  notices.update?.enabled ? notices.update.newCategories ?? [] : [],
+);
 
 // "Body_Armours" -> "Body Armours"; "OneHand_Maces" -> "One Hand Maces".
 function categoryLabel(category: string): string {
@@ -108,7 +117,9 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
       <label className="flex flex-col gap-1">
         <span className={labelCls}>Base</span>
         <select className={`${selectCls} min-w-44`} value={category} onChange={(e) => selectCategory(e.target.value)}>
-          {categories.map((c) => <option key={c} value={c}>{categoryLabel(c)}</option>)}
+          {categories.map((c) => (
+            <option key={c} value={c}>{categoryLabel(c)}{NEW_CATEGORIES.has(c) ? ' — new' : ''}</option>
+          ))}
         </select>
       </label>
       {variants.length > 1 && (
@@ -132,5 +143,20 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
     </>
   );
 };
+
+/**
+ * Says so, before anything is computed, when the picked base's odds rest on estimated weights: a player
+ * choosing a base should know. Each tab draws it inside the picker's row as a line of its own (`basis-full`)
+ * right before the runes, so it sits under the base's fields: that row also holds the runes, the effort and
+ * the buttons, and placed last in it the line ended up below "Find plans", off the first screen.
+ * The flag is the same tag EstimatedOddsNote reads under every cost (`listBases`, `oddsEstimated`).
+ */
+export const BaseOddsHint: React.FC<{ readonly bases: readonly EngineBase[]; readonly value: string }> = ({ bases, value }) =>
+  bases.find((b) => b.id === value)?.oddsEstimated ? (
+    <p data-note="base-estimated" className="basis-full -my-2 text-[11px] text-amber-700 dark:text-amber-300">
+      Odds on this base are estimated: poe2db has not published all of its modifier weights for this game
+      patch yet.
+    </p>
+  ) : null;
 
 export default BaseSelect;

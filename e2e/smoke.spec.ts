@@ -66,6 +66,28 @@ test('1 — cold load: the page comes up with no console errors and no CSP refus
   expect(errors, 'console errors and uncaught exceptions').toEqual([]);
 });
 
+test('1b — a base with estimated odds says so under the picker, on both gear tabs, before any compute', async ({ page }) => {
+  await page.goto('/');
+  await waitForReady(page);
+  const hint = page.locator('[data-note="base-estimated"]');
+  const pick = async (cat: string) => page.getByRole('combobox', { name: /base/i }).first().selectOption(cat);
+  await pick('TwoHand_Swords');
+  await expect(hint).toBeVisible();
+  // Under the base's fields and above the runes and Find plans — not after the buttons, where it first
+  // landed, below the first screen.
+  const hintBox = (await hint.boundingBox())!;
+  expect(hintBox.y).toBeGreaterThan((await page.getByRole('combobox', { name: /base/i }).first().boundingBox())!.y);
+  expect(hintBox.y).toBeLessThan((await page.getByText('Runes socketed').first().boundingBox())!.y);
+  expect(hintBox.y).toBeLessThan((await page.getByRole('button', { name: 'Find plans' }).boundingBox())!.y);
+  await pick('Rings');
+  await expect(hint).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'I have an item' }).click();
+  await waitForReady(page);
+  await pick('Daggers');
+  await expect(hint).toBeVisible();
+});
+
 test('2 — lab compute: a craft solves in the Worker and renders a cost', async ({ page }) => {
   const errors = watchForErrors(page);
   await page.goto('/');

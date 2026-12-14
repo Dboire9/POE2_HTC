@@ -12,6 +12,7 @@ import WhatNext, { WHAT_NEXT_PANEL_ID } from './features/engine/WhatNext';
 import { version } from '../package.json';
 import { useIsGuide } from './lib/guideRoute';
 import LeagueNotice from './features/engine/LeagueNotice';
+import notices from '../data/notice.json';
 
 // The guide is ~30 kB of prose that most visits never open, and the entry chunk is the thing
 // `preloadPatchData` exists to keep small — so it loads on demand, like the Sentry SDK.
@@ -129,6 +130,7 @@ export default function App() {
         {/* Above the guide and the lab alike, so it shows on every tab and on the guide page. Turned on
             and off in data/notice.json (LeagueNotice). */}
         <LeagueNotice />
+        <LeagueNotice notice={notices.update} />
         {showGuide && (
           <Suspense fallback={<p className="text-xs text-muted-foreground">Loading the guide…</p>}>
             <GuidePage />

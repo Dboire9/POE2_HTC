@@ -11,6 +11,12 @@ Since 1.2.0 (2026-11-15).
 
 ### Added
 
+- **What the 1.0.0 update brought, said on the site.** A notice marked "New" at the top of every tab names the
+  new classes — One Hand Swords, Two Hand Swords, Daggers, and Shields split into Tower Shields, Targes and
+  Crest Shields — and says that poe2db has not published every 1.0.0 weight, so the odds on the bases
+  concerned are estimated. The new classes read "— new" in the Base menu, and a base with estimated weights
+  says so as soon as you pick it. Both are switched off with the notice, in `data/notice.json`.
+
 - **A notice while a new league launches.** A line at the top of every tab: "New league: prices will be
   updated about 8 hours after launch, then every hour." You can dismiss it; it is switched on and off in
   `data/notice.json` without a code change. "Every hour" is the price bot's schedule; "about 8 hours" is the

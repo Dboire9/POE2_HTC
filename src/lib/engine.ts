@@ -9,6 +9,7 @@
 
 import { indexPatch, type BasesFile, type ModsFile } from '../../packages/engine/src/indexPatch.ts';
 import { resolveMod } from '../../packages/engine/src/pool.ts';
+import { assumedWeightsFor } from '../../packages/engine/src/assumedWeights.ts';
 import { runeOpportunity } from '../../packages/engine/src/runeConvert.ts';
 import { withRunes, usesAssumedPool } from '../../packages/engine/src/runes.ts';
 import type { RuneOpportunity } from '../../packages/engine/src/runeConvert.ts';
@@ -190,6 +191,8 @@ export function listBases(data: PatchData): EngineBase[] {
     // how a player recognises the item in their stash and is not derivable from the id at all.
     .map((b): EngineBase => ({
       id: b.id, name: b.name && b.name !== b.id ? b.name : prettyName(b.id), category: b.category,
+      // Read from the data's own tags, the same as EstimatedOddsNote, so the two can never disagree.
+      ...(assumedWeightsFor(data, b.id).poolAssumed ? { oddsEstimated: true } : {}),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

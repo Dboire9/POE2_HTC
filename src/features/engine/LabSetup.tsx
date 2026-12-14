@@ -5,7 +5,7 @@ import { SearchEffort, SearchEffortHint } from './SearchEffort';
 import RunePicker from './RunePicker';
 import SolveProgress from './SolveProgress';
 import CurrencyExclusions from './CurrencyExclusions';
-import BaseSelect from './BaseSelect';
+import BaseSelect, { BaseOddsHint } from './BaseSelect';
 import ModColumn from './ModColumn';
 import { selectCls } from './ui';
 import type { LabCraft } from './useLabCraft';
@@ -60,6 +60,8 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             />
           </label>
         )}
+        {/* A line of its own (basis-full) between the base's fields and the runes. */}
+        <BaseOddsHint bases={bases} value={baseId} />
         <RunePicker category={category} value={runes} onChange={setRunes} />
         <SearchEffort />
         <div className="flex-1" />

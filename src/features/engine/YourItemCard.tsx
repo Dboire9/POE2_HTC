@@ -4,7 +4,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { modTextAtTier } from '../../lib/engineMap';
 import { importToItem } from '../../lib/importItem';
-import BaseSelect from './BaseSelect';
+import BaseSelect, { BaseOddsHint } from './BaseSelect';
 import RunePicker from './RunePicker';
 import PasteItem from './PasteItem';
 import BuilderColumn from './BuilderColumn';
@@ -42,6 +42,8 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
             <option value="magic">Magic (1 + 1)</option>
           </select>
         </label>
+        {/* A line of its own (basis-full) between the base's fields and the runes. */}
+        <BaseOddsHint bases={bases} value={baseId} />
         <RunePicker category={category} value={runes} onChange={setRunes} />
         <div className="flex-1" />
         {/* The Lab tab has had one of these since it shipped and this tab never did, so the only way

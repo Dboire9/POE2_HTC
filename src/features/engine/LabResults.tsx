@@ -187,6 +187,8 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       {result && !runErr && market && (!foldRoutes || showRoutes) && (
         <FrontierView
           result={result} odds={odds}
+          // The true-cost card above carries the same note; once is enough.
+          oddsNoteAbove={Boolean(markov && !runErr && markov.applicable && markov.feasible)}
           priceBasis={engine ? priceBasis(engine) : undefined}
           // Behind the fold it is named as the button names it, as on the Item tab.
           {...(foldRoutes ? { title: 'Step-by-step routes (per-plan view)' } : {})}

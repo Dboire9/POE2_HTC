@@ -130,6 +130,8 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
       {plan && !planErr && (!trueCostAnswered || showRoutes) && (
         <FrontierView
           odds={odds}
+          // The true-cost card above carries the same note; once is enough.
+          oddsNoteAbove={Boolean(markov?.applicable && markov.feasible)}
           priceBasis={engine ? priceBasis(engine) : undefined}
           result={plan}
           title="Step-by-step routes (per-plan view)"

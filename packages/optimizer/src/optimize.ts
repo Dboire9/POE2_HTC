@@ -37,12 +37,22 @@ export function currencyAtPosition(pos: number): AddCurrency {
  * The currency for a random add given the item's current (rarity, mod count) — state-driven so it
  * stays correct when essence steps (which jump the item to rare) are interleaved:
  *   normal → transmute; magic w/1 mod → augment; magic w/2+ → regal; rare → exalt.
+ *
+ * …except a Magic item holding one mod on the SAME side as the one being added. A Magic item carries at
+ * most one prefix and one suffix, so an Augmentation there can only add the OTHER side: the step had no
+ * legal outcome, every ordering of a target with no mod on the far side (two prefixes, say) scored 0,
+ * and the step routes said "no achievable plan" under a true cost that had found one (2026-12-14). A
+ * Regal draws from both sides and makes the item Rare, which is the route a player takes.
  */
-function nextAddCurrency(rarity: Rarity, modCount: number): AddCurrency {
+function nextAddCurrency(rarity: Rarity, modCount: number, sameSideAsMagicMod = false): AddCurrency {
   if (rarity === 'normal') return 'transmute';
-  if (rarity === 'magic') return modCount <= 1 ? 'augment' : 'regal';
+  if (rarity === 'magic') return modCount <= 1 && !sameSideAsMagicMod ? 'augment' : 'regal';
   return 'exalt';
 }
+
+/** Whether `id` sits on the same side as the one mod already on a Magic item (`placed[0]`). */
+const sameSideAsFirst = (data: PatchData, placed: readonly string[], id: string): boolean =>
+  placed.length === 1 && resolveMod(data, placed[0]!).type === resolveMod(data, id).type;
 
 export interface OptimizedPlan {
   readonly steps: readonly PlanStep[];
@@ -136,12 +146,12 @@ function buildSteps(data: PatchData, order: readonly string[], essences: Readonl
   const steps: PlanStep[] = [];
   let rarity: Rarity = 'normal';
   let modCount = 0;
-  for (const id of order) {
+  for (const [k, id] of order.entries()) {
     if (essences.has(id)) {
       steps.push({ currency: 'essence', add: id });
       rarity = 'rare';
     } else {
-      const currency = nextAddCurrency(rarity, modCount);
+      const currency = nextAddCurrency(rarity, modCount, rarity === 'magic' && sameSideAsFirst(data, order.slice(0, k), id));
       steps.push({ currency, add: id });
       if (currency === 'transmute') rarity = 'magic';
       else if (currency === 'regal') rarity = 'rare';
@@ -260,8 +270,10 @@ function buildParetoSteps(
   bossOk: boolean,
 ): PlanStep[][] {
   // No `tier`: this builds a SKELETON, and the orb strength on it is `leverOptions`' to decide.
-  const addStep = (id: string, rarity: Rarity, modCount: number): PlanStep =>
-    ({ currency: nextAddCurrency(rarity, modCount), add: id, minTierIndex: tierOf.get(id) ?? 0 });
+  const addStep = (id: string, rarity: Rarity, modCount: number, placed: readonly string[]): PlanStep => ({
+    currency: nextAddCurrency(rarity, modCount, rarity === 'magic' && sameSideAsFirst(data, placed, id)),
+    add: id, minTierIndex: tierOf.get(id) ?? 0,
+  });
 
   /**
    * The walk carries its own state, because a Perfect Essence BRANCHES and the rest of the ordering has
@@ -342,7 +354,7 @@ function buildParetoSteps(
       const omen = bossOk ? desecrationOmenForMod(resolveMod(data, id)) : undefined;
       steps.push(omen ? { currency: 'desecrate', add: id, boss: omen } : { currency: 'desecrate', add: id });
     } else {
-      const step = addStep(id, rarity, modCount);
+      const step = addStep(id, rarity, modCount, placed);
       steps.push(step);
       if (step.currency === 'transmute') rarity = 'magic';
       else if (step.currency === 'regal') rarity = 'rare';

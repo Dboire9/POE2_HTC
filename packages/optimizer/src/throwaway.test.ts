@@ -37,9 +37,25 @@ describe('crafts without a Perfect Essence are untouched', () => {
     identity: Record<string, unknown>; withPerfect: Record<string, ReturnType<typeof frontierSnapshot>>;
   };
 
+  /**
+   * Plans counted since 2026-12-14, where the recording's count no longer holds — the fixture itself is
+   * left as recorded. The add chain used to put an Augmentation second whatever the side, and on a Magic
+   * item holding a prefix an Augmentation can only add a suffix, so every ordering that opened on two
+   * same-side targets had no legal step and was counted as zero plans. It takes a Regal there now
+   * (`nextAddCurrency`, optimize.ts), so those orderings are searched. On every craft here the FRONTIER is
+   * still exactly the recorded one — only the count grew — which the test keeps checking in full.
+   */
+  const searchedSince: Record<string, number> = {
+    'wands, white, tier target': 216,
+    'rings, white, currencies excluded': 108,
+    'wands, white, desecration': 648,
+    'sceptres, white, four targets': 5293,
+  };
   it.each(identityCrafts(data, prices).map((c) => [c.name, c] as const))('%s', (_name, craft) => {
     // Through JSON, as it was recorded: `undefined` fields and number formatting then compare alike.
-    expect(JSON.parse(JSON.stringify(frontierSnapshot(craft.run())))).toEqual(before.identity[craft.name]);
+    const recorded = before.identity[craft.name] as { plansEvaluated: number };
+    const expected = craft.name in searchedSince ? { ...recorded, plansEvaluated: searchedSince[craft.name] } : recorded;
+    expect(JSON.parse(JSON.stringify(frontierSnapshot(craft.run())))).toEqual(expected);
   });
 
   it.each(withPerfectCrafts(data, prices).map((c) => [c.name, c] as const))('%s is never worse', (_name, craft) => {

@@ -57,6 +57,13 @@ Since 1.2.0 (2026-11-15).
 
 ### Fixed
 
+- **Step-by-step routes for targets on one side only.** Two prefixes and no suffix (or the reverse) used to get
+  "No achievable plan — every path scored 0%" under a true expected cost that had found one. The routes put an
+  Orb of Augmentation second, which on a Magic item holding a prefix can only add a suffix; they now take a
+  Regal there.
+- **The estimated-odds note is shown once.** It sat under the true expected cost and again above the step
+  routes; the routes now point at the one above.
+- **The new-league notice is off**, now that the league's prices are in.
 - **Opening the site through Google Translate's web page no longer breaks.** The planner cannot run inside that copy of the page, so it now says so at the top and links to the same page on poe2htc.com, where your browser's own Translate works.
 - **Big crafts with Desecration no longer show a cost many times too high at the default Search effort.**
   A five-top-tier Wand showed "≤ 22.8M ex" at Standard where Exhaustive settles at 970,749 ex: the solver

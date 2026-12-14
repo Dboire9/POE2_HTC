@@ -165,6 +165,15 @@ describe('where it is drawn', () => {
     expect(container).not.toHaveTextContent(/odds are exact/);
   });
 
+  it('is not drawn a second time under a true-cost card that already shows it, and the odds are still not called exact', () => {
+    const { container } = render(
+      <FrontierView result={empty} priceBasis={basis} odds={{ data, baseId: 'TwoHand_Swords', modIds: [] }} oddsNoteAbove />,
+    );
+    expect(container.querySelector(NOTE)).toBeNull();
+    expect(container).toHaveTextContent('The odds are estimates, not exact — see the note on this base.');
+    expect(container).not.toHaveTextContent(/odds are exact/);
+  });
+
   it('is absent from the step routes of a base poe2db weighs, which still say exact', () => {
     const { container } = render(<FrontierView result={empty} priceBasis={basis} odds={{ data, baseId: 'Rings', modIds: [] }} />);
     expect(container.querySelector(NOTE)).toBeNull();

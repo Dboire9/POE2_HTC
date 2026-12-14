@@ -12,7 +12,12 @@ const FrontierView: React.FC<{
   result: EngineResult; title?: string; emptyHint?: React.ReactNode; priceBasis?: EnginePriceBasis;
   /** The base and targets the routes were planned for: says when their odds rest on estimated weights. */
   odds?: OddsSubject;
-}> = ({ result, title, emptyHint, priceBasis, odds }) => {
+  /**
+   * The true-cost card above already shows the estimated-odds note for this same craft. The note is then
+   * not drawn twice on one page; the price line below still says the odds are estimates and points at it.
+   */
+  oddsNoteAbove?: boolean;
+}> = ({ result, title, emptyHint, priceBasis, odds, oddsNoteAbove = false }) => {
   // ONE unit down the column, so the cards can be read by comparing the same figure — which is what a
   // shared unit buys. It was once shared across DIFFERENT quantities too, and on a long-shot craft
   // (expected 1e14 ex, per-attempt 357 ex) that rendered 357 ex as "0.98 div".
@@ -46,7 +51,7 @@ const FrontierView: React.FC<{
       </div>
     </div>
 
-    {odds && <EstimatedOddsNote odds={odds} />}
+    {odds && !oddsNoteAbove && <EstimatedOddsNote odds={odds} />}
     {priceBasis && (
       <PriceBasisNote
         basis={priceBasis} exactOdds={!result.assumedOdds} assumedFrom={result.assumedFrom}

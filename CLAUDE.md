@@ -89,6 +89,22 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 
 ## Writing: UI copy, docs, comments, commit messages
 
+- **Cut the text on screen. The app is data-dense, and a sentence around a number buries it** (a
+  player's report, 2026-12-15). Before adding any visible sentence, try these in order:
+  1. **Nothing:** the number, a label or the layout already says it.
+  2. **A chip or badge** of one to three words: `base free`, `best buy`, `estimated`.
+  3. **An ⓘ** (`InfoTip`, `src/components/ui/info-tip.tsx`) holding the explanation. It opens on tap
+     as well as hover, so phones get it too. Never use a `title=` alone for anything a player needs.
+
+  A visible sentence is kept only when the player must act on it now. When one is kept, it is one
+  short line. A disclosure the rule below requires (an estimated or bound number) still shows on
+  screen, as a chip or badge next to the number with the full sentence in its ⓘ. Shrink it, never drop
+  it. When you touch a screen, shorten what you touch. Example of the change:
+
+  - Before: "Crafting from scratch costs 4.04 ex — the white base counted as free; set Base cost if it
+    is not".
+  - After: "From scratch **4.04 ex** [base free ⓘ]".
+
 - **Never state a game rule you haven't traced to the code or data that enforces it — and never call
   something a planner limit without tracing that either.** If you can't settle it, say it neutrally.
   Both have shipped: a legal filler → annul → desecrate route called impossible, and a real game rule

@@ -7,6 +7,7 @@ import { PREFS_PREFIX } from '../../lib/currencyPrefs';
 import { EFFORT_PRESETS, nextEffort, setEffort } from '../../lib/searchEffort';
 import { bestStart, parsePrice, startOptions, startSizes, type StartOption } from '../../lib/startingItem';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import PolicyGraph from './PolicyGraph';
 import { GearTradeLink } from './GearTradeLink';
 import { slotsOfHolding } from '../../lib/gearTrade';
@@ -113,7 +114,23 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
   const section = (body: React.ReactNode): React.ReactElement => (
     <Card className="p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-bold">Start from an item you buy instead</h3>
+        <h3 className="flex items-center gap-1.5 text-sm font-bold">
+          Start from an item you buy instead
+          <InfoTip label="About starting from a bought item">
+            <p>
+              Buy an item that already has some of the target modifiers, then finish the craft from it. Type
+              what it costs on trade to see whether that beats crafting from scratch.
+            </p>
+            <p>
+              The price sheet has no prices for items with specific modifiers, so the price is yours to type —
+              a dot or a comma both work (0.5 or 0,5).
+            </p>
+            <p>
+              If a bought item goes badly, the plan may drop it and start over from a white base when that is
+              cheaper than fixing it — what you paid is spent either way.
+            </p>
+          </InfoTip>
+        </h3>
         <button
           type="button"
           aria-expanded={!hidden}
@@ -130,9 +147,11 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
 
   if (carved) {
     return section(
-      <p className="text-xs text-muted-foreground">
-        Not available for a craft that starts from fractured modifiers: that item is already the start, so
-        there is no white base for a bought one to replace.
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        Not available when the craft starts from fractured modifiers.
+        <InfoTip label="Why not available">
+          That item is already the start, so there is no white base for a bought one to replace.
+        </InfoTip>
       </p>,
     );
   }
@@ -146,16 +165,18 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
     const next = nextEffort(ranAt);
     return section(
       <>
-        <p className="text-xs text-muted-foreground">
-          Every row here is a cost from the solve above, and that solve stopped before its costs settled —
-          so there is no list to trust yet.
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          The solve stopped before its costs settled.
+          <InfoTip label="Why there is no list">
+            Every row here is a cost from the solve above, so there is no list to trust until it settles.
+          </InfoTip>
         </p>
         {next ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Button size="sm" disabled={computing} onClick={() => { setEffort(next.id); recompute(next.id); }}>
               {computing ? 'Computing…' : `Compute again at ${next.label}`}
             </Button>
-            <span className="text-[11px] text-muted-foreground">{next.hint}</span>
+            <InfoTip label={`About ${next.label}`}>{next.hint}</InfoTip>
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
@@ -170,8 +191,11 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
   if (!markov.applicable || !markov.feasible || markov.restartCost === undefined) return null;
   if (sizes.length === 0) {
     return section(
-      <p className="text-xs text-muted-foreground">
-        With a single target there is nothing to start from: an item already holding it is the finished item.
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        Needs two or more targets.
+        <InfoTip label="Why two targets">
+          With a single target there is nothing to start from: an item already holding it is the finished item.
+        </InfoTip>
       </p>,
     );
   }
@@ -192,22 +216,27 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
 
   return section(
     <>
-      <p className="text-xs text-muted-foreground">
-        Buy an item that already has some of the target modifiers, then finish the craft from it. Type what
-        the item costs on trade to see whether that beats crafting from scratch.
-      </p>
-
-      <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span className="text-muted-foreground">Crafting from scratch costs</span>
+      {/* The figure every row is held against. What it includes is a chip, not a sentence. */}
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <span className="text-muted-foreground">From scratch</span>
         <strong className="text-sm tabular-nums" title={exactExalts(scratch)}>{fmt(scratch)}</strong>
-        {base > 0
-          ? <span className="text-muted-foreground">— a white base ({fmt(base)}) plus the craft</span>
-          : <span className="text-muted-foreground">— the white base counted as free; set <strong>Base cost</strong> if it is not</span>}
+        <span
+          data-chip="base"
+          className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] tabular-nums',
+            base > 0 ? 'border-border text-muted-foreground' : 'border-amber-500/50 text-amber-700 dark:text-amber-300')}
+        >
+          <span>{base > 0 ? `incl. base ${fmt(base)}` : 'base free'}</span>
+          <InfoTip label="What from scratch includes" className="-my-[5px]">
+            {base > 0
+              ? <>A white base ({fmt(base)}) plus the craft.</>
+              : <>The white base is counted as free. Set <strong>Base cost</strong> above if it is not.</>}
+          </InfoTip>
+        </span>
       </p>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
         <div role="group" aria-label="Target modifiers already on the item" className="flex items-center gap-1.5">
-          <span className="text-muted-foreground">Modifiers already on the item</span>
+          <span className="text-muted-foreground">Targets already on it</span>
           {sizes.map((s) => (
             <button
               key={s}
@@ -224,7 +253,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
           ))}
         </div>
         <label className="flex items-center gap-1.5">
-          <span className="text-muted-foreground">Trade prices in</span>
+          <span className="text-muted-foreground">Prices in</span>
           <select
             value={priceUnit.key}
             onChange={(e) => setPriceUnitKey(e.target.value as CostUnit['key'])}
@@ -239,7 +268,15 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[11px] text-muted-foreground">
-              <th className={th}>Item to buy</th>
+              <th className={th}>
+                <span className="inline-flex items-center gap-1.5">
+                  Item to buy
+                  <InfoTip label="About the items listed">
+                    Each row assumes the <strong>rest of the item is empty</strong>: a listing that also carries
+                    modifiers you do not want costs more to finish, because they have to come off first.
+                  </InfoTip>
+                </span>
+              </th>
               <th className={cn(th, 'text-right')} title="The true expected cost of finishing the craft from this item">Cost to finish</th>
               <th className={cn(th, 'text-right')} title="Crafting from scratch minus the cost to finish: pay less than this and you come out ahead">Pay at most</th>
               <th className={cn(th, 'text-right')}>Trade price</th>
@@ -336,25 +373,17 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
         >
           {wins ? (
             <span>
-              Best of the items you priced: <strong>{nameOf(best)}</strong> — {fmt(best.total)} in total,{' '}
-              <strong>{fmt(scratch - best.total)} less</strong> than crafting from scratch.
+              Best buy: <strong>{nameOf(best)}</strong> — {fmt(best.total)},{' '}
+              <strong>saves {fmt(scratch - best.total)}</strong>
             </span>
           ) : (
             <span>
-              None of the items you priced beats crafting from scratch: the cheapest,{' '}
-              <strong>{nameOf(best)}</strong>, comes to {fmt(best.total)}, {fmt(best.total - scratch)} more.
+              Nothing priced beats scratch — cheapest: <strong>{nameOf(best)}</strong>, {fmt(best.total)}
+              {' '}(+{fmt(best.total - scratch)})
             </span>
           )}
         </p>
       )}
-
-      <p className="text-[11px] text-muted-foreground">
-        The price sheet has no prices for items with specific modifiers, so type what you find on trade — a
-        dot or a comma both work (0.5 or 0,5). Each row assumes the <strong>rest of the item is empty</strong>:
-        a listing that also carries modifiers you do not want costs more to finish, because they have to come
-        off first. If a bought item goes badly, the plan may drop it and start over from a white base when
-        that is cheaper than fixing it — what you paid is spent either way.
-      </p>
 
       {picked && (
         <div className="space-y-2 border-t border-border pt-3">
@@ -371,8 +400,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
           </div>
           {worthNothing(picked, scratch) ? (
             <p className="text-[11px] text-amber-700 dark:text-amber-300">
-              From this item the cheapest move is to start over from a white base — it saves nothing over
-              crafting from scratch.
+              Cheapest move from here: start over from a white base.
             </p>
           ) : graph === null || drawn !== chosen ? (
             <p className="text-[11px] text-muted-foreground">Drawing the route…</p>

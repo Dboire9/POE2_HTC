@@ -444,7 +444,7 @@ the answer to *"which item should I start from?"* — on a streamer's gear, **Cr
 takes you straight to it. It is open by default; **Hide** folds it away, and it stays folded on later
 crafts until you click **Show**.
 
-- **Modifiers already on the item** — how many of your targets the item carries (2 to start with).
+- **Targets already on it** — how many of your targets the item carries (2 to start with).
   Magic and Rare items are both listed, each tagged. A Magic item holds at most one prefix and one
   suffix, and its rows only ever carry modifiers an orb rolls — the planner has no other way to put a
   modifier on a Magic item.
@@ -467,6 +467,9 @@ crafts until you click **Show**.
   scratch, or how much more it costs. The rows stay where they are while you type; the cheapest item
   you priced is tagged **best buy**, and a line under the table says whether it beats crafting from
   scratch.
+- **From scratch** — the figure every row is held against, with a chip saying what it includes:
+  **incl. base** and its price, or **base free** when the Base cost field is empty. The longer notes on
+  this section — what each row assumes, and how a bought item can still be dropped — are behind its ⓘ.
 
 Click **Route** on an item to see the route from it: the same graph, starting at *the item you buy* and ending,
 where a roll goes wrong badly enough, at **↺ start over**. Nothing is solved again — switching the

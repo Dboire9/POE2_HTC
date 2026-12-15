@@ -92,7 +92,26 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     expect(within(first).getByText('20 ex')).toBeInTheDocument();
     expect(within(first).getByText('80 ex')).toBeInTheDocument();
     expect(screen.getByText('100 ex')).toBeInTheDocument();
-    expect(screen.getByText(/plus the craft/)).toHaveTextContent('a white base (10 ex) plus the craft');
+    expect(screen.getByText('incl. base 10 ex')).toBeInTheDocument();
+  });
+
+  /** What "from scratch" includes is a chip, and the sentence behind it is one tap away. */
+  it('says what crafting from scratch includes, behind its ⓘ', async () => {
+    const user = userEvent.setup();
+    show();
+    expect(screen.queryByText(/plus the craft/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'What from scratch includes' }));
+    expect(screen.getByRole('note', { name: 'What from scratch includes' }))
+      .toHaveTextContent('A white base (10 ex) plus the craft.');
+  });
+
+  it('marks a free white base, and says how to change it', async () => {
+    const user = userEvent.setup();
+    show(lab({ restartCost: 0 }));
+    expect(screen.getByText('base free')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'What from scratch includes' }));
+    expect(screen.getByRole('note', { name: 'What from scratch includes' }))
+      .toHaveTextContent('The white base is counted as free. Set Base cost above if it is not.');
   });
 
   /** Every size is already in the result, so switching it re-reads the rows and asks for nothing. */
@@ -135,15 +154,14 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     expect(within(row('Magic · Fire + Int')).getByText('best buy')).toBeInTheDocument();
     expect(within(row('Rare · Fire + Int')).getByText('270 ex')).toBeInTheDocument();
     expect(within(row('Rare · Fire + Int')).getByText('170 ex more')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Best of the items you priced: Magic · Fire + Int — 50 ex in total, 50 ex less than crafting from scratch.');
+    expect(screen.getByRole('status')).toHaveTextContent('Best buy: Magic · Fire + Int — 50 ex, saves 50 ex');
   });
 
   it('says so when no priced item beats crafting from scratch', async () => {
     const user = userEvent.setup();
     show();
     await user.type(priceBox('Rare · Fire + Cast'), '60');
-    expect(screen.getByRole('status')).toHaveTextContent(/None of the items you priced beats crafting from scratch.*110 ex, 10 ex more/);
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing priced beats scratch — cheapest: Rare · Fire + Cast, 110 ex (+10 ex)');
     expect(screen.queryByText('best buy')).not.toBeInTheDocument();
   });
 
@@ -185,7 +203,7 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     show();
     await user.click(screen.getByRole('button', { name: '1' }));
     await user.click(screen.getByRole('button', { name: 'Route from Rare · Cast' }));
-    expect(screen.getByText(/cheapest move is to start over from a white base/)).toBeInTheDocument();
+    expect(screen.getByText('Cheapest move from here: start over from a white base.')).toBeInTheDocument();
     expect(screen.queryByText(/crafts that finish go, from the item you buy to the target/)).not.toBeInTheDocument();
   });
 });
@@ -260,6 +278,6 @@ describe('StartFromItem — shown on every craft, and hideable', () => {
 
   it('explains the empty list on a one-target craft', () => {
     show(lab({ holdings: [h([], 95), h(['Fire'], 0)] }));
-    expect(screen.getByText(/With a single target there is nothing to start from/)).toBeInTheDocument();
+    expect(screen.getByText('Needs two or more targets.')).toBeInTheDocument();
   });
 });

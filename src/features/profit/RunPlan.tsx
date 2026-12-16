@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { RunPlan } from '../../lib/profit';
 
 const pct = (x: number): string => (x >= 0.995 ? '100%' : x < 0.005 ? 'under 1%' : `${Math.round(x * 100)}%`);
@@ -22,20 +23,28 @@ export const RunPlanView: React.FC<{
   const tablets = (n: number): string => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
   return (
     <div className="space-y-2 rounded-lg border border-border/70 bg-background/40 p-3">
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Plan a run</h4>
+      <div className="flex items-center gap-1.5">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Plan a run</h4>
+        <InfoTip label="How a run is played out">
+          Each run crafts one {one} after another, selling each as it is done — played out thousands of times from the
+          crafts above. More {many} make the average more certain, never bigger per {one}.
+        </InfoTip>
+      </div>
       <p className="text-sm">
         {best ? (
           <>
             Craft <strong className="text-emerald-400">{tablets(best.crafts)}</strong> and you come out ahead{' '}
             <strong>{pct(best.ahead)}</strong> of the time — about{' '}
             <strong className="tabular-nums text-emerald-400">{fmt(best.profit)}</strong> over the run. Have about{' '}
-            <strong className="tabular-nums">{fmt(best.bankroll)}</strong> on hand: the deepest a run that long goes
-            before its sales pay you back, 9 times in 10.
+            <strong className="tabular-nums">{fmt(best.bankroll)}</strong> on hand{' '}
+            <InfoTip label="Why that much on hand">
+              The deepest a run that long goes before its sales pay you back, 9 times in 10.
+            </InfoTip>
           </>
         ) : perCraft > 0 ? (
-          <>It pays on average, but no run up to 500 {many} comes out ahead 9 times in 10 — at any size you would craft, it stays a gamble.</>
+          <>Pays on average, but no run up to 500 {many} comes out ahead 9 times in 10: a gamble at any size.</>
         ) : (
-          <>No number of crafts turns this into a profit: each loses about <strong className="tabular-nums text-amber-400">{fmt(-perCraft)}</strong> on average, and more crafts only add the losses up.</>
+          <>No number of crafts turns this into a profit: each loses about <strong className="tabular-nums text-amber-400">{fmt(-perCraft)}</strong> on average.</>
         )}
       </p>
       <div className="overflow-x-auto">
@@ -62,10 +71,6 @@ export const RunPlanView: React.FC<{
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-muted-foreground">
-        Each run crafts one {one} after another, selling each as it is done — played out thousands of times from the
-        crafts above. More {many} make the average more certain, never bigger per {one}.
-      </p>
     </div>
   );
 };

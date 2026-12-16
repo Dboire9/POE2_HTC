@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card } from '../../components/ui/card';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { EngineMarkovResult } from '../../lib/engineTypes';
 import { formatIn, type CostUnit, type Rates } from '../../lib/currency';
 import {
@@ -17,7 +18,7 @@ import { StandInTip } from './StandInTip';
 import { TabletMoves } from './TabletMoves';
 import { AddWatch } from './AddWatch';
 import { ProfitBreakdown } from '../profit/ProfitBreakdown';
-import { planRuns, shareWithin } from '../../lib/profit';
+import { planRuns } from '../../lib/profit';
 import { RiskChart } from '../profit/RiskChart';
 import { TradePrice } from './TradePrice';
 
@@ -64,6 +65,11 @@ const STRATEGY: Record<'fresh' | 'chaos' | 'mixed' | 'direct', { label: string; 
  * the way. Everything here reads from `solved` — never from what is ticked in the picker since — so the
  * odds, the searches and the prices on it always describe the same tablet.
  */
+/** A one-to-three-word chip beside a number, its sentence in the ⓘ inside it (CLAUDE.md, the text rule). */
+const CHIP = 'inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] font-normal';
+const CHIP_MUTED = 'border-border text-muted-foreground';
+const CHIP_WARN = 'border-amber-500/50 text-amber-700 dark:text-amber-300';
+
 /** How many of something a craft uses, readably: 72, 3.2, 0.4. */
 const howMany = (n: number): string => (n >= 10 ? Math.round(n).toLocaleString() : `${+n.toFixed(1)}`);
 
@@ -241,25 +247,47 @@ export const TabletResult: React.FC<{
           <p className="text-sm text-amber-400">{markov.reason ?? 'No route reaches this tablet.'}</p>
         ) : (
           <>
-            <p className="text-sm">
-              Crafting it costs{' '}
-              <strong className="tabular-nums">
-                {markov.bound === 'lower' ? '≥ ' : markov.bound === 'upper' ? '≤ ' : ''}{formatIn(unit, cost)}
-              </strong>{' '}
-              on average, following the plan below — the {startOne} you start from and the Exalts that
-              fill it to four modifiers included.
+            {/* The figure, then what it includes as a chip — the sentence is one tap away. */}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <span>
+                Crafting it costs{' '}
+                <strong className="tabular-nums">
+                  {markov.bound === 'lower' ? '≥ ' : markov.bound === 'upper' ? '≤ ' : ''}{formatIn(unit, cost)}
+                </strong>{' '}
+                on average
+              </span>
+              <span data-chip="includes" className={cn(CHIP, CHIP_MUTED)}>
+                <span>incl. tablet + fill</span>
+                <InfoTip label="What the cost includes" className="-my-[5px]">
+                  Following the plan below: the {startOne} you start from and the Exalts that fill it to four
+                  modifiers included.
+                </InfoTip>
+              </span>
             </p>
             {!markov.replay && markov.replayReason && (
-              <p className="text-sm text-muted-foreground">
-                Not played out: {markov.replayReason}. So there is no spread, no odds of what else lands and
-                nothing sold on the way — the cost above stands on its own.
+              <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                <span>Not played out: {markov.replayReason}.</span>
+                <InfoTip label="What not played out means">
+                  So there is no spread, no odds of what else lands and nothing sold on the way — the cost above
+                  stands on its own.
+                </InfoTip>
               </p>
             )}
             {spread && (
-              <p className="text-sm text-muted-foreground">
-                Half the crafts cost less than <span className="tabular-nums text-foreground">{formatIn(unit, spread[50]!)}</span>;
-                {' '}1 in 10 costs more than <span className="tabular-nums text-foreground">{formatIn(unit, spread[90]!)}</span>
-                {' '}({markov.replay!.runs.toLocaleString()} crafts played out{markov.replay!.runs < 500 ? ' — a long craft, so a rough read' : ''}).
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                <span>
+                  Half the crafts cost less than <span className="tabular-nums text-foreground">{formatIn(unit, spread[50]!)}</span>;
+                  {' '}1 in 10 more than <span className="tabular-nums text-foreground">{formatIn(unit, spread[90]!)}</span>
+                </span>
+                {/* Measured, so the count is the disclosure; a short run is flagged rough. */}
+                <span data-chip="runs" className={cn(CHIP, markov.replay!.runs < 500 ? CHIP_WARN : CHIP_MUTED)}>
+                  <span>{markov.replay!.runs.toLocaleString()} played out{markov.replay!.runs < 500 ? ' · rough' : ''}</span>
+                  {markov.replay!.runs < 500 && (
+                    <InfoTip label="Why a rough read" className="-my-[5px]">
+                      A long craft, so only {markov.replay!.runs.toLocaleString()} crafts were played out: a rough read.
+                    </InfoTip>
+                  )}
+                </span>
               </p>
             )}
             {plan && (
@@ -269,19 +297,22 @@ export const TabletResult: React.FC<{
                   <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', STRATEGY[plan.strategy].tone)}>
                     {STRATEGY[plan.strategy].label}
                   </span>
+                  <InfoTip label="Why this plan">{why[plan.strategy]}</InfoTip>
                 </div>
-                <p>{why[plan.strategy]}</p>
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <span>An average craft uses</span>
+                  <span>Average craft:</span>
                   {plan.uses.map((u) => (
                     <span key={u.name} className="rounded-md border border-border bg-background/60 px-1.5 py-0.5">
                       <strong className="tabular-nums text-foreground">{howMany(u.perCraft)}</strong> {u.name}
                     </span>
                   ))}
+                  <span data-chip="no-annul" className={cn(CHIP, CHIP_MUTED)}>
+                    <span>no Annul</span>
+                    <InfoTip label="Why no Annulment Orbs" className="-my-[5px]">
+                      No Annulment Orbs ({price(orbPrices.annul)} each): on a tablet they rarely pay for themselves.
+                    </InfoTip>
+                  </span>
                 </div>
-                <p className="text-muted-foreground">
-                  No Annulment Orbs ({price(orbPrices.annul)} each): on a tablet they rarely pay for themselves.
-                </p>
               </div>
             )}
             <TabletMoves markov={markov} startName={startOne} fmt={(ex) => formatIn(unit, ex)} />
@@ -294,15 +325,25 @@ export const TabletResult: React.FC<{
             />}
             {net !== undefined && (
               <div className="space-y-1 rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selling what lands on the way</h4>
+                <div className="flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selling what lands on the way</h4>
+                  <InfoTip label="How selling on the way works">
+                    <p>
+                      Whenever the tablet holds one of the sets you priced below and selling it beats carrying on, fill it
+                      to four modifiers first — a third or fourth good one can only raise its price — then sell it and
+                      start a fresh tablet.
+                    </p>
+                    <p>
+                      Played out that way: {formatIn(unit, plainCost + markov.replay!.meanCost)} spent (the filling
+                      included), less what you sell.
+                    </p>
+                  </InfoTip>
+                </div>
                 <p>
-                  About <strong className="tabular-nums">{formatIn(unit, revenue)}</strong> a craft. Whenever the tablet holds one
-                  of the sets you priced below and selling it beats carrying on, fill it to four modifiers first — a third or
-                  fourth good one can only raise its price — then sell it and start a fresh tablet.
-                </p>
-                <p className="text-muted-foreground">
-                  Played out that way, the craft costs about <span className="tabular-nums text-foreground">{formatIn(unit, net)}</span> net
-                  — {formatIn(unit, plainCost + markov.replay!.meanCost)} spent (the filling included), less what you sell.
+                  About <strong className="tabular-nums">{formatIn(unit, revenue)}</strong> a craft
+                  <span className="text-muted-foreground">
+                    {' '}· the craft costs about <span className="tabular-nums text-foreground">{formatIn(unit, net)}</span> net
+                  </span>
                 </p>
               </div>
             )}
@@ -331,8 +372,15 @@ export const TabletResult: React.FC<{
                           Pays while a {startOne} costs{' '}
                           <strong className="tabular-nums text-emerald-400">{formatIn(unit, most)} or less</strong>
                           {' '}— you typed{' '}
-                          <span className={cn('tabular-nums', plainCost <= most ? 'text-emerald-300' : 'text-amber-300')}>{formatIn(unit, plainCost)}</span>.
-                          {' '}<span className="text-xs text-muted-foreground">At a dearer or cheaper tablet the plan adapts, so the real line may sit a little higher.</span>
+                          <span className={cn('tabular-nums', plainCost <= most ? 'text-emerald-300' : 'text-amber-300')}>{formatIn(unit, plainCost)}</span>
+                          {' '}
+                          {/* A floor, not the exact line: said as a chip, the reason in its ⓘ. */}
+                          <span data-chip="floor" className={cn(CHIP, CHIP_WARN, 'align-middle')}>
+                            <span>floor</span>
+                            <InfoTip label="Why this is a floor" className="-my-[5px]">
+                              At a dearer or cheaper tablet the plan adapts, so the real line may sit a little higher.
+                            </InfoTip>
+                          </span>
                         </>}
                   </p>
                   <p>
@@ -354,13 +402,7 @@ export const TabletResult: React.FC<{
             {runPlan && (
               <RunPlanView plan={runPlan.plan} perCraft={runPlan.perCraft} fmt={(ex) => formatIn(unit, ex)} />
             )}
-            {targetPrice && spread && (
-              <p className="text-sm text-muted-foreground">
-                Spend up to what it sells for, and you finish{' '}
-                <span className="tabular-nums text-foreground">{Math.round(shareWithin(spread, targetPrice.ex) * 100)}%</span>
-                {' '}of the time.
-              </p>
-            )}
+            {/* "Y% finish within the price" is the chart's own label once a price is typed (RiskChart). */}
             {spread && (
               <RiskChart percentiles={spread} mean={cost} salePrice={targetPrice?.ex} fmt={(ex) => formatIn(unit, ex)} />
             )}
@@ -369,15 +411,24 @@ export const TabletResult: React.FC<{
 
         {(
           <div className="space-y-2 border-t border-border/60 pt-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              While you roll for that, these can land
-            </h4>
+            <div className="flex items-center gap-1.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                What else can land
+              </h4>
+              <InfoTip label="About what else can land">
+                <p>Modifiers worth having that can land while you roll for yours, with how often each turned up.</p>
+                <p>
+                  Type what one of these sells for, and the craft is recounted with you selling it whenever that pays:
+                  the plan fills a tablet holding one to four modifiers and sells it, whenever that beats carrying on.
+                </p>
+              </InfoTip>
+            </div>
             <p className="text-xs text-muted-foreground" aria-live="polite">
               {recounting
                 ? 'Recounting with your prices…'
                 : anyWatchPriced
-                  ? 'Your prices are counted: the plan fills a tablet holding one of these to four modifiers and sells it, whenever that beats carrying on.'
-                  : 'Type what one of these sells for, and the craft is recounted with you selling it whenever that pays.'}
+                  ? 'Your prices are counted.'
+                  : 'Type a price to sell one whenever that pays.'}
             </p>
             {WATCH_TIERS.map((tier) => {
               // Shown by tier, but `seen` follows the list the solver was given, so each row keeps its
@@ -396,7 +447,7 @@ export const TabletResult: React.FC<{
             })}
             {markov.replay && (
               <p className="text-xs text-muted-foreground">
-                Played out {markov.replay.runs.toLocaleString()} times, following the plan below.
+                Played out {markov.replay.runs.toLocaleString()} times.
               </p>
             )}
             <AddWatch tablet={tablet} chosen={chosen} onAdd={(mods) => onWatch({ add: mods })} />

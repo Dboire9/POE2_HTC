@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { EngineMarkovResult, EnginePolicyNode } from '../../lib/engineTypes';
 import { START_OVER, describeItem } from '../../lib/stateWords';
 
@@ -35,16 +36,20 @@ export const TabletMoves: React.FC<{
       <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         What to do with each tablet
       </summary>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Whatever a roll leaves you holding, the plan’s next move for it. <strong>Stop</strong> means the plan starts a fresh
-        tablet instead — this one can still be run or sold; the plan simply counts it at nothing.
-      </p>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th className="pb-1 font-normal">You hold</th>
-              <th className="pb-1 font-normal">Next</th>
+              <th className="pb-1 font-normal">
+                <span className="inline-flex items-center gap-1.5">
+                  Next
+                  <InfoTip label="What Stop means">
+                    Whatever a roll leaves you holding, the plan’s next move for it. <strong>Stop</strong> means the plan
+                    starts a fresh tablet instead — this one can still be run or sold; the plan simply counts it at nothing.
+                  </InfoTip>
+                </span>
+              </th>
               <th className="pb-1 text-right font-normal" title="What finishing from here still costs, on average">Still to spend</th>
             </tr>
           </thead>

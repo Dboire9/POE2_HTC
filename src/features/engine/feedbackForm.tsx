@@ -25,14 +25,14 @@ export function startBotCheck(): Promise<void> {
 
 /** The server's refusals, in words a player can act on. */
 const REFUSED: Readonly<Record<number, string>> = {
-  403: 'Your browser didn’t pass the automatic bot check. Please try again — or tell me on Discord.',
+  403: 'Your browser didn’t pass the automatic bot check. Please try again.',
   429: 'Lots of messages from here just now. Please try again in a few minutes.',
-  503: 'Messages aren’t switched on right now. Please tell me on Discord instead.',
+  503: 'Messages aren’t switched on right now.',
 };
-const FAILED = 'Something went wrong on my side. Please try again later — or tell me on Discord.';
+const FAILED = 'Something went wrong on my side. Please try again later.';
 // Also what an ad blocker that stops the bot check's script looks like from here: the request never
 // leaves the page. So the sentence names both rather than blaming the connection alone.
-const OFFLINE = 'Couldn’t send it — a connection problem, or an ad blocker in the way. Please try again, or tell me on Discord.';
+const OFFLINE = 'Couldn’t send it — a connection problem, or an ad blocker in the way. Please try again.';
 
 export type SendStatus = { readonly kind: 'idle' | 'sending' | 'sent' } | { readonly kind: 'failed'; readonly why: string };
 

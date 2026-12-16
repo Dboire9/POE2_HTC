@@ -230,7 +230,9 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     expect(req.from.item.suffixes).toEqual([]);
     expect(req.baseCost).toBe(3);
     expect(req.rebuyable).toBe(true);
-    expect((await screen.findByText(/Crafting it costs/)).textContent).toMatch(/the Magic tablet with one prefix you start from/);
+    await screen.findByText(/Crafting it costs/);
+    await user.click(screen.getByRole('button', { name: 'What the cost includes' }));
+    expect(screen.getByRole('note', { name: 'What the cost includes' })).toHaveTextContent(/the Magic tablet with one prefix you start from/);
     // Switching back keeps the plain tablet's own price.
     await user.click(screen.getByRole('button', { name: 'Plain tablet' }));
     expect(screen.getByRole('textbox', { name: 'A plain tablet costs' })).toHaveValue('1');
@@ -276,12 +278,15 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     solved(markov({ replay: { runs: 1_000, seen: [], meanCost: 500, stdErr: 5, costPercentiles, spendByMove: [], movesPerCraft: {} } }));
     const user = await open();
     await pick(user);
-    expect(await screen.findByText(/Half the crafts cost less than/)).toHaveTextContent(
-      'Half the crafts cost less than 501 ex; 1 in 10 costs more than 901 ex (1,000 crafts played out).');
+    const spreadLine = await screen.findByText(/Half the crafts cost less than/);
+    expect(spreadLine).toHaveTextContent('Half the crafts cost less than 501 ex; 1 in 10 more than 901 ex');
+    // The count it was measured on is a chip beside it; 1,000 is not a rough read.
+    expect(within(spreadLine.parentElement!).getByText('1,000 played out')).toBeInTheDocument();
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '501');
     await user.tab();
-    // 501 ex covers the crafts up to the 50th percentile.
-    expect(await screen.findByText(/Spend up to what it sells for/)).toHaveTextContent('you finish 50% of the time');
+    // 501 ex covers the crafts up to the 50th percentile — said once, by the chart's own label.
+    expect(await screen.findByText('50% finish within 501 ex')).toBeInTheDocument();
+    expect(screen.queryByText(/Spend up to what it sells for/)).toBeNull();
     expect(screen.getByText(/Loss per tablet/)).toHaveTextContent('buying one is cheaper');
   });
 
@@ -332,7 +337,12 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await pick(user);
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '800');
     await user.tab();
-    expect(await screen.findByText(/Pays while a plain tablet costs/)).toHaveTextContent('60.8 ex or less — you typed 1 ex');
+    const pays = await screen.findByText(/Pays while a plain tablet costs/);
+    expect(pays).toHaveTextContent('60.8 ex or less — you typed 1 ex');
+    // A floor, not the exact line: a chip on the line, the reason behind its ⓘ.
+    expect(within(pays).getByText('floor')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why this is a floor' }));
+    expect(screen.getByRole('note', { name: 'Why this is a floor' })).toHaveTextContent('the plan adapts, so the real line may sit a little higher');
     // Nothing sold on the way: it needs to sell for the solver's 1,588 ex.
     expect(screen.getByText(/Or while it sells for/)).toHaveTextContent('1,588 ex or more — you typed 800 ex');
   });
@@ -344,9 +354,12 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     solved(markov({ routes: routes as never }));
     const user = await open();
     await pick(user);
-    const tip = (await screen.findByText(/Tip · buy a Magic one instead/)).parentElement!;
-    expect(tip.textContent).toMatch(/Magic · one prefix, no suffixworth up to 1\.3 ex — more than a plain one/);
-    expect(tip.textContent).toMatch(/Magic · one suffix, no prefixworth up to 0\.3 ex — less than a plain one: only under this price/);
+    const tip = (await screen.findByText(/Tip · buy a Magic one instead/)).parentElement!.parentElement!;
+    expect(tip.textContent).toMatch(/Magic · one prefix, no suffixworth up to 1\.3 ex · more than a plain one/);
+    expect(tip.textContent).toMatch(/Magic · one suffix, no prefixworth up to 0\.3 ex · less than a plain one/);
+    // What a stand-in is, and to pay no more than its worth, is one tap away.
+    await user.click(within(tip).getByRole('button', { name: 'About buying a Magic one' }));
+    expect(screen.getByRole('note', { name: 'About buying a Magic one' })).toHaveTextContent('Pay no more than its worth; a plain tablet is 1 ex.');
     const link = within(tip).getByRole('link', { name: 'Search on trade for Magic · one prefix, no suffix' });
     const q = (JSON.parse(new URL(link.getAttribute('href')!).searchParams.get('q')!) as {
       query: { type: string; filters: unknown; stats: { filters: { id: string; value?: unknown }[] }[] };
@@ -435,7 +448,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     const user = await open();
     await pick(user);
     expect(vi.mocked(solve).mock.calls[0]![0]).toMatchObject({ sell: [0] });
-    expect(await screen.findByText(/Type what one of these sells for/)).toBeInTheDocument();
+    expect(await screen.findByText('Type a price to sell one whenever that pays.')).toBeInTheDocument();
 
     const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '1000');
@@ -445,10 +458,13 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     expect(vi.mocked(solve).mock.calls[1]![0]).toMatchObject({
       targets: [{ modId: 'Tablets/MapDroppedGoldIncrease' }], sell: [1000], baseCost: 1,
     });
-    const box = (await screen.findByText('Selling what lands on the way')).parentElement!;
+    const box = (await screen.findByText('Selling what lands on the way')).parentElement!.parentElement!;
     // 1 (plain tablet) + 1,600 spent − 500 sold.
     expect(box.textContent).toMatch(/About 500 ex a craft.*costs about 1,101 ex net/);
     expect(screen.getByText(/you'd sell one in 50% of crafts/)).toBeInTheDocument();
+    expect(screen.getByText('Your prices are counted.')).toBeInTheDocument();
+    await user.click(within(box).getByRole('button', { name: 'How selling on the way works' }));
+    expect(screen.getByRole('note', { name: 'How selling on the way works' })).toHaveTextContent(/fill it to four modifiers first.*1,601 ex spent/);
 
     await user.type(screen.getByRole('textbox', { name: /Price of a Ritual Tablet with .*Gold/ }), '2000');
     await user.tab();
@@ -463,12 +479,17 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await pick(user);
     const box = (await screen.findByText('Why this plan')).parentElement!.parentElement!;
     expect(box.textContent).toMatch(/Fresh tablets/); // the strategy, as a badge
-    // Restarts and no Chaos: a fresh tablet each miss, set against the Chaos Orb it beat.
-    expect(box.textContent).toMatch(/starts a fresh tablet whenever a roll misses.*Chaos Orbs: each costs \d.*a new plain tablet costs 1 ex/);
+    // Restarts and no Chaos: a fresh tablet each miss, set against the Chaos Orb it beat — behind its ⓘ.
+    expect(box.textContent).not.toMatch(/whenever a roll misses/);
+    await user.click(within(box).getByRole('button', { name: 'Why this plan' }));
+    expect(screen.getByRole('note', { name: 'Why this plan' }).textContent)
+      .toMatch(/starts a fresh tablet whenever a roll misses.*Chaos Orbs: each costs \d.*a new plain tablet costs 1 ex/);
     // One chip per currency, most used first.
     expect([...box.querySelectorAll('strong')].map((c) => c.parentElement!.textContent)).toEqual(
       ['72 plain tablets', '72 Transmutations', '3.2 Augmentations', '2 Exalted Orbs', '1 Regal Orb']);
-    expect(box.textContent).toMatch(/No Annulment Orbs/);
+    expect(within(box).getByText('no Annul')).toBeInTheDocument();
+    await user.click(within(box).getByRole('button', { name: 'Why no Annulment Orbs' }));
+    expect(screen.getByRole('note', { name: 'Why no Annulment Orbs' })).toHaveTextContent(/No Annulment Orbs \(.+ each\): on a tablet they rarely pay for themselves/);
   });
 
   it('never carries a price typed for one tablet into the next one’s box', async () => {
@@ -606,5 +627,64 @@ describe('the Tablets tab — what else you might roll', () => {
   it('credits the rolling data the odds come from', async () => {
     await open();
     expect(screen.getByText(/Morce Faster’s rolling data \(19,147 modifiers seen\)/)).toBeInTheDocument();
+  });
+});
+
+/** The text rule (CLAUDE.md, 2026-12-15): numbers lead, what qualifies them is a chip, the sentence one tap away. */
+describe('the Tablets tab — chips and ⓘs in place of sentences', () => {
+  const pick = async (user: ReturnType<typeof userEvent.setup>, mod = /Add .*increased Gold found in Map/) => {
+    await user.click(screen.getByRole('button', { name: mod }));
+    await user.click(screen.getByRole('button', { name: /What does it cost/ }));
+  };
+
+  it('says what the cost includes as a chip, with the sentence behind its ⓘ', async () => {
+    const user = await open();
+    await pick(user);
+    const line = (await screen.findByText(/Crafting it costs/)).parentElement!;
+    expect(within(line).getByText('incl. tablet + fill')).toBeInTheDocument();
+    expect(line.textContent).not.toMatch(/Exalts that fill it/);
+    await user.click(within(line).getByRole('button', { name: 'What the cost includes' }));
+    expect(screen.getByRole('note', { name: 'What the cost includes' }))
+      .toHaveTextContent('Following the plan below: the plain tablet you start from and the Exalts that fill it to four modifiers included.');
+  });
+
+  it('flags a spread read off few crafts as rough', async () => {
+    const costPercentiles = Array.from({ length: 101 }, (_, p) => p * 10);
+    solved(markov({ replay: { runs: 120, seen: [], meanCost: 500, stdErr: 5, costPercentiles, spendByMove: [], movesPerCraft: {} } }));
+    const user = await open();
+    await pick(user);
+    const line = (await screen.findByText(/Half the crafts cost less than/)).parentElement!;
+    expect(within(line).getByText('120 played out · rough')).toBeInTheDocument();
+    await user.click(within(line).getByRole('button', { name: 'Why a rough read' }));
+    expect(screen.getByRole('note', { name: 'Why a rough read' })).toHaveTextContent('only 120 crafts were played out: a rough read');
+  });
+
+  it('marks a search that can list a near-identical modifier, and says why behind an ⓘ', async () => {
+    const user = await open();
+    // "Map contains an additional Essence" shares its trade wording with another stat (trade-stats.json).
+    await pick(user, /Add .*Map contains an additional Essence/);
+    await user.click(await screen.findByRole('button', { name: 'Why ≈ on this search' }));
+    expect(screen.getByRole('note', { name: 'Why ≈ on this search' }))
+      .toHaveTextContent('This modifier shares its wording with a similar one, so the search may list both.');
+  });
+
+  it('says what Stop means behind an ⓘ on the moves table', async () => {
+    const node = (key: string, action: string) =>
+      ({ key, present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 2, rarity: 'rare' as const, isStart: false, isGoal: false, depth: 1, expectedCost: 1, visitRate: 1, action });
+    solved(markov({ nodes: [node('r02', 'Start over with a new base')] }));
+    const user = await open();
+    await pick(user);
+    const table = (await screen.findByText('What to do with each tablet')).closest('details')!;
+    expect(table.textContent).not.toMatch(/counts it at nothing/);
+    await user.click(within(table).getByRole('button', { name: 'What Stop means' }));
+    expect(screen.getByRole('note', { name: 'What Stop means' })).toHaveTextContent('the plan simply counts it at nothing');
+  });
+
+  it('keeps the credits on screen and the rest of the footer behind its ⓘ', async () => {
+    const user = await open();
+    expect(screen.getByText(/trade ids: Exiled Exchange 2/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About this tab’s data' }));
+    expect(screen.getByRole('note', { name: 'About this tab’s data' }))
+      .toHaveTextContent('Prices are the ones you type, kept in this browser. Plans never use an Annulment Orb.');
   });
 });

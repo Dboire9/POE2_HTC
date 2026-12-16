@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { PriceEntry, TypedPrice } from '../../lib/tabletPrices';
 import type { CostUnit } from '../../lib/currency';
 import { PriceBox } from '../profit/PriceBox';
@@ -35,6 +36,12 @@ export const TradePrice: React.FC<{
     >
       Search on trade{loose && <span aria-hidden="true" className="ml-1 text-amber-400">≈</span>}
     </a>
+    {/* The ≈ is a disclosure, so its sentence is one tap away, not in a hover-only title. */}
+    {loose && (
+      <InfoTip label="Why ≈ on this search">
+        This modifier shares its wording with a similar one, so the search may list both.
+      </InfoTip>
+    )}
     <PriceBox unit={unit} units={units} price={price} onPrice={onPrice} label={label} />
   </span>
 );

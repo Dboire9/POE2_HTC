@@ -46,6 +46,13 @@ describe('AppUpdatedNotice', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reload' }));
     expect(reload).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps why the tab is out of date behind an ⓘ', async () => {
+    render(<AppUpdatedNotice />);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/as often as every hour/);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Why reload' }));
+    expect(screen.getByRole('note', { name: 'Why reload' })).toHaveTextContent('the prices as often as every hour');
+  });
 });
 
 describe('EngineLab — a solve that fails because the site moved on', () => {

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
+import { InfoTip } from '../../components/ui/info-tip';
 import { shareUrl } from '../../lib/workspace';
 import { loadEngine, priceBasis } from '../../lib/engine';
 
@@ -104,10 +105,12 @@ const ReportProblem: React.FC<{ version: string; open: boolean; onClose: () => v
           Close
         </button>
       </div>
-      <p className="text-[11px] text-muted-foreground">
-        Fill in the two lines, copy, and paste it wherever suits you. The <strong>Workspace</strong> link
-        reproduces the exact base, mods and tiers you are looking at, which is usually the whole
-        difference between a bug that gets fixed and one that doesn’t. Nothing is sent from here.
+      <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span>Fill in the two lines, copy, paste. Nothing is sent from here.</span>
+        <InfoTip label="Why the workspace link">
+          The <strong>Workspace</strong> link reproduces the exact base, mods and tiers you are looking at, which is
+          usually the whole difference between a bug that gets fixed and one that doesn’t.
+        </InfoTip>
       </p>
       <textarea
         readOnly

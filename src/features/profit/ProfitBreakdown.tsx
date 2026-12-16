@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { CostLine } from '../../lib/profit';
 
 // A move a craft plays only now and then still gets its line — a rare Perfect Exalt can be a real share
@@ -37,6 +38,7 @@ export const ProfitBreakdown: React.FC<{
   const verdictSpend = exactSpend ?? spent;
   const profit = got - verdictSpend;
   const margin = 1.96 * stdErr;
+  const noisy = Math.abs(profit) <= margin;
   const table = (title: string, lines: readonly CostLine[], total: number, tone: string) => (
     <table className="w-full text-xs tabular-nums">
       <thead>
@@ -69,9 +71,12 @@ export const ProfitBreakdown: React.FC<{
         How is this worked out?
       </summary>
       <div className="mt-3 space-y-3">
-        <p className="text-xs text-muted-foreground">
-          One craft, on average — {runs.toLocaleString('en')} crafts played out following the plan below, each{' '}
-          {about ?? 'starting from a plain tablet and ending on the tablet you asked for, filled to four modifiers.'}
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <span>One craft: the average of {runs.toLocaleString('en')} played out</span>
+          <InfoTip label="Which crafts are counted">
+            {runs.toLocaleString('en')} crafts played out following the plan below, each{' '}
+            {about ?? 'starting from a plain tablet and ending on the tablet you asked for, filled to four modifiers.'}
+          </InfoTip>
         </p>
         <div className="overflow-x-auto">{table('You spend', spend, spent, 'text-amber-300')}</div>
         {exactSpend !== undefined && (
@@ -84,11 +89,21 @@ export const ProfitBreakdown: React.FC<{
         <p className={cn('font-semibold', profit >= 0 ? 'text-emerald-400' : 'text-amber-400')}>
           {fmt(got)} − {fmt(verdictSpend)} = {profit >= 0 ? '' : '−'}{fmt(Math.abs(profit))} {profit >= 0 ? 'profit' : 'loss'} {noun}
         </p>
-        <p className="text-xs text-muted-foreground">
-          How sure: {runs.toLocaleString('en')} crafts pin the average spend to within ±{fmt(margin)}, 19 times in 20.
-          {' '}{Math.abs(profit) <= margin
-            ? 'The profit is inside that — it could as well be a small loss. Check the prices before counting on it.'
-            : `The ${profit >= 0 ? 'profit' : 'loss'} is bigger than that, so it is not an accident of the dice — it is only as good as the prices you typed.`}
+        {/* How sure, then whether the result clears that margin — a chip, its sentence in the ⓘ. */}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <span>How sure: {runs.toLocaleString('en')} crafts pin the average spend to within ±{fmt(margin)}, 19 times in 20.</span>
+          <span
+            data-chip="noise"
+            className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px]',
+              noisy ? 'border-amber-500/50 text-amber-700 dark:text-amber-300' : 'border-border text-muted-foreground')}
+          >
+            <span>{noisy ? 'could be noise' : 'beyond the noise'}</span>
+            <InfoTip label="Is it the dice" className="-my-[5px]">
+              {noisy
+                ? 'The profit is inside that — it could as well be a small loss. Check the prices before counting on it.'
+                : `The ${profit >= 0 ? 'profit' : 'loss'} is bigger than that, so it is not an accident of the dice — it is only as good as the prices you typed.`}
+            </InfoTip>
+          </span>
         </p>
       </div>
     </details>

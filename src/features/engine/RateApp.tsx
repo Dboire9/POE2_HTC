@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import { BotTrap, MAX_MESSAGE, SendFailed, sendFeedback, startBotCheck, type SendStatus } from './feedbackForm';
 
 /**
@@ -57,8 +58,7 @@ const RateApp: React.FC<{ version: string; open: boolean; onClose: () => void }>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); if (canSend) void send(); }} className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Your rating helps me a lot</strong> — even just the stars. It tells
-            me what works and what to fix next.
+            <strong className="text-foreground">Your rating helps me a lot</strong> — even just the stars.
           </p>
 
           <fieldset>
@@ -110,8 +110,12 @@ const RateApp: React.FC<{ version: string; open: boolean; onClose: () => void }>
             <Button type="submit" size="sm" disabled={!canSend}>
               {status.kind === 'sending' ? 'Sending…' : 'Send'}
             </Button>
-            <span className="text-[11px] text-muted-foreground">
-              No email, no name, no account — only the stars, your words and the app version are sent.
+            {/* A privacy promise, so it stays on screen: a chip by Send, the full sentence in its ⓘ. */}
+            <span data-chip="anonymous" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-[11px] text-muted-foreground">
+              <span>anonymous</span>
+              <InfoTip label="What is sent" className="-my-[5px]">
+                No email, no name, no account — only the stars, your words and the app version are sent.
+              </InfoTip>
             </span>
           </div>
 

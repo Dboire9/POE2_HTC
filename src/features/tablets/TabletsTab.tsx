@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Spinner } from '../../components/ui/spinner';
+import { InfoTip } from '../../components/ui/info-tip';
 import { cn } from '../../lib/utils';
 import { priceBasis } from '../../lib/engine';
 import { parsePrice } from '../../lib/startingItem';
@@ -265,10 +266,15 @@ const TabletsTab: React.FC = () => {
         />
       )}
 
-      <p className="text-xs text-muted-foreground">
-        Modifier odds: {ODDS_CREDIT.who}’s rolling data ({ODDS_CREDIT.rolls.toLocaleString()} modifiers seen) ·
-        trade searches use ids from Exiled Exchange 2 · prices are the ones you type, kept in this browser ·
-        plans never use an Annulment Orb.
+      {/* The credits stay on screen (CLAUDE.md: data a third party shared is credited where it is shown). */}
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+        <span>
+          Modifier odds: {ODDS_CREDIT.who}’s rolling data ({ODDS_CREDIT.rolls.toLocaleString()} modifiers seen) ·
+          trade ids: Exiled Exchange 2
+        </span>
+        <InfoTip label="About this tab’s data">
+          Prices are the ones you type, kept in this browser. Plans never use an Annulment Orb.
+        </InfoTip>
       </p>
     </div>
   );

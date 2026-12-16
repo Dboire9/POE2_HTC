@@ -107,7 +107,7 @@ export const TabletModPicker: React.FC<{
   // A picked modifier is never blocked — it has to stay clickable to come off again.
   const blockFor = (mods: readonly TabletMod[]) => (m: TabletMod): string | undefined =>
     picked.has(m.id) ? undefined
-      : ruledOut.get(m.id) ?? (count(mods) >= PER_SIDE ? 'this side is full — click a picked one to remove it first' : undefined);
+      : ruledOut.get(m.id) ?? (count(mods) >= PER_SIDE ? 'this side is full' : undefined);
   const all = [...tablet.prefixes, ...tablet.suffixes];
 
   return (
@@ -115,7 +115,7 @@ export const TabletModPicker: React.FC<{
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your tablet</span>
         {chosen.length === 0 ? (
-          <span className="text-muted-foreground">Click a modifier below to add it — click it again to remove it.</span>
+          <span className="text-muted-foreground">Click a modifier below to add it.</span>
         ) : (
           chosen.map((id) => {
             const m = all.find((x) => x.id === id);

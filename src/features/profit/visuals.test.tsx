@@ -1,7 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ProfitVerdict } from './ProfitVerdict';
 import { RiskChart } from './RiskChart';
+import { ProfitBreakdown } from './ProfitBreakdown';
+import { RunPlanView } from './RunPlan';
 
 afterEach(cleanup);
 const fmt = (ex: number): string => `${Math.round(ex)} ex`;
@@ -42,5 +45,52 @@ describe('the risk chart', () => {
     cleanup();
     const { container } = render(<RiskChart percentiles={[]} mean={400} salePrice={undefined} fmt={fmt} />);
     expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('the breakdown — how sure the profit is', () => {
+  const line = (name: string, total: number) => ({ name, count: 1, each: total, total });
+  const show = (get: number) => render(
+    <ProfitBreakdown spend={[line('Orbs', 100)]} get={[line('The tablet you asked for', get)]} runs={1000} stdErr={5} fmt={fmt} />);
+
+  // ±1.96 × 5 = ±9.8: a 5 ex profit sits inside it, a 50 ex one clears it.
+  it('flags a profit inside the margin as possibly noise, with the reason behind its ⓘ', async () => {
+    show(105);
+    const user = userEvent.setup();
+    await user.click(screen.getByText('How is this worked out?'));
+    const sure = screen.getByText(/How sure:/).parentElement!;
+    expect(within(sure).getByText('could be noise')).toBeInTheDocument();
+    await user.click(within(sure).getByRole('button', { name: 'Is it the dice' }));
+    expect(screen.getByRole('note', { name: 'Is it the dice' })).toHaveTextContent('it could as well be a small loss');
+  });
+
+  it('says a profit beyond the margin is not the dice', () => {
+    show(150);
+    const sure = screen.getByText(/How sure:/).parentElement!;
+    expect(within(sure).getByText('beyond the noise')).toBeInTheDocument();
+    expect(within(sure).queryByText('could be noise')).toBeNull();
+  });
+
+  it('says which crafts the average is over, behind an ⓘ', async () => {
+    show(150);
+    const user = userEvent.setup();
+    expect(screen.getByText('One craft: the average of 1,000 played out')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Which crafts are counted' }));
+    expect(screen.getByRole('note', { name: 'Which crafts are counted' }))
+      .toHaveTextContent('1,000 crafts played out following the plan below, each starting from a plain tablet');
+  });
+});
+
+describe('the run plan', () => {
+  it('leads with the run, and keeps what "on hand" means behind an ⓘ', async () => {
+    const plan = { best: 10, rows: [{ crafts: 10, ahead: 0.92, profit: 500, bankroll: 300 }] };
+    render(<RunPlanView plan={plan as never} perCraft={50} fmt={fmt} />);
+    const user = userEvent.setup();
+    expect(screen.getByText(/and you come out ahead/)).toHaveTextContent('Craft 10 tablets and you come out ahead 92% of the time — about 500 ex over the run. Have about 300 ex on hand');
+    await user.click(screen.getByRole('button', { name: 'Why that much on hand' }));
+    expect(screen.getByRole('note', { name: 'Why that much on hand' })).toHaveTextContent('9 times in 10');
+    expect(screen.queryByText(/never bigger per tablet/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'How a run is played out' }));
+    expect(screen.getByRole('note', { name: 'How a run is played out' })).toHaveTextContent('never bigger per tablet');
   });
 });

@@ -70,6 +70,14 @@ describe('the panel', () => {
     expect(screen.getByRole('link', { name: /GitHub issue/i })).toHaveAttribute('href', ISSUES_URL);
   });
 
+  it('says in one line what to do and that nothing is sent, the why behind an ⓘ', async () => {
+    const user = userEvent.setup();
+    render(<ReportProblem version="9.9.9" open onClose={() => {}} />);
+    expect(screen.getByText('Fill in the two lines, copy, paste. Nothing is sent from here.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why the workspace link' }));
+    expect(screen.getByRole('note', { name: 'Why the workspace link' })).toHaveTextContent('reproduces the exact base, mods and tiers');
+  });
+
   // Clipboard is permission-gated and absent over plain http. The text is already on screen, so a
   // failure must say "copy it from the box" rather than silently doing nothing.
   it('does not fail silently when the clipboard is blocked', async () => {

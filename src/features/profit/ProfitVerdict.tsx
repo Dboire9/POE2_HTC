@@ -40,7 +40,7 @@ export const ProfitVerdict: React.FC<{
         )}
       >
         {profit === undefined
-          ? 'Type what it sells for below to see if it pays'
+          ? 'Type what it sells for to see if it pays'
           : profit >= 0
             ? `▲ Profit per ${noun}: about ${fmt(profit)} on average`
             : `▼ Loss per ${noun}: about ${fmt(-profit)} on average — buying one is cheaper`}

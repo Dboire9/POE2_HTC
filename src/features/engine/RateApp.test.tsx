@@ -38,6 +38,17 @@ describe('Rate the app', () => {
     await vi.waitFor(() => expect(mocks.initBotId).toHaveBeenCalledWith({ protect: [{ path: FEEDBACK_PATH, method: 'POST' }] }));
   });
 
+  // The privacy promise stays on screen beside Send, as a chip; the full sentence is one tap away.
+  it('says by Send that it is anonymous, and what is sent behind its ⓘ', async () => {
+    const user = userEvent.setup();
+    show();
+    expect(screen.getByText('anonymous')).toBeInTheDocument();
+    expect(screen.queryByText(/No email, no name/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'What is sent' }));
+    expect(screen.getByRole('note', { name: 'What is sent' }))
+      .toHaveTextContent('No email, no name, no account — only the stars, your words and the app version are sent.');
+  });
+
   it('asks for nothing but stars or words — Send waits for one of them', async () => {
     const user = userEvent.setup();
     show();

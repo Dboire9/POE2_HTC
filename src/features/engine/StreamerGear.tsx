@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
+import { InfoTip } from '../../components/ui/info-tip';
 import {
   loadStreamers, readGear, placedCount, goalCount,
   type GearReading, type StreamerFile, type StreamerItem,
@@ -34,10 +35,17 @@ import { craftFromScratch, importToItem, useAsTarget } from '../../lib/importIte
  * because it needs a column the browser's copy of the mod data does not carry; what ships is the
  * answer. So this shows the date and never claims to be live.
  *
- * IT NAMES WHAT IT LEFT OFF, EVERY TIME. `readGear` returns a sentence per dropped modifier and all
- * of them are printed. An item that silently differs from the streamer's is the failure mode worth
+ * IT NAMES WHAT IT LEFT OFF, EVERY TIME. `readGear` returns a sentence per dropped modifier: the count
+ * is on screen ("5 of 6 modifiers come across") and every sentence is in its ⓘ, one tap away. An item that silently differs from the streamer's is the failure mode worth
  * designing against: the plan would be for an item nobody owns, and nothing on screen would say so.
  */
+
+/** A one-to-three-word chip that carries a disclosure, with its sentence in an ⓘ (CLAUDE.md, 2026-12-15). */
+const chipCls =
+  'inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-[11px] font-normal text-amber-700 dark:text-amber-300';
+
+const plainChipCls =
+  'inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-[11px] font-normal text-muted-foreground';
 
 const selectCls =
   'h-8 rounded-md border border-input bg-background px-2 text-xs ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
@@ -51,11 +59,11 @@ const ModLine: React.FC<{ data: PatchData; modId: string; tier: number; fracture
       {fractured && <span className="text-[10px] text-amber-300">🔒 fractured</span>}
       {desecrated && <span className="text-[10px] text-purple-300">💀 desecrated</span>}
       {sanctified && (
-        <span
-          className="text-[10px] text-sky-300"
-          title="Sanctified — this rolled higher than the modifier can normally reach, so it is read as the best tier."
-        >
-          ✨ sanctified
+        <span className="inline-flex items-center gap-1 text-[10px] text-sky-300">
+          <span>✨ sanctified · best tier</span>
+          <InfoTip label="About sanctified" className="-my-[5px]">
+            Sanctified: this rolled higher than the modifier can normally reach, so it is read as the best tier.
+          </InfoTip>
         </span>
       )}
     </li>
@@ -103,50 +111,59 @@ const StreamerGear: React.FC<{ data: PatchData; routes?: GearRoutes }> = ({ data
   return (
     <div className="space-y-4">
       <Card className="p-4 space-y-3">
-        <h3 className="text-sm font-bold">Gear other people are wearing</h3>
-        <p className="text-[11px] text-muted-foreground">
-          Pick an item to see how it was built, then load it into <strong>I have an item</strong> and
-          plan from there — what to keep, what to re-roll, and what it would cost to finish.
-        </p>
-        {/* Each clause here is a true, current limitation — keep it that way. When one is fixed, delete
-            its clause rather than leaving a caveat that no longer applies. */}
-        <p className="rounded border border-amber-500/40 bg-amber-500/5 px-2 py-1.5 text-[11px] text-amber-300">
-          <strong>Beta — still being finished.</strong> A handful of streamers for now, and their gear is
-          a snapshot refreshed every week rather than live. A few item bases aren’t in this app’s data yet,
-          so those items can’t be read, and a Sanctified roll counts as the best normal tier, so that
-          item really cost more. The tab always says what it left out.
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-sm font-bold">Gear other people are wearing</h3>
+          <InfoTip label="About streamer gear">
+            Pick an item to see how it was built, then load it into <strong>I have an item</strong> and plan
+            from there — what to keep, what to re-roll, and what it would cost to finish.
+          </InfoTip>
+          {/* Each clause in its ⓘ is a true, current limitation — keep it that way. When one is fixed,
+              delete its clause rather than leaving a caveat that no longer applies. */}
+          <span data-chip="beta" className={chipCls}>
+            <span>beta</span>
+            <InfoTip label="What beta means here" className="-my-[5px]">
+              Still being finished. A handful of streamers for now, and their gear is a snapshot refreshed
+              every week rather than live. A few item bases aren’t in this app’s data yet, so those items
+              can’t be read, and a Sanctified roll counts as the best normal tier, so that item really cost
+              more. The tab always says what it left out.
+            </InfoTip>
+          </span>
+          {file && (
+            <span data-chip="snapshot" className={plainChipCls}>
+              <span>snapshot {file.updated}</span>
+              <InfoTip label="When the gear was read" className="-my-[5px]">
+                Read from public {file.source} on {file.updated}: a snapshot refreshed weekly, not live.
+              </InfoTip>
+            </span>
+          )}
+          {/* Said whenever the file was read on another patch than the data in use (1.0.0 launched while
+              the weekly job could not read poe.ninja, so the file is still 0.5.0's). Drawn from the file's
+              own `patch` field: nothing here says a version unless the data does. */}
+          {file && file.patch !== data.patch && (
+            <span data-chip="patch" className={chipCls}>
+              <span>read in {file.patch}</span>
+              <InfoTip label="Gear from another patch" className="-my-[5px]">
+                This gear was read in game patch {file.patch}, and this app now uses the {data.patch} data. A
+                modifier that {data.patch} no longer has is left off and named under the item, and every odds
+                and cost is for {data.patch}.
+              </InfoTip>
+            </span>
+          )}
+        </div>
 
-        {failed && (
-          <p className="text-[11px] text-amber-300">
-            Couldn’t load the gear file. Everything else in the app still works.
-          </p>
-        )}
+        {failed && <p className="text-[11px] text-amber-300">Couldn’t load the gear file.</p>}
         {!file && !failed && <p className="text-[11px] text-muted-foreground">Loading gear…</p>}
 
         {file && character && (
           <>
-            <p className="text-[11px] text-muted-foreground">
-              Read from public {file.source} on <strong>{file.updated}</strong> — a snapshot, not live.
-            </p>
-            {/* Said whenever the file was read on another patch than the data in use (1.0.0 launched while
-                the weekly job could not read poe.ninja, so the file is still 0.5.0's). Drawn from the file's
-                own `patch` field: nothing here says a version unless the data does. */}
-            {file.patch !== data.patch && (
-              <p className="text-[11px] text-amber-300">
-                This gear was read in game patch {file.patch}, and this app now uses the {data.patch} data. A
-                modifier that {data.patch} no longer has is left off and named below, and every odds and cost
-                is for {data.patch}.
-              </p>
-            )}
 
             {file.characters.length > 1 && (
-              <label className="flex items-center gap-2">
+              <label className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Character
                 </span>
                 <select
-                  className={selectCls}
+                  className={`${selectCls} min-w-0 max-w-full`}
                   value={who}
                   onChange={(e) => { setWho(Number(e.target.value)); setPick(null); }}
                 >
@@ -184,20 +201,32 @@ const StreamerGear: React.FC<{ data: PatchData; routes?: GearRoutes }> = ({ data
             {/* Whole items, held to the same rule as modifiers: nothing this character wears is left
                 off without a sentence. Uniques are counted — none is craftable. Rares are NAMED, because
                 each one is a gap in this app's data rather than anything about the item. */}
+            {/* The counts on screen, the reasons and the Rares' names one tap away. The list inside the ⓘ
+                is in a portal, so it is no `ul li` of this card (e2e 8 clicks the first `ul li button`). */}
             {skipped.length > 0 && (
-              <div className="text-[11px] text-muted-foreground">
-                <strong>Not shown:</strong>
-                {uniques.length > 0 && (
-                  <> {uniques.length} Unique{uniques.length === 1 ? '' : 's'} — a Unique can’t be crafted.</>
-                )}
-                {unread.length > 0 && (
-                  <>
-                    {' '}{unread.length} Rare{unread.length === 1 ? '' : 's'} this app can’t read yet:
-                    <ul className="ml-4 list-disc">
-                      {unread.map((s) => <li key={`${s.slot}-${s.name}`}>{s.name} ({s.slot}) — {s.reason}</li>)}
-                    </ul>
-                  </>
-                )}
+              <div data-note="not-shown" className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
+                <span>
+                  <strong>Not shown:</strong>{' '}
+                  <span>
+                    {[
+                      uniques.length > 0 ? `${uniques.length} Unique${uniques.length === 1 ? '' : 's'}` : '',
+                      unread.length > 0 ? `${unread.length} unreadable Rare${unread.length === 1 ? '' : 's'}` : '',
+                    ].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <InfoTip label="Why not shown">
+                  {uniques.length > 0 && (
+                    <p>{uniques.length} Unique{uniques.length === 1 ? '' : 's'} — a Unique can’t be crafted.</p>
+                  )}
+                  {unread.length > 0 && (
+                    <>
+                      <p>{unread.length} Rare{unread.length === 1 ? '' : 's'} this app can’t read yet:</p>
+                      <ul className="ml-4 list-disc">
+                        {unread.map((s) => <li key={`${s.slot}-${s.name}`}>{s.name} ({s.slot}) — {s.reason}</li>)}
+                      </ul>
+                    </>
+                  )}
+                </InfoTip>
               </div>
             )}
           </>
@@ -225,32 +254,48 @@ const StreamerGear: React.FC<{ data: PatchData; routes?: GearRoutes }> = ({ data
             ))}
           </ul>
 
-          {/* Every omission, always. This is the tab's whole claim to being trustworthy. */}
-          {reading.omitted.map((o) => (
-            <p key={o} className="text-[11px] text-amber-300">{o}</p>
-          ))}
           {reading.blocked && <p className="text-[11px] text-amber-300">{reading.blocked}</p>}
 
-          <p className="text-[11px] text-muted-foreground pt-1">
-            {reading.blocked
-              ? 'Nothing to take from this one — it is finished.'
-              : reading.omitted.length === 0
-                ? `All ${placedCount(reading)} modifiers come across.`
-                : `${placedCount(reading)} of ${placedCount(reading) + reading.omitted.length} modifiers come across as the item you hold, for the reasons above.`}
+          {/* Every omission, always: the count is on screen whenever one is left off, and each reason is one
+              tap away. This is the tab's whole claim to being trustworthy. */}
+          <p data-note="come-across" className="flex flex-wrap items-center gap-x-1.5 text-[11px] pt-1">
+            {reading.blocked ? (
+              <span className="text-muted-foreground">Nothing to take from this one.</span>
+            ) : reading.omitted.length === 0 ? (
+              <span className="text-muted-foreground">All {placedCount(reading)} modifiers come across.</span>
+            ) : (
+              <>
+                <span className="text-amber-300">
+                  {placedCount(reading)} of {placedCount(reading) + reading.omitted.length} modifiers come across
+                </span>
+                <InfoTip label="Why modifiers were left off">
+                  {reading.omitted.map((o) => <p key={o}>{o}</p>)}
+                </InfoTip>
+              </>
+            )}
           </p>
 
           {/* The craft that actually produces this item, when it is not the item itself. Printed
               BEFORE the buttons, because it changes what two of the three of them do. */}
           {reading.rune && (
-            <p className="rounded border border-sky-500/40 bg-sky-500/5 px-2 py-1.5 text-[11px] text-sky-200">
-              <strong>This one was made with a rune.</strong> It holds two modifiers of one family,
-              which no amount of currency can roll — so the craft aims at{' '}
-              <strong>{goalCount(reading)} cross-family modifiers</strong> (
-              {reading.rune.converts.join(' and ')}) and finishes by socketing a{' '}
-              <strong>{reading.rune.rune}</strong>, which converts them all to {reading.rune.element}.
-              <em> Craft this from scratch</em> and <em>I have some of these</em> plan that craft;
-              {' '}<em>I own this one</em> loads the {placedCount(reading)} this planner can hold.
-              <br />{reading.rune.caveat}
+            <p className="flex flex-wrap items-center gap-x-1.5 rounded border border-sky-500/40 bg-sky-500/5 px-2 py-1 text-[11px] text-sky-200">
+              <span>
+                <strong>Made with a rune:</strong> the craft aims at{' '}
+                <strong>{goalCount(reading)} cross-family modifiers</strong>, then sockets a{' '}
+                <strong>{reading.rune.rune}</strong>.
+              </span>
+              <InfoTip label="About the rune craft">
+                <p>
+                  It holds two modifiers of one family, which no amount of currency can roll — so the craft
+                  aims at {goalCount(reading)} cross-family modifiers ({reading.rune.converts.join(' and ')}) and
+                  finishes by socketing a {reading.rune.rune}, which converts them all to {reading.rune.element}.
+                </p>
+                <p>
+                  <em>Craft this from scratch</em> and <em>I have some of these</em> plan that craft;{' '}
+                  <em>I own this one</em> loads the {placedCount(reading)} this planner can hold.
+                </p>
+                <p>{reading.rune.caveat}</p>
+              </InfoTip>
             </p>
           )}
 
@@ -266,18 +311,24 @@ const StreamerGear: React.FC<{ data: PatchData; routes?: GearRoutes }> = ({ data
             </Button>
           </div>
           {/* Which tab each lands on, and what it does to work already on that tab. Three buttons that
-              all say "→" and none of which says where is how a player loses a craft they had set up. */}
-          <ul className="text-[11px] text-muted-foreground space-y-0.5">
-            <li><strong>Craft this from scratch</strong> — plans it on a white {item.baseName} from
-              nothing, on <em>Plan from scratch</em>, and ranks the items you could buy instead with some
-              of these already on, with the route from each.</li>
-            {/* `{' '}` is load-bearing: JSX drops whitespace between an element and text across a
-                line break, and this rendered as "I have an itemand leaves" in the browser. */}
-            <li><strong>I have some of these</strong> — makes it the target on <em>I have an item</em>{' '}
-              and leaves your own item alone, so the plan covers only what you are missing.</li>
-            <li><strong>I own this one</strong> — puts it on <em>I have an item</em> as the item you
-              hold, replacing what is there.</li>
-          </ul>
+              all say "→" and none of which says where is how a player loses a craft they had set up. The
+              one that overwrites something stays on screen; the rest is in the ⓘ. */}
+          <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
+            <span><strong>I own this one</strong> replaces your item on <em>I have an item</em>.</span>
+            <InfoTip label="Where each button goes">
+              <ul className="space-y-1">
+                <li><strong>Craft this from scratch</strong> — plans it on a white {item.baseName} from
+                  nothing, on <em>Plan from scratch</em>, and ranks the items you could buy instead with some
+                  of these already on, with the route from each.</li>
+                {/* `{' '}` is load-bearing: JSX drops whitespace between an element and text across a
+                    line break, and this rendered as "I have an itemand leaves" in the browser. */}
+                <li><strong>I have some of these</strong> — makes it the target on <em>I have an item</em>{' '}
+                  and leaves your own item alone, so the plan covers only what you are missing.</li>
+                <li><strong>I own this one</strong> — puts it on <em>I have an item</em> as the item you
+                  hold, replacing what is there.</li>
+              </ul>
+            </InfoTip>
+          </p>
         </Card>
       )}
     </div>

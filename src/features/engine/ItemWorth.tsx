@@ -1,6 +1,7 @@
 import React from 'react';
 import type { EngineMarkovResult } from '../../lib/engine';
 import { exactExalts, formatIn, pickUnit, type Rates } from '../../lib/currency';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /**
  * What the item you are holding is actually worth to this craft.
@@ -40,23 +41,31 @@ export const ItemWorth: React.FC<{ markov: EngineMarkovResult; rates?: Rates }> 
   const share = worth / bare;
   const unit = pickUnit(markov.expectedCost, rates); // the headline's own choice, via formatBoundedCost
   return (
-    <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+    // One line: the share and the saving on screen, the why behind the ⓘ (2026-12-15).
+    <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
       {worth > 0 ? (
         <>
           <strong className="text-foreground">
             Your item has done {share < 0.001 ? 'under 0.1' : (share * 100).toFixed(1)}% of this craft
-          </strong>{' '}
-          — it saves <span title={exactExalts(worth)}>{formatIn(unit, worth)}</span> against the same
-          base carrying none of these mods. The rest is in what you still need: cost is back-loaded,
-          because every mod already on the item leaves fewer open slots for the next one to land in.
-          <strong> Counting mods overstates how far along you are.</strong>
+          </strong>
+          <span>· saves <span title={exactExalts(worth)}>{formatIn(unit, worth)}</span></span>
+          <InfoTip label="About how far along your item is">
+            <p>
+              Saved against the same base carrying none of these mods. The rest is in what you still need:
+              cost is back-loaded, because every mod already on the item leaves fewer open slots for the next
+              one to land in.
+            </p>
+            <p><strong>Counting mods overstates how far along you are.</strong></p>
+          </InfoTip>
         </>
       ) : (
         <>
-          <strong className="text-foreground">Your item is behind a clean start</strong> — finishing it
-          costs <span title={exactExalts(-worth)}>{formatIn(unit, -worth)}</span> more than the same
-          base carrying none of these mods, because what you do not want has to come off first, and an
-          Annulment takes a mod at random rather than the one you picked.
+          <strong className="text-foreground">Your item is behind a clean start</strong>
+          <span>· costs <span title={exactExalts(-worth)}>{formatIn(unit, -worth)}</span> more</span>
+          <InfoTip label="Why your item is behind">
+            More than the same base carrying none of these mods, because what you do not want has to come off
+            first, and an Annulment takes a mod at random rather than the one you picked.
+          </InfoTip>
         </>
       )}
     </p>

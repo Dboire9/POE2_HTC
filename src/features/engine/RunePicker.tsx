@@ -1,5 +1,6 @@
 import React from 'react';
 import { RUNES, type Rune } from '../../../packages/engine/src/runes.ts';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /**
  * Which runes are socketed in the item being crafted.
@@ -22,6 +23,12 @@ const EFFECT: Readonly<Record<string, string>> = {
   'serles-triumph': 'a fourth suffix',
 };
 
+/** The same, in two or three words beside the box: the full sentence is in the ⓘ (2026-12-15). */
+const SHORT: Readonly<Record<string, string>> = {
+  'astrids-creativity': '2nd crafted modifier',
+  'serles-triumph': '4th suffix',
+};
+
 /** Title case for a pool's tag: `destruction` -> `Destruction`, as the rune's own text prints it. */
 const titled = (tag: string): string => tag.charAt(0).toUpperCase() + tag.slice(1);
 
@@ -34,6 +41,9 @@ const titled = (tag: string): string => tag.charAt(0).toUpperCase() + tag.slice(
  */
 const effectOf = (rune: Rune): string =>
   rune.effect.kind === 'pool' ? `${titled(rune.effect.tag)} modifiers to be rolled on it` : EFFECT[rune.id] ?? '';
+
+const shortEffectOf = (rune: Rune): string =>
+  rune.effect.kind === 'pool' ? `can roll ${titled(rune.effect.tag)}` : SHORT[rune.id] ?? effectOf(rune);
 
 const RunePicker: React.FC<{
   /** The base's category, which decides which runes fit it. */
@@ -50,9 +60,7 @@ const RunePicker: React.FC<{
 
   return (
     <fieldset className="flex flex-col gap-1">
-      <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        Runes socketed <span className="font-normal normal-case opacity-70">(optional)</span>
-      </legend>
+      <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Runes socketed</legend>
       <div className="flex flex-wrap items-center gap-3">
         {offered.map((r) => (
           <label key={r.id} className="flex items-center gap-1.5 text-sm" title={`Allows ${effectOf(r)}.`}>
@@ -63,9 +71,12 @@ const RunePicker: React.FC<{
               className="h-4 w-4 accent-amber-500"
             />
             <span>{r.name}</span>
-            <span className="text-xs text-muted-foreground">— {effectOf(r)}</span>
+            <span className="text-xs text-muted-foreground">— {shortEffectOf(r)}</span>
           </label>
         ))}
+        <InfoTip label="What the runes allow">
+          {offered.map((r) => <p key={r.id}><strong>{r.name}</strong> allows {effectOf(r)}.</p>)}
+        </InfoTip>
       </div>
     </fieldset>
   );

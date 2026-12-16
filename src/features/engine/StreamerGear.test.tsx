@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import StreamerGear from './StreamerGear';
 import { loadShippedPatch } from '../../../packages/engine/src/loadPatch.ts';
@@ -46,8 +46,21 @@ describe('the streamer gear tab', () => {
 
   /** It is a snapshot from a job, not a live read, and it may never imply otherwise. */
   it('says when the gear was read', async () => {
-    await open();
-    expect(screen.getByText(new RegExp(file.updated))).toBeInTheDocument();
+    const { user } = await open();
+    expect(document.querySelector('[data-chip="snapshot"]')).toHaveTextContent(`snapshot ${file.updated}`);
+    await user.click(screen.getByRole('button', { name: 'When the gear was read' }));
+    expect(screen.getByRole('note', { name: 'When the gear was read' }))
+      .toHaveTextContent(`Read from public ${file.source} on ${file.updated}: a snapshot refreshed weekly, not live.`);
+  });
+
+  /** The beta limits are a chip, and every clause of them one tap away (2026-12-15). */
+  it('marks the tab beta, with its limits behind the chip', async () => {
+    const { user } = await open();
+    expect(document.querySelector('[data-chip="beta"]')).toHaveTextContent(/^beta$/);
+    await user.click(screen.getByRole('button', { name: 'What beta means here' }));
+    const note = screen.getByRole('note', { name: 'What beta means here' });
+    expect(note).toHaveTextContent(/a snapshot refreshed every week rather than live/);
+    expect(note).toHaveTextContent(/a Sanctified roll counts as the best normal tier, so that item really cost more/);
   });
 
   /**
@@ -55,13 +68,18 @@ describe('the streamer gear tab', () => {
    * and is read against newer data. The panel must say so, from the file's own `patch` field.
    */
   it('says when the gear was read on another game patch than the app’s data', async () => {
+    const user = userEvent.setup();
     render(<StreamerGear data={{ ...data, patch: '9.9.9' }} routes={{ own: vi.fn(), scratch: vi.fn(), aim: vi.fn() }} />);
-    expect(await screen.findByText(/This gear was read in game patch 0\.5\.0, and this app now uses the 9\.9\.9 data/)).toBeInTheDocument();
+    expect(await screen.findByText('read in 0.5.0')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Gear from another patch' }));
+    expect(screen.getByRole('note', { name: 'Gear from another patch' }))
+      .toHaveTextContent(/This gear was read in game patch 0\.5\.0, and this app now uses the 9\.9\.9 data/);
   });
 
   it('says nothing about patches when the gear was read on the data’s own', async () => {
     await open();
-    expect(screen.queryByText(/This gear was read in game patch/)).not.toBeInTheDocument();
+    expect(document.querySelector('[data-chip="patch"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Gear from another patch' })).toBeNull();
   });
 
   it('shows the modifiers of the item you pick', async () => {
@@ -81,9 +99,12 @@ describe('the streamer gear tab', () => {
     const staff = file.characters[0]!.items.find((i) => i.familyConflict.length > 0)!;
     await user.click(screen.getByRole('button', { name: new RegExp(staff.name) }));
 
-    expect(await screen.findByText(/two modifiers of the/)).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`${staff.mods.length - 1} of ${staff.mods.length} modifiers`)))
+    // The count is on screen; the reason is one tap away, behind its ⓘ.
+    expect(await screen.findByText(new RegExp(`${staff.mods.length - 1} of ${staff.mods.length} modifiers come across`)))
       .toBeInTheDocument();
+    expect(screen.queryByText(/two modifiers of the/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Why modifiers were left off' }));
+    expect(screen.getByRole('note', { name: 'Why modifiers were left off' })).toHaveTextContent(/two modifiers of the/);
   });
 
   it('claims a complete import only when nothing was left off', async () => {
@@ -91,6 +112,7 @@ describe('the streamer gear tab', () => {
     const helm = file.characters[0]!.items.find((i) => i.slot === 'Helm')!;
     await user.click(screen.getByRole('button', { name: new RegExp(helm.name) }));
     expect(await screen.findByText(new RegExp(`All ${helm.mods.length} modifiers`))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Why modifiers were left off' })).toBeNull();
   });
 
   /**
@@ -127,11 +149,15 @@ describe('the streamer gear tab', () => {
     const { user } = await open();
     const helm = file.characters[0]!.items.find((i) => i.slot === 'Helm')!;
     await user.click(screen.getByRole('button', { name: new RegExp(helm.name) }));
-    expect(await screen.findByText(/plans it on a white/)).toBeInTheDocument();
-    expect(screen.getByText(/replacing what is there/)).toBeInTheDocument();
+    // The one that overwrites work stays on screen; where each goes is behind the ⓘ.
+    expect((await screen.findByText(/replaces your item on/)).textContent).toBe('I own this one replaces your item on I have an item.');
+    await user.click(screen.getByRole('button', { name: 'Where each button goes' }));
+    const note = screen.getByRole('note', { name: 'Where each button goes' });
+    expect(within(note).getByText(/plans it on a white/)).toBeInTheDocument();
+    expect(within(note).getByText(/replacing what is there/)).toBeInTheDocument();
     // Spelled out in full, because JSX drops the space between an element and text across a line
     // break and this shipped reading "I have an itemand leaves your own item alone".
-    expect(screen.getByText(/makes it the target on/).textContent)
+    expect(within(note).getByText(/makes it the target on/).textContent)
       .toMatch(/I have an item and leaves your own item alone/);
   });
 
@@ -176,11 +202,15 @@ describe('an item a rune made', () => {
   it('says a rune finishes the craft, and which one', async () => {
     const { user } = await open();
     await user.click(screen.getByRole('button', { name: new RegExp(staffOf().name) }));
-    const note = (await screen.findByText(/This one was made with a rune/)).closest('p')!;
-    // Named twice on purpose — once as the step that finishes the craft, once in the caveat about
-    // what it converts — so this asserts the paragraph, not a unique node.
-    expect(note.textContent).toMatch(/passion-of-aldur/);
-    expect(note.textContent).toMatch(/cross-family modifiers/);
+    const note = (await screen.findByText(/Made with a rune/)).closest('p')!;
+    // On screen: what the craft aims at and the rune that finishes it.
+    expect(note.textContent).toMatch(/aims at \d+ cross-family modifiers, then sockets a passion-of-aldur/);
+    // Behind the ⓘ: why, what each button plans, and what socketing it converts.
+    await user.click(screen.getByRole('button', { name: 'About the rune craft' }));
+    const why = screen.getByRole('note', { name: 'About the rune craft' });
+    expect(why).toHaveTextContent(/which no amount of currency can roll/);
+    expect(why).toHaveTextContent(/I own this one loads the \d+ this planner can hold/);
+    expect(why).toHaveTextContent(/Socketing passion-of-aldur spends a rune socket/);
   });
 });
 
@@ -204,8 +234,10 @@ describe('items the character wears that the tab does not show', () => {
       { name: 'Forgotten Warden', slot: 'Offhand', rarity: 'Unique', reason: 'Unique — only a Rare is craftable here' },
       { name: 'Doom Shell', slot: 'BodyArmour', rarity: 'Rare', reason: '“Grand Regalia” is not a base in the 0.5.0 data' },
     ]));
-    await open();
-    const note = screen.getByText(/Not shown:/).closest('div')!;
+    const { user } = await open();
+    expect(document.querySelector('[data-note="not-shown"]')).toHaveTextContent('Not shown: 2 Uniques · 1 unreadable Rare');
+    await user.click(screen.getByRole('button', { name: 'Why not shown' }));
+    const note = screen.getByRole('note', { name: 'Why not shown' });
     expect(note.textContent).toMatch(/2 Uniques — a Unique can’t be crafted/);
     expect(note.textContent).toMatch(/1 Rare this app can’t read yet/);
     expect(note.textContent).toMatch(/Doom Shell \(BodyArmour\) — “Grand Regalia” is not a base in the 0\.5\.0 data/);

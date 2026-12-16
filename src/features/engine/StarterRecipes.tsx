@@ -3,6 +3,7 @@ import { cn } from '../../lib/utils';
 import { STARTER_RECIPES, modWords, targetsAt, type StarterRecipe } from '../../lib/starterRecipes';
 import { STOP_LINE } from '../../lib/foundUses';
 import { FOCUS_RING, selectCls } from './ui';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { LabCraft } from './useLabCraft';
 
 /** The highest item level any recipe is offered at: above it, the build-type crafts are the ones to try. */
@@ -58,10 +59,12 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-muted-foreground">
-        A first weapon you can make from currency you find — no trading. Find a white (Normal) base of the
-        weapon, type its item level, pick your weapon and a recipe. The plan is worked out on what drops,
-        not on trade prices.
+      <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+        <span>A first weapon from currency you find — no trading.</span>
+        <InfoTip label="About starter recipes">
+          Find a white (Normal) base of the weapon, type its item level, pick your weapon and a recipe. The
+          plan is worked out on what drops, not on trade prices.
+        </InfoTip>
       </p>
       <label className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Item level of your base</span>
@@ -82,7 +85,7 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         <p className="text-xs text-amber-700 dark:text-amber-300">Type the item level of your base, from 1 to 100.</p>
       ) : level > LAST_LEVEL && (
         <p className="text-xs text-amber-700 dark:text-amber-300">
-          No starter recipe goes above item level {LAST_LEVEL}. For a base this high, pick a build type above.
+          Recipes stop at item level {LAST_LEVEL}: pick a build type above.
         </p>
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -141,7 +144,7 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               {reason === null && at !== null && at.dropped.length > 0 && (<>
                 {' '}
                 <span className="block text-[11px] text-amber-700 dark:text-amber-300">
-                  Item level {level} cannot roll {at.dropped.map(words).join(' or ')} yet, so it is left out.
+                  Item level {level} can’t roll {at.dropped.map(words).join(' or ')} yet: left out.
                 </span>
               </>)}
             </button>

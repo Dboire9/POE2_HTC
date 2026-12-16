@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
+import { InfoTip } from '../../components/ui/info-tip';
 import { BotTrap, MAX_MESSAGE, SendFailed, sendFeedback, startBotCheck, type SendStatus } from './feedbackForm';
 
 export const WHAT_NEXT_PANEL_ID = 'what-next-panel';
@@ -48,8 +49,7 @@ const WhatNext: React.FC<{ version: string; open: boolean; onClose: () => void }
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); if (canSend) void send(); }} className="space-y-3">
           <label htmlFor={field} className="block text-xs text-muted-foreground">
-            A feature, a tab, an item class it should plan, something that would save you time — in your own
-            words.
+            A feature, an item class, a time saver — in your own words.
           </label>
           <textarea
             id={field}
@@ -65,8 +65,12 @@ const WhatNext: React.FC<{ version: string; open: boolean; onClose: () => void }
             <Button type="submit" size="sm" disabled={!canSend}>
               {status.kind === 'sending' ? 'Sending…' : 'Send'}
             </Button>
-            <span className="text-[11px] text-muted-foreground">
-              No email, no name, no account — only your words and the app version are sent.
+            {/* What is sent is a disclosure: a chip on screen, the sentence in its ⓘ (2026-12-15). */}
+            <span data-chip="sent" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-[11px] text-muted-foreground">
+              <span>words + version only</span>
+              <InfoTip label="What is sent" className="-my-[5px]">
+                No email, no name, no account — only your words and the app version are sent.
+              </InfoTip>
             </span>
           </div>
           {status.kind === 'failed' && <SendFailed why={status.why} />}

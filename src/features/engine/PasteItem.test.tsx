@@ -50,6 +50,20 @@ describe('the paste panel', () => {
     expect(shown(/^\+219 to Armour$/)).toBeInTheDocument();
   });
 
+  /** The one instruction on screen; why Ctrl+Alt+C is better is behind its ⓘ (2026-12-15). */
+  it('says how to copy the item, and why Ctrl+Alt+C, behind an ⓘ', async () => {
+    const { user } = await paste('');
+    expect(screen.getByText(/hover the item and press/)).toHaveTextContent('In game, hover the item and press Ctrl+Alt+C (or Ctrl+C), then paste it below.');
+    await user.click(screen.getByRole('button', { name: 'Why Ctrl+Alt+C' }));
+    expect(screen.getByRole('note', { name: 'Why Ctrl+Alt+C' })).toHaveTextContent(/each modifier’s tier and whether it’s a prefix or a suffix/);
+  });
+
+  it('says what applying does to the tab', async () => {
+    const { user } = await paste(HELMET);
+    await user.selectOptions(screen.getByRole('combobox', { name: /Which mod/i }), 'Helmets_str/ItemFoundRarityIncreasePrefix');
+    expect(shown(/replaces what’s on the tab/)).toHaveTextContent('2 prefixes, 0 suffixes · replaces what’s on the tab');
+  });
+
   it('says so, kindly, when the text is not an item', async () => {
     await paste('some notes I had on the clipboard');
     expect(shown(/doesn’t look like an item/i)).toBeInTheDocument();
@@ -80,6 +94,9 @@ describe('the paste panel', () => {
     await user.paste(HELMET);
     expect(screen.getByRole('button', { name: 'This is my item now' })).toBeDisabled();
     expect(shown(/Answer the questions above first/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why answer first' }));
+    expect(screen.getByRole('note', { name: 'Why answer first' }))
+      .toHaveTextContent('A line left off would put the item in the wrong place.');
     expect(onApply).not.toHaveBeenCalled();
   });
 
@@ -89,7 +106,7 @@ describe('the paste panel', () => {
    */
   it('leaves an undecidable modifier off, and says one still needs an answer', async () => {
     const { user, onApply } = await paste(HELMET);
-    expect(shown(/1 still need an answer/i)).toBeInTheDocument();
+    expect(shown(/1 unanswered, left off/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Use this item/i }));
     expect(onApply.mock.calls[0]![0].prefixes).toEqual([
       { modId: 'Helmets_str/LocalPhysicalDamageReductionRating', tierDisplay: 1 },

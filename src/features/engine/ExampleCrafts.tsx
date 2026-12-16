@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { Card } from '../../components/ui/card';
+import { InfoTip } from '../../components/ui/info-tip';
 import { cn } from '../../lib/utils';
 import { EXAMPLE_CATEGORIES, EXAMPLE_CRAFTS, type ExampleCategory } from '../../lib/exampleCrafts';
 import { FOCUS_RING } from './ui';
@@ -50,7 +51,6 @@ const ExampleCrafts: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           className={cn(FOCUS_RING, 'flex w-full flex-wrap items-baseline gap-x-2 text-left')}
         >
           <span className="text-sm font-bold">▸ Crafts to try</span>
-          <span className="text-xs text-muted-foreground">a first weapon from what you find, or a ready craft in one click</span>
         </button>
       </Card>
     );
@@ -58,7 +58,13 @@ const ExampleCrafts: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   return (
     <Card id={body} className="p-4 space-y-2">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-bold">New here? Start with a ready craft</h3>
+        {/* The ⓘ beside the heading, not in it: inside, its name would join the heading's (e2e 2f finds it by name). */}
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-bold">New here? Start with a ready craft</h3>
+          <InfoTip label="About ready crafts">
+            Load one in one click and see what the app answers — or hide this and pick your own modifiers below.
+          </InfoTip>
+        </div>
         <button
           type="button"
           aria-expanded={true}
@@ -70,9 +76,6 @@ const ExampleCrafts: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           Hide
         </button>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Load one in one click and see what the app answers — or hide this and pick your own modifiers below.
-      </p>
       <div role="group" aria-label="Crafts to try" className="inline-flex flex-wrap rounded-md border border-border bg-muted/40 p-0.5 text-sm">
         {CHIPS.map((c) => (
           <button

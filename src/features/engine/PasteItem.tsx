@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
 import { Button } from '../../components/ui/button';
+import { InfoTip } from '../../components/ui/info-tip';
 import {
   readPastedItem, itemModsFrom, isSettled, NO_CHOICES,
   type PasteChoices, type PasteReading, type PasteRow,
@@ -50,11 +51,11 @@ const Row: React.FC<{
         {/* Above anything the mod can roll. Saying so is the difference between "your best mod" and
             a line the app appears not to understand. */}
         {row.sanctified && (
-          <span
-            className="text-[10px] text-sky-300"
-            title="Sanctified — this rolled higher than the modifier can normally reach, so it is read as the best tier."
-          >
-            ✨ sanctified · reads as best tier
+          <span className="inline-flex items-center gap-1 text-[10px] text-sky-300">
+            <span>✨ sanctified · best tier</span>
+            <InfoTip label="About sanctified" className="-my-[5px]">
+              Sanctified: this rolled higher than the modifier can normally reach, so it is read as the best tier.
+            </InfoTip>
           </span>
         )}
       </div>
@@ -170,17 +171,19 @@ const PasteItem: React.FC<{
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           📋 Paste your item
         </span>
-        <span className="text-xs text-muted-foreground">
-          copy it in game <span aria-hidden="true">{open ? '▾' : '▸'}</span>
-        </span>
+        <span aria-hidden="true" className="text-xs text-muted-foreground">{open ? '▾' : '▸'}</span>
       </button>
 
       {open && (
         <div className="px-3 pb-3 space-y-2 border-t border-border pt-2">
-          <p className="text-[11px] text-muted-foreground">
-            Hover the item in game and press <strong>Ctrl+C</strong>, then paste it below.{' '}
-            <strong>Ctrl+Alt+C</strong> is better if you can: it includes each modifier’s tier and
-            whether it’s a prefix or a suffix, which saves you answering that here.
+          <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
+            <span>
+              In game, hover the item and press <strong>Ctrl+Alt+C</strong> (or Ctrl+C), then paste it below.
+            </span>
+            <InfoTip label="Why Ctrl+Alt+C">
+              Ctrl+Alt+C includes each modifier’s tier and whether it’s a prefix or a suffix, which saves you
+              answering that here.
+            </InfoTip>
           </p>
           <label htmlFor={inputId} className="sr-only">Paste your item’s text from the game</label>
           <textarea
@@ -194,8 +197,7 @@ const PasteItem: React.FC<{
 
           {text.trim() !== '' && reading === null && (
             <p className="text-[11px] text-amber-300">
-              That doesn’t look like an item. Copy it from the game with Ctrl+C — the block starts with
-              “Item Class:”.
+              That doesn’t look like an item: copied from the game, it starts with “Item Class:”.
             </p>
           )}
 
@@ -223,19 +225,19 @@ const PasteItem: React.FC<{
 
               {reading.unresolved.length > 0 && (
                 <p className="text-[11px] text-muted-foreground">
-                  Not a craftable modifier on this base, so left off:{' '}
+                  Left off, not craftable on this base:{' '}
                   {reading.unresolved.map((u) => `“${u}”`).join(', ')}
                 </p>
               )}
               {reading.skipped.length > 0 && (
                 <p className="text-[11px] text-muted-foreground">
-                  Ignored, because no currency can produce them:{' '}
+                  Ignored, no currency makes them:{' '}
                   {reading.skipped.map((s) => `${s.lines.length} ${s.kind}`).join(', ')}.
                 </p>
               )}
               {mods && mods.dropped > 0 && (
                 <p className="text-[11px] text-amber-300">
-                  {mods.dropped} more than an item can hold were left off — check the grouping above.
+                  {mods.dropped} over what an item holds, left off — check the grouping above.
                 </p>
               )}
 
@@ -243,15 +245,22 @@ const PasteItem: React.FC<{
                 <Button size="sm" onClick={apply} disabled={!canApply}>
                   {applyLabel}
                 </Button>
-                <span className="text-[11px] text-muted-foreground">
-                  {!canApply ? (requireSettled && reading.problems.length === 0 && unsettled > 0
-                    ? 'Answer the questions above first — a line left off would put the item in the wrong place.'
-                    : 'Can’t use this one — see above.')
-                    : applyNote !== undefined ? applyNote
-                    : unsettled > 0
-                      ? `${mods!.prefixes.length + mods!.suffixes.length} mods ready · ${unsettled} still need an answer and will be left off`
-                      : `${mods!.prefixes.length} prefixes, ${mods!.suffixes.length} suffixes — this replaces what’s on the tab.`}
-                </span>
+                {!canApply && requireSettled && reading.problems.length === 0 && unsettled > 0 ? (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <span>Answer the questions above first.</span>
+                    <InfoTip label="Why answer first">
+                      A line left off would put the item in the wrong place.
+                    </InfoTip>
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-muted-foreground">
+                    {!canApply ? 'Can’t use this one — see above.'
+                      : applyNote !== undefined ? applyNote
+                      : unsettled > 0
+                        ? `${mods!.prefixes.length + mods!.suffixes.length} mods ready · ${unsettled} unanswered, left off`
+                        : `${mods!.prefixes.length} prefixes, ${mods!.suffixes.length} suffixes · replaces what’s on the tab`}
+                  </span>
+                )}
               </div>
             </>
           )}

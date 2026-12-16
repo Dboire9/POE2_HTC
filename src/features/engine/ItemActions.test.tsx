@@ -123,8 +123,11 @@ describe('ItemActions — item builder', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(builderButton(/Carved Cast Speed/));
-    // The Light hint appears (phrase unique to that note).
-    expect(screen.getByText(/occupy a slot and a\s+family/i)).toBeInTheDocument();
+    // The Light hint appears: one short line, the rule behind its ⓘ (2026-12-15).
+    expect(screen.getByText(/: Annulment \+ Omen of Light removes it for certain/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About desecrated mods' }));
+    expect(screen.getByRole('note', { name: 'About desecrated mods' })).toHaveTextContent(/occupy a slot and a\s+family/i);
+    expect(screen.getByRole('note', { name: 'About desecrated mods' })).toHaveTextContent(/a plain Annulment only hits it 1-in-N at random/);
   });
 });
 
@@ -327,7 +330,10 @@ describe('ItemActions — the Desecration marker', () => {
     await loaded();
     await user.click(builderButton(/Normal Prefix/));
     await user.click(screen.getAllByRole('button', { name: /Placed by a Desecration/i })[0]!);
-    expect(await screen.findByText(/won.t touch it\s+again/i)).toBeInTheDocument();
+    // One line on screen, the rule behind its ⓘ (2026-12-15).
+    expect(await screen.findByText('💀 blocks another Desecration until removed')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About the Desecration flag' }));
+    expect(screen.getByRole('note', { name: 'About the Desecration flag' })).toHaveTextContent(/won.t touch it\s+again/i);
   });
 });
 
@@ -534,7 +540,11 @@ describe('ItemActions — how far along your item really is', () => {
   it('reports progress in currency, and warns that counting mods overstates it', async () => {
     await computeWith(withWorth({ expectedCost: 956, bareCost: 1000 }));
     await waitFor(() => expect(screen.getByText(/has done 4\.4% of this craft/i)).toBeInTheDocument());
-    expect(screen.getByText(/Counting mods overstates how far along you are/i)).toBeInTheDocument();
+    expect(screen.getByText(/saves/).textContent).toMatch(/^· saves \S+/);
+    // The warning is one tap away, behind the ⓘ beside the figure (2026-12-15).
+    await userEvent.setup().click(screen.getByRole('button', { name: 'About how far along your item is' }));
+    expect(screen.getByRole('note', { name: 'About how far along your item is' }))
+      .toHaveTextContent(/Counting mods overstates how far along you are/i);
   });
 
   // A dirty item is worth LESS than a clean one — the junk has to come off, and an Annulment takes a
@@ -543,6 +553,8 @@ describe('ItemActions — how far along your item really is', () => {
     await computeWith(withWorth({ expectedCost: 1200, bareCost: 1000, nodes: [startNode([], 2)] }));
     await waitFor(() => expect(screen.getByText(/behind a clean start/i)).toBeInTheDocument());
     expect(screen.queryByText(/has done .* of this craft/i)).toBeNull();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Why your item is behind' }));
+    expect(screen.getByRole('note', { name: 'Why your item is behind' })).toHaveTextContent(/an Annulment takes a mod at random/);
   });
 
   // Both figures come from ONE solve. When it ran out of clock they are two floors on values still
@@ -763,7 +775,9 @@ describe('ItemActions — an item holds one fractured mod', () => {
     await loaded();
     await user.click(builderButton(/Normal Prefix/));
     await user.click(lock(/Normal Prefix/));
-    expect(screen.getByText(/can.t be used on an item that already has one/i)).toBeInTheDocument();
+    expect(screen.getByText('🔒 locked, one per item')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About fractured mods' }));
+    expect(screen.getByRole('note', { name: 'About fractured mods' })).toHaveTextContent(/can.t be used on an item that already has one/i);
   });
 });
 

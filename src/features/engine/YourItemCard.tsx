@@ -2,6 +2,7 @@ import React from 'react';
 import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
+import { InfoTip } from '../../components/ui/info-tip';
 import { modTextAtTier } from '../../lib/engineMap';
 import { importToItem } from '../../lib/importItem';
 import BaseSelect, { BaseOddsHint } from './BaseSelect';
@@ -89,7 +90,7 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
               return (
                 <span
                   key={m.id}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-sm ${isFractured ? 'border-amber-500/60 bg-amber-500/10' : 'border-border/60'}`}
+                  className={`inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 text-sm ${isFractured ? 'border-amber-500/60 bg-amber-500/10' : 'border-border/60'}`}
                 >
                   <Badge variant={m.type === 'prefix' ? 'default' : 'secondary'} className="text-[10px]">{m.type === 'prefix' ? 'P' : 'S'}</Badge>
                   {modTextAtTier(m, heldTier.get(m.id) ?? 1)}
@@ -97,7 +98,7 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
                       whether the planner keeps the mod or has to strip it, so it is the difference
                       between a craft that is nearly done and one that is not started. */}
                   <select
-                    className="h-6 rounded border border-input bg-background px-1 text-[11px]"
+                    className="h-6 max-w-full rounded border border-input bg-background px-1 text-[11px]"
                     value={heldTier.get(m.id) ?? 1}
                     onChange={(e) => patchItemMod(m.id, Number(e.target.value))}
                     aria-label={`Tier this mod is rolled at: ${m.text}`}
@@ -141,29 +142,47 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
               );
             })}
           </div>
-          {(desecratedIds.size > 0 || itemMods.some((m) => m.source === 'desecrated')) && (
-            <p className="text-[11px] text-muted-foreground">
-              💀 A Desecration flags the mod it placed, whether that mod came from the desecrated pool
-              or is an ordinary one. While the flag is on the item the Well of Souls won’t touch it
-              again — so removing that mod is what lets you desecrate a second time.
-            </p>
-          )}
-          {fracturedIds.size > 0 && (
-            <p className="text-[11px] text-muted-foreground">
-              🔒 Fractured mods are locked — the planner keeps them, never removes them, and they’re excluded
-              from what an Annulment / Chaos / Essence can randomly remove (so those odds go up).
-              An item holds <strong>one</strong>: a Fracturing Orb locks a random modifier and can’t be
-              used on an item that already has one, so marking a second here clears the first.
-            </p>
-          )}
-          {itemMods.some((m) => m.source === 'desecrated') && (
-            <p className="text-[11px] text-muted-foreground">
-              <span className="text-rose-600 dark:text-rose-300">desecrated</span> mods occupy a slot and a
-              family like any other mod — that alone shifts your other currency odds. Pick one as the mod to
-              sacrifice below and you’ll get an <strong>Annulment + Omen of Light</strong> option that removes
-              it for certain (a plain Annulment only hits it 1-in-N at random).
-            </p>
-          )}
+          {/* What each mark means, one short line each, with the rule behind an ⓘ (2026-12-15). */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+            {(desecratedIds.size > 0 || itemMods.some((m) => m.source === 'desecrated')) && (
+              <span className="inline-flex items-center gap-1.5">
+                <span>💀 blocks another Desecration until removed</span>
+                <InfoTip label="About the Desecration flag">
+                  A Desecration flags the mod it placed, whether that mod came from the desecrated pool or is
+                  an ordinary one. While the flag is on the item the Well of Souls won’t touch it again — so
+                  removing that mod is what lets you desecrate a second time.
+                </InfoTip>
+              </span>
+            )}
+            {fracturedIds.size > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <span>🔒 locked, one per item</span>
+                <InfoTip label="About fractured mods">
+                  <p>
+                    Fractured mods are locked — the planner keeps them, never removes them, and they’re excluded
+                    from what an Annulment / Chaos / Essence can randomly remove (so those odds go up).
+                  </p>
+                  <p>
+                    An item holds <strong>one</strong>: a Fracturing Orb locks a random modifier and can’t be
+                    used on an item that already has one, so marking a second here clears the first.
+                  </p>
+                </InfoTip>
+              </span>
+            )}
+            {itemMods.some((m) => m.source === 'desecrated') && (
+              <span className="inline-flex items-center gap-1.5">
+                <span>
+                  <span className="text-rose-600 dark:text-rose-300">desecrated</span>: Annulment + Omen of Light removes it for certain
+                </span>
+                <InfoTip label="About desecrated mods">
+                  Desecrated mods occupy a slot and a family like any other mod — that alone shifts your other
+                  currency odds. Pick one as the mod to sacrifice below and you’ll get an{' '}
+                  <strong>Annulment + Omen of Light</strong> option that removes it for certain (a plain
+                  Annulment only hits it 1-in-N at random).
+                </InfoTip>
+              </span>
+            )}
+          </div>
         </>
       )}
     </Card>

@@ -51,6 +51,16 @@ describe('What do you want next?', () => {
     expect(screen.getByRole('link', { name: 'Open Discord' })).toBeInTheDocument();
   });
 
+  /** The privacy line is a chip, the full sentence one tap away (2026-12-15). */
+  it('says only the words and the version are sent, behind a chip', async () => {
+    const user = userEvent.setup();
+    show();
+    expect(document.querySelector('[data-chip="sent"]')).toHaveTextContent(/^words \+ version only$/);
+    await user.click(screen.getByRole('button', { name: 'What is sent' }));
+    expect(screen.getByRole('note', { name: 'What is sent' }))
+      .toHaveTextContent('No email, no name, no account — only your words and the app version are sent.');
+  });
+
   it('stops typing where the server stops keeping', () => {
     show();
     expect(box()).toHaveAttribute('maxLength', String(MAX_MESSAGE));

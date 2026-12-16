@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /**
  * "Any prefix / any suffix" — a position on the finished item whose contents the player doesn't care
@@ -49,7 +50,7 @@ export const AnyModRow: React.FC<{
     >
       <span className="flex-1 min-w-0 truncate text-sm">
         <span className="font-medium">Any {SIDE_WORD[side]}</span>
-        <span className="text-muted-foreground"> — I don’t care what lands here</span>
+        <span className="text-muted-foreground"> — anything goes</span>
       </span>
       {reasonId && <span id={reasonId} className="sr-only">{block}</span>}
       <button
@@ -87,8 +88,7 @@ export const FreeSlotRows: React.FC<{
             {side === 'prefix' ? 'P' : 'S'}
           </span>
           <span className="flex-1 min-w-40 text-sm text-muted-foreground">
-            <strong className="text-foreground">Any {SIDE_WORD[side]}</strong> — whatever lands here is
-            fine, and so is leaving it empty
+            <strong className="text-foreground">Any {SIDE_WORD[side]}</strong> — anything, or empty
           </span>
           <button
             onClick={() => onRemove(side)}
@@ -116,16 +116,25 @@ export const FreeSlotNote: React.FC<{ readonly spare: Spare; readonly fromWhite:
   const n = spare.prefixes + spare.suffixes;
   if (n === 0) return null;
   return (
-    <p className="text-[11px] text-muted-foreground">
-      ✦ A <strong>free slot</strong> is one the craft may finish with anything in — or with nothing:
-      you can always <strong>Exalt</strong> (or <strong>Desecrate</strong>) afterwards to fill it, and
-      whatever lands counts.
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5">
+        <span>✦ A free slot may finish empty — <strong>Exalt</strong> to fill it after</span>
+        <InfoTip label="About free slots">
+          A <strong>free slot</strong> is one the craft may finish with anything in — or with nothing: you can
+          always <strong>Exalt</strong> (or <strong>Desecrate</strong>) afterwards to fill it, and whatever
+          lands counts.
+        </InfoTip>
+      </span>
+      {/* A planner limit, so a chip that stays on screen with the reason in its ⓘ. */}
       {fromWhite && (
-        <>
-          {' '}The <strong>step-by-step plans</strong> below don’t use it — every step in a route has to
-          name the mod it’s aiming at, so a route can’t decide after the fact which roll was the spare.
-          The <strong>true expected cost</strong> can, and does.
-        </>
+        <span data-chip="free-slot-routes" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px">
+          <span>step plans don’t use it</span>
+          <InfoTip label="Why the step plans don’t use it" className="-my-[5px]">
+            The <strong>step-by-step plans</strong> below don’t use it — every step in a route has to name the
+            mod it’s aiming at, so a route can’t decide after the fact which roll was the spare. The{' '}
+            <strong>true expected cost</strong> can, and does.
+          </InfoTip>
+        </span>
       )}
     </p>
   );

@@ -96,9 +96,13 @@ describe('BaseSelect — what a game-data update added', () => {
     expect(within(menu).getByRole('option', { name: 'Rings' })).toBeInTheDocument();
   });
 
-  it('says the odds are estimated as soon as such a base is picked, and not on a base poe2db weighs', () => {
+  /** A chip on screen, the sentence one tap away behind its ⓘ (2026-12-15). */
+  it('says the odds are estimated as soon as such a base is picked, and not on a base poe2db weighs', async () => {
+    const user = userEvent.setup();
     const { rerender } = render(<BaseOddsHint bases={BASES} value="TwoHand_Swords" />);
-    expect(document.querySelector('[data-note="base-estimated"]')).toHaveTextContent(
+    expect(document.querySelector('[data-note="base-estimated"]')).toHaveTextContent(/^odds estimated$/);
+    await user.click(screen.getByRole('button', { name: 'Why the odds are estimated' }));
+    expect(screen.getByRole('note', { name: 'Why the odds are estimated' })).toHaveTextContent(
       'Odds on this base are estimated: poe2db has not published all of its modifier weights for this game patch yet.');
     rerender(<BaseOddsHint bases={BASES} value="Rings" />);
     expect(document.querySelector('[data-note="base-estimated"]')).toBeNull();

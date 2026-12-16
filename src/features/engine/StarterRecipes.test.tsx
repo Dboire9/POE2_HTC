@@ -144,8 +144,8 @@ describe('the Starter chip', () => {
           }
         }
       }
-      const above = screen.queryByText(/No starter recipe goes above item level/);
-      if (level > last) expect(above).toHaveTextContent(`No starter recipe goes above item level ${last}. For a base this high, pick a build type above.`);
+      const above = screen.queryByText(/Recipes stop at item level/);
+      if (level > last) expect(above).toHaveTextContent(`Recipes stop at item level ${last}: pick a build type above.`);
       else expect(above).toBeNull();
     }
     // The Lab's own level follows what was typed: it is the same field.

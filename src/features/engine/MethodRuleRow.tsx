@@ -148,7 +148,7 @@ const MethodRuleRow: React.FC<{
     <li className={cn('space-y-1.5 rounded-md border border-border p-2', flagged && 'border-destructive ring-1 ring-destructive')}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold">Rule {n}</span>
-        {flagged && <span className="text-xs font-medium text-destructive">The check stopped on this rule</span>}
+        {flagged && <span className="text-xs font-medium text-destructive">check stopped here</span>}
         <span className="ml-auto flex items-center gap-0.5">
           <button type="button" className={iconBtn} onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move rule ${n} up`} title="Move up">
             <span aria-hidden="true">↑</span>

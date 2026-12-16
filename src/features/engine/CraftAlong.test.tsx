@@ -60,7 +60,7 @@ describe('Craft along on a real craft', () => {
       spent += here.actionCost ?? 0;
       key = best.to;
     }
-    expect(screen.getByText(/Finished\./)).toBeInTheDocument();
+    expect(screen.getByText('Finished')).toBeInTheDocument();
     const saved = readSession('lab', 'craft')!;
     expect(saved.key).toBe(key);
     expect(saved.spent).toBeCloseTo(spent, 9);
@@ -106,25 +106,44 @@ describe('Craft along on a ceiling', () => {
   const ceiling = markovFromItem(data, engine.prices, { base: wands, level: 82, rarity: 'normal', prefixes: [], suffixes: [] },
     targets, { restartCost: 0, solver: 'policy', keepRoutes: true, maxRounds: 1 });
 
-  it('follows the plan, saying it is not proven cheapest and that its costs are ceilings', () => {
+  it('follows the plan, marked not proven cheapest with ceiling costs, the sentence behind its ⓘ', async () => {
     expect(ceiling.bound).toBe('upper');
+    const user = userEvent.setup();
     render(<CraftAlong engine={engine} markov={mapMarkov(data, ceiling)} tab="lab" sig="ceiling" rates={undefined} plain="A white base" />);
-    fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
-    expect(screen.getByText(/stopped before proving this plan the cheapest/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Craft along/ }));
+    expect(screen.getByText('not proven cheapest · costs are ceilings')).toBeInTheDocument();
+    expect(screen.queryByText(/stopped before proving this plan the cheapest/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'About this plan' }));
+    expect(screen.getByRole('note', { name: 'About this plan' })).toHaveTextContent(
+      'The solver stopped before proving this plan the cheapest. It is a plan that finishes, and every cost to finish here is a ceiling.');
     expect(screen.getByRole('status').textContent).toMatch(/still to spend ≤ /);
   });
 
-  it('names the plan without Desecration when that is what answered', () => {
+  it('names the plan without Desecration when that is what answered', async () => {
+    const user = userEvent.setup();
     render(<CraftAlong engine={engine} markov={{ ...mapMarkov(data, ceiling), withoutBones: true }} tab="lab" sig="ceiling" rates={undefined} plain="A white base" />);
-    fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
-    expect(screen.getByText(/without Desecration/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Craft along/ }));
+    expect(screen.getByText('without Desecration · costs are ceilings')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About this plan' }));
+    expect(screen.getByRole('note', { name: 'About this plan' })).toHaveTextContent(/ran out of time before the craft settled with bones/);
   });
 
   it('says nothing of the kind on an exact plan', () => {
     render(<CraftAlong engine={engine} markov={markov} tab="lab" sig="craft" rates={undefined} plain="A white base" />);
     fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
-    expect(screen.queryByText(/proving this plan|without Desecration/)).toBeNull();
+    expect(screen.queryByText(/not proven|without Desecration/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'About this plan' })).toBeNull();
     expect(screen.getByRole('status').textContent).not.toMatch(/≤/);
+  });
+
+  it('says every figure is counted at the plan’s average prices, behind an ⓘ', async () => {
+    const user = userEvent.setup();
+    render(<CraftAlong engine={engine} markov={markov} tab="lab" sig="craft" rates={undefined} plain="A white base" />);
+    await user.click(screen.getByRole('button', { name: /Craft along/ }));
+    expect(screen.getByText('averages')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'How spend is counted' }));
+    expect(screen.getByRole('note', { name: 'How spend is counted' })).toHaveTextContent(
+      'Each move is counted at the plan’s average price for it');
   });
 });
 
@@ -163,12 +182,25 @@ Item Level: 82
     const [present, blocked, jp, js, , rarity] = saved.key.split(':').map(Number);
     expect([present! & 1, blocked, jp, js, rarity]).toEqual([1, 0, 0, 0, 1]);
     expect(screen.getByText(/Moved to the item you pasted/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About the pasted item' }));
+    expect(screen.getByRole('note', { name: 'About the pasted item' }))
+      .toHaveTextContent('What happened since your last click is not in what you have spent.');
     // A paste is not a move: the count stays at what was clicked.
     expect(screen.getAllByRole('status').map((n) => n.textContent).join(' ')).toMatch(/over 0 moves/);
     if (here.action) expect(screen.getAllByText(here.action).length).toBeGreaterThan(0);
     // Undo goes back to where it was.
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     expect(readSession('lab', 'craft')!.key).toBe(t.keys[t.restartIdx]);
+  });
+
+  it('marks a pasted item of another level: its odds may differ', async () => {
+    // 95% rolls from item level 70, so the same state, read at another level.
+    const user = await pasteInto(MAGIC_WAND.replace('Item Level: 82', 'Item Level: 70').replace('110%', '95%'));
+    await user.click(screen.getByRole('button', { name: 'This is my item now' }));
+    expect(screen.getByText('item level 70: odds may differ')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About the item level' }));
+    expect(screen.getByRole('note', { name: 'About the item level' }))
+      .toHaveTextContent('It is item level 70; this plan was worked out for another, so its odds may differ.');
   });
 
   it('says why it cannot place another kind of item, and stays where it was', async () => {
@@ -222,7 +254,7 @@ describe('Craft along on a Desecration', () => {
     render(<CraftAlong engine={{ data: synthetic, prices }} markov={mapMarkov(synthetic, res)} tab="item" sig="bone" rates={undefined} plain="x" />);
     fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
     const panel = screen.getByRole('region', { name: 'Craft along' }).textContent;
-    expect(panel).toContain('It offers three modifiers and you keep one');
+    expect(panel).toContain('Keep the first of these on offer, then pick it:');
     const keep = panel.indexOf('DP1 lands — finished');
     const line = panel.indexOf('All three below this line?');
     const junk = panel.indexOf('A suffix you did not ask for lands');
@@ -244,7 +276,7 @@ describe('Craft along on a plan counted in what drops', () => {
 
   it('counts moves, prices none, and says why it starts over in words', () => {
     render(<CraftAlong engine={engine} markov={fm} tab="lab" sig="found" rates={undefined} plain="A white base" found />);
-    expect(screen.getByRole('button', { name: /Craft along/ })).toHaveTextContent('it shows what to use next, and you pick what happened.');
+    expect(screen.getByRole('button', { name: /Craft along/ })).toHaveTextContent('Follow this plan move by move, in game.');
     fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
     const panel = () => screen.getByRole('region', { name: 'Craft along' });
     expect(panel()).toHaveTextContent('0 moves so far.');
@@ -253,7 +285,10 @@ describe('Craft along on a plan counted in what drops', () => {
     expect(panel().textContent).not.toMatch(noCost);
     // A prefix nobody asked for (both recipe modifiers are prefixes), and the plan starts over.
     fireEvent.click(button('A prefix you did not ask for lands'));
-    expect(panel()).toHaveTextContent('Next: bin this item and start again on a new base — with what drops, that is a better bet than finishing this one.');
+    expect(panel()).toHaveTextContent('Next: bin this item and start again on a new base');
+    fireEvent.click(screen.getByRole('button', { name: 'Why start over' }));
+    expect(screen.getByRole('note', { name: 'Why start over' }))
+      .toHaveTextContent('With what drops, starting again is a better bet than finishing this one.');
     expect(panel()).toHaveTextContent('1 move so far.');
     expect(panel().textContent).not.toMatch(noCost);
   });

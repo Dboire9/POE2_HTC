@@ -2,6 +2,7 @@ import React from 'react';
 import type { EngineMethodResult } from '../../lib/engineTypes';
 import { exactExalts, formatBoundedCost, formatCount, formatIn, pickUnit, type Rates } from '../../lib/currency';
 import { SpreadLines } from './CostSpread';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /** Below this share of the best plan's cost a gap is the solver's tolerance, not a difference. */
 const SAME = 1e-6;
@@ -31,7 +32,7 @@ const MethodResult: React.FC<{
 }> = ({ result, first, rates, budget, sale, stale }) => {
   const staleLine = stale && (
     <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-      You have changed your method since this check — check it again to cost the rules as they stand.
+      Rules changed since this check — check again.
     </p>
   );
   if (!result.ok) {
@@ -60,22 +61,31 @@ const MethodResult: React.FC<{
           Your method: <strong className="tabular-nums" title={exactExalts(r.cost)}>{fmt(r.cost)}</strong>
           {' · '}Best plan: <span className="tabular-nums" title={exactExalts(r.best.cost)}>{fmt(r.best.cost)}</span>
           {' · '}
-          {same ? <strong>It costs you nothing more than the best plan.</strong> : (
-            <>It costs you <strong className="tabular-nums">{fmt(gap)}</strong>
-              {r.best.cost > 0 ? ` (${percent(gap / r.best.cost)})` : ''} more per finished item.</>
+          {same ? <strong>Nothing more than the best plan.</strong> : (
+            <span>
+              <strong className="tabular-nums">+{fmt(gap)}</strong>
+              {r.best.cost > 0 ? ` (${percent(gap / r.best.cost)})` : ''} per finished item
+            </span>
           )}
         </p>
       ) : (
-        <>
-          <p className="text-sm">
+        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+          <span>
             Your method: <strong className="tabular-nums" title={exactExalts(r.cost)}>{fmt(r.cost)}</strong> per finished item.
-          </p>
-          <p className="text-xs text-muted-foreground">
-            The best plan here is only a bound ({formatBoundedCost(r.best.bound, r.best.cost, rates)}), so the gap
-            between the two cannot be measured. Raising <strong>Search effort</strong> and computing again may
-            settle the best plan.
-          </p>
-        </>
+          </span>
+          {/* The best plan is a bound: said as a chip beside it, the sentence in its ⓘ. */}
+          <span className="text-muted-foreground">
+            Best plan <span className="tabular-nums">{formatBoundedCost(r.best.bound, r.best.cost, rates)}</span>
+          </span>
+          <span data-chip="bound" className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-[11px] text-amber-700 dark:text-amber-300">
+            <span>bound · no gap</span>
+            <InfoTip label="Why no gap" className="-my-[5px]">
+              The best plan here is only a bound ({formatBoundedCost(r.best.bound, r.best.cost, rates)}), so the gap
+              between the two cannot be measured. Raising <strong>Search effort</strong> and computing again may
+              settle the best plan.
+            </InfoTip>
+          </span>
+        </p>
       )}
 
       <section aria-label="What a craft can cost with your method" className="space-y-2 rounded-md border border-border/60 bg-muted/30 p-3 text-sm">
@@ -87,14 +97,20 @@ const MethodResult: React.FC<{
           />
         ) : (
           <p className="text-xs text-muted-foreground">
-            Not played out{r.replayReason ? `: ${r.replayReason}` : ''}. The average above stands on its own.
+            Not played out{r.replayReason ? `: ${r.replayReason}` : ''}.
           </p>
         )}
       </section>
 
       {gap !== undefined && !same && r.where.length > 0 && (
         <section aria-label="Where it costs you" className="space-y-2 text-sm">
-          <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Where it costs you</h5>
+          <h5 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span>Where it costs you</span>
+            <InfoTip label="How these rows add up">
+              Each row is how often your method reaches that item, times what your move there costs over the best
+              move, both played on from there the best way. Together they make up the whole gap.
+            </InfoTip>
+          </h5>
           <ol className="space-y-2">
             {r.where.map((w, i) => (
               <li key={i} className="rounded-md border border-border/60 p-2">
@@ -104,7 +120,7 @@ const MethodResult: React.FC<{
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Costs you <strong className="tabular-nums text-foreground">{fmt(w.costsYou)}</strong> per finished
-                  item — your method is here {timesWords(w.visits)} times a craft, on average.
+                  item · here {timesWords(w.visits)} times a craft, on average
                 </p>
               </li>
             ))}
@@ -115,10 +131,6 @@ const MethodResult: React.FC<{
               <span className="tabular-nums">{fmt(r.elsewhere.costsYou)}</span> together.
             </p>
           )}
-          <p className="text-[11px] text-muted-foreground">
-            Each row is how often your method reaches that item, times what your move there costs over the best
-            move, both played on from there the best way. Together they make up the whole gap.
-          </p>
         </section>
       )}
       {r.notes.length > 0 && (

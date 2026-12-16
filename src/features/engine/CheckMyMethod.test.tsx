@@ -80,6 +80,11 @@ describe('Check my method', () => {
     await open(user);
     expect(screen.getByRole('combobox', { name: 'Otherwise, play' })).toHaveValue('restart');
     expect(rules()).toHaveLength(0);
+    // How rules are read is one line, the rest one tap away.
+    expect(screen.getByText('Rules read top to bottom; the first that holds plays.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'How rules are read' }));
+    expect(screen.getByRole('note', { name: 'How rules are read' })).toHaveTextContent(
+      /the first rule whose tests all hold says the move, and Otherwise plays where none does.*A test reads a modifier you want as a whole slot.*The check costs your rules exactly on this craft, at the prices above/);
   });
 
   it('starts from the best plan: the worker writes its rules, they fill in, checked at once on the solve’s craft', async () => {
@@ -102,15 +107,21 @@ describe('Check my method', () => {
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
     // Saved for this craft as soon as it is written.
     expect(readMethod(methodSig(req))).toEqual(pre.method);
-    expect(screen.getByText(/These rules play a move as good as the best plan’s at every item they reach/)).toBeInTheDocument();
-    expect(screen.queryByText(/You have changed your method since this check/)).toBeNull();
+    expect(screen.getByText('as good as the best plan')).toBeInTheDocument();
+    expect(screen.queryByText('not fully shortened')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'About these rules' }));
+    expect(screen.getByRole('note', { name: 'About these rules' }))
+      .toHaveTextContent(/These rules play a move as good as the best plan’s at every item they reach/);
+    expect(screen.queryByText(/Rules changed since this check/)).toBeNull();
 
     expect(await screen.findByText(/^Your method:/)).toHaveTextContent(
-      'Your method: 120 ex · Best plan: 100 ex · It costs you 20 ex (20%) more per finished item.');
+      'Your method: 120 ex · Best plan: 100 ex · +20 ex (20%) per finished item');
     const where = screen.getByRole('region', { name: 'Where it costs you' });
     expect(within(where).getByText(/^Rule 2:/)).toHaveTextContent('Rule 2: your move Chaos · the best move Regal');
     expect(within(where).getByText(/^Costs you/)).toHaveTextContent(
-      'Costs you 15 ex per finished item — your method is here 0.042 times a craft, on average.');
+      'Costs you 15 ex per finished item · here 0.042 times a craft, on average');
+    await user.click(within(where).getByRole('button', { name: 'How these rows add up' }));
+    expect(screen.getByRole('note', { name: 'How these rows add up' })).toHaveTextContent(/Together they make up the whole gap\./);
     expect(within(where).getByText(/^Elsewhere/)).toHaveTextContent('Elsewhere: 3 more item states cost you 5 ex together.');
     // The spread counts the white base each craft starts from, as Play it out does: the median play-out
     // cost 100 ex, and the 1 ex base makes it 101.
@@ -138,13 +149,14 @@ describe('Check my method', () => {
     if (pre.kind !== 'first-moves') throw new Error('this craft fills in whole');
     filled.raw({ kind: 'method', prefilled: { ...pre, why: 'long' } });
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
-    expect(screen.getByText(/^The best plan for this craft is too intricate/)).toHaveTextContent(
-      `${FIRST_MOVES_SAID.long} ${FIRST_MOVES_NEXT}`);
+    expect(screen.getByText(FIRST_MOVES_NEXT)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why only its first moves' }));
+    expect(screen.getByRole('note', { name: 'Why only its first moves' })).toHaveTextContent(FIRST_MOVES_SAID.long);
     expect(FIRST_MOVES_SAID.long).toBe('The best plan for this craft is too intricate to write as a short list of rules.');
-    expect(FIRST_MOVES_NEXT).toBe('Here are its first moves: add your own rules from there, then press Check my method.');
+    expect(FIRST_MOVES_NEXT).toBe('Its first moves only: add your own rules, then press Check my method.');
     expect(screen.queryByText(/^Your method:/)).toBeNull();
     expect(screen.queryByText('Your method could not be costed')).toBeNull();
-    expect(screen.queryByText(/These rules play a move as good as/)).toBeNull();
+    expect(screen.queryByText('as good as the best plan')).toBeNull();
     expect(readMethod(methodSig(req))).toEqual(pre.method);
 
     // The player presses Check: the rules as filled in are what is checked, and the answer shows.
@@ -156,10 +168,10 @@ describe('Check my method', () => {
     expect((sent() as Extract<SolveRequest, { kind: 'method' }>).method).toEqual(pre.method);
     check.answer(ok);
     expect(await screen.findByText(/^Your method:/)).toBeInTheDocument();
-    expect(screen.queryByText(/You have changed your method since this check/)).toBeNull();
+    expect(screen.queryByText(/Rules changed since this check/)).toBeNull();
   });
 
-  it('against a best plan that is only a bound, shows the method’s cost alone and says why', async () => {
+  it('against a best plan that is only a bound, shows the method’s cost alone, marked, and says why behind its ⓘ', async () => {
     const user = userEvent.setup();
     const check = nextCheck();
     render(<CheckMyMethod {...props} />);
@@ -168,7 +180,10 @@ describe('Check my method', () => {
     const { gap: _g, ...rest } = ok;
     check.answer({ ...rest, best: { cost: 100, bound: 'upper' }, where: [] });
     expect(await screen.findByText(/^Your method:/)).toHaveTextContent('Your method: 120 ex per finished item.');
-    expect(screen.getByText(/only a bound/)).toHaveTextContent(
+    expect(screen.getByText('bound · no gap')).toBeInTheDocument();
+    expect(screen.queryByText(/only a bound/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Why no gap' }));
+    expect(screen.getByRole('note', { name: 'Why no gap' })).toHaveTextContent(
       'The best plan here is only a bound (≤ 100 ex), so the gap between the two cannot be measured.');
     expect(screen.queryByRole('region', { name: 'Where it costs you' })).toBeNull();
   });
@@ -187,12 +202,12 @@ describe('Check my method', () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByText('Your method could not be costed')).toBeInTheDocument();
     expect(screen.queryByText(/^Your method:/)).toBeNull();
-    const flagged = screen.getByText('The check stopped on this rule');
+    const flagged = screen.getByText('check stopped here');
     expect(flagged.closest('li')).toHaveTextContent(/^Rule 2/);
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 2, then play' }), 'exalt');
-    await waitFor(() => expect(screen.queryByText('The check stopped on this rule')).toBeNull());
-    expect(screen.getByText(/You have changed your method since this check/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('check stopped here')).toBeNull());
+    expect(screen.getByText('Rules changed since this check — check again.')).toBeInTheDocument();
   });
 
   it('the best plan’s rules with a later rule changed to never finish: that rule is marked, not Rule 1', async () => {
@@ -206,7 +221,10 @@ describe('Check my method', () => {
     filled.raw(fromBest);
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
     // This craft's Essence twin lets two of the plan's items read alike (methodCheck.test.ts): first moves.
-    expect(screen.getByText(new RegExp(FIRST_MOVES_SAID['in-part']))).toBeInTheDocument();
+    expect(screen.getByText(FIRST_MOVES_NEXT)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why only its first moves' }));
+    expect(screen.getByRole('note', { name: 'Why only its first moves' })).toHaveTextContent(FIRST_MOVES_SAID['in-part']);
+    await user.keyboard('{Escape}');
 
     const r = pre.method.rules.findIndex((x) => x.move.currency === 'essence');
     expect(r).toBeGreaterThan(0);
@@ -220,9 +238,9 @@ describe('Check my method', () => {
     check.raw(runSolve(engine, methodRequest(req, changed, markov)));
 
     expect(await screen.findByText(/^Your method never finishes: Rule \d+ plays Annul/)).toBeInTheDocument();
-    const flagged = screen.getByText('The check stopped on this rule');
+    const flagged = screen.getByText('check stopped here');
     expect(flagged.closest('li')).toHaveTextContent(new RegExp(`^Rule ${r + 1}`));
-    expect(screen.getAllByText('The check stopped on this rule')).toHaveLength(1);
+    expect(screen.getAllByText('check stopped here')).toHaveLength(1);
   });
 
   it('waits while the Plan tab’s own solve runs, so it never cuts that solve short', async () => {
@@ -231,7 +249,7 @@ describe('Check my method', () => {
     await open(user);
     expect(screen.getByRole('button', { name: 'Check my method' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Start from the best plan' })).toBeDisabled();
-    expect(screen.getByText('The check waits for the plan being worked out above.')).toBeInTheDocument();
+    expect(screen.getByText('Waits for the plan above to finish.')).toBeInTheDocument();
     expect(mocks.solve).not.toHaveBeenCalled();
   });
 
@@ -300,7 +318,7 @@ describe('Check my method', () => {
     expect(screen.queryByText(/The check failed/)).toBeNull();
   });
 
-  it('rules whose shortening ran out of time say so, beside the rules', async () => {
+  it('rules whose shortening ran out of time say so, as a chip beside the rules', async () => {
     const user = userEvent.setup();
     const check = nextCheck();
     render(<CheckMyMethod {...props} />);
@@ -309,7 +327,9 @@ describe('Check my method', () => {
     const pre = fromBest.prefilled!;
     check.answer(ok, { kind: 'whole', method: pre.method, complete: false });
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
-    expect(screen.getByText(/These rules play a move as good as the best plan’s/)).toHaveTextContent(
+    expect(screen.getByText('not fully shortened')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why not fully shortened' }));
+    expect(screen.getByRole('note', { name: 'Why not fully shortened' })).toHaveTextContent(
       'Shortening them took too long and stopped early, so some rules may keep tests they could do without.');
   });
 

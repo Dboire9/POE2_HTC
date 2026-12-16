@@ -8,6 +8,7 @@ import { formatBoundedCost, formatChance, formatIn, pickUnit, type Rates } from 
 import { advance, holdsEverySlot, jump, movesMade, readSession, startSession, undo, writeSession, type CraftSession, type CraftTab } from '../../lib/craftAlong';
 import { START_OVER, describeItem, outcomeWords } from '../../lib/stateWords';
 import { FOCUS_RING } from './ui';
+import { InfoTip } from '../../components/ui/info-tip';
 import PasteItem from './PasteItem';
 
 /** One outcome as a button: what it did, and how often it happens. */
@@ -65,7 +66,8 @@ const CraftAlong: React.FC<{
   const [session, setSession] = useState<CraftSession | null>(null);
   const [resumed, setResumed] = useState(false);
   // What the last paste did: moved the session, or why it could not. Cleared by the next move.
-  const [pasted, setPasted] = useState<{ readonly ok: boolean; readonly text: string } | null>(null);
+  // `level`: the pasted item's level, when it differs from the one the plan was worked out for.
+  const [pasted, setPasted] = useState<{ readonly ok: boolean; readonly text: string; readonly level?: number | undefined } | null>(null);
   const step = useMemo(() => (session ? stepFor(engine, markov, session.key) : null), [engine, markov, session]);
   if (!t) return null;
   // The craft's start — read only once the panel is open, which is when the table is first needed.
@@ -95,11 +97,7 @@ const CraftAlong: React.FC<{
         className={cn('w-full rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-left hover:bg-primary/10', FOCUS_RING)}
       >
         <span className="text-sm font-medium text-primary">Craft along</span>
-        <span className="block text-[11px] text-muted-foreground">
-          {found
-            ? 'Follow this plan move by move with the game open: it shows what to use next, and you pick what happened.'
-            : 'Follow this plan move by move with the game open: it shows the next orb, you pick what happened, and it keeps count of what you have spent.'}
-        </span>
+        <span className="block text-[11px] text-muted-foreground">Follow this plan move by move, in game.</span>
       </button>
     );
   }
@@ -115,12 +113,7 @@ const CraftAlong: React.FC<{
     if (!at.ok) { setPasted({ ok: false, text: at.reason }); return; }
     setResumed(false);
     save(jump(session, at.key));
-    setPasted({
-      ok: true,
-      text: 'Moved to the item you pasted.'
-        + (found ? '' : ' What happened since your last click is not in what you have spent.')
-        + (at.level !== undefined ? ` It is item level ${at.level}; this plan was worked out for another, so its odds may differ.` : ''),
-    });
+    setPasted({ ok: true, text: 'Moved to the item you pasted.', level: at.level });
   };
   const moves = movesMade(session);
   // Undo and Start again act on anything taken back — a pasted jump included.
@@ -139,18 +132,19 @@ const CraftAlong: React.FC<{
   } else if (node.isGoal) {
     body = (
       <p className="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
-        ✓ <strong>Finished.</strong> You spent about {fmt(session.spent)}; the plan put this craft at{' '}
-        {toFinish(markov.expectedCost)} on average.
+        ✓ <strong>Finished</strong> · spent about {fmt(session.spent)} · plan average {toFinish(markov.expectedCost)}
       </p>
     );
   } else if (startOver) {
     body = (
       <>
-        <p>
-          Next: <strong>bin this item and start again on a new base</strong>
-          {found
-            ? <> — with what drops, that is a better bet than finishing this one.</>
-            : <>{price(cost)} — finishing this one would cost more than starting over.</>}
+        <p className="flex flex-wrap items-center gap-x-1.5">
+          <span>Next: <strong>bin this item and start again on a new base</strong>{price(cost)}</span>
+          <InfoTip label="Why start over">
+            {found
+              ? 'With what drops, starting again is a better bet than finishing this one.'
+              : 'Finishing this one would cost more than starting over.'}
+          </InfoTip>
         </p>
         {step.edges[0] && (
           <Button size="sm" onClick={pick(step.edges[0])}>Done — I have a new base</Button>
@@ -167,17 +161,20 @@ const CraftAlong: React.FC<{
         <p>
           Next: <strong>{node.action}</strong>{price(cost)}
         </p>
-        <p className="text-xs text-muted-foreground">
-          It offers three modifiers and you keep one. Keep the <strong>first of these that is on offer</strong>,
-          then pick it here:
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span>Keep the <strong>first of these on offer</strong>, then pick it:</span>
+          <InfoTip label="How to keep one">
+            It offers three modifiers and you keep one. This list is best first, so keep the first of these that is
+            on offer, then pick it here.
+          </InfoTip>
         </p>
         <div className="flex flex-col gap-1.5">
           {ranked.map((e, i) => (
             <React.Fragment key={e.to}>
               {i === firstBelow && (
                 <p className="rounded-md border border-dashed border-sky-500/60 px-3 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
-                  ↻ All three below this line? Throw them back with the <strong>Omen of Abyssal Echoes</strong>, then
-                  keep the best of the new three.
+                  ↻ All three below this line? Throw them back with the <strong>Omen of Abyssal Echoes</strong>, keep
+                  the best new one.
                 </p>
               )}
               <Outcome node={node} next={nextOf(e)} edge={e} odds={`kept ${formatChance(e.prob)}`} onPick={pick(e)} />
@@ -193,7 +190,7 @@ const CraftAlong: React.FC<{
         <p>
           Next: <strong>{node.action}</strong>{price(cost)}
         </p>
-        <p className="text-xs text-muted-foreground">Use it in game, then pick what happened:</p>
+        <p className="text-xs text-muted-foreground">Pick what happened:</p>
         <div className="flex flex-col gap-1.5">
           {likeliest.map((e) => (
             <Outcome key={e.to} node={node} next={nextOf(e)} edge={e} odds={formatChance(e.prob)} onPick={pick(e)} />
@@ -206,7 +203,16 @@ const CraftAlong: React.FC<{
   return (
     <section aria-label="Craft along" className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-primary">Craft along</h4>
+        <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+          <span>Craft along</span>
+          <InfoTip label="About Craft along">
+            <p>Use the move in game, then pick what happened here; the next move follows.</p>
+            <p>
+              Lost your place? Paste the item from the game and Craft along picks up from it. To go back to where
+              the plan began, use <strong>Start again</strong>.
+            </p>
+          </InfoTip>
+        </h4>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => { setResumed(false); setPasted(null); save(undo(session)); }} disabled={!anything}>
             Undo
@@ -217,15 +223,24 @@ const CraftAlong: React.FC<{
           <Button variant="ghost" size="sm" onClick={() => setSession(null)}>Hide</Button>
         </div>
       </div>
+      {/* A plan from a solve that stopped early: a chip says what it is, the sentence is in its ⓘ. */}
       {bounded && (
-        <p className="text-[11px] text-amber-700 dark:text-amber-300">
-          {found
-            ? <>The app stopped before it was sure this is the best plan. It is a plan that finishes.</>
-            : markov.withoutBones
-            ? <>This is the plan <strong>without Desecration</strong>: the solver ran out of time before the craft settled
-              with bones, which could only make it cheaper. Every cost to finish here is a ceiling.</>
-            : <>The solver stopped before proving this plan the cheapest. It is a plan that finishes, and every cost to
-              finish here is a ceiling.</>}
+        <p className="text-[11px]">
+          <span
+            data-chip="bound"
+            className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-amber-700 dark:text-amber-300"
+          >
+            <span>{found ? 'not proven best' : markov.withoutBones ? 'without Desecration · costs are ceilings' : 'not proven cheapest · costs are ceilings'}</span>
+            <InfoTip label="About this plan" className="-my-[5px]">
+              {found
+                ? <>The app stopped before it was sure this is the best plan. It is a plan that finishes.</>
+                : markov.withoutBones
+                ? <>This is the plan <strong>without Desecration</strong>: the solver ran out of time before the craft
+                  settled with bones, which could only make it cheaper. Every cost to finish here is a ceiling.</>
+                : <>The solver stopped before proving this plan the cheapest. It is a plan that finishes, and every
+                  cost to finish here is a ceiling.</>}
+            </InfoTip>
+          </span>
         </p>
       )}
       {found ? (
@@ -234,22 +249,45 @@ const CraftAlong: React.FC<{
           {moves} move{moves === 1 ? '' : 's'} so far.
         </p>
       ) : (
-      <p className="text-xs text-muted-foreground" role="status">
-        {resumed && <>Picked up where you left off. </>}
-        Spent so far <strong className="tabular-nums text-foreground">{fmt(session.spent)}</strong> over {moves}{' '}
-        move{moves === 1 ? '' : 's'}
-        {!node.isGoal && <> · still to spend <strong className="tabular-nums text-foreground">{toFinish(node.expectedCost)}</strong> on average</>}
-        {' '}— each move counted at the plan’s average price for it.
-      </p>
+      <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+        <p role="status">
+          {resumed && <span>Picked up where you left off. </span>}
+          <span>Spent so far </span><strong className="tabular-nums text-foreground">{fmt(session.spent)}</strong>
+          <span> over {moves} move{moves === 1 ? '' : 's'}</span>
+          {!node.isGoal && <span> · still to spend <strong className="tabular-nums text-foreground">{toFinish(node.expectedCost)}</strong></span>}
+        </p>
+        <span data-chip="average" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-[11px]">
+          <span>averages</span>
+          <InfoTip label="How spend is counted" className="-my-[5px]">
+            Each move is counted at the plan’s average price for it, and what is still to spend is the plan’s
+            average from here.
+          </InfoTip>
+        </span>
+      </div>
       )}
       {/* Not at the finish of a plan counted in what drops: every finished state is drawn as ONE goal (the
           fold in `routeFrom`), named after one member of each slot — an easy Bow finished with Fire read
           "increased Physical Damage". The done line says what holds instead. */}
       {!(found && node.isGoal) && <p>Your item: <strong>{describeItem(node, plain)}</strong></p>}
       {pasted && (
-        <p className={cn('text-xs', pasted.ok ? 'text-muted-foreground' : 'text-amber-600 dark:text-amber-300')} role="status">
-          {pasted.text}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
+          <p className={pasted.ok ? 'text-muted-foreground' : 'text-amber-600 dark:text-amber-300'} role="status">
+            {pasted.text}
+          </p>
+          {pasted.ok && !found && (
+            <InfoTip label="About the pasted item">
+              What happened since your last click is not in what you have spent.
+            </InfoTip>
+          )}
+          {pasted.ok && pasted.level !== undefined && (
+            <span data-chip="level" className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-[11px] text-amber-700 dark:text-amber-300">
+              <span>item level {pasted.level}: odds may differ</span>
+              <InfoTip label="About the item level" className="-my-[5px]">
+                It is item level {pasted.level}; this plan was worked out for another, so its odds may differ.
+              </InfoTip>
+            </span>
+          )}
+        </div>
       )}
       {body}
       {/* Lost your place — a mis-click, a break, a few orbs used without clicking: paste the item. */}
@@ -257,10 +295,6 @@ const CraftAlong: React.FC<{
         data={engine.data} onApply={fromPaste} inputId="paste-craft-along" applyLabel="This is my item now"
         applyNote="Craft along picks up from this item." requireSettled
       />
-      <p className="text-[11px] text-muted-foreground">
-        Lost your place? Paste the item from the game and Craft along picks up from it. To go back to where
-        the plan began, use <strong>Start again</strong>.
-      </p>
     </section>
   );
 };

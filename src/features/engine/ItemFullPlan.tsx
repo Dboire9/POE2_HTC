@@ -13,6 +13,7 @@ import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import RuneHint from './RuneHint';
 import { FOCUS_RING, selectCls } from './ui';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { ItemCraft } from './useItemCraft';
 
 /**
@@ -36,16 +37,18 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   return (
     <Card className="p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-bold">What should the item end up as?</h3>
+        <h3 className="flex items-center gap-1.5 text-sm font-bold">
+          <span>What should the item end up as?</span>
+          <InfoTip label="About the target">
+            Pick the <strong>final</strong> mods you want. Any mod on your item that isn’t in this list is treated
+            as junk and removed{freeSlots > 0 ? ' — except for the free slots below, which may keep one' : ''}.
+            The plan below keeps everything you already have that’s in the target.
+          </InfoTip>
+        </h3>
         <Button variant="outline" size="sm" onClick={copyItemToTarget} disabled={itemMods.length === 0}>
           Copy my current mods
         </Button>
       </div>
-      <p className="text-[11px] text-muted-foreground">
-        Pick the <strong>final</strong> mods you want. Any mod on your item that isn’t in this list is treated
-        as junk and removed{freeSlots > 0 ? ' — except for the free slots below, which may keep one' : ''}.
-        The plan below keeps everything you already have that’s in the target.
-      </p>
 
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-col gap-1">
@@ -97,7 +100,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
       </div>
       {addingTo !== null && (
         <p className="flex flex-wrap items-center gap-2 rounded-md border border-sky-500/50 bg-sky-500/10 px-2 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
-          <span>Choose a mod above to add as an <strong>alternative</strong> — the slot is filled by whichever one lands.</span>
+          <span>Choose a mod above to add as an <strong>alternative</strong>.</span>
           <button onClick={() => setAddingTo(null)} className={`underline ${FOCUS_RING}`}>Cancel</button>
         </p>
       )}
@@ -134,7 +137,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
       {/* The target as it stands in the list, before any solve: what it goes for, ready made. */}
       {engine && target.length > 0 && (
         <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          The target item, already made:
+          <span>Or buy it already made:</span>
           <GearTradeLink
             data={engine.data} league={priceBasis(engine).league} baseId={baseId}
             slots={slotsOfTargets(target)} rarity="nonunique" label="the target item"
@@ -254,8 +257,13 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
             return (
               <div key={key} className="rounded-md border border-sky-500/40 bg-sky-500/5 p-1.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 px-0.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-                    Any one of
+                  <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                    <span>Any one of</span>
+                    <InfoTip label="About alternatives">
+                      An alternative slot is filled by whichever of its mods lands, so it never costs you a choice. It
+                      eases <strong>one</strong> slot, though — expect a bigger saving on a short target than on a full
+                      six-mod one.
+                    </InfoTip>
                   </span>
                   {orButton}
                 </div>
@@ -277,13 +285,6 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
           step planner CAN use a free slot — it decides which junk to leave before spending an
           orb, where a from-white route would have to decide after the roll. */}
       <FreeSlotNote spare={spare} fromWhite={false} />
-      {targetSlots.some((sl) => sl.members.length > 1) && (
-        <p className="text-[11px] text-muted-foreground">
-          ⊕ An alternative slot is filled by whichever of its mods lands, so it never costs you a
-          choice. It eases <strong>one</strong> slot, though — expect a bigger saving on a short
-          target than on a full six-mod one.
-        </p>
-      )}
 
       <CurrencyExclusions />
 

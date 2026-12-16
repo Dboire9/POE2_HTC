@@ -12,6 +12,7 @@ import { GearTradeLink } from './GearTradeLink';
 import WhatToBuy from './WhatToBuy';
 import { ItemWorth } from './ItemWorth';
 import TrueCostCard from './TrueCostCard';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { ItemCraft } from './useItemCraft';
 
 /** The Item tab's answers: the true cost of finishing your item, and the step routes behind a disclosure. */
@@ -28,29 +29,14 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
    */
   const topped = isTopEffort(effort);
   const finishAdvice = topped
-    ? <>This is <strong>{EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label}</strong> already — the craft is beyond what the solver can settle.</>
-    : <>Raise <strong>Search effort</strong> and compute again to let it finish.</>;
+    ? <>Already at <strong>{EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label}</strong>: beyond what the solver can settle.</>
+    : <>Raise <strong>Search effort</strong> and compute again.</>;
   // What the answers on screen were solved for — see LabResults.
   const odds = engine && solvedFor
     ? { data: engine.data, baseId: solvedFor.baseId, modIds: solvedFor.targets.map((t) => t.modId) }
     : undefined;
   return (
     <>
-      {/* This panel used to show TWO cost totals and the note described only one of them, labelled
-          just "Cost model:". Naming both was the honest version then. The step plan's total is now
-          gone entirely — it priced replacing your item for free on every miss, which for an item
-          you hold you cannot do, and which no player does from a white base either — so there is
-          one total left and the note's job changed: not "why do these two numbers differ" but
-          "what are the routes below, given they no longer carry one". */}
-      <p className="text-[11px] text-muted-foreground px-1">
-        <strong>One total, and a set of routes.</strong> <strong>True expected cost</strong> is the whole
-        answer: a miss leaves you in a worse state and the policy digs out of it in place, taking whatever
-        lands. The step routes below are the simpler view — each is one <em>fixed</em> sequence where every
-        slam must hit a named mod, so they tell you the odds of a clean run and what that run costs, and on a
-        long-shot target they will look far harder than the true cost, because the policy is allowed to adapt
-        and they are not.
-      </p>
-
       {stale && <AppUpdatedNotice />}
       {planErr && (
         <Card className="p-4">
@@ -88,6 +74,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
                   three prefixes, Standard's floor is 5.08e6 against a settled 2.33e7: out by 4.6x,
                   and it settles at ~2.3M sweeps in ~262s, which Exhaustive allows and Standard does
                   not. So the floor is not the answer, and there IS something to do about it. */}
+              {/* Kept whole: ItemActions.test.tsx reads this sentence in one element. */}
               ⚠ The solver stopped before this number settled, so it is a <strong>floor</strong> — the
               real cost is at least this and can be several times it, so don’t read it as an estimate.
               {' '}{finishAdvice}
@@ -95,7 +82,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           )}
           {engine && solvedFor && (
             <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              Or buy one already made — every modifier at the tier you asked or better:
+              <span>Or buy it already made (your tiers or better):</span>
               <GearTradeLink
                 data={engine.data} league={priceBasis(engine).league} baseId={solvedFor.baseId}
                 slots={slotsOfTargets(solvedFor.targets)} rarity="nonunique" label="the finished item"
@@ -107,14 +94,26 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
             markov={markov} rates={rates}
             {...(engine && solvedFor ? { trade: { data: engine.data, league: priceBasis(engine).league, ...solvedFor } } : {})}
           />
-          <p className="text-[11px] text-muted-foreground">
-            The honest average spend to reach this target, playing the optimal policy — it weighs
-            Greater/Perfect Exalts and side omens, and <strong>recovers in place</strong> after a bad roll
-            rather than restarting. The step routes below are the simpler per-plan view: one fixed sequence,
-            priced as though a miss handed you a free replacement item. That makes their cost neither an
-            upper nor a lower bound on this one. <strong>“True” describes the model, not the money</strong>{' '}
-            — it is honest about how crafting actually behaves; the price sheet it is multiplied by is
-            still an estimate.
+          {/* Two paragraphs said this — one above the card, one in it. One ⓘ now, the repetition cut. */}
+          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <span>True cost vs the step routes</span>
+            <InfoTip label="About the true cost">
+              <p>
+                <strong>True expected cost</strong> is the whole answer: the average spend to reach this target,
+                playing the optimal policy. It weighs Greater/Perfect Exalts and side omens, and{' '}
+                <strong>recovers in place</strong> after a bad roll, taking whatever lands, rather than restarting.
+              </p>
+              <p>
+                The step routes below are the simpler per-plan view: each is one <em>fixed</em> sequence where
+                every slam must hit a named mod, priced as though a miss handed you a free replacement item. They
+                give the odds of a clean run and what it costs, but that cost is neither an upper nor a lower bound
+                on this one, and on a long-shot target they look far harder, because the policy adapts and they do not.
+              </p>
+              <p>
+                <strong>“True” describes the model, not the money</strong>: the price sheet it is multiplied by is
+                still an estimate.
+              </p>
+            </InfoTip>
           </p>
           {engine && (
             <PriceBasisNote
@@ -137,10 +136,14 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           title="Step-by-step routes (per-plan view)"
           emptyHint={excludedKeys.length > 0 ? (
             <p>No route avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
-              excluded. Untick some under “Currency I don’t have” to widen the search.</p>
+              excluded. Untick some under “Currency I don’t have”.</p>
           ) : (
-            <p>No route reaches this target from your item — usually the target needs more mods than
-              fit, or a tier gated above the item level.</p>
+            <p className="flex items-center gap-1.5">
+              <span>No route reaches this target from your item.</span>
+              <InfoTip label="Why no route">
+                Usually the target needs more mods than fit, or a tier gated above the item level.
+              </InfoTip>
+            </p>
           )}
         />
       )}

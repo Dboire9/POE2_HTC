@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PolicyGraph, { groupNodes, groupKeyOf, progressEdges, routeThrough, pruneToCoverage, COVERAGE_STEPS } from './PolicyGraph';
 import { optimizeItemMarkov } from '../../lib/engine';
@@ -51,7 +51,8 @@ const showEveryState = async () => {
 describe('PolicyGraph — the route', () => {
   it('leads with the route rather than the state graph', () => {
     const { container } = render(<PolicyGraph result={result} />);
-    expect(container.querySelector('svg')).toBeNull();
+    // The ⓘ icons are SVGs too; the picture is the one labelled image.
+    expect(container.querySelector('svg[role="img"]')).toBeNull();
     expect(screen.getByRole('button', { name: /Full graph · \d+ states/i })).toBeInTheDocument();
   });
 
@@ -103,7 +104,8 @@ describe('PolicyGraph — the full graph, on demand', () => {
     const { container } = render(<PolicyGraph result={result} />);
     await expand();
     await userEvent.setup().click(screen.getByRole('button', { name: /^The route$/i }));
-    expect(container.querySelector('svg')).toBeNull();
+    // The ⓘ icons are SVGs too; the picture is the one labelled image.
+    expect(container.querySelector('svg[role="img"]')).toBeNull();
   });
 
   it('shows a blocked state for a specific-tier target', async () => {
@@ -157,6 +159,9 @@ describe('PolicyGraph — degenerate input', () => {
     // No route list is offered, and the toggle is gone — there is nothing to toggle between.
     expect(screen.queryByText(/onward/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Full graph/i })).toBeNull();
+    // Why there is none is one tap away.
+    fireEvent.click(screen.getByRole('button', { name: 'Why no route' }));
+    expect(screen.getByRole('note', { name: 'Why no route' })).toHaveTextContent(/a dead end, not a plan/);
   });
 
   it('falls back to the full graph when no route can be walked', () => {
@@ -348,7 +353,7 @@ describe('PolicyGraph — highlighting the route through a state', () => {
   it('says the boxes are clickable, and what happened when one is clicked', async () => {
     render(<PolicyGraph result={result} />);
     await expand();
-    expect(screen.getByText(/Click any state to highlight/i)).toBeInTheDocument();
+    expect(screen.getByText('Click a state to highlight its route.')).toBeInTheDocument();
     const boxes = screen.getAllByRole('button', { name: /Highlight the route through this state/i });
     await userEvent.setup().click(boxes[0]!);
     expect(screen.getByText(/Highlighting \d+ of \d+ states/i)).toBeInTheDocument();
@@ -369,7 +374,7 @@ describe('PolicyGraph — highlighting the route through a state', () => {
     // Mounted from the start — a region that appears at the same moment as its text goes unread by
     // some screen readers — and silent until there is something to report.
     expect(status).toBeEmptyDOMElement();
-    expect(status).not.toHaveTextContent(/Click any state/i);
+    expect(status).not.toHaveTextContent(/Click a state/i);
 
     const boxes = screen.getAllByRole('button', { name: /Highlight the route through this state/i });
     await userEvent.setup().click(boxes[0]!);
@@ -434,7 +439,10 @@ describe('PolicyGraph — the full description of a clicked state', () => {
     await openFirst();
     expect(screen.getByText(/Target mods held/i)).toBeInTheDocument();
     expect(screen.getByText(/^Blocked$/)).toBeInTheDocument();
-    expect(screen.getByText(/another roll holds its family .* annul before re-adding/i)).toBeInTheDocument();
+    expect(screen.getByText('annul before re-adding')).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Why blocked' }));
+    expect(screen.getByRole('note', { name: 'Why blocked' }))
+      .toHaveTextContent(/Another roll holds its family — the mod below this tier, or another mod of the family/);
   });
 
   /**
@@ -516,7 +524,9 @@ describe('PolicyGraph — the full description of a clicked state', () => {
     await userEvent.setup().click(box);
     const row = screen.getByText(/^In the way$/).nextElementSibling as HTMLElement;
     expect(within(row).getByText(/Crystallised/)).toBeInTheDocument();
-    expect(within(row).getByText(/holds a target’s family — annul it/)).toBeInTheDocument();
+    expect(within(row).getByText('annul it')).toBeInTheDocument();
+    await userEvent.setup().click(within(row).getByRole('button', { name: 'Why in the way' }));
+    expect(screen.getByRole('note', { name: 'Why in the way' })).toHaveTextContent('Not a target, and it holds a target’s family — annul it.');
   });
 
   it('breaks the junk down by side, which the box label cannot', async () => {
@@ -793,14 +803,18 @@ describe('PolicyGraph — the graph is offered, not hidden', () => {
   // lab tab, which renders the same graph, had no legend at all.
   it('shows the legend with the picture and not with the route', async () => {
     render(<PolicyGraph result={result} />);
-    expect(screen.queryByText(/Each square is an item state/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'How to read the graph' })).toBeNull();
     await expand();
-    expect(screen.getByText(/Each square is an item state/i)).toBeInTheDocument();
+    expect(screen.getByText('Solid arrow: progress · dashed amber: a brick')).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'How to read the graph' }));
+    expect(screen.getByRole('note', { name: 'How to read the graph' })).toHaveTextContent(/Each square is an item state/i);
   });
 
-  it('explains what each view is for, beside the switch', () => {
+  it('explains what each view is for, behind an ⓘ beside the switch', async () => {
     render(<PolicyGraph result={result} />);
-    expect(screen.getByText(/way most crafts that finish go\. Switch/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Switch to the graph/i)).toBeNull();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'About this view' }));
+    expect(screen.getByRole('note', { name: 'About this view' })).toHaveTextContent(/way most crafts that finish go\. Switch/i);
   });
 });
 

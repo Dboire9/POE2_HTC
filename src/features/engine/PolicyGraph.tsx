@@ -3,6 +3,7 @@ import type { EngineMarkovResult, EnginePolicyNode, PolicyMod } from '../../lib/
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { changesBetween, mainLine, type JunkChange, type StepChanges } from '../../lib/policyPath';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
 
@@ -340,7 +341,7 @@ const StateDetail: React.FC<{
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="font-semibold">
           {node.isStart ? startLabel : node.isGoal ? 'Target reached' : node.isRestart ? 'A fresh white base' : stateLabel(node)}
-          {count > 1 && <span className="ml-2 text-xs font-normal text-muted-foreground">one of {count} states that look alike here</span>}
+          {count > 1 && <span className="ml-2 text-xs font-normal text-muted-foreground">1 of {count} states that look alike here</span>}
         </h4>
         <button type="button" onClick={onClose} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
           Close
@@ -362,8 +363,12 @@ const StateDetail: React.FC<{
                 the item until that roll is annulled off. The tier beside each one is the ask. */}
             <dd>
               <PositionList items={node.blocked} />
-              <span className="text-muted-foreground">
-                another roll holds its family — the mod below this tier, or another mod of the family — annul before re-adding
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <span>annul before re-adding</span>
+                <InfoTip label="Why blocked">
+                  Another roll holds its family — the mod below this tier, or another mod of the family — so annul it
+                  before re-adding.
+                </InfoTip>
               </span>
             </dd>
           </>
@@ -375,7 +380,10 @@ const StateDetail: React.FC<{
                 the item or across two targets (markovSiblings.ts). It is junk that also blocks. */}
             <dd>
               <PositionList items={node.obstacles} />
-              <span className="text-muted-foreground">not a target, and it holds a target’s family — annul it</span>
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <span>annul it</span>
+                <InfoTip label="Why in the way">Not a target, and it holds a target’s family — annul it.</InfoTip>
+              </span>
             </dd>
           </>
         )}
@@ -401,15 +409,23 @@ const StateDetail: React.FC<{
               </>
             );
           })()}
-          {node.desecratedJunk && <span className="text-muted-foreground"> · one of them was placed by a Desecration, which blocks desecrating again until it goes</span>}
+          {node.desecratedJunk && (
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <span>&nbsp;· 1 desecrated</span>
+              <InfoTip label="About the desecrated junk">
+                One of them was placed by a Desecration, which blocks desecrating again until it goes.
+              </InfoTip>
+            </span>
+          )}
         </dd>
         {node.desecratedTarget !== undefined && (
           <>
             <dt className="text-muted-foreground">Placed by a Desecration</dt>
             <dd>
-              {node.desecratedTarget}
-              <span className="text-muted-foreground"> · a mod you wanted, but while it is here the item
-                can’t be desecrated again</span>
+              <span>{node.desecratedTarget}</span>
+              <InfoTip label="About the desecrated target" className="ml-1.5">
+                A mod you wanted, but while it is here the item can’t be desecrated again.
+              </InfoTip>
             </dd>
           </>
         )}
@@ -427,7 +443,7 @@ const StateDetail: React.FC<{
         <div>
           <p className="text-xs text-muted-foreground mb-1">
             What <span className="font-medium text-foreground">{node.action}</span> does from here
-            {count > 1 && ' (for this one of the states above)'}:
+            {count > 1 && <span> (this state only)</span>}:
           </p>
           <ul className="space-y-0.5">
             {outcomes.map(({ edge, to }) => (
@@ -573,18 +589,16 @@ const FullGraph: React.FC<{
           of it. */}
       <div className="flex flex-wrap items-baseline gap-x-2 px-1 text-[11px] text-muted-foreground">
         <p role="status">
-          {route === null
-            ? ''
-            : `Highlighting ${route.size} of ${placed.length} states — everything that reaches this one and everything it reaches.`}
+          {route === null ? '' : `Highlighting ${route.size} of ${placed.length} states on its route.`}
         </p>
-        {route === null && <p>Click any state to highlight the route through it and dim the rest.</p>}
+        {route === null && <p>Click a state to highlight its route.</p>}
         {/* Hiding must be SAID, not done quietly — the app's standing rule is that it announces where
             it stopped. The count names both numbers and the share of visits kept, so "12 of 86" reads
             as a deliberate cut rather than a graph that lost most of itself. */}
         {pruned.shown < pruned.total && (
           <p>
             Showing <strong className="font-medium text-foreground">{pruned.shown}</strong> of {pruned.total} states
-            {' '}— {(pruned.covered * 100).toFixed(pruned.covered > 0.999 ? 2 : 1)}% of what a craft actually runs into.
+            {' '}· {(pruned.covered * 100).toFixed(pruned.covered > 0.999 ? 2 : 1)}% of what a craft runs into
           </p>
         )}
         {route !== null && (
@@ -823,20 +837,22 @@ const PolicyGraph: React.FC<{
               Full graph · {result.nodes.length} states
             </button>
           </div>
-          <span className="text-[11px] text-muted-foreground">
+          <InfoTip label="About this view">
             {showAll
               ? 'Every state the policy can reach, and how it moves between them. Click a box for its detail.'
               : 'The way most crafts that finish go. Switch to the graph to see what happens when a roll misses.'}
-          </span>
+          </InfoTip>
         </div>
       )}
 
       {!reachesTarget && (
-        <p className="rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
-          <strong>No route to show yet.</strong> The solver stopped before its policy settled, and what
-          it had worked out does not reach your target — every state it explored still needs more mods
-          than it found a way to add. The states below are real, but they are a dead end, not a plan.
-          Raise <strong>Search effort</strong> and run it again.
+        <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
+          <span><strong>No route to show yet.</strong> Raise <strong>Search effort</strong> and run it again.</span>
+          <InfoTip label="Why no route">
+            The solver stopped before its policy settled, and what it had worked out does not reach your target —
+            every state it explored still needs more mods than it found a way to add. The states below are real,
+            but they are a dead end, not a plan.
+          </InfoTip>
         </p>
       )}
 
@@ -871,11 +887,14 @@ const PolicyGraph: React.FC<{
           squares and arrows to someone looking at neither, and said nothing at all on the lab tab,
           which renders the same graph. */}
       {showGraph && (
-        <p className="text-[11px] text-muted-foreground">
-          Each square is an item state, from {startLabel.toLowerCase()} (left) to the target (right). Solid arrows are
-          progress; dashed amber arrows are <strong>bricks</strong> — a bad roll (a miss, or a target
-          rolled <strong>below its tier</strong> so its family is blocked) that sends you back a step,
-          which the policy then digs out of.
+        <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <span>Solid arrow: progress · dashed amber: a brick</span>
+          <InfoTip label="How to read the graph">
+            Each square is an item state, from {startLabel.toLowerCase()} (left) to the target (right). Solid arrows
+            are progress; dashed amber arrows are <strong>bricks</strong> — a bad roll (a miss, or a target
+            rolled <strong>below its tier</strong> so its family is blocked) that sends you back a step, which the
+            policy then digs out of.
+          </InfoTip>
         </p>
       )}
 

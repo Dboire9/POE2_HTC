@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import WhatToBuy from './WhatToBuy';
 import type { EngineMarkovResult } from '../../lib/engine';
 
@@ -81,9 +82,19 @@ describe('what to look for when buying a base', () => {
       .toMatch(/\+<0\.01%/);
   });
 
-  it('says every row assumes the rest of the item is empty', () => {
+  it('says every row assumes the rest of the item is empty, behind the column’s ⓘ', async () => {
+    const user = userEvent.setup();
     render(<WhatToBuy markov={withHoldings(HOLDINGS)} />);
-    expect(screen.getByText(/rest of the item is empty/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About the rows' }));
+    expect(screen.getByRole('note', { name: 'About the rows' })).toHaveTextContent(/rest of the item is empty/);
+  });
+
+  it('shows the bare base it measures against, and says why a cheap modifier is worth nothing', async () => {
+    const user = userEvent.setup();
+    render(<WhatToBuy markov={withHoldings(HOLDINGS)} />);
+    expect(screen.getByText(/^bare base/)).toHaveTextContent('bare base 100 ex');
+    await user.click(screen.getByRole('button', { name: 'Why worth nothing' }));
+    expect(screen.getByRole('note', { name: 'Why worth nothing' })).toHaveTextContent(/not “avoid it”/);
   });
 
   /**
@@ -101,11 +112,13 @@ describe('what to look for when buying a base', () => {
    * has an answer at all. Raising effort IS the fix there — measured at ~2.3M sweeps and ~262 s,
    * inside Exhaustive's cap — so the note must point at that control rather than away from it.
    */
-  it('says why the table is missing, and points at Search effort', () => {
+  it('says why the table is missing, and points at Search effort', async () => {
+    const user = userEvent.setup();
     render(<WhatToBuy markov={withHoldings(HOLDINGS, { bound: 'lower' })} />);
     expect(screen.getByText(/What to look for when you buy one/)).toBeInTheDocument();
-    expect(screen.getByText(/only reached a floor/)).toBeInTheDocument();
-    expect(screen.getByText(/Raise/)).toBeInTheDocument();
+    expect(screen.getByText(/needs a settled cost: raise/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why no table' }));
+    expect(screen.getByRole('note', { name: 'Why no table' })).toHaveTextContent(/only reached a floor/);
   });
 
   it('draws nothing when the solver returned no lattice', () => {

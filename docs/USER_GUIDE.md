@@ -296,7 +296,8 @@ no bones in it, and it is one you can follow. Raise Search effort to find out ho
 ### The policy graph
 
 **Full graph** draws the whole policy. Each node is an item state; each
-edge is a move. Click any state to highlight the route through it and dim the rest.
+edge is a move. Click a state to highlight its route and dim the rest; the ⓘ beside the legend says how
+to read the arrows.
 
 **The route** lists one line through it: the way most crafts that finish go. Each step says what it
 usually changes — *adds a junk suffix (51%) or a junk prefix (49%)* — and, beside the chance it moves you
@@ -416,7 +417,8 @@ craft. Add your own rules from there, then press **Check my method**.
 
 Press **Check my method**:
 
-- **Your method: X · Best plan: Y · It costs you Z (N%) more per finished item.**
+- **Your method: X · Best plan: Y · +Z (N%) per finished item.** When the best plan is only a bound, it is
+  marked **bound · no gap**: the gap cannot be measured until a higher Search effort settles it.
 - **What a craft can cost with your method** — the spread, as in [What a craft can cost](#what-a-craft-can-cost).
 - **Where it costs you** — up to five items your method reaches where its move is not the best plan's, each
   with your move, the best move, and what that costs you per finished item. Each figure is how often your

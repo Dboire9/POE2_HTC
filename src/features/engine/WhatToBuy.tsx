@@ -5,6 +5,7 @@ import type { EngineMarkovResult, TargetInput } from '../../lib/engine';
 import type { PatchData } from '../../../packages/engine/src/types';
 import { GearTradeLink } from './GearTradeLink';
 import { slotsOfHolding } from '../../lib/gearTrade';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /**
  * "What should I already have when I buy one?"
@@ -86,11 +87,13 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
    */
   if (markov.bound !== 'exact') {
     return (
-      <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
-        <strong className="text-foreground">What to look for when you buy one</strong> — the app works
-        this out from a settled cost, and this craft only reached a {markov.bound === 'lower' ? 'floor' : 'ceiling'}.
-        Raise <strong>Search effort</strong> and compute again; asking for a lower tier on one modifier
-        gets there faster.
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+        <strong className="text-foreground">What to look for when you buy one</strong>
+        <span>· needs a settled cost: raise <strong>Search effort</strong> and compute again.</span>
+        <InfoTip label="Why no table">
+          The app works this out from a settled cost, and this craft only reached
+          a {markov.bound === 'lower' ? 'floor' : 'ceiling'}. Asking for a lower tier on one modifier gets there faster.
+        </InfoTip>
       </p>
     );
   }
@@ -107,20 +110,37 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
 
   return (
     <div className="rounded-md border border-border bg-muted/40 px-3 py-2 space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        What to look for when you buy one
-      </p>
-      <p className="text-[11px] text-muted-foreground">
-        The best modifiers to already have, and what finishing costs from there — measured against{' '}
-        <span title={exactExalts(advice.bare)}>{formatIn(unit, advice.bare)}</span> for the same
-        base carrying none of them. <strong>Cost is back-loaded</strong>, so read the percentages
-        rather than counting modifiers: the last one is usually worth more than the first few together.
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span>What to look for when you buy one</span>
+          <InfoTip label="About what to look for">
+            <p>
+              The best modifiers to already have, and what finishing costs from there — measured against the
+              same base carrying none of them.
+            </p>
+            <p>
+              <strong>Cost is back-loaded</strong>, so read the percentages rather than counting modifiers: the
+              last one is usually worth more than the first few together.
+            </p>
+          </InfoTip>
+        </span>
+        <span className="text-[11px] tabular-nums text-muted-foreground">
+          bare base <span title={exactExalts(advice.bare)}>{formatIn(unit, advice.bare)}</span>
+        </span>
       </p>
 
       <table className="w-full text-[11px]">
         <thead>
           <tr className="text-muted-foreground text-left">
-            <th className="font-normal pb-1">Already on it</th>
+            <th className="font-normal pb-1">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                Already on it
+                <InfoTip label="About the rows">
+                  Each row assumes the <strong>rest of the item is empty</strong>. A listing that also carries
+                  modifiers you do not want costs more than this to finish, because they have to come off first.
+                </InfoTip>
+              </span>
+            </th>
             <th className="font-normal pb-1 text-right">Finishing costs</th>
             <th className="font-normal pb-1 text-right">vs bare</th>
             {trade && <th className="pb-1"><span className="sr-only">Trade search</span></th>}
@@ -137,16 +157,15 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
           {advice.worseThanNothing
             .map((r) => `${r.present.join(' + ')} (+${pct(r.share)})`)
             .join(', ')}
-          . Each fills a slot the rest of the craft needs and is cheap enough to roll anyway, so
-          finishing from one costs fractionally more than from an empty base. The amount is small —
-          this is “don’t pay extra for it”, not “avoid it”.
+          .{' '}
+          <InfoTip label="Why worth nothing">
+            Each fills a slot the rest of the craft needs and is cheap enough to roll anyway, so finishing from one
+            costs fractionally more than from an empty base. The amount is small — this is “don’t pay extra for
+            it”, not “avoid it”.
+          </InfoTip>
         </p>
       )}
 
-      <p className="text-[11px] text-muted-foreground">
-        Each row assumes the <strong>rest of the item is empty</strong>. A listing that also carries
-        modifiers you do not want costs more than this to finish, because they have to come off first.
-      </p>
     </div>
   );
 };

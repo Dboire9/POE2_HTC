@@ -54,10 +54,4 @@ export const SearchEffort: React.FC = () => {
   );
 };
 
-/**
- * The paragraph that sat under the row. Its words are in `SearchEffort`'s ⓘ now, so it draws nothing; kept
- * only while a caller still renders it (the Item tab's `ItemFullPlan`), and to be removed with that call.
- */
-export const SearchEffortHint: React.FC = () => null;
-
 export default SearchEffort;

@@ -122,8 +122,9 @@ test('2b — craft along: the plan is followed one move at a time from the resul
   const panel = page.getByRole('region', { name: 'Craft along' });
   await expect(panel.getByText(/over 0 moves/)).toBeVisible();
 
-  // Pick the first outcome offered: the move is counted and the panel moves on to the next one.
-  await panel.getByRole('button').filter({ hasNotText: /^(Undo|Start again|Hide)$/ }).first().click();
+  // Pick the first outcome offered: the move is counted and the panel moves on to the next one. Picked by
+  // what an outcome says ("… lands"), not by position: the panel's ⓘ buttons come before the outcomes.
+  await panel.getByRole('button', { name: / lands / }).first().click();
   await expect(panel.getByText(/over 1 move\b/)).toBeVisible();
 
   expect(errors.filter(cspish), 'CSP refusals').toEqual([]);

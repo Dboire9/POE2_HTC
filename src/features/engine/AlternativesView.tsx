@@ -168,7 +168,7 @@ const AlternativesView: React.FC<{ alts: EngineAlternatives; budget: number; rat
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-1.5 text-lg font-bold">
+        <h2 aria-label={`Closest crafts for ${formatIn(unit, budget)}`} className="flex items-center gap-1.5 text-lg font-bold">
           <span>Closest crafts for {formatIn(unit, budget)}</span>
           <InfoTip label="About the closest crafts">
             Each row is a real item and your chance of <strong>finishing it</strong> for ≤ {formatIn(unit, budget)} — not

@@ -42,10 +42,13 @@ Since 1.2.0 (2026-11-15).
 
 ### Changed
 
-- **Less text on screen, starting with "Start from an item you buy instead".** A player reported the app buries
-  its numbers in sentences. That section now reads "From scratch **4.04 ex**" with a small **base free** or
-  **incl. base** chip, instead of a sentence, and its notes moved behind ⓘ icons that open on hover, tap or
-  keyboard. The verdict under the table is one short line. Other screens follow, one at a time.
+- **Less text on screen, across the whole site.** A player reported that the app buries its numbers in
+  sentences. Every tab now shows the number first, then a short chip for what it includes or how sure it is
+  ("base free", "odds estimated", "ceiling", "1,000 played out · rough", "anonymous"). The explanations moved
+  behind ⓘ icons, which open on hover, tap or keyboard. Examples: "From scratch **4.04 ex** [base free ⓘ]"
+  replaces a sentence; Streamer gear's four notes became three chips; the Plan tab's results lost about a
+  dozen paragraphs. Every note that a number is estimated, a bound or credited to a source is still on
+  screen, as a chip next to the number.
 
 - **Game data updated to PoE2 1.0.0.** One Hand Swords, Two Hand Swords and Daggers are now bases you can
   plan, with their Desecration (the weapon bone), the weapon runes and trade searches. Shields are now Tower

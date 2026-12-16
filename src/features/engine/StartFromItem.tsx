@@ -114,7 +114,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
   const section = (body: React.ReactNode): React.ReactElement => (
     <Card className="p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-sm font-bold">
+        <h3 aria-label="Start from an item you buy instead" className="flex items-center gap-1.5 text-sm font-bold">
           Start from an item you buy instead
           <InfoTip label="About starting from a bought item">
             <p>

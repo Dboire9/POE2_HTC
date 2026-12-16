@@ -6,7 +6,7 @@ import { priceBasis } from '../../lib/engine';
 import { modSourceLabel, modTextAtTier } from '../../lib/engineMap';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
 import { slotsOfTargets } from '../../lib/gearTrade';
-import { SearchEffort, SearchEffortHint } from './SearchEffort';
+import { SearchEffort } from './SearchEffort';
 import SolveProgress from './SolveProgress';
 import CurrencyExclusions from './CurrencyExclusions';
 import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
@@ -37,7 +37,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   return (
     <Card className="p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-sm font-bold">
+        <h3 aria-label="What should the item end up as?" className="flex items-center gap-1.5 text-sm font-bold">
           <span>What should the item end up as?</span>
           <InfoTip label="About the target">
             Pick the <strong>final</strong> mods you want. Any mod on your item that isn’t in this list is treated
@@ -309,7 +309,6 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
               {blockedBy && <span className="text-xs text-muted-foreground">{blockedBy}</span>}
             </div>
           </div>
-          <SearchEffortHint />
           {tookMs !== null && (
             <p className="text-[11px] text-muted-foreground" role="status">
               Last solve took <strong className="tabular-nums">{(tookMs / 1000).toFixed(1)}s</strong>.

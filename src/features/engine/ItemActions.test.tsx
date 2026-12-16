@@ -883,12 +883,15 @@ describe('a true cost that did not settle', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
     await user.click(screen.getByRole('button', { name: 'Compute plan' }));
 
-    const warn = await screen.findByText(/The solver stopped before this number settled/);
-    expect(warn.textContent).toMatch(/can be several times it/);
-    expect(warn.textContent).toMatch(/don’t read it as an estimate/);
+    await screen.findByRole('button', { name: 'Why a floor' });
+    const warn = document.querySelector('[data-note="floor"]')!;
+    expect(warn.textContent).toMatch(/A floor, not an estimate: the cost can be several times this/);
     expect(warn.textContent).toMatch(/Raise Search effort/);
     // The claim that was removed: an unsettled number presented as the answer.
     expect(warn.textContent).not.toMatch(/itself the answer/);
+    await user.click(screen.getByRole('button', { name: 'Why a floor' }));
+    expect(screen.getByRole('note', { name: 'Why a floor' }))
+      .toHaveTextContent('The solver stopped before this number settled, so the real cost is at least this and can be several times it.');
   });
 });
 

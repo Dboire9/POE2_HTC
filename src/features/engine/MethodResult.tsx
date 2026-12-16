@@ -104,7 +104,7 @@ const MethodResult: React.FC<{
 
       {gap !== undefined && !same && r.where.length > 0 && (
         <section aria-label="Where it costs you" className="space-y-2 text-sm">
-          <h5 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h5 aria-label="Where it costs you" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             <span>Where it costs you</span>
             <InfoTip label="How these rows add up">
               Each row is how often your method reaches that item, times what your move there costs over the best

@@ -82,7 +82,7 @@ const TrueCostCard: React.FC<{
   return (
     <Card className="p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="mr-auto flex items-center gap-1.5 text-sm font-bold">
+        <h3 aria-label="True expected cost" className="mr-auto flex items-center gap-1.5 text-sm font-bold">
           True expected cost
           {about && <InfoTip label="About the true expected cost">{about}</InfoTip>}
         </h3>

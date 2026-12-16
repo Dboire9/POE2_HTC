@@ -68,16 +68,18 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           playOut={{ run: playOut, busy: computing }}
         >
           {markov.bound === 'lower' && (
-            <p className="rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+            <p data-note="floor" className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
               {/* This used to end "which is itself the answer: on this target, it isn't close" — an
                   unsettled floor presented as informative. Measured on a four-target Wand craft with
                   three prefixes, Standard's floor is 5.08e6 against a settled 2.33e7: out by 4.6x,
                   and it settles at ~2.3M sweeps in ~262s, which Exhaustive allows and Standard does
                   not. So the floor is not the answer, and there IS something to do about it. */}
-              {/* Kept whole: ItemActions.test.tsx reads this sentence in one element. */}
-              ⚠ The solver stopped before this number settled, so it is a <strong>floor</strong> — the
-              real cost is at least this and can be several times it, so don’t read it as an estimate.
-              {' '}{finishAdvice}
+              <span>⚠ A <strong>floor</strong>, not an estimate: the cost can be several times this.</span>
+              <span>{finishAdvice}</span>
+              <InfoTip label="Why a floor">
+                The solver stopped before this number settled, so the real cost is at least this and can be
+                several times it.
+              </InfoTip>
             </p>
           )}
           {engine && solvedFor && (

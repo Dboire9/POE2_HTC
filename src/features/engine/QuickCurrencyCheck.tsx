@@ -77,7 +77,7 @@ const QuickCurrencyCheck: React.FC<{
   return (
     <>
       <Card className="p-4 space-y-3">
-        <h3 className="flex items-center gap-1.5 text-sm font-bold">
+        <h3 aria-label="What do you want to do?" className="flex items-center gap-1.5 text-sm font-bold">
           What do you want to do?
           <InfoTip label="About single-orb odds">
             These odds are the chance of a <strong>single orb</strong> doing exactly what you asked. How many

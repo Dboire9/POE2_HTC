@@ -1,4 +1,6 @@
 import React from 'react';
+import { InfoTip } from '../../components/ui/info-tip';
+import { cn } from '../../lib/utils';
 import { assumedWeightsFor } from '../../../packages/engine/src/assumedWeights.ts';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
 
@@ -24,6 +26,33 @@ const listOf = (items: readonly string[]): string =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
 /**
+ * A disclosure as a chip of one to three words beside the number it qualifies, with the full sentence in
+ * its ⓘ (CLAUDE.md, the text rule of 2026-12-15: a disclosure shrinks, never disappears). `warn` is amber,
+ * for a number that is not exact; `strong` is the same, bold, for one that means nothing yet.
+ */
+export const NoteChip: React.FC<{
+  text: string;
+  /** The ⓘ's accessible name: tests and screen readers find the sentence by it. */
+  tip: string;
+  tone?: 'muted' | 'warn' | 'strong';
+  className?: string;
+  children: React.ReactNode;
+} & React.HTMLAttributes<HTMLSpanElement>> = ({ text, tip, tone = 'muted', className, children, ...rest }) => (
+  <span
+    {...rest}
+    className={cn(
+      'inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] font-normal normal-case tracking-normal tabular-nums whitespace-nowrap',
+      tone === 'muted' ? 'border-border text-muted-foreground' : 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+      tone === 'strong' && 'font-semibold',
+      className,
+    )}
+  >
+    <span>{text}</span>
+    <InfoTip label={tip} className="-my-[5px]">{children}</InfoTip>
+  </span>
+);
+
+/**
  * Says so when the odds of a craft rest on weights poe2db had not published for this patch.
  *
  * Both statements come from the data's own tags, read through `assumedWeightsFor`: `weightSource` on each
@@ -36,8 +65,9 @@ const listOf = (items: readonly string[]): string =>
  * - a TARGET whose weight could not even be estimated (kept at poe2db's placeholder 1): its weight is unknown
  *   and a cost computed from it means nothing yet.
  *
- * The wording follows `sources`, so it never names a source the base does not use. Drawn nowhere a cost or
- * odds is not.
+ * On screen it is a chip beside the number — "odds estimated", or "cost not meaningful" in the stronger
+ * voice — and the sentences are in its ⓘ ("About these odds"). The wording follows `sources`, so it never
+ * names a source the base does not use. Drawn nowhere a cost or odds is not.
  */
 const EstimatedOddsNote: React.FC<{ odds: OddsSubject; className?: string; what?: 'cost' | 'odds' }> = ({
   odds, className, what = 'cost',
@@ -60,15 +90,19 @@ const EstimatedOddsNote: React.FC<{ odds: OddsSubject; className?: string; what?
       : `Odds on this base are estimated: poe2db has not published every ${data.patch} weight for it yet.`;
   const unknown = w.unknownTargets.map((id) => `“${oneLine(data, id)}”`);
   const unknownLine = `${unknown.length > 1 ? 'The weights of' : 'The weight of'} ${listOf(unknown)} ${unknown.length > 1 ? 'are' : 'is'} unknown in ${data.patch}, so the ${what === 'cost' ? 'cost of this craft is' : 'odds shown here are'} not meaningful yet.`;
+  const meaningless = w.unknownTargets.length > 0;
 
   return (
-    <div
+    <NoteChip
       data-note="estimated-odds"
-      className={`space-y-1 rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300 ${className ?? ''}`}
+      text={meaningless ? `${what === 'cost' ? 'cost' : 'odds'} not meaningful` : 'odds estimated'}
+      tip="About these odds"
+      tone={meaningless ? 'strong' : 'warn'}
+      {...(className ? { className } : {})}
     >
-      {w.unknownTargets.length > 0 && <p><strong>{unknownLine}</strong></p>}
+      {meaningless && <p><strong>{unknownLine}</strong></p>}
       {w.poolAssumed && <p>{poolLine}</p>}
-    </div>
+    </NoteChip>
   );
 };
 

@@ -7,6 +7,7 @@ import {
 import { exactExalts, formatChance, formatCost, type Rates } from '../../lib/currency';
 import { modSourceLabel } from '../../lib/engineMap';
 import EstimatedOddsNote from './EstimatedOddsNote';
+import { InfoTip } from '../../components/ui/info-tip';
 
 const selectCls =
   'h-9 rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
@@ -76,7 +77,13 @@ const QuickCurrencyCheck: React.FC<{
   return (
     <>
       <Card className="p-4 space-y-3">
-        <h3 className="text-sm font-bold">What do you want to do?</h3>
+        <h3 className="flex items-center gap-1.5 text-sm font-bold">
+          What do you want to do?
+          <InfoTip label="About single-orb odds">
+            These odds are the chance of a <strong>single orb</strong> doing exactly what you asked. How many
+            orbs it takes in total depends on your retry strategy — that’s the “Full plan” tab.
+          </InfoTip>
+        </h3>
         <div className="flex flex-wrap gap-4">
           <label className="flex flex-col gap-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mod to add</span>
@@ -97,20 +104,18 @@ const QuickCurrencyCheck: React.FC<{
             </select>
           </label>
         </div>
-        <p className="text-[11px] text-muted-foreground">
-          These odds are the chance of a <strong>single orb</strong> doing exactly what you asked. How many
-          orbs it takes in total depends on your retry strategy — that’s the “Full plan” tab.
-        </p>
       </Card>
 
       {actions.length > 0 ? (
         <div className="space-y-2">
-          <h2 className="text-lg font-bold">Currency options</h2>
-          {/* The odds below are a weight over the pool's total, so they rest on whatever the base's weights
-              rest on (EstimatedOddsNote); the mod to add is the one whose own weight is in them. */}
-          <EstimatedOddsNote
-            odds={{ data: engine.data, baseId: item.baseId, modIds: addModId ? [addModId] : [] }} what="odds"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-bold">Currency options</h2>
+            {/* The odds below are a weight over the pool's total, so they rest on whatever the base's weights
+                rest on (EstimatedOddsNote); the mod to add is the one whose own weight is in them. */}
+            <EstimatedOddsNote
+              odds={{ data: engine.data, baseId: item.baseId, modIds: addModId ? [addModId] : [] }} what="odds"
+            />
+          </div>
           {actions.map((a) => (
             // Key by label, not currency: Annulment appears twice (plain + Omen of Light) when the
             // sacrifice is a desecrated mod, and those must be distinct React keys.
@@ -138,7 +143,7 @@ const QuickCurrencyCheck: React.FC<{
         </div>
       ) : (
         <p className="text-sm text-muted-foreground px-1">
-          Pick a <strong>mod to add</strong> and/or a <strong>mod to sacrifice</strong> above to see what each currency can do.
+          Pick a <strong>mod to add</strong> or a <strong>mod to sacrifice</strong>.
         </p>
       )}
     </>

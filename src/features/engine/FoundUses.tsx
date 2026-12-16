@@ -1,6 +1,7 @@
 import React from 'react';
 import type { EngineMarkovResult } from '../../lib/engine';
 import { countWords, currencyName } from '../../lib/foundUses';
+import { NoteChip } from './EstimatedOddsNote';
 
 /**
  * "What you'll use": a plan counted in what drops, as counts — each currency the plan uses and the bases
@@ -27,9 +28,9 @@ const FoundUses: React.FC<{ markov: EngineMarkovResult }> = ({ markov }) => {
           </li>
         ))}
       </ul>
-      <p className="text-[11px] text-muted-foreground">
+      <NoteChip text="averages" tip="About these counts">
         These are averages over many crafts: one weapon can take more, or fewer.
-      </p>
+      </NoteChip>
     </div>
   );
 };

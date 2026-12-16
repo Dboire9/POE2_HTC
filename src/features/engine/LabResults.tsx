@@ -13,6 +13,8 @@ import CheckMyMethod from './CheckMyMethod';
 import { methodSig } from '../../lib/methodRules';
 import { FOCUS_RING } from './ui';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
+import { NoteChip } from './EstimatedOddsNote';
 import type { LabCraft } from './useLabCraft';
 
 /**
@@ -62,14 +64,16 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   // people to look for a setting that did not exist.
   const topLabel = EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label;
   const tightenAdvice = topped
-    ? <>at <strong>{topLabel}</strong> this is as tight as the solver gets</>
-    : <>raise <strong>Search effort</strong> to tighten the price</>;
+    ? <>At <strong>{topLabel}</strong> this is as tight as the solver gets.</>
+    : <>Raise <strong>Search effort</strong> to tighten it.</>;
   const boneAdvice = topped
-    ? <>at <strong>{topLabel}</strong> the solver cannot say how much cheaper</>
-    : <>raise <strong>Search effort</strong> to find out how much cheaper</>;
+    ? <>at <strong>{topLabel}</strong> the solver cannot say how much cheaper.</>
+    : <>raise <strong>Search effort</strong> to find out how much cheaper.</>;
   const finishAdvice = topped
     ? <>This is <strong>{topLabel}</strong> already — the craft is beyond what the solver can settle.</>
     : <>Raise <strong>Search effort</strong> to let it finish.</>;
+  // A bound is a chip beside the advice that settles it; what the bound means is behind its ⓘ.
+  const boundLine = 'flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-amber-700 dark:text-amber-300';
   const rates = engine ? priceBasis(engine).rates : undefined;
   // What the answers on screen were solved for — not what the pickers hold now — so the note about
   // estimated weights is about the craft it sits under.
@@ -119,6 +123,14 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           markov={markov} rates={rates} spare={markovSpare} odds={odds}
           along={engine && alongSig ? { engine, tab: 'lab', sig: alongSig, plain: 'A white base' } : undefined}
           playOut={{ run: playOut, busy: computing }} budget={budgetEx} sale={sale?.ex}
+          about={<>
+            <p>
+              The average spend to reach this target playing the optimal policy — it weighs orb strengths and
+              side omens, recovers in place after a bad roll, and, when another base costs less than the
+              repair, may also decide the cheapest move is to <strong>bin what you have and start again</strong>.
+            </p>
+            <p>The step routes below are the simpler per-plan view: one fixed sequence, every slam hitting a named mod.</p>
+          </>}
           sell={engine && solvedFor && saleKey !== null && (
             <CraftToSell
               engine={engine} markov={markov} solvedFor={solvedFor} rates={rates}
@@ -141,32 +153,32 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             // The solve with bones ran out even seeded from the plan without them, and this is that plan
             // (markovBoneFree.ts): one the player can follow, so a real ceiling — but a different plan,
             // which the note has to say.
-            <p className="rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
-              ⚠ Even starting from the best plan <strong>without Desecration</strong>, the solver ran out of time
-              before this craft settled with it. This is that plan’s exact cost, and a <strong>ceiling</strong>:
-              bones can only make the craft cheaper. The route below uses none — {boneAdvice}.
+            <p className={boundLine}>
+              <NoteChip text="ceiling" tip="About this ceiling" tone="warn">
+                Even starting from the best plan <strong>without Desecration</strong>, the solver ran out of
+                time before this craft settled with it. This is that plan’s exact cost, and a
+                {' '}<strong>ceiling</strong>: bones can only make the craft cheaper. The route below uses none.
+              </NoteChip>
+              <span>Plan without Desecration — {boneAdvice}</span>
             </p>
           ) : markov.bound === 'upper' && (
-            <p className="rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
-              ⚠ The solver stopped before this number settled, so it is a <strong>ceiling</strong> — the
-              real cost is at most this, and usually well under it. The route below is already the right
-              shape — {tightenAdvice}.
+            <p className={boundLine}>
+              <NoteChip text="ceiling" tip="About this ceiling" tone="warn">
+                The solver stopped before this number settled, so it is a <strong>ceiling</strong> — the real
+                cost is at most this, and usually well under it. The route below is already the right shape.
+              </NoteChip>
+              <span>{tightenAdvice}</span>
             </p>
           )}
           {markov.bound === 'lower' && (
-            <p className="rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
-              ⚠ The solver stopped before this number settled, so it is a <strong>floor</strong> — the
-              real cost is at least this and may be higher. {finishAdvice}
+            <p className={boundLine}>
+              <NoteChip text="floor" tip="About this floor" tone="warn">
+                The solver stopped before this number settled, so it is a <strong>floor</strong> — the real
+                cost is at least this and may be higher.
+              </NoteChip>
+              <span>{finishAdvice}</span>
             </p>
           )}
-          <p className="text-[11px] text-muted-foreground">
-            The average spend to reach this target playing the optimal policy — it weighs orb strengths
-            and side omens, recovers in place after a bad roll, and, when another base costs less than
-            the repair, may also decide the cheapest move is to
-            {' '}<strong>bin what you have and start again</strong>.
-            The step routes below are the simpler per-plan view: one fixed sequence, every slam hitting
-            a named mod.
-          </p>
         </TrueCostCard>
       )}
 
@@ -195,28 +207,45 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           // Ordered most specific first: a wrong-but-plausible reason is worse than none, and the
           // generic tier-gate message was being shown for a craft that simply never reaches Rare.
           emptyHint={desecrationNeedsRare ? (
-                <p>A Desecration needs a <strong>Rare</strong> item, and from scratch the item only
-                  becomes Rare after three mods (Transmutation → Augmentation → Regal). This target
-                  has {normalTargets} rollable mod{normalTargets === 1 ? '' : 's'}, so the planner has
-                  nothing to spend those three on.{' '}
-                  <strong>In game you can still do this</strong>: roll three throwaway mods, annul them
-                  off (the item stays Rare), then Desecrate. The planner doesn’t search that yet — every
-                  step it builds adds a mod you asked for, so it can’t propose filler. Until it does,
-                  add rollable mods until there are three, or start from a Rare item you already hold.</p>
+                <p>
+                  <span>A Desecration needs a <strong>Rare</strong>: add rollable mods until there are three, or
+                    start from a Rare you hold. </span>
+                  <NoteChip text="possible in game" tip="Why a Rare">
+                    <p>
+                      From scratch the item only becomes Rare after three mods (Transmutation → Augmentation →
+                      Regal). This target has {normalTargets} rollable mod{normalTargets === 1 ? '' : 's'}, so the
+                      planner has nothing to spend those three on.
+                    </p>
+                    <p>
+                      <strong>In game you can still do this</strong>: roll three throwaway mods, annul them off (the
+                      item stays Rare), then Desecrate. The planner doesn’t search that yet — every step it builds
+                      adds a mod you asked for, so it can’t propose filler.
+                    </p>
+                  </NoteChip>
+                </p>
               ) : excludedKeys.length > 0 ? (
-                <p>No plan avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
-                  excluded. Untick some under “Currency I don’t have” to widen the search — or the target may be
-                  out of reach anyway, which this can’t tell you without re-running it unrestricted.</p>
+                <p>
+                  <span>No plan avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
+                    excluded — untick some under “Currency I don’t have”. </span>
+                  <InfoTip label="Why no plan">
+                    Or the target may be out of reach anyway, which this can’t tell you without re-running it
+                    unrestricted.
+                  </InfoTip>
+                </p>
               ) : freeSlots > 0 ? (
                 /* Not a claim that the free slot CAUSED this — a short target can come back empty
                    without one, for the same underlying reason. It is a claim about where the answer
                    is: every step these routes build names the mod it adds, so none of them can be
                    spent on a position you left open, and the generic "try a lower tier" below would
                    send the reader off adjusting something that was never the problem. */
-                <p>These routes can’t use the slot you left free — every step in a route names the mod
-                  it adds, so none of them can be spent on “anything”. The <strong>true expected
-                  cost</strong> above is not restricted that way: if it came back with a number, the
-                  craft is reachable even though no route here is.</p>
+                <p>
+                  <span>These routes can’t use the slot you left free. </span>
+                  <InfoTip label="Why no route">
+                    Every step in a route names the mod it adds, so none of them can be spent on “anything”. The
+                    {' '}<strong>true expected cost</strong> above is not restricted that way: if it came back with a
+                    number, the craft is reachable even though no route here is.
+                  </InfoTip>
+                </p>
               ) : undefined}
         />
       )}

@@ -136,9 +136,13 @@ describe('toggles report their state', () => {
     expect(pin()).toHaveAttribute('aria-pressed', 'true');
     // Dormant, not absent — the title has to admit a pin does nothing until a budget is set.
     expect(pin().getAttribute('title')).toMatch(/when you set a budget/i);
-    // …and the trade-off is stated in visible text, not only in a tooltip touch users never see.
-    expect(screen.getByText(/Pin everything and there’s nothing left for it to search/i))
-      .toBeInTheDocument();
+    // …and the trade-off is stated where touch reaches it: not a `title`, which touch never shows, but
+    // the ⓘ beside "📌 non-negotiable", which opens on a tap (the text rule, 2026-12-15).
+    expect(screen.getByText('📌 non-negotiable')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About pins' }));
+    expect(screen.getByRole('note', { name: 'About pins' }))
+      .toHaveTextContent(/Pin everything and there’s nothing left for it to search/i);
+    await user.keyboard('{Escape}');
     await user.click(pin());
     expect(pin()).toHaveAttribute('aria-pressed', 'false');
   });

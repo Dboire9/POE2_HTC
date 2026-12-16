@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import RuneHint from './RuneHint';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import type { Rates } from '../../lib/currency';
@@ -45,8 +45,12 @@ describe('the rune hint', () => {
    */
   it('states the socket it spends and the conversion it forces', () => {
     const text = show([FIRE, COLD]);
-    expect(text).toMatch(/rune socket/);
-    expect(text).toMatch(/EVERY/);
+    // On screen a chip says there is more to pay than the price; the sentence is behind its ⓘ.
+    expect(text).toMatch(/spends a socket/);
+    fireEvent.click(screen.getByRole('button', { name: 'About the rune' }));
+    const said = screen.getByRole('note', { name: 'About the rune' }).textContent ?? '';
+    expect(said).toMatch(/rune socket/);
+    expect(said).toMatch(/EVERY/);
   });
 
   /**

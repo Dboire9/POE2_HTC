@@ -10,6 +10,8 @@ import { RunPlanView } from '../profit/RunPlan';
 import { ProfitBreakdown } from '../profit/ProfitBreakdown';
 import { GearTradeLink } from './GearTradeLink';
 import { spreadOf } from './CostSpread';
+import { NoteChip } from './EstimatedOddsNote';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /**
  * What one played-out craft spends, line by line: the white base it starts from, then every move the
@@ -66,36 +68,42 @@ const CraftToSell: React.FC<{
   return (
     <div className="space-y-2">
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        Or buy it already made — every modifier at the tier you asked or better:
+        <span>Buy it ready-made:</span>
         <GearTradeLink
           data={engine.data} league={priceBasis(engine).league} baseId={solvedFor.baseId}
           slots={slotsOfTargets(solvedFor.targets)} rarity="nonunique" label="the finished item"
         />
       </p>
       <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-        <span>Crafting it to sell? It sells for</span>
+        <span>Sells for</span>
         <PriceBox key={saleKey} unit={pickUnit(spend, rates)} units={priceUnits(rates)} price={sale} onPrice={onSale} label="What the finished item sells for" />
       </p>
       {saleEx !== undefined && markov.bound !== 'exact' && (
         // A bound is not a cost to subtract: against a floor a loss can read as a profit, and against a
         // ceiling a profit as a loss.
-        <p className="text-xs text-muted-foreground">
-          The cost above is only a bound, so this cannot say yet whether crafting it pays — raise Search
-          effort to settle it.
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <NoteChip text="bound" tip="Why no verdict" tone="warn">
+            The cost above is only a bound, so this cannot say yet whether crafting it pays.
+          </NoteChip>
+          <span>No verdict yet — raise Search effort to settle it.</span>
         </p>
       )}
       {saleEx !== undefined && markov.bound === 'exact' && (
         <>
           <ProfitVerdict spend={spend} salePrice={saleEx} salesOnWay={0} fmt={fmt} noun="item" />
           {!fromWhite && (
-            <p className="text-[11px] text-muted-foreground">The carved base you start from is not counted: add what it cost you.</p>
+            <p className="text-[11px] text-muted-foreground">Carved base not counted — add what it cost you.</p>
           )}
           {replay && spread && lines ? (
             <>
               <p className="text-sm">
-                One craft pays for itself{' '}
-                <strong className="tabular-nums">{Math.round(shareWithin(spread, saleEx) * 100)}%</strong> of the time —
-                how often a craft costs less than the {fmt(saleEx)} it sells for.
+                <span>
+                  One craft pays for itself{' '}
+                  <strong className="tabular-nums">{Math.round(shareWithin(spread, saleEx) * 100)}%</strong> of the time{' '}
+                </span>
+                <InfoTip label="How often one craft pays">
+                  How often a craft costs less than the {fmt(saleEx)} it sells for.
+                </InfoTip>
               </p>
               {plan && <RunPlanView plan={plan.plan} perCraft={plan.perCraft} fmt={fmt} noun={['item', 'items']} />}
               <ProfitBreakdown
@@ -108,7 +116,7 @@ const CraftToSell: React.FC<{
             </>
           ) : !markov.replayReason && (
             <p className="text-xs text-muted-foreground">
-              Play it out, above, to see how often one craft pays for itself and how many to craft.
+              Play it out, above, to see how often it pays.
             </p>
           )}
         </>

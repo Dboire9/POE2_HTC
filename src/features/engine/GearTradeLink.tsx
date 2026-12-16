@@ -3,6 +3,7 @@ import type { PatchData } from '../../../packages/engine/src/types';
 import { gearSearch, loadGearTrade, type GearTrade, type WantedMod } from '../../lib/gearTrade';
 import { tradeUrl } from '../../lib/tradeLink';
 import { cn } from '../../lib/utils';
+import { InfoTip } from '../../components/ui/info-tip';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -37,7 +38,7 @@ export const GearTradeLink: React.FC<{
   const trade = useGearTrade();
   if (!trade || !league) return null;
   const { search, loose } = gearSearch(trade, data, baseId, slots);
-  return (
+  const link = (
     <a
       href={tradeUrl({ league, rarity, ...search })}
       target="_blank"
@@ -50,5 +51,16 @@ export const GearTradeLink: React.FC<{
     >
       Search on trade{loose && <span aria-hidden="true" className="ml-1 text-amber-400">≈</span>}
     </a>
+  );
+  if (!loose) return link;
+  // A looser search is something to know before trusting the listings, so it is an ⓘ, not a `title` alone.
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {link}
+      <InfoTip label="Why the search is looser">
+        One of these modifiers has no trade stat, or shares its search with a similar one, so the listings
+        may be looser than this item — check them.
+      </InfoTip>
+    </span>
   );
 };

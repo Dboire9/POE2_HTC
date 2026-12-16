@@ -1,5 +1,6 @@
 import React from 'react';
 import { EFFORT_PRESETS, isTopEffort, setEffort, useEffort } from '../../lib/searchEffort';
+import { InfoTip } from '../../components/ui/info-tip';
 
 // "How hard should I look?" — the one control for the solver's three caps.
 //
@@ -11,9 +12,8 @@ import { EFFORT_PRESETS, isTopEffort, setEffort, useEffort } from '../../lib/sea
 // The store (src/lib/searchEffort.ts) is already shared and `useSyncExternalStore`-backed, so two
 // mounted copies stay in step with no extra plumbing.
 //
-// Two exports rather than one with a flag: the control sits INSIDE a flex row of fields while the
-// hint is a block beneath it, so a single component returning both would have to be a fragment and
-// would drop the paragraph into the row.
+// What the current preset costs you is an ⓘ beside the field's name (the text rule of 2026-12-15). It
+// used to be a paragraph of its own under the row (`SearchEffortHint`), on both tabs.
 
 const selectCls =
   'h-9 rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
@@ -23,8 +23,16 @@ export const SearchEffort: React.FC = () => {
   const effort = useEffort();
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         Search effort
+        <InfoTip label="About search effort">
+          <p><strong>{EFFORT_PRESETS.find((p) => p.id === effort)?.label}:</strong> {EFFORT_PRESETS.find((p) => p.id === effort)?.hint}</p>
+          <p>
+            {isTopEffort(effort)
+              ? 'This is the highest setting — a result that still stops early has nothing left to raise.'
+              : 'Raise it if a result says the search stopped early.'}
+          </p>
+        </InfoTip>
       </span>
       {/* The three solver caps were hard-coded guesses about someone else's patience. They stay
           honest either way — the badges say when a cap bit — but now the user can pay for more.
@@ -46,17 +54,10 @@ export const SearchEffort: React.FC = () => {
   );
 };
 
-/** What the current preset costs you, in words. A block, meant to sit under the row. */
-export const SearchEffortHint: React.FC = () => {
-  const effort = useEffort();
-  return (
-    <p className="text-[11px] text-muted-foreground">
-      <strong>Search effort:</strong> {EFFORT_PRESETS.find((p) => p.id === effort)?.hint}{' '}
-      {isTopEffort(effort)
-        ? 'This is the highest setting — a result that still stops early has nothing left to raise.'
-        : 'Raise it if a result says the search stopped early.'}
-    </p>
-  );
-};
+/**
+ * The paragraph that sat under the row. Its words are in `SearchEffort`'s ⓘ now, so it draws nothing; kept
+ * only while a caller still renders it (the Item tab's `ItemFullPlan`), and to be removed with that call.
+ */
+export const SearchEffortHint: React.FC = () => null;
 
 export default SearchEffort;

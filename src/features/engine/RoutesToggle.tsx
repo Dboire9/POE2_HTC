@@ -34,8 +34,7 @@ const RoutesToggle: React.FC<{ open: boolean; count: number; onToggle: (open: bo
           models; this one says why the number behind this button is safe to ignore. Saying it twice
           reads as the panel arguing with itself. */}
       <span className="block mt-0.5">
-        Every slam here must hit one <em>named</em> mod, where the policy above takes whatever lands —
-        which is why this figure is so much larger. Kept for completeness.
+        Higher: each slam must hit a <em>named</em> mod; the policy above takes whatever lands.
       </span>
     </button>
   )

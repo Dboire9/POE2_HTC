@@ -650,7 +650,7 @@ The **True expected cost** panel is the number to trust.
 
 ## Budget mode
 
-Type a number into **Budget (exalts, optional)** and a new panel appears: **Closest crafts for N ex**.
+Type a number into **Budget (ex, optional)** and a new panel appears: **Closest crafts for N ex**.
 
 This answers *"what is the best item this money can actually finish?"* — not *"what's the average cost
 of my dream item"*, which busts about half the time by definition.
@@ -870,9 +870,10 @@ Swords and Daggers and split Shields into Tower Shields, Targes and Crest Shield
 published every weight for them (or for some rewritten modifiers on other bases) when the data was taken.
 Where the data does not have a weight, the app takes the same modifier's weight from 0.5.0 or from other
 weapons, or — if there is nothing to take — counts it at 1. A craft on a base that has any of these says
-**"Odds on this base are estimated"** in amber, under the cost and above the routes. If the modifier you are
-aiming at is one whose weight could not be estimated, it says **"The weight of … is unknown … so the cost of
-this craft is not meaningful yet"**, and that cost should not be believed. The notes disappear by themselves
+an amber chip **odds estimated** beside the cost and above the routes; its ⓘ says **"Odds on this base are
+estimated"** and where the estimates come from. If the modifier you are aiming at is one whose weight could
+not be estimated, the chip reads **cost not meaningful** and its ⓘ says **"The weight of … is unknown … so
+the cost of this craft is not meaningful yet"**: that cost should not be believed. The notes disappear by themselves
 when the data is refreshed with weights poe2db has published.
 
 **One probability is not exact, and the app flags it.** A Desecration used **without** a boss omen draws

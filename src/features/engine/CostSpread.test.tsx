@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Engine, EngineMarkovResult } from '../../lib/engine';
 import CostSpread from './CostSpread';
@@ -30,6 +30,10 @@ describe('what a craft can cost', () => {
     const { rerender } = render(<CostSpread markov={settled} rates={undefined} playOut={{ run, busy: false }} />);
     await userEvent.click(screen.getByRole('button', { name: 'Play it out' }));
     expect(run).toHaveBeenCalledTimes(1);
+    // What it is for is one tap away, not a sentence beside the button.
+    expect(screen.queryByText(/The average hides/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'About playing it out' }));
+    expect(screen.getByRole('note', { name: 'About playing it out' })).toHaveTextContent(/a few seconds more/);
     rerender(<CostSpread markov={settled} rates={undefined} playOut={{ run, busy: true }} />);
     expect(screen.getByRole('button', { name: 'Play it out' })).toBeDisabled();
   });
@@ -38,7 +42,7 @@ describe('what a craft can cost', () => {
     const declined = { ...settled, replayReason: 'too long a craft to play out — about 270,000 orbs and restarts a craft' };
     render(<CostSpread markov={declined} rates={undefined} playOut={{ run: vi.fn(), busy: false }} />);
     expect(screen.getByText(/Not played out/)).toHaveTextContent(
-      'Not played out: too long a craft to play out — about 270,000 orbs and restarts a craft. The average above stands on its own.');
+      'Not played out: too long a craft to play out — about 270,000 orbs and restarts a craft.');
     expect(screen.queryByRole('button', { name: 'Play it out' })).toBeNull();
   });
 
@@ -69,20 +73,25 @@ describe('crafting to sell', () => {
     expect(screen.getByText(/Profit per item/)).toHaveTextContent('Profit per item: about 300 ex on average');
     expect(screen.getByText(/Play it out, above/)).toBeInTheDocument();
     expect(screen.queryByText(/^One craft pays for itself/)).toBeNull();
+    expect(screen.queryByText('bound')).toBeNull(); // a settled cost carries no bound chip
   });
 
   it('counts no white base on a carved craft, and says the carved one is left out', () => {
     sell({ ...settled, replay });
     // 800 − 499: the rolling alone.
     expect(screen.getByText(/Profit per item/)).toHaveTextContent('Profit per item: about 301 ex on average');
-    expect(screen.getByText(/The carved base you start from is not counted/)).toBeInTheDocument();
+    expect(screen.getByText('Carved base not counted — add what it cost you.')).toBeInTheDocument();
     expect(spendLines({ ...settled, replay })!.map((l) => l.name)).not.toContain('The white base you start from');
   });
 
   it('gives no verdict against a cost that is only a bound', () => {
     sell({ ...settled, restartCost: 1, converged: false, bound: 'upper' });
-    expect(screen.getByText(/only a bound/)).toHaveTextContent(
-      'The cost above is only a bound, so this cannot say yet whether crafting it pays — raise Search effort to settle it.');
+    // A chip says it is a bound; the advice is the line beside it; why there is no verdict is behind the ⓘ.
+    expect(screen.getByText('bound')).toBeInTheDocument();
+    expect(screen.getByText('No verdict yet — raise Search effort to settle it.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Why no verdict' }));
+    expect(screen.getByRole('note', { name: 'Why no verdict' })).toHaveTextContent(
+      'The cost above is only a bound, so this cannot say yet whether crafting it pays.');
     expect(screen.queryByText(/Profit per item|Loss per item/)).toBeNull();
   });
 

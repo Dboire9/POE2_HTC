@@ -11,6 +11,7 @@ import CostSpread, { type PlayOut } from './CostSpread';
 import FoundUses from './FoundUses';
 import PriceBasisNote from './PriceBasisNote';
 import EstimatedOddsNote, { type OddsSubject } from './EstimatedOddsNote';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /**
  * The true expected cost of a craft and its policy route — the card both gear tabs draw.
@@ -52,8 +53,10 @@ const TrueCostCard: React.FC<{
    * (`EstimatedOddsNote`). Both gear tabs pass it; without it the card says nothing about weights.
    */
   odds?: OddsSubject | undefined;
+  /** What the figure means, behind an ⓘ beside the heading (the Plan tab's; the text rule of 2026-12-15). */
+  about?: React.ReactNode;
   children?: React.ReactNode;
-}> = ({ markov, rates, spare, along, playOut, budget, sale, sell, method, basis, odds, children }) => {
+}> = ({ markov, rates, spare, along, playOut, budget, sale, sell, method, basis, odds, about, children }) => {
   const craftAlong = (found: boolean) => along && markov.routes && (
     <CraftAlong
       key={along.sig} engine={along.engine} markov={markov} tab={along.tab} sig={along.sig} rates={rates}
@@ -63,10 +66,13 @@ const TrueCostCard: React.FC<{
   if (basis?.found) {
     return (
       <Card className="p-4 space-y-3">
-        <h3 className="text-sm font-bold">What you’ll use</h3>
+        {/* What the counts rest on, as chips beside the heading: the sheet, and estimated odds. */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 className="text-sm font-bold">What you’ll use</h3>
+          <PriceBasisNote basis={basis} />
+          {odds && <EstimatedOddsNote odds={odds} what="odds" />}
+        </div>
         <FoundUses markov={markov} />
-        {odds && <EstimatedOddsNote odds={odds} what="odds" />}
-        <PriceBasisNote basis={basis} />
         <p className="text-sm font-medium">{STOP_LINE}</p>
         {children}
         {craftAlong(true)}
@@ -75,8 +81,14 @@ const TrueCostCard: React.FC<{
   }
   return (
     <Card className="p-4 space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-bold">True expected cost</h3>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="mr-auto flex items-center gap-1.5 text-sm font-bold">
+          True expected cost
+          {about && <InfoTip label="About the true expected cost">{about}</InfoTip>}
+        </h3>
+        {/* The estimated-odds chip sits beside the figure it qualifies. In a <div>, so the figure stays the
+            heading's first following <span> (e2e reads it that way). */}
+        {odds && <div className="flex"><EstimatedOddsNote odds={odds} /></div>}
         {/* An unconverged solve is a BOUND, not an estimate, and `bound` says which way it leans — a
             floor from an item you hold, which never restarts, so value iteration starts at 0 and climbs;
             a ceiling from white. Rendering it as a bare number would be the most precise-looking wrong
@@ -85,7 +97,6 @@ const TrueCostCard: React.FC<{
           {formatBoundedCost(markov.bound, markov.expectedCost, rates)}
         </span>
       </div>
-      {odds && <EstimatedOddsNote odds={odds} />}
       {children}
       <CostSpread markov={markov} rates={rates} playOut={playOut} budget={budget} sale={sale} />
       {sell}

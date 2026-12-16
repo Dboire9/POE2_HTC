@@ -1,7 +1,8 @@
 import React from 'react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
-import { SearchEffort, SearchEffortHint } from './SearchEffort';
+import { SearchEffort } from './SearchEffort';
+import { InfoTip } from '../../components/ui/info-tip';
 import RunePicker from './RunePicker';
 import SolveProgress from './SolveProgress';
 import CurrencyExclusions from './CurrencyExclusions';
@@ -33,32 +34,40 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         {/* Budget and Base cost are typed in exalts, and a craft counted in what drops reads neither
             (`jobFor`): a field that does nothing is not shown. They come back with the trade market. */}
         {!craftFound && (
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Budget <span className="font-normal normal-case opacity-70">(exalts, optional)</span>
+          <div className="flex flex-col gap-1">
+            {/* The ⓘ sits outside the <label>, so the field's name stays "Budget (ex, optional)". */}
+            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="lab-budget">Budget <span className="font-normal normal-case opacity-70">(ex, optional)</span></label>
+              <InfoTip label="About Budget">
+                What you're willing to spend, in Exalted-Orb equivalents. Adds a panel showing the closest items
+                this much money can actually finish.
+              </InfoTip>
             </span>
             <input
-              type="number" min={0} step="any" value={budget} placeholder="ex"
+              id="lab-budget" type="number" min={0} step="any" value={budget} placeholder="ex"
               onChange={(e) => setBudget(e.target.value)}
               className={`${selectCls} w-28`}
-              title="What you're willing to spend, in Exalted-Orb equivalents. Adds a panel showing the closest items this much money can actually finish."
             />
-          </label>
+          </div>
         )}
         {/* Only a from-WHITE craft can start over, so this is the one place the number means
             anything — a carved base is an item you hold and the planner may not bin it. */}
         {fractured.size === 0 && !craftFound && (
-          <label className="flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Base cost <span className="font-normal normal-case opacity-70">(exalts, optional)</span>
+          <div className="flex flex-col gap-1">
+            {/* The ⓘ sits outside the <label>, so the field's name stays "Base cost (ex, optional)". */}
+            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="lab-base-cost">Base cost <span className="font-normal normal-case opacity-70">(ex, optional)</span></label>
+              <InfoTip label="About Base cost">
+                What another white base costs you. At 0 the planner will bin a nearly-finished item rather than pay
+                to fix it — right if bases are free, wrong if they aren't.
+              </InfoTip>
             </span>
             <input
-              type="number" min={0} step="any" value={baseCost} placeholder="0"
+              id="lab-base-cost" type="number" min={0} step="any" value={baseCost} placeholder="0"
               onChange={(e) => setBaseCost(e.target.value)}
               className={`${selectCls} w-28`}
-              title="What another white base costs you. At 0 the planner will bin a nearly-finished item rather than pay to fix it — right if bases are free, wrong if they aren't."
             />
-          </label>
+          </div>
         )}
         {/* A line of its own (basis-full) between the base's fields and the runes. */}
         <BaseOddsHint bases={bases} value={baseId} />
@@ -75,8 +84,6 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           Find plans
         </Button>
       </div>
-
-      <SearchEffortHint />
 
       <CurrencyExclusions />
 

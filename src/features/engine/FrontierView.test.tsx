@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import FrontierView from './FrontierView';
 import type { EnginePriceBasis, EngineResult } from '../../lib/engine';
+
+/** The text behind an ⓘ, opened as a tap would. */
+const tip = (name: string): string => {
+  fireEvent.click(screen.getByRole('button', { name }));
+  return (screen.getByRole('note', { name }).textContent ?? '').replace(/\s+/g, ' ');
+};
 
 const empty: EngineResult = {
   frontier: [], plansEvaluated: 1, assumedOdds: false,
@@ -21,12 +27,14 @@ describe('FrontierView — the empty state does not overclaim', () => {
 
   it('still names the likely cause, so it is not merely vague', () => {
     render(<FrontierView result={empty} />);
-    expect(screen.getByText(/tier gated above the item\s+level/i)).toBeInTheDocument();
+    // What to try is on screen; the cause it guesses at is behind the ⓘ.
+    expect(screen.getByText('Try a lower target tier or a higher item level.')).toBeInTheDocument();
+    expect(tip('Why no plan')).toMatch(/tier gated above the item level/i);
   });
 
   it('admits the search may simply not cover the route', () => {
     render(<FrontierView result={empty} />);
-    expect(screen.getByText(/route the planner doesn’t\s+explore/i)).toBeInTheDocument();
+    expect(tip('Why no plan')).toMatch(/route the planner doesn’t explore/i);
   });
 
   // The caller's own reason must still win — it is always more specific than the fallback, and showing
@@ -35,6 +43,7 @@ describe('FrontierView — the empty state does not overclaim', () => {
     render(<FrontierView result={empty} emptyHint={<p>Because of the thing.</p>} />);
     expect(screen.getByText('Because of the thing.')).toBeInTheDocument();
     expect(screen.queryByText(/tier gated above the item/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Why no plan' })).toBeNull();
   });
 
   /**
@@ -58,7 +67,8 @@ describe('FrontierView — the empty state does not overclaim', () => {
     expect(screen.getByText('No step-by-step route for this craft.')).toBeInTheDocument();
     expect(screen.queryByText(/every path scored/i)).toBeNull();
     // …and it sends the reader to the model, which is not limited to fixed routes.
-    expect(screen.getByText(/if it shows a number, the craft is reachable/i)).toBeInTheDocument();
+    expect(screen.getByText(/above shows a number, the craft is reachable/i)).toBeInTheDocument();
+    expect(tip('Why the true cost differs')).toMatch(/isn’t limited to fixed routes/);
   });
 
   // Regression from the same sweep: "1 plans evaluated".
@@ -195,5 +205,19 @@ describe('FrontierView — numbers a player can read', () => {
     expect(card.textContent).not.toMatch(/attempts/);
     // …while the per-run price, which is genuinely a second fact, stays.
     expect(card.textContent).toMatch(/357 ex/);
+  });
+});
+
+/** A search cut short says so beside its plan count, and what to do is one tap away. */
+describe('FrontierView — a search that stopped early', () => {
+  it('shows a "stopped early" chip, with Search effort behind its ⓘ', () => {
+    render(<FrontierView result={{ ...empty, truncated: true }} />);
+    expect(screen.getByText('stopped early')).toBeInTheDocument();
+    expect(tip('Why the search stopped early')).toMatch(/Raise Search effort for more/);
+  });
+
+  it('shows no such chip on a search that finished', () => {
+    render(<FrontierView result={empty} />);
+    expect(screen.queryByText('stopped early')).toBeNull();
   });
 });

@@ -68,7 +68,7 @@ function expectNoMarket() {
   expect(text).not.toMatch(/\d\s?(ex|chaos|div)\b/);
   expect(document.body.innerHTML).not.toMatch(/exalt-equivalents/);
   for (const gone of [
-    'True expected cost', 'Play it out', 'What a craft can cost', 'Or buy it already made',
+    'True expected cost', 'Play it out', 'What a craft can cost', 'Buy it ready-made',
     'Start from an item you buy instead', 'Step-by-step routes', 'Your options — likeliest first',
     'Optimal policy, as text', 'Search on trade',
   ]) expect(screen.queryByText(new RegExp(gone, 'i')), gone).toBeNull();
@@ -225,8 +225,14 @@ describe('a starter recipe, loaded', () => {
     expect(list).toHaveTextContent(/Orb of Transmutation\s*about \d+/);
     expect(list).toHaveTextContent(/Lesser Essence of Abrasion/);
     expect(list).toHaveTextContent(/Bases, counting the one you start with\s*about \d+/);
-    expect(screen.getByText(/These are averages over many crafts/)).toBeInTheDocument();
-    expect(screen.getByText(/picked by how often a new player finds each orb and Essence/)).toBeInTheDocument();
+    // Each said by a chip, the sentence behind its ⓘ (the text rule, 2026-12-15).
+    expect(screen.getByText('averages')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About these counts' }));
+    expect(screen.getByRole('note', { name: 'About these counts' })).toHaveTextContent(/These are averages over many crafts/);
+    expect(screen.getByText('counted, not priced')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About this plan' }));
+    expect(screen.getByRole('note', { name: 'About this plan' })).toHaveTextContent(/picked by how often a new player finds each orb and Essence/);
+    await user.keyboard('{Escape}');
     expect(screen.getByText(STOP_LINE)).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'How this craft is planned' })).toBeInTheDocument();
     expectNoMarket();
@@ -273,12 +279,15 @@ describe('a starter recipe, loaded', () => {
     await screen.findByRole('list', { name: 'What you’ll use' });
     const note = () => document.querySelector('[data-note="estimated-odds"]');
     await waitFor(() => expect(note()).not.toBeNull());
-    expect(note()).toHaveTextContent(/^Odds on this base are estimated: poe2db has not published/);
+    expect(note()).toHaveTextContent(/^odds estimated$/);
+    await user.click(within(note() as HTMLElement).getByRole('button', { name: 'About these odds' }));
+    expect(screen.getByRole('note', { name: 'About these odds' })).toHaveTextContent(/^Odds on this base are estimated: poe2db has not published/);
+    await user.keyboard('{Escape}');
     expect(screen.getByText('What you’ll use').closest('.bg-card')!.contains(note())).toBe(true);
 
     await user.click(within(screen.getByRole('group', { name: 'How this craft is planned' })).getByRole('button', { name: 'Priced on the trade market' }));
     const card = (await screen.findByText('True expected cost')).closest('.bg-card')!;
-    expect(card.querySelector('[data-note="estimated-odds"]')).toHaveTextContent(/Odds on this base are estimated/);
+    expect(card.querySelector('[data-note="estimated-odds"]')).toHaveTextContent('odds estimated');
   });
 
   it('keeps the sheet when the same craft is solved again, and drops it for a build-type craft', async () => {

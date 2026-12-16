@@ -3,6 +3,7 @@ import type { PatchData } from '../../../packages/engine/src/types.ts';
 import { runeHint } from '../../lib/engine';
 import { formatCost, type Rates } from '../../lib/currency';
 import type { TargetInput } from '../../lib/engineTypes';
+import { NoteChip } from './EstimatedOddsNote';
 
 /**
  * "These three become one modifier, three times over."
@@ -40,14 +41,19 @@ const RuneHint: React.FC<{
   const cost = price !== undefined && price > 0 && rates ? formatCost(price, rates) : undefined;
 
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-md border border-sky-500/50 bg-sky-500/10 px-2 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-sky-500/50 bg-sky-500/10 px-2 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
       <span>
-        <strong>{o.count}× {o.element}</strong> is reachable: these {o.count} are
-        different families, so they can all sit on one item. Socket{' '}
-        <strong>{o.rune}</strong>{cost ? ` (${cost})` : ''} afterwards and every one of them becomes{' '}
-        {o.element}.
+        <strong>{o.count}× {o.element}</strong> reachable: socket <strong>{o.rune}</strong>
+        {cost ? ` (${cost})` : ''} afterwards.
       </span>
-      <span className="opacity-80">{o.caveat}</span>
+      {/* Both costs beyond the price, on screen as a chip because neither is in the plan's arithmetic. */}
+      <NoteChip text="spends a socket" tip="About the rune" tone="warn">
+        <p>{o.caveat}</p>
+        <p>
+          These {o.count} are different families, so they can all sit on one item, and the rune turns every
+          one of them into {o.element}.
+        </p>
+      </NoteChip>
     </p>
   );
 };

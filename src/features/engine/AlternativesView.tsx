@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import type { EngineAlternative, EngineAlternatives, EngineSlot } from '../../lib/engine';
+import { InfoTip } from '../../components/ui/info-tip';
+import { NoteChip } from './EstimatedOddsNote';
 import { exactExalts, formatChance, formatIn, formatOdds, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 
 /**
@@ -150,10 +152,13 @@ const AlternativesView: React.FC<{ alts: EngineAlternatives; budget: number; rat
       <Card className="p-6 text-center text-sm text-muted-foreground space-y-1">
         <p className="font-medium text-foreground">No craftable alternative found.</p>
         <p>
-          This isn’t about the {formatIn(unit, budget)} — the closest item is always listed, however long the odds.
-          Nothing in this target’s neighbourhood could be planned at all, which usually means a target
-          tier gated above the item level, or a mod that can’t roll on this base. If neither applies, the
-          craft may still be reachable by a route the planner doesn’t explore.
+          <span>This isn’t about the {formatIn(unit, budget)}. </span>
+          <InfoTip label="Why no alternative">
+            The closest item is always listed, however long the odds. Nothing in this target’s neighbourhood
+            could be planned at all, which usually means a target tier gated above the item level, or a mod
+            that can’t roll on this base. If neither applies, the craft may still be reachable by a route the
+            planner doesn’t explore.
+          </InfoTip>
         </p>
       </Card>
     );
@@ -163,21 +168,24 @@ const AlternativesView: React.FC<{ alts: EngineAlternatives; budget: number; rat
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Closest crafts for {formatIn(unit, budget)}</h2>
+        <h2 className="flex items-center gap-1.5 text-lg font-bold">
+          <span>Closest crafts for {formatIn(unit, budget)}</span>
+          <InfoTip label="About the closest crafts">
+            Each row is a real item and your chance of <strong>finishing it</strong> for ≤ {formatIn(unit, budget)} — not
+            an average cost, which busts about half the time. Ranked closest to what you asked for first, so the
+            odds rise as you read down.
+          </InfoTip>
+        </h2>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {alts.truncated && (
-            <Badge variant="outline" title="The node cap stopped the search early — farther alternatives may exist. The ends of this list are solid; the middle is sampled.">
-              stopped early
-            </Badge>
+            <NoteChip text="stopped early" tip="Why the search stopped early" tone="warn">
+              The node cap stopped the search early — farther alternatives may exist. The ends of this list are
+              solid; the middle is sampled.
+            </NoteChip>
           )}
           <span>checked {alts.nodesEvaluated.toLocaleString()} items</span>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Each row is a real item and your chance of <strong>finishing it</strong> for ≤ {formatIn(unit, budget)} — not an
-        average cost, which busts about half the time. Ranked closest to what you asked for first, so the
-        odds rise as you read down.
-      </p>
       <div className="space-y-2">
         {alts.rows.map((a, i) => <Row key={i} alt={a} budget={budget} best={i === bestIdx} unit={unit} />)}
       </div>

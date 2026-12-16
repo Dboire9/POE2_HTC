@@ -8,6 +8,8 @@ import { slotsOfTargets } from '../../lib/gearTrade';
 import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import RuneHint from './RuneHint';
+import { NoteChip } from './EstimatedOddsNote';
+import { InfoTip } from '../../components/ui/info-tip';
 import { FOCUS_RING, selectCls } from './ui';
 import type { LabCraft } from './useLabCraft';
 
@@ -53,7 +55,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
       {addingTo !== null && (
         <p className="flex flex-wrap items-center gap-2 rounded-md border border-sky-500/50 bg-sky-500/10 px-2 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
-          <span>Pick a mod above to add as an <strong>alternative</strong> — the slot is filled by whichever one lands.</span>
+          <span>Pick a mod above to add as an <strong>alternative</strong>.</span>
           <button
             onClick={() => setAddingTo(null)}
             className={`underline ${FOCUS_RING}`}
@@ -188,8 +190,16 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           return (
             <div key={key} className="rounded-md border border-sky-500/40 bg-sky-500/5 p-1.5 space-y-1.5">
               <div className="flex items-center justify-between gap-2 px-0.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
                   Any one of
+                  {/* Answered honestly rather than left to be discovered: an alternative eases ONE slot, so a
+                      target with six of them gains far less than a small one. Measured on Wands from white —
+                      a three-way slot took a 4-slot craft 62% cheaper and a 6-slot craft 23% cheaper. */}
+                  <InfoTip label="About alternatives">
+                    An alternative slot is filled by whichever of its mods lands, so it never costs you a choice.
+                    It eases <strong>one</strong> slot, though — expect a bigger saving on a short target than on a
+                    full six-mod one.
+                  </InfoTip>
                 </span>
                 {orButton}
               </div>
@@ -199,7 +209,9 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                    Same-family alternatives merge whatever tiers you ask of them; different-family
                    ones can only be folded together while they are indistinguishable, and a
                    different tier is the one difference the player controls. */
-                <p className="px-0.5 text-[11px] text-muted-foreground">{MIXED_TIER_NOTE}</p>
+                <p className="px-0.5">
+                  <NoteChip text="mixed tiers: slower" tip="About mixed tiers">{MIXED_TIER_NOTE}</NoteChip>
+                </p>
               )}
             </div>
           );
@@ -211,70 +223,96 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       {/* Its second half compares the step-by-step plans with the true expected cost: neither is drawn
           for a craft counted in what drops, so it says only what a free slot is. */}
       <FreeSlotNote spare={spare} fromWhite={fractured.size === 0 && !craftFound} />
-      {slots.some((sl) => sl.members.length > 1) && (
-        /* Answered honestly rather than left to be discovered: an alternative eases ONE slot, so a
-           target with six of them gains far less than a small one. Measured on Wands from white —
-           a three-way slot took a 4-slot craft 62% cheaper and a 6-slot craft 23% cheaper. */
-        <p className="text-[11px] text-muted-foreground">
-          ⊕ An alternative slot is filled by whichever of its mods lands, so it never costs you a
-          choice. It eases <strong>one</strong> slot, though — expect a bigger saving on a short
-          target than on a full six-mod one.
-        </p>
-      )}
       {essenceFractureConflict && (
         <p className="rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
-          ⚠ This craft can’t be planned: a regular <strong>essence</strong> needs a <strong>Magic</strong> item,
-          but a <strong>fractured</strong> mod makes the craft start from a <strong>Rare</strong>. Unlock the
-          fractured mod (🔒→🔓) or remove the essence-only mod. To end up with a fractured mod, craft the item
-          from white first, then fracture it — that last step doesn’t change this plan’s odds.
+          <span>
+            ⚠ Can’t be planned: a regular <strong>essence</strong> needs a <strong>Magic</strong> item, a
+            {' '}<strong>fractured</strong> mod makes it start <strong>Rare</strong>. Unlock the fractured mod (🔒→🔓)
+            or remove the essence-only mod.{' '}
+          </span>
+          <InfoTip label="How to end up fractured">
+            To end up with a fractured mod, craft the item from white first, then fracture it — that last step
+            doesn’t change this plan’s odds.
+          </InfoTip>
         </p>
       )}
-      {regularEssenceUsed && (
+      {desecratedUsed && normalTargets < 3 && fractured.size === 0 && (
+        // Said on screen because the search comes back empty without it: the player acts on it now.
         <p className="text-[11px] text-muted-foreground">
-          Essence-only mods can only be applied by an essence (on a Magic item, turning it Rare).
-          The level you pick fixes the value, its item-level gate, and the essence’s price — so the
-          target must also include at least one rollable mod for the essence to land on.
+          <span>
+            Include <strong>3 rollable mods</strong> (or start from an item): from scratch, a Desecration needs a
+            Rare first.{' '}
+          </span>
+          <InfoTip label="Why three rollable mods">
+            Otherwise this search comes back empty. (In game you could instead roll three throwaway mods and annul
+            them off; the planner doesn’t look for that.)
+          </InfoTip>
         </p>
       )}
-      {/* The pin's only other explanation is a tooltip — which touch never shows, and a screen reader
-          only reaches on focus. So this line is always visible: the problem is discovery, not recall.
-          It states the TRADE-OFF rather than just the mechanic, because the obvious-looking default
-          (pin everything) is the one setting that breaks the panel: all three relaxation moves skip a
-          pinned slot, so a fully pinned target collapses the frontier to the exact item alone. */}
-      <p className="text-[11px] text-muted-foreground">
-        📌 Pins a mod as <strong>non-negotiable</strong>. Given a budget, the search relaxes, swaps or
-        drops <strong>unpinned</strong> mods to find something you can actually afford — so pin only
-        what you’d never trade away. Pin everything and there’s nothing left for it to search.
-      </p>
-      {fractured.size > 0 && (
-        <p className="text-[11px] text-muted-foreground">
-          🔒 Fractured mods are treated as already carved on the base — the plan starts from a Rare
-          holding them and rolls the rest around them (using the keep-your-item cost model). They’re
-          never rerolled and are excluded from what an Annulment / Chaos can hit.
-        </p>
-      )}
-      {desecratedUsed && (
-        <p className="text-[11px] text-muted-foreground">
-          <span className="text-rose-600 dark:text-rose-300">desecrated</span> mods are added by a
-          Desecration. A bone offers <strong>three</strong> modifiers and you keep one — you can’t
-          decline, so if all three are bad you still take one.{' '}
-          {bossTargetable ? (
-            <>The boss omen that targets this mod narrows each of the three to a count-uniform
-            1-in-N over that boss’s pool (weights are unknown, so this is an approximation).</>
-          ) : (
-            <>The boss omens are <strong>Weapon or Jewellery only</strong>, so on this base the
-            draw can’t be narrowed — and it isn’t over desecrated mods alone, since{' '}
-            <strong>ordinary mods sit in the same pool</strong>. On a Body Armour the desecrated mod
-            you asked for turns up in the offer about <strong>1 time in 45</strong>; you are only
-            stuck with a desecrated mod you didn’t want when all three are, about 1 in 3,300.</>
-          )}
-          {normalTargets < 3 && fractured.size === 0 && (
-            <> From scratch, a Desecration needs a Rare first, so include <strong>3 rollable mods</strong> (or
-            start from an item) — otherwise this search comes back empty. (In game you could instead
-            roll three throwaway mods and annul them off; the planner doesn’t look for that.)</>
-          )}
-        </p>
-      )}
+      {/* What each mark on the rows means, one tap away. The pin's used to be a paragraph that was always
+          visible, because its tooltip was a `title` that touch never shows; an ⓘ opens on tap, so the
+          discovery it was there for survives as "📌 non-negotiable". It states the TRADE-OFF rather than just
+          the mechanic, because the obvious-looking default (pin everything) is the one setting that breaks the
+          panel: all three relaxation moves skip a pinned slot, so a fully pinned target collapses the
+          frontier to the exact item alone. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <span>📌 non-negotiable</span>
+          <InfoTip label="About pins">
+            Pins a mod as <strong>non-negotiable</strong>. Given a budget, the search relaxes, swaps or drops
+            {' '}<strong>unpinned</strong> mods to find something you can actually afford — so pin only what you’d
+            never trade away. Pin everything and there’s nothing left for it to search.
+          </InfoTip>
+        </span>
+        {fractured.size > 0 && (
+          <span className="inline-flex items-center gap-1.5">
+            <span>🔒 fractured</span>
+            <InfoTip label="About fractured mods">
+              Fractured mods are treated as already carved on the base — the plan starts from a Rare holding them
+              and rolls the rest around them (using the keep-your-item cost model). They’re never rerolled and are
+              excluded from what an Annulment / Chaos can hit.
+            </InfoTip>
+          </span>
+        )}
+        {regularEssenceUsed && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="text-purple-600 dark:text-purple-300">essence-only</span>
+            <InfoTip label="About essence-only mods">
+              Essence-only mods can only be applied by an essence (on a Magic item, turning it Rare). The level you
+              pick fixes the value, its item-level gate, and the essence’s price — so the target must also include
+              at least one rollable mod for the essence to land on.
+            </InfoTip>
+          </span>
+        )}
+        {desecratedUsed && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="text-rose-600 dark:text-rose-300">desecrated</span>
+            <InfoTip label="About desecrated mods">
+              <p>
+                Desecrated mods are added by a Desecration. A bone offers <strong>three</strong> modifiers and you
+                keep one — you can’t decline, so if all three are bad you still take one.
+              </p>
+              {bossTargetable ? (
+                <p>The boss omen that targets this mod narrows each of the three to a count-uniform 1-in-N over
+                  that boss’s pool (weights are unknown, so this is an approximation).</p>
+              ) : (
+                <p>The boss omens are <strong>Weapon or Jewellery only</strong>, so on this base the draw can’t be
+                  narrowed — and it isn’t over desecrated mods alone, since <strong>ordinary mods sit in the same
+                  pool</strong>. On a Body Armour the desecrated mod you asked for turns up in the offer about
+                  {' '}<strong>1 time in 45</strong>; you are only stuck with a desecrated mod you didn’t want when
+                  all three are, about 1 in 3,300.</p>
+              )}
+            </InfoTip>
+            {/* The omen's odds are an approximation: a disclosure, so a chip, not only the ⓘ. */}
+            {bossTargetable && (
+              <NoteChip text="approximate" tip="Why approximate" tone="warn">
+                The boss omen narrows each offer to a count-uniform 1-in-N over that boss’s pool; the weights are
+                unknown, so this is an approximation.
+              </NoteChip>
+            )}
+          </span>
+        )}
+      </div>
     </Card>
   );
 };

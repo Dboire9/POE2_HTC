@@ -284,8 +284,11 @@ describe('ItemActions — search effort', () => {
   });
 
   it('says what the current preset costs you', async () => {
-    await toPlanMode(userEvent.setup());
-    expect(screen.getByText(/Search effort:/i)).toBeInTheDocument();
+    const user = userEvent.setup();
+    await toPlanMode(user);
+    // Behind the ⓘ beside the field's name (the text rule, 2026-12-15).
+    await user.click(screen.getByRole('button', { name: 'About search effort' }));
+    expect(screen.getByRole('note', { name: 'About search effort' })).toHaveTextContent(/Raise it if a result says the search stopped early/);
   });
 });
 
@@ -922,7 +925,10 @@ describe('ItemActions — odds on a base whose weights are estimated', () => {
     const user = userEvent.setup();
     await planOn(user, true);
     const card = screen.getByRole('heading', { name: /True expected cost/i }).closest('.bg-card') as HTMLElement;
-    expect(card.querySelector('[data-note="estimated-odds"]')).toHaveTextContent(
+    // A chip beside the figure; the sentence is behind its ⓘ.
+    expect(card.querySelector('[data-note="estimated-odds"]')).toHaveTextContent('odds estimated');
+    await user.click(within(card).getByRole('button', { name: 'About these odds' }));
+    expect(screen.getByRole('note', { name: 'About these odds' })).toHaveTextContent(
       'Odds on this base are estimated: poe2db has not published every 9.9.9 weight for it yet.',
     );
   });

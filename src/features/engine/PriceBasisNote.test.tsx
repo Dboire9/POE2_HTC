@@ -1,10 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import PriceBasisNote from './PriceBasisNote';
 import { indexPrices } from '../../../packages/optimizer/src/cost.ts';
 import { loadPrices } from '../../../packages/optimizer/src/loadPrices.ts';
 import { SHIPPED_PATCH, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import { priceBasis } from '../../lib/engine';
+
+/** The sentence behind one of the note's ⓘs, opened as a tap would. */
+const tip = (name: string): string => {
+  fireEvent.click(screen.getByRole('button', { name }));
+  return (screen.getByRole('note', { name }).textContent ?? '').replace(/\s+/g, ' ');
+};
+const PRICES = 'About these prices';
+const ODDS = 'About the odds';
 
 // Costs in this app are exact probabilities multiplied by a price sheet. The shipped sheet is now part
 // observed (currency and omens from poe.ninja) and part hand-authored (desecration, essence levels),
@@ -13,16 +21,24 @@ import { priceBasis } from '../../lib/engine';
 describe('PriceBasisNote', () => {
   it('calls estimated prices estimates, and names the date so staleness is visible', () => {
     render(<PriceBasisNote basis={{ estimated: true, asOf: '2026-07-05', patch: '0.5.0' }} />);
-    expect(screen.getByText(/estimates/i)).toBeInTheDocument();
-    expect(screen.getByText(/2026-07-05/)).toBeInTheDocument();
+    // On screen, a chip beside the number; the sentence is behind its ⓘ.
+    expect(screen.getByText('prices estimated')).toBeInTheDocument();
+    expect(screen.queryByText(/hand-authored/)).toBeNull();
+    const said = tip(PRICES);
+    expect(said).toMatch(/estimates/i);
+    expect(said).toMatch(/2026-07-05/);
     // …and is explicit that the ODDS are not the estimated part, so the caveat isn't over-read.
-    expect(screen.getByText(/odds are exact/i)).toBeInTheDocument();
+    expect(said).toMatch(/odds are exact/i);
+    expect(screen.queryByRole('button', { name: ODDS })).toBeNull();
   });
 
   it('does not cry wolf when a sheet is real market data', () => {
     render(<PriceBasisNote basis={{ estimated: false, asOf: '2026-07-05', unit: 'exalt-equivalent' }} />);
-    expect(screen.queryByText(/estimates/i)).toBeNull();
-    expect(screen.getByText(/prices as of 2026-07-05/i)).toBeInTheDocument();
+    expect(screen.getByText('prices 2026-07-05')).toBeInTheDocument();
+    expect(screen.queryByText(/estimated/i)).toBeNull();
+    const said = tip(PRICES);
+    expect(said).not.toMatch(/estimate/i);
+    expect(said).toMatch(/prices as of 2026-07-05/i);
   });
 
   // A part-observed sheet must not be described as wholly hand-authored: that understates the numbers
@@ -30,13 +46,15 @@ describe('PriceBasisNote', () => {
   // warning on the keys that genuinely ARE guesses.
   it('names what is actually estimated rather than condemning the whole sheet', () => {
     render(<PriceBasisNote basis={{ estimated: true, caveat: 'Currency and omen prices are live; essence prices are guesses.' }} />);
-    expect(screen.getByText(/essence prices are guesses/i)).toBeInTheDocument();
-    expect(screen.queryByText(/hand-authored estimates/i)).toBeNull();
+    expect(screen.getByText('some prices estimated')).toBeInTheDocument();
+    const said = tip(PRICES);
+    expect(said).toMatch(/essence prices are guesses/i);
+    expect(said).not.toMatch(/hand-authored estimates/i);
   });
 
   it('falls back to the blanket wording when a sheet says nothing more specific', () => {
     render(<PriceBasisNote basis={{ estimated: true }} />);
-    expect(screen.getByText(/hand-authored estimates, not live market data/i)).toBeInTheDocument();
+    expect(tip(PRICES)).toMatch(/hand-authored estimates, not live market data/i);
   });
 });
 
@@ -45,13 +63,14 @@ describe('the rendered sentence reads as English', () => {
   // was a lowercase fragment; a sheet describing itself in a full sentence produced
   // "…but All prices are live market data, except ….  (2026-08-22), patch 0.5.0."
   it('never runs a capitalised caveat into the middle of a clause', () => {
-    const { container } = render(
+    render(
       <PriceBasisNote basis={{ estimated: true, caveat: 'All prices are live market data, except essences.', asOf: '2026-08-22', patch: '0.5.0' }} />,
     );
-    const text = container.textContent ?? '';
+    const text = tip(PRICES);
     expect(text).not.toMatch(/\bbut [A-Z]/);        // no capital letter mid-clause
     expect(text).not.toMatch(/\)[,;]\s*patch/i);     // the patch belongs INSIDE the parenthetical
-    expect(text).toMatch(/except essences\. \(2026-08-22, patch 0\.5\.0\) The odds are exact/);
+    // Each sentence its own paragraph in the ⓘ, so they meet with no space between.
+    expect(text).toMatch(/except essences\. \(2026-08-22, patch 0\.5\.0\)The odds are exact/);
   });
 });
 
@@ -89,26 +108,30 @@ describe('PriceBasisNote — the assumed desecration weight', () => {
 
   it('claims exact odds by default, because they normally are', () => {
     render(<PriceBasisNote basis={basis} />);
-    expect(screen.getByText(/odds are exact/i)).toBeInTheDocument();
     expect(screen.queryByText(/assumed/i)).toBeNull();
+    const said = tip(PRICES);
+    expect(said).toMatch(/odds are exact/i);
+    expect(said).not.toMatch(/assumed/i);
   });
 
   it('drops that claim and names the assumption when a plan desecrates without an omen', () => {
-    const { container } = render(<PriceBasisNote basis={basis} exactOdds={false} />);
-    const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+    render(<PriceBasisNote basis={basis} exactOdds={false} />);
+    // A chip of its own, beside the prices one.
+    expect(screen.getByText('odds assumed')).toBeInTheDocument();
+    const text = tip(ODDS);
     expect(text).toMatch(/Desecration without a boss omen/i);
     expect(text).toMatch(/assumed/i);
-    // It must not simultaneously insist the odds are exact.
+    // It must not simultaneously insist the odds are exact — here or behind the prices chip.
     expect(text).not.toMatch(/odds are exact/i);
+    expect(tip(PRICES)).not.toMatch(/odds are exact/i);
     // …and it must not overcorrect into "everything here is a guess".
     expect(text).toMatch(/every other probability here is exact/i);
   });
 
   it('says so even on a sheet with no price caveat, where the note is otherwise absent', () => {
-    const { container } = render(
-      <PriceBasisNote basis={{ estimated: false, unit: 'exalt-equivalent' }} exactOdds={false} />,
-    );
-    expect((container.textContent ?? '')).toMatch(/assumed/i);
+    render(<PriceBasisNote basis={{ estimated: false, unit: 'exalt-equivalent' }} exactOdds={false} />);
+    expect(screen.getByText('odds assumed')).toBeInTheDocument();
+    expect(tip(ODDS)).toMatch(/assumed/i);
   });
 });
 
@@ -126,8 +149,8 @@ describe('PriceBasisNote — the assumed desecration weight', () => {
 describe('PriceBasisNote — which assumption it names', () => {
   const basis = { estimated: true, caveat: 'Prices are live.', asOf: '2026-08-23' };
   const textOf = (node: React.ReactElement): string => {
-    const { container } = render(node);
-    return (container.textContent ?? '').replace(/\s+/g, ' ');
+    render(node);
+    return tip(ODDS);
   };
 
   it('names the rune pool, and does not blame a Desecration the craft never used', () => {
@@ -151,5 +174,40 @@ describe('PriceBasisNote — which assumption it names', () => {
   it('falls back to the desecration wording when no reason is given', () => {
     const text = textOf(<PriceBasisNote basis={basis} exactOdds={false} />);
     expect(text).toMatch(/Desecration without a boss omen/i);
+  });
+});
+
+/**
+ * The note is chips now (the text rule, 2026-12-15): each disclosure stays on screen as a word or three
+ * beside the number, and its sentence is one tap away. These hold that the chip is there in every case.
+ */
+describe('PriceBasisNote — the chips on screen', () => {
+  const basis = { estimated: true, caveat: 'Prices are live.', asOf: '2026-08-23' };
+
+  it('says a found-sheet plan is counted, not priced, and why behind its ⓘ', () => {
+    render(<PriceBasisNote basis={{ estimated: true, found: true } as never} />);
+    expect(screen.getByText('counted, not priced')).toBeInTheDocument();
+    expect(screen.queryByText(/new player finds/)).toBeNull();
+    expect(tip('About this plan')).toMatch(/picked by how often a new player finds each orb and Essence/);
+  });
+
+  it('shows "odds estimated" on an estimated base, and never "exact" behind any chip', () => {
+    render(<PriceBasisNote basis={basis} oddsEstimated />);
+    expect(screen.getByText('odds estimated')).toBeInTheDocument();
+    expect(tip(ODDS)).toMatch(/odds are estimates, not exact/);
+    expect(tip(PRICES)).not.toMatch(/odds are exact/);
+  });
+
+  it('draws no second "odds estimated" beside the estimated-odds chip, and keeps the sentence', () => {
+    render(<PriceBasisNote basis={basis} oddsEstimated estimatedBeside />);
+    expect(screen.queryByText('odds estimated')).toBeNull();
+    expect(screen.queryByRole('button', { name: ODDS })).toBeNull();
+    expect(tip(PRICES)).toMatch(/odds are estimates, not exact/);
+  });
+
+  it('still gives an assumed weight its own chip beside the estimated-odds chip', () => {
+    render(<PriceBasisNote basis={basis} oddsEstimated estimatedBeside exactOdds={false} />);
+    expect(screen.getByText('odds assumed')).toBeInTheDocument();
+    expect(tip(ODDS)).toMatch(/also rests on an assumed spawn weight/);
   });
 });

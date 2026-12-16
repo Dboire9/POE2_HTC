@@ -4,6 +4,7 @@ import type { EngineMarkovResult } from '../../lib/engine';
 import { formatIn, pickUnit, type Rates } from '../../lib/currency';
 import { shareWithin } from '../../lib/profit';
 import { RiskChart } from '../profit/RiskChart';
+import { InfoTip } from '../../components/ui/info-tip';
 
 /** "Play it out" — solve the craft on screen again and play its plan out on real items. */
 export interface PlayOut {
@@ -93,15 +94,15 @@ const CostSpread: React.FC<{
         <SpreadLines spread={spread} mean={mean} runs={replay.runs} first={first} fmt={fmt} budget={budget} sale={sale} following="the plan below" />
       ) : markov.replayReason ? (
         <p className="text-xs text-muted-foreground">
-          Not played out: {markov.replayReason}. The average above stands on its own.
+          Not played out: {markov.replayReason}.
         </p>
       ) : playOut && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Button size="sm" variant="outline" onClick={playOut.run} disabled={playOut.busy}>Play it out</Button>
-          <span className="text-xs text-muted-foreground">
+          <InfoTip label="About playing it out">
             The average hides how far one craft can run past it. Play this plan out on real items — a few
             seconds more — and see the spread.
-          </span>
+          </InfoTip>
         </div>
       )}
     </section>

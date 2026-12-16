@@ -1,6 +1,7 @@
 import React from 'react';
 import PriceBasisNote from './PriceBasisNote';
-import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
+import EstimatedOddsNote, { NoteChip, oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
+import { InfoTip } from '../../components/ui/info-tip';
 import type { EnginePriceBasis } from '../../lib/engine';
 import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
@@ -34,9 +35,10 @@ const FrontierView: React.FC<{
       <h2 className="text-lg font-bold">{heading}</h2>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {result.truncated && (
-          <Badge variant="outline" className="border-amber-500/60 text-amber-700 dark:text-amber-300">
-            stopped early — raise Search effort for more
-          </Badge>
+          <NoteChip text="stopped early" tip="Why the search stopped early" tone="warn">
+            A search cap stopped it before it tried every plan, so there may be more. Raise <strong>Search
+            effort</strong> for more.
+          </NoteChip>
         )}
         {/* The orb-strength claim used to be a Badge of its own, chosen from a four-way `currencyDepth`
             that said which strengths the search had settled for. Every craft searches all of them now,
@@ -51,12 +53,17 @@ const FrontierView: React.FC<{
       </div>
     </div>
 
-    {odds && !oddsNoteAbove && <EstimatedOddsNote odds={odds} />}
-    {priceBasis && (
-      <PriceBasisNote
-        basis={priceBasis} exactOdds={!result.assumedOdds} assumedFrom={result.assumedFrom}
-        oddsEstimated={oddsEstimated(odds)}
-      />
+    {/* What the figures below rest on, as chips: estimated odds, the prices, an assumed weight. */}
+    {(priceBasis || (odds && !oddsNoteAbove && oddsEstimated(odds))) && (
+      <div className="flex flex-wrap items-center gap-1.5">
+        {odds && !oddsNoteAbove && <EstimatedOddsNote odds={odds} />}
+        {priceBasis && (
+          <PriceBasisNote
+            basis={priceBasis} exactOdds={!result.assumedOdds} assumedFrom={result.assumedFrom}
+            oddsEstimated={oddsEstimated(odds)} estimatedBeside={Boolean(odds && !oddsNoteAbove)}
+          />
+        )}
+      </div>
     )}
 
     {result.frontier.length === 0 ? (
@@ -78,8 +85,12 @@ const FrontierView: React.FC<{
           <>
             <p className="font-medium text-foreground">No step-by-step route for this craft.</p>
             <p>{result.reason}</p>
-            <p>The <strong>true expected cost</strong> above is worked out a different way and isn’t
-              limited to fixed routes: if it shows a number, the craft is reachable.</p>
+            <p>
+              <span>If the <strong>true expected cost</strong> above shows a number, the craft is reachable. </span>
+              <InfoTip label="Why the true cost differs">
+                It is worked out a different way and isn’t limited to fixed routes.
+              </InfoTip>
+            </p>
           </>
         ) : (
           <>
@@ -91,10 +102,14 @@ const FrontierView: React.FC<{
                 admitting it is a guess beats a confident wrong diagnosis that sends the player off
                 adjusting a tier. */}
             {emptyHint ?? (
-              <p>Nothing this search tried worked. The usual cause is a target tier gated above the item
-                level, or a mod that can’t roll on this base — try a lower target tier or a higher item
-                level. If neither applies, the craft may still be possible by a route the planner doesn’t
-                explore.</p>
+              <p>
+                <span>Try a lower target tier or a higher item level. </span>
+                <InfoTip label="Why no plan">
+                  Nothing this search tried worked. The usual cause is a target tier gated above the item
+                  level, or a mod that can’t roll on this base. If neither applies, the craft may still be
+                  possible by a route the planner doesn’t explore.
+                </InfoTip>
+              </p>
             )}
           </>
         )}

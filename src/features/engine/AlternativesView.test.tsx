@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AlternativesView from './AlternativesView';
 import { alternatives } from '../../lib/engine';
@@ -68,6 +68,14 @@ describe('AlternativesView', () => {
   it('flags a capped search instead of implying the list is exhaustive', () => {
     render(<AlternativesView alts={{ ...alts, truncated: true }} budget={30} />);
     expect(screen.getByText('stopped early')).toBeInTheDocument();
+    // What it means was a `title` only; it is an ⓘ now, which a tap opens.
+    fireEvent.click(screen.getByRole('button', { name: 'Why the search stopped early' }));
+    expect(screen.getByRole('note', { name: 'Why the search stopped early' })).toHaveTextContent(/the middle is sampled/);
+  });
+
+  it('shows no such chip on a search that ran to the end', () => {
+    render(<AlternativesView alts={{ ...alts, truncated: false }} budget={30} />);
+    expect(screen.queryByText('stopped early')).toBeNull();
   });
 
   it('shows a bracket, not a point, when the odds are not exact', () => {
@@ -100,11 +108,16 @@ describe('AlternativesView — the empty frontier', () => {
     const text = (container.textContent ?? '').replace(/\s+/g, ' ');
     expect(text).toMatch(/isn’t about the 5 ex/i);
     expect(text).not.toMatch(/nothing fits|too low|raise your budget|afford/i);
+    // …nor behind its ⓘ.
+    fireEvent.click(screen.getByRole('button', { name: 'Why no alternative' }));
+    expect(screen.getByRole('note', { name: 'Why no alternative' }).textContent).not.toMatch(/nothing fits|too low|raise your budget|afford/i);
   });
 
   it('and does not claim the craft is impossible', () => {
     const { container } = render(<AlternativesView alts={empty} budget={5} />);
-    const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+    expect(container.textContent ?? '').not.toMatch(/is impossible/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Why no alternative' }));
+    const text = (screen.getByRole('note', { name: 'Why no alternative' }).textContent ?? '').replace(/\s+/g, ' ');
     expect(text).not.toMatch(/is impossible/i);
     expect(text).toMatch(/route the planner doesn’t explore/i);
   });

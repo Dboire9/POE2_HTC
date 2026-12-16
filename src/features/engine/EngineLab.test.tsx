@@ -251,12 +251,18 @@ describe('EngineLab — the empty state gives the real reason', () => {
     await user.click(screen.getByRole('button', { name: /Find plans/i }));
 
     // A phrase unique to the empty state: "a Desecration needs a Rare" also appears in the picker's
-    // explainer above, so matching that would pass before the solve had even finished.
-    expect(await screen.findByText(/nothing to spend those three on/i)).toBeInTheDocument();
+    // line above, so matching that would pass before the solve had even finished.
+    expect(await screen.findByText(/or start from a Rare you hold/i)).toBeInTheDocument();
     // …and must NOT offer the misleading tier/ilvl advice for this case.
     expect(screen.queryByText(/gated above the item level/i)).toBeNull();
-    // …and must own this as a planner limit, not tell the player the craft can't be done.
-    expect(screen.getByText(/In game you can still do this/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Why no plan' })).toBeNull();
+    // …and must own this as a planner limit, not tell the player the craft can't be done: a chip on
+    // screen, the reason and the in-game route behind its ⓘ.
+    expect(screen.getByText('possible in game')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Why a Rare' }));
+    const why = screen.getByRole('note', { name: 'Why a Rare' });
+    expect(why).toHaveTextContent(/nothing to spend those three on/i);
+    expect(why).toHaveTextContent(/In game you can still do this/i);
   });
 
   // A planner that DECLINED scored nothing. The live region used to announce every such craft as
@@ -427,10 +433,15 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find plans/i }));
     expect(await screen.findByText(/^≤\s/)).toBeInTheDocument();
-    expect(screen.getByText(/Even starting from the best plan/)).toHaveTextContent(
-      '⚠ Even starting from the best plan without Desecration, the solver ran out of time before this craft '
+    // A "ceiling" chip, what to do beside it, and the whole sentence behind its ⓘ.
+    expect(screen.getByText('ceiling')).toBeInTheDocument();
+    expect(screen.getByText(/^Plan without Desecration/)).toHaveTextContent(
+      'Plan without Desecration — raise Search effort to find out how much cheaper.');
+    await user.click(screen.getByRole('button', { name: 'About this ceiling' }));
+    expect(screen.getByRole('note', { name: 'About this ceiling' })).toHaveTextContent(
+      'Even starting from the best plan without Desecration, the solver ran out of time before this craft '
       + 'settled with it. This is that plan’s exact cost, and a ceiling: bones can only make the craft cheaper. '
-      + 'The route below uses none — raise Search effort to find out how much cheaper.');
+      + 'The route below uses none.');
     expect(screen.queryByText(/stopped before this number settled/)).toBeNull();
     // The solve was asked to go without bones first, on a clock of its own.
     expect(mocks.optimizeItemMarkov.mock.calls.at(-1)![4]).toMatchObject({ maxMillis: expect.any(Number) });
@@ -485,8 +496,11 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     // ladder — it was Patient, and is now Exhaustive — so the app sent people looking for a setting
     // that did not exist. Derived from the list, so renaming or adding a rung cannot re-break it.
     expect(warning.textContent).toContain(EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label);
-    // …and the standing hint under the control stops saying it too, or the advice just moves.
-    expect(screen.queryByText(/Raise it if a result says/i)).toBeNull();
+    // …and the control's own ⓘ stops saying it too, or the advice just moves.
+    await user.click(screen.getByRole('button', { name: 'About search effort' }));
+    const about = screen.getByRole('note', { name: 'About search effort' });
+    expect(about).not.toHaveTextContent(/Raise it if a result says/i);
+    expect(about).toHaveTextContent(/highest setting/i);
   });
 
   /**
@@ -532,7 +546,8 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find plans/i }));
-    expect(await screen.findByText(/bin what you have and start again/i)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'About the true expected cost' }));
+    expect(screen.getByRole('note', { name: 'About the true expected cost' })).toHaveTextContent(/bin what you have and start again/i);
   });
 
   // The frontier is what the user asked for and is already computed by the time the model runs. A
@@ -660,10 +675,11 @@ describe('EngineLab — a slot with alternatives', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    expect(screen.queryByText(/eases/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'About alternatives' })).toBeNull();
     await user.click(orButton());
     await user.click(addButton('Sibling Prefix'));
-    expect(screen.getByText(/It eases/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About alternatives' }));
+    expect(screen.getByRole('note', { name: 'About alternatives' })).toHaveTextContent(/It eases one slot/i);
   });
 });
 
@@ -844,8 +860,11 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await user.tab();
     // The white base and the solver's 499: 800 − 500.
     expect(await screen.findByText(/Profit per item/)).toHaveTextContent('Profit per item: about 300 ex on average');
-    expect(screen.getByText(/pays for itself/)).toHaveTextContent(
-      'One craft pays for itself 79% of the time — how often a craft costs less than the 800 ex it sells for.');
+    expect(screen.getByText(/pays for itself/)).toHaveTextContent('One craft pays for itself 79% of the time');
+    await user.click(screen.getByRole('button', { name: 'How often one craft pays' }));
+    expect(screen.getByRole('note', { name: 'How often one craft pays' })).toHaveTextContent(
+      'How often a craft costs less than the 800 ex it sells for.');
+    await user.keyboard('{Escape}');
     expect(screen.getByText(/and you come out ahead/)).toBeInTheDocument();
     await user.click(screen.getByText('How is this worked out?'));
     const bill = screen.getByText('How is this worked out?').closest('details')!.textContent;

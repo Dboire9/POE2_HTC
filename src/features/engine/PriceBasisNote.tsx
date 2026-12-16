@@ -1,5 +1,6 @@
 import React from 'react';
 import type { EnginePriceBasis } from '../../lib/engine';
+import { NoteChip } from './EstimatedOddsNote';
 
 /**
  * The honesty label for every cost figure in the app.
@@ -9,6 +10,10 @@ import type { EnginePriceBasis } from '../../lib/engine';
  * "expected cost: 33.58ex" with no caveat implies a precision the prices may not have, and because the
  * optimizer ranks plans BY cost, stale *relative* prices skew the recommendation itself, not just the
  * total. So wherever a cost is shown, this says where it came from.
+ *
+ * On screen it is one or two chips — what the prices are ("some prices estimated", "prices 2026-12-13")
+ * and, when the odds are not exact, what they rest on ("odds assumed") — with each sentence in its ⓘ
+ * (the text rule of 2026-12-15).
  *
  * A sheet can be PART observed and part guessed — the shipped one takes currency and omens from
  * poe.ninja but still hand-authors desecration and essence prices. So when the sheet supplies a
@@ -40,7 +45,13 @@ const PriceBasisNote: React.FC<{
    * is named beside it.
    */
   oddsEstimated?: boolean;
-}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', oddsEstimated = false }) => {
+  /**
+   * The `EstimatedOddsNote` chip ("odds estimated") is drawn right beside this one, for the same craft. Then
+   * a second "odds estimated" chip would only repeat it, so none is drawn for that alone; the sentence moves
+   * into the prices ⓘ, and an assumed weight still gets its own chip.
+   */
+  estimatedBeside?: boolean;
+}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', oddsEstimated = false, estimatedBeside = false }) => {
   // Three whole sentences rather than one frame with the cause spliced in, because the TAIL differs
   // too. An unomened Desecration qualifies its own steps and leaves every other probability exact; a
   // socketed pool rune changes the denominator of every weighted draw, so nothing in the craft is
@@ -53,41 +64,60 @@ const PriceBasisNote: React.FC<{
     <> A Desecration without a boss omen also rests on an assumed spawn weight for desecrated mods.</>
   );
   const oddsLine = oddsEstimated ? (
-    <> The <strong>odds are estimates</strong>, not exact — see the note on this base.{alsoAssumed}</>
+    <>The <strong>odds are estimates</strong>, not exact — see the note on this base.{alsoAssumed}</>
   ) : exactOdds ? (
-    <> The <strong>odds are exact</strong> — use costs to compare plans, not to budget precisely.</>
+    <>The <strong>odds are exact</strong> — use costs to compare plans, not to budget precisely.</>
   ) : assumedFrom === 'rune-pool' ? (
-    <> A <strong>rune's own modifier pool</strong> is socketed here, and the data source publishes no
+    <>A <strong>rune's own modifier pool</strong> is socketed here, and the data source publishes no
       spawn weight for those modifiers, so the app assumes one. That changes the odds of{' '}
       <strong>every</strong> random step in this craft, not just the ones that land a rune modifier —
       treat the probabilities as ballpark.</>
   ) : assumedFrom === 'both' ? (
-    <> Two numbers here are <strong>assumed</strong> rather than published: the spawn weight for
+    <>Two numbers here are <strong>assumed</strong> rather than published: the spawn weight for
       desecrated modifiers, and the one for the socketed rune's pool. The rune's affects{' '}
       <strong>every</strong> random step in this craft — treat the probabilities as ballpark.</>
   ) : (
-    <> This plan uses a <strong>Desecration without a boss omen</strong>, whose odds rest on an{' '}
+    <>This plan uses a <strong>Desecration without a boss omen</strong>, whose odds rest on an{' '}
       <strong>assumed</strong> spawn weight for desecrated mods — the data source publishes none. Treat
       those steps as an estimate; every other probability here is exact.</>
   );
+  const group = `inline-flex flex-wrap items-center gap-1.5 ${className ?? ''}`;
   // The found sheet: the plan counts what it uses and prices nothing, so the note says where the plan
   // comes from in a beginner's words. It is the sheet's own caveat (data/found/prices.json: a judgement
   // of how often a new player finds each currency, not market prices) restated for counts — its wording
   // names weights, which nothing in a counted result shows.
   if (basis.found) {
     return (
-      <p className={`text-[11px] text-muted-foreground ${className ?? ''}`}>
-        This plan is picked by how often a new player finds each orb and Essence — the app’s own estimate,
-        not trade prices. It shows how many you use, not what they are worth.
-      </p>
+      <span className={group}>
+        <NoteChip text="counted, not priced" tip="About this plan">
+          This plan is picked by how often a new player finds each orb and Essence — the app’s own estimate,
+          not trade prices. It shows how many you use, not what they are worth.
+        </NoteChip>
+      </span>
     );
   }
+  // What the odds rest on, when it is not "exact": its own chip, unless the only thing to say is the
+  // estimated base and that chip is already beside this one (`estimatedBeside`).
+  const oddsChip = !exactOdds || (oddsEstimated && !estimatedBeside);
+  const oddsWord = oddsEstimated && !estimatedBeside ? 'odds estimated' : 'odds assumed';
+  const oddsSaid = !basis.estimated ? !exactOdds || oddsEstimated : true;
+  const odds = oddsChip && (
+    <NoteChip text={oddsWord} tip="About the odds" tone="warn">{oddsLine}</NoteChip>
+  );
+  // The odds sentence goes in the prices ⓘ when no chip of its own carries it.
+  const oddsInPrices = oddsSaid && !oddsChip ? <p>{oddsLine}</p> : null;
   if (!basis.estimated) {
     return (
-      <p className={`text-[11px] text-muted-foreground ${className ?? ''}`}>
-        Costs in {basis.unit ?? 'exalt-equivalents'}
-        {basis.asOf ? `, prices as of ${basis.asOf}` : ''}.{(!exactOdds || oddsEstimated) && oddsLine}
-      </p>
+      <span className={group}>
+        <NoteChip text={basis.asOf ? `prices ${basis.asOf}` : 'live prices'} tip="About these prices">
+          <p>
+            Costs in {basis.unit ?? 'exalt-equivalents'}
+            {basis.asOf ? `, prices as of ${basis.asOf}` : ''}.
+          </p>
+          {oddsInPrices}
+        </NoteChip>
+        {odds}
+      </span>
     );
   }
   // The caveat is a COMPLETE SENTENCE supplied by the price sheet, rendered as one. It used to be
@@ -98,22 +128,17 @@ const PriceBasisNote: React.FC<{
   const caveat = basis.caveat ?? 'These prices are hand-authored estimates, not live market data.';
   const asOf = [basis.asOf, basis.patch ? `patch ${basis.patch}` : null].filter(Boolean).join(', ');
   return (
-    <p
-      className={`text-[11px] text-amber-300 ${className ?? ''}`}
-      title={
-        (exactOdds && !oddsEstimated
-          ? 'The crafting odds are exact. '
-          : assumedFrom === 'desecration' && !oddsEstimated
-            // Only this case may say the REST are exact; a socketed pool rune qualifies every draw.
-            ? 'Most crafting odds here are exact; the unomened Desecration steps rest on an assumed spawn weight. '
-            : 'Some of the crafting odds here rest on a spawn weight the data source does not publish. ')
-        + 'Some of the prices they are multiplied by are estimates, so '
-        + 'treat costs as ballpark — and note that plans are ranked BY cost, so if your economy '
-        + 'differs the recommended plan may differ too.'
-      }
-    >
-      {caveat}{asOf ? ` (${asOf})` : ''}{oddsLine}
-    </p>
+    <span className={group}>
+      <NoteChip text={basis.caveat ? 'some prices estimated' : 'prices estimated'} tip="About these prices" tone="warn">
+        <p>{caveat}{asOf ? ` (${asOf})` : ''}</p>
+        {oddsInPrices}
+        <p>
+          Treat costs as ballpark. Plans are ranked by cost, so if your economy differs the recommended plan
+          may differ too.
+        </p>
+      </NoteChip>
+      {odds}
+    </span>
   );
 };
 

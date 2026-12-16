@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { InfoTip } from '../../components/ui/info-tip';
 import {
   ALL_GROUPS, describeGroup, setExclusions, toExcludedKeys, useExclusions,
   type CurrencyGroup,
@@ -52,9 +53,11 @@ const CurrencyExclusions: React.FC = () => {
 
       {open && (
         <div className="px-3 pb-3 space-y-2 border-t border-border pt-2">
-          <p className="text-[11px] text-muted-foreground">
-            Plans will never use anything you tick here. If that makes a craft impossible, you’ll be told
-            rather than shown a plan you can’t run.
+          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <span>Plans never use what you tick.</span>
+            <InfoTip label="About excluded currency">
+              If that makes a craft impossible, you’ll be told rather than shown a plan you can’t run.
+            </InfoTip>
           </p>
           {ALL_GROUPS.map((g) => {
             const entry = exclusions[g.id];
@@ -97,7 +100,7 @@ const CurrencyExclusions: React.FC = () => {
               onClick={() => setExclusions({})}
               className="text-xs underline text-muted-foreground hover:text-foreground"
             >
-              Clear all — I have everything
+              Clear all
             </button>
           )}
         </div>

@@ -29,7 +29,7 @@ export function oddsText(p: number): string {
   if (p <= 0) return '—';
   if (p >= 0.95) return 'almost every orb';
   const n = 1 / p;
-  const shown = n < 10 ? n.toFixed(1).replace(/\.0$/, '') : Math.round(n).toLocaleString();
+  const shown = n < 10 ? n.toFixed(1).replace(/\.0$/, '') : Math.round(n).toLocaleString('en');
   return `≈ 1 in ${shown} each orb`;
 }
 

@@ -269,7 +269,7 @@ const TabletsTab: React.FC = () => {
       {/* The credits stay on screen (CLAUDE.md: data a third party shared is credited where it is shown). */}
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
         <span>
-          Modifier odds: {ODDS_CREDIT.who}’s rolling data ({ODDS_CREDIT.rolls.toLocaleString()} modifiers seen) ·
+          Modifier odds: {ODDS_CREDIT.who}’s rolling data ({ODDS_CREDIT.rolls.toLocaleString('en')} modifiers seen) ·
           trade ids: Exiled Exchange 2
         </span>
         <InfoTip label="About this tab’s data">

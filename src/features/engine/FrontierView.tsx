@@ -47,7 +47,7 @@ const FrontierView: React.FC<{
             reader looking at "how hard did it try" is already looking, and it is stated only when a
             search actually ran: a planner that DECLINED reports 0 plans and gets no claim at all. */}
         <span>
-          checked {result.plansEvaluated.toLocaleString()} plan{result.plansEvaluated === 1 ? '' : 's'}
+          checked {result.plansEvaluated.toLocaleString('en')} plan{result.plansEvaluated === 1 ? '' : 's'}
           {result.plansEvaluated > 0 && ' · every orb strength'}
         </span>
       </div>

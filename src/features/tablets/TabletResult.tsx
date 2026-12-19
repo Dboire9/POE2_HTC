@@ -71,7 +71,7 @@ const CHIP_MUTED = 'border-border text-muted-foreground';
 const CHIP_WARN = 'border-amber-500/50 text-amber-700 dark:text-amber-300';
 
 /** How many of something a craft uses, readably: 72, 3.2, 0.4. */
-const howMany = (n: number): string => (n >= 10 ? Math.round(n).toLocaleString() : `${+n.toFixed(1)}`);
+const howMany = (n: number): string => (n >= 10 ? Math.round(n).toLocaleString('en') : `${+n.toFixed(1)}`);
 
 export const TabletResult: React.FC<{
   solved: SolvedTablet;
@@ -281,10 +281,10 @@ export const TabletResult: React.FC<{
                 </span>
                 {/* Measured, so the count is the disclosure; a short run is flagged rough. */}
                 <span data-chip="runs" className={cn(CHIP, markov.replay!.runs < 500 ? CHIP_WARN : CHIP_MUTED)}>
-                  <span>{markov.replay!.runs.toLocaleString()} played out{markov.replay!.runs < 500 ? ' · rough' : ''}</span>
+                  <span>{markov.replay!.runs.toLocaleString('en')} played out{markov.replay!.runs < 500 ? ' · rough' : ''}</span>
                   {markov.replay!.runs < 500 && (
                     <InfoTip label="Why a rough read" className="-my-[5px]">
-                      A long craft, so only {markov.replay!.runs.toLocaleString()} crafts were played out: a rough read.
+                      A long craft, so only {markov.replay!.runs.toLocaleString('en')} crafts were played out: a rough read.
                     </InfoTip>
                   )}
                 </span>
@@ -447,7 +447,7 @@ export const TabletResult: React.FC<{
             })}
             {markov.replay && (
               <p className="text-xs text-muted-foreground">
-                Played out {markov.replay.runs.toLocaleString()} times.
+                Played out {markov.replay.runs.toLocaleString('en')} times.
               </p>
             )}
             <AddWatch tablet={tablet} chosen={chosen} onAdd={(mods) => onWatch({ add: mods })} />

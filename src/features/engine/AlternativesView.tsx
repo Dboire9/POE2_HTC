@@ -183,7 +183,7 @@ const AlternativesView: React.FC<{ alts: EngineAlternatives; budget: number; rat
               solid; the middle is sampled.
             </NoteChip>
           )}
-          <span>checked {alts.nodesEvaluated.toLocaleString()} items</span>
+          <span>checked {alts.nodesEvaluated.toLocaleString('en')} items</span>
         </div>
       </div>
       <div className="space-y-2">

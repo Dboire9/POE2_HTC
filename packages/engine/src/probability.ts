@@ -1,5 +1,5 @@
-import type { AffixType, CurrencyTier, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './types.ts';
-import { CURRENCY_FLOOR, TABLET_CATEGORY } from './types.ts';
+import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './types.ts';
+import { CURRENCY_FLOOR, FORGEMARK_FLOOR, TABLET_CATEGORY } from './types.ts';
 import { CRAFTED_SOURCES, familiesOf, familyAvailable, itemFamilies, modTierWeight, poolTotalWeight, resolveMod } from './pool.ts';
 import { limitsOf, prefixCount, prefixesFull, suffixCount, suffixesFull, whiteItem } from './item.ts';
 
@@ -388,9 +388,12 @@ export interface DrawTarget {
  */
 function multiDrawProbability(
   data: PatchData, item: ItemState, targets: readonly DrawTarget[], draws: number,
-  opts: { floor?: number } = {},
+  opts: { floor?: number; exclude?: ReadonlySet<string> } = {},
 ): number {
   const floor = opts.floor ?? 0;
+  // Families the roll may not land on although the item no longer holds them — a Forgemark's reveal never
+  // rolls the family of the mod its mark replaced (`forgemarkProbability`). Empty for every other caller.
+  const exclude = opts.exclude ?? new Set<string>();
   // The ITEM's per-side limits, not a constant: a socketed rune can allow a fourth suffix, and a side
   // that is full stops being offered for the rest of the draw.
   const limits = limitsOf(item.base);
@@ -410,7 +413,7 @@ function multiDrawProbability(
         w: modTierWeight(m, floor, cap, 0),
         good: modTierWeight(m, floor, cap, goodOf.get(id) ?? 0),
       };
-    }).filter((x) => x.w > 0 && !x.families.some((f) => held.has(f)));
+    }).filter((x) => x.w > 0 && !x.families.some((f) => held.has(f) || exclude.has(f)));
   const pre = build(item.base.pools.normal.prefixes, 'prefix');
   const suf = build(item.base.pools.normal.suffixes, 'suffix');
   const reachable = new Map([...pre, ...suf].map((x) => [x.id, x]));
@@ -494,6 +497,56 @@ export function greaterExaltProbability(
   }
   return multiDrawProbability(data, item, targets, GREATER_EXALT_MOD_COUNT, {
     floor: CURRENCY_FLOOR.exalt[opts.currencyTier ?? 'base'],
+  });
+}
+
+/** Fewest modifiers an item must hold to take a Forgemark (the maintainer, 2026-12-19). A mark counts as one. */
+export const FORGEMARK_MIN_MODS = 4;
+
+/**
+ * Forgemarks (Conquerors of Wraeclast): mark `marks` — modifiers on the item, chosen by the player — then
+ * reveal them all at once. Returns P(every one of `targets` is among what the reveal rolls, each at or
+ * above its tier). See engineering-notes "Game mechanics: Forgemarks" for where each rule comes from.
+ *
+ * A reveal is `marks.length` draws onto the item WITHOUT the marked mods (a mark holds its slot until then,
+ * and the reveal fills it), from the normal pool at the grade's floor (`FORGEMARK_FLOOR`) — the very
+ * recursion Alchemy and the Greater Exaltation omen use, so a revealed mod lands on either side while that
+ * side has room and never repeats a family. On top of that it never rolls the family of a mod a mark
+ * REPLACED (the maintainer's ruling, 2026-12-19), which is what `exclude` carries.
+ *
+ * What it reveals is fractured — `applyStep` (plan.ts) leaves it so; the odds do not depend on that.
+ *
+ * 0 for whatever the game or the rulings refuse: a base no Forgemark fits, an item that is not Rare, holds
+ * fewer than `FORGEMARK_MIN_MODS` modifiers or already a fractured one, a mark that is not on the item, is
+ * named twice or is desecrated. A THROWAWAY cannot be marked here either: its family is unknown, so the
+ * exclusion above could not be honoured exactly.
+ */
+export function forgemarkProbability(
+  data: PatchData, item: ItemState, marks: readonly string[], targets: readonly DrawTarget[], opts: CurrencyOptions = {},
+): number {
+  if (forgemarkMaterialFor(item.base.category) === undefined) return 0;
+  if (item.rarity !== 'rare') return 0;
+  const placed = [...item.prefixes, ...item.suffixes];
+  if (placed.length < FORGEMARK_MIN_MODS || placed.some((p) => p.fractured === true)) return 0;
+  if (marks.length === 0 || new Set(marks).size !== marks.length) return 0;
+  const exclude = new Set<string>();
+  for (const id of marks) {
+    const p = placed.find((x) => x.modId === id);
+    if (!p || p.throwaway === true) return 0;
+    const mod = resolveMod(data, id);
+    if (p.desecrated === true || mod.source === 'desecrated') return 0;
+    for (const f of familiesOf(mod)) exclude.add(f);
+  }
+  for (const t of targets) {
+    const mod = data.mods.get(t.modId);
+    if (!mod || mod.source !== 'normal') return 0;
+  }
+  const marked = new Set(marks);
+  const keep = (arr: readonly PlacedMod[]): PlacedMod[] => arr.filter((p) => !marked.has(p.modId));
+  const revealedOnto: ItemState = { ...item, prefixes: keep(item.prefixes), suffixes: keep(item.suffixes) };
+  return multiDrawProbability(data, revealedOnto, targets, marks.length, {
+    floor: FORGEMARK_FLOOR[opts.currencyTier ?? 'base'],
+    exclude,
   });
 }
 
@@ -625,6 +678,32 @@ const NO_BONE: ReadonlySet<string> = new Set([TABLET_CATEGORY]);
 export function desecrationBoneFor(category: string): DesecrationBone | undefined {
   if (NO_BONE.has(category)) return undefined;
   return BONE_BY_CATEGORY[category] ?? 'rib';
+}
+
+/**
+ * The Forgemark material each category takes — poe2db's item texts (2026-12-19): Iron *"on a Weapon or
+ * Quiver"*, Hide *"on an Armour or Belt"*, Gold *"on an Amulet or Ring"*. "Armour" is the game's Equippable
+ * Armour — Helmets, Body Armours, Gloves, Boots, Shields and Foci (the maintainer, 2026-12-19) — so Bucklers
+ * and the 1.0.0 shield classes take Hide.
+ *
+ * NOT the bone map with other names: a Belt takes Hide here, where a bone puts it with the jewellery.
+ * And there is NO fallback — a category missing here takes no Forgemark at all (Tablets, Jewels, anything a
+ * future patch adds), so a forgotten entry turns the action off instead of charging the wrong material,
+ * the trap `BONE_BY_CATEGORY`'s `?? 'rib'` once fell into with Belts.
+ */
+export const FORGEMARK_BY_CATEGORY: Readonly<Record<string, ForgemarkMaterial>> = {
+  Bows: 'iron', Crossbows: 'iron', OneHand_Maces: 'iron', Quarterstaves: 'iron', Sceptres: 'iron', Spears: 'iron',
+  Staves: 'iron', TwoHand_Maces: 'iron', OneHand_Swords: 'iron', TwoHand_Swords: 'iron', Daggers: 'iron',
+  Wands: 'iron', Quivers: 'iron',
+  Body_Armours: 'hide', Boots: 'hide', Gloves: 'hide', Helmets: 'hide', Shields: 'hide', Tower_Shields: 'hide',
+  Targes: 'hide', Crest_Shields: 'hide', Bucklers: 'hide', Foci: 'hide', Belts: 'hide',
+  Amulets: 'gold', Rings: 'gold',
+};
+
+/** The Forgemark material this category takes, or `undefined` where none does. */
+export function forgemarkMaterialFor(category: string): ForgemarkMaterial | undefined {
+  // Own keys only: a category named like an Object.prototype member ('constructor') must not match.
+  return Object.prototype.hasOwnProperty.call(FORGEMARK_BY_CATEGORY, category) ? FORGEMARK_BY_CATEGORY[category] : undefined;
 }
 
 /**

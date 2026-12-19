@@ -15,6 +15,7 @@ what enforces it, in `docs/copy-audit.md`. The entries dated up to 2026-09-23 we
 - [Game mechanics: desecration and bones](#game-mechanics-desecration-and-bones)
 - [Game mechanics: essences](#game-mechanics-essences)
 - [Game mechanics: what an item can hold (limits, crafted mods, runes)](#game-mechanics-what-an-item-can-hold-limits-crafted-mods-runes)
+- [Game mechanics: Forgemarks (reforging)](#game-mechanics-forgemarks-reforging)
 - [Data pipeline and what ships](#data-pipeline-and-what-ships)
 - [Reading real items: pastes, profiles, streamer gear](#reading-real-items-pastes-profiles-streamer-gear)
 - [The MDP solver (true expected cost)](#the-mdp-solver-true-expected-cost)
@@ -344,6 +345,46 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   xthefarmerx's ring, 2026-09-15). Namespacing the GROUP is what makes that true everywhere at once,
   since every exclusion in the engine is decided through that one function. Two crafted mods of one
   family still collide: untraced, so it stays refused.
+
+## Game mechanics: Forgemarks (reforging)
+
+The Conquerors of Wraeclast league (1.0.0) mechanic. Traced to poe2db on 2026-12-19; what poe2db leaves
+open was settled by the maintainer the same day. Every rule below has a row in `docs/copy-audit.md`.
+
+- **What it is** (poe2db `/us/Forgemarks`): Forgemarks are *"unfinished modifiers which can be revealed by
+  Reforging the item in the Reforging Bench, transforming them into new Fractured Modifiers from the pool of
+  Modifiers that could normally appear on the item."* *"There is no limit to the number of Forgemarks an item
+  can have, but you cannot Forgemark an item that already has a Fractured Modifier."* Greater Forgemarks:
+  *"Minimum Modifier Level of 35"*; Perfect: *"50"* — the Regal/Exalt ladder, so `FORGEMARK_FLOOR` mirrors
+  `CURRENCY_FLOOR.exalt`.
+- **The currencies** (poe2db item pages, verbatim *"Applies a [Greater|Perfect] Forgemark in place of a
+  modifier of your choice on a …"*): Crimson / Sanguine / Sovereign **Iron** — *"Weapon or Quiver"*; Scarlet /
+  Incurable / Undying **Hide** — *"Armour or Belt"*; Vermilion / Auric / Eternal **Gold** — *"Amulet or Ring"*.
+  "Armour" is the game's Equippable Armour: Helmets, Body Armours, Gloves, Boots, Shields and Foci (the
+  maintainer, 2026-12-19) — so Bucklers and the three 1.0.0 shield classes take Hide. **Belts take Hide**, where
+  the Desecration bones put them with jewellery: the two maps are not the same grouping, so
+  `FORGEMARK_BY_CATEGORY` is its own table and has NO fallback (the bone map's `?? 'rib'` is the trap it
+  avoids). Raw Bloodstone (Jewels) is out: Jewels are not craftable bases here.
+- **Settled by the maintainer (2026-12-19), not stated by poe2db** — rulings, flagged as such:
+  - Rare items only, holding at least 4 modifiers. A mark holds its side's slot and counts as a modifier.
+  - A desecrated modifier cannot be marked.
+  - A revealed modifier lands on **either side** while that side has room (the Exalt's rule).
+  - **No repeats**: never a family already on the item, never one another mark revealed, and never the
+    family of the modifier the mark replaced.
+  - The item is not corrupted while marked, so crafting can go on around the marks; Chaos and Annulment
+    are believed to skip a mark — **unverified**, and nothing modelled in v1 depends on it.
+  - Gold (the bench's cost) is ignored, and the app need not say so.
+- **Prices**: poe.ninja serves them from `type=Forgemarks` (found 2026-12-19: 17 lines — the nine Forgemarks,
+  four Bloodvials, Raw Bloodstone and the three Sanguar upgrade materials, under ids like `crimson-iron`,
+  `sovereign-iron`). On that day basic ones cost 1.2–6.9 ex, Greater 94–435 ex, Perfect 990–1,166 ex.
+- **How the planners play it (v1)** — prunings, labelled as such, to be measured later:
+  - Marking and revealing is **one move**: the crafting the game allows between them is not searched.
+  - A present target is never marked; one grade per move.
+  - **The brick rule** (maintainer): a reveal can fracture a target BELOW its tier, which can never be fixed.
+    From a held item that cannot be bought again such a reveal is never offered; from white (or a rebuyable
+    item) it is a start over, priced like any other.
+- **Deferred**: Bloodvials (Bloodmarks — 70 Bloodforged suffixes, no weights published), the Sanguar
+  "Upgrading Forgemarks" (Acts 1–2, item level ≤ 35; maybe never), Raw Bloodstone.
 
 ## Data pipeline and what ships
 

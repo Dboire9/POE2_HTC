@@ -75,6 +75,18 @@ export const CURRENCY_GROUPS: readonly CurrencyGroup[] = [
       { id: 'ancient', label: 'Ancient', keys: ['desecrate_ancient'] },
     ],
   },
+  {
+    id: 'forgemark',
+    label: 'Forgemarks',
+    // Three grades, priced under flat keys `pricesForBase` fills from the base's material (Iron, Hide or
+    // Gold). The ids are NOT `greater`/`perfect`, so the strength shortcut — labelled "orbs and essences" —
+    // does not quietly reach a Forgemark too; ticking a grade here is how a player says they lack it.
+    members: [
+      { id: 'basicMark', label: 'Basic', keys: ['forgemark'] },
+      { id: 'greaterMark', label: 'Greater', keys: ['forgemark_greater'] },
+      { id: 'perfectMark', label: 'Perfect', keys: ['forgemark_perfect'] },
+    ],
+  },
 ];
 
 /**

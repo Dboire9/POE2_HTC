@@ -13,7 +13,7 @@ import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTa
 import {
   alchemyProbability, annulProbability, augmentationProbability, chaosProbability, desecrationBossAnySideProbability,
   desecrationBossProbability, desecrationOffered, desecrationProbability, essenceForcedProbability, exaltProbability,
-  greaterExaltProbability, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
+  forgemarkProbability, greaterExaltProbability, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
 } from './probability.ts';
 
 /**
@@ -62,6 +62,14 @@ export type PlanStep =
   | { currency: 'essence'; add: string; essenceTier?: number; essenceLevel?: string }
   // A perfect essence: adds its guaranteed `add` mod while removing the existing `remove` mod.
   | { currency: 'perfect-essence'; add: string; remove: string; omen?: EssenceOmen }
+  // Forgemarks (Conquerors of Wraeclast): mark `marks` — mods on the item — then reveal them all at once
+  // into FRACTURED mods (`forgemarkProbability`). `tier` is the grade (Greater/Perfect raise the floor).
+  // A step route names every revealed mod: `adds` has exactly one entry per mark, so the walked item is
+  // known exactly — a reveal that may land "anything" would leave a fractured mod nobody can name, and
+  // every later step's odds would rest on a guess. The MDP, which counts junk, has no such limit.
+  // The field is `marks`, not `remove`: a mark is not a removal, and code reading `remove` as one mod id
+  // must never see this step.
+  | { currency: 'forgemark'; marks: readonly string[]; adds: readonly DrawTarget[]; tier?: CurrencyTier }
   | ThrowawayStep;
 
 /**
@@ -183,6 +191,9 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       return desecrationOffered(desecrationBossAnySideProbability(data, state, step.add, { omen: step.boss }));
     }
     case 'essence': return essenceForcedProbability(data, state, step.add, step.essenceTier);
+    case 'forgemark':
+      if (step.adds.length !== step.marks.length) return 0;
+      return forgemarkProbability(data, state, step.marks, step.adds, step.tier === undefined ? {} : { currencyTier: step.tier });
     case 'perfect-essence': {
       // A perfect essence acts on a RARE item, can't re-add a mod whose family is already present,
       // and on a 0-mod item simply adds its guaranteed mod (no removal, deterministic). Otherwise it
@@ -227,7 +238,9 @@ function addMod(
   data: PatchData, state: ItemState, currency: PlanStep['currency'], modId: string, tierIndex = 0,
 ): ItemState {
   const mod = resolveMod(data, modId);
-  const placed: PlacedMod = { modId, tierName: (mod.tiers[tierIndex] ?? mod.tiers[0])?.name ?? '' };
+  const tierName = (mod.tiers[tierIndex] ?? mod.tiers[0])?.name ?? '';
+  // What a Forgemark reveals is fractured: locked on the item for good.
+  const placed: PlacedMod = currency === 'forgemark' ? { modId, tierName, fractured: true } : { modId, tierName };
   const next = withAffix(state, mod.type, placed, rarityAfterAdd(currency, state.rarity));
   return currency === 'desecrate' ? { ...next, desecrated: true } : next;
 }
@@ -242,6 +255,13 @@ function applyStep(data: PatchData, state: ItemState, step: PlanStep): ItemState
       return withAffix(state, step.throwaway.side, placed, rarityAfterAdd(step.orb, state.rarity));
     }
     case 'annul': return removeMod(state, step.remove);
+    // The marks come off and every revealed mod lands, fractured, at the tier its target asked for (the
+    // `minTierIndex` reasoning below). Rarity is unchanged: a Forgemark needs a Rare and leaves one.
+    case 'forgemark':
+      return step.adds.reduce(
+        (s, t) => addMod(data, s, 'forgemark', t.modId, t.minTierIndex ?? 0),
+        step.marks.reduce((s, id) => removeMod(s, id), state),
+      );
     // Alchemy lands all `adds` at once (each on its own side, tier 0), turning the item Rare.
     case 'alchemy': return step.adds.reduce((s, id) => addMod(data, s, 'alchemy', id), state);
     // Both modifiers land on the one orb, each at the tier its target asked for — same reasoning as
@@ -290,7 +310,7 @@ export function evaluatePlanFrom(data: PatchData, start: ItemState, steps: reado
     const target = step.currency === 'throwaway' ? step.throwaway.id
       : step.currency === 'annul' ? step.remove
       : step.currency === 'alchemy' ? step.adds.join('+')
-      : step.currency === 'greater-exalt' ? step.adds.map((t) => t.modId).join('+')
+      : step.currency === 'greater-exalt' || step.currency === 'forgemark' ? step.adds.map((t) => t.modId).join('+')
       : step.add;
     results.push({ currency: step.currency, target, prob });
     state = applyStep(data, state, step);
@@ -310,7 +330,7 @@ export function evaluatePlanFrom(data: PatchData, start: ItemState, steps: reado
  * outcome, and an impossible step scores 0 in `evaluatePlanFrom` rather than throwing. So a caller
  * gets a state to score against either way, and the 0 is what prunes it.
  *
- * WHY A CALLER WOULD WANT THIS. `applyStep` reads only `currency` / `remove` / `add` / `adds` /
+ * WHY A CALLER WOULD WANT THIS. `applyStep` reads only `currency` / `remove` / `marks` / `add` / `adds` /
  * `essenceTier` / `throwaway` — never `tier`, `constrainTo` or `omen`. So the states this returns are the same for
  * every choice of orb strength or omen over the same skeleton, which is what lets a search price those
  * choices one step at a time instead of enumerating their product. That property is load-bearing for

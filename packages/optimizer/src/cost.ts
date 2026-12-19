@@ -19,7 +19,7 @@
 import type { PlanResult, PlanStep } from '../../engine/src/plan.ts';
 import type { AffixType, CurrencyTier, ItemBase, Mod } from '../../engine/src/types.ts';
 import type { AnnulOmen, ChaosOmen, DesecrationBossOmen, EssenceOmen } from '../../engine/src/probability.ts';
-import { desecrationBoneFor } from '../../engine/src/probability.ts';
+import { desecrationBoneFor, forgemarkMaterialFor } from '../../engine/src/probability.ts';
 
 /**
  * The Omen of Abyssal Echoes — the one omen spent only when it is USED: it rerolls a Desecration's three
@@ -106,6 +106,8 @@ export interface Prices {
   readonly currency: Record<string, number>;
   /** What a Desecration costs, by the bone it consumes — see `pricesForBase`. */
   readonly bones?: Record<string, number>;
+  /** What a Forgemark costs, by material and grade (`iron`, `iron_greater`, …) — see `pricesForBase`. */
+  readonly forgemarks?: Record<string, number>;
   /** Surcharge for using an omen, keyed by omen id (OmenofSinistralExaltation, …). */
   readonly omens: Record<string, number>;
   /** Provenance, when the source file carried any. */
@@ -115,6 +117,7 @@ export interface Prices {
 export interface PricesFile {
   patch?: string; prices: Record<string, number>; omens?: Record<string, number>;
   bones?: Record<string, number>;
+  forgemarks?: Record<string, number>;
   generated?: string; updated?: string; source?: string; unit?: string; estimated?: boolean; league?: string;
   caveat?: string; basis?: 'found';
 }
@@ -141,6 +144,7 @@ export function indexPrices(file: PricesFile): Prices {
     currency: file.prices,
     omens: file.omens ?? {},
     ...(file.bones ? { bones: file.bones } : {}),
+    ...(file.forgemarks ? { forgemarks: file.forgemarks } : {}),
     meta,
   };
 }
@@ -172,6 +176,10 @@ export function currencyKey(step: PricedStep): string {
   // A bone's GRADE is its own listing: an Ancient one is resolved per base by `pricesForBase`, exactly as
   // the Preserved one is under the plain key.
   if (step.currency === 'desecrate' && step.ancient) return 'desecrate_ancient';
+  // A Forgemark is priced by GRADE under a flat key that `pricesForBase` fills from the base's own
+  // material (Iron, Hide or Gold) — the bone pattern. Its currency name is no listing, so it never falls
+  // through to the orb keys below.
+  if (step.currency === 'forgemark') return !step.tier || step.tier === 'base' ? 'forgemark' : `forgemark_${step.tier}`;
   // A throwaway is a Regal or an Exalt spent on landing anything, so it is priced — and excluded by
   // "I don't have Exalted Orbs" — as that orb. Its currency name is no listing at all, and falling
   // through with it would price the step at 0 and make it free.
@@ -267,6 +275,32 @@ export function stepOmenIds(step: PricedStep): string[] {
  * A sheet with no `bones` block is left untouched, so older data keeps working off the flat key.
  */
 export function pricesForBase(prices: Prices, base: ItemBase): Prices {
+  return withForgemarks(withBone(prices, base), base);
+}
+
+/** The flat keys a Forgemark step is priced under, one per grade (`currencyKey`). */
+const FORGEMARK_KEYS = ['forgemark', 'forgemark_greater', 'forgemark_perfect'] as const;
+
+/**
+ * The Forgemark prices as they apply to ONE base: its material's three grades, from the sheet's
+ * `forgemarks` block, under the flat keys `currencyKey` reads. Never anything else — a base no Forgemark
+ * fits (Tablets), a sheet with no block, or a grade the block lacks leaves that key ABSENT, which is what
+ * switches the step off (`stepIsPriced`); a surviving flat key would price another material's mark here.
+ */
+function withForgemarks(prices: Prices, base: ItemBase): Prices {
+  const material = forgemarkMaterialFor(base.category);
+  const drop = new Set<string>(FORGEMARK_KEYS);
+  const currency: Record<string, number> = Object.fromEntries(Object.entries(prices.currency).filter(([k]) => !drop.has(k)));
+  if (material !== undefined && prices.forgemarks !== undefined) {
+    for (const [key, grade] of [['forgemark', ''], ['forgemark_greater', '_greater'], ['forgemark_perfect', '_perfect']] as const) {
+      const v = prices.forgemarks[`${material}${grade}`];
+      if (v !== undefined) currency[key] = v;
+    }
+  }
+  return { ...prices, currency };
+}
+
+function withBone(prices: Prices, base: ItemBase): Prices {
   const bone = desecrationBoneFor(base.category);
   if (bone === undefined) {
     // No bone desecrates this base, so no Desecration price may survive — including the sheet's flat

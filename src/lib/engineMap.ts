@@ -47,6 +47,8 @@ const CURRENCY_LABEL: Record<Exclude<PlanStep['currency'], 'throwaway'>, string>
   // Still an Exalted Orb — the omen is what makes it land two mods, and it is named in the suffix
   // below rather than here, so the player reads which ORB to buy first and which omen to put on it.
   'greater-exalt': 'Exalted',
+  // Its grade rides on ORB_SUFFIX like an orb's strength: "Forgemark (Greater)".
+  forgemark: 'Forgemark',
 };
 
 function tierLabel(display: number, tierCount: number, name: string, ilvl: number, range: string): string {
@@ -285,6 +287,9 @@ export function mapFrontier(data: PatchData, res: ParetoResult, poolAssumed = fa
       // removes one, everything else adds one.
       const target = step.currency === 'alchemy' ? step.adds.map(text).join(' + ')
         : step.currency === 'greater-exalt' ? step.adds.map((a) => `+${text(a.modId)}`).join('  ')
+        // A route says what the reveal AIMS for, never that it adds it (CLAUDE.md).
+        : step.currency === 'forgemark'
+          ? `marks ${step.marks.map(text).join(', ')} · reveal aims for ${step.adds.map((a) => text(a.modId)).join(' + ')} (fractured)`
         : step.currency === 'chaos' ? `−${text(step.remove)}  +${text(step.add)}`
         : step.currency === 'perfect-essence' ? `+${text(step.add)}  −${removed(step.remove)} (random)`
         : step.currency === 'annul' ? `removes ${text(step.remove)}`

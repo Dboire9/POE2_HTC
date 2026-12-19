@@ -55,7 +55,10 @@ export function atStrength(step: PlanStep, tier: CurrencyTier): PlanStep | undef
     // Its STRENGTH is a lever: it moves the odds and the price and leaves the same two mods behind.
     // The omen is not, which is why it is baked into the step rather than offered by `withOmen`.
     // A throwaway is a Regal or an Exalt too, and `currencyKey` prices its strength as that orb's.
+    // A Forgemark's grade is a strength too: it sets the reveal's floor (`FORGEMARK_FLOOR`) and its
+    // listing (`currencyKey`), and leaves the same mods behind.
     case 'transmute': case 'augment': case 'regal': case 'exalt': case 'chaos': case 'greater-exalt': case 'throwaway':
+    case 'forgemark':
       return { ...step, tier };
     default:
       return undefined;

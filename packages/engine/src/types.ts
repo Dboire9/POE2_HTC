@@ -235,3 +235,13 @@ export const CURRENCY_FLOOR: Record<StrengthCurrency, Record<CurrencyTier, numbe
   regal: { base: 0, greater: 35, perfect: 50 },
   exalt: { base: 0, greater: 35, perfect: 50 },
 };
+
+/**
+ * Minimum modifier level a Forgemark's grade imposes on what its reveal rolls — poe2db `/us/Forgemarks`:
+ * Greater *"Minimum Modifier Level of 35"*, Perfect *"50"* (2026-12-19). The Regal/Exalt ladder, but its own
+ * table: a Forgemark is not an orb, and a shared table is how Transmutation once took the Exalt's floors.
+ */
+export const FORGEMARK_FLOOR: Record<CurrencyTier, number> = { base: 0, greater: 35, perfect: 50 };
+
+/** Which Forgemark material a base takes — Iron, Hide or Gold (`FORGEMARK_BY_CATEGORY`, probability.ts). */
+export type ForgemarkMaterial = 'iron' | 'hide' | 'gold';

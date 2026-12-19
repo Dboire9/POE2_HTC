@@ -90,6 +90,19 @@ const BONES = {
   collarbone_ancient: 'ancient-collarbone',
 };
 
+/**
+ * Forgemarks (Conquerors of Wraeclast reforging), by MATERIAL and grade → poe.ninja's id in `type=Forgemarks`
+ * (found 2026-12-19). Iron fits Weapons and Quivers, Hide Armour and Belts, Gold Amulets and Rings — the
+ * engine's `FORGEMARK_BY_CATEGORY` says which base takes which, and `pricesForBase` (cost.ts) turns this
+ * block into the flat `forgemark` / `forgemark_greater` / `forgemark_perfect` keys for one base. The feed's
+ * Bloodvials, Raw Bloodstone and Sanguar materials are not read: no planner models them (deferred).
+ */
+const FORGEMARKS = {
+  iron: 'crimson-iron', iron_greater: 'sanguine-iron', iron_perfect: 'sovereign-iron',
+  hide: 'scarlet-hide', hide_greater: 'incurable-hide', hide_perfect: 'undying-hide',
+  gold: 'vermilion-gold', gold_greater: 'auric-gold', gold_perfect: 'eternal-gold',
+};
+
 /** Essence level → the prefix poe.ninja puts on the id. NORMAL has none. */
 const ESSENCE_PREFIX = { LESSER: 'lesser-', NORMAL: '', GREATER: 'greater-', PERFECT: 'perfect-' };
 
@@ -396,6 +409,29 @@ async function main() {
   for (const [bone, v] of Object.entries(bones)) {
     console.log(`  ${bone.padEnd(12)} ${String(v).padStart(9)}   (${BONES[bone]})`);
   }
+  // ── Forgemarks: by material and grade, from their own feed ──
+  // A thin Forgemark keeps its previous price like a bone, but is NOT one of the depth gate's blockers: a
+  // league material can trade thinly for days, and the hourly refresh of every other price must not wait on
+  // it. Reported below with the other kept/taken thin quotes. A feed that fails leaves the block as it was.
+  let forgemarks = prev.forgemarks ?? {};
+  let forgemarkTaken = { prices: forgemarks, kept: [], unbacked: [] };
+  let forgemarkFresh = {};
+  try {
+    const fmFeed = await getJson(`${API}/exchange/current/overview?league=${encodeURIComponent(league)}&type=Forgemarks`);
+    const fmLines = new Map(fmFeed.lines.map((l) => [l.id, l.primaryValue / exalt]));
+    const fmThin = suspectsIn(depthIndex(fmFeed.lines), Object.entries(FORGEMARKS), 'forgemark');
+    console.log('\nforgemarks (Iron: weapons and quivers; Hide: armour and belts; Gold: amulets and rings):');
+    for (const [key, id] of Object.entries(FORGEMARKS)) {
+      const v = fmLines.get(id);
+      if (v === undefined) { console.warn(`  WARNING no ${id} in the Forgemarks feed`); continue; }
+      forgemarkFresh[key] = Number(v.toPrecision(4));
+    }
+    forgemarkTaken = keepPreviousIfThin(forgemarkFresh, newLeaguePrevious(prev.forgemarks, newLeague), new Set(fmThin.map((x) => x.name)));
+    forgemarks = forgemarkTaken.prices;
+    for (const [key, v] of Object.entries(forgemarks)) console.log(`  ${key.padEnd(14)} ${String(v).padStart(9)}   (${FORGEMARKS[key]})`);
+  } catch (e) {
+    console.warn(`  WARNING the Forgemarks feed failed (${e instanceof Error ? e.message : e}); keeping the previous block`);
+  }
   // The grade choice only holds while every desecrated mod is ilvl 65; say so if that changes.
   const modsFile = JSON.parse(readFileSync(join(ROOT, `data/patches/${PATCH}/mods.json`), 'utf8'));
   const modList = Array.isArray(modsFile) ? modsFile : (modsFile.mods ?? Object.values(modsFile).find(Array.isArray));
@@ -528,9 +564,10 @@ async function main() {
   const thinKept = [
     ...curTaken.kept.map((k) => `${k} (${curFresh[k]} quoted, kept ${prices[k]})`),
     ...boneTaken.kept.map((k) => `${k} (${boneFresh[k]} quoted, kept ${bones[k]})`),
+    ...forgemarkTaken.kept.map((k) => `forgemark ${k} (${forgemarkFresh[k]} quoted, kept ${forgemarks[k]})`),
   ];
   if (thinKept.length) console.warn(`  WARNING too thin to trust, kept the previous price: ${thinKept.join(', ')}`);
-  const thinTaken = [...curTaken.unbacked, ...boneTaken.unbacked];
+  const thinTaken = [...curTaken.unbacked, ...boneTaken.unbacked, ...forgemarkTaken.unbacked.map((k) => `forgemark ${k}`)];
   if (thinTaken.length) console.warn(`  WARNING too thin to trust but no previous price to keep, took the thin quote: ${thinTaken.join(', ')}`);
 
   // The gate the CI workflow reads. See DEPTH (priceDepth.mjs) for what holds the PR and what does
@@ -575,6 +612,7 @@ async function main() {
     ...prev,
     prices,
     bones,
+    forgemarks,
     omens,
     // Provenance drives the UI's honesty label (see PriceBasisNote): `estimated` stays TRUE because
     // the desecration and essence entries are still hand-authored guesses, even though currency and
@@ -589,7 +627,8 @@ async function main() {
     // that stopped being true — they come from `type=Ritual`, with the transcription kept only as a
     // fallback for a quote too thin to trust. Alloys join it now, from `type=Verisium`.
     source: `Live poe.ninja PoE2 economy (${league}), in exalt-equivalents: currency and desecration `
-      + `bones from the API, essences priced individually, Alloys from the Verisium feed, omens from `
+      + `bones from the API, essences priced individually, Alloys from the Verisium feed, Forgemarks from `
+      + `the Forgemarks feed, omens from `
       + `the Ritual feed (falling back to hand-transcribed quotes where one is too thinly traded) `
       + `— see tools/refresh/prices.mjs.`,
     // Every price not observed today is named — the essences inferred AND the omens priced from the stored

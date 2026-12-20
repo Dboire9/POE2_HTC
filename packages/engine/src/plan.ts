@@ -6,7 +6,7 @@
 // This is the exact, testable core the optimizer/beam search sits on top of: the search proposes
 // sequences, this evaluates them. It does NOT search — it scores a given plan.
 
-import type { AffixType, CurrencyTier, ItemBase, ItemState, PatchData, PlacedMod, Rarity, Throwaway } from './types.ts';
+import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, PatchData, PlacedMod, Rarity, Throwaway } from './types.ts';
 import { familyAvailable, resolveMod } from './pool.ts';
 import { limitsOf, prefixesFull, suffixesFull, whiteItem, withAffix } from './item.ts';
 import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTarget, EssenceOmen } from './probability.ts';
@@ -69,7 +69,8 @@ export type PlanStep =
   // every later step's odds would rest on a guess. The MDP, which counts junk, has no such limit.
   // The field is `marks`, not `remove`: a mark is not a removal, and code reading `remove` as one mod id
   // must never see this step.
-  | { currency: 'forgemark'; marks: readonly string[]; adds: readonly DrawTarget[]; tier?: CurrencyTier }
+  // `material` only NAMES the item to buy (Sanguine Iron, …); the odds and the price never read it.
+  | { currency: 'forgemark'; marks: readonly string[]; adds: readonly DrawTarget[]; tier?: CurrencyTier; material?: ForgemarkMaterial }
   | ThrowawayStep;
 
 /**

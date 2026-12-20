@@ -407,6 +407,17 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   - **The replay** marks real mods (junk uniformly — the lattice knows how many, not which) and reveals real
     ones, fractured; `classifyStart(…, forged)` reads them back as the tag. The method editor names no
     Forgemark yet (`specOf` → undefined).
+- **In the held-item step routes** (`fromItem.ts`, 2026-12-20). One Forgemark step per route marks `k` junk mods
+  and aims all `k` reveals at missing targets (`forgemarkChoices`) — as many aims as marks, because a reveal
+  that misses leaves fractured junk no later step can remove, so a fixed route can count only on reveals it
+  names. Its grade is a lever like an orb's strength (`atStrength`), so the lever DP picks it. Up to two
+  marks (`FORGEMARK_ROUTE_MAX_MARKS`): on a held Belt the two-mark step lifts the best chance per attempt
+  3.8x over one mark (13x on a 6-target Sword), while a one-mark cap saved no time (the cost is the extra orderings, not the pairs).
+  Gated as the true cost is (material, a priced and allowed grade, nothing fractured); the gate is speed
+  only, since `leverOptions` drops an unpriced grade anyway. Alternatives from an item inherit it.
+  **Not from white**: there a mark would fall on a throwaway, whose family is unknown (TODO 37).
+- **Names**: a move or step names the item to buy (`forgemarkName`: Crimson / Sanguine / Sovereign Iron, …),
+  from the `material` the planner carries on it — read for the label only, never for odds or price.
 - **Deferred**: Bloodvials (Bloodmarks — 70 Bloodforged suffixes, no weights published), the Sanguar
   "Upgrading Forgemarks" (Acts 1–2, item level ≤ 35; maybe never), Raw Bloodstone.
 

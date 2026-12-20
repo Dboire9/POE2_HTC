@@ -2,7 +2,7 @@
 // it, every action from each with its outcomes compiled to dense arrays, and which states can reach a goal
 // at all. Split out of markovFromItem.ts unchanged (2026-11-12); see that file's header.
 
-import { bossOmenAllowed } from '../../engine/src/probability.ts';
+import { bossOmenAllowed, forgemarkMaterialFor } from '../../engine/src/probability.ts';
 import type { ActionDef } from './markovActions.ts';
 import { createActionSpace } from './markovActions.ts';
 import type { ForgeTag, McRarity, McState, StateKey } from './markovState.ts';
@@ -52,8 +52,9 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   };
   const { actionsOf } = createActionSpace({ ...spaceParams, encode });
   // Built only where a Forgemark is in play, so every other craft keeps its lattice to the state.
-  const forge = forgemarkGrades.length === 0 ? undefined
-    : createForgemark({ ...spaceParams, grades: forgemarkGrades });
+  const material = forgemarkMaterialFor(start.base.category);
+  const forge = forgemarkGrades.length === 0 || material === undefined ? undefined
+    : createForgemark({ ...spaceParams, grades: forgemarkGrades, material });
 
   // Only enumerate the rarities the craft can actually occupy. A from-item craft is Rare throughout,
   // so it keeps exactly the state space (and solve time) it had before rarity existed; a craft that

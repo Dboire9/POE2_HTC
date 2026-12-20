@@ -1857,7 +1857,11 @@ each to measure before building:
 - **Marking a present target**, and mixing grades in one reveal.
 - **Interchangeable positions** (`encode !== encodeState`) get no Forgemark: the canonical spelling would need
   the mark to follow the permutation.
-- **Step routes, Quick odds, the method editor** — Phases 3 and 4 of the plan.
+- **From-white step routes** (`optimize.ts`). A route from white would mark THROWAWAYS, and a throwaway's family is
+  unknown, so the reveal's exclusion of the replaced family could not be exact (`forgemarkProbability` refuses a
+  throwaway mark). The held-item routes (`fromItem.ts`) and the true cost from white both play Forgemarks.
+- **Three marks or more in one route step** (`FORGEMARK_ROUTE_MAX_MARKS = 2`).
+- **Quick odds, the method editor** — Phase 4 of the plan.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02

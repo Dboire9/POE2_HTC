@@ -7,7 +7,7 @@
 // off-tier trap), side-constrained exalts and annuls (Omen of Sinistral/Dextral), and Chaos. A strength
 // or omen with no price is NOT offered, so a missing price can't mint a free super-orb.
 
-import { CURRENCY_FLOOR, type ItemBase, type PatchData } from '../../engine/src/types.ts';
+import { CURRENCY_FLOOR, type ForgemarkMaterial, type ItemBase, type PatchData } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import { ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod } from '../../engine/src/probability.ts';
@@ -73,6 +73,8 @@ export type McAction =
   | {
     readonly currency: 'forgemark'; readonly strength: ExaltStrength;
     readonly markJp: number; readonly markJs: number; readonly markBlocked: number;
+    /** Which Forgemark the base takes — read only to NAME it (the price is `pricesForBase`'s). */
+    readonly material: ForgemarkMaterial;
   }
   // Scrap what you have and buy another base. NOT a currency — it carries its own cost because the
   // price is a property of the craft (which base), not of the currency sheet. Offered only when the

@@ -25,7 +25,7 @@
 // rebuyable item) that outcome is a `BRICK` state whose one move is to start over; where it cannot (a held
 // item), a reveal with any chance of it is not offered at all.
 
-import type { PatchData } from '../../engine/src/types.ts';
+import type { ForgemarkMaterial, PatchData } from '../../engine/src/types.ts';
 import { FORGEMARK_FLOOR } from '../../engine/src/types.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { stepIsPriced } from './cost.ts';
@@ -59,6 +59,8 @@ export interface ForgemarkParams extends ActionSpaceParams {
   readonly list: readonly McTarget[];
   readonly side: SideIndex;
   readonly limits: { readonly prefixes: number; readonly suffixes: number };
+  /** The base's Forgemark material — named on each move, never priced from (`pricesForBase` does that). */
+  readonly material: ForgemarkMaterial;
   /** Grades the sheet prices and the player has (`forgemarkGrades` in markovProblem.ts). */
   readonly grades: readonly ExaltStrength[];
 }
@@ -74,7 +76,7 @@ export function createForgemark(params: ForgemarkParams): {
   forgemarkActions: (s: McState) => ActionDef[];
   classOf: (tag: ForgeTag) => ForgedClass;
 } {
-  const { list, side, limits, grades, prices, policy, restart, ...rest } = params;
+  const { list, side, limits, grades, material, prices, policy, restart, ...rest } = params;
   const n = list.length;
   // The reveal's draw is an Exalt's add, both sides, at the grade's floor — named raw, so the result can
   // be read back position by position. The canonicalising encoder may swap interchangeable positions,
@@ -150,7 +152,7 @@ export function createForgemark(params: ForgemarkParams): {
           const k = a + b + nb;
           if (k < 1 || k > FORGEMARK_MAX_MARKS) continue;
           for (const strength of grades) {
-            const action: ForgemarkAction = { currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks };
+            const action: ForgemarkAction = { currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks, material };
             if (!allowsAction(policy, action) || !stepIsPriced(prices, pricedStepOf(action))) continue;
             const r = reveal(s, a, b, marks, FORGEMARK_FLOOR[strength]);
             if (!r || r.dist.size + (r.brick > 0 ? 1 : 0) === 0) continue;

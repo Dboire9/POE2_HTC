@@ -4,7 +4,7 @@
 
 import { resolveMod, familyAvailable } from '../../packages/engine/src/pool.ts';
 import { withRunes } from '../../packages/engine/src/runes.ts';
-import type { PatchData, ItemState, PlacedMod, CurrencyTier, Mod } from '../../packages/engine/src/types.ts';
+import type { PatchData, ItemState, PlacedMod, CurrencyTier, ForgemarkMaterial, Mod } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import type { TierTarget, ParetoResult } from '../../packages/optimizer/src/optimize.ts';
 import type { Alternative, AlternativeTarget, AlternativesResult, SlotChange } from '../../packages/optimizer/src/alternatives.ts';
@@ -47,9 +47,23 @@ const CURRENCY_LABEL: Record<Exclude<PlanStep['currency'], 'throwaway'>, string>
   // Still an Exalted Orb — the omen is what makes it land two mods, and it is named in the suffix
   // below rather than here, so the player reads which ORB to buy first and which omen to put on it.
   'greater-exalt': 'Exalted',
-  // Its grade rides on ORB_SUFFIX like an orb's strength: "Forgemark (Greater)".
+  // Unused for a step that carries its material: `forgemarkName` names the item ("Sanguine Iron").
   forgemark: 'Forgemark',
 };
+
+/**
+ * A Forgemark by the name it is sold under — the item a player searches the market for. poe2db's item
+ * names (2026-12-19; engineering-notes "Forgemarks"), basic → Greater → Perfect. Without a material (a
+ * caller that does not know the base) it falls back to "Forgemark" and its grade.
+ */
+const FORGEMARK_NAME: Record<ForgemarkMaterial, Record<CurrencyTier, string>> = {
+  iron: { base: 'Crimson Iron', greater: 'Sanguine Iron', perfect: 'Sovereign Iron' },
+  hide: { base: 'Scarlet Hide', greater: 'Incurable Hide', perfect: 'Undying Hide' },
+  gold: { base: 'Vermilion Gold', greater: 'Auric Gold', perfect: 'Eternal Gold' },
+};
+export function forgemarkName(material: ForgemarkMaterial | undefined, tier: CurrencyTier = 'base'): string {
+  return material ? FORGEMARK_NAME[material][tier] : `Forgemark${ORB_SUFFIX[tier]}`;
+}
 
 function tierLabel(display: number, tierCount: number, name: string, ilvl: number, range: string): string {
   const head = display === tierCount ? `T${display} · any` : `T${display}`;
@@ -279,7 +293,7 @@ export function mapFrontier(data: PatchData, res: ParetoResult, poolAssumed = fa
         : constrainTo ? (constrainTo === 'prefix' ? ' + Sinistral' : ' + Dextral')
         : peOmen ? (peOmen === 'sinistral' ? ' + Sinistral' : ' + Dextral')
         : boss ? ` + Omen of the ${BOSS_LABEL[boss]}` : '';
-      const label = CURRENCY_LABEL[step.currency === 'throwaway' ? step.orb : step.currency]
+      const label = step.currency === 'forgemark' ? forgemarkName(step.material, orb) : CURRENCY_LABEL[step.currency === 'throwaway' ? step.orb : step.currency]
         + (orb ? ORB_SUFFIX[orb] : '')
         + (essenceLevel && essenceLevel !== 'normal' ? ` (${essenceLevel})` : '')
         + omen;
@@ -419,14 +433,16 @@ export function actionLabel(data: PatchData, action: McAction): string {
   // which orb it modifies. The true cost plays it only when asked (`MarkovOptions.whittling`, OFF today).
   // A Forgemark: its grade, and what the move marks — the reveal is in the same move (markovForgemark.ts).
   // An orb row (`orbOf`, markovUses.ts) marks nothing and reads as the orb alone.
+  // The solver knows how many junk mods it marks, never which, so any one of them will do: "any unwanted".
   if (action.currency === 'forgemark') {
-    const grade = action.strength === 'base' ? '' : action.strength === 'greater' ? ' (Greater)' : ' (Perfect)';
+    const name = forgemarkName(action.material, action.strength);
     const blocking = popcountOf(action.markBlocked);
+    const unwanted = (n: number, side: string) => (n === 1 ? `any unwanted ${side}` : `${n} unwanted ${side}es`);
     const marks = [
-      action.markJp > 0 ? `${action.markJp} prefix` : '', action.markJs > 0 ? `${action.markJs} suffix` : '',
-      blocking > 0 ? `${blocking} blocking mod` : '',
+      action.markJp > 0 ? unwanted(action.markJp, 'prefix') : '', action.markJs > 0 ? unwanted(action.markJs, 'suffix') : '',
+      blocking === 1 ? 'the blocking mod' : blocking > 1 ? `${blocking} blocking mods` : '',
     ].filter((x) => x !== '');
-    return marks.length > 0 ? `Forgemark${grade} · mark ${marks.join(' + ')}, reveal` : `Forgemark${grade}`;
+    return marks.length > 0 ? `${name} · mark ${marks.join(' + ')}, reveal` : name;
   }
   if (action.currency === 'chaos' && action.whittling) return 'Chaos + Omen of Whittling';
   return 'Chaos';

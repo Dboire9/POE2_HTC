@@ -147,7 +147,7 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
   it('replays a reveal as the game does: what it lands is fractured, and the item reads as forged', () => {
     const { p } = latticeOf(held, any, { spare });
     const s0 = classifyStart(data, held, p.list, p.idxOf, p.siblings.blocks);
-    const mark: McAction = { currency: 'forgemark', strength: 'base', markJp: 1, markJs: 0, markBlocked: 0 };
+    const mark: McAction = { currency: 'forgemark', strength: 'base', markJp: 1, markJs: 0, markBlocked: 0, material: 'gold' };
     const r = replayPolicy({
       data, start: held, list: p.list, idxOf: p.idxOf, blocks: p.siblings.blocks, encode: p.encode,
       policy: new Map([[p.encode(s0.present, s0.blocked, s0.jp, s0.js, s0.flagged, s0.rarity), mark]]),

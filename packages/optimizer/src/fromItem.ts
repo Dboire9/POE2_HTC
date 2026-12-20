@@ -6,20 +6,21 @@
 // must be added. Removal is a random Annulment (or the remove-half of a Chaos); adds are Exalts (into an
 // open slot), the add-half of a Chaos, a Desecration (a desecrated mod, via its boss omen), or a Perfect
 // Essence (which removes one random mod as it adds — a junk mod, or a THROWAWAY rolled right before it
-// for exactly that). A MAGIC start is handled by opening with a Regal
+// for exactly that), or a Forgemark (marks junk and aims each reveal at a missing target, which lands
+// fractured — `forgemarkChoices`). A MAGIC start is handled by opening with a Regal
 // Orb, which converts to Rare while adding one mod — without that, the commonest starting point in the
 // game (a magic base you are part-way through) had no planner at all. Everything runs at base orb
 // strength; tier targets are honoured and per-exalt /
 // per-perfect-essence side omens are explored.
 
-import type { AffixType, ItemBase, ItemState, PatchData } from '../../engine/src/types.ts';
+import type { AffixType, ForgemarkMaterial, ItemBase, ItemState, PatchData } from '../../engine/src/types.ts';
 import type { PlanStep } from '../../engine/src/plan.ts';
 import { evaluatePlanFrom } from '../../engine/src/plan.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
-import { bossOmenAllowed, desecrationOmenForMod, isEssenceMod } from '../../engine/src/probability.ts';
+import { bossOmenAllowed, desecrationOmenForMod, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
-import type { Prices } from './cost.ts';
-import { planExpectedCost, pricesForBase } from './cost.ts';
+import type { CurrencyPolicy, Prices } from './cost.ts';
+import { planExpectedCost, pricesForBase, stepAvailable } from './cost.ts';
 import { combinations, permutations } from './combinatorics.ts';
 import type { Spare } from './slots.ts';
 import { NO_SPARE, expandSlots, itemLegalCombinations } from './slots.ts';
@@ -134,6 +135,10 @@ function transformSequences(
   missingDesecrated: readonly string[], tierOf: Map<string, number>,
   /** False on armour, where a Desecration can't be boss-targeted at all — see `bossOmenAllowed`. */
   bossOk: boolean,
+  /** Junk a Forgemark may mark (`forgemarkMarkable`); empty where no Forgemark is in play. */
+  markable: readonly string[] = [],
+  /** The base's Forgemark material, carried on each step to name it. */
+  material?: ForgemarkMaterial,
 ): PlanStep[][] {
   const out: PlanStep[][] = [];
   // Each desecrated target is a Desecration constrained to its boss — except on armour, where the
@@ -157,12 +162,75 @@ function transformSequences(
       ];
     });
     const restJunk = junk.filter((j) => !victims.includes(j));
-    for (const baseOps of baseTransforms(restJunk, missingRollable, tierOf)) {
-      const units = [...perfectUnits, ...desecrateOps.map((op) => [op]), ...baseOps.map((op) => [op])];
-      for (const order of permutations(units)) out.push(order.flat());
+    for (const forge of forgemarkChoices(restJunk.filter((j) => markable.includes(j)), missingRollable, tierOf, material)) {
+      const leftJunk = forge ? restJunk.filter((j) => !forge.marks.includes(j)) : restJunk;
+      const aimed = forge ? new Set(forge.adds.map((t) => t.modId)) : undefined;
+      const leftMissing = aimed ? missingRollable.filter((m) => !aimed.has(m)) : missingRollable;
+      const forgeUnits = forge ? [[forge]] : [];
+      for (const baseOps of baseTransforms(leftJunk, leftMissing, tierOf)) {
+        const units = [...perfectUnits, ...forgeUnits, ...desecrateOps.map((op) => [op]), ...baseOps.map((op) => [op])];
+        for (const order of permutations(units)) out.push(order.flat());
+      }
     }
   }
   return out;
+}
+
+/**
+ * Most marks one Forgemark step of a route spends. A pruning, as `FORGEMARK_MAX_MARKS` is for the true
+ * cost: each extra mark multiplies the orderings, and a route that must land two named mods on one reveal
+ * is rarely the cheap end of a frontier. Measured in docs/validation.md (2026-12-20).
+ */
+export const FORGEMARK_ROUTE_MAX_MARKS = 2;
+
+/**
+ * Every Forgemark step a route may spend, plus `undefined` for none (listed first, so a craft with no
+ * Forgemark in play enumerates exactly the sequences it always did).
+ *
+ * A step marks `k` junk mods and aims every one of the `k` reveals at a missing target — as many aims as
+ * marks, so what the step lands is exactly what the route names: a reveal that misses leaves FRACTURED
+ * junk, which no later step can remove, so a route can only count on a reveal that hits. Only junk is
+ * marked: a present target is never marked (the v1 pruning, engineering-notes "Forgemarks").
+ */
+function forgemarkChoices(
+  markable: readonly string[], missingRollable: readonly string[], tierOf: Map<string, number>,
+  material: ForgemarkMaterial | undefined,
+): (Extract<PlanStep, { currency: 'forgemark' }> | undefined)[] {
+  const out: (Extract<PlanStep, { currency: 'forgemark' }> | undefined)[] = [undefined];
+  const most = Math.min(FORGEMARK_ROUTE_MAX_MARKS, markable.length, missingRollable.length);
+  for (let k = 1; k <= most; k++) {
+    for (const marks of combinations(markable, k)) {
+      for (const aims of combinations(missingRollable, k)) {
+        const adds = aims.map((modId) => ({ modId, minTierIndex: tierOf.get(modId) ?? 0 }));
+        out.push({ currency: 'forgemark', marks, adds, ...(material ? { material } : {}) });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The junk on `start` a Forgemark step could mark, or nothing when no Forgemark is in play: the base takes
+ * none, no grade is priced or allowed, or the item already holds a fractured mod (poe2db: never
+ * Forgemarked again). A desecrated mod is never markable (the maintainer, 2026-12-19). Gating here keeps
+ * every craft without Forgemarks on the very sequence list it had before them; `forgemarkProbability`
+ * still refuses whatever slips through (fewer than four mods at that point in the route, a Magic item).
+ */
+function forgemarkMarkable(
+  data: PatchData, prices: Prices, policy: CurrencyPolicy | undefined, start: ItemState, junk: readonly string[],
+): string[] {
+  if (forgemarkMaterialFor(start.base.category) === undefined) return [];
+  const placed = [...start.prefixes, ...start.suffixes];
+  if (placed.some((p) => p.fractured === true)) return [];
+  const priced = (['base', 'greater', 'perfect'] as const).some((tier) =>
+    stepAvailable(prices, policy, { currency: 'forgemark', marks: { length: 1 }, ...(tier === 'base' ? {} : { tier }) }));
+  // Speed only: `leverOptions` drops an unpriced or excluded grade anyway, so the frontier is the same
+  // without this line — it saves enumerating orderings no grade could be bought for.
+  if (!priced) return [];
+  return junk.filter((id) => {
+    const p = placed.find((x) => x.modId === id);
+    return p !== undefined && p.desecrated !== true && resolveMod(data, id).source !== 'desecrated';
+  });
 }
 
 /** What a Perfect Essence eats: a junk mod already on the item, or a throwaway rolled onto a side. */
@@ -365,11 +433,13 @@ function fromItemForOneCraft(
   }
 
   const bossOk = bossOmenAllowed(start.base.category);
+  const markable = forgemarkMarkable(data, prices, policy, start, junk);
   const sequences: PlanStep[][] = [];
   for (const opener of openers) {
     const rest = missingRollable.filter((id) => !opener.adds.includes(id));
     const perfectLeft = missingPerfect.filter((id) => id !== opener.perfect);
-    for (const seq of transformSequences(data, junk, rest, perfectLeft, missingDesecrated, tierOf, bossOk)) {
+    for (const seq of transformSequences(data, junk, rest, perfectLeft, missingDesecrated, tierOf, bossOk, markable,
+      forgemarkMaterialFor(start.base.category))) {
       sequences.push(opener.steps.length > 0 ? [...opener.steps, ...seq] : seq);
     }
   }

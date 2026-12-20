@@ -5996,3 +5996,20 @@ Life/Fire/Cold T2 2,274.1 → 2,211.9 ex (0.4 s → 0.9 s); Daggers Phys%/Crit/C
 
 **Open**: the maintainer believes Chaos and Annulment skip a mark — unverified; v1 never crafts around a mark, so
 nothing depends on it yet.
+
+## Forgemarks in the held-item step routes (2026-12-20)
+
+`optimizeFromItem` on the shipped 1.0.0 data and the shipped sheet (2026-12-20, with its `forgemarks` block),
+Forgemarks off (no block) → on; any-tier targets, no free slots, no clock. Best chance per attempt, and the time:
+
+| Held item → target | Off | On (2 marks) | On (1 mark) |
+|---|---|---|---|
+| Belt: Life, Fire + Mana, Str → Life, Fire, Cold, Lightning | 2.41e-3 · 25 ms | 2.83e-2 · 17 ms | 7.53e-3 · 20 ms |
+| Ring: Life, Fire + Mana, Str → Life, Fire, Cold | 1.53e-2 · 3 ms | 3.92e-2 · 2 ms | 3.92e-2 · 3 ms |
+| Sword: Phys%, AS + Acc, Str → + Crit, flat Phys | 8.59e-4 · 12 ms | 6.67e-3 · 9 ms | 3.28e-3 · 12 ms |
+| Sword, 3+3 held, 5 targets | 2.53e-6 · 1.2 s | 2.21e-4 · 2.5 s | 2.20e-5 · 2.4 s |
+| Sword, 3+3 held, 6 targets | 4.11e-7 · 16.7 s | 4.84e-5 · 38.0 s | 3.67e-6 · 36.0 s |
+
+Every route the frontier kept on these crafts spends a Forgemark. The largest craft is 2.3x slower; the app's
+route clock (`ITEM_PLAN_SHARE`) caps it and says "stopped early" where it bites. Hand-computed odds (4/22 and
+29/884) are pinned in `fromItemForgemark.test.ts`.

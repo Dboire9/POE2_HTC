@@ -521,7 +521,7 @@ game would refuse.
 
 *"I'm holding this. What does one orb do?"*
 
-Choose a **Mod to add** and/or a **Mod to sacrifice (Chaos / Annul)**, and the **Currency options** list
+Choose a **Mod to add** and/or a **Mod to sacrifice (Chaos / Annul / Forgemark)**, and the **Currency options** list
 shows the chance a **single orb** does exactly what you asked, and what that orb costs.
 
 **Which currencies it checks**, exactly — this list is the whole list:
@@ -539,6 +539,7 @@ shows the chance a **single orb** does exactly what you asked, and what that orb
 | **Orb of Augmentation** | Magic, you named a mod to add |
 | **Regal Orb** | Magic, you named a mod to add |
 | **Essence** | Magic, and the mod you want is an Essence-only one |
+| **Forgemark** (each grade the sheet prices) | Rare, you named both: it marks the sacrifice, and the odds are that the reveal lands your add |
 | **Orb of Annulment** | you named a mod to sacrifice |
 | **Annulment + Omen of Light** | …and that mod is a desecrated one on a desecrated item |
 
@@ -704,7 +705,7 @@ what you've actually said.
 
 Groups available: *Chaos Orbs*, *Exalted Orbs*, *Orbs of Annulment*, *Orbs of Alchemy*, *Regal Orbs*,
 *Orbs of Transmutation*, *Orbs of Augmentation*, *Essences* (Lesser / Normal / Greater / Perfect),
-*Desecration (bones)* (Preserved / Ancient), *Greater and Perfect orbs and essences* (every strength in one row), and *Omens*
+*Desecration (bones)* (Preserved / Ancient), *Forgemarks* (Basic / Greater / Perfect), *Greater and Perfect orbs and essences* (every strength in one row), and *Omens*
 — all of which are listed individually by name.
 
 Excluding something removes it from both solvers, so the true expected cost respects your exclusions too.
@@ -962,6 +963,7 @@ routes possible.
 | **Essences** | Guarantee a specific mod. Lesser / Normal / Greater / Perfect |
 | **Alloys** | Guarantee a specific mod on a Rare, like a Perfect Essence ([below](#alloys)) |
 | **Bone offerings (Desecration)** | Place a desecrated mod |
+| **Forgemarks (reforging)** | Mark mods, then reveal them all as new **fractured** mods ([below](#forgemarks)) |
 
 **Strengths.** Transmutation, Augmentation, Regal, Exalted and Chaos all come in **Basic**, **Greater**
 and **Perfect**. A stronger orb raises the *minimum modifier level* the roll draws from: 35 for a Greater
@@ -1005,6 +1007,39 @@ are Alloys rather than Perfect Essences.
 >
 > **A socketed *Astrid's Creativity* allows a second** ([Runes](#runes)), which is how a real item
 > carries two Alloys at once. Tick it and the planner will aim at both.
+
+### Forgemarks
+
+The Conquerors of Wraeclast reforging currency. You mark modifiers on a Rare, then reveal them at the
+Reforging Bench: each mark becomes a new modifier rolled from the item's normal pool, and every revealed
+modifier is **fractured**, locked on the item for good.
+
+| Material | Basic | Greater | Perfect | Bases |
+|---|---|---|---|---|
+| Iron | Crimson Iron | Sanguine Iron | Sovereign Iron | Weapons, Quivers |
+| Hide | Scarlet Hide | Incurable Hide | Undying Hide | Armour (incl. Shields, Bucklers, Foci), Belts |
+| Gold | Vermilion Gold | Auric Gold | Eternal Gold | Amulets, Rings |
+
+Greater and Perfect raise the minimum modifier level to 35 and 50, as the orbs do.
+
+**The rules the app plays by.** poe2db states two of them: an item that already holds a fractured
+modifier cannot be Forgemarked, and what is revealed is fractured. The rest are the maintainer's
+reading, not yet confirmed in game:
+- the item must be Rare with at least 4 modifiers;
+- a desecrated modifier cannot be marked;
+- a revealed modifier lands on either side with room;
+- it never repeats a family already on the item, nor the family of the modifier its mark replaced.
+
+**How the planners use it.**
+- **True expected cost.** A Forgemark is offered where it is cheaper. Marking and revealing count as one
+  move, so the app never crafts between them, and it marks one modifier at a time.
+- **Bricks.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
+  remove it. From a white base the plan simply starts over. On an item you hold, the app never offers a
+  reveal that risks it.
+- **Step routes for an item you hold.** A route can include one Forgemark step that marks one or two
+  unwanted modifiers and aims each reveal at a modifier you still need.
+- **Step routes from a white base** don't use Forgemarks yet.
+- **Gold** (the bench's fee) is not counted.
 
 ### Runes
 

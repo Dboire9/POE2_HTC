@@ -97,7 +97,7 @@ const QuickCurrencyCheck: React.FC<{
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mod to sacrifice (Chaos / Annul)</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mod to sacrifice (Chaos / Annul / Forgemark)</span>
             <select className={`${selectCls} min-w-72`} value={removeModId ?? ''} onChange={(e) => setRemovePick(e.target.value || null)}>
               <option value="">— none —</option>
               {itemMods.map((m) => <option key={m.id} value={m.id}>{m.type === 'prefix' ? 'P' : 'S'} · {m.text}</option>)}

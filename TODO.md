@@ -1861,7 +1861,7 @@ each to measure before building:
   unknown, so the reveal's exclusion of the replaced family could not be exact (`forgemarkProbability` refuses a
   throwaway mark). The held-item routes (`fromItem.ts`) and the true cost from white both play Forgemarks.
 - **Three marks or more in one route step** (`FORGEMARK_ROUTE_MAX_MARKS = 2`).
-- **Quick odds, the method editor** — Phase 4 of the plan.
+- **The method editor** (Check my method) names no Forgemark (`specOf` → undefined): a rule cannot ask for one yet.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02

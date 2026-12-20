@@ -18,6 +18,9 @@ the tour.
 The short list, as of 1.2. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour, and still holds.
 
+- **Forgemarks.** The league's reforging currency is in every planner: the true cost plays a
+  mark-and-reveal where it is cheaper, routes for an item you hold can include one, and the Quick check
+  quotes the odds per grade. See [Forgemarks](USER_GUIDE.md#forgemarks).
 - **A first weapon from what you find.** New to the game? On the Plan tab, under **Starter**, type the
   item level of a white base and pick your weapon. The app plans a Bow, Crossbow, Quarterstaff, Spear,
   Mace, Wand, Staff or Sceptre from currency that drops, with no trading, and lists what you will use. A

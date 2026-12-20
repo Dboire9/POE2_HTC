@@ -416,6 +416,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   Gated as the true cost is (material, a priced and allowed grade, nothing fractured); the gate is speed
   only, since `leverOptions` drops an unpriced grade anyway. Alternatives from an item inherit it.
   **Not from white**: there a mark would fall on a throwaway, whose family is unknown (TODO 37).
+- **In the Quick check** (`forgemarkRows.ts`, 2026-12-20): with an add and a sacrifice picked, one row per
+  priced grade — mark the sacrifice, the odds the reveal lands the add (`stepProbability` on the step a route
+  would spend). A blocked basic row says which rule refused it; a Greater/Perfect row that cannot land is
+  left out, as for orbs.
 - **Names**: a move or step names the item to buy (`forgemarkName`: Crimson / Sanguine / Sovereign Iron, …),
   from the `material` the planner carries on it — read for the label only, never for odds or price.
 - **Deferred**: Bloodvials (Bloodmarks — 70 Bloodforged suffixes, no weights published), the Sanguar

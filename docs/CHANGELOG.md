@@ -11,6 +11,17 @@ Since 1.2.0 (2026-11-15).
 
 ### Added
 
+- **Forgemarks (Conquerors of Wraeclast reforging).** The planners price the nine Forgemarks from
+  poe.ninja: Crimson / Sanguine / Sovereign Iron, Scarlet / Incurable / Undying Hide and Vermilion / Auric /
+  Eternal Gold.
+  - **True expected cost:** a mark-and-reveal is played wherever it is cheaper (on a Belt with Life and
+    three resistances, 5,193 → 4,099 ex on the 2026-12-20 prices). It never risks fracturing a wanted modifier below its tier on
+    an item you hold.
+  - **Step routes for an item you hold:** a route can mark one or two unwanted modifiers and aim each
+    reveal at a modifier still missing. Step routes from a white base don't use Forgemarks yet.
+  - **Quick currency check:** one row per grade.
+  - **Currency I don't have:** a Forgemarks row.
+  - Some of the rules are the maintainer's reading where poe2db is silent (the User Guide lists which).
 - **What the 1.0.0 update brought, said on the site.** A notice marked "New" at the top of every tab names the
   new classes — One Hand Swords, Two Hand Swords, Daggers, and Shields split into Tower Shields, Targes and
   Crest Shields — and says that poe2db has not published every 1.0.0 weight, so the odds on the bases

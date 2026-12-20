@@ -28,6 +28,7 @@ import {
   type CurrencyPolicy, type PricedStep, type Prices, type PricesFile,
 } from '../../packages/optimizer/src/cost.ts';
 import { atStrength } from '../../packages/optimizer/src/levers.ts';
+import { forgemarkRows } from './forgemarkRows.ts';
 import { stepProbability, type PlanStep } from '../../packages/engine/src/plan.ts';
 import { optimizePareto, type OptimizeParetoOptions } from '../../packages/optimizer/src/optimize.ts';
 import { optimizeFromItem } from '../../packages/optimizer/src/fromItem.ts';
@@ -625,6 +626,8 @@ function desecrationRows(data: PatchData, state: ItemState, add: Mod, sheet: Pri
  *   • Every add orb also appears at **Greater** and **Perfect** strength where the sheet prices one and
  *     it can actually land — the route cards beside this panel have named those orbs since the
  *     orb-strength axis shipped, and a check that only knew base orbs disagreed with them on one screen.
+ *   • **Forgemark** rows (Rare + add + removeModId, on a base that takes one): mark the sacrifice, the odds
+ *     the reveal lands the add — one per grade the sheet prices (`forgemarkRows`).
  *   • An **Essence** row: Perfect (Rare — adds its mod for certain while eating one at random, with the
  *     Crystallisation omens that choose the side) and regular (Magic — the forced add, P=1).
  */
@@ -691,6 +694,8 @@ export function currencyActions(
         push({ currency: 'chaos' }, 'Chaos Orb', swap, c,
           c > 0 ? undefined : (!onItem(removeModId) ? `${text(removeModId)} isn’t on the item` : `can’t add ${text(addModId)} even after the swap`));
         pushStrengths({ currency: 'chaos', add: addModId, remove: removeModId }, 'Chaos Orb', swap);
+        // A Forgemark marks the sacrifice and reveals in its place (forgemarkRows.ts) — one row per grade.
+        for (const row of forgemarkRows(data, state, sheet, add, removeModId)) push(row.step, row.label, row.detail, row.prob, row.reason);
       }
       for (const row of desecrationRows(data, state, add, sheet)) push(row.step, row.label, row.detail, row.prob, row.reason, row.extraCost);
       // A Perfect Essence adds its mod for CERTAIN and takes one at random in exchange, so the only

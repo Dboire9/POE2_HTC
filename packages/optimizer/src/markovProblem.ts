@@ -4,10 +4,11 @@
 
 import type { ItemBase, ItemState, PatchData } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
-import { isEssenceMod } from '../../engine/src/probability.ts';
+import { forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
 import { pricesForBase } from './cost.ts';
+import { FORGEMARK_GRADES } from './markovForgemark.ts';
 import type { TierTarget } from './optimize.ts';
 import { NO_SPARE, slotIndexGroups } from './slots.ts';
 import type { ResolvedCandidate } from './markovSymmetry.ts';
@@ -15,7 +16,7 @@ import {
   canonicalFilterFor, encoderFor, familiesOfTarget, mergeSlots, permutationClasses, slotMasksOf,
 } from './markovSymmetry.ts';
 import type { McRarity, McState, McTarget } from './markovState.ts';
-import { bit, classifyStart, has, isAccepting, popcount, prefUsed, representative, sideIndexOf, sufUsed } from './markovState.ts';
+import { bit, classifyStart, encodeState, has, isAccepting, popcount, prefUsed, representative, sideIndexOf, sufUsed } from './markovState.ts';
 import { flagFieldsOf } from './markovRoute.ts';
 import { resolveSiblings } from './markovSiblings.ts';
 import { MAX_POSITIONS, fitTwins } from './essenceTwins.ts';
@@ -168,6 +169,13 @@ export function resolveProblem(
   // Is Desecration in play at all — see `boneRole`.
   // …and never with a locked bone-placed mod on board (above): the craft then runs without bones.
   const desecratable = bones !== undefined && lockedCarved === undefined;
+  // Is a Forgemark in play (markovForgemark.ts): the base takes one (Iron, Hide or Gold), the sheet prices
+  // a grade the player has, and the item holds no fractured mod — a Forgemark refuses one, and a held one
+  // is never removed. Absent, the lattice is exactly what it was.
+  const forgemarkGrades = opts.forgemarks === false || fracturedIds.size > 0
+    || forgemarkMaterialFor(start.base.category) === undefined ? []
+    : FORGEMARK_GRADES.filter((g) => prices.currency[g.key] !== undefined && !opts.policy?.excluded.has(g.key))
+      .map((g) => g.strength);
   /*
    * ESSENCE TWINS are offered, not asked for (essenceTwins.ts). Each costs a position, and a craft whose
    * named targets and their siblings already fill the model must not be refused for an offer the player
@@ -494,6 +502,9 @@ export function resolveProblem(
     data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
     restartKey, desecratable,
+    // Not where positions are interchangeable: a mark names a position, and the canonical spelling of a
+    // state may hold a different one than the real item (markovSymmetry.ts) — the replay could not follow.
+    forgemarkGrades: encode === encodeState ? forgemarkGrades : [],
   };
 }
 

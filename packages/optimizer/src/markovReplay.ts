@@ -15,13 +15,13 @@
 // player abandons still passes through their hands.
 
 import type { AffixType, ItemState, Mod, PatchData, PlacedMod, Rarity } from '../../engine/src/types.ts';
-import { CURRENCY_FLOOR } from '../../engine/src/types.ts';
+import { CURRENCY_FLOOR, FORGEMARK_FLOOR } from '../../engine/src/types.ts';
 import { familiesOf, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
 import { ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, lowestLevelMods } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { McAction } from './markovActions.ts';
 import type { McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
-import { classifyStart } from './markovState.ts';
+import { BRICK_KEY, bit, classifyStart, encodeState as encodeStateRaw, forgedKey, isBrick } from './markovState.ts';
 import { mulberry32 } from './simulate.ts';
 
 /**
@@ -163,6 +163,45 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
 
   /** The mod a Desecration placed: marked by the bone, or from the desecrated pool (`classifyStart`'s rule). */
   const isFlagged = (p: PlacedMod): boolean => p.desecrated === true || data.mods.get(p.modId)?.source === 'desecrated';
+  /**
+   * The item's state and the key the policy files it under. A plan that can Forgemark began with nothing
+   * fractured, so a fractured mod is a reveal's: its state carries the tag, spelt raw as the forged classes are.
+   */
+  const forging = [...policy.values()].some((a) => a.currency === 'forgemark');
+  const stateOf = (item: ItemState): McState => classifyStart(data, item, list, idxOf, blocks, forging);
+  const keyOf = (s: McState): StateKey => (s.forge === undefined
+    ? encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity)
+    : isBrick(s) ? BRICK_KEY : forgedKey(encodeStateRaw(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity), s.forge));
+  /** What the lattice calls junk: no position's, no sibling's, not fractured. */
+  const isJunk = (p: PlacedMod): boolean => !p.fractured && !idxOf.has(p.modId) && !blocks.has(p.modId);
+  /** `k` of `from`, uniformly without replacement — the lattice knows how many junk mods, never which. */
+  const pickSome = (from: readonly PlacedMod[], k: number): PlacedMod[] => {
+    const pool = [...from];
+    const out: PlacedMod[] = [];
+    for (let j = 0; j < k && pool.length > 0; j++) out.push(...pool.splice(Math.floor(rng() * pool.length), 1));
+    return out;
+  };
+  /** A Forgemark as the plan plays it (`markovForgemark.ts`): mark, then reveal every mark at once. */
+  const forgemark = (a: Extract<McAction, { readonly currency: 'forgemark' }>, item: ItemState): ItemState | undefined | 'nothing-rolls' => {
+    const all = [...item.prefixes, ...item.suffixes];
+    if (item.rarity !== 'rare' || all.length < 4 || all.some((p) => p.fractured)) return undefined;
+    const plain = (arr: readonly PlacedMod[]): PlacedMod[] => arr.filter((p) => isJunk(p) && !isFlagged(p));
+    const marked = [...pickSome(plain(item.prefixes), a.markJp), ...pickSome(plain(item.suffixes), a.markJs)];
+    if (marked.length !== a.markJp + a.markJs) return undefined;
+    for (let i = 0; i < list.length; i++) {
+      if ((a.markBlocked & bit(i)) === 0) continue;
+      const on = all.find((p) => !marked.includes(p) && (idxOf.get(p.modId) === i || blocks.get(p.modId) === i));
+      if (!on) return undefined;
+      marked.push(on);
+    }
+    let it: ItemState = { ...item, prefixes: item.prefixes.filter((p) => !marked.includes(p)), suffixes: item.suffixes.filter((p) => !marked.includes(p)) };
+    for (let k = 0; k < marked.length; k++) {
+      const next = add(it, FORGEMARK_FLOOR[a.strength], undefined, 'rare', { marked });
+      if (!next) return 'nothing-rolls';
+      it = next;
+    }
+    return it;
+  };
   const desPool = start.base.pools.desecrated;
   const normalPool = start.base.pools.normal;
 
@@ -211,8 +250,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   ): { item: ItemState; extra: number } | 'nothing-rolls' | undefined => {
     if (!valueOf) return undefined;
     const worth = (it: ItemState): number => {
-      const s = classifyStart(data, it, list, idxOf, blocks);
-      return valueOf(encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity)) ?? Infinity;
+      return valueOf(keyOf(stateOf(it))) ?? Infinity;
     };
     const best = (): { item: ItemState; v: number } | undefined => {
       let kept: { item: ItemState; v: number } | undefined;
@@ -265,6 +303,8 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
       }
       case 'restart':
         return start;
+      case 'forgemark':
+        return forgemark(action, item);
       case 'essence': {
         // A regular Essence forces its mod at the level bought and turns the Magic item Rare (`essenceOutcomes`).
         const mod = resolveMod(data, action.target);
@@ -383,9 +423,9 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     };
     look();
     for (;;) {
-      const s = classifyStart(data, item, list, idxOf, blocks);
+      const s = stateOf(item);
       if (isGoal(s)) { cost += finishCost?.(item) ?? 0; break; }
-      const key = encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity);
+      const key = keyOf(s);
       if (sellAt) {
         // Sell when the price beats carrying on: what starting over costs, less what finishing from here
         // would still have cost. Where the policy would bin the item anyway that is any price at all.
@@ -512,8 +552,12 @@ const weightsAt = (floor: number): Float64Array => {
  * out of the draw, the junk's included — which is exactly the part the lattice cannot see.
  * `undefined` when nothing at all can roll.
  */
-const add = (item: ItemState, floor: number, side: AffixType | undefined, into: Rarity): ItemState | undefined => {
-  const onItem = [...item.prefixes, ...item.suffixes];
+const add = (
+  item: ItemState, floor: number, side: AffixType | undefined, into: Rarity,
+  /** A Forgemark reveal: the marked mods' families stay out of the draw, and what lands is fractured. */
+  reveal?: { readonly marked: readonly PlacedMod[] },
+): ItemState | undefined => {
+  const onItem = reveal ? [...item.prefixes, ...item.suffixes, ...reveal.marked] : [...item.prefixes, ...item.suffixes];
   for (const p of onItem) {
     for (const f of famsOfPlaced(p.modId)) {
       if (f >= occupied.length) { const grown = new Uint8Array(f * 2 + 16); grown.set(occupied); occupied = grown; }
@@ -543,7 +587,7 @@ const add = (item: ItemState, floor: number, side: AffixType | undefined, into: 
     if (r < 0) break;
   }
   const mod = poolMods[pick]!;
-  const placed: PlacedMod = { modId: mod.id, tierName: pickTier(mod, floor) };
+  const placed: PlacedMod = { modId: mod.id, tierName: pickTier(mod, floor), ...(reveal ? { fractured: true } : {}) };
   if (valued.has(mod.id)) rolled.set(placed, rollValue(mod, placed.tierName));
   return place(item, pick < nPrefix ? 'prefix' : 'suffix', placed, into);
 };

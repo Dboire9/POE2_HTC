@@ -75,6 +75,16 @@ export interface PricedStep {
   readonly add?: string;
   /** The orb a THROWAWAY step spends (`ThrowawayStep`, plan.ts) — what it is priced as. */
   readonly orb?: 'regal' | 'exalt';
+  /**
+   * A Forgemark step's marks: each mark spends one Forgemark, so the orb is charged once per mark
+   * (`orbCount`). Only its length is read — the MDP, which names no mods, passes `{ length: k }`.
+   */
+  readonly marks?: { readonly length: number };
+}
+
+/** How many of its orb a step spends: one per mark on a Forgemark, one otherwise. */
+function orbCount(step: PricedStep): number {
+  return step.currency === 'forgemark' ? Math.max(1, step.marks?.length ?? 1) : 1;
 }
 
 /** Where a price sheet came from — carried so the UI can be honest about how firm the numbers are. */
@@ -450,7 +460,7 @@ function orbPrice(prices: Prices, step: PricedStep, key: string): number {
 
 /** Cost of a single step: its currency price plus any omen surcharge. Unknown keys cost 0. */
 export function stepCost(prices: Prices, step: PricedStep): number {
-  const base = orbPrice(prices, step, currencyKey(step));
+  const base = orbPrice(prices, step, currencyKey(step)) * orbCount(step);
   // Up front only: the Echoes omen is paid on a reroll, if one happens — see ECHOES_OMEN.
   const omens = stepOmenIds(step).reduce((sum, id) => (id === ECHOES_OMEN ? sum : sum + (prices.omens[id] ?? 0)), 0);
   return base + omens;
@@ -474,7 +484,8 @@ export interface PricePart {
  */
 export function stepPriceParts(prices: Prices, step: PricedStep): PricePart[] {
   const key = currencyKey(step);
-  const parts: PricePart[] = [{ key, kind: 'orb', price: orbPrice(prices, step, key) }];
+  // One part per orb SPENT, so a two-mark Forgemark counts two Forgemarks wherever parts are counted.
+  const parts: PricePart[] = Array.from({ length: orbCount(step) }, () => ({ key, kind: 'orb' as const, price: orbPrice(prices, step, key) }));
   for (const id of stepOmenIds(step)) if (id !== ECHOES_OMEN) parts.push({ key: id, kind: 'omen', price: prices.omens[id] ?? 0 });
   return parts;
 }

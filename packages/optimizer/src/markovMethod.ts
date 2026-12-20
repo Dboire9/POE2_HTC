@@ -745,6 +745,7 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
   switch (a.currency) {
     case 'restart': return { currency: 'restart' };
     case 'chaos': return a.whittling ? undefined : { currency: 'chaos' };
+    case 'forgemark': return undefined; // no rule names a Forgemark yet (v1)
     case 'essence': { const slot = slotOfMod(a.target); return slot < 0 ? undefined : { currency: 'essence', slot }; }
     case 'perfect-essence': {
       const slot = slotOfMod(a.target);

@@ -1,0 +1,189 @@
+// The true-cost solve's FORGEMARK move (Conquerors of Wraeclast reforging): mark mods, then reveal every
+// mark at once into FRACTURED mods drawn from the item's normal pool. The rules are in
+// docs/engineering-notes.md ("Game mechanics: Forgemarks"); the engine's exact odds are
+// `forgemarkProbability`. This file adds the move to the lattice without touching any craft it cannot reach.
+//
+// HOW A FORGED ITEM IS MODELLED. A reveal fractures what it lands, and nothing removes a fractured mod, so
+// the item afterwards is a different craft: some positions present for good (`fp`), some slots held by
+// fractured junk (`fjp` / `fjs`). Each such shape — a `ForgeTag` — gets its own copy of the action space,
+// built with those positions marked `fractured` (every removal already skips one), the side caps less the
+// fractured junk, and an encoder that spells the tag onto every successor. A held fractured mod has always
+// been modelled that way, once per solve (`resolveProblem`); here it is once per tag a reveal can reach.
+// No forged state offers a Forgemark: an item with a fractured mod takes none.
+//
+// PRUNINGS (the maintainer's v1 rulings, 2026-12-19, to measure later):
+//   • marking and revealing is ONE move — nothing is crafted between the two;
+//   • present targets are never marked — only junk and blocked positions;
+//   • one grade per move, and at most `FORGEMARK_MAX_MARKS` marks.
+// APPROXIMATIONS:
+//   • a marked junk mod's family is excluded from the reveal in the game; the lattice does not know which
+//     family that is, so it goes back in the draw — the same blindness as every junk mod (`junkFamilies`);
+//   • fractured junk keeps no family out of later rolls, for the same reason.
+//
+// THE BRICK RULE (the maintainer's, 2026-12-19). A reveal that lands a target BELOW its tier fractures it
+// there for good — no route finishes the craft. Where the craft can be begun again (from white, or a
+// rebuyable item) that outcome is a `BRICK` state whose one move is to start over; where it cannot (a held
+// item), a reveal with any chance of it is not offered at all.
+
+import type { PatchData } from '../../engine/src/types.ts';
+import { FORGEMARK_FLOOR } from '../../engine/src/types.ts';
+import type { CurrencyPolicy, Prices } from './cost.ts';
+import { stepIsPriced } from './cost.ts';
+import type { ActionDef, ActionSpaceParams, ExaltStrength, McAction } from './markovActions.ts';
+import { actionCostOf, allowsAction, createActionSpace, pricedStepOf } from './markovActions.ts';
+import type { Dist, ForgeTag, McState, McTarget, SideIndex, StateKey } from './markovState.ts';
+import {
+  BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, addTo, bit, decodeState, encodeState, flaggedTarget, forgedKey,
+  has, popcount, prefUsed, representative, sufUsed,
+} from './markovState.ts';
+
+/** The fewest mods an item may hold to take a Forgemark (the marks count) — `FORGEMARK_MIN_MODS` in the engine. */
+const MIN_MODS = 4;
+
+/** At most this many marks per move: a pruning, not a rule (the game takes any number). */
+export const FORGEMARK_MAX_MARKS = 1;
+
+/** The grades and the flat price key each is sold under (`pricesForBase` fills them from the base's material). */
+export const FORGEMARK_GRADES: readonly { readonly strength: ExaltStrength; readonly key: string }[] = [
+  { strength: 'base', key: 'forgemark' },
+  { strength: 'greater', key: 'forgemark_greater' },
+  { strength: 'perfect', key: 'forgemark_perfect' },
+];
+
+type ForgemarkAction = Extract<McAction, { readonly currency: 'forgemark' }>;
+
+export interface ForgemarkParams extends ActionSpaceParams {
+  readonly data: PatchData;
+  readonly prices: Prices;
+  readonly policy?: CurrencyPolicy;
+  readonly list: readonly McTarget[];
+  readonly side: SideIndex;
+  readonly limits: { readonly prefixes: number; readonly suffixes: number };
+  /** Grades the sheet prices and the player has (`forgemarkGrades` in markovProblem.ts). */
+  readonly grades: readonly ExaltStrength[];
+}
+
+/** One forged class: its action space and what finishing in it takes. */
+export interface ForgedClass {
+  readonly tag: ForgeTag;
+  readonly actionsOf: (s: McState) => ActionDef[];
+  readonly limits: { readonly prefixes: number; readonly suffixes: number };
+}
+
+export function createForgemark(params: ForgemarkParams): {
+  forgemarkActions: (s: McState) => ActionDef[];
+  classOf: (tag: ForgeTag) => ForgedClass;
+} {
+  const { list, side, limits, grades, prices, policy, restart, ...rest } = params;
+  const n = list.length;
+  // The reveal's draw is an Exalt's add, both sides, at the grade's floor — named raw, so the result can
+  // be read back position by position. The canonicalising encoder may swap interchangeable positions,
+  // and a forged class spells every state raw (its fractured positions are no longer interchangeable).
+  const raw = createActionSpace({ ...rest, list, side, limits, prices, ...(policy ? { policy } : {}), encode: encodeState });
+
+  /** Blocked positions a mark may take: an ordinary roll occupies each, never a bone-placed one. */
+  const markableBlocked = (s: McState): number[] => {
+    const out: number[] = [];
+    const flaggedIdx = flaggedTarget(s.flagged);
+    for (let i = 0; i < n; i++) {
+      if (!has(s.blocked, i) || i === flaggedIdx) continue;
+      if (representative(list[i]!).source !== 'normal') continue;
+      out.push(i);
+    }
+    return out;
+  };
+
+  /**
+   * Where revealing `a` junk prefixes, `b` junk suffixes and the blocked positions `marks` lands, at `floor`:
+   * forged keys, and the BRICK mass. Null when the reveal cannot place every mark.
+   */
+  const reveal = (s: McState, a: number, b: number, marks: number, floor: number): { dist: Dist; brick: number } | null => {
+    const k = a + b + popcount(marks);
+    const pre: McState = { ...s, blocked: s.blocked & ~marks, jp: s.jp - a, js: s.js - b };
+    let frontier: Dist = new Map([[encodeState(pre.present, pre.blocked, pre.jp, pre.js, pre.flagged, pre.rarity), 1]]);
+    let brick = 0;
+    for (let draw = 0; draw < k; draw++) {
+      const next: Dist = new Map();
+      for (const [key, p] of frontier) {
+        const st = decodeState(key);
+        // The marked positions' families are out of the draw: condition on not drawing them.
+        const kept: [StateKey, McState, number][] = [];
+        let mass = 0;
+        for (const [toKey, q] of raw.addOutcomes(st, floor, { prefix: a, suffix: b })) {
+          const to = decodeState(toKey);
+          if (((to.present | to.blocked) & ~(st.present | st.blocked) & marks) !== 0) continue;
+          kept.push([toKey, to, q]);
+          mass += q;
+        }
+        if (mass <= 0) return null;
+        for (const [toKey, to, q] of kept) {
+          const pq = p * q / mass;
+          if ((to.blocked & ~st.blocked) !== 0) brick += pq; // a position fractured below its tier, or blocked
+          else addTo(next, toKey, pq);
+        }
+      }
+      frontier = next;
+    }
+    const dist: Dist = new Map();
+    for (const [key, p] of frontier) {
+      const f = decodeState(key);
+      const tag: ForgeTag = { fp: f.present & ~s.present, fjp: f.jp - pre.jp, fjs: f.js - pre.js };
+      addTo(dist, forgedKey(encodeState(f.present, pre.blocked, pre.jp, pre.js, s.flagged, 'rare'), tag), p);
+    }
+    return { dist, brick };
+  };
+
+  const forgemarkActions = (s: McState): ActionDef[] => {
+    if (s.rarity !== 'rare' || s.forge !== undefined || grades.length === 0) return [];
+    if (prefUsed(s, side) + sufUsed(s, side) < MIN_MODS) return [];
+    // A bone-placed junk mod is never marked: the maintainer's "a desecrated mod can't be marked".
+    const maxA = s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0);
+    const maxB = s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0);
+    const blocked = markableBlocked(s);
+    const acts: ActionDef[] = [];
+    for (let m = 0; m < 1 << blocked.length; m++) {
+      let marks = 0;
+      blocked.forEach((i, j) => { if (m & (1 << j)) marks |= bit(i); });
+      const nb = popcount(marks);
+      for (let a = 0; a <= maxA; a++) {
+        for (let b = 0; b <= maxB; b++) {
+          const k = a + b + nb;
+          if (k < 1 || k > FORGEMARK_MAX_MARKS) continue;
+          for (const strength of grades) {
+            const action: ForgemarkAction = { currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks };
+            if (!allowsAction(policy, action) || !stepIsPriced(prices, pricedStepOf(action))) continue;
+            const r = reveal(s, a, b, marks, FORGEMARK_FLOOR[strength]);
+            if (!r || r.dist.size + (r.brick > 0 ? 1 : 0) === 0) continue;
+            if (r.brick > 0) {
+              if (!restart) continue; // the brick rule: never risk fracturing a target below its tier
+              addTo(r.dist, BRICK_KEY, r.brick);
+            }
+            acts.push({ action, cost: actionCostOf(prices, action), dist: r.dist });
+          }
+        }
+      }
+    }
+    return acts;
+  };
+
+  const classes = new Map<string, ForgedClass>();
+  const classOf = (tag: ForgeTag): ForgedClass => {
+    const id = `${tag.fp}.${tag.fjp}.${tag.fjs}`;
+    const known = classes.get(id);
+    if (known) return known;
+    const classLimits = { ...limits, prefixes: limits.prefixes - tag.fjp, suffixes: limits.suffixes - tag.fjs };
+    const { actionsOf } = createActionSpace({
+      ...params,
+      list: list.map((t, i) => (has(tag.fp, i) ? { ...t, fractured: true } : t)),
+      limits: classLimits,
+      fixedJunk: { prefix: tag.fjp, suffix: tag.fjs },
+      encode: (present, blocked, jp, js, flagged, rarity) =>
+        forgedKey(encodeState(present, blocked, jp, js, flagged, rarity), tag),
+    });
+    const made: ForgedClass = { tag, actionsOf, limits: classLimits };
+    classes.set(id, made);
+    return made;
+  };
+
+  return { forgemarkActions, classOf };
+}

@@ -369,6 +369,11 @@ export interface EnginePolicyNode {
   /** Set when the mod a Desecration placed is JUNK, naming the side it sits on. It blocks
    *  re-desecrating until it's removed. */
   readonly desecratedJunk?: 'prefix' | 'suffix';
+  /** What a Forgemark reveal fractured here: wanted mods kept for good, and junk locked on each side (not
+   *  in `junkPrefixes` / `junkSuffixes`). `brick`: a wanted mod fractured below its tier — start over. */
+  readonly fractured?: {
+    readonly mods: readonly string[]; readonly junkPrefixes: number; readonly junkSuffixes: number; readonly brick?: true;
+  };
   /** Set when the mod a Desecration placed is one of your TARGETS — its text. Blocks re-desecrating
    *  just the same, which is why keeping it can cost more than it looks. */
   readonly desecratedTarget?: string;

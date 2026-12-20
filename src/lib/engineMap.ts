@@ -366,6 +366,8 @@ function toEngineSlot(data: PatchData, slot: SlotChange): EngineSlot {
   return slot.kind === 'swapped' ? { ...kept, fromText: text(slot.from) } : kept;
 }
 
+const popcountOf = (m: number): number => { let c = 0; for (let x = m; x; x >>= 1) c += x & 1; return c; };
+
 export function actionLabel(data: PatchData, action: McAction): string {
   if (action.currency === 'exalt') {
     const sideLabel = action.side === 'prefix' ? 'Sinistral' : action.side === 'suffix' ? 'Dextral' : null;
@@ -415,6 +417,17 @@ export function actionLabel(data: PatchData, action: McAction): string {
   }
   // The Omen of Whittling, named in full as the step planners name it: "+ Whittling" alone would not say
   // which orb it modifies. The true cost plays it only when asked (`MarkovOptions.whittling`, OFF today).
+  // A Forgemark: its grade, and what the move marks — the reveal is in the same move (markovForgemark.ts).
+  // An orb row (`orbOf`, markovUses.ts) marks nothing and reads as the orb alone.
+  if (action.currency === 'forgemark') {
+    const grade = action.strength === 'base' ? '' : action.strength === 'greater' ? ' (Greater)' : ' (Perfect)';
+    const blocking = popcountOf(action.markBlocked);
+    const marks = [
+      action.markJp > 0 ? `${action.markJp} prefix` : '', action.markJs > 0 ? `${action.markJs} suffix` : '',
+      blocking > 0 ? `${blocking} blocking mod` : '',
+    ].filter((x) => x !== '');
+    return marks.length > 0 ? `Forgemark${grade} · mark ${marks.join(' + ')}, reveal` : `Forgemark${grade}`;
+  }
   if (action.currency === 'chaos' && action.whittling) return 'Chaos + Omen of Whittling';
   return 'Chaos';
 }
@@ -517,6 +530,7 @@ function mapNode(data: PatchData, nd: PolicyNode, tierOf: TierOf, label: Positio
     rarity: nd.rarity,
     ...(nd.desecratedJunk ? { desecratedJunk: nd.desecratedJunk } : {}),
     ...(nd.desecratedTarget ? { desecratedTarget: label(nd.desecratedTarget) } : {}),
+    ...(nd.fractured ? { fractured: { ...nd.fractured, mods: nd.fractured.mods.map(label) } } : {}),
     isStart: nd.isStart,
     isGoal: nd.isGoal,
     ...(nd.isRestart ? { isRestart: true as const } : {}),

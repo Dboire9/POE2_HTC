@@ -248,6 +248,11 @@ export interface MarkovOptions {
    */
   readonly whittling?: boolean | 'ceiling';
   /**
+   * Offer a Forgemark mark-and-reveal (markovForgemark.ts) where the base takes one and the sheet prices
+   * it. ON unless `false`; `false` keeps the lattice a craft had before Forgemarks, for measuring them.
+   */
+  readonly forgemarks?: boolean;
+  /**
    * Cost each policy by solving its chain outright (dense elimination) rather than by sweeping it, when
    * the chain has at most `DIRECT_MAX_STATES` states. Exact where sweeping only looks settled — see
    * `evaluateClosedForm`. The Tablets tab sets it: a tablet's lattice is a few hundred states, and its

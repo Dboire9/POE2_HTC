@@ -20,7 +20,7 @@ import { ceilingChoices, createWhittling } from './markovWhittling.ts';
 import {
   FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, anyWeightOf, bit, decodeState,
   encodeState as encodeStateRaw, flagJunkSide, flagTarget, flaggedTarget, has, hasDesecrated,
-  occupiedFamilies, perSideCap, prefUsed, representative, succWeightOf, sufUsed,
+  occupiedFamilies, perSideCap, popcount, prefUsed, representative, succWeightOf, sufUsed,
 } from './markovState.ts';
 
 export type ExaltStrength = 'base' | 'greater' | 'perfect';
@@ -68,6 +68,12 @@ export type McAction =
   // fills the Magic item's second slot, Regal converts to Rare — each adding one random mod as it goes,
   // and each with the same Greater/Perfect strengths an Exalt has (all six variants are priced).
   | { readonly currency: 'transmute' | 'augment' | 'regal'; readonly strength: ExaltStrength }
+  // A Forgemark mark-and-reveal (markovForgemark.ts): `markJp` / `markJs` junk mods and the blocked
+  // positions in `markBlocked` (a mask), revealed at once at `strength`'s floor. One Forgemark per mark.
+  | {
+    readonly currency: 'forgemark'; readonly strength: ExaltStrength;
+    readonly markJp: number; readonly markJs: number; readonly markBlocked: number;
+  }
   // Scrap what you have and buy another base. NOT a currency — it carries its own cost because the
   // price is a property of the craft (which base), not of the currency sheet. Offered only when the
   // caller says starting over is actually possible; a specific Rare in your stash cannot be rebought.
@@ -150,6 +156,8 @@ export function pricedStepOf(action: McAction): PricedStep {
       // No `essenceTier` here: that is a PlanStep field the PROBABILITY side reads. Pricing needs
       // only which mod and which level, and `PricedStep` carries exactly that.
       return { currency: 'essence', add: action.target, essenceLevel: action.level };
+    case 'forgemark':
+      return { currency: 'forgemark', tier: action.strength, marks: { length: forgemarkCount(action) } };
     case 'transmute':
     case 'augment':
     case 'regal':
@@ -163,6 +171,10 @@ export function pricedStepOf(action: McAction): PricedStep {
       return { currency: 'chaos' };
   }
 }
+
+/** How many mods a Forgemark action marks — and so how many Forgemarks it spends. */
+export const forgemarkCount = (a: Extract<McAction, { readonly currency: 'forgemark' }>): number =>
+  a.markJp + a.markJs + popcount(a.markBlocked);
 
 /**
  * Cost of a single McAction from a price sheet — the same table the linear planner's steps use.
@@ -267,6 +279,8 @@ export interface ActionSpaceParams {
    * that bounds what the real omen could save, never passed by the app.
    */
   readonly whittling?: boolean | 'ceiling';
+  /** Junk no state counts that keeps its family out of every roll: a forged class's fractured junk. */
+  readonly fixedJunk?: { readonly prefix: number; readonly suffix: number };
 }
 
 /**
@@ -275,6 +289,8 @@ export interface ActionSpaceParams {
  */
 export function createActionSpace(params: ActionSpaceParams): {
   actionsOf: (s: McState) => ActionDef[];
+  /** One weighted add at `floor`, both sides — the draw a Forgemark reveal repeats (markovForgemark.ts). */
+  addOutcomes: (s: McState, floor: number, also?: { readonly prefix: number; readonly suffix: number }) => Dist;
 } {
   const {
     data, prices, level, pools, list, side, desecratable, policy, bossTargetable, restart,
@@ -285,6 +301,7 @@ export function createActionSpace(params: ActionSpaceParams): {
   // here reaches all of them at once — no call site below knows, or needs to, that two arrangements of
   // an interchangeable pair are one state. `addTo` already sums duplicates, so the collapse is free.
   const encodeState: StateEncoder = params.encode ?? encodeStateRaw;
+  const fixedJunk = params.fixedJunk ?? { prefix: 0, suffix: 0 };
 
   // Per-position weights: success = a roll that fills it; any = one that occupies its family at all.
   // Both sum over the position's members — see `succWeightOf` in markovState.ts for why, and for why
@@ -382,6 +399,8 @@ export function createActionSpace(params: ActionSpaceParams): {
     /** Rarity the item ends at. Same as it started for an Exalt/Augment; 'magic' for a Transmute,
      *  'rare' for a Regal — those two convert as they add, which is also what opens the extra slots. */
     into: McRarity = s.rarity,
+    /** Junk families out of the draw beyond the item's: a Forgemark reveal's marked junk (markovForgemark.ts). */
+    also?: { readonly prefix: number; readonly suffix: number },
   ): Dist => {
     const prefixOpen = constrainTo !== 'suffix' && prefixOpenIn(s, into);
     const suffixOpen = constrainTo !== 'prefix' && suffixOpenIn(s, into);
@@ -403,8 +422,8 @@ export function createActionSpace(params: ActionSpaceParams): {
       const junk = Math.max(0, total - positionWeight[sd]);
       return total - Math.min(junk, junkHeld * junkFamilyWeight(sd, floor));
     };
-    const prefTotal = sideTotal('prefix', prefixOpen, s.jp);
-    const sufTotal = sideTotal('suffix', suffixOpen, s.js);
+    const prefTotal = sideTotal('prefix', prefixOpen, s.jp + fixedJunk.prefix + (also?.prefix ?? 0));
+    const sufTotal = sideTotal('suffix', suffixOpen, s.js + fixedJunk.suffix + (also?.suffix ?? 0));
     const grand = prefTotal + sufTotal;
     const out: Dist = new Map();
     if (grand <= 0) return out;
@@ -677,8 +696,8 @@ export function createActionSpace(params: ActionSpaceParams): {
       const junk = Math.max(0, normal + des - claimed[sd]);
       return normal + des - Math.min(junk, junkHeld * junkFamilyWeight(sd, floor));
     };
-    const prefTotal = side('prefix', prefixOpen, s.jp);
-    const sufTotal = side('suffix', suffixOpen, s.js);
+    const prefTotal = side('prefix', prefixOpen, s.jp + fixedJunk.prefix);
+    const sufTotal = side('suffix', suffixOpen, s.js + fixedJunk.suffix);
     const grand = prefTotal + sufTotal;
     if (grand <= 0) return out;
     for (const i of landing) {
@@ -995,5 +1014,5 @@ export function createActionSpace(params: ActionSpaceParams): {
     return acts;
   };
 
-  return { actionsOf };
+  return { actionsOf, addOutcomes: (s, floor, also) => addOutcomes(s, floor, undefined, s.rarity, also) };
 }

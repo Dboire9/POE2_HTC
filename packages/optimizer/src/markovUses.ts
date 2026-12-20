@@ -90,6 +90,8 @@ function orbOf(a: McAction): McAction {
     case 'perfect-essence': return { currency: 'perfect-essence', target: a.target };
     // A Chaos Orb with the Omen of Whittling is still a Chaos Orb; the omen is its own row.
     case 'chaos': return { currency: 'chaos' };
+    // One Forgemark of its grade, whatever it marked: each mark spends one (`stepPriceParts`).
+    case 'forgemark': return { currency: 'forgemark', strength: a.strength, markJp: 0, markJs: 0, markBlocked: 0 };
     default: return a;
   }
 }

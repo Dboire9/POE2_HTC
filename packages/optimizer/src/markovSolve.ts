@@ -6,6 +6,7 @@
 import { solveDenseInPlace } from './denseSolve.ts';
 import type { RouteTable } from './markovRoute.ts';
 import { projectPlan } from './markovSeed.ts';
+import { forgeSuffixOf } from './markovState.ts';
 import { offerValuer } from './markovOffer.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
@@ -112,6 +113,15 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
    * sweeps or clock. `withRestart` false is phase A. `pLo`–`pHi` is this phase's slice of the
    * 0–1000 progress bar, so two phases fill one bar instead of resetting it halfway.
    */
+  /**
+   * Forged states phase A leaves at Infinity when the craft can start over (markovForgemark.ts). Phase A owes
+   * phase B only an UPPER bound to descend from, and Infinity is one — a state only a restart rescues is
+   * seeded the same way. Phase B's first sweep gives each its restart value, and improvement takes it from
+   * there. Sweeping them in phase A was most of a Forgemark craft's solve: thousands of sweeps over states
+   * the push-forward start never reaches without a restart behind it.
+   */
+  const forgedInA = new Uint8Array(N);
+  if (canRestart) for (let i = 0; i < N; i++) if (forgeSuffixOf(allStates[i]!) !== '') forgedInA[i] = 1;
   const iterate = (withRestart: boolean, pLo: number, pHi: number): boolean => {
     let decades = 0; // log-distance the first sweep had left to travel; see the progress note below
     for (let iter = 0; iter < maxIters; iter++) {
@@ -121,6 +131,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
         if (isGoalIdx[i] === 1) continue;
         // Skip what this phase can never finish from: pinned at Infinity, which is its true value here.
         if ((withRestart ? canReach[i] : canReachPushForward[i]) !== 1) continue;
+        if (!withRestart && forgedInA[i] === 1) continue;
         const acts = compiled[i]!;
         let best = Infinity;
         for (let k = 0; k < acts.length; k++) {
@@ -527,7 +538,16 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     for (let i = 0; i < N; i++) {
       if (isGoalIdx[i] === 1 || canReach[i] !== 1) continue;
       const m = moveAt(i);
-      if (!m) continue;
+      if (!m) {
+        // A forged item the seed never saw starts over: restart is absorbing in the closed form, so the
+        // guess costs nothing to evaluate, where the heuristic's long loops there ran out the sweep cap
+        // (a 3-mod Sword's 12 s of a 19 s solve). Improvement keeps whatever beats it.
+        if (forgeSuffixOf(allStates[i]!) !== '') {
+          const r = compiled[i]!.findIndex((a) => a.isRestart);
+          if (r >= 0) pol[i] = r;
+        }
+        continue;
+      }
       const want = JSON.stringify(m);
       const k = compiled[i]!.findIndex((a) => JSON.stringify(a.def.action) === want);
       if (k >= 0) pol[i] = k;
@@ -554,7 +574,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   // descent it is supposed to enable begins from the wrong side.
   V.fill(0);
   seedGoals();
-  for (let i = 0; i < N; i++) if (canReachPushForward[i] !== 1) V[i] = Infinity;
+  for (let i = 0; i < N; i++) if (canReachPushForward[i] !== 1 || forgedInA[i] === 1) V[i] = Infinity;
 
   const seedConverged = iterate(false, 0, canRestart ? 500 : 1000);
   converged = seedConverged;

@@ -41,6 +41,15 @@ export interface PolicyNode {
   readonly obstacles?: readonly (readonly string[])[];
   readonly junkPrefixes: number;
   readonly junkSuffixes: number;
+  /**
+   * What a Forgemark reveal FRACTURED here (markovForgemark.ts): the positions it landed, kept for good, and
+   * the junk it locked on each side — that junk is NOT in `junkPrefixes` / `junkSuffixes`. `brick` is the
+   * reveal that fractured a target below its tier: nothing finishes from there but starting over.
+   */
+  readonly fractured?: {
+    readonly mods: readonly (readonly string[])[]; readonly junkPrefixes: number; readonly junkSuffixes: number;
+    readonly brick?: true;
+  };
   /** Set when the mod a Desecration placed is JUNK, naming the side it sits on. It blocks
    *  re-desecrating until it is removed. */
   readonly desecratedJunk?: 'prefix' | 'suffix';
@@ -331,6 +340,8 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
       blocked: named(st.blocked),
       ...((st.present & obstacleMask) !== 0 ? { obstacles: named(st.present & obstacleMask) } : {}),
       junkPrefixes: st.jp, junkSuffixes: st.js, rarity: st.rarity,
+      ...(st.forge ? { fractured: st.forge.fp < 0 ? { mods: [], junkPrefixes: 0, junkSuffixes: 0, brick: true as const }
+        : { mods: named(st.forge.fp), junkPrefixes: st.forge.fjp, junkSuffixes: st.forge.fjs } } : {}),
       ...flagFieldsOf(st, t.positions, t.obstacles),
       isStart, isGoal, ...(isRestart ? { isRestart: true as const } : {}),
       depth: depthOf(i), expectedCost: t.value[i] ?? Infinity,

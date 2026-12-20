@@ -1844,6 +1844,22 @@ Decided 2026-12-13: `POE_BRIDGE_SIDE` and `POE_CHAIN_INFERRED` are on by default
 the four desecrated mods RePoE offers Crest Shields are added. Left for when real weights arrive: the 60
 no-counterpart mods.
 
+## 37. Forgemarks: what v1 leaves out — OPEN, 2026-12-20
+
+The true cost plays a Forgemark (`markovForgemark.ts`, engineering-notes "Game mechanics: Forgemarks"). Left out,
+each to measure before building:
+
+- **Crafting between marking and revealing.** v1 marks and reveals in one move. The game lets the item be
+  crafted while marked; needs the maintainer's "Chaos and Annulment skip a mark" verified first (open in
+  `docs/validation.md`).
+- **More than one mark per move** (`FORGEMARK_MAX_MARKS = 1`): two moved no cost on three crafts; re-measure on
+  crafts with several blocked targets.
+- **Marking a present target**, and mixing grades in one reveal.
+- **Interchangeable positions** (`encode !== encodeState`) get no Forgemark: the canonical spelling would need
+  the mark to follow the permutation.
+- **Step routes, Quick odds, the method editor** — Phases 3 and 4 of the plan.
+- **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
+
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 
 The definition written on 2026-09-01 was: §7 the docs describe the app that exists, §8 prices refresh

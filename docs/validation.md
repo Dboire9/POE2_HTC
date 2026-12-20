@@ -5971,3 +5971,28 @@ their own prices" on four sheets of 2026-08-22 to 2026-09-02 that really had All
 it was written for), and `PriceBasisNote.test.tsx` on the 2026-08-22 sheet, whose caveat reads differently. The sweep ran from a commit made with `git stash create`, because 1.0.0's regenerated sheet is not committed.
 The allowlist (`src/test/liveSheetReaders.test.ts`) is down from 31 files to 17: the 15 price-independent readers
 that stayed on 0.5.0's data read a sheet nothing rewrites now, and `shippedPatch.test.ts` joined.
+
+## Forgemarks in the true cost, against the replay (2026-12-20)
+
+`markovForgemark.ts` on the shipped 1.0.0 data and the live sheet, with the poe.ninja Forgemark prices of
+2026-12-19 injected (the shipped sheet had no `forgemarks` block yet). From white, restart 1 ex, the bare solver
+(no essences or omens beyond the sheet's), 20,000 crafts a seed. The replay marks real mods and reveals real ones.
+
+| Craft | V without | V with | Replay with (seeds 1, 2, 3) |
+|---|---|---|---|
+| Buckler: Life T3, Fire T3, Cold T3 | 606.95 | 564.57 | 555.79 ± 3.77 · 561.71 ± 3.85 · 557.34 ± 3.80 |
+| One-hand Sword: Phys% T3, Attack Speed T3 | 6,089.32 | 3,126.49 | 3,137.65 ± 15.45 · 3,144.71 ± 15.50 · 3,115.88 ± 15.35 |
+
+The Sword is within noise (signs mixed). The Buckler reads 1.2% high, every seed the same sign — the junk-family
+mean field, the same approximation as all junk (within 2% on 18 crafts, above). Before the marked-junk and
+fractured-junk corrections (`also`, `fixedJunk`) the two read 2.5% and 6% high. Without Forgemarks the same
+crafts replay within noise (606.95 vs 605.55/606.56/603.30; 6,089.32 vs 6,083.22/6,053.46/6,069.53), so the gap
+was the Forgemark's.
+
+**Through the app (`runSolve`, Lab, ilvl 82)**, Forgemarks off → on, all exact at Quick and at Standard: Rings
+Life/Fire/Cold T2 2,274.1 → 2,211.9 ex (0.4 s → 0.9 s); Daggers Phys%/Crit/Crit Multi T3 1,155.8 → 1,145.9 (0.7 s
+→ 1.9 s); Belts Life + three resistances T2 5,192.6 → 4,098.6 (0.5 s → 2.3 s); 3-mod Sword 1,344.2 unchanged (1.8 s
+→ 4.7 s); Buckler 18.4, 2-mod Sword 162.2, Amulet 715.6 unchanged.
+
+**Open**: the maintainer believes Chaos and Annulment skip a mark — unverified; v1 never crafts around a mark, so
+nothing depends on it yet.

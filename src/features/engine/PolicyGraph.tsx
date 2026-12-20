@@ -70,6 +70,12 @@ function stateLabel(nd: EnginePolicyNode): string {
   // JUNK mod is already inside the junk count above — the note says it is marked, not that it is extra.
   if (nd.desecratedJunk) parts.push('1 junk desecrated');
   else if (nd.desecratedTarget) parts.push('desecrated');
+  // A Forgemark reveal's: locked junk is not in the junk count above, so it is named here with the rest.
+  if (nd.fractured?.brick) return 'bricked: start over';
+  if (nd.fractured) {
+    const locked = nd.fractured.mods.length + nd.fractured.junkPrefixes + nd.fractured.junkSuffixes;
+    parts.push(`${locked} fractured`);
+  }
   return parts.join(' · ');
 }
 

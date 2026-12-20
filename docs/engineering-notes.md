@@ -383,6 +383,30 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   - **The brick rule** (maintainer): a reveal can fracture a target BELOW its tier, which can never be fixed.
     From a held item that cannot be bought again such a reveal is never offered; from white (or a rebuyable
     item) it is a start over, priced like any other.
+- **In the true cost** (`markovForgemark.ts`, 2026-12-20). A reveal fractures what it lands, so a forged item
+  is a different craft: each `ForgeTag` (`fp` landed positions, `fjp`/`fjs` fractured junk) gets its own copy of
+  the action space — those positions `fractured` (every removal already skips one), side caps less the
+  fractured junk, an encoder that spells the tag onto every key (`:f<fp>.<fjp>.<fjs>`). A held fractured mod
+  was always modelled that way once per solve (`resolveProblem`); here it is once per tag a reveal reaches.
+  `isAccepting` counts fractured junk against the free slots. The reveal's odds are the Exalt's add
+  (`addOutcomes`) repeated, conditioned off the marked positions' families. Only where the sheet prices a
+  grade, the base takes one, nothing on the item is fractured, and positions are not interchangeable
+  (`encode === encodeState`: a mark names a position, and a canonical spelling may hold another than the
+  real item, so the replay could not follow). Every other craft keeps its lattice to the state.
+  - **One mark per move** (`FORGEMARK_MAX_MARKS = 1`), a pruning: on a Ring, a Sword and a Buckler (live sheet,
+    2026-12-20) two marks moved no cost to the cent and took 1.5–2x the time.
+  - **Junk families**: the marked junk's family stays out of the reveal and fractured junk's out of every later
+    roll — on average, as all junk (`also`, `fixedJunk`). Without them the solver read 2–6% high against the
+    replay; with them, within noise on the Sword and 1.2% high on the Buckler (docs/validation.md).
+  - **Speed**: forged classes multiply the states (2,589 → 15,001 on a 3-mod Sword). Two fixes, neither moving
+    an answer: phase A pins forged states at Infinity where the craft can restart (a valid upper-bound seed,
+    as for any state only a restart rescues) — sweeping them was most of the solve; and a seed policy starts
+    over in forged states its table never saw — the heuristic's long loops there ran out the 20,000-sweep cap.
+    3-mod Sword at Standard: 19.6 s → 4.7 s (1.8 s without Forgemarks). Folding goal-less classes into the
+    BRICK was built, measured no faster, and reverted.
+  - **The replay** marks real mods (junk uniformly — the lattice knows how many, not which) and reveals real
+    ones, fractured; `classifyStart(…, forged)` reads them back as the tag. The method editor names no
+    Forgemark yet (`specOf` → undefined).
 - **Deferred**: Bloodvials (Bloodmarks — 70 Bloodforged suffixes, no weights published), the Sanguar
   "Upgrading Forgemarks" (Acts 1–2, item level ≤ 35; maybe never), Raw Bloodstone.
 

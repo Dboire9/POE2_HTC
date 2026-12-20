@@ -34,7 +34,17 @@ export function describeItem(n: EnginePolicyNode, plain: string, blockers = true
   ];
   const carved = n.desecratedTarget ? `${n.desecratedTarget} came from a Desecration`
     : n.desecratedJunk ? `the unwanted ${n.desecratedJunk} came from a Desecration` : '';
-  return [item, ...stuck, carved].filter(Boolean).join('; ');
+  return [item, ...stuck, carved, fracturedWords(n)].filter(Boolean).join('; ');
+}
+
+/** What a Forgemark reveal locked on the item, or '' — the fractured junk is outside the junk counts. */
+function fracturedWords(n: EnginePolicyNode): string {
+  const f = n.fractured;
+  if (!f) return '';
+  if (f.brick) return 'a wanted mod is fractured below the tier you asked';
+  const locked = [...f.mods, f.junkPrefixes ? count(f.junkPrefixes, 'prefix') : '', f.junkSuffixes ? count(f.junkSuffixes, 'suffix') : '']
+    .filter(Boolean).join(' + ');
+  return locked ? `fractured: ${locked}` : '';
 }
 
 /** "a prefix", "two suffixes". */
@@ -51,6 +61,20 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
  */
 export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | undefined, edge: EnginePolicyEdge): string {
   if (!next || next.key === node.key) return 'Nothing that helps — the item counts the same as before';
+  // A Forgemark reveal: what it fractured is the whole story — the marked mods are what it replaced.
+  if (next.fractured && !node.fractured) {
+    const f = next.fractured;
+    if (f.brick) return 'A wanted mod lands fractured below the tier you asked — start over';
+    const landed = [
+      ...f.mods.filter((m) => !node.present.some((p) => p.text === m)),
+      ...(['prefix', 'suffix'] as const).flatMap((side) => {
+        const d = side === 'prefix' ? f.junkPrefixes : f.junkSuffixes;
+        return d > 0 ? [`${some(d, side)} you did not ask for`] : [];
+      }),
+    ];
+    const said = landed.length > 0 ? `${landed.join(' and ')} ${verb(landed.length, 'lands', 'land')} fractured` : 'Revealed';
+    return next.isGoal ? cap(`${said} — finished`) : cap(said);
+  }
   const c = changesBetween(node, next, edge);
   const parts: string[] = [];
   if (c.gained.length > 0) parts.push(`${c.gained.join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);

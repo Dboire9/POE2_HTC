@@ -10,7 +10,7 @@
 import type { McAction } from './markovActions.ts';
 import type { RouteTable } from './markovRoute.ts';
 import type { StateKey } from './markovState.ts';
-import { FLAG_NONE, bit, decodeState, encodeState, has } from './markovState.ts';
+import { FLAG_NONE, bit, decodeState, encodeState, forgedKey, has } from './markovState.ts';
 
 /** For each of this solve's states (by index into `keys`), the move `seed` plays there — or undefined. */
 export function projectPlan(
@@ -35,7 +35,12 @@ export function projectPlan(
     const present = remap(s.present);
     const blocked = remap(s.blocked);
     if (present === undefined || blocked === undefined) return undefined;
-    const j = at.get(encodeState(present, blocked, s.jp, s.js, FLAG_NONE, s.rarity));
+    // A forged state reads the seed's plan for the SAME forged item, never the unforged one beside it: a
+    // move from there may try to remove what is now fractured, and loop (markovForgemark.ts).
+    const fp = s.forge === undefined ? 0 : s.forge.fp < 0 ? undefined : remap(s.forge.fp);
+    if (fp === undefined) return undefined;
+    const plain = encodeState(present, blocked, s.jp, s.js, FLAG_NONE, s.rarity);
+    const j = at.get(s.forge === undefined ? plain : forgedKey(plain, { fp, fjp: s.forge.fjp, fjs: s.forge.fjs }));
     const a = j === undefined ? -1 : seed.act[j]!;
     return a < 0 ? undefined : seed.actions[a];
   };

@@ -153,7 +153,44 @@ export interface McState {
   readonly js: number;
   readonly flagged: FlagCode;
   readonly rarity: McRarity;
+  /** What a Forgemark reveal FRACTURED on this item — absent on every item no reveal has touched. */
+  readonly forge?: ForgeTag;
 }
+
+/**
+ * What a Forgemark reveal left FRACTURED (markovForgemark.ts): `fp`, the positions that landed — present
+ * for good, never removed — and `fjp` / `fjs`, junk it revealed on each side, locked there too.
+ *
+ * Fractured junk is NOT in `jp` / `js`: it can never come off, so it is part of the item's shape, the way a
+ * held fractured mod is (`resolveProblem` takes its slot out of the craft). A forged state's side caps are
+ * the item's less `fjp` / `fjs`, and the finished item must have free slots for them (`spare`).
+ *
+ * Its presence is the other half of the rule: an item with anything fractured takes no Forgemark, so a
+ * forged state never offers one. Spelt as a suffix on the key (`:f<fp>.<fjp>.<fjs>`), only when present, so
+ * every state of every craft no Forgemark reaches keeps its key exactly.
+ */
+export interface ForgeTag {
+  readonly fp: number;
+  readonly fjp: number;
+  readonly fjs: number;
+}
+
+/** The key of `base` (an `encodeState` key) on an item a reveal forged as `tag`. */
+export const forgedKey = (base: StateKey, tag: ForgeTag): StateKey =>
+  `${base}:f${tag.fp}.${tag.fjp}.${tag.fjs}` as StateKey;
+
+/**
+ * The BRICK: a reveal fractured a target below its tier (or a mod that blocks one), so no route finishes the
+ * craft — only starting over (markovForgemark.ts). One state, tagged `fp: -1`, which no real tag can be.
+ */
+export const BRICK_TAG: ForgeTag = { fp: -1, fjp: 0, fjs: 0 };
+export const isBrick = (s: McState): boolean => s.forge !== undefined && s.forge.fp < 0;
+
+/** The forge suffix a key carries, as its tag string (`f3.1.0`), or '' on an unforged key. */
+export const forgeSuffixOf = (k: StateKey): string => {
+  const i = k.indexOf(':f');
+  return i < 0 ? '' : k.slice(i + 1);
+};
 
 // Rarity is the LAST field and defaults to 'rare', so every existing call site keeps its meaning —
 // the from-item craft this model was built for is Rare throughout.
@@ -162,6 +199,9 @@ export const encodeState = (
   rarity: McRarity = 'rare',
 ): StateKey =>
   `${present}:${blocked}:${jp}:${js}:${flagged}:${RARITY_CODE[rarity]}` as StateKey;
+
+/** The BRICK state's key: an empty Rare carrying `BRICK_TAG` — decodable, so nothing that walks it breaks. */
+export const BRICK_KEY: StateKey = forgedKey(encodeState(0, 0, 0, 0, FLAG_NONE, 'rare'), BRICK_TAG);
 
 /**
  * `encodeState`, or a stand-in that rewrites the state as it encodes.
@@ -173,11 +213,22 @@ export const encodeState = (
 export type StateEncoder = typeof encodeState;
 
 export const decodeState = (k: StateKey): McState => {
-  const [present, blocked, jp, js, flagged, rar] = k.split(':').map(Number);
-  return {
+  const parts = k.split(':');
+  const [present, blocked, jp, js, flagged, rar] = parts.slice(0, 6).map(Number);
+  const forge = parts[6];
+  const base: McState = {
     present: present!, blocked: blocked!, jp: jp!, js: js!,
     flagged: flagged!, rarity: RARITY_BY_CODE[rar!]!,
   };
+  if (forge === undefined) return base;
+  const [fp, fjp, fjs] = forge.slice(1).split('.').map(Number);
+  return { ...base, forge: { fp: fp!, fjp: fjp!, fjs: fjs! } };
+};
+
+/** A state's key — `encodeState` on its fields, with its forge suffix when it carries one. */
+export const keyOf = (s: McState): StateKey => {
+  const k = encodeState(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity);
+  return s.forge === undefined ? k : forgedKey(k, s.forge);
 };
 
 /** Distribution over next states, keyed by state key. Probabilities sum to 1 (or the map is empty). */
@@ -348,11 +399,12 @@ export function enumerateStates(
 export function isAccepting(
   s: McState, slotMasks: readonly number[], spare: Spare = NO_SPARE, obstacles: ObstacleMasks = NO_OBSTACLES,
 ): boolean {
-  if (s.blocked !== 0 || s.rarity !== 'rare') return false;
+  if (s.blocked !== 0 || s.rarity !== 'rare' || isBrick(s)) return false;
   // An obstacle on the item is a mod the player did not ask for, which is what junk is — it merely
-  // also happens to block a target. So it counts against the free slots exactly as junk does.
-  const jp = s.jp + popcount(s.present & obstacles.prefix);
-  const js = s.js + popcount(s.present & obstacles.suffix);
+  // also happens to block a target. So it counts against the free slots exactly as junk does, and so
+  // does junk a Forgemark reveal fractured (`ForgeTag`), which `jp` / `js` leave out.
+  const jp = s.jp + popcount(s.present & obstacles.prefix) + (s.forge?.fjp ?? 0);
+  const js = s.js + popcount(s.present & obstacles.suffix) + (s.forge?.fjs ?? 0);
   if (jp > spare.prefixes || js > spare.suffixes) return false;
   for (const m of slotMasks) if ((s.present & m) === 0) return false;
   return true;
@@ -402,22 +454,39 @@ export function classifyStart(
   data: PatchData, item: ItemState, list: readonly McTarget[], idxOf: ReadonlyMap<string, number>,
   /** Same-side family siblings → the position each one blocks (markovSiblings.ts). */
   blocks: ReadonlyMap<string, number> = new Map(),
+  /**
+   * Read fractured mods as a Forgemark reveal's (`ForgeTag`) rather than as part of the base — true only
+   * on a craft that began with none (the replay of a Forgemark plan). A fractured target at tier is `fp`,
+   * fractured junk `fjp` / `fjs`, and a fractured roll that blocks a target is the BRICK.
+   */
+  forged = false,
 ): McState {
   let present = 0;
   let blocked = 0;
   let jp = 0;
   let js = 0;
   let flagged: FlagCode = FLAG_NONE;
+  let fp = 0;
+  let fjp = 0;
+  let fjs = 0;
+  let bricks = 0;
   const place = (arr: ItemState['prefixes'], side: 'prefix' | 'suffix'): void => {
     for (const p of arr) {
       const fromDesecration = p.desecrated === true || data.mods.get(p.modId)?.source === 'desecrated';
       const i = idxOf.get(p.modId);
+      const locked = forged && p.fractured === true;
       if (i === undefined) {
         // A different mod of a target's family blocks that target just as its own off-tier roll does.
         const sibOf = blocks.get(p.modId);
         if (sibOf !== undefined) {
           blocked |= bit(sibOf);
+          if (locked) bricks++;
           if (fromDesecration && flagged === FLAG_NONE) flagged = flagTarget(sibOf);
+          continue;
+        }
+        if (locked) {
+          if (side === 'prefix') fjp++;
+          else fjs++;
           continue;
         }
         // A fractured mod nobody asked for is part of the base, not junk: the game never removes it, so
@@ -434,12 +503,14 @@ export function classifyStart(
       const member = list[i]!.mods.find((m) => m.mod.id === p.modId) ?? list[i]!.mods[0]!;
       const tierIdx = member.mod.tiers.findIndex((tt) => tt.name === p.tierName);
       // At or above the wanted tier (or an unrecognised tier — assume fine) ⇒ present; below ⇒ blocked.
-      if (tierIdx < 0 || tierIdx >= member.minIndex) present |= bit(i);
-      else blocked |= bit(i);
+      if (tierIdx < 0 || tierIdx >= member.minIndex) { present |= bit(i); if (locked) fp |= bit(i); }
+      else { blocked |= bit(i); if (locked) bricks++; }
       if (fromDesecration && flagged === FLAG_NONE) flagged = flagTarget(i);
     }
   };
   place(item.prefixes, 'prefix');
   place(item.suffixes, 'suffix');
-  return { present, blocked, jp, js, flagged, rarity: item.rarity };
+  const s: McState = { present, blocked, jp, js, flagged, rarity: item.rarity };
+  if (bricks > 0) return decodeState(BRICK_KEY);
+  return fp === 0 && fjp === 0 && fjs === 0 ? s : { ...s, forge: { fp, fjp, fjs } };
 }

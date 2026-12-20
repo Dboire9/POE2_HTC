@@ -5,8 +5,9 @@
 import { bossOmenAllowed } from '../../engine/src/probability.ts';
 import type { ActionDef } from './markovActions.ts';
 import { createActionSpace } from './markovActions.ts';
-import type { McRarity, StateKey } from './markovState.ts';
-import { FLAG_NONE, bit, decodeState, enumerateStates, isAccepting, popcount } from './markovState.ts';
+import type { ForgeTag, McRarity, McState, StateKey } from './markovState.ts';
+import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, isAccepting, popcount } from './markovState.ts';
+import { createForgemark } from './markovForgemark.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
 
@@ -37,10 +38,10 @@ export interface CompiledAction {
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const {
     data, start, prices, level, limits, spare, pools, list, n, slotMasks, siblings, desecratedBit, conflicts, side,
-    fillCostOf, encode, onlyCanonical, restartKey, desecratable,
+    fillCostOf, encode, onlyCanonical, restartKey, desecratable, forgemarkGrades, exaltPrice,
   } = p;
-  const { actionsOf } = createActionSpace({
-    data, prices, level, pools, list, side, desecratable, encode, limits, siblings,
+  const spaceParams = {
+    data, prices, level, pools, list, side, desecratable, limits, siblings,
     junkFamilies: opts.junkFamilies !== false,
     whittling: opts.whittling ?? false,
     bossTargetable: bossOmenAllowed(start.base.category),
@@ -48,7 +49,11 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     ...(opts.restartCost === undefined
       ? {}
       : { restart: { cost: opts.restartCost, dist: new Map([[restartKey, 1]]) } }),
-  });
+  };
+  const { actionsOf } = createActionSpace({ ...spaceParams, encode });
+  // Built only where a Forgemark is in play, so every other craft keeps its lattice to the state.
+  const forge = forgemarkGrades.length === 0 ? undefined
+    : createForgemark({ ...spaceParams, grades: forgemarkGrades });
 
   // Only enumerate the rarities the craft can actually occupy. A from-item craft is Rare throughout,
   // so it keeps exactly the state space (and solve time) it had before rarity existed; a craft that
@@ -57,6 +62,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     : start.rarity === 'magic' ? ['magic', 'rare']
     : ['normal', 'magic', 'rare'];
   const allStates = enumerateStates(n, side, desecratable, rarities, conflicts, onlyCanonical, limits);
+  const unforgedCount = allStates.length;
 
   /*
    * The goal states — found by TESTING the lattice, not by naming keys.
@@ -84,6 +90,8 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   // moves no reachable value, and makes the game rule hold in the state space rather than on one path.
   const carvedMask = list.reduce((m, _, i) => (desecratedBit(i) ? m | bit(i) : m), 0);
   const goalKeys = new Set<StateKey>();
+  /** What finishing costs in a forged goal: its fractured junk fills slots `fillCostOf` counts as empty. */
+  const forgedFill = new Map<StateKey, number>();
   for (const k of allStates) {
     const st = decodeState(k);
     if (popcount(st.present & carvedMask) > 1) continue;
@@ -106,10 +114,49 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   // state. `allStates.length` is known before the loop, so progress here is genuinely linear.
   const report = opts.onProgress;
   const actionCache = new Map<StateKey, ActionDef[]>();
-  for (let i = 0; i < allStates.length; i++) {
+  for (let i = 0; i < unforgedCount; i++) {
     const key = allStates[i]!;
-    actionCache.set(key, goalKeys.has(key) ? [] : actionsOf(decodeState(key)));
-    if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: i, total: allStates.length });
+    if (goalKeys.has(key)) { actionCache.set(key, []); continue; }
+    const s = decodeState(key);
+    actionCache.set(key, forge ? [...actionsOf(s), ...forge.forgemarkActions(s)] : actionsOf(s));
+    if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: i, total: unforgedCount });
+  }
+  if (forge) {
+    // Every forged class a reveal reaches, whole: its states, its goals and its moves. A class is closed — a
+    // fractured mod never leaves — so nothing in one leads anywhere but itself and a restart.
+    const perSlot = opts.fillOnFinish ? exaltPrice ?? 0 : 0;
+    const tags = new Map<string, ForgeTag>();
+    let brick = false;
+    for (let i = 0; i < unforgedCount; i++) {
+      for (const def of actionCache.get(allStates[i]!)!) {
+        if (def.action.currency !== 'forgemark') continue;
+        for (const k of def.dist.keys()) {
+          const t = decodeState(k).forge!;
+          if (t.fp < 0) brick = true;
+          else tags.set(`${t.fp}.${t.fjp}.${t.fjs}`, t);
+        }
+      }
+    }
+    // A class with no finished item in it (fractured junk where the target leaves no free slot) is kept, not
+    // folded into the BRICK it is worth: measured 2026-12-20, folding it made the solve no faster.
+    for (const tag of tags.values()) {
+      const cls = forge.classOf(tag);
+      for (const base of enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, cls.limits)) {
+        const st = decodeState(base);
+        if ((st.present & tag.fp) !== tag.fp || (st.blocked & tag.fp) !== 0) continue;
+        const key = forgedKey(base, tag);
+        const s: McState = { ...st, forge: tag };
+        allStates.push(key);
+        const goal = popcount(s.present & carvedMask) <= 1 && isAccepting(s, slotMasks, spare, siblings.obstacles);
+        if (goal) { goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
+        actionCache.set(key, goal ? [] : cls.actionsOf(s));
+      }
+    }
+    if (brick) {
+      allStates.push(BRICK_KEY);
+      actionCache.set(BRICK_KEY, opts.restartCost === undefined ? []
+        : [{ action: { currency: 'restart', cost: opts.restartCost }, cost: opts.restartCost, dist: new Map([[restartKey, 1]]) }]);
+    }
   }
   report?.({ phase: 'actions', done: allStates.length, total: allStates.length });
 
@@ -200,7 +247,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const finishCost = new Float64Array(N);
   for (const k of goalKeys) {
     const gi = idxOfState.get(k);
-    if (gi !== undefined) { isGoalIdx[gi] = 1; finishCost[gi] = fillCostOf(decodeState(k)); }
+    if (gi !== undefined) { isGoalIdx[gi] = 1; finishCost[gi] = forgedFill.get(k) ?? fillCostOf(decodeState(k)); }
   }
   const canRestart = opts.restartCost !== undefined;
   const canReachPushForward = prob1(N, compiled, isGoalIdx, false);

@@ -144,6 +144,14 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 
 ## Game mechanics: desecration and bones
 
+- **A bone on a full side REPLACES** (the maintainer's rulings, 2026-12-21; the bones' own text says only
+  *"Desecrates a Rare Amulet, Ring or Belt"*, so this is a ruling, not a traced rule). Under a Sinistral or
+  Dextral Necromancy omen with that side full, the bone removes a non-fractured mod of that side, uniformly,
+  then adds there; with no omen on a full item it removes one from either side, uniformly, then draws across
+  the sides with room — in practice the one it freed. A side with room adds without removing, as before, and
+  an item holding a desecrated mod takes no bone at all. The removed mod may be a crafted one (the Alloy's)
+  or a present target. In a step route it is `remove` on the desecrate step (`plan.ts`).
+
 - **A Desecration needs a Rare item**, and the bone depends on the base: jawbone = weapons + quivers, rib = armour, collarbone = amulets/rings/belts. **`BONE_BY_CATEGORY` said "Amulet, Ring or Belt" in its comment for weeks while having no `Belts` entry**, and the fallthrough is `?? 'rib'` — so the day belts landed a belt would have been charged the armour bone (0.41ex against the collarbone's 4.69ex, ~11x under) and, because `bossOmenAllowed` is defined as "not rib", silently refused the boss omens the game does allow on it. A comment is not a mapping; grep the map, not the prose. Only the **Preserved** grade applies while every desecrated mod is ilvl 65 (`prices.mjs` warns if that stops being true).
 
 - **A Desecration OFFERS three modifiers and you keep one** (`DESECRATION_OFFER_COUNT`,
@@ -209,6 +217,16 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 - **Two desecrations, not one.** With a boss omen the draw is count-uniform over that boss's pool (`desecrationBossProbability` / `desecrationBossAnySideProbability`); *without* one it is weighted over the base's combined **normal ∪ desecrated** pool (`desecrationProbability`, and `desecrateAnyOutcomes` in the MDP). Armour only ever gets the second. Both planners must offer both, or a base loses the ability to desecrate entirely — that bug reported `feasible: false` for 342 of 527 desecrated mods for a day (fixed 2026-08-22).
 
 ## Game mechanics: essences
+
+- **On a FULL side, a Perfect Essence or Alloy removes from that side only** (the maintainer's ruling,
+  2026-12-21). Every Perfect Essence and every Alloy reads *"Removes a random modifier and augments a Rare
+  item with a new guaranteed modifier"* (RePoE `base_items.json`, checked 2026-12-21), so they always remove;
+  the text does not say where. Where the added mod's side is full the removal must make room there, so it is
+  uniform among that side's non-fractured mods (`perfectEssenceProbability`, `'none'`); where that side has
+  room it stays uniform over every removable mod, the Java port's rule. Until then the step planners scored
+  the full-side case as the uniform 1/(pf+sf) and the true cost refused it. It is what makes the
+  essence-cycle loop work: two fractured prefixes and a desecrated third, and an Alloy that adds a prefix
+  takes the desecrated one off for certain — an Omen of Light's job for a few exalts.
 
 - **A rolled target can be met by its ESSENCE TWIN** (2026-11-13, `essenceTwins.ts`). The data keeps an
   essence's mod apart from the rolled one (`Rings/Essence_FireResistance` beside `Rings/FireResistance`),
@@ -369,8 +387,11 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   - Rare items only, holding at least 4 modifiers. A mark holds its side's slot and counts as a modifier.
   - A desecrated modifier cannot be marked.
   - A revealed modifier lands on **either side** while that side has room (the Exalt's rule).
-  - **No repeats**: never a family already on the item, never one another mark revealed, and never the
-    family of the modifier the mark replaced.
+  - **No repeats**: never a family already on the item, never one another mark revealed. **The family of
+    the modifier a mark replaced CAN come back** — the maintainer's ruling of 2026-12-21, reversing the one
+    of 2026-12-19 that kept it out, prompted by a player's video in which a marked life prefix revealed as
+    tier-one life. Keeping a mod on the item is how a player blocks a family (a kept mana prefix blocks
+    mana); marking it does not.
   - The item is not corrupted while marked, so crafting can go on around the marks; Chaos and Annulment
     are believed to skip a mark — **unverified**, and nothing modelled in v1 depends on it.
   - Gold (the bench's cost) is ignored, and the app need not say so.
@@ -389,14 +410,16 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   fractured junk, an encoder that spells the tag onto every key (`:f<fp>.<fjp>.<fjs>`). A held fractured mod
   was always modelled that way once per solve (`resolveProblem`); here it is once per tag a reveal reaches.
   `isAccepting` counts fractured junk against the free slots. The reveal's odds are the Exalt's add
-  (`addOutcomes`) repeated, conditioned off the marked positions' families. Only where the sheet prices a
+  (`addOutcomes`) repeated, from the item without the marks — a marked position's family is back in the draw
+  (2026-12-21; until then the reveal was conditioned off it). Only where the sheet prices a
   grade, the base takes one, nothing on the item is fractured, and positions are not interchangeable
   (`encode === encodeState`: a mark names a position, and a canonical spelling may hold another than the
   real item, so the replay could not follow). Every other craft keeps its lattice to the state.
   - **One mark per move** (`FORGEMARK_MAX_MARKS = 1`), a pruning: on a Ring, a Sword and a Buckler (live sheet,
     2026-12-20) two marks moved no cost to the cent and took 1.5–2x the time.
-  - **Junk families**: the marked junk's family stays out of the reveal and fractured junk's out of every later
-    roll — on average, as all junk (`also`, `fixedJunk`). Without them the solver read 2–6% high against the
+  - **Junk families**: fractured junk's family stays out of every later roll — on average, as all junk
+    (`fixedJunk`). Until 2026-12-21 the marked junk's family was kept out of the reveal too (an `also`
+    argument, removed with the ruling); the measurement below was taken then. Without them the solver read 2–6% high against the
     replay; with them, within noise on the Sword and 1.2% high on the Buckler (docs/validation.md).
   - **Speed**: forged classes multiply the states (2,589 → 15,001 on a 3-mod Sword). Two fixes, neither moving
     an answer: phase A pins forged states at Infinity where the craft can restart (a valid upper-bound seed,
@@ -415,7 +438,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   3.8x over one mark (13x on a 6-target Sword), while a one-mark cap saved no time (the cost is the extra orderings, not the pairs).
   Gated as the true cost is (material, a priced and allowed grade, nothing fractured); the gate is speed
   only, since `leverOptions` drops an unpriced grade anyway. Alternatives from an item inherit it.
-  **Not from white**: there a mark would fall on a throwaway, whose family is unknown (TODO 37).
+  **Not from white** yet: there a mark would fall on a throwaway. The engine takes a throwaway mark since
+  2026-12-21 (it leaves the item, so its unknown family never enters the draw); the route is not built.
 - **In the Quick check** (`forgemarkRows.ts`, 2026-12-20): with an add and a sacrifice picked, one row per
   priced grade — mark the sacrifice, the odds the reveal lands the add (`stepProbability` on the step a route
   would spend). A blocked basic row says which rule refused it; a Greater/Perfect row that cannot land is

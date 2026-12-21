@@ -292,7 +292,7 @@ export interface ActionSpaceParams {
 export function createActionSpace(params: ActionSpaceParams): {
   actionsOf: (s: McState) => ActionDef[];
   /** One weighted add at `floor`, both sides — the draw a Forgemark reveal repeats (markovForgemark.ts). */
-  addOutcomes: (s: McState, floor: number, also?: { readonly prefix: number; readonly suffix: number }) => Dist;
+  addOutcomes: (s: McState, floor: number) => Dist;
 } {
   const {
     data, prices, level, pools, list, side, desecratable, policy, bossTargetable, restart,
@@ -401,8 +401,6 @@ export function createActionSpace(params: ActionSpaceParams): {
     /** Rarity the item ends at. Same as it started for an Exalt/Augment; 'magic' for a Transmute,
      *  'rare' for a Regal — those two convert as they add, which is also what opens the extra slots. */
     into: McRarity = s.rarity,
-    /** Junk families out of the draw beyond the item's: a Forgemark reveal's marked junk (markovForgemark.ts). */
-    also?: { readonly prefix: number; readonly suffix: number },
   ): Dist => {
     const prefixOpen = constrainTo !== 'suffix' && prefixOpenIn(s, into);
     const suffixOpen = constrainTo !== 'prefix' && suffixOpenIn(s, into);
@@ -424,8 +422,8 @@ export function createActionSpace(params: ActionSpaceParams): {
       const junk = Math.max(0, total - positionWeight[sd]);
       return total - Math.min(junk, junkHeld * junkFamilyWeight(sd, floor));
     };
-    const prefTotal = sideTotal('prefix', prefixOpen, s.jp + fixedJunk.prefix + (also?.prefix ?? 0));
-    const sufTotal = sideTotal('suffix', suffixOpen, s.js + fixedJunk.suffix + (also?.suffix ?? 0));
+    const prefTotal = sideTotal('prefix', prefixOpen, s.jp + fixedJunk.prefix);
+    const sufTotal = sideTotal('suffix', suffixOpen, s.js + fixedJunk.suffix);
     const grand = prefTotal + sufTotal;
     const out: Dist = new Map();
     if (grand <= 0) return out;
@@ -1016,5 +1014,5 @@ export function createActionSpace(params: ActionSpaceParams): {
     return acts;
   };
 
-  return { actionsOf, addOutcomes: (s, floor, also) => addOutcomes(s, floor, undefined, s.rarity, also) };
+  return { actionsOf, addOutcomes: (s, floor) => addOutcomes(s, floor, undefined, s.rarity) };
 }

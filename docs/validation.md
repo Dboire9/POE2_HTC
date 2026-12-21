@@ -6012,4 +6012,28 @@ Forgemarks off (no block) → on; any-tier targets, no free slots, no clock. Bes
 
 Every route the frontier kept on these crafts spends a Forgemark. The largest craft is 2.3x slower; the app's
 route clock (`ITEM_PLAN_SHARE`) caps it and says "stopped early" where it bites. Hand-computed odds (4/22 and
-29/884) are pinned in `fromItemForgemark.test.ts`.
+29/884, then; 4/28 and 4/29·1/25 + 1/29·4/28 since the 2026-12-21 ruling below) are pinned in
+`fromItemForgemark.test.ts`. The table predates that ruling: a reveal can now roll the replaced family, so
+these chances read slightly high against today's engine.
+
+## The essence-cycle rulings (2026-12-21) — rulings, not observations
+
+A player's video crafted Spirit amulets with a loop the app could not price: two Forgemarked (fractured)
+prefixes, a bone on the third, and on a miss an Alloy that adds a prefix — forced to remove the desecrated
+mod, the one removable prefix — then a Sinistral Necromancy bone again on the full prefix side. The
+maintainer settled three rules from it; none is traced to game text, so each stays a ruling until checked:
+
+- **A Forgemark reveal can roll the replaced mod's family** (reverses 2026-12-19). On the synthetic Ring of
+  `markovForgemark.test.ts` the Forgemark's saving fell from over half the cost to ~12% (193 against 218),
+  because that pool's junk is heavy; solver and replay still agree (the replay test fails if only one side
+  carries the old rule — mutation-checked).
+- **A Perfect Essence or Alloy adding to a full side removes from that side only.** RePoE's text, checked
+  2026-12-21: *"Removes a random modifier and augments a Rare item with a new guaranteed modifier"* — always
+  a removal, its side unstated. No golden fixture, Java differential or Craft of Exile cross-check moved: none
+  exercised a full add side. One hand-computed plan test moved, 1/4 → 1/3 (`plan.test.ts`).
+- **A bone on a full side replaces** — under a Necromancy omen from that side, with none from either side,
+  uniformly among the non-fractured mods. The bones' text says nothing of removal.
+
+**Sanity check to run once the true cost plays the loop**: the video's estimate, about 1 in 20 to 25 per try
+for Spirit T2+ at about half a divine a try.
+

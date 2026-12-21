@@ -49,3 +49,32 @@ describe('fractured mods — perfect essence removal', () => {
     expect(perfectEssenceProbability(emptyData, it2, 'prefix', 'P1')).toBe(0);
   });
 });
+
+// A FULL add side (ruling 2026-12-21): the essence or Alloy can only make room there, so it removes from
+// that side alone. The essence-cycle loop rests on it — two fractured prefixes and a desecrated third, and
+// an Alloy that adds a prefix takes the desecrated one off for certain.
+describe('perfect essence on a FULL add side removes from that side only', () => {
+  const full: ItemState = {
+    base: dummyBase, level: 100, rarity: 'rare',
+    prefixes: [p('P1', true), p('P2', true), p('D')], suffixes: [p('S1'), p('S2'), p('S3')],
+  };
+  it('the one removable prefix goes for certain (1, not the uniform 1/4)', () => {
+    expect(perfectEssenceProbability(emptyData, full, 'prefix', 'D')).toBeCloseTo(1, 12);
+  });
+  it('a suffix is never the one a prefix essence removes there', () => {
+    expect(perfectEssenceProbability(emptyData, full, 'prefix', 'S1')).toBe(0);
+  });
+  it('two removable mods on the full side split evenly (1/2)', () => {
+    const two: ItemState = { ...full, prefixes: [p('P1', true), p('P2'), p('D')] };
+    expect(perfectEssenceProbability(emptyData, two, 'prefix', 'D')).toBeCloseTo(1 / 2, 12);
+  });
+  it('a side with room keeps the uniform removal over every removable mod', () => {
+    // Suffixes S1 S2 | prefixes P1(fr) P2(fr) D: the suffix side has room, so 1/(pf+sf) = 1/3.
+    const room: ItemState = { ...full, suffixes: [p('S1'), p('S2')] };
+    expect(perfectEssenceProbability(emptyData, room, 'suffix', 'D')).toBeCloseTo(1 / 3, 12);
+  });
+  it('nothing removable on the full side: 0', () => {
+    const locked: ItemState = { ...full, prefixes: [p('P1', true), p('P2', true), p('P3', true)] };
+    expect(perfectEssenceProbability(emptyData, locked, 'prefix', 'S1')).toBe(0);
+  });
+});

@@ -50,10 +50,10 @@ const onlyStep = (steps: readonly PlanStep[]) => {
 };
 
 describe('Forgemarks in the held-item step routes (fromItem.ts)', () => {
-  it('marks a junk mod and aims the reveal at the missing target (P = 4/22, hand-computed)', () => {
+  it('marks a junk mod and aims the reveal at the missing target (P = 4/28, hand-computed)', () => {
     // Held J2 J1 / B K1; want A and B. Leave J2 and K1 (one free slot each side), mark J1, reveal.
-    // The reveal rolls onto J2 / B K1 and never the family on the item nor J1's, the mod it replaced:
-    // A 4 + J3 6 + K2 6 + K3 6 = 22, so P(A) = 4/22.
+    // The reveal rolls onto J2 / B K1, never a family still on the item — but J1, the mod it replaced, can
+    // come back (ruling 2026-12-21): A 4 + J1 6 + J3 6 + K2 6 + K3 6 = 28, so P(A) = 4/28.
     const start = rare(['J2', 'J1'], ['B', 'K1']);
     const targets: TierTarget[] = [{ modId: 'A' }, { modId: 'B' }];
     const r = optimizeFromItem(data, prices, start, targets, { spare: { prefixes: 1, suffixes: 1 } });
@@ -63,14 +63,14 @@ describe('Forgemarks in the held-item step routes (fromItem.ts)', () => {
     const step = onlyStep(plan!.steps);
     expect(step.marks).toEqual(['J1']);
     expect(step.adds.map((t) => t.modId)).toEqual(['A']);
-    expect(plan!.probability).toBeCloseTo(4 / 22, 12);
+    expect(plan!.probability).toBeCloseTo(4 / 28, 12);
     // One basic Gold Forgemark, priced once.
     expect(plan!.cost.perAttempt).toBeCloseTo(1, 12);
   });
 
-  it('reveals two marks at once, each aimed at a target (P = 29/884, hand-computed)', () => {
-    // Held J2 J1 / K2 K1; want A and B. Mark J1 and K1; the two draws roll onto J2 / K2, never J1 J2 K1 K2:
-    // A 4 + J3 6 + B 1 + K3 6 = 17. P(A then B) = 4/17 · 1/13, P(B then A) = 1/17 · 4/16.
+  it('reveals two marks at once, each aimed at a target (P = 4/29·1/25 + 1/29·4/28, hand-computed)', () => {
+    // Held J2 J1 / K2 K1; want A and B. Mark J1 and K1; the two draws roll onto J2 / K2, never J2 or K2:
+    // A 4 + J1 6 + J3 6 + B 1 + K1 6 + K3 6 = 29. P(A then B) = 4/29 · 1/25, P(B then A) = 1/29 · 4/28.
     const start = rare(['J2', 'J1'], ['K2', 'K1']);
     const targets: TierTarget[] = [{ modId: 'A' }, { modId: 'B' }];
     const r = optimizeFromItem(data, prices, start, targets, { spare: { prefixes: 1, suffixes: 1 } });
@@ -79,7 +79,7 @@ describe('Forgemarks in the held-item step routes (fromItem.ts)', () => {
     expect(plan).toBeDefined();
     const step = onlyStep(plan!.steps);
     expect([...step.marks].sort()).toEqual(['J1', 'K1']);
-    expect(plan!.probability).toBeCloseTo(4 / 17 / 13 + 1 / 17 / 4, 12);
+    expect(plan!.probability).toBeCloseTo(4 / 29 / 25 + 1 / 29 / 7, 12);
     // Two marks spend two Forgemarks.
     expect(plan!.cost.perAttempt).toBeCloseTo(2, 12);
   });

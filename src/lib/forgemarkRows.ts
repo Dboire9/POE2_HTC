@@ -4,7 +4,6 @@
 import type { ItemState, Mod, PatchData } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import { stepProbability } from '../../packages/engine/src/plan.ts';
-import { familiesOf } from '../../packages/engine/src/pool.ts';
 import { FORGEMARK_MIN_MODS, forgemarkMaterialFor } from '../../packages/engine/src/probability.ts';
 import { currencyKey, type Prices } from '../../packages/optimizer/src/cost.ts';
 import { addBlockedReason, forgemarkName } from './engineMap.ts';
@@ -42,9 +41,6 @@ export function forgemarkRows(
     if (marked === undefined) return `${text(remove)} isn’t on the item`;
     if (marked.desecrated === true || markedMod?.source === 'desecrated') return 'a desecrated mod can’t be marked';
     if (add.source !== 'normal') return 'a reveal only rolls ordinary mods';
-    if (markedMod && familiesOf(markedMod).some((f) => familiesOf(add).includes(f))) {
-      return 'a reveal never rolls the family of the mod it replaces';
-    }
     return addBlockedReason(data, state, add);
   };
   const detail = `marks ${text(remove)}; the reveal aims for ${text(add.id)}, fractured`;

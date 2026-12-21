@@ -15,10 +15,10 @@
 //   • marking and revealing is ONE move — nothing is crafted between the two;
 //   • present targets are never marked — only junk and blocked positions;
 //   • one grade per move, and at most `FORGEMARK_MAX_MARKS` marks.
-// APPROXIMATIONS:
-//   • a marked junk mod's family is excluded from the reveal in the game; the lattice does not know which
-//     family that is, so it goes back in the draw — the same blindness as every junk mod (`junkFamilies`);
-//   • fractured junk keeps no family out of later rolls, for the same reason.
+// A marked mod's family goes back into the reveal's draw — the game's rule (the maintainer's, 2026-12-21,
+// reversing 2026-12-19), so a marked junk mod or blocked position needs no special case.
+// APPROXIMATION: fractured junk keeps no family out of later rolls — the lattice does not know which family
+// it is, the same blindness as every junk mod (`junkFamilies`).
 //
 // THE BRICK RULE (the maintainer's, 2026-12-19). A reveal that lands a target BELOW its tier fractures it
 // there for good — no route finishes the craft. Where the craft can be begun again (from white, or a
@@ -108,13 +108,12 @@ export function createForgemark(params: ForgemarkParams): {
       const next: Dist = new Map();
       for (const [key, p] of frontier) {
         const st = decodeState(key);
-        // The marked positions' families are out of the draw: condition on not drawing them.
+        // A marked position's family CAN come back (ruling 2026-12-21): it left the item with its mark, so
+        // the draw is the plain add from the state without it — landing it at its tier is a hit, below a brick.
         const kept: [StateKey, McState, number][] = [];
         let mass = 0;
-        for (const [toKey, q] of raw.addOutcomes(st, floor, { prefix: a, suffix: b })) {
-          const to = decodeState(toKey);
-          if (((to.present | to.blocked) & ~(st.present | st.blocked) & marks) !== 0) continue;
-          kept.push([toKey, to, q]);
+        for (const [toKey, q] of raw.addOutcomes(st, floor)) {
+          kept.push([toKey, decodeState(toKey), q]);
           mass += q;
         }
         if (mass <= 0) return null;

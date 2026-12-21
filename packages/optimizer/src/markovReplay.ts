@@ -196,7 +196,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     }
     let it: ItemState = { ...item, prefixes: item.prefixes.filter((p) => !marked.includes(p)), suffixes: item.suffixes.filter((p) => !marked.includes(p)) };
     for (let k = 0; k < marked.length; k++) {
-      const next = add(it, FORGEMARK_FLOOR[a.strength], undefined, 'rare', { marked });
+      const next = add(it, FORGEMARK_FLOOR[a.strength], undefined, 'rare', true);
       if (!next) return 'nothing-rolls';
       it = next;
     }
@@ -554,10 +554,11 @@ const weightsAt = (floor: number): Float64Array => {
  */
 const add = (
   item: ItemState, floor: number, side: AffixType | undefined, into: Rarity,
-  /** A Forgemark reveal: the marked mods' families stay out of the draw, and what lands is fractured. */
-  reveal?: { readonly marked: readonly PlacedMod[] },
+  /** A Forgemark reveal: what lands is fractured. The marked mods have left the item, so their families
+   *  CAN come back (the maintainer's ruling, 2026-12-21) — the draw is the plain one. */
+  reveal?: true,
 ): ItemState | undefined => {
-  const onItem = reveal ? [...item.prefixes, ...item.suffixes, ...reveal.marked] : [...item.prefixes, ...item.suffixes];
+  const onItem = [...item.prefixes, ...item.suffixes];
   for (const p of onItem) {
     for (const f of famsOfPlaced(p.modId)) {
       if (f >= occupied.length) { const grown = new Uint8Array(f * 2 + 16); grown.set(occupied); occupied = grown; }

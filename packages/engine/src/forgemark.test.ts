@@ -1,5 +1,6 @@
 // Forgemarks (Conquerors of Wraeclast reforging): mark mods, reveal them all at once into FRACTURED mods
-// from the normal pool. poe2db `/us/Forgemarks` plus the maintainer's rulings of 2026-12-19 — see
+// from the normal pool. poe2db `/us/Forgemarks` plus the maintainer's rulings of 2026-12-19 and 2026-12-21
+// (a reveal CAN roll the family of the mod a mark replaced) — see
 // engineering-notes "Game mechanics: Forgemarks".
 //
 // Hand-computed against a tiny synthetic pool, as greaterExalt.test.ts is: every expectation is written
@@ -45,41 +46,41 @@ const t = (modId: string, minTierIndex?: number) => (minTierIndex === undefined 
 const four = item(['P1', 'P2'], ['S1', 'S2']);
 
 describe('Forgemark reveal — one mark', () => {
-  it('draws from the normal pool minus the item’s families AND the replaced mod’s family', () => {
-    // Mark P1. Held: P2, S1, S2. P1 left the item, but the reveal never rolls its family back (ruling).
-    // Pool: P3 500 + P4 250 + S3 150 + S4 350 = 1250.
-    expect(forgemarkProbability(data, four, ['P1'], [t('P3')])).toBeCloseTo(500 / 1250, 12);
+  it('draws from the normal pool minus the families still on the item', () => {
+    // Mark P1. Held: P2, S1, S2. Pool: P1 300 + P3 500 + P4 250 + S3 150 + S4 350 = 1550.
+    expect(forgemarkProbability(data, four, ['P1'], [t('P3')])).toBeCloseTo(500 / 1550, 12);
   });
 
-  it('never rolls the replaced mod back — P1 itself scores 0', () => {
-    // Its family is free on the item after the mark comes off, so only the ruling keeps it out.
-    expect(forgemarkProbability(data, four, ['P1'], [t('P1')])).toBe(0);
+  it('CAN roll the replaced mod back (ruling 2026-12-21) — P1 itself scores its weight', () => {
+    // P1 left the item with its mark, so its family is free again.
+    expect(forgemarkProbability(data, four, ['P1'], [t('P1')])).toBeCloseTo(300 / 1550, 12);
   });
 
   it('lands on EITHER side while that side has room — a marked prefix can reveal a suffix', () => {
-    expect(forgemarkProbability(data, four, ['P1'], [t('S3')])).toBeCloseTo(150 / 1250, 12);
+    expect(forgemarkProbability(data, four, ['P1'], [t('S3')])).toBeCloseTo(150 / 1550, 12);
   });
 
   it('a full side is out of the draw', () => {
     // P1 P2 P3 | S1. Mark S1: the prefix side holds three, so P4 can never land, and the suffix pool is
-    // S2 400 + S3 150 + S4 350 = 900 (S1 excluded as the replaced mod).
+    // S1 100 + S2 400 + S3 150 + S4 350 = 1000.
     const full = item(['P1', 'P2', 'P3'], ['S1']);
     expect(forgemarkProbability(data, full, ['S1'], [t('P4')])).toBe(0);
-    expect(forgemarkProbability(data, full, ['S1'], [t('S3')])).toBeCloseTo(150 / 900, 12);
+    expect(forgemarkProbability(data, full, ['S1'], [t('S3')])).toBeCloseTo(150 / 1000, 12);
   });
 });
 
 describe('Forgemark reveal — several marks, revealed at once', () => {
   it('sums both orders and never repeats a family between the draws', () => {
-    // Mark P1 and S1. Held: P2, S2. Pool: P3 500 + P4 250 + S3 150 + S4 350 = 1250.
-    const expected = (500 / 1250) * (150 / (1250 - 500)) + (150 / 1250) * (500 / (1250 - 150));
+    // Mark P1 and S1. Held: P2, S2. Pool: P1 300 + P3 500 + P4 250 + S1 100 + S3 150 + S4 350 = 1650.
+    const expected = (500 / 1650) * (150 / (1650 - 500)) + (150 / 1650) * (500 / (1650 - 150));
     expect(forgemarkProbability(data, four, ['P1', 'S1'], [t('P3'), t('S3')])).toBeCloseTo(expected, 12);
   });
 
   it('two marks for one target: the target may come on either draw', () => {
-    // P3 first: 500/1250. Else one of the other three first, then P3 out of what is left.
-    const expected = 500 / 1250
-      + (250 / 1250) * (500 / 1000) + (150 / 1250) * (500 / 1100) + (350 / 1250) * (500 / 900);
+    // P3 first: 500/1650. Else one of the other five first, then P3 out of what is left.
+    const expected = 500 / 1650
+      + (300 / 1650) * (500 / 1350) + (250 / 1650) * (500 / 1400) + (100 / 1650) * (500 / 1550)
+      + (150 / 1650) * (500 / 1500) + (350 / 1650) * (500 / 1300);
     expect(forgemarkProbability(data, four, ['P1', 'S1'], [t('P3')])).toBeCloseTo(expected, 12);
   });
 });
@@ -90,7 +91,7 @@ describe('Forgemark grades and tier targets', () => {
   const d = withMods([hiLo]);
 
   it('a target landing below its tier is a failure: only the high roll counts, out of the full pool', () => {
-    expect(forgemarkProbability(d, four, ['P1'], [t('P3', 1)])).toBeCloseTo(200 / 1250, 12);
+    expect(forgemarkProbability(d, four, ['P1'], [t('P3', 1)])).toBeCloseTo(200 / 1550, 12);
   });
 
   it('a Greater Forgemark (floor 35) takes every lower tier out of the pool', () => {
@@ -133,9 +134,10 @@ describe('Forgemark — what it refuses', () => {
     expect(forgemarkProbability(data, four, [], [t('P3')])).toBe(0);
   });
 
-  it('refuses a throwaway — its family is unknown, so the no-repeat rule could not hold', () => {
+  it('marks a throwaway: it leaves the item, so its unknown family never enters the draw', () => {
+    // Held: P2, S1, S2. Pool: P1 300 + P3 500 + P4 250 + S3 150 + S4 350 = 1550.
     const tw = item([placed('throwaway:1', { throwaway: true }), 'P2'], ['S1', 'S2']);
-    expect(forgemarkProbability(data, tw, ['throwaway:1'], [t('P3')])).toBe(0);
+    expect(forgemarkProbability(data, tw, ['throwaway:1'], [t('P3')])).toBeCloseTo(500 / 1550, 12);
   });
 
   it('refuses a base no Forgemark fits', () => {
@@ -149,7 +151,7 @@ describe('Forgemark as a plan step', () => {
   it('leaves the revealed mods FRACTURED at the tier asked, with the marks gone', () => {
     const steps = [{ currency: 'forgemark' as const, marks: ['P1'], adds: [t('P3')] }];
     const r = evaluatePlanFrom(data, four, steps);
-    expect(r.total).toBeCloseTo(500 / 1250, 12);
+    expect(r.total).toBeCloseTo(500 / 1550, 12);
     const after = planStates(data, four, [...steps, { currency: 'annul' as const, remove: 'P2' }])[1]!;
     expect(after.prefixes.map((p) => p.modId)).toEqual(['P2', 'P3']);
     expect(after.prefixes.find((p) => p.modId === 'P3')?.fractured).toBe(true);
@@ -194,7 +196,7 @@ describe('FORGEMARK_BY_CATEGORY — which material each shipped base takes', () 
 
 // ── Monte-Carlo, on the SHIPPED data ─────────────────────────────────────────────────────────────
 // Samples the RULE from its description — remove the marked mods, then draw one per mark from the
-// normal pool, families excluded (held, replaced, and between draws), each side capped — sharing no
+// normal pool, families excluded (held, and between draws), each side capped — sharing no
 // code with `forgemarkProbability`, so a bug in it cannot agree with itself.
 describe('forgemarkProbability — matches Monte-Carlo on a shipped Ring', () => {
   const shipped = loadPatch(SHIPPED_PATCH_DIR);
@@ -219,7 +221,7 @@ describe('forgemarkProbability — matches Monte-Carlo on a shipped Ring', () =>
   const sim = (rng: () => number, marks: string[], floor: number): Set<string> => {
     const keepP = held.prefixes.map((p) => p.modId).filter((id) => !marks.includes(id));
     const keepS = held.suffixes.map((p) => p.modId).filter((id) => !marks.includes(id));
-    const occ = new Set([...keepP, ...keepS, ...marks].flatMap((id) => familiesOf(shipped.mods.get(id)!)));
+    const occ = new Set([...keepP, ...keepS].flatMap((id) => familiesOf(shipped.mods.get(id)!)));
     const entry = (id: string, side: 'p' | 's') => ({ id, side, fam: familiesOf(shipped.mods.get(id)!), w: modTierWeight(shipped.mods.get(id)!, floor, LEVEL, 0) });
     const P = rings.pools.normal.prefixes.map((id) => entry(id, 'p')).filter((x) => x.w > 0);
     const S = rings.pools.normal.suffixes.map((id) => entry(id, 's')).filter((x) => x.w > 0);

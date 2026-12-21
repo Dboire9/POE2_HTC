@@ -73,7 +73,9 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
     const without = markovFromItem(data, noForgemarks, held, any, opts);
     expect(withFm.bound).toBe('exact');
     expect(without.bound).toBe('exact');
-    expect(withFm.expectedCost).toBeLessThan(without.expectedCost * 0.5);
+    // About 0.88 of the cost without (193 against 218). It was under half while the reveal kept the marked
+    // junk's family out of the draw; since 2026-12-21 that family can come back, and this pool's junk is heavy.
+    expect(withFm.expectedCost).toBeLessThan(without.expectedCost * 0.95);
     expect([...withFm.policy.values()].some((a) => a.currency === 'forgemark')).toBe(true);
   });
 

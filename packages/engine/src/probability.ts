@@ -388,12 +388,9 @@ export interface DrawTarget {
  */
 function multiDrawProbability(
   data: PatchData, item: ItemState, targets: readonly DrawTarget[], draws: number,
-  opts: { floor?: number; exclude?: ReadonlySet<string> } = {},
+  opts: { floor?: number } = {},
 ): number {
   const floor = opts.floor ?? 0;
-  // Families the roll may not land on although the item no longer holds them — a Forgemark's reveal never
-  // rolls the family of the mod its mark replaced (`forgemarkProbability`). Empty for every other caller.
-  const exclude = opts.exclude ?? new Set<string>();
   // The ITEM's per-side limits, not a constant: a socketed rune can allow a fourth suffix, and a side
   // that is full stops being offered for the rest of the draw.
   const limits = limitsOf(item.base);
@@ -413,7 +410,7 @@ function multiDrawProbability(
         w: modTierWeight(m, floor, cap, 0),
         good: modTierWeight(m, floor, cap, goodOf.get(id) ?? 0),
       };
-    }).filter((x) => x.w > 0 && !x.families.some((f) => held.has(f) || exclude.has(f)));
+    }).filter((x) => x.w > 0 && !x.families.some((f) => held.has(f)));
   const pre = build(item.base.pools.normal.prefixes, 'prefix');
   const suf = build(item.base.pools.normal.suffixes, 'suffix');
   const reachable = new Map([...pre, ...suf].map((x) => [x.id, x]));
@@ -511,15 +508,15 @@ export const FORGEMARK_MIN_MODS = 4;
  * A reveal is `marks.length` draws onto the item WITHOUT the marked mods (a mark holds its slot until then,
  * and the reveal fills it), from the normal pool at the grade's floor (`FORGEMARK_FLOOR`) — the very
  * recursion Alchemy and the Greater Exaltation omen use, so a revealed mod lands on either side while that
- * side has room and never repeats a family. On top of that it never rolls the family of a mod a mark
- * REPLACED (the maintainer's ruling, 2026-12-19), which is what `exclude` carries.
+ * side has room and never repeats a family. A mod a mark REPLACED is off the item by then, so its family
+ * CAN come back (the maintainer's ruling, 2026-12-21, reversing the 2026-12-19 one that kept it out).
  *
  * What it reveals is fractured — `applyStep` (plan.ts) leaves it so; the odds do not depend on that.
  *
  * 0 for whatever the game or the rulings refuse: a base no Forgemark fits, an item that is not Rare, holds
  * fewer than `FORGEMARK_MIN_MODS` modifiers or already a fractured one, a mark that is not on the item, is
- * named twice or is desecrated. A THROWAWAY cannot be marked here either: its family is unknown, so the
- * exclusion above could not be honoured exactly.
+ * named twice or is desecrated. A THROWAWAY can be marked: it leaves the item before the reveal, so its
+ * unknown family never enters the draw.
  */
 export function forgemarkProbability(
   data: PatchData, item: ItemState, marks: readonly string[], targets: readonly DrawTarget[], opts: CurrencyOptions = {},
@@ -529,13 +526,11 @@ export function forgemarkProbability(
   const placed = [...item.prefixes, ...item.suffixes];
   if (placed.length < FORGEMARK_MIN_MODS || placed.some((p) => p.fractured === true)) return 0;
   if (marks.length === 0 || new Set(marks).size !== marks.length) return 0;
-  const exclude = new Set<string>();
   for (const id of marks) {
     const p = placed.find((x) => x.modId === id);
-    if (!p || p.throwaway === true) return 0;
-    const mod = resolveMod(data, id);
-    if (p.desecrated === true || mod.source === 'desecrated') return 0;
-    for (const f of familiesOf(mod)) exclude.add(f);
+    if (!p) return 0;
+    if (p.throwaway === true) continue; // a placeholder: never desecrated, and its family leaves with it
+    if (p.desecrated === true || resolveMod(data, id).source === 'desecrated') return 0;
   }
   for (const t of targets) {
     const mod = data.mods.get(t.modId);
@@ -546,7 +541,6 @@ export function forgemarkProbability(
   const revealedOnto: ItemState = { ...item, prefixes: keep(item.prefixes), suffixes: keep(item.suffixes) };
   return multiDrawProbability(data, revealedOnto, targets, marks.length, {
     floor: FORGEMARK_FLOOR[opts.currencyTier ?? 'base'],
-    exclude,
   });
 }
 
@@ -560,7 +554,9 @@ export type EssenceOmen = 'none' | 'sinistral' | 'dextral';
  * component. Faithful port of `EssenceProbability.ComputePercentageEssence` (pf/sf = prefix/suffix
  * counts *before* the essence):
  *
- *   none      → 1/pf if the essence adds a prefix and the item has no suffixes (sf===0, pf!==0);
+ *   none      → when the essence's own side is FULL, 1/pf (prefix essence) or 1/sf, and 0 for a mod on the
+ *               other side (ruling 2026-12-21 — not in the Java port);
+ *               1/pf if the essence adds a prefix and the item has no suffixes (sf===0, pf!==0);
  *               1/sf symmetrically for a suffix essence with no prefixes; otherwise 1/(pf+sf)
  *   sinistral → 1/pf, but 0 unless the removed mod is a prefix
  *   dextral   → 1/sf, but 0 unless the removed mod is a suffix
@@ -585,6 +581,17 @@ export function perfectEssenceProbability(
   const sf = item.suffixes.filter((p) => !p.fractured).length;
   switch (opts.omen ?? 'none') {
     case 'none': {
+      // A FULL add side: the essence can only make room there, so it removes from that side alone,
+      // uniformly among its removable mods (the maintainer's ruling, 2026-12-21; the item text says only
+      // "Removes a random modifier"). This is what lets an Alloy take the one desecrated prefix off an item
+      // whose other two prefixes are fractured — certain, where the uniform draw below would say 1/(pf+sf).
+      const lim = limitsOf(item.base);
+      const addFull = essenceType === 'prefix' ? item.prefixes.length >= lim.prefixes : item.suffixes.length >= lim.suffixes;
+      if (addFull) {
+        const onAdd = essenceType === 'prefix' ? onPrefix : onSuffix;
+        const n = essenceType === 'prefix' ? pf : sf;
+        return onAdd && n > 0 ? 1 / n : 0;
+      }
       if (essenceType === 'prefix' && sf === 0 && pf !== 0) return 1 / pf;
       if (essenceType === 'suffix' && pf === 0 && sf !== 0) return 1 / sf;
       return pf + sf > 0 ? 1 / (pf + sf) : 0;

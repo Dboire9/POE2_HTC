@@ -55,7 +55,10 @@ export type PlanStep =
   // lowest-level modifier) instead of uniform. `constrainTo` is a different axis and tunes the ADD.
   | ({ currency: 'chaos'; remove: string; constrainTo?: AffixType; omen?: ChaosOmen } & AddFields)
   | { currency: 'annul'; remove: string; omen?: AnnulOmen }
-  | { currency: 'desecrate'; add: string; boss?: DesecrationBossOmen; constrainTo?: AffixType }
+  // `remove`: the bone REPLACES (ruling 2026-12-21). On a full side — the omen's side under a Necromancy
+  // omen, the whole item without one — the bone first removes a random non-fractured mod there, then adds.
+  // A step names which mod it counts on losing; legal only where the removal is forced.
+  | { currency: 'desecrate'; add: string; boss?: DesecrationBossOmen; constrainTo?: AffixType; remove?: string }
   // A non-perfect essence forcing its guaranteed mod onto an open slot (deterministic, P=1).
   // `essenceTier` selects the essence level (index into the mod's level-tiers; default lowest);
   // `essenceLevel` is that level's label (lesser/normal/greater) for pricing.
@@ -166,6 +169,26 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
         step.omen ? { ...addOpts(step), omen: step.omen } : addOpts(step));
     case 'annul': return annulProbability(data, state, step.remove, step.omen ? { omen: step.omen } : {});
     case 'desecrate': {
+      if (step.remove !== undefined) {
+        // The replace (ruling 2026-12-21): only where the bone has no room to add — the omen's side full,
+        // or every side full without an omen. It removes uniformly among the non-fractured mods there,
+        // then the draw runs on what is left, which then has room only where the removal freed it.
+        if (state.rarity !== 'rare') return 0;
+        // An item holds at most one desecrated mod: while it does, no bone (that is why the loop needs
+        // an Alloy to take it off first).
+        const carved = (m: PlacedMod) => m.desecrated === true || data.mods.get(m.modId)?.source === 'desecrated';
+        if ([...state.prefixes, ...state.suffixes].some(carved)) return 0;
+        const full = step.constrainTo === 'prefix' ? prefixesFull(state)
+          : step.constrainTo === 'suffix' ? suffixesFull(state)
+            : prefixesFull(state) && suffixesFull(state);
+        if (!full) return 0;
+        const from = step.constrainTo === 'prefix' ? state.prefixes
+          : step.constrainTo === 'suffix' ? state.suffixes : [...state.prefixes, ...state.suffixes];
+        const removable = from.filter((m) => m.fractured !== true);
+        if (!removable.some((m) => m.modId === step.remove)) return 0;
+        const { remove, ...draw } = step;
+        return (1 / removable.length) * stepProbability(data, removeMod(state, remove), draw);
+      }
       // A desecration acts on a RARE item and adds a mod to an OPEN slot of its side (family free). The
       // boss-omen primitive is count-uniform and doesn't gate rarity/slot/family (it mirrors Java's
       // narrow model), so the plan layer enforces legality here — mirroring the perfect-essence case.
@@ -280,7 +303,8 @@ function applyStep(data: PatchData, state: ItemState, step: PlanStep): ItemState
     // `minTierIndex` is the worst tier that still satisfies the target, so the walk never flatters a
     // plan: a lower placed level makes the mod MORE likely to be the one Whittling takes.
     // A Desecration carries no tier target — the bone offers what it offers — so it keeps tier 0.
-    case 'desecrate': return addMod(data, state, step.currency, step.add);
+    case 'desecrate':
+      return addMod(data, step.remove === undefined ? state : removeMod(state, step.remove), step.currency, step.add);
     default: return addMod(data, state, step.currency, step.add, step.minTierIndex ?? 0);
   }
 }

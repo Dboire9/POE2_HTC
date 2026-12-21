@@ -3,7 +3,6 @@ import { Card } from '../../components/ui/card';
 import { Spinner } from '../../components/ui/spinner';
 import { decodeWorkspace, getWorkspace, renamedNote, setWorkspace, useMode } from '../../lib/workspace';
 import { toast } from 'sonner';
-import StreamerGear, { DEFAULT_ROUTES, type GearRoutes } from './StreamerGear';
 import ItemActions from './ItemActions';
 import WorkerBlockedNotice from './WorkerBlockedNotice';
 // Lazy, like the guide: the Tablets tab brings its own data (weights, trade ids, the curated list) and
@@ -30,8 +29,6 @@ const EngineLab: React.FC = () => {
   const lab = useLabCraft(engine);
   const [mode, setMode] = useMode();
   const { forgetStarter } = lab;
-  // A craft sent here from Streamer gear is priced on the trade market, whatever the Lab held before.
-  const gearRoutes: GearRoutes = { ...DEFAULT_ROUTES, scratch: (goal) => { forgetStarter(); DEFAULT_ROUTES.scratch(goal); } };
 
   // A shared link wins over whatever was saved locally — you clicked it expecting to see that item —
   // but never silently: the previous workspace is snapshotted so the toast can put it back.
@@ -130,27 +127,10 @@ const EngineLab: React.FC = () => {
             New
           </span>
         </button>
-        {/* Browsing gear is not crafting, so it gets its own tab rather than a third panel stacked
-            above the Item tab's pickers. Picking an item there lands on `I have an item`. */}
-        <button
-          className={`${tabCls(mode === 'gear')} ${FOCUS_RING}`}
-          onClick={() => setMode('gear')}
-          aria-pressed={mode === 'gear'}
-        >
-          Streamer gear
-          {/* Marked BETA because it ships unfinished, on purpose: a few streamers, a weekly
-              snapshot (refresh-streamers.yml), and reads that are approximate in named places (Sanctified rolls). The
-              word is visible text, so it is also in the button's accessible name — a screen reader
-              hears the same caveat a sighted player sees. */}
-          <span className="ml-1.5 rounded border border-amber-500/50 bg-amber-500/10 px-1 py-px align-middle text-[9px] font-semibold uppercase tracking-wider text-amber-300">
-            Beta
-          </span>
-        </button>
       </div>
 
       {mode === 'item' ? <ItemActions />
         : mode === 'tablets' ? <Suspense fallback={<Spinner />}><TabletsTab /></Suspense>
-        : mode === 'gear' ? <StreamerGear data={data} routes={gearRoutes} />
         : (<>
           {/* The ready crafts first: a first visit should get an answer in one click before it meets the
               base picker and the modifiers (ExampleCrafts.tsx). Gone once the craft has a target. */}

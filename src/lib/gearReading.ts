@@ -2,14 +2,12 @@ import type { PatchData } from '../../packages/engine/src/types.ts';
 import { familiesOf } from '../../packages/engine/src/pool.ts';
 import { runeRoute } from '../../packages/engine/src/runeConvert.ts';
 import type { CraftGoal, ImportedItem, ItemModInput, TargetInput } from './engineTypes.ts';
-// The shipped answer, not the source: `tools/streamers/fetch.mjs` did the resolving in Node, because
-// it needs `tiers[].stats` and `shipMods.ts` strips that column from the asset a browser downloads.
-// Fetched by URL rather than imported as a value, exactly as `loadEngine` fetches the patch — so the
-// bytes are a separate request nobody pays for until they open the panel.
-import streamersUrl from '../../data/streamers/snapshot.json?url';
 
 /**
- * A streamer's real gear, offered as a starting point for a craft.
+ * A real item's gear reading (a `StreamerFile` character's items), offered as a starting point for a
+ * craft. The Streamer gear tab that showed it was removed 2026-12-21 (poe.ninja's profiles API is closed
+ * to third parties); the reading stays for the measurement scripts and for `goalOf`, and is what a gear
+ * import of our own would reuse (TODO §38).
  *
  * This is the READING half — no React — for the same reason `pasteItem.ts` is: what can and cannot be
  * put on an item is a rule about items, and it is worth testing without a DOM.
@@ -80,15 +78,6 @@ export interface StreamerFile {
   readonly updated: string;
   readonly source: string;
   readonly characters: readonly StreamerCharacter[];
-}
-
-let cache: Promise<StreamerFile> | null = null;
-
-/** Fetch the shipped gear file once; later calls reuse the same promise. */
-export function loadStreamers(): Promise<StreamerFile> {
-  // `Response.json()` is `any`. Named here, at the boundary it crosses, as `loadEngine` names its own.
-  cache ??= fetch(streamersUrl).then((r) => r.json() as Promise<StreamerFile>);
-  return cache;
 }
 
 export interface GearReading {

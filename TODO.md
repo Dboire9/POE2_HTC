@@ -1864,16 +1864,24 @@ each to measure before building:
 - **The method editor** (Check my method) names no Forgemark (`specOf` → undefined): a rule cannot ask for one yet.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
-## 38. Streamer gear: poe.ninja closed character gear to scripts — OPEN, 2026-12-21
+## 38. Streamer gear, done ourselves — OPEN, tab removed 2026-12-21
 
-The weekly job (`refresh-streamers.yml`) failed every Monday from 2026-11-23: character gear moved to
-`poe.ninja/api/protected/…/model/<n>`, behind a Cloudflare bot check (engineering-notes, "The streamer job is
-paused"). The schedule is off and the tab shows the 2026-09-16 (0.5.0) snapshot, labelled. Not worked around.
+poe.ninja's API page (read 2026-12-21) says the builds / profiles API is internal and closed to third parties:
+heavy to serve, and reading it bypasses players hiding characters or going private. The weekly job had failed
+since 2026-11-23 (the gear moved to `/api/protected/…` behind a bot check), and the tab, its snapshot, the job and
+the bot were removed (engineering-notes, "The streamer job is paused" and after). Kept: `profileItems.ts` (reads
+GGG's own item JSON), `gearReading.ts` (`readGear`, `goalOf`), and the anonymised gear in `scripts/fixtures/`.
 
-Next: ask poe.ninja whether a weekly job reading a handful of characters can be allowed (an API key, an
-allowlisted User-Agent). With a yes: point `tools/streamers/fetch.mjs` at it, restore the cron, read a 1.0.0
-snapshot, and put back "refreshed weekly" in the two ⓘ (copy-audit rows 106, 166). With a no: decide whether the
-tab stays as a dated snapshot or goes.
+Ways back, each with the player's consent built in — options for the maintainer, nothing decided:
+
+- **Paste a whole character.** The game copies one item at a time (Ctrl+C); a "gear set" box taking several
+  pastes, or a Path of Building export code (base64 + zlib XML, items included), is read in the browser. No
+  server, no third party. Needs the PoB item format traced against `pasteItem.ts`.
+- **GGG's official OAuth API** (apply to GGG). A player signs in and grants the character scope; we read their
+  own characters. Needs a server (token exchange, secret) and GGG's approval; check what the scope gives and its
+  rate limits before building.
+- **Shared builds by link.** A player who wants to show their gear exports it (pastes or PoB) and shares a
+  `?g=` link, decoded through `WireIn` like `?s=`. Streamers could post their own: opt-in by construction.
 
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 

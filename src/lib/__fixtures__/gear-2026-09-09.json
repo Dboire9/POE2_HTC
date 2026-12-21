@@ -1,14 +1,14 @@
 {
   "patch": "0.5.0",
   "updated": "2026-09-09",
-  "source": "poe.ninja profiles",
+  "source": "poe.ninja profiles, 2026-09-09; anonymised",
   "characters": [
     {
-      "profile": "fubgun-1755",
-      "character": "Fubgun_Oil",
+      "profile": "gear-a",
+      "character": "gear-a",
       "className": "Gemling Legionnaire",
       "level": 97,
-      "league": "Forbidden Rites",
+      "league": "",
       "items": [
         {
           "slot": "Weapon",

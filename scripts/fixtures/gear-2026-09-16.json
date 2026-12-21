@@ -1,14 +1,14 @@
 {
   "patch": "0.5.0",
   "updated": "2026-09-16",
-  "source": "poe.ninja profiles",
+  "source": "poe.ninja profiles, 2026-09-16; anonymised (no profile, character or league names); for measurements only, never shipped",
   "characters": [
     {
-      "profile": "fubgun-1755",
-      "character": "Fubgun_Oil",
+      "profile": "gear-a",
+      "character": "gear-a",
       "className": "Gemling Legionnaire",
       "level": 98,
-      "league": "Forbidden Rites",
+      "league": "",
       "items": [
         {
           "slot": "Ring2",
@@ -513,11 +513,11 @@
       ]
     },
     {
-      "profile": "Zizaran-6796",
-      "character": "ZizaranMonkBrothers",
+      "profile": "gear-b",
+      "character": "gear-b",
       "className": "Invoker",
       "level": 94,
-      "league": "HC Forbidden Rites",
+      "league": "",
       "items": [
         {
           "slot": "Ring",
@@ -1066,11 +1066,11 @@
       "skipped": []
     },
     {
-      "profile": "Steelmage-5874",
-      "character": "SteelMonkBrothers",
+      "profile": "gear-c",
+      "character": "gear-c",
       "className": "Martial Artist",
       "level": 96,
-      "league": "HC BroSF Forbidden Rites (PL86530)",
+      "league": "",
       "items": [
         {
           "slot": "Amulet",
@@ -1414,11 +1414,11 @@
       ]
     },
     {
-      "profile": "xthefarmerx-5994",
-      "character": "xthefarmerxMILKED",
+      "profile": "gear-d",
+      "character": "gear-d",
       "className": "Gemling Legionnaire",
       "level": 96,
-      "league": "Forbidden Rites",
+      "league": "",
       "items": [
         {
           "slot": "Belt",
@@ -1882,11 +1882,11 @@
       ]
     },
     {
-      "profile": "TwitchTVSpicysushi-7614",
-      "character": "SushiToppingFub",
+      "profile": "gear-e",
+      "character": "gear-e",
       "className": "Spirit Walker",
       "level": 97,
-      "league": "Forbidden Rites",
+      "league": "",
       "items": [
         {
           "slot": "Boots",

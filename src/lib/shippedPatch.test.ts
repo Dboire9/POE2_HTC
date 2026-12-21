@@ -40,8 +40,8 @@ describe('the one place that names the shipped patch', () => {
     expect(engine).not.toMatch(/data\/patches\/\d/);
   });
 
-  it('is what the price bot and the streamer job default to, and the workflow reads', () => {
-    for (const f of ['tools/refresh/prices.mjs', 'tools/streamers/fetch.mjs']) {
+  it('is what the price bot defaults to, and the workflow reads', () => {
+    for (const f of ['tools/refresh/prices.mjs']) {
       expect(read(f), f).toContain('shipped-patch.json');
       expect(read(f), f).not.toMatch(/arg\('patch', '\d/);
     }

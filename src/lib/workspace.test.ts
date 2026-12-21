@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { PREFS_PREFIX } from './currencyPrefs';
@@ -395,6 +395,17 @@ describe('store', () => {
   it('lives under the prefix that survives the cache wipe', () => {
     expect(STORAGE_KEY.startsWith(PREFS_PREFIX)).toBe(true);
   });
+
+  // A player who last left the app on Streamer gear (removed 2026-12-21) comes back to a tab that exists.
+  it('opens the plan tab when the saved tab no longer exists', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...JSON.parse(JSON.stringify(defaultWorkspace())), mode: 'gear', lab: { ...defaultWorkspace().lab, fractured: [], pinned: [] } }));
+    vi.resetModules();
+    const fresh = await import('./workspace');
+    expect(fresh.getWorkspace().mode).toBe('plan');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...JSON.parse(JSON.stringify(defaultWorkspace())), mode: 'tablets', lab: { ...defaultWorkspace().lab, fractured: [], pinned: [] } }));
+    vi.resetModules();
+    expect((await import('./workspace')).getWorkspace().mode).toBe('tablets');
+  });
 });
 
 describe('useField — a useState-shaped view of the store', () => {
@@ -570,18 +581,20 @@ describe('decodeWorkspace — one fractured modifier survives, not two', () => {
 
 
 /**
- * The tab rides in the share link, and a THIRD one was added after links had been in the wild for a
- * while. Both directions matter: a `gear` link must come back as `gear`, and a link an older build
- * could not have written must not take the app down.
+ * The tab rides in the share link. A link an older build wrote for a tab this one no longer has (`g`,
+ * Streamer gear, removed 2026-12-21) must open the plan tab, never take the app down.
  */
 describe('the tab in a share link', () => {
-  it('round-trips the gear tab', () => {
-    const out = decodeWorkspace(encodeWorkspace({ ...defaultWorkspace(), mode: 'gear' }), data);
-    expect(out!.workspace.mode).toBe('gear');
+  it('opens a link to the removed Streamer gear tab on the plan tab', () => {
+    const link = JSON.parse(atob(
+      encodeWorkspace(defaultWorkspace()).replace(/-/g, '+').replace(/_/g, '/'),
+    )) as Record<string, unknown>;
+    const b64 = btoa(JSON.stringify({ ...link, m: 'g' })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    expect(decodeWorkspace(b64, data)!.workspace.mode).toBe('plan');
   });
 
   it('round-trips each of the three tabs', () => {
-    for (const mode of ['plan', 'item', 'gear'] as const) {
+    for (const mode of ['plan', 'item', 'tablets'] as const) {
       const out = decodeWorkspace(encodeWorkspace({ ...defaultWorkspace(), mode }), data);
       expect(out!.workspace.mode, mode).toBe(mode);
     }

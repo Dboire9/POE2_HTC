@@ -10,8 +10,8 @@ import type { PatchData } from './types.ts';
 
 /**
  * The game patch the site ships, from `data/shipped-patch.json` — the one place that names it. Scripts and
- * the tests whose SUBJECT is the shipped data read it from here; the app's Vite alias and the price and
- * streamer bots read the same file. Tests that assert an EXACT value stay on the frozen `data/patches/0.5.0`.
+ * the tests whose SUBJECT is the shipped data read it from here; the app's Vite alias and the price bot
+ * read the same file. Tests that assert an EXACT value stay on the frozen `data/patches/0.5.0`.
  */
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 export const SHIPPED_PATCH: string = (JSON.parse(

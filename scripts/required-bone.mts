@@ -14,7 +14,7 @@ import { markovFromItem } from '../packages/optimizer/src/markovFromItem.ts';
 import { runSolve } from '../src/lib/solve.ts';
 import { limitsFor } from '../src/lib/searchEffort.ts';
 import { buildItemState, toTierTargets } from '../src/lib/engineMap.ts';
-import { readGear, type StreamerFile } from '../src/lib/streamerGear.ts';
+import { readGear, type StreamerFile } from '../src/lib/gearReading.ts';
 import type { TargetInput } from '../src/lib/engineTypes.ts';
 
 const effort = process.argv[2] ?? 'standard';
@@ -31,8 +31,8 @@ for (const baseId of ['Wands', 'Rings', 'Amulets', 'Body_Armours_str']) {
     crafts.push({ name: `${baseId} x${n} + carved`, baseId, level: 82, targets: [...ids.map(tier2), { modId: b.pools.desecrated.suffixes[0]!, tierDisplay: 1 }] });
   }
 }
-const file = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as StreamerFile;
-const z = file.characters.find((c) => c.profile.startsWith('Zizaran'))!;
+const file = JSON.parse(readFileSync('scripts/fixtures/gear-2026-09-16.json', 'utf8')) as StreamerFile;
+const z = file.characters.find((c) => c.profile === 'gear-b')!;
 for (const i of [1, 9]) {
   const goal = readGear(data, z.items[i]!).goal;
   crafts.push({ name: `streamer item ${i} (${z.items[i]!.name})`, baseId: goal.baseId, level: goal.level, targets: [...goal.targets] });

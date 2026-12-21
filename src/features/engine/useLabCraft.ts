@@ -125,7 +125,7 @@ export function useLabCraft(engine: Engine | null) {
    * reload is a craft from scratch, priced on the trade market as it always was. Set by a starter recipe;
    * kept while the same craft is solved again (Search effort, a tier); back to trade wherever a craft is
    * replaced or cleared (`clearCraft`, `reset`, `tryExample`, the last target removed, and — from
-   * EngineLab — a share link or a Streamer gear craft, through `forgetStarter`).
+   * EngineLab — a share link, through `forgetStarter`).
    */
   const [basis, setBasis] = useState<LabBasis>(TRADE);
   const forgetStarter = React.useCallback(() => setBasis(TRADE), []);

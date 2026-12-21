@@ -606,6 +606,14 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   still answers. "Protected" plus a challenge is poe.ninja closing the data to scripts, so the job does not fake a
   browser or replay a cookie: the schedule is off, the snapshot stays with its date, and both ⓘ that said "refreshed
   weekly" now say "not refreshed for now". It returns with a way poe.ninja sanctions (TODO §38).
+- **The Streamer gear tab is removed** (2026-12-21). poe.ninja's API page names the builds / profiles API internal
+  and not available for third-party use (load, and players' privacy choices), so a dated copy was no better than a
+  live one. Gone: `StreamerGear.tsx`, the snapshot, `tools/streamers/`, `refresh-streamers.yml`, e2e 8. Kept:
+  `profileItems.ts`, `gearReading.ts` (was `streamerGear.ts`, minus its loader), and the gear as anonymised dev
+  fixtures (`scripts/fixtures/gear-2026-09-16.json`, profiles `gear-a`…`gear-e`; the 0.5.0 sample fixtures renamed
+  and stripped of names) for the measurement scripts and the reading tests. A saved workspace or link on `g` opens
+  `plan` (`load` checks the mode; `modeOf` already did). The streamer handles in old comments and in validation.md
+  are history and were left.
 
 ## Reading real items: pastes, profiles, streamer gear
 

@@ -49,7 +49,7 @@ export function importToItem(it: ImportedItem): void {
 
 /**
  * Craft this goal from a white base: its targets become the Lab tab's — a slot of alternatives stays
- * one slot — and go there. `goalOf` (streamerGear.ts) is how an item becomes a goal.
+ * one slot — and go there. `goalOf` (gearReading.ts) is how an item becomes a goal.
  *
  * The item level comes across too, because it decides which tiers can roll at all — carrying the
  * targets without it would plan a craft the base cannot produce.

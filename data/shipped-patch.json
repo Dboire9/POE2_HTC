@@ -1,4 +1,4 @@
 {
-  "_why": "The ONE place that names the game patch the site ships. The app (vite alias @shipped), the price bot, the streamer job, the measurement scripts and the tests that read the shipped data all take it from here. Exact-value tests do NOT: they stay on the frozen data/patches/0.5.0 anchor.",
+  "_why": "The ONE place that names the game patch the site ships. The app (vite alias @shipped), the price bot, the measurement scripts and the tests that read the shipped data all take it from here. Exact-value tests do NOT: they stay on the frozen data/patches/0.5.0 anchor.",
   "patch": "1.0.0"
 }

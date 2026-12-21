@@ -33,7 +33,7 @@ The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the r
   recipe is two modifiers: the weapon is done when it has them, and the others can be anything.
   See [Your first weapon](USER_GUIDE.md#your-first-weapon).
 - **Ready crafts, first on the Plan tab.** Fifteen crafts by build type (Caster, Attack, Minion,
-  Defence), each cut from an item a tracked streamer build wears, loaded and solved in one click.
+  Defence), each cut from an item a real build wore, loaded and solved in one click.
   **Hide** folds the card away.
 - **Craft along.** Follow the plan with the game open: it shows the next orb for the item you have now,
   you pick what happened, and the next move comes up. Lost your place? Paste the item from the game.

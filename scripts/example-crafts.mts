@@ -13,7 +13,7 @@
 // `*` marks a craft the app ships as it stands. Time it alone: a loaded machine spreads it.
 //
 // Each card says "From a <class> build", so each craft is real gear: its targets are modifiers ONE item
-// in `data/streamers/snapshot.json` rolled — on the same base, worn by that class, not Desecrated, not
+// in `scripts/fixtures/gear-2026-09-16.json` rolled — on the same base, worn by that class, not Desecrated, not
 // Fractured (an Essence's or a Perfect Essence's modifier has its own id, so it never matches) — at that
 // tier or a lower one. The candidates are such items trimmed to the modifiers that make them what they
 // are for the build type, with tiers lowered where the craft would not settle, or would cost more than a
@@ -420,7 +420,7 @@ interface TrackedItem {
   readonly baseId: string;
   readonly mods: readonly { readonly modId: string; readonly tierDisplay: number; readonly fractured?: boolean; readonly desecrated?: boolean }[];
 }
-const gearFile = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as {
+const gearFile = JSON.parse(readFileSync('scripts/fixtures/gear-2026-09-16.json', 'utf8')) as {
   updated?: string;
   characters: readonly { className: string; items: readonly TrackedItem[] }[];
 };

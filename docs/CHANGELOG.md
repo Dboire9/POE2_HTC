@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **The Streamer gear tab.** poe.ninja's API page says its builds / profiles API is internal and not for
+  third-party use: it is costly to serve, and players hide characters or make profiles private on purpose. The
+  tab read that API, so it is gone, with its saved gear and the job that refreshed it. A link or a saved
+  workspace that opened on it now opens on Plan from scratch. Prices still come from poe.ninja's economy
+  endpoints, which they allow. To plan from any item, paste it on **I have an item**.
+
 ## [1.3.0] - 2026-12-21
 
 Everything since 1.2.0 (2026-11-15): Forgemarks, and the PoE2 1.0.0 game data.

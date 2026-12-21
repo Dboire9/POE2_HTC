@@ -37,7 +37,7 @@ const PATCH = SHIPPED_PATCH_DIR;
 
 const data = loadPatch(PATCH);
 const prices = loadPrices(PATCH);
-const gear = JSON.parse(readFileSync(`data/streamers/${data.patch}.json`, 'utf8')) as {
+const gear = JSON.parse(readFileSync('scripts/fixtures/gear-2026-09-16.json', 'utf8')) as {
   characters: { character: string; items: {
     slot: string; name: string; baseId: string; level: number;
     mods: { modId: string; tierDisplay: number }[];

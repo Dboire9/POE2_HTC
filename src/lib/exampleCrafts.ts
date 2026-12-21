@@ -7,7 +7,7 @@
 //
 // They are filed by build type — Caster, Attack, Minion, Defence (`EXAMPLE_CATEGORIES`) — so a player
 // finds a craft for the kind of character they play, and each is cut from ONE item a tracked build
-// wears in the gear snapshot `data/streamers/snapshot.json` of 2026-09-16: a subset of the modifiers that
+// wears in the gear snapshot `scripts/fixtures/gear-2026-09-16.json` (anonymised) of 2026-09-16: a subset of the modifiers that
 // item rolled (its Desecrated, Fractured, Essence and Perfect Essence modifiers do not count), at the
 // tier it wears or a lower one. `build` is that item's class, which the card names. The list is static:
 // the weekly gear refresh does not change it, so the claim holds for the snapshot it was cut from.

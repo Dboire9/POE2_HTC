@@ -12,7 +12,7 @@ const data = loadPatch('data/patches/0.5.0');
  * of them is what I would have thought to write by hand.
  */
 const fixture = JSON.parse(
-  readFileSync('packages/engine/src/__fixtures__/profile-fubgun.json', 'utf8'),
+  readFileSync('packages/engine/src/__fixtures__/profile-sample.json', 'utf8'),
 ) as { items: { itemData: SourceItem }[] };
 const source = fixture.items.map((i) => i.itemData);
 const result = resolveProfileItems(data, source);

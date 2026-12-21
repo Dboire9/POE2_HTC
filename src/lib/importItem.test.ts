@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { craftFromScratch, importToItem, useAsTarget } from './importItem';
 import { getWorkspace, setWorkspace, defaultWorkspace, STORAGE_KEY } from './workspace';
-import { goalOf } from './streamerGear';
+import { goalOf } from './gearReading';
 import type { CraftGoal, ImportedItem } from './engineTypes';
 
 const ITEM: ImportedItem = {
@@ -16,7 +16,7 @@ beforeEach(() => { setWorkspace(defaultWorkspace()); });
 
 describe('importToItem', () => {
   it('puts the item on the Item tab and goes there', () => {
-    setWorkspace({ ...defaultWorkspace(), mode: 'gear' });
+    setWorkspace({ ...defaultWorkspace(), mode: 'tablets' });
     importToItem(ITEM);
     const ws = getWorkspace();
     expect(ws.mode).toBe('item');

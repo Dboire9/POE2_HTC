@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import type { ItemBase, Mod, PatchData } from '../../packages/engine/src/types.ts';
-import { readGear, placedCount, goalCount, goalOf, type StreamerFile, type StreamerItem } from './streamerGear';
+import { readGear, placedCount, goalCount, goalOf, type StreamerFile, type StreamerItem } from './gearReading';
 
 // The browser's copy of the patch, since `readGear` runs in the app: the full file carries stat ids the
 // app never downloads, and a reading that leaned on them passed here while failing every player.
@@ -13,16 +13,15 @@ const frozenData = loadShippedPatch('data/patches/0.5.0');
 /**
  * TWO files, on purpose — the same split as `loadFrozenPrices()` against the shipped price sheet.
  *
- * `shipped` is what the app serves, and the job REWRITES it whenever it runs: a streamer switching
- * characters replaces every item in it. So it carries only checks that hold for ANY gear — the file
- * agrees with the patch data, and every modifier is placed or explained.
+ * `shipped` is the 2026-09-16 gear the measurement scripts read (`scripts/fixtures/`, anonymised; the
+ * Streamer gear tab that served it was removed 2026-12-21). Its checks hold for ANY gear — the file agrees
+ * with the patch data, and every modifier is placed or explained.
  *
  * `frozen` is the 2026-09-09 snapshot, and the tests that name a specific real case read it: the Aldur
- * staff, the Crossbow line the reader could not place. Pointed at the shipped file, those tests would
- * fail the day fubgun changed staff, with nothing wrong.
+ * staff, the Crossbow line the reader could not place.
  */
-const shipped = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as StreamerFile;
-const frozen = JSON.parse(readFileSync('src/lib/__fixtures__/streamers-2026-09-09.json', 'utf8')) as StreamerFile;
+const shipped = JSON.parse(readFileSync('scripts/fixtures/gear-2026-09-16.json', 'utf8')) as StreamerFile;
+const frozen = JSON.parse(readFileSync('src/lib/__fixtures__/gear-2026-09-09.json', 'utf8')) as StreamerFile;
 const gear = frozen.characters[0]!;
 const itemAt = (slot: string): StreamerItem => {
   const it = gear.items.find((i) => i.slot === slot);

@@ -186,7 +186,7 @@ describe('no throwaway probes in the suite', () => {
 });
 
 /**
- * The PR step of a refresh bot — the price bot's, and the streamer bot's, which copies it — RUN under
+ * The PR step of a refresh bot — the price bot's — RUN under
  * bash with `git` and `gh` stubbed, against vitest output captured with `CI=true` (see the price bot's
  * note below for the 2026-09-11 failure this exists for).
  */
@@ -383,90 +383,3 @@ describe('early-league prices are held for a read', () => {
   });
 });
 
-/**
- * The weekly streamer-gear bot (2026-09-24): the price bot's pattern, so the same promises — least
- * permission, the whole suite, a held PR that says why, a refused merge that fails the job — plus its
- * own: a run where only the sheet's date moved opens nothing, and a streamer gone missing holds the PR.
- */
-describe('the streamer refresh bot cannot merge quietly either', () => {
-  const wf = readFileSync('.github/workflows/refresh-streamers.yml', 'utf8');
-
-  // Paused 2026-12-21: poe.ninja put character gear behind a bot check (TODO §38). No schedule until a
-  // sanctioned way exists; it still runs by hand, so the guard below must keep holding.
-  it('is paused (no schedule, by hand only), with only the permissions its one job needs', () => {
-    expect(wf).not.toMatch(/^\s*schedule:/m);
-    expect(wf).not.toMatch(/^\s*- cron:/m);
-    expect(wf).toMatch(/^\s*workflow_dispatch:/m);
-    expect(wf.indexOf('permissions:')).toBeGreaterThan(wf.indexOf('jobs:'));
-    expect(wf).toMatch(/permissions:\n\s+contents: write\n\s+pull-requests: write\n/);
-  });
-
-  it('guards with the whole suite, re-raises a failure, and merges only when the fetch AND the tests are clean', () => {
-    expect(wf).toMatch(/if npm test 2>&1 \| tee/);
-    expect(wf).toMatch(/continue-on-error: true/);
-    expect(wf).toMatch(/steps\.guard\.outputs\.passed != 'true'/);
-    expect(wf).toMatch(/\[ "\$FETCHED" = clean \] && \[ "\$TESTS" = true \]/);
-    const refused = wf.slice(wf.indexOf('if gh pr merge'));
-    expect(refused).toMatch(/::error::/);
-    expect(refused).toMatch(/exit 1/);
-  });
-
-  /** In the fetch itself: an empty read never becomes a sheet, and a missing streamer is named. */
-  it('never writes a sheet with nobody on it, and says who went missing', () => {
-    const fetch = readFileSync('tools/streamers/fetch.mjs', 'utf8');
-    expect(fetch).toMatch(/if \(out\.length === 0\) throw/);
-    expect(fetch.indexOf('if (out.length === 0) throw')).toBeLessThan(fetch.indexOf('writeFileSync(file'));
-    expect(fetch).toMatch(/STREAMERS-VERDICT: clean/);
-    expect(fetch).toMatch(/STREAMERS-VERDICT: review/);
-  });
-
-  /** The diff step, RUN: `git diff` stubbed to print what a refresh would leave behind. */
-  describe.skipIf(process.platform === 'win32')('the diff step, executed', () => {
-    const lines = wf.split('\n');
-    const runAt = lines.findIndex((l, i) => i > lines.findIndex((m) => m.trim() === 'id: diff') && /^\s+run: \|$/.test(l));
-    const indent = lines[runAt]!.search(/\S/);
-    const end = lines.findIndex((l, i) => i > runAt && l.trim() !== '' && l.search(/\S/) <= indent);
-    const script = lines.slice(runAt + 1, end).map((l) => l.slice(indent + 2)).join('\n');
-
-    function runDiff(diff: string, log: string) {
-      const dir = mkdtempSync(join(tmpdir(), 'diff-step-'));
-      const bin = join(dir, 'bin');
-      mkdirSync(bin);
-      writeFileSync(join(dir, 'diff.txt'), diff);
-      writeFileSync(join(bin, 'git'), [
-        '#!/bin/sh',
-        `echo "$*" >> '${dir}/git.calls'`,
-        `[ "$1" = diff ] && cat '${dir}/diff.txt'`,
-        'exit 0',
-      ].join('\n'), { mode: 0o755 });
-      writeFileSync(join(dir, 'refresh.log'), log);
-      const r = spawnSync('bash', ['-c', script.split('/tmp/').join(`${dir}/`)], {
-        encoding: 'utf8', env: { PATH: `${bin}:${process.env.PATH}`, GITHUB_OUTPUT: join(dir, 'out') },
-      });
-      const read = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '');
-      return { status: r.status, out: read('out'), git: read('git.calls') };
-    }
-    const header = '--- a/data/streamers/snapshot.json\n+++ b/data/streamers/snapshot.json\n@@ -3 +3 @@\n';
-
-    it('opens nothing when only the date moved, and puts the file back', () => {
-      const r = runDiff(`${header}-  "updated": "2026-09-17",\n+  "updated": "2026-09-24",\n`, 'STREAMERS-VERDICT: clean\n');
-      expect(r.status).toBe(0);
-      expect(r.out).toMatch(/^changed=false$/m);
-      expect(r.git).toMatch(/^checkout -- data\/streamers$/m);
-    });
-
-    it('opens a PR when gear moved, clean only when every streamer came back', () => {
-      const gear = `${header}-          "modId": "Wands/A",\n+          "modId": "Wands/B",\n`;
-      const clean = runDiff(gear, 'STREAMERS-VERDICT: clean\n');
-      expect(clean.out).toMatch(/^changed=true$/m);
-      expect(clean.out).toMatch(/^verdict=clean$/m);
-      const missing = runDiff(gear, 'STREAMERS-VERDICT: review — 1 of 5 streamers could not be read this time: x\n');
-      expect(missing.out).toMatch(/^verdict=review$/m);
-      expect(missing.out).toContain('1 of 5 streamers could not be read');
-      // No verdict at all is a script that changed or died: a human reads it.
-      expect(runDiff(gear, '').out).toMatch(/^verdict=review$/m);
-    });
-  });
-
-  describePrStep(wf);
-});

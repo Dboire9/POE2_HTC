@@ -2,7 +2,7 @@
 
 A React web app (poe2htc.com). A player picks an item base and the modifiers they want; the app prices
 the cheapest way to craft it — step routes with their odds, and the true expected cost of playing the
-craft optimally (an MDP). It also plans from an item the player already holds, reads streamers' gear and
+craft optimally (an MDP). It also plans from an item the player already holds and
 prices Precursor Tablets. Everything runs in the browser on a pure-TypeScript engine; the only server
 code is one function, `api/feedback.ts`.
 
@@ -13,9 +13,8 @@ code is one function, `api/feedback.ts`.
 
 ## Layout
 
-- `src/` — React 19 + Vite + Tailwind. One view, `EngineLab` (`src/features/engine/`), with four tabs:
-  **Plan from scratch** (from a white base), **I have an item**, **Tablets** (`src/features/tablets/`) and
-  **Streamer gear** (beta). `src/lib/engine.ts` is the browser facade over the engine. `EngineLab` is the
+- `src/` — React 19 + Vite + Tailwind. One view, `EngineLab` (`src/features/engine/`), with three tabs:
+  **Plan from scratch** (from a white base), **I have an item** and **Tablets** (`src/features/tablets/`). `src/lib/engine.ts` is the browser facade over the engine. `EngineLab` is the
   shell and holds the Plan tab's state through `useLabCraft` (it never unmounts, so the Lab keeps its
   result across tab switches); the Item tab is `ItemActions` + `useItemCraft`. Every tab loads the engine
   with `useEngine` and runs solves with `useSolveRunner`; both gear tabs draw a true cost in `TrueCostCard`,
@@ -35,9 +34,9 @@ code is one function, `api/feedback.ts`.
   anchor for exact-value and golden tests (cross-checked exact against Craft of Exile; its prices are no longer
   refreshed). `data/patches/0.5/` is the frozen Java-era anchor for the differential tests and nothing else.
   `data/tablets/` — tablet weights, the curated watch list, tablet trade ids. `data/trade/` — gear trade ids.
-  `data/streamers/snapshot.json` — streamer gear, with the patch it was read on.
 - `tools/refresh/` — the data pipeline (`run.sh` → `refresh.mjs` → `apply_*.mjs`; `prices.mjs`).
-  `tools/streamers/` — the streamer gear job. `scripts/` — measurement harnesses (`coe-*`, `policy-vs-mc`).
+  `scripts/` — measurement harnesses (`coe-*`, `policy-vs-mc`); `scripts/fixtures/` holds the anonymised real
+  gear they read (never shipped).
 - `docs/` — for players: `USER_GUIDE.md`, `CHANGELOG.md`, `WHATS-NEW.md`. For contributors:
   `engineering-notes.md` (why), `validation.md` (every measurement and divergence), `copy-audit.md`
   (every claim the UI makes and what enforces it), `DEVELOPMENT.md`. Backlog: `TODO.md`.
@@ -45,8 +44,7 @@ code is one function, `api/feedback.ts`.
 ## Commands
 
 - `npm run dev` · `npm run build` (the static site, into `dist/`) · `npm run preview`
-- `npm run update-data` (game data, via `tools/refresh/run.sh`) · `npm run update-prices` (poe.ninja) ·
-  `npm run update-streamers`
+- `npm run update-data` (game data, via `tools/refresh/run.sh`) · `npm run update-prices` (poe.ninja)
 - `npm run test:engine` / `npm run test:optimizer` — scoped test runs.
 
 ## Verify — every step, by exit code
@@ -75,8 +73,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **Work lands on `beta`; production is `main`.** Commit, push `beta`, check CI. **`main` moves only when
   the maintainer says so** — then fast-forward it to `beta`. Vercel builds every branch, so `beta` has its
   own preview.
-- **Never force-push.** The price bot merges straight to `main` hourly (`refresh-prices.yml`; the streamer
-  gear bot, `refresh-streamers.yml`, is paused) — so `main` is often ahead of `beta`: merge `main` into `beta`,
+- **Never force-push.** The price bot merges straight to `main` hourly (`refresh-prices.yml`) — so `main` is
+  often ahead of `beta`: merge `main` into `beta`,
   then push. A direct push to `main` prints `remote: Bypassed rule
   violations` — expected.
 - Check CI through the public API: `https://api.github.com/repos/Dboire9/POE2_HTC/commits/<sha>/check-runs`
@@ -154,7 +152,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - An `aria-label` replaces the visible label, so it must contain the visible words.
 - `vercel.json` takes no comments (its schema rejects unknown keys). The CSP is a response header there,
   never a `<meta>` tag.
-- **Prices come from poe.ninja**, never poe2db. **The trade site is links only**: `tradeUrl` builds a
+- **Prices come from poe.ninja's economy endpoints**, never poe2db. Its builds / profiles API is internal
+  and closed to third parties (their API page, 2026-12-21): nothing reads it. **The trade site is links only**: `tradeUrl` builds a
   search the player opens; nothing fetches pathofexile.com (GGG ToS §7(c)/(f)).
 - **Secrets**: the app's Sentry DSN (`VITE_SENTRY_DSN`) is public by design. The feedback inbox's
   (`FEEDBACK_SENTRY_DSN`) is server-only — never `VITE_`, never in the repo or `.env`.
@@ -212,7 +211,7 @@ Each was built or weighed, measured and turned down; the notes say why.
 | Essences, Perfect Essences, throwaway steps | Game mechanics: essences |
 | item limits, crafted modifiers, runes | Game mechanics: what an item can hold |
 | `tools/refresh/`, `shipMods.ts`, `vite.config.ts`, tablet data, display units | Data pipeline and what ships |
-| pastes, profiles, `resolveMods`, the Streamer gear tab | Reading real items |
+| pastes, profiles, `resolveMods`, `gearReading.ts` | Reading real items |
 | `markov*.ts` — the model, its speed, how results are read | The MDP solver |
 | `ladder*.ts` — the never-risk-a-locked-mod planner | The ladder planner (and `docs/ladder-design.md`) |
 | `optimize.ts`, `fromItem.ts`, `alternatives.ts`, `leverDp.ts` | The step planners |

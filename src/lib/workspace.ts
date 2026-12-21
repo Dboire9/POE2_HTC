@@ -134,16 +134,15 @@ const READABLE: readonly number[] = [FORMAT_BASE, FORMAT_SLOTS, FORMAT_RUNES, FO
 /**
  * Which top-level tab is showing.
  *
- * `gear` browses a streamer's items and crafts none of its own — it hands what you pick to the `item`
- * tab through `importToItem`. It rides in the share link like the other two; an OLDER deployed client
- * decoding a `g` falls through to `plan` rather than breaking, which is why this needed no FORMAT
- * bump (the same trade `bc` took).
+ * `g` was the Streamer gear tab, removed 2026-12-21 (poe.ninja's profiles API is closed to third parties).
+ * A link or a saved workspace that still says `g` is an unknown mode now, so it opens on `plan`, as any
+ * unrecognised mode always did: no FORMAT bump.
  */
-export type Mode = 'plan' | 'item' | 'gear' | 'tablets';
-type WireMode = 'p' | 'i' | 'g' | 't';
+export type Mode = 'plan' | 'item' | 'tablets';
+type WireMode = 'p' | 'i' | 't';
 
-const WIRE_MODE: Readonly<Record<Mode, WireMode>> = { plan: 'p', item: 'i', gear: 'g', tablets: 't' };
-const MODE_OF: Readonly<Record<WireMode, Mode>> = { p: 'plan', i: 'item', g: 'gear', t: 'tablets' };
+const WIRE_MODE: Readonly<Record<Mode, WireMode>> = { plan: 'p', item: 'i', tablets: 't' };
+const MODE_OF: Readonly<Record<WireMode, Mode>> = { p: 'plan', i: 'item', t: 'tablets' };
 
 /** A stranger's `m`. Anything unrecognised opens the tab a first-time visitor gets, never throws. */
 const modeOf = (m: unknown): Mode =>
@@ -589,6 +588,8 @@ function load(): Workspace {
     const p = JSON.parse(raw) as Workspace & { lab: { fractured: string[]; pinned: string[] } };
     return {
       ...d, ...p,
+      // A tab this build no longer has (Streamer gear's `gear`, removed 2026-12-21) opens the default one.
+      mode: typeof p.mode === 'string' && Object.values(WIRE_MODE).includes(WIRE_MODE[p.mode]) ? p.mode : d.mode,
       lab: { ...d.lab, ...p.lab, fractured: new Set(p.lab?.fractured ?? []), pinned: new Set(p.lab?.pinned ?? []) },
       item: { ...d.item, ...p.item },
     };

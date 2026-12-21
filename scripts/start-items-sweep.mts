@@ -24,10 +24,10 @@ import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/load
 import { indexPrices } from '../packages/optimizer/src/cost.ts';
 import { routeFrom } from '../packages/optimizer/src/markovRoute.ts';
 import { optimizeItemMarkov, routeFor } from '../src/lib/engine.ts';
-import { readGear, type StreamerFile } from '../src/lib/streamerGear.ts';
+import { readGear, type StreamerFile } from '../src/lib/gearReading.ts';
 import { startOptions, startSizes } from '../src/lib/startingItem.ts';
 
-const file = JSON.parse(readFileSync('data/streamers/snapshot.json', 'utf8')) as StreamerFile;
+const file = JSON.parse(readFileSync('scripts/fixtures/gear-2026-09-16.json', 'utf8')) as StreamerFile;
 if (process.argv[2] === '--list') {
   for (const c of file.characters) c.items.forEach((_, i) => console.log(`${c.profile} ${i}`));
   process.exit(0);

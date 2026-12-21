@@ -59,8 +59,6 @@ and the surest way. The crafting runs entirely in your browser, and there is not
 - 🛒 **Start from an item you buy instead** — every craft from scratch also lists the items already
   carrying some of your targets, what finishing from each one costs, and what it is worth paying for.
   Type the trade prices you find and it tags the best buy, and draws the route from any of them.
-- 🎥 **Streamer gear** — browse real endgame items from streamers' characters and hand any of them to
-  the planner: craft it from scratch, aim at it from the item you hold, or load it as the item you own
 - 🎒 **"I already have this item"** — enter what's actually on your item, mid-craft, and get the best
   move from where you are, not from a white base
 - 🦴 **The currency that matters** — Basic, Greater and Perfect orbs, Essences and Perfect Essences,
@@ -137,9 +135,6 @@ Three ways in, depending on where you're starting from.
 end up as, and the engine answers from that state. It will tell you when the best move is to keep going,
 and when it's to stop.
 
-**From someone else's item** — *Streamer gear*: pick an item a streamer actually built, and send it to
-either tab. The gear is a dated snapshot, and the app names every modifier it could not carry over.
-
 The engine accounts for item rarity transitions, modifier weights, currency behaviours and strengths
 (Basic / Greater / Perfect), omens, family conflicts, item-level gates, fractured mods and slot limits.
 Monte-Carlo simulation is used only to *validate* the analytic math, never to produce the numbers you see.
@@ -182,8 +177,7 @@ For the maths, see [How it works](docs/ALGORITHM.md).**
   probability math per currency
 - **Optimizer**: `packages/optimizer` — the Pareto frontier, the from-item planner, and the MDP policy
   solver, with Monte-Carlo self-checks
-- **Data**: `data/patches/<patch>/*.json` — versioned mod, base and price data (the app ships the patch named in `data/shipped-patch.json`, 1.0.0; `0.5.0` is the frozen anchor for exact-value tests);
-  `data/streamers/` is the streamer-gear snapshot, built by `tools/streamers/`
+- **Data**: `data/patches/<patch>/*.json` — versioned mod, base and price data (the app ships the patch named in `data/shipped-patch.json`, 1.0.0; `0.5.0` is the frozen anchor for exact-value tests)
 - **Server**: `api/feedback.ts` is the one server function — the *Rate the app* endpoint, a Vercel
   Function behind Vercel's BotID. Nothing else runs on a server.
 - **Automation**: a GitHub workflow refreshes the price sheet from poe.ninja every hour and merges its own
@@ -292,7 +286,6 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
 - [x] **Automated hourly price refresh** (daily until 2026-12-11) — the sheet updates itself from poe.ninja and merges its own
       pull request when the market data passes a liquidity check
 - [x] **Share links** — a craft travels as a URL, and the workspace survives a reload
-- [x] **Streamer gear** — real endgame items from streamers' characters, sent straight to the planner
 - [x] **Ancient bones and the Omen of Abyssal Echoes** — weighed on every Desecration, and Desecration
       offered in the Quick currency check
 - [x] **Start from an item you buy instead** — which item to buy as a head start, with typed trade prices

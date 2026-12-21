@@ -53,8 +53,8 @@ rating or a "What next?" message you choose to send (see [Getting help](#getting
 Not sure where to start? The **Plan from scratch** tab opens with **New here? Start with a ready craft**
 at the top, above the base and modifier pickers. It opens on **Starter**: a first weapon made from currency you find, with no trading — see
 [Your first weapon](#your-first-weapon). The other chips hold 15 ready crafts, filed by build type —
-**Caster**, **Attack**, **Minion**, **Defence**. Each is cut from an item a tracked build wears (the
-Streamer gear snapshot of 2026-09-16) and says which class: "From an Invoker build". One click loads a
+**Caster**, **Attack**, **Minion**, **Defence**. Each is cut from an item a real build wore (gear read
+on 2026-09-16) and says which class: "From an Invoker build". One click loads a
 craft and solves it, so you see what the app answers before you pick your own modifiers. Already know
 the planner? **Hide** folds the card to one line, **Crafts to try**, and it stays folded on your next
 visit in this browser; click that line to open it again. The card also steps aside by itself once your
@@ -442,8 +442,7 @@ trade-market prices only — not on a starter recipe counted in what drops. When
 
 Every craft planned from scratch has its own section, under the true expected cost, listing every item
 you could **buy** that already carries some of your targets, and what finishing from it costs. It is
-the answer to *"which item should I start from?"* — on a streamer's gear, **Craft this from scratch**
-takes you straight to it. It is open by default; **Hide** folds it away, and it stays folded on later
+the answer to *"which item should I start from?"* It is open by default; **Hide** folds it away, and it stays folded on later
 crafts until you click **Show**.
 
 - **Targets already on it** — how many of your targets the item carries (2 to start with).

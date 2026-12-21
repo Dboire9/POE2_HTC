@@ -241,6 +241,13 @@ export interface MarkovOptions {
    */
   readonly junkFamilies?: boolean;
   /**
+   * The full-side rules of 2026-12-21 (the maintainer's): a bone on a full side replaces, a Perfect Essence
+   * or Alloy adding to a full side removes from it, and the essence-cycle remover (`ActionSpaceParams`'
+   * `remover`). ON unless `false`; `false` is the model before them, kept so the identity recordings
+   * (`pre-split-markov.json`, `pre-sibling-markov.json`) still show what they were recorded to show.
+   */
+  readonly fullSideRules?: boolean;
+  /**
    * Play the Omen of Whittling (`ActionSpaceParams.whittling`, TODO 12b): OFF unless `true` (it fails the
    * replay, docs/validation.md 2026-11-22), and then offered only
    * where the sheet prices the omen and the player has not excluded it. `'ceiling'` swaps it for the

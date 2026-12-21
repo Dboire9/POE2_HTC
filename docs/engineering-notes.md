@@ -151,6 +151,23 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   the sides with room — in practice the one it freed. A side with room adds without removing, as before, and
   an item holding a desecrated mod takes no bone at all. The removed mod may be a crafted one (the Alloy's)
   or a present target. In a step route it is `remove` on the desecrate step (`plan.ts`).
+- **The essence-cycle loop in the true cost** (2026-12-21, `markovActions.ts`). Three moves, all behind
+  `MarkovOptions.fullSideRules` (ON; `false` is the old model, which the identity recordings
+  `pre-split-markov.json` / `pre-sibling-markov.json` use, so they still show what they were recorded to show):
+  - **The replace** (`replacing`): a bone on a full side removes first, then draws its three offers from that
+    one item. The offer arithmetic is per draw, so it is exact only when the removal has ONE outcome — the
+    replace is offered only then (a pruning; on the loop it always is, and a side full of junk merges into one).
+  - **The full-side Perfect Essence**: removal confined to the add side, as a matching Crystallisation omen
+    would (the unomened spelling is pushed first, so the fold keeps it).
+  - **The remover**: a Perfect Essence or Alloy whose mod no target wants (`resolveProblem`: the cheapest priced
+    one per side), offered only on a full side whose one removable mod is the item's desecrated mod; it lands
+    as junk. Only on the side with more fractured slots, and only where nothing crafted is wanted, offered as
+    a twin or held — so an item never holds two crafted mods without a state axis to count them. The crafted
+    junk's family then counts against later rolls like any junk (the `junkFamilies` mean field), slightly
+    pessimistic since a crafted family blocks only crafted mods.
+  - Measured on the shipped data and sheet (2026-12-21): a held Amulet, two fractured prefixes and three
+    wanted resistances, aiming for Spirit T2+: 21,679.74 → 4,928.53 ex, 376 → 219 ms (median of three,
+    interleaved). From white (Spirit T2 + two resistances) unchanged, 3,535.77 ex, 29.5 s either way.
 
 - **A Desecration needs a Rare item**, and the bone depends on the base: jawbone = weapons + quivers, rib = armour, collarbone = amulets/rings/belts. **`BONE_BY_CATEGORY` said "Amulet, Ring or Belt" in its comment for weeks while having no `Belts` entry**, and the fallthrough is `?? 'rib'` — so the day belts landed a belt would have been charged the armour bone (0.41ex against the collarbone's 4.69ex, ~11x under) and, because `bossOmenAllowed` is defined as "not rib", silently refused the boss omens the game does allow on it. A comment is not a mapping; grep the map, not the prose. Only the **Preserved** grade applies while every desecrated mod is ilvl 65 (`prices.mjs` warns if that stops being true).
 

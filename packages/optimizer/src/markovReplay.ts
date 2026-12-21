@@ -252,10 +252,15 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     const worth = (it: ItemState): number => {
       return valueOf(keyOf(stateOf(it))) ?? Infinity;
     };
+    // A full side (the omen's, or the whole item with none): the bone first REPLACES — one removal, then
+    // every offer drawn onto what is left (`replacing` in markovActions.ts).
+    const sideFull = (sd: AffixType): boolean => (sd === 'prefix' ? item.prefixes : item.suffixes).length >= capOf('rare', sd);
+    const full = a.side !== undefined ? sideFull(a.side) : sideFull('prefix') && sideFull('suffix');
+    const onto = full ? remove(item, a.side) : item;
     const best = (): { item: ItemState; v: number } | undefined => {
       let kept: { item: ItemState; v: number } | undefined;
       for (let k = 0; k < DESECRATION_OFFER_COUNT; k++) {
-        const drawn = desecrationDraw(item, a);
+        const drawn = desecrationDraw(onto, a);
         if (!drawn) return undefined;
         const v = worth(drawn);
         if (!kept || v < kept.v) kept = { item: drawn, v };
@@ -314,11 +319,15 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
       case 'perfect-essence': {
         // Eats one mod at random — on one side under a Crystallisation omen — then forces its own
         // (`perfectEssenceOutcomes`): at the tier the craft asked of it, which is what makes it present.
+        // A FULL add side: the removal comes off that side only (the maintainer's ruling, 2026-12-21). A
+        // remover's mod is no target's, so it lands at its one tier and the state reads it as junk.
         const mod = resolveMod(data, action.target);
         const i = idxOf.get(action.target);
         const minIndex = i === undefined ? 0 : list[i]!.mods.find((m) => m.mod.id === mod.id)?.minIndex ?? 0;
         const tier = mod.tiers[minIndex] ?? mod.tiers.at(-1);
-        const mid = item.prefixes.length + item.suffixes.length === 0 ? item : remove(item, action.side);
+        const addFull = (mod.type === 'prefix' ? item.prefixes : item.suffixes).length >= capOf(item.rarity, mod.type);
+        const mid = item.prefixes.length + item.suffixes.length === 0 ? item
+          : remove(item, action.side ?? (addFull ? mod.type : undefined));
         if ((mod.type === 'prefix' ? mid.prefixes : mid.suffixes).length >= capOf(mid.rarity, mod.type)) return undefined;
         return tier ? place(mid, mod.type, { modId: mod.id, tierName: tier.name }, mid.rarity) : undefined;
       }

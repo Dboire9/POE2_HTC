@@ -51,7 +51,12 @@ export type McAction =
   }
   // A Perfect Essence forces one specific mod on while removing one at random. `side` is a
   // Sinistral/Dextral Crystallisation omen constraining WHICH mod the essence eats.
-  | { readonly currency: 'perfect-essence'; readonly target: string; readonly side?: 'prefix' | 'suffix' }
+  // `remover`: the essence-cycle loop's Alloy (or Perfect Essence) whose mod no target wants — played only to
+  // take the item's desecrated mod off a full side, for certain (`removerOutcomes`). Its mod lands as junk.
+  | {
+    readonly currency: 'perfect-essence'; readonly target: string; readonly side?: 'prefix' | 'suffix';
+    readonly remover?: true;
+  }
   // A REGULAR Essence: forces one specific mod on and converts the item Magic → Rare, removing nothing.
   // `tierIndex` picks the essence LEVEL — an essence mod's tiers ARE its levels (Lesser / Essence /
   // Greater, ascending), so the index into `mod.tiers` is both the tier the player gets and the level
@@ -283,6 +288,18 @@ export interface ActionSpaceParams {
   readonly whittling?: boolean | 'ceiling';
   /** Junk no state counts that keeps its family out of every roll: a forged class's fractured junk. */
   readonly fixedJunk?: { readonly prefix: number; readonly suffix: number };
+  /**
+   * The essence-cycle loop's remover (`removerOutcomes`): per side, the cheapest priced Perfect Essence or
+   * Alloy mod no target wants, and the base's own per-side caps (to count the fractured slots a held or
+   * forged item has lost). Absent wherever `resolveProblem` did not build it.
+   */
+  /** The full-side rules (`MarkovOptions.fullSideRules`): ON unless `false`. Off, a full side refuses a bone
+   *  and an un-omened Perfect Essence, and the remover is never offered — the model before 2026-12-21. */
+  readonly fullSideRules?: boolean;
+  readonly remover?: {
+    readonly mods: { readonly prefix?: string; readonly suffix?: string };
+    readonly baseLimits: { readonly prefixes: number; readonly suffixes: number };
+  };
 }
 
 /**
@@ -607,7 +624,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     }
   }
 
-  const desecrateOutcomes = (s: McState, boss: DesecrationBossOmen, constrainTo?: 'prefix' | 'suffix'): Dist => {
+  const desecrateDraw = (s: McState, boss: DesecrationBossOmen, constrainTo?: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
     if (!desecratable || hasDesecrated(s)) return out; // an item holds at most one desecrated mod
     const occ = occupiedFamilies(s.present, s.blocked, list);
@@ -662,7 +679,7 @@ export function createActionSpace(params: ActionSpaceParams): {
    * same currencies. The two used to be tracked apart — junk on jp/js, desecrated on its own axis with
    * its own slot — which double-counted the desecrated mod as an extra affix the item did not have.
    */
-  const desecrateAnyOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix', floor = 0): Dist => {
+  const desecrateAnyDraw = (s: McState, constrainTo?: 'prefix' | 'suffix', floor = 0): Dist => {
     const out: Dist = new Map();
     if (!desecratable || hasDesecrated(s)) return out; // an item holds at most one desecrated mod
     const prefixOpen = constrainTo !== 'suffix' && prefixOpenIn(s);
@@ -714,6 +731,60 @@ export function createActionSpace(params: ActionSpaceParams): {
     return out;
   };
 
+  /**
+   * A bone on a FULL side REPLACES (the maintainer's ruling, 2026-12-21; plan.ts's desecrate `remove`): with
+   * a Necromancy omen and that side full, or with none and the whole item full, it first removes a mod there
+   * uniformly among the non-fractured, then draws onto what is left. The three offers are drawn AFTER the
+   * removal, from that one item, so the per-draw `offer` arithmetic holds only when the removal has one
+   * outcome — so the replace is offered only then (a pruning: on the loop it is always so, two of three
+   * prefixes fractured). Where the draw has room it is the plain draw, unchanged.
+   */
+  const replacing = (s: McState, constrainTo: 'prefix' | 'suffix' | undefined, draw: (mid: McState) => Dist): Dist => {
+    if (!desecratable || hasDesecrated(s)) return new Map();
+    const full = constrainTo === 'prefix' ? !prefixOpenIn(s)
+      : constrainTo === 'suffix' ? !suffixOpenIn(s) : !prefixOpenIn(s) && !suffixOpenIn(s);
+    if (!full) return draw(s);
+    if (params.fullSideRules === false) return new Map();
+    const removals = removeOutcomes(s, constrainTo);
+    if (removals.size !== 1) return new Map();
+    const [midKey] = [...removals.keys()];
+    return draw(decodeState(midKey!));
+  };
+  const desecrateOutcomes = (s: McState, boss: DesecrationBossOmen, constrainTo?: 'prefix' | 'suffix'): Dist =>
+    replacing(s, constrainTo, (mid) => desecrateDraw(mid, boss, constrainTo));
+  const desecrateAnyOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix', floor = 0): Dist =>
+    replacing(s, constrainTo, (mid) => desecrateAnyDraw(mid, constrainTo, floor));
+
+  // ── The remover (the essence-cycle loop's Alloy) ─────────────────────────────────────────────────
+  // On a FULL side whose one removable mod is the item's desecrated mod, a Perfect Essence or Alloy adding
+  // to that side removes it for certain (the full-side rule) and lands its own mod there as junk — an Omen
+  // of Light's work for a few exalts. Offered only on the side with the most fractured slots, so a craft
+  // never holds two crafted mods (one crafted at a time — the game's rule): `resolveProblem` builds it only
+  // where no target and nothing held is crafted.
+  const removerSide = ((): 'prefix' | 'suffix' | undefined => {
+    const r = params.remover;
+    if (!r || params.fullSideRules === false) return undefined;
+    const lockedOn = (sd: 'prefix' | 'suffix'): number =>
+      (sd === 'prefix' ? r.baseLimits.prefixes - limits.prefixes : r.baseLimits.suffixes - limits.suffixes)
+      + list.filter((t) => t.fractured && t.type === sd).length;
+    const lp = lockedOn('prefix');
+    const ls = lockedOn('suffix');
+    const sd = lp > ls ? 'prefix' : ls > lp ? 'suffix' : undefined;
+    return sd !== undefined && r.mods[sd] !== undefined ? sd : undefined;
+  })();
+  const removerOutcomes = (s: McState, sd: 'prefix' | 'suffix'): Dist => {
+    const out: Dist = new Map();
+    if (s.rarity !== 'rare' || !hasDesecrated(s)) return out;
+    if (sd === 'prefix' ? prefixOpenIn(s) : suffixOpenIn(s)) return out;
+    const removals = removeOutcomes(s, sd);
+    if (removals.size !== 1) return out;
+    const mid = decodeState([...removals.keys()][0]!);
+    if (hasDesecrated(mid)) return out; // the one removable mod was not the desecrated one
+    addTo(out, encodeState(mid.present, mid.blocked, mid.jp + (sd === 'prefix' ? 1 : 0), mid.js + (sd === 'suffix' ? 1 : 0),
+      FLAG_NONE, s.rarity), 1);
+    return out;
+  };
+
   // ── Perfect Essence ────────────────────────────────────────────────────────────────────────────
   // Forces its own mod on while eating one existing mod at random — so the removal half is exactly the
   // uniform draw removeOutcomes already computes (perfectEssenceProbability's 1/(pf+sf), 1/pf and 1/sf
@@ -729,8 +800,11 @@ export function createActionSpace(params: ActionSpaceParams): {
     const t = list[i]!;
     if (has(s.present, i) || has(s.blocked, i)) return out; // its family is already occupied
     const sideOpen = t.type === 'prefix' ? prefixOpenIn(s) : suffixOpenIn(s);
-    if (!sideOpen && constrainTo !== t.type) return out; // the add might not fit — don't guess
-    const removals = removeOutcomes(s, constrainTo);
+    // On a FULL side the essence removes from that side only (the maintainer's ruling, 2026-12-21) — what a
+    // matching Crystallisation omen does. An omen pointing at the other side would free no room: not offered.
+    if (!sideOpen && constrainTo !== undefined && constrainTo !== t.type) return out;
+    if (!sideOpen && constrainTo === undefined && params.fullSideRules === false) return out;
+    const removals = removeOutcomes(s, sideOpen ? constrainTo : t.type);
     if (removals.size === 0) {
       // Nothing removable: only legal when the item is genuinely empty, which is the deterministic add.
       const empty = s.present === 0 && s.blocked === 0 && s.jp === 0 && s.js === 0 && s.flagged === FLAG_NONE;
@@ -1009,6 +1083,9 @@ export function createActionSpace(params: ActionSpaceParams): {
           push({ currency: 'perfect-essence', target, side: sd }, perfectEssenceOutcomes(s, i, sd));
         }
       }
+    }
+    if (removerSide !== undefined) {
+      push({ currency: 'perfect-essence', target: params.remover!.mods[removerSide]!, remover: true }, removerOutcomes(s, removerSide));
     }
     if (restart) push({ currency: 'restart', cost: restart.cost }, restart.dist);
     return acts;

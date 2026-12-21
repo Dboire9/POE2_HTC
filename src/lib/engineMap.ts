@@ -418,6 +418,9 @@ export function actionLabel(data: PatchData, action: McAction): string {
   // for what it costs — "Restart" beside a 0ex price would read as a bug rather than as a free reroll.
   if (action.currency === 'restart') return 'Start over with a new base';
   if (action.currency === 'perfect-essence') {
+    // The essence-cycle remover: bought by its item name ("Runic Alloy"), played to take the desecrated mod
+    // off a full side — its own mod is junk, so the label never says it aims for it.
+    if (action.remover) return `${data.mods.get(action.target)?.tiers[0]?.name ?? 'Perfect Essence'} · removes the desecrated mod`;
     const sideLabel = action.side === 'prefix' ? 'Sinistral' : action.side === 'suffix' ? 'Dextral' : null;
     return sideLabel ? `Perfect Essence (${sideLabel})` : 'Perfect Essence';
   }

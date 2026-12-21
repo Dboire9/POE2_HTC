@@ -38,11 +38,13 @@ export interface CompiledAction {
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const {
     data, start, prices, level, limits, spare, pools, list, n, slotMasks, siblings, desecratedBit, conflicts, side,
-    fillCostOf, encode, onlyCanonical, restartKey, desecratable, forgemarkGrades, exaltPrice,
+    fillCostOf, encode, onlyCanonical, restartKey, desecratable, forgemarkGrades, exaltPrice, remover,
   } = p;
   const spaceParams = {
     data, prices, level, pools, list, side, desecratable, limits, siblings,
+    ...(remover ? { remover } : {}),
     junkFamilies: opts.junkFamilies !== false,
+    fullSideRules: opts.fullSideRules !== false,
     whittling: opts.whittling ?? false,
     bossTargetable: bossOmenAllowed(start.base.category),
     ...(opts.policy ? { policy: opts.policy } : {}),

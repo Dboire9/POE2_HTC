@@ -6034,6 +6034,9 @@ maintainer settled three rules from it; none is traced to game text, so each sta
 - **A bone on a full side replaces** — under a Necromancy omen from that side, with none from either side,
   uniformly among the non-fractured mods. The bones' text says nothing of removal.
 
-**Sanity check to run once the true cost plays the loop**: the video's estimate, about 1 in 20 to 25 per try
-for Spirit T2+ at about half a divine a try.
+**The true cost plays the loop** (`essenceCycle.test.ts`): on a synthetic Amulet the solver's cost equals the
+hand-computed 10 + (1/p − 1)·18 to six decimals (p = 1 − (1 − 400/7900)³), agrees with its replay within 4%
+on two seeds, and each of the four pieces (replace, remover, and the replay's twin of each) is mutation-checked.
+On the shipped data (2026-12-21 sheet) the held two-fractured Amulet goes 21,679.74 → 4,928.53 ex. The video's
+own estimate was about 1 in 20 to 25 per try for Spirit T2+ at about half a divine a try.
 

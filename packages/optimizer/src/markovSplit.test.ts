@@ -60,10 +60,11 @@ const TWO: TierTarget[] = [{ modId: 'Wands/WeaponSpellDamage' }, { modId: 'Wands
 
 type Run = (extra?: MarkovOptions) => MarkovResult;
 const solve = (start: ItemState, targets: TierTarget[], opts: MarkovOptions): Run =>
-  (extra = {}) => markovFromItem(data, prices, start, targets, { ...opts, ...extra });
+  // On the model before the full-side rules of 2026-12-21 (`fullSideRules`), which move crafts on purpose.
+  (extra = {}) => markovFromItem(data, prices, start, targets, { fullSideRules: false, ...opts, ...extra });
 
 function crafts(): { name: string; run: Run }[] {
-  const seed = markovFromItem(data, prices, white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true }).routes!;
+  const seed = markovFromItem(data, prices, white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, fullSideRules: false }).routes!;
   return [
     ...markovIdentityCrafts(data, prices).map((c) => ({ name: `identity: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),
     ...markovSiblingCrafts(data, prices).map((c) => ({ name: `sibling: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),

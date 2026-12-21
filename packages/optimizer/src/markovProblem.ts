@@ -9,6 +9,8 @@ import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
 import { pricesForBase } from './cost.ts';
 import { FORGEMARK_GRADES } from './markovForgemark.ts';
+import { stepCost, stepIsPriced } from './cost.ts';
+import { allowsAction, pricedStepOf } from './markovActions.ts';
 import type { TierTarget } from './optimize.ts';
 import { NO_SPARE, slotIndexGroups } from './slots.ts';
 import type { ResolvedCandidate } from './markovSymmetry.ts';
@@ -498,7 +500,38 @@ export function resolveProblem(
     });
   }
 
+  /*
+   * The essence-cycle loop's remover (markovActions.ts `removerOutcomes`): per side, the cheapest priced and
+   * allowed Perfect Essence or Alloy mod this base takes at this item level that no target wants. Only where
+   * a bone can be spent, and where nothing crafted is wanted, offered as a twin or already held — the move
+   * lands a crafted mod, and an item holds one at a time (`limits.crafted` is never below one).
+   */
+  const anyCrafted = list.some((t) => t.twin === true || isEssenceMod(representative(t)))
+    || [...start.prefixes, ...start.suffixes].some((p) => p.throwaway !== true && isEssenceMod(resolveMod(data, p.modId)));
+  const removerOn = (sd: 'prefix' | 'suffix'): string | undefined => {
+    let best: { id: string; cost: number } | undefined;
+    for (const id of pools.essence[sd === 'prefix' ? 'prefixes' : 'suffixes']) {
+      const m = data.mods.get(id);
+      if (!m || m.source !== 'perfect_essence' || (m.tiers[0]?.ilvl ?? Infinity) > level) continue;
+      if (list.some((t) => t.mods.some((x) => x.mod.id === id))) continue;
+      const action = { currency: 'perfect-essence', target: id, remover: true } as const;
+      if (!allowsAction(opts.policy, action) || !stepIsPriced(prices, pricedStepOf(action))) continue;
+      const cost = stepCost(prices, pricedStepOf(action));
+      if (!best || cost < best.cost) best = { id, cost };
+    }
+    return best?.id;
+  };
+  const removerMods = desecratable && !anyCrafted ? { prefix: removerOn('prefix'), suffix: removerOn('suffix') } : {};
+  const remover = removerMods.prefix === undefined && removerMods.suffix === undefined ? undefined : {
+    mods: {
+      ...(removerMods.prefix === undefined ? {} : { prefix: removerMods.prefix }),
+      ...(removerMods.suffix === undefined ? {} : { suffix: removerMods.suffix }),
+    },
+    baseLimits: { prefixes: baseLimits.prefixes, suffixes: baseLimits.suffixes },
+  };
+
   return {
+    remover,
     data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
     restartKey, desecratable,

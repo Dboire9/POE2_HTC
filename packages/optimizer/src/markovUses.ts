@@ -87,7 +87,8 @@ function orbOf(a: McAction): McAction {
     case 'exalt': return { currency: 'exalt', strength: a.strength };
     case 'annul': return { currency: 'annul' };
     case 'desecrate': return a.ancient ? { currency: 'desecrate', ancient: true } : { currency: 'desecrate' };
-    case 'perfect-essence': return { currency: 'perfect-essence', target: a.target };
+    // The remover keeps its flag: its row is the Alloy by name, not "Perfect Essence".
+    case 'perfect-essence': return { currency: 'perfect-essence', target: a.target, ...(a.remover ? { remover: true as const } : {}) };
     // A Chaos Orb with the Omen of Whittling is still a Chaos Orb; the omen is its own row.
     case 'chaos': return { currency: 'chaos' };
     // One Forgemark of its grade, whatever it marked: each mark spends one (`stepPriceParts`).

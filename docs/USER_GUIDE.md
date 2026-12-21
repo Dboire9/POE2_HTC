@@ -532,7 +532,8 @@ shows the chance a **single orb** does exactly what you asked, and what that orb
 | **Desecration** | Rare, you named a mod to add |
 | **Desecration (Ancient bone)** | …where the price sheet prices one |
 | **Desecration + a boss omen** | …and that mod is a desecrated one |
-| **…+ Omen of Abyssal Echoes** | each Desecration row again, where the sheet prices the omen |
+| **Desecration, replacing your sacrifice** (alone, + a Necromancy omen, + a boss omen) | …you also named a sacrifice, and the side (or the whole item) is full |
+| **…+ Omen of Abyssal Echoes** | each Desecration row that adds, again, where the sheet prices the omen |
 | **Perfect Essence** | Rare, and the mod you want is a Perfect-Essence one |
 | **Perfect Essence + a Crystallisation omen** | …and you named a sacrifice, on the side that omen can reach |
 | **Orb of Augmentation** | Magic, you named a mod to add |
@@ -588,6 +589,13 @@ Abyssal Echoes** lets you throw all three offers back once for a fresh three, wh
 Wanting one mod, you do that exactly when none of the three is it, so its row shows the chance the mod
 turns up in either set — six draws. The omen is spent only when you reroll, so the row's price is the
 bone plus the omen times the chance you'll need it.
+
+**A bone on a full side replaces a modifier.** With an *Omen of Sinistral Necromancy* (prefixes) or *Dextral
+Necromancy* (suffixes) and that side full, the bone first removes one modifier of that side at random, never a
+fractured one, then offers its three. With no omen it does this only when the whole item is full, and can take
+from either side. Name a **Mod to sacrifice** and the row counts both halves: the chance it takes that one, and
+the chance your mod is among the three. poe2db says a full item loses a random modifier; that the omen keeps the
+removal on its own side is the maintainer's reading.
 
 Two rules it will tell you about rather than hide: an item holds **at most one desecrated mod**, so
 the row is refused while a carved mod is still on the item; and the boss omens read *"your next
@@ -995,6 +1003,10 @@ is one of the most expensive things a craft can call for. They are priced from t
 like every other currency here. Since the app **ranks plans by cost**, an Alloy step is worth reading
 twice before you buy: two plans that look alike can differ by three orders of magnitude on that one line.
 
+**On a full side, an Alloy or Perfect Essence takes from that side only.** If the side its modifier goes on has
+room, it can remove any modifier on the item. If that side is full, it removes one from there. Fractured
+modifiers are never taken, so on a side with two of them there is only one it can remove.
+
 On some bases they are the majority of what is on offer — on a Wand, most of the guaranteed-mod targets
 are Alloys rather than Perfect Essences.
 
@@ -1027,18 +1039,36 @@ reading, not yet confirmed in game:
 - the item must be Rare with at least 4 modifiers;
 - a desecrated modifier cannot be marked;
 - a revealed modifier lands on either side with room;
-- it never repeats a family already on the item, nor the family of the modifier its mark replaced.
+- it never repeats a family still on the item, but it can bring back the family of the modifier it replaced.
 
 **How the planners use it.**
 - **True expected cost.** A Forgemark is offered where it is cheaper. Marking and revealing count as one
-  move, so the app never crafts between them, and it marks one modifier at a time.
+  move, so the app never crafts between them. It marks one modifier at a time, or two on one side to set up
+  [the essence cycle](#the-essence-cycle).
 - **Bricks.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
   remove it. From a white base the plan simply starts over. On an item you hold, the app never offers a
   reveal that risks it.
 - **Step routes for an item you hold.** A route can include one Forgemark step that marks one or two
   unwanted modifiers and aims each reveal at a modifier you still need.
-- **Step routes from a white base** don't use Forgemarks yet.
+- **Step routes from a white base** don't use Forgemarks: on the crafts we measured they never made one cheaper.
 - **Gold** (the bench's fee) is not counted.
+
+### The essence cycle
+
+A way to hunt one modifier with bones, on an item whose side holds two **fractured** modifiers and one free
+slot:
+
+1. Desecrate the free slot and look for your modifier.
+2. Missed? Use an Alloy or Perfect Essence that adds to that side. The side is full, and the desecrated modifier
+   is the only one it can remove. This does the job of an Omen of Light, usually for far less.
+3. Desecrate again with that side's Necromancy omen: the bone replaces the Alloy's modifier.
+4. Repeat 2 and 3 until it lands.
+
+You don't have to ask for it: the true expected cost plays it wherever it is cheapest. It can also set it up:
+one [Forgemark](#forgemarks) that marks two unwanted modifiers on that side leaves the two fractured ones. For
+that, add **Any prefix** (or **Any suffix**) twice to your target, so the junk may stay. [Craft along](#craft-along) follows it move by move. The app only
+plays the loop when nothing else crafted (Essence, Perfect Essence or Alloy) is on the item or in your target,
+because an item holds one crafted modifier.
 
 ### Runes
 

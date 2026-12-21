@@ -1857,11 +1857,17 @@ each to measure before building:
 - **Marking a present target**, and mixing grades in one reveal.
 - **Interchangeable positions** (`encode !== encodeState`) get no Forgemark: the canonical spelling would need
   the mark to follow the permutation.
-- **From-white step routes** (`optimize.ts`). A route from white would mark THROWAWAYS. Unblocked 2026-12-21: the
-  reveal no longer excludes the replaced family, so `forgemarkProbability` takes a throwaway mark; the route is
-  not built yet. The held-item routes (`fromItem.ts`) and the true cost from white both play Forgemarks.
+- **From-white step routes** (`optimize.ts`) — MEASURED AND TURNED DOWN 2026-12-21 (docs/validation.md, "Forgemark
+  routes from white"): on 16 crafts no route got cheaper or likelier, and the search ran 3 to 13 times slower.
+  Re-measure if Gold Forgemarks fall to about half their price of that day. The held-item routes (`fromItem.ts`)
+  and the true cost from white both play Forgemarks.
 - **Three marks or more in one route step** (`FORGEMARK_ROUTE_MAX_MARKS = 2`).
 - **The method editor** (Check my method) names no Forgemark (`specOf` → undefined): a rule cannot ask for one yet.
+  Nor the essence-cycle remover (an Alloy played to take the desecrated mod off): "Start from the best plan"
+  stops at the states that play it. The editor is on the Plan tab only, where no measured plan plays the loop.
+- **The Mark of the Abyssal Lord.** A bone always replaces it with a desecrated modifier "of a higher tier" (poe2db);
+  the odds are unpublished. The loop never uses it, but a craft that ASKS for the Mark and then plays a bone, or
+  a held item carrying it, still treats it as any modifier.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
 ## 38. Streamer gear, done ourselves — OPEN, tab removed 2026-12-21

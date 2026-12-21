@@ -512,6 +512,12 @@ describe('engine facade — desecrated mods on an item (0.5.0)', () => {
     expect(acts.some((a) => /Light/.test(a.label))).toBe(false);
   });
 
+  it('offers it on an ORDINARY mod a bone placed: the mark is the mod\'s, not its pool\'s', () => {
+    const boned: ExistingItem = { baseId: 'Wands', level: 82, rarity: 'rare', prefixes: [], suffixes: [], [N.type === 'prefix' ? 'prefixes' : 'suffixes']: [{ modId: N.id, tierDisplay: 1, desecrated: true }] };
+    const light = currencyActions(eng050, boned, { removeModId: N.id }).find((a) => /Light/.test(a.label));
+    expect(light?.prob).toBe(1);
+  });
+
   it('a plan KEEPS a desecrated mod already on the item (P=1, no steps)', () => {
     const r = optimizeItem(eng050, item(), [
       { modId: D.id, tierDisplay: 1 }, { modId: N.id, tierDisplay: 99 }, // keep both; N at any tier

@@ -861,3 +861,32 @@ describe('PolicyGraph — a route from an item you buy', () => {
     expect(screen.queryByText(/back to the base you started from/)).not.toBeInTheDocument();
   });
 });
+
+describe('PolicyGraph — a desecrated mod the junk counts do not show', () => {
+  const node = (key: string, over: Partial<EnginePolicyNode>): EnginePolicyNode => ({
+    key, present: [], blocked: [], junkPrefixes: 1, junkSuffixes: 0, rarity: 'rare',
+    isStart: false, isGoal: false, depth: 2, visitRate: 1, expectedCost: 10, ...over,
+  });
+  const nodes = [
+    node('carved', { isStart: true, desecratedJunk: 'prefix', action: 'Runic Alloy' }),
+    node('plain', { action: 'Desecrate', depth: 3, expectedCost: 9 }),
+    node('goal', { isGoal: true, junkPrefixes: 0, present: mods('X'), depth: 0, expectedCost: 0 }),
+  ];
+  const e = (from: string, to: string) => ({ from, to, action: 'a', prob: 0.5, regress: false });
+  const loop = {
+    applicable: true, feasible: true, converged: true, bound: 'exact', expectedCost: 10, assumedOdds: false,
+    nodes, edges: [e('carved', 'plain'), e('plain', 'carved'), e('plain', 'goal')],
+  } as EngineMarkovResult;
+
+  it('says it came off, and went on, rather than "no change"', async () => {
+    const { container } = render(<PolicyGraph result={loop} />);
+    // No way through that only gets closer, so the graph is drawn outright.
+    await showEveryState();
+    const open = (action: string) => fireEvent.click(container.querySelector(`svg g[role="button"][aria-label*=", ${action}"]`)!);
+    open('Runic Alloy');
+    expect(screen.getByText('clears the desecrated prefix')).toBeInTheDocument();
+    open('Desecrate.');
+    expect(screen.getByText('replaces a junk prefix with a desecrated one')).toBeInTheDocument();
+    expect(screen.queryByText('no change')).toBeNull();
+  });
+});

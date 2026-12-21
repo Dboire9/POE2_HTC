@@ -282,8 +282,10 @@ export function annulProbability(data: PatchData, item: ItemState, targetModId: 
     case 'sinistral': return onPrefix && pf > 0 ? 1 / pf : 0;
     case 'dextral': return onSuffix && sf > 0 ? 1 / sf : 0;
     case 'light': {
+      // The flag is the MOD's: an ordinary mod a bone placed is the item's desecrated one too, as the true
+      // cost's Light removes it (`lightOutcomes`).
       const mod = data.mods.get(targetModId);
-      return item.desecrated === true && mod?.source === 'desecrated' ? 1 : 0;
+      return placed?.desecrated === true || (item.desecrated === true && mod?.source === 'desecrated') ? 1 : 0;
     }
   }
 }

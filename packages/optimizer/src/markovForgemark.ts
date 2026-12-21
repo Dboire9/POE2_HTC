@@ -14,7 +14,8 @@
 // PRUNINGS (the maintainer's v1 rulings, 2026-12-19, to measure later):
 //   • marking and revealing is ONE move — nothing is crafted between the two;
 //   • present targets are never marked — only junk and blocked positions;
-//   • one grade per move, and at most `FORGEMARK_MAX_MARKS` marks.
+//   • one grade per move, and at most `FORGEMARK_MAX_MARKS` marks — but TWO junk marks on one side where the
+//     essence-cycle loop can follow (`loopSides`): two fractured junk mods on a side are what sets it up.
 // A marked mod's family goes back into the reveal's draw — the game's rule (the maintainer's, 2026-12-21,
 // reversing 2026-12-19), so a marked junk mod or blocked position needs no special case.
 // APPROXIMATION: fractured junk keeps no family out of later rolls — the lattice does not know which family
@@ -40,8 +41,24 @@ import {
 /** The fewest mods an item may hold to take a Forgemark (the marks count) — `FORGEMARK_MIN_MODS` in the engine. */
 const MIN_MODS = 4;
 
-/** At most this many marks per move: a pruning, not a rule (the game takes any number). */
+/** At most this many marks per move: a pruning, not a rule (the game takes any number). See `loopSides`. */
 export const FORGEMARK_MAX_MARKS = 1;
+
+/**
+ * The sides where ONE move may mark two junk mods: where the essence-cycle loop can follow (markovActions.ts
+ * `removerOutcomes`). Two fractured junk mods leave the side one loose slot, which a bone, an Alloy and a
+ * Necromancy bone then cycle through — so it needs a remover for the side, a target there to hunt, and two
+ * free slots there for the junk to stay in on the finished item. Everywhere else two marks moved no cost and
+ * took about twice the time (docs/validation.md, 2026-12-20 and 2026-12-21).
+ */
+export function loopSides(
+  remover: ActionSpaceParams['remover'], fullSideRules: boolean | undefined,
+  spare: { readonly prefixes: number; readonly suffixes: number }, list: readonly McTarget[],
+): { readonly prefix: boolean; readonly suffix: boolean } {
+  const on = (sd: 'prefix' | 'suffix', free: number): boolean =>
+    fullSideRules !== false && remover?.mods[sd] !== undefined && free >= 2 && list.some((t) => t.type === sd);
+  return { prefix: on('prefix', spare.prefixes), suffix: on('suffix', spare.suffixes) };
+}
 
 /** The grades and the flat price key each is sold under (`pricesForBase` fills them from the base's material). */
 export const FORGEMARK_GRADES: readonly { readonly strength: ExaltStrength; readonly key: string }[] = [
@@ -63,6 +80,8 @@ export interface ForgemarkParams extends ActionSpaceParams {
   readonly material: ForgemarkMaterial;
   /** Grades the sheet prices and the player has (`forgemarkGrades` in markovProblem.ts). */
   readonly grades: readonly ExaltStrength[];
+  /** Sides where a move may mark two junk mods (`loopSides`). */
+  readonly twoMarks: { readonly prefix: boolean; readonly suffix: boolean };
 }
 
 /** One forged class: its action space and what finishing in it takes. */
@@ -76,7 +95,7 @@ export function createForgemark(params: ForgemarkParams): {
   forgemarkActions: (s: McState) => ActionDef[];
   classOf: (tag: ForgeTag) => ForgedClass;
 } {
-  const { list, side, limits, grades, material, prices, policy, restart, ...rest } = params;
+  const { list, side, limits, twoMarks, grades, material, prices, policy, restart, ...rest } = params;
   const n = list.length;
   // The reveal's draw is an Exalt's add, both sides, at the grade's floor — named raw, so the result can
   // be read back position by position. The canonicalising encoder may swap interchangeable positions,
@@ -149,7 +168,8 @@ export function createForgemark(params: ForgemarkParams): {
       for (let a = 0; a <= maxA; a++) {
         for (let b = 0; b <= maxB; b++) {
           const k = a + b + nb;
-          if (k < 1 || k > FORGEMARK_MAX_MARKS) continue;
+          const pair = nb === 0 && ((twoMarks.prefix && a === 2 && b === 0) || (twoMarks.suffix && a === 0 && b === 2));
+          if (k < 1 || (k > FORGEMARK_MAX_MARKS && !pair)) continue;
           for (const strength of grades) {
             const action: ForgemarkAction = { currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks, material };
             if (!allowsAction(policy, action) || !stepIsPriced(prices, pricedStepOf(action))) continue;

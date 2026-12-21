@@ -54,6 +54,29 @@ const verb = (n: number, one: string, many: string): string => (n === 1 ? one : 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
+ * What a move did to the desecrated modifier where the junk counts cannot show it: an Alloy or Perfect
+ * Essence takes it off and lands its own mod in its place, a bone puts one where a plain mod was. Null
+ * where the counts already say it (an add, or a removal that leaves the side shorter).
+ */
+export function desecratedChange(
+  node: EnginePolicyNode, next: EnginePolicyNode,
+): { readonly kind: 'removed' | 'placed'; readonly side: 'prefix' | 'suffix' } | null {
+  if (next.isGoal || node.isGoal) return null;
+  const junkDelta = (side: 'prefix' | 'suffix'): number => (side === 'prefix'
+    ? next.junkPrefixes - node.junkPrefixes : next.junkSuffixes - node.junkSuffixes);
+  const was = node.desecratedJunk
+    ?? [...node.blocked, ...node.present].find((m) => m.text === node.desecratedTarget)?.type;
+  if (was !== undefined) {
+    // A wanted mod still on the item and lost is said by name ("Spirit is removed").
+    const named = node.present.some((m) => m.text === node.desecratedTarget);
+    const gone = next.desecratedJunk === undefined && next.desecratedTarget === undefined;
+    return gone && !named && junkDelta(was) >= 0 ? { kind: 'removed', side: was } : null;
+  }
+  const now = next.desecratedJunk;
+  return now !== undefined && junkDelta(now) === 0 ? { kind: 'placed', side: now } : null;
+}
+
+/**
  * What one outcome of a move DID to the item, as the player sees it: "Spell Damage lands", "a prefix you
  * did not ask for lands", "Cast Speed is removed". `next` undefined, or the state itself, is an outcome
  * that leaves the item where it was as far as the plan is concerned — a Chaos swapping one unwanted
@@ -77,6 +100,9 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   }
   const c = changesBetween(node, next, edge);
   const parts: string[] = [];
+  const carved = desecratedChange(node, next);
+  if (carved?.kind === 'removed') parts.push(`the desecrated ${carved.side} is removed`);
+  if (carved?.kind === 'placed') parts.push(`a desecrated ${carved.side} you did not ask for lands`);
   if (c.gained.length > 0) parts.push(`${c.gained.join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);
   if (c.blocked.length > 0) parts.push(`${c.blocked.join(' and ')} ${verb(c.blocked.length, 'lands', 'land')} below the tier you asked`);
   if (c.lost.length > 0) parts.push(`${c.lost.join(' and ')} ${verb(c.lost.length, 'is', 'are')} removed`);

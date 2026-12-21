@@ -160,13 +160,24 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   - **The full-side Perfect Essence**: removal confined to the add side, as a matching Crystallisation omen
     would (the unomened spelling is pushed first, so the fold keeps it).
   - **The remover**: a Perfect Essence or Alloy whose mod no target wants (`resolveProblem`: the cheapest priced
-    one per side), offered only on a full side whose one removable mod is the item's desecrated mod; it lands
-    as junk. Only on the side with more fractured slots, and only where nothing crafted is wanted, offered as
-    a twin or held — so an item never holds two crafted mods without a state axis to count them. The crafted
+    one per side, `removerPick.ts`), offered only on a full side whose one removable mod is the item's desecrated mod; it lands
+    as junk. Only on the side with more fractured slots, and only where nothing crafted is wanted or offered as
+    a twin — so an item never holds two crafted mods without a state axis to count them. A crafted mod the item
+    STARTS with is fine when it sits loose on that same side (`removerSides`): the remover fires only once the
+    side's one removable mod is the desecrated one, so the crafted one has left. It used to switch the loop off,
+    and planning again from the item right after its Alloy cost 80 times too much. **Never the Perfect Essence of
+    the Abyss**: a bone does something special to its Mark (docs/validation.md). The crafted
     junk's family then counts against later rolls like any junk (the `junkFamilies` mean field), slightly
     pessimistic since a crafted family blocks only crafted mods.
+  - **In the held-item step routes** (`loopUnits.ts`): on a side with exactly ONE loose slot and one missing target, a
+    route may bone the empty slot, replace the junk in it, or play the Alloy then the replace. Only there, because
+    the true cost offers the replace only where the removal is certain, and a route must never read cheaper than the
+    true cost could play. Both planners pick the remover through `cheapestRemover` and `removerSides`. The desecrate
+    step carries `minTierIndex` (a plain draw only: a boss draw is count-uniform and scores 0 when asked for a tier).
+  - **A bone's mod carries `desecrated: true` in a walked plan**, an ordinary mod included, and every desecrate step
+    checks for one first. The plain step did not, so a route could bone first and take the old one off after.
   - Measured on the shipped data and sheet (2026-12-21): a held Amulet, two fractured prefixes and three
-    wanted resistances, aiming for Spirit T2+: 21,679.74 → 4,928.53 ex, 376 → 219 ms (median of three,
+    wanted resistances, aiming for Spirit T2+: 21,315 → 5,340 ex, about twice as fast (median of three,
     interleaved). From white (Spirit T2 + two resistances) unchanged, 3,535.77 ex, 29.5 s either way.
 
 - **A Desecration needs a Rare item**, and the bone depends on the base: jawbone = weapons + quivers, rib = armour, collarbone = amulets/rings/belts. **`BONE_BY_CATEGORY` said "Amulet, Ring or Belt" in its comment for weeks while having no `Belts` entry**, and the fallthrough is `?? 'rib'` — so the day belts landed a belt would have been charged the armour bone (0.41ex against the collarbone's 4.69ex, ~11x under) and, because `bossOmenAllowed` is defined as "not rib", silently refused the boss omens the game does allow on it. A comment is not a mapping; grep the map, not the prose. Only the **Preserved** grade applies while every desecrated mod is ilvl 65 (`prices.mjs` warns if that stops being true).
@@ -434,6 +445,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   real item, so the replay could not follow). Every other craft keeps its lattice to the state.
   - **One mark per move** (`FORGEMARK_MAX_MARKS = 1`), a pruning: on a Ring, a Sword and a Buckler (live sheet,
     2026-12-20) two marks moved no cost to the cent and took 1.5–2x the time.
+    **Except two junk marks on one side, where the essence-cycle loop can follow** (`loopSides`, 2026-12-21): an
+    item with a fractured mod takes no second Forgemark, so with one mark the loop could never be set up. It
+    needs a remover for the side, a target there and two free slots there; nothing else gets the extra moves.
+    A held Amulet with three unwanted prefixes goes 19,460 → 6,525 ex; from white no measured cost moved.
   - **Junk families**: fractured junk's family stays out of every later roll — on average, as all junk
     (`fixedJunk`). Until 2026-12-21 the marked junk's family was kept out of the reveal too (an `also`
     argument, removed with the ruling); the measurement below was taken then. Without them the solver read 2–6% high against the
@@ -455,8 +470,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   3.8x over one mark (13x on a 6-target Sword), while a one-mark cap saved no time (the cost is the extra orderings, not the pairs).
   Gated as the true cost is (material, a priced and allowed grade, nothing fractured); the gate is speed
   only, since `leverOptions` drops an unpriced grade anyway. Alternatives from an item inherit it.
-  **Not from white** yet: there a mark would fall on a throwaway. The engine takes a throwaway mark since
-  2026-12-21 (it leaves the item, so its unknown family never enters the draw); the route is not built.
+  **Not from white**: there a mark would fall on a throwaway. Prototyped 2026-12-21 and turned down: nothing got
+  cheaper on 16 crafts and the search ran 3 to 13 times slower (docs/validation.md).
 - **In the Quick check** (`forgemarkRows.ts`, 2026-12-20): with an add and a sacrifice picked, one row per
   priced grade — mark the sacrifice, the odds the reveal lands the add (`stepProbability` on the step a route
   would spend). A blocked basic row says which rule refused it; a Greater/Perfect row that cannot land is

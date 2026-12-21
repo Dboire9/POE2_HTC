@@ -46,3 +46,22 @@ describe('what an outcome did, in words', () => {
     expect(outcomeWords(here, here, edge('k'))).toBe('Nothing that helps — the item counts the same as before');
   });
 });
+
+describe('a desecrated mod the junk counts already speak for', () => {
+  const next = (over: Partial<EnginePolicyNode>) => node({ key: 'n', ...over });
+  it('keeps the plain sentence for an add, a removal that shortens the side, and a named loss', () => {
+    // A bone adding to an open side.
+    expect(outcomeWords(node(), next({ junkPrefixes: 1, desecratedJunk: 'prefix' }), edge('n')))
+      .toBe('A prefix you did not ask for lands');
+    // An Annulment taking the desecrated junk off.
+    expect(outcomeWords(node({ junkPrefixes: 1, desecratedJunk: 'prefix' }), next({}), edge('n')))
+      .toBe('A prefix you did not want is removed');
+    // A wanted mod a bone placed, taken off.
+    const kept = node({ present: [mod('Spirit')], desecratedTarget: 'Spirit' });
+    expect(outcomeWords(kept, next({}), edge('n'))).toBe('Spirit is removed');
+    // A move that leaves the desecrated mod where it is.
+    expect(outcomeWords(node({ junkPrefixes: 1, desecratedJunk: 'prefix' }),
+      next({ junkPrefixes: 1, desecratedJunk: 'prefix', junkSuffixes: 1 }), edge('n')))
+      .toBe('A suffix you did not ask for lands');
+  });
+});

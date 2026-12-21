@@ -21,6 +21,8 @@ The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the r
 - **Forgemarks.** The league's reforging currency is in every planner: the true cost plays a
   mark-and-reveal where it is cheaper, routes for an item you hold can include one, and the Quick check
   quotes the odds per grade. See [Forgemarks](USER_GUIDE.md#forgemarks).
+- **The essence cycle.** Two fractured modifiers on a side, then bone, Alloy, bone again until the third one
+  lands: the true cost now plays it where it is cheapest. See [The essence cycle](USER_GUIDE.md#the-essence-cycle).
 - **PoE2 1.0.0.** One Hand Swords, Two Hand Swords and Daggers can be planned, and Shields are now Tower
   Shields, Targes and Crest Shields. Some odds on those bases are estimated until poe2db publishes the
   1.0.0 weights, and the site says so.

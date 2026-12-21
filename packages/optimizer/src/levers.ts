@@ -86,8 +86,11 @@ function withOmen(data: PatchData, prices: Prices, state: ItemState, step: PlanS
     // past anything the type checker can see.
     case 'perfect-essence':
       return { ...step, omen: state.prefixes.some((p) => p.modId === step.remove) ? 'sinistral' : 'dextral' };
-    // Only a BOSS-targeted desecration takes a side omen here, matching withOmenVariants.
-    case 'desecrate': return step.boss ? { ...step, constrainTo: resolveMod(data, step.add).type } : undefined;
+    // Only a BOSS-targeted desecration takes a side omen here, matching withOmenVariants. One whose side
+    // is already set (a bone replacing on a full side, loopUnits.ts) has nothing left to choose.
+    case 'desecrate':
+      return step.boss && step.constrainTo === undefined
+        ? { ...step, constrainTo: resolveMod(data, step.add).type } : undefined;
     // Omen of Light. No legality gate: `annulProbability` returns 1 only on a desecrated item holding a
     // desecrated mod and 0 otherwise, so the wrong case prunes itself below. withOmenVariants gates on
     // the START item instead, which is a proxy for the evolving one — right in practice, but a proxy.

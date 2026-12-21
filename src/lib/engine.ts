@@ -13,22 +13,22 @@ import { assumedWeightsFor } from '../../packages/engine/src/assumedWeights.ts';
 import { runeOpportunity } from '../../packages/engine/src/runeConvert.ts';
 import { withRunes, usesAssumedPool } from '../../packages/engine/src/runes.ts';
 import type { RuneOpportunity } from '../../packages/engine/src/runeConvert.ts';
-import type { ItemState, Mod, PatchData } from '../../packages/engine/src/types.ts';
+import type { ItemState, PatchData } from '../../packages/engine/src/types.ts';
 import { TABLET_CATEGORY } from '../../packages/engine/src/types.ts';
 import {
   annulProbability, augmentationProbability, bossOmenAllowed, chaosProbability,
-  ANCIENT_BONE_FLOOR, desecrationBossAnySideProbability, desecrationOffered, desecrationOmenForMod, desecrationProbability,
   exaltProbability, isEssenceMod, regalProbability,
 } from '../../packages/engine/src/probability.ts';
 // Whether a Desecration on this base can be boss-targeted ("Weapon or Jewellery" only). Re-exported
 // because the UI has to DESCRIBE desecration differently on armour, not just cost it differently.
 export { bossOmenAllowed };
 import {
-  ECHOES_OMEN, cheapestEssenceLevel, currencyKey, essenceLevelOf, indexPrices, pricesForBase, stepAvailable, stepCost,
+  cheapestEssenceLevel, currencyKey, essenceLevelOf, indexPrices, pricesForBase, stepAvailable, stepCost,
   type CurrencyPolicy, type PricedStep, type Prices, type PricesFile,
 } from '../../packages/optimizer/src/cost.ts';
 import { atStrength } from '../../packages/optimizer/src/levers.ts';
 import { forgemarkRows } from './forgemarkRows.ts';
+import { desecrationRows } from './desecrationRows.ts';
 import { stepProbability, type PlanStep } from '../../packages/engine/src/plan.ts';
 import { optimizePareto, type OptimizeParetoOptions } from '../../packages/optimizer/src/optimize.ts';
 import { optimizeFromItem } from '../../packages/optimizer/src/fromItem.ts';
@@ -57,7 +57,7 @@ import type {
 } from './engineTypes.ts';
 import {
   prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason,
-  bossOmenLabel, mapFrontier, mapAlternatives, mapMarkov, mapRoute, rollLabel,
+  mapFrontier, mapAlternatives, mapMarkov, mapRoute, rollLabel,
 } from './engineMap.ts';
 
 // Fetched as URLs (Vite copies them to /assets) rather than imported as modules, so the big JSON is
@@ -531,89 +531,6 @@ export function locateItem(eng: Engine, markov: EngineMarkovResult, item: Existi
 // miss (chaos rerolls, annul removes a random mod), the total depends on your retry strategy, which is
 // the harder planner math. So we report the honest per-use odds and leave the budget to the full planner.
 
-/** One row before it is priced — a step descriptor plus the words that go beside it. */
-interface ActionRow {
-  readonly step: PricedStep;
-  readonly label: string;
-  readonly detail: string;
-  readonly prob: number;
-  readonly reason?: string;
-  /** Average spend beyond the step's up-front price: an Echoes omen, paid only if the offer is rerolled. */
-  readonly extraCost?: number;
-}
-
-/**
- * The Desecration rows: a plain bone, an Ancient one where the sheet prices it, and — for a carved mod —
- * the bone plus its boss omen. Each comes again with an Omen of Abyssal Echoes where that is priced: the
- * same draw, and one reroll of all three if none of them is the mod.
- *
- * Sits beside the Exalt because it answers the same question, and inside the caller's `rare` branch
- * because the bone's own text says so: "Desecrates a **Rare** Weapon or Quiver" / "…a **Rare** Armour".
- *
- * Two rules belong to SPENDING a bone rather than to the draw, and `desecrationProbability` — a
- * per-draw primitive — enforces neither:
- *
- *   1. **The bone offers three modifiers and you keep one.** Worth ~3x, applied by every caller that
- *      spends one (`plan.ts`'s desecrate step, the MDP's desecrate actions) via `desecrationOffered`.
- *   2. **An item holds at most one desecrated mod**, so a bone is refused outright while a carved mod
- *      is still on it — the `hasDesecrated` gate in `markovActions`.
- *
- * Quoting the raw per-draw number would advertise odds no route ever charges, which is the one thing
- * this panel must never do. The boss omens are separate rows because they are a different draw (1/N
- * over one boss's carved pool, not a weighted draw over normal ∪ desecrated), and their text is "your
- * next **Weapon or Jewellery** Desecration attempt" — so on armour they are impossible, said out loud
- * rather than left as a missing row, because that gap is the most confusing part of the mechanic.
- */
-function desecrationRows(data: PatchData, state: ItemState, add: Mod, sheet: Prices): ActionRow[] {
-  const rows: ActionRow[] = [];
-  const carried = state.desecrated === true;
-  const held = carried ? 'the item already holds a desecrated mod — remove it first' : null;
-  const why = (): string => held ?? addBlockedReason(data, state, add);
-  const row = (step: PricedStep, label: string, detail: string, draw: number): ActionRow => {
-    const prob = desecrationOffered(draw, step.echoes ? 1 : 0);
-    return prob > 0 ? { step, label, detail, prob } : { step, label, detail, prob, reason: why() };
-  };
-  // Every row comes twice where the sheet prices an Omen of Abyssal Echoes: as itself, and with one
-  // reroll of the whole offer — wanting one mod, you reroll exactly when none of the three is it. The
-  // omen is spent only then, so the row carries its average spend: its price times that chance.
-  const echoesPrice = sheet.omens[ECHOES_OMEN];
-  const offer = (step: PricedStep, label: string, detail: string, draw: number, reason?: string): void => {
-    for (const e of echoesPrice === undefined ? [false] : [false, true]) {
-      const r: ActionRow = e
-        ? {
-          ...row({ ...step, echoes: true }, `${label} + Omen of Abyssal Echoes`,
-            `${detail} — if none is, the omen rerolls all 3 (spent only then)`, draw),
-          extraCost: echoesPrice! * (1 - desecrationOffered(draw)),
-        }
-        : row(step, label, detail, draw);
-      rows.push(reason === undefined ? r : { ...r, reason });
-    }
-  };
-
-  // The plain bone draws by weight from the COMBINED normal ∪ desecrated pool, so it can land an
-  // ordinary mod as well as a carved one — which is why this row belongs on every add, not only on
-  // desecrated ones.
-  offer({ currency: 'desecrate' }, 'Desecration', `offers 3 mods — the odds one of them is ${add.text}`,
-    carried ? 0 : desecrationProbability(data, state, add.id));
-  // An Ancient bone reads "Minimum Modifier Level: 40": the same draw with every normal tier below ilvl
-  // 40 taken out — better odds for a high tier, at a much dearer bone.
-  if (sheet.currency.desecrate_ancient !== undefined) {
-    offer({ currency: 'desecrate', ancient: true }, 'Desecration (Ancient bone)',
-      `offers 3 mods of modifier level 40+ — the odds one of them is ${add.text}`,
-      carried ? 0 : desecrationProbability(data, state, add.id, { floor: ANCIENT_BONE_FLOOR }));
-  }
-
-  const boss = desecrationOmenForMod(add);
-  if (boss === undefined) return rows; // not a carved mod: no boss owns it, so no omen can target it
-  const allowed = bossOmenAllowed(state.base.category);
-  const name = bossOmenLabel(boss);
-  const draw = carried || !allowed ? 0 : desecrationBossAnySideProbability(data, state, add.id, { omen: boss });
-  offer({ currency: 'desecrate', boss }, `Desecration + Omen of the ${name}`,
-    `draws only from the ${name}’s carved pool, then offers 3`, draw,
-    allowed ? undefined : 'the boss omens only work on a Weapon or Jewellery');
-  return rows;
-}
-
 /**
  * What each currency can do to an item you already hold. `addModId` = a mod you want ONTO the item;
  * `removeModId` = a mod currently on it you'd sacrifice. Returns the applicable currencies with their
@@ -697,7 +614,7 @@ export function currencyActions(
         // A Forgemark marks the sacrifice and reveals in its place (forgemarkRows.ts) — one row per grade.
         for (const row of forgemarkRows(data, state, sheet, add, removeModId)) push(row.step, row.label, row.detail, row.prob, row.reason);
       }
-      for (const row of desecrationRows(data, state, add, sheet)) push(row.step, row.label, row.detail, row.prob, row.reason, row.extraCost);
+      for (const row of desecrationRows(data, state, add, sheet, removeModId)) push(row.step, row.label, row.detail, row.prob, row.reason, row.extraCost);
       // A Perfect Essence adds its mod for CERTAIN and takes one at random in exchange, so the only
       // uncertainty — and the only thing worth quoting — is which mod it eats. That makes a sacrifice
       // mandatory to the question, not optional to it: `PlanStep`'s perfect-essence variant requires
@@ -751,9 +668,9 @@ export function currencyActions(
     push({ currency: 'annul' }, 'Orb of Annulment', `removes one random mod — odds it’s ${text(removeModId)}`, p,
       p > 0 ? undefined : (onItem ? undefined : `${text(removeModId)} isn’t on the item`));
     // Omen of Light makes the Annulment remove the DESECRATED mod for certain (P=1) — the targeted-
-    // removal lever. Only meaningful when the sacrifice is itself a desecrated mod on a desecrated item.
-    if (onItem && data.mods.get(removeModId)?.source === 'desecrated' && state.desecrated) {
-      const lp = annulProbability(data, state, removeModId, { omen: 'light' });
+    // removal lever. Only meaningful when the sacrifice is the mod a bone placed, ordinary ones included.
+    const lp = annulProbability(data, state, removeModId, { omen: 'light' });
+    if (onItem && lp > 0) {
       push({ currency: 'annul', omen: 'light' }, 'Orb of Annulment + Omen of Light',
         `removes the desecrated ${text(removeModId)} for certain`, lp);
     }

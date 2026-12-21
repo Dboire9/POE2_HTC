@@ -1,0 +1,105 @@
+// A route aims a bone at "this tier or better" (`minTierIndex` on a desecrate step), and what a bone places
+// is the item's one desecrated mod. Hand-computed on a tiny synthetic Amulet.
+
+import { describe, it, expect } from 'vitest';
+import type { ItemBase, ItemState, Mod, PatchData, PlacedMod } from './index.ts';
+import type { PlanStep } from './plan.ts';
+import { evaluatePlanFrom, planStates } from './plan.ts';
+
+const mod = (id: string, weights: number[], source: Mod['source'] = 'normal', tags: string[] = []): Mod => ({
+  id, source, type: 'prefix', family: id, tags, text: id,
+  tiers: weights.map((weight, i) => ({ name: `t${i}`, ilvl: 1, weight, ranges: [] })),
+});
+const base: ItemBase = {
+  id: 'Am', name: 'Am', category: 'Amulets',
+  pools: {
+    normal: { prefixes: ['SP', 'Q'], suffixes: [] },
+    desecrated: { prefixes: ['D'], suffixes: [] },
+    essence: { prefixes: [], suffixes: [] },
+  },
+};
+const data: PatchData = {
+  patch: 't', bases: new Map([['Am', base]]),
+  mods: new Map([mod('SP', [500, 400]), mod('Q', [1100]), mod('D', [1000], 'desecrated', ['kurgal_mod'])].map((m) => [m.id, m])),
+};
+const rare = (prefixes: PlacedMod[]): ItemState => ({ base, level: 100, rarity: 'rare', prefixes, suffixes: [] });
+const offered = (p: number) => 1 - (1 - p) ** 3;
+const prob = (state: ItemState, step: PlanStep) => evaluatePlanFrom(data, state, [step]).steps[0]!.prob;
+
+describe('a bone aimed at a tier', () => {
+  // Pool: SP 500 + 400, Q 1100, D 1000 = 3,000.
+  it('counts only that tier or better; without one, any tier', () => {
+    expect(prob(rare([]), { currency: 'desecrate', add: 'SP' })).toBeCloseTo(offered(900 / 3000), 12);
+    expect(prob(rare([]), { currency: 'desecrate', add: 'SP', minTierIndex: 1 })).toBeCloseTo(offered(400 / 3000), 12);
+  });
+
+  it('keeps the tier through a replace', () => {
+    // Full side of three; Q is the one removable mod. Draw on what is left: SP 900, Q 1100, D 1000.
+    const full: ItemState = rare([{ modId: 'X', tierName: '', fractured: true }, { modId: 'Y', tierName: '', fractured: true },
+      { modId: 'Q', tierName: 't0' }]);
+    const held: PatchData = { ...data, mods: new Map([...data.mods, ['X', mod('X', [1])], ['Y', mod('Y', [1])]]) };
+    const r = evaluatePlanFrom(held, full, [{ currency: 'desecrate', add: 'SP', minTierIndex: 1, constrainTo: 'prefix', remove: 'Q' }]);
+    expect(r.total).toBeCloseTo(offered(400 / 3000), 12);
+  });
+
+  it('places the mod at that tier, flagged as the desecrated one', () => {
+    const after = planStates(data, rare([]), [
+      { currency: 'desecrate', add: 'SP', minTierIndex: 1 }, { currency: 'annul', remove: 'SP' },
+    ])[1]!;
+    expect(after.prefixes).toEqual([{ modId: 'SP', tierName: 't1', desecrated: true }]);
+  });
+
+  it('is never claimed by a boss draw, which weighs no tiers', () => {
+    const step = { currency: 'desecrate', add: 'D', boss: 'blackblooded' } as const;
+    expect(prob(rare([]), step)).toBeCloseTo(1, 12);
+    expect(prob(rare([]), { ...step, minTierIndex: 1 })).toBe(0);
+  });
+});
+
+describe('one desecrated mod at a time, on a side with room too', () => {
+  it('refuses a bone on an item holding a desecrated mod', () => {
+    expect(prob(rare([{ modId: 'D', tierName: 't0' }]), { currency: 'desecrate', add: 'SP' })).toBe(0);
+  });
+
+  it('takes a bone again once the desecrated mod is off', () => {
+    const r = evaluatePlanFrom(data, rare([{ modId: 'D', tierName: 't0' }]), [
+      { currency: 'annul', remove: 'D' }, { currency: 'desecrate', add: 'SP' },
+    ]);
+    expect(r.steps[1]!.prob).toBeGreaterThan(0);
+  });
+
+  it('counts an ordinary mod a bone placed as the one the Omen of Light takes', () => {
+    const r = evaluatePlanFrom(data, rare([{ modId: 'Q', tierName: 't0' }]), [
+      { currency: 'desecrate', add: 'SP' }, { currency: 'annul', remove: 'SP', omen: 'light' },
+    ]);
+    expect(r.steps[1]!.prob).toBe(1);
+    // …and not a mod no bone placed.
+    expect(prob(rare([{ modId: 'Q', tierName: 't0' }]), { currency: 'annul', remove: 'Q', omen: 'light' })).toBe(0);
+  });
+
+  it('refuses a second bone after one that landed an ordinary mod', () => {
+    const r = evaluatePlanFrom(data, rare([]), [{ currency: 'desecrate', add: 'SP' }, { currency: 'desecrate', add: 'Q' }]);
+    expect(r.steps[1]!.prob).toBe(0);
+  });
+});
+
+describe('what a bone placed is never marked by a Forgemark', () => {
+  it('refuses the mark on it, and takes one on any other mod', () => {
+    // Four mods are needed to mark at all: three held, the bone's the fourth.
+    const names = ['H1', 'H2', 'H3', 'N', 'T'];
+    const four: PatchData = {
+      ...data,
+      mods: new Map([...data.mods, ...names.map((id) => [id, { ...mod(id, [1000]), type: id === 'H3' ? 'suffix' : 'prefix' }] as const)]),
+      bases: new Map([['Am', { ...base, pools: { ...base.pools, normal: { prefixes: ['N', 'T'], suffixes: [] } } }]]),
+    };
+    const start: ItemState = {
+      ...rare([{ modId: 'H1', tierName: 't0' }, { modId: 'H2', tierName: 't0' }]),
+      base: four.bases.get('Am')!, suffixes: [{ modId: 'H3', tierName: 't0' }],
+    };
+    const mark = (id: string) => evaluatePlanFrom(four, start, [
+      { currency: 'desecrate', add: 'N' }, { currency: 'forgemark', marks: [id], adds: [{ modId: 'T' }] },
+    ]).steps[1]!.prob;
+    expect(mark('N')).toBe(0);
+    expect(mark('H1')).toBeGreaterThan(0);
+  });
+});

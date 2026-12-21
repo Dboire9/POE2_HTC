@@ -13,6 +13,7 @@ import type { MarkovUses } from '../../packages/optimizer/src/markovUses.ts';
 import type { ReplayResult } from '../../packages/optimizer/src/markovReplay.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
 import { stepFrom } from '../../packages/optimizer/src/markovRoute.ts';
+import { decodeState } from '../../packages/optimizer/src/markovState.ts';
 import type {
   EngineMod, EngineTier, EngineResult, EnginePlan, EngineStep, EngineSlot, EngineAlternative,
   EngineAlternatives, EngineMarkovResult, EnginePolicyEdge, EnginePolicyNode, ExistingItem, PolicyMod,
@@ -30,6 +31,9 @@ const ORB_SUFFIX: Record<CurrencyTier, string> = { base: '', greater: ' (Greater
 const BOSS_LABEL: Record<'blackblooded' | 'liege' | 'sovereign', string> = {
   blackblooded: 'Blackblooded', liege: 'Liege', sovereign: 'Sovereign',
 };
+/** The Necromancy omen that locks a Desecration to one side — it costs money, so a step using it names it. */
+const NECROMANCY_LABEL = { prefix: ' + Omen of Sinistral Necromancy', suffix: ' + Omen of Dextral Necromancy' } as const;
+
 /**
  * A boss omen's in-game name on its own, for anything that has to NAME the omen rather than draw a
  * whole step (the Quick currency check's Desecration rows). Same table as `stepLabel` uses, exported
@@ -285,15 +289,22 @@ export function mapFrontier(data: PatchData, res: ParetoResult, poolAssumed = fa
       // Omen of Greater Exaltation: the orb adds TWO modifiers. Not optional on this step — it IS the
       // step — so it is derived from the currency rather than from a field, unlike every omen above.
       const doubled = step.currency === 'greater-exalt';
-      // A desecration is constrained to its boss (the omen that targets the desecrated mod).
+      // A desecration is constrained to its boss (the omen that targets the desecrated mod), and/or to a side.
       const boss = step.currency === 'desecrate' ? step.boss : undefined;
+      const necromancy = step.currency === 'desecrate' && step.constrainTo ? NECROMANCY_LABEL[step.constrainTo] : '';
+      // A Perfect Essence or Alloy whose own mod the very next step removes is played for what it takes
+      // off, not for what it adds: it is named by its item ("Runic Alloy") and never reads as wanting that mod.
+      const next = plan.steps[i + 1];
+      const remover = step.currency === 'perfect-essence' && next !== undefined && 'remove' in next && next.remove === step.add;
       const omen = doubled ? ' + Omen of Greater Exaltation'
         : whittling ? ` + Omen of Whittling${erasure}`
         : erasure ? erasure
         : constrainTo ? (constrainTo === 'prefix' ? ' + Sinistral' : ' + Dextral')
         : peOmen ? (peOmen === 'sinistral' ? ' + Sinistral' : ' + Dextral')
-        : boss ? ` + Omen of the ${BOSS_LABEL[boss]}` : '';
-      const label = step.currency === 'forgemark' ? forgemarkName(step.material, orb) : CURRENCY_LABEL[step.currency === 'throwaway' ? step.orb : step.currency]
+        : `${boss ? ` + Omen of the ${BOSS_LABEL[boss]}` : ''}${necromancy}`;
+      const label = step.currency === 'forgemark' ? forgemarkName(step.material, orb)
+        : remover ? (data.mods.get(step.add)?.tiers[0]?.name ?? CURRENCY_LABEL[step.currency]) + omen
+        : CURRENCY_LABEL[step.currency === 'throwaway' ? step.orb : step.currency]
         + (orb ? ORB_SUFFIX[orb] : '')
         + (essenceLevel && essenceLevel !== 'normal' ? ` (${essenceLevel})` : '')
         + omen;
@@ -305,7 +316,11 @@ export function mapFrontier(data: PatchData, res: ParetoResult, poolAssumed = fa
         : step.currency === 'forgemark'
           ? `marks ${step.marks.map(text).join(', ')} · reveal aims for ${step.adds.map((a) => text(a.modId)).join(' + ')} (fractured)`
         : step.currency === 'chaos' ? `−${text(step.remove)}  +${text(step.add)}`
-        : step.currency === 'perfect-essence' ? `+${text(step.add)}  −${removed(step.remove)} (random)`
+        : step.currency === 'perfect-essence'
+          ? remover ? `removes ${removed(step.remove)}${sr.prob < 1 ? ' (random)' : ''}`
+            : `+${text(step.add)}  −${removed(step.remove)} (random)`
+        : step.currency === 'desecrate' && step.remove !== undefined
+          ? `aims for ${text(step.add)} · replaces ${removed(step.remove)}`
         : step.currency === 'annul' ? `removes ${text(step.remove)}`
         : step.currency === 'throwaway' ? `any ${step.throwaway.side} — a throwaway for the next step to remove`
         : text(sr.target);
@@ -514,11 +529,39 @@ const askedTierOf = (targets: readonly TargetInput[]): TierOf => {
   };
 };
 
+/** How many modifiers a state holds: wanted, stuck, unwanted and fractured. */
+function modsIn(key: string): number {
+  const st = decodeState(key as Parameters<typeof decodeState>[0]);
+  const locked = st.forge && st.forge.fp >= 0 ? popcountOf(st.forge.fp) + st.forge.fjp + st.forge.fjs : 0;
+  return popcountOf(st.present) + popcountOf(st.blocked) + st.jp + st.js + locked;
+}
+
+/**
+ * " · replaces a prefix" on a bone played on a full side or item, where it removes a modifier before it
+ * adds (plan.ts). Read off the outcomes: an add leaves one modifier more, a replace the same number. The
+ * finished state is left out — every finish is drawn as one, so its counts are not this item's.
+ */
+function replaceNote(nd: PolicyNode, after: string | undefined): string {
+  const a = nd.action;
+  if (a?.currency !== 'desecrate' || after === undefined || modsIn(after) !== modsIn(nd.key)) return '';
+  return ` · replaces ${a.side ? `a ${a.side}` : 'a mod'}`;
+}
+
+/** One unfinished state each state's move can leave, for `replaceNote`. */
+function outcomeOfEach(nodes: readonly PolicyNode[], edges: readonly PolicyEdge[]): ReadonlyMap<string, string> {
+  const goals = new Set(nodes.filter((n) => n.isGoal).map((n) => n.key));
+  return new Map(edges.filter((e) => e.to !== e.from && !goals.has(e.to)).map((e) => [e.from, e.to]));
+}
+
 /**
  * One state of a policy graph, named for the UI. Shared by the craft's own graph and by a route from a
  * starting item (`mapRoute`), so the two can never label one state two ways.
  */
-function mapNode(data: PatchData, nd: PolicyNode, tierOf: TierOf, label: PositionNamer): EnginePolicyNode {
+function mapNode(
+  data: PatchData, nd: PolicyNode, tierOf: TierOf, label: PositionNamer,
+  /** A state the move here can leave the item in (`outcomeOfEach`). */
+  after: string | undefined,
+): EnginePolicyNode {
   /*
    * The solver hands back the ids that COULD be filling each position — several when the position is
    * same-family alternatives merged into one bit, because at that point nothing downstream depends on
@@ -560,7 +603,7 @@ function mapNode(data: PatchData, nd: PolicyNode, tierOf: TierOf, label: Positio
     depth: nd.depth,
     visitRate: nd.visitRate,
     expectedCost: nd.expectedCost,
-    ...(nd.action ? { action: actionLabel(data, nd.action) } : {}),
+    ...(nd.action ? { action: actionLabel(data, nd.action) + replaceNote(nd, after) } : {}),
     ...(nd.actionCost !== undefined ? { actionCost: nd.actionCost } : {}),
     ...(nd.action?.currency === 'desecrate' ? { keepsOne: true as const } : {}),
     ...(nd.rerollAbove !== undefined ? { rerollAbove: nd.rerollAbove } : {}),
@@ -613,13 +656,14 @@ export function mapMarkov(
     });
   };
   const desecrateAssumed = leansOnAssumedOdds(res.policy.values());
+  const after = outcomeOfEach(res.nodes, res.edges);
   const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed);
   return {
     applicable: true, feasible: res.feasible, expectedCost: res.expectedCost,
     converged: res.converged, bound: res.bound,
     assumedOdds: poolAssumed || desecrateAssumed,
     ...(assumedFrom ? { assumedFrom } : {}),
-    nodes: res.nodes.map((nd) => mapNode(data, nd, askedTierOf(targets), name)),
+    nodes: res.nodes.map((nd) => mapNode(data, nd, askedTierOf(targets), name, after.get(nd.key))),
     edges: res.edges.map((e) => mapEdge(data, e)),
     ...(res.bareCost !== undefined ? { bareCost: res.bareCost } : {}),
     // Same labels the graph's boxes use, so a merged same-family position reads "Fire or Cold" in
@@ -664,7 +708,9 @@ export function mapReplay(data: PatchData, r: ReplayResult): NonNullable<EngineM
  * the tier each position was asked at. For wording a state no route draws (`describeItem`, stateWords.ts).
  */
 export function tableNode(data: PatchData, table: RouteTable, i: number, targets: readonly TargetInput[] = []): EnginePolicyNode {
-  return mapNode(data, stepFrom(table, i).nodes[0]!, askedTierOf(targets), namerFor(data, table));
+  const step = stepFrom(table, i);
+  const node = step.nodes[0]!;
+  return mapNode(data, node, askedTierOf(targets), namerFor(data, table), outcomeOfEach(step.nodes, step.edges).get(node.key));
 }
 
 /**
@@ -682,6 +728,7 @@ export function mapRoute(
   for (const n of from.nodes) {
     for (const p of [...n.present, ...n.blocked]) if (p.tier !== undefined) tierByText.set(p.text, p.tier);
   }
+  const after = outcomeOfEach(route.nodes, route.edges);
   return {
     applicable: from.applicable, feasible: from.feasible, converged: from.converged, bound: from.bound,
     expectedCost: route.nodes[0]!.expectedCost,
@@ -694,7 +741,7 @@ export function mapRoute(
      * disagree with. A position the craft's drawn subset happens not to contain simply arrives with no
      * tier, which is the same honest gap as a caller who passed no targets.
      */
-    nodes: route.nodes.map((nd) => mapNode(data, nd, (ids) => tierByText.get(name(ids)), name)),
+    nodes: route.nodes.map((nd) => mapNode(data, nd, (ids) => tierByText.get(name(ids)), name, after.get(nd.key))),
     edges: route.edges.map((e) => mapEdge(data, e)),
     ...(from.restartCost !== undefined ? { restartCost: from.restartCost } : {}),
   };

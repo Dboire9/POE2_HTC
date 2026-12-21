@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The essence cycle.** A player's video showed a cheap way to hunt one modifier: with two fractured modifiers
+  on a side, Desecrate the third slot; on a miss, an Alloy or Perfect Essence that adds to that side has to
+  remove the desecrated modifier; then a bone with that side's Necromancy omen replaces the Alloy's modifier,
+  and so on. The true expected cost now plays it wherever it is cheapest. On an Amulet holding two fractured
+  prefixes and three wanted resistances, aiming for Spirit at tier 2 or better: 21,315 → 5,340 ex on the
+  2026-12-21 prices.
+- **A Forgemark that sets the essence cycle up.** The true cost can mark two unwanted modifiers on one side at
+  once, which leaves the two fractured ones the cycle needs. On an Amulet with three unwanted prefixes and the
+  same three resistances and Spirit: 19,460 → 6,525 ex, same prices.
+- **Step routes for an item you hold play it too.** Where a side has one slot that isn't fractured, a route can
+  aim a bone at the modifier you still need, replace the junk sitting there, or take off a desecrated one with
+  an Alloy first. A route's bone now names the Necromancy omen it pays for.
+- **Quick currency check: a bone that replaces your sacrifice.** With that side (or the whole item) full, new rows
+  show the odds a bone takes the modifier you named and offers the one you want.
+- **Craft along says what the bone and the Alloy did**: "The desecrated prefix is removed", "A desecrated prefix
+  you did not ask for lands". It said "Nothing that helps" for both.
+
+### Changed
+
+- **A bone on a full side replaces a modifier** instead of being refused: under a Necromancy omen, one of that
+  side's; with no omen on a full item, one from either side. Never a fractured one, and still no bone while the
+  item holds a desecrated modifier. poe2db says a full item loses a random modifier; that the omen keeps the
+  removal on its side is the maintainer's reading.
+- **A Perfect Essence or Alloy adding to a full side removes from that side only.** The odds used to count every
+  modifier on the item. With room on that side, nothing changes.
+- **A Forgemark reveal can bring back the family of the modifier it replaced.** The app used to rule it out.
+- **A step route never uses a bone on an item that still holds a desecrated modifier.** It could plan the bone
+  first and remove the old modifier after, which the game refuses.
+- **The Omen of Light is offered on any modifier a bone placed**, ordinary ones included, in the Quick check and
+  in step routes. The true cost already did.
+
 ### Removed
 
 - **The Streamer gear tab.** poe.ninja's API page says its builds / profiles API is internal and not for

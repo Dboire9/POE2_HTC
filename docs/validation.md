@@ -6032,11 +6032,47 @@ maintainer settled three rules from it; none is traced to game text, so each sta
   a removal, its side unstated. No golden fixture, Java differential or Craft of Exile cross-check moved: none
   exercised a full add side. One hand-computed plan test moved, 1/4 → 1/3 (`plan.test.ts`).
 - **A bone on a full side replaces** — under a Necromancy omen from that side, with none from either side,
-  uniformly among the non-fractured mods. The bones' text says nothing of removal.
+  uniformly among the non-fractured mods. The bones' text says nothing of removal, but poe2db's Desecrated
+  Modifiers page does (read 2026-12-21): *"Desecrating an item adds an Unrevealed Desecrated modifier. If
+  modifiers are full then a random modifier is also removed."* Still a ruling: that an omen confines the removal
+  to its side. The same page: *"Items with Desecrated Modifiers cannot be Desecrated again"* (already enforced)
+  and *"Desecrated Modifiers cannot be Fractured"* (which backs the ruling that one cannot be Forgemarked).
+- **The Mark of the Abyssal Lord is not an ordinary junk mod**, so the Perfect Essence that places it is never the
+  loop's remover. poe2db: *"Desecrating an item with the Mark of the Abyssal Lord modifier always removes that
+  modifier, replacing it with an Unrevealed Desecrated modifier of a higher tier."* What "higher tier" does to the
+  three offers is published nowhere, so its odds are not the plain bone's. It was the cheapest prefix remover on
+  Amulets when this was found (13.67 ex).
 
 **The true cost plays the loop** (`essenceCycle.test.ts`): on a synthetic Amulet the solver's cost equals the
 hand-computed 10 + (1/p − 1)·18 to six decimals (p = 1 − (1 − 400/7900)³), agrees with its replay within 4%
 on two seeds, and each of the four pieces (replace, remover, and the replay's twin of each) is mutation-checked.
-On the shipped data (2026-12-21 sheet) the held two-fractured Amulet goes 21,679.74 → 4,928.53 ex. The video's
+On the shipped data (2026-12-21 evening sheet) the held two-fractured Amulet goes 21,315.13 → 5,340.12 ex. The video's
 own estimate was about 1 in 20 to 25 per try for Spirit T2+ at about half a divine a try.
 
+**Two marks set it up** (`loopSides`, 2026-12-21, the sheet merged that evening). Shipped data, Amulet, item level 82,
+Spirit T2+:
+
+| Craft | One mark | Two marks where the loop can follow |
+|---|---|---|
+| held, three unwanted prefixes, three wanted resistances, two free prefixes | 19,459.62 ex | 6,524.83 ex |
+| from white, + one resistance, two free prefixes | 720.47 ex | 720.47 ex |
+| from white, + two resistances, no free slot (gate closed; measured with it forced open) | 3,508.20 ex | 3,508.20 ex |
+
+The held craft replayed on 40,000 real items: 6,526.24 ± 29.28 ex against the solver's 6,524.83. From white with all
+three resistances and two free prefixes neither variant settled in 110 s: not measured.
+
+**A small-pool error it showed**, already there: `junkFamilies` takes an average ORDINARY family out for every junk
+mod, a bone's mod from the desecrated pool included, whose family blocks no ordinary roll. On a made-up pool of four
+unwanted prefix families the solver reads 2.3% low (54.20 against 55.46 ± 0.18); with twenty more families, 199.64
+against 199.33 ± 0.71, no gap; with the desecrated pool weighing nothing, none either (32.81, 32.89 ± 0.11).
+
+## Forgemark routes from white (2026-12-21) — measured, not built
+
+A step route from white can only mark a throwaway: Exalt anything, mark it, aim the reveal at a target. Prototyped on
+16 crafts of 4 to 6 mods (11 with a Perfect Essence target; weapons, armour, jewellery) on the shipped data and that
+day's prices: no frontier point and no cheapest cost moved on any, and the search took 2.8 to 13.2 times as long (median of
+three, interleaved, on a loaded machine). An idealised throwaway that never misses its side changed nothing either.
+For a rolled target it buys, for an Exalt and a Forgemark, the draw one Exalt already makes; before a Perfect Essence,
+fracturing a target does raise the odds of the right removal, but the kept routes use the essence earlier, on an
+item with fewer mods. **The price decides**: with Forgemarks at half price a Ring's cheapest route falls 2.6%, at a
+tenth 19.4%. Base-grade Gold was 7.27 ex.

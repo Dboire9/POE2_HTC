@@ -2,6 +2,7 @@ import React from 'react';
 import type { EngineMarkovResult, EnginePolicyNode, PolicyMod } from '../../lib/engine';
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { changesBetween, mainLine, type JunkChange, type StepChanges } from '../../lib/policyPath';
+import { desecratedChange } from '../../lib/stateWords';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
@@ -126,6 +127,13 @@ function describeStep(c: StepChanges): string {
   if (c.gained.length > 0) parts.push(`aims for ${c.gained.join(', ')}`);
   if (c.blocked.length > 0) parts.push(`blocks ${c.blocked.join(', ')}`);
   return parts.join(' · ');
+}
+
+/** An outcome the junk counts read as no change, where the desecrated mod came off or went on. */
+function desecratedWords(node: EnginePolicyNode, to: EnginePolicyNode): string {
+  const c = desecratedChange(node, to);
+  if (!c) return '';
+  return c.kind === 'removed' ? `clears the desecrated ${c.side}` : `replaces a junk ${c.side} with a desecrated one`;
 }
 
 /**
@@ -466,7 +474,8 @@ const StateDetail: React.FC<{
                       bought item ends at. A step back onto a bought item is a real diff, and reads as one. */}
                   {to.isRestart ? 'start over from a new white base'
                     : to.isStart && to.rarity === 'normal' ? 'back to the base you started from, nothing on it'
-                    : describeStep(changesBetween(node, to, edge)) || (to.isGoal ? 'reaches the target' : 'no change')}
+                    : describeStep(changesBetween(node, to, edge)) || desecratedWords(node, to)
+                      || (to.isGoal ? 'reaches the target' : 'no change')}
                   {edge.regress && <span className="text-amber-600 dark:text-amber-400"> — a step backwards</span>}
                 </span>
               </li>

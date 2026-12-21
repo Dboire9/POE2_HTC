@@ -7,7 +7,8 @@
 // open slot), the add-half of a Chaos, a Desecration (a desecrated mod, via its boss omen), or a Perfect
 // Essence (which removes one random mod as it adds — a junk mod, or a THROWAWAY rolled right before it
 // for exactly that), or a Forgemark (marks junk and aims each reveal at a missing target, which lands
-// fractured — `forgemarkChoices`). A MAGIC start is handled by opening with a Regal
+// fractured — `forgemarkChoices`), or — for the last mod of a side whose other slots are fractured — a bone
+// that replaces what sits there (`loopUnits.ts`). A MAGIC start is handled by opening with a Regal
 // Orb, which converts to Rare while adding one mod — without that, the commonest starting point in the
 // game (a magic base you are part-way through) had no planner at all. Everything runs at base orb
 // strength; tier targets are honoured and per-exalt /
@@ -28,6 +29,8 @@ import type { OptimizeParetoOptions, ParetoPlan, ParetoResult, TierTarget } from
 import { mergeParetoRuns, paretoFrontier } from './optimize.ts';
 import { searchSkeletons } from './leverDp.ts';
 import { withGreaterExaltations } from './doubleExalt.ts';
+import { loopChoices } from './loopUnits.ts';
+import { removerSides } from './removerPick.ts';
 
 /**
  * Target validation for the from-item planner: 1–6 mods, ≤3/side. A target mod is one the planner can
@@ -139,6 +142,8 @@ function transformSequences(
   markable: readonly string[] = [],
   /** The base's Forgemark material, carried on each step to name it. */
   material?: ForgemarkMaterial,
+  /** Units already decided (a loop unit, loopUnits.ts), ordered among the rest. */
+  fixedUnits: readonly PlanStep[][] = [],
 ): PlanStep[][] {
   const out: PlanStep[][] = [];
   // Each desecrated target is a Desecration constrained to its boss — except on armour, where the
@@ -168,7 +173,8 @@ function transformSequences(
       const leftMissing = aimed ? missingRollable.filter((m) => !aimed.has(m)) : missingRollable;
       const forgeUnits = forge ? [[forge]] : [];
       for (const baseOps of baseTransforms(leftJunk, leftMissing, tierOf)) {
-        const units = [...perfectUnits, ...forgeUnits, ...desecrateOps.map((op) => [op]), ...baseOps.map((op) => [op])];
+        const units = [...perfectUnits, ...forgeUnits, ...fixedUnits,
+          ...desecrateOps.map((op) => [op]), ...baseOps.map((op) => [op])];
         for (const order of permutations(units)) out.push(order.flat());
       }
     }
@@ -329,19 +335,24 @@ export function optimizeFromItem(
    * reduces to the list it built before.
    */
   const spare = opts.spare ?? NO_SPARE;
+  // Read off EVERY candidate, not one slot combination: the true cost offers no remover while any of them
+  // (an essence twin too) is crafted.
+  const removable = removerSides(data, start, targets.some((t) => isEssenceMod(resolveMod(data, t.modId))));
   const runs = combos.flatMap((t) =>
     keepSets(start, t.map((x) => x.modId), spare).map((keep) => ({ targets: t, keep })));
   const one = (
     r: { targets: readonly TierTarget[]; keep: ReadonlySet<string> },
     onProgress?: (d: number, n: number) => void,
   ): ParetoResult =>
-    fromItemForOneCraft(data, rawPrices, start, r.targets, { ...opts, ...(onProgress ? { onProgress } : {}) }, r.keep);
+    fromItemForOneCraft(data, rawPrices, start, r.targets, { ...opts, ...(onProgress ? { onProgress } : {}) },
+      removable, r.keep);
   if (runs.length > 1) return mergeParetoRuns(runs, one, opts.onProgress);
   return one(runs[0] ?? { targets, keep: new Set() });
 }
 
 function fromItemForOneCraft(
   data: PatchData, rawPrices: Prices, start: ItemState, targets: readonly TierTarget[], opts: OptimizeParetoOptions,
+  removable: ReturnType<typeof removerSides>,
   /** Junk a free slot lets this plan leave on the item — see `keepSets`. Empty is the old behaviour. */
   keep: ReadonlySet<string> = new Set(),
 ): ParetoResult {
@@ -441,6 +452,20 @@ function fromItemForOneCraft(
     for (const seq of transformSequences(data, junk, rest, perfectLeft, missingDesecrated, tierOf, bossOk, markable,
       forgemarkMaterialFor(start.base.category))) {
       sequences.push(opener.steps.length > 0 ? [...opener.steps, ...seq] : seq);
+    }
+  }
+  // The bone routes of a loop side, appended: each takes its target (and the junk it uses up) off the
+  // lists and orders the rest as above. A loop side holds fractured mods, so only a Rare has one.
+  const loops = start.rarity === 'rare'
+    ? loopChoices({ data, prices, policy, start, missing, junk, tierOf, bossOk, removable })
+    : [];
+  for (const loop of loops) {
+    const without = (ids: readonly string[]): string[] => ids.filter((id) => id !== loop.target);
+    const leftJunk = junk.filter((id) => id !== loop.junk);
+    for (const seq of transformSequences(data, leftJunk, without(missingRollable), missingPerfect,
+      without(missingDesecrated), tierOf, bossOk, markable.filter((id) => id !== loop.junk),
+      forgemarkMaterialFor(start.base.category), [loop.unit])) {
+      sequences.push(seq);
     }
   }
 

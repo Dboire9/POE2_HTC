@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Since 1.2.0 (2026-11-15).
+## [1.3.0] - 2026-12-21
+
+Everything since 1.2.0 (2026-11-15): Forgemarks, and the PoE2 1.0.0 game data.
 
 ### Added
 
@@ -70,9 +72,11 @@ Since 1.2.0 (2026-11-15).
   are estimated" under its cost, and when the weight of a modifier you aim at could not be estimated it says
   that the cost is not meaningful yet. The Tablets watch list lost its "2 additional random Modifiers"
   entries: a tablet rolls exactly 1 in 1.0.0. The Streamer gear tab still shows the 0.5.0 snapshot (poe.ninja
-  would not serve profiles for the new league) and says so; four of its 213 modifiers no longer exist and are
+  no longer serves character gear to scripts) and says so; four of its 213 modifiers no longer exist and are
   left off with a sentence. The starter recipes keep their weapons (no sword or dagger recipe: their weights
   are estimates) and their base counts were re-measured on 1.0.0.
+- **Streamer gear is a dated snapshot for now.** poe.ninja no longer serves character gear to scripts, so the
+  weekly refresh is paused and the tab shows the gear read on 2026-09-16 (patch 0.5.0), saying so.
 - **Prices refresh every hour, not once a day.** The price bot now runs hourly and merges when a price
   moved. When a new league appears it may start merging an hour after it first sees it (it was held for
   the first 7 days), and between leagues, with only Standard and Hardcore listed, it leaves the sheet as it

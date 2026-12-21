@@ -50,7 +50,7 @@ describe('the streamer gear tab', () => {
     expect(document.querySelector('[data-chip="snapshot"]')).toHaveTextContent(`snapshot ${file.updated}`);
     await user.click(screen.getByRole('button', { name: 'When the gear was read' }));
     expect(screen.getByRole('note', { name: 'When the gear was read' }))
-      .toHaveTextContent(`Read from public ${file.source} on ${file.updated}: a snapshot refreshed weekly, not live.`);
+      .toHaveTextContent(`Read from public ${file.source} on ${file.updated}. Not refreshed for now: poe.ninja no longer serves gear to scripts.`);
   });
 
   /** The beta limits are a chip, and every clause of them one tap away (2026-12-15). */
@@ -59,7 +59,7 @@ describe('the streamer gear tab', () => {
     expect(document.querySelector('[data-chip="beta"]')).toHaveTextContent(/^beta$/);
     await user.click(screen.getByRole('button', { name: 'What beta means here' }));
     const note = screen.getByRole('note', { name: 'What beta means here' });
-    expect(note).toHaveTextContent(/a snapshot refreshed every week rather than live/);
+    expect(note).toHaveTextContent(/a snapshot, not refreshed for now/);
     expect(note).toHaveTextContent(/a Sanctified roll counts as the best normal tier, so that item really cost more/);
   });
 

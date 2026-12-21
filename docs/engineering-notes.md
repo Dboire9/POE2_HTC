@@ -599,6 +599,13 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   was read on) is the 0.5.0 file. Measured against 1.0.0: 209 of 213 modifier ids still resolve, 4 do not (Staves'
   and Wands' Spell Damage, Staves' Fire Damage, Spears' Critical Hit Chance) and `readGear` already leaves each off
   with a sentence; the panel now says when the file's patch differs from the data's.
+- **The streamer job is paused** (2026-12-21). The 404s were never the league: poe.ninja moved character gear to
+  `https://poe.ninja/api/protected/characters/poe2/profile/characters/<slug>/<league>/<char>/model/<n>`, behind a
+  Cloudflare bot check (a script gets a 403 challenge page; a browser passes). The old `/poe2/api/profile/…/model/600`
+  path is 404 for every league, Early Access included; the character list (`/poe2/api/profile/characters/<slug>/<id>`)
+  still answers. "Protected" plus a challenge is poe.ninja closing the data to scripts, so the job does not fake a
+  browser or replay a cookie: the schedule is off, the snapshot stays with its date, and both ⓘ that said "refreshed
+  weekly" now say "not refreshed for now". It returns with a way poe.ninja sanctions (TODO §38).
 
 ## Reading real items: pastes, profiles, streamer gear
 

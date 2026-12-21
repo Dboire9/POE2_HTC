@@ -15,11 +15,11 @@ name: Refresh streamer gear
 # A fetch that reads NOTHING fails before any PR (fetch.mjs refuses to write an empty sheet), and a
 # refused merge fails the job, so no outcome is silent.
 
+# PAUSED 2026-12-21: poe.ninja moved character gear to /api/protected/…, behind a Cloudflare bot check
+# (the job gets a 403 challenge page; the old /poe2/api/profile/…/model path is 404 for every league).
+# That is poe.ninja closing the data to scripts, so the job does not work around it. The schedule
+# returns only with a sanctioned way to read it (TODO §38). Was: Mondays, 06:30 UTC.
 on:
-  schedule:
-    # Mondays, 06:30 UTC — after the daily price refresh, so the two never race for main. One request
-    # per profile plus one per current character: a handful a week, from one runner.
-    - cron: '30 6 * * 1'
   workflow_dispatch:
 
 jobs:

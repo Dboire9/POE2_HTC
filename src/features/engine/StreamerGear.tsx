@@ -122,8 +122,8 @@ const StreamerGear: React.FC<{ data: PatchData; routes?: GearRoutes }> = ({ data
           <span data-chip="beta" className={chipCls}>
             <span>beta</span>
             <InfoTip label="What beta means here" className="-my-[5px]">
-              Still being finished. A handful of streamers for now, and their gear is a snapshot refreshed
-              every week rather than live. A few item bases aren’t in this app’s data yet, so those items
+              Still being finished. A handful of streamers for now, and their gear is a snapshot, not refreshed
+              for now. A few item bases aren’t in this app’s data yet, so those items
               can’t be read, and a Sanctified roll counts as the best normal tier, so that item really cost
               more. The tab always says what it left out.
             </InfoTip>
@@ -132,12 +132,13 @@ const StreamerGear: React.FC<{ data: PatchData; routes?: GearRoutes }> = ({ data
             <span data-chip="snapshot" className={plainChipCls}>
               <span>snapshot {file.updated}</span>
               <InfoTip label="When the gear was read" className="-my-[5px]">
-                Read from public {file.source} on {file.updated}: a snapshot refreshed weekly, not live.
+                Read from public {file.source} on {file.updated}. Not refreshed for now: poe.ninja no longer serves
+                gear to scripts.
               </InfoTip>
             </span>
           )}
-          {/* Said whenever the file was read on another patch than the data in use (1.0.0 launched while
-              the weekly job could not read poe.ninja, so the file is still 0.5.0's). Drawn from the file's
+          {/* Said whenever the file was read on another patch than the data in use (poe.ninja closed character
+              gear to scripts before 1.0.0, so the file is still 0.5.0's). Drawn from the file's
               own `patch` field: nothing here says a version unless the data does. */}
           {file && file.patch !== data.patch && (
             <span data-chip="patch" className={chipCls}>

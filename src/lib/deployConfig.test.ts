@@ -391,8 +391,12 @@ describe('early-league prices are held for a read', () => {
 describe('the streamer refresh bot cannot merge quietly either', () => {
   const wf = readFileSync('.github/workflows/refresh-streamers.yml', 'utf8');
 
-  it('runs weekly, with only the permissions its one job needs', () => {
-    expect(wf).toMatch(/cron: '30 6 \* \* 1'/);
+  // Paused 2026-12-21: poe.ninja put character gear behind a bot check (TODO §38). No schedule until a
+  // sanctioned way exists; it still runs by hand, so the guard below must keep holding.
+  it('is paused (no schedule, by hand only), with only the permissions its one job needs', () => {
+    expect(wf).not.toMatch(/^\s*schedule:/m);
+    expect(wf).not.toMatch(/^\s*- cron:/m);
+    expect(wf).toMatch(/^\s*workflow_dispatch:/m);
     expect(wf.indexOf('permissions:')).toBeGreaterThan(wf.indexOf('jobs:'));
     expect(wf).toMatch(/permissions:\n\s+contents: write\n\s+pull-requests: write\n/);
   });

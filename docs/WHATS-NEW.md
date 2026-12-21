@@ -15,12 +15,18 @@ the tour.
 
 ## New since 1.0
 
-The short list, as of 1.2. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
+The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour, and still holds.
 
 - **Forgemarks.** The league's reforging currency is in every planner: the true cost plays a
   mark-and-reveal where it is cheaper, routes for an item you hold can include one, and the Quick check
   quotes the odds per grade. See [Forgemarks](USER_GUIDE.md#forgemarks).
+- **PoE2 1.0.0.** One Hand Swords, Two Hand Swords and Daggers can be planned, and Shields are now Tower
+  Shields, Targes and Crest Shields. Some odds on those bases are estimated until poe2db publishes the
+  1.0.0 weights, and the site says so.
+- **Check my method.** On the Plan tab, write how you craft as rules and see what your way costs against
+  the best plan, and where.
+- **Prices every hour**, and less text on screen: the number first, the explanation behind an ⓘ.
 - **A first weapon from what you find.** New to the game? On the Plan tab, under **Starter**, type the
   item level of a white base and pick your weapon. The app plans a Bow, Crossbow, Quarterstaff, Spear,
   Mace, Wand, Staff or Sceptre from currency that drops, with no trading, and lists what you will use. A

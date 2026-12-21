@@ -1864,6 +1864,17 @@ each to measure before building:
 - **The method editor** (Check my method) names no Forgemark (`specOf` → undefined): a rule cannot ask for one yet.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
+## 38. Streamer gear: poe.ninja closed character gear to scripts — OPEN, 2026-12-21
+
+The weekly job (`refresh-streamers.yml`) failed every Monday from 2026-11-23: character gear moved to
+`poe.ninja/api/protected/…/model/<n>`, behind a Cloudflare bot check (engineering-notes, "The streamer job is
+paused"). The schedule is off and the tab shows the 2026-09-16 (0.5.0) snapshot, labelled. Not worked around.
+
+Next: ask poe.ninja whether a weekly job reading a handful of characters can be allowed (an API key, an
+allowlisted User-Agent). With a yes: point `tools/streamers/fetch.mjs` at it, restore the cron, read a 1.0.0
+snapshot, and put back "refreshed weekly" in the two ⓘ (copy-audit rows 106, 166). With a no: decide whether the
+tab stays as a dated snapshot or goes.
+
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 
 The definition written on 2026-09-01 was: §7 the docs describe the app that exists, §8 prices refresh

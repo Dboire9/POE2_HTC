@@ -75,8 +75,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **Work lands on `beta`; production is `main`.** Commit, push `beta`, check CI. **`main` moves only when
   the maintainer says so** — then fast-forward it to `beta`. Vercel builds every branch, so `beta` has its
   own preview.
-- **Never force-push.** Two bots merge straight to `main` — prices hourly (`refresh-prices.yml`), streamer
-  gear on Mondays (`refresh-streamers.yml`) — so `main` is often ahead of `beta`: merge `main` into `beta`,
+- **Never force-push.** The price bot merges straight to `main` hourly (`refresh-prices.yml`; the streamer
+  gear bot, `refresh-streamers.yml`, is paused) — so `main` is often ahead of `beta`: merge `main` into `beta`,
   then push. A direct push to `main` prints `remote: Bypassed rule
   violations` — expected.
 - Check CI through the public API: `https://api.github.com/repos/Dboire9/POE2_HTC/commits/<sha>/check-runs`

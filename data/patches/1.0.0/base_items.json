@@ -378,7 +378,8 @@
               "Body_Armours_dex/Rune_soul_MaximumManaIncreasePercent",
               "Body_Armours_dex/Rune_soul_MaximumSpiritIncreasePercent",
               "Body_Armours_dex/Rune_soul_IncreasedLife",
-              "Body_Armours_dex/Rune_soul_BaseLocalDefencesAndLife"
+              "Body_Armours_dex/Rune_soul_BaseLocalDefencesAndLife",
+              "Body_Armours_dex/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridEvasion"
             ],
             "suffixes": [
               "Body_Armours_dex/Rune_soul_ReducedAilmentDuration",
@@ -524,7 +525,8 @@
               "Body_Armours_dex_int/Rune_soul_MaximumManaIncreasePercent",
               "Body_Armours_dex_int/Rune_soul_MaximumSpiritIncreasePercent",
               "Body_Armours_dex_int/Rune_soul_IncreasedLife",
-              "Body_Armours_dex_int/Rune_soul_BaseLocalDefencesAndLife"
+              "Body_Armours_dex_int/Rune_soul_BaseLocalDefencesAndLife",
+              "Body_Armours_dex_int/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridEvasionEnergyShield"
             ],
             "suffixes": [
               "Body_Armours_dex_int/Rune_soul_ReducedAilmentDuration",
@@ -673,7 +675,8 @@
               "Body_Armours_int/Rune_soul_MaximumManaIncreasePercent",
               "Body_Armours_int/Rune_soul_MaximumSpiritIncreasePercent",
               "Body_Armours_int/Rune_soul_IncreasedLife",
-              "Body_Armours_int/Rune_soul_BaseLocalDefencesAndLife"
+              "Body_Armours_int/Rune_soul_BaseLocalDefencesAndLife",
+              "Body_Armours_int/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridEnergyShield"
             ],
             "suffixes": [
               "Body_Armours_int/Rune_soul_ReducedAilmentDuration",
@@ -817,7 +820,8 @@
               "Body_Armours_str/Rune_soul_MaximumManaIncreasePercent",
               "Body_Armours_str/Rune_soul_MaximumSpiritIncreasePercent",
               "Body_Armours_str/Rune_soul_IncreasedLife",
-              "Body_Armours_str/Rune_soul_BaseLocalDefencesAndLife"
+              "Body_Armours_str/Rune_soul_BaseLocalDefencesAndLife",
+              "Body_Armours_str/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridArmour"
             ],
             "suffixes": [
               "Body_Armours_str/Rune_soul_ReducedAilmentDuration",
@@ -963,7 +967,8 @@
               "Body_Armours_str_dex/Rune_soul_MaximumManaIncreasePercent",
               "Body_Armours_str_dex/Rune_soul_MaximumSpiritIncreasePercent",
               "Body_Armours_str_dex/Rune_soul_IncreasedLife",
-              "Body_Armours_str_dex/Rune_soul_BaseLocalDefencesAndLife"
+              "Body_Armours_str_dex/Rune_soul_BaseLocalDefencesAndLife",
+              "Body_Armours_str_dex/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridArmourEvasion"
             ],
             "suffixes": [
               "Body_Armours_str_dex/Rune_soul_ReducedAilmentDuration",
@@ -1113,7 +1118,8 @@
               "Body_Armours_str_int/Rune_soul_MaximumManaIncreasePercent",
               "Body_Armours_str_int/Rune_soul_MaximumSpiritIncreasePercent",
               "Body_Armours_str_int/Rune_soul_IncreasedLife",
-              "Body_Armours_str_int/Rune_soul_BaseLocalDefencesAndLife"
+              "Body_Armours_str_int/Rune_soul_BaseLocalDefencesAndLife",
+              "Body_Armours_str_int/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridArmourEnergyShield"
             ],
             "suffixes": [
               "Body_Armours_str_int/Rune_soul_ReducedAilmentDuration",
@@ -2003,6 +2009,9 @@
             "suffixes": [
               "Bows/Rune_destruction_PhysicalModifierEffect",
               "Bows/Rune_destruction_ElementalModifierEffect",
+              "Bows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Bows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Bows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Bows/Rune_destruction_ChaosModifierEffect",
               "Bows/Rune_destruction_ManaModifierEffect"
             ]
@@ -2379,6 +2388,9 @@
             "suffixes": [
               "Crossbows/Rune_destruction_PhysicalModifierEffect",
               "Crossbows/Rune_destruction_ElementalModifierEffect",
+              "Crossbows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Crossbows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Crossbows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Crossbows/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -2504,6 +2516,9 @@
             "suffixes": [
               "Daggers/Rune_destruction_PhysicalModifierEffect",
               "Daggers/Rune_destruction_ElementalModifierEffect",
+              "Daggers/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Daggers/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Daggers/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Daggers/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -2772,7 +2787,8 @@
               "Gloves_dex/Rune_marksman_ForkingProjectiles",
               "Gloves_dex/Rune_marksman_MarkDuration",
               "Gloves_dex/Rune_marksman_MarkUseSpeed",
-              "Gloves_dex/Rune_marksman_IncreaseSocketedGemLevel"
+              "Gloves_dex/Rune_marksman_IncreaseSocketedGemLevel",
+              "Gloves_dex/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1"
             ]
           },
           "katlas-gloom": {
@@ -2927,7 +2943,8 @@
               "Gloves_dex_int/Rune_marksman_ForkingProjectiles",
               "Gloves_dex_int/Rune_marksman_MarkDuration",
               "Gloves_dex_int/Rune_marksman_MarkUseSpeed",
-              "Gloves_dex_int/Rune_marksman_IncreaseSocketedGemLevel"
+              "Gloves_dex_int/Rune_marksman_IncreaseSocketedGemLevel",
+              "Gloves_dex_int/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1"
             ]
           },
           "katlas-gloom": {
@@ -3087,7 +3104,8 @@
               "Gloves_int/Rune_marksman_ForkingProjectiles",
               "Gloves_int/Rune_marksman_MarkDuration",
               "Gloves_int/Rune_marksman_MarkUseSpeed",
-              "Gloves_int/Rune_marksman_IncreaseSocketedGemLevel"
+              "Gloves_int/Rune_marksman_IncreaseSocketedGemLevel",
+              "Gloves_int/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1"
             ]
           },
           "katlas-gloom": {
@@ -3246,7 +3264,8 @@
               "Gloves_str/Rune_marksman_ForkingProjectiles",
               "Gloves_str/Rune_marksman_MarkDuration",
               "Gloves_str/Rune_marksman_MarkUseSpeed",
-              "Gloves_str/Rune_marksman_IncreaseSocketedGemLevel"
+              "Gloves_str/Rune_marksman_IncreaseSocketedGemLevel",
+              "Gloves_str/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1"
             ]
           },
           "katlas-gloom": {
@@ -3401,7 +3420,8 @@
               "Gloves_str_dex/Rune_marksman_ForkingProjectiles",
               "Gloves_str_dex/Rune_marksman_MarkDuration",
               "Gloves_str_dex/Rune_marksman_MarkUseSpeed",
-              "Gloves_str_dex/Rune_marksman_IncreaseSocketedGemLevel"
+              "Gloves_str_dex/Rune_marksman_IncreaseSocketedGemLevel",
+              "Gloves_str_dex/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1"
             ]
           },
           "katlas-gloom": {
@@ -3556,7 +3576,8 @@
               "Gloves_str_int/Rune_marksman_ForkingProjectiles",
               "Gloves_str_int/Rune_marksman_MarkDuration",
               "Gloves_str_int/Rune_marksman_MarkUseSpeed",
-              "Gloves_str_int/Rune_marksman_IncreaseSocketedGemLevel"
+              "Gloves_str_int/Rune_marksman_IncreaseSocketedGemLevel",
+              "Gloves_str_int/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1"
             ]
           },
           "katlas-gloom": {
@@ -4551,6 +4572,9 @@
             "suffixes": [
               "OneHand_Maces/Rune_destruction_PhysicalModifierEffect",
               "OneHand_Maces/Rune_destruction_ElementalModifierEffect",
+              "OneHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "OneHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "OneHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "OneHand_Maces/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -4681,6 +4705,9 @@
             "suffixes": [
               "OneHand_Swords/Rune_destruction_PhysicalModifierEffect",
               "OneHand_Swords/Rune_destruction_ElementalModifierEffect",
+              "OneHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "OneHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "OneHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "OneHand_Swords/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -4813,6 +4840,9 @@
             "suffixes": [
               "Quarterstaves/Rune_destruction_PhysicalModifierEffect",
               "Quarterstaves/Rune_destruction_ElementalModifierEffect",
+              "Quarterstaves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Quarterstaves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Quarterstaves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Quarterstaves/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -5079,6 +5109,9 @@
             "suffixes": [
               "Sceptres/Rune_destruction_PhysicalModifierEffect",
               "Sceptres/Rune_destruction_ElementalModifierEffect",
+              "Sceptres/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Sceptres/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Sceptres/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Sceptres/Rune_destruction_ChaosModifierEffect",
               "Sceptres/Rune_destruction_ManaModifierEffect"
             ]
@@ -5220,6 +5253,9 @@
             "suffixes": [
               "Spears/Rune_destruction_PhysicalModifierEffect",
               "Spears/Rune_destruction_ElementalModifierEffect",
+              "Spears/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Spears/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Spears/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Spears/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -5327,6 +5363,9 @@
             "suffixes": [
               "Staves/Rune_destruction_PhysicalModifierEffect",
               "Staves/Rune_destruction_ElementalModifierEffect",
+              "Staves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Staves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Staves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Staves/Rune_destruction_ChaosModifierEffect",
               "Staves/Rune_destruction_ManaModifierEffect"
             ]
@@ -5417,6 +5456,9 @@
             "suffixes": [
               "Staves_chaos/Rune_destruction_PhysicalModifierEffect",
               "Staves_chaos/Rune_destruction_ElementalModifierEffect",
+              "Staves_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Staves_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Staves_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Staves_chaos/Rune_destruction_ChaosModifierEffect",
               "Staves_chaos/Rune_destruction_ManaModifierEffect"
             ]
@@ -5509,6 +5551,9 @@
             "suffixes": [
               "Staves_cold/Rune_destruction_PhysicalModifierEffect",
               "Staves_cold/Rune_destruction_ElementalModifierEffect",
+              "Staves_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Staves_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Staves_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Staves_cold/Rune_destruction_ChaosModifierEffect",
               "Staves_cold/Rune_destruction_ManaModifierEffect"
             ]
@@ -5601,6 +5646,9 @@
             "suffixes": [
               "Staves_fire/Rune_destruction_PhysicalModifierEffect",
               "Staves_fire/Rune_destruction_ElementalModifierEffect",
+              "Staves_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Staves_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Staves_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Staves_fire/Rune_destruction_ChaosModifierEffect",
               "Staves_fire/Rune_destruction_ManaModifierEffect"
             ]
@@ -5693,6 +5741,9 @@
             "suffixes": [
               "Staves_lightning/Rune_destruction_PhysicalModifierEffect",
               "Staves_lightning/Rune_destruction_ElementalModifierEffect",
+              "Staves_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Staves_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Staves_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Staves_lightning/Rune_destruction_ChaosModifierEffect",
               "Staves_lightning/Rune_destruction_ManaModifierEffect"
             ]
@@ -5783,6 +5834,9 @@
             "suffixes": [
               "Staves_physical/Rune_destruction_PhysicalModifierEffect",
               "Staves_physical/Rune_destruction_ElementalModifierEffect",
+              "Staves_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Staves_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Staves_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Staves_physical/Rune_destruction_ChaosModifierEffect",
               "Staves_physical/Rune_destruction_ManaModifierEffect"
             ]
@@ -6362,6 +6416,9 @@
             "suffixes": [
               "TwoHand_Maces/Rune_destruction_PhysicalModifierEffect",
               "TwoHand_Maces/Rune_destruction_ElementalModifierEffect",
+              "TwoHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "TwoHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "TwoHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "TwoHand_Maces/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -6497,6 +6554,9 @@
             "suffixes": [
               "TwoHand_Swords/Rune_destruction_PhysicalModifierEffect",
               "TwoHand_Swords/Rune_destruction_ElementalModifierEffect",
+              "TwoHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "TwoHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "TwoHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "TwoHand_Swords/Rune_destruction_ChaosModifierEffect"
             ]
           }
@@ -6606,6 +6666,9 @@
             "suffixes": [
               "Wands/Rune_destruction_PhysicalModifierEffect",
               "Wands/Rune_destruction_ElementalModifierEffect",
+              "Wands/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Wands/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Wands/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Wands/Rune_destruction_ChaosModifierEffect",
               "Wands/Rune_destruction_ManaModifierEffect"
             ]
@@ -6698,6 +6761,9 @@
             "suffixes": [
               "Wands_chaos/Rune_destruction_PhysicalModifierEffect",
               "Wands_chaos/Rune_destruction_ElementalModifierEffect",
+              "Wands_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Wands_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Wands_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Wands_chaos/Rune_destruction_ChaosModifierEffect",
               "Wands_chaos/Rune_destruction_ManaModifierEffect"
             ]
@@ -6790,6 +6856,9 @@
             "suffixes": [
               "Wands_cold/Rune_destruction_PhysicalModifierEffect",
               "Wands_cold/Rune_destruction_ElementalModifierEffect",
+              "Wands_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Wands_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Wands_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Wands_cold/Rune_destruction_ChaosModifierEffect",
               "Wands_cold/Rune_destruction_ManaModifierEffect"
             ]
@@ -6883,6 +6952,9 @@
             "suffixes": [
               "Wands_fire/Rune_destruction_PhysicalModifierEffect",
               "Wands_fire/Rune_destruction_ElementalModifierEffect",
+              "Wands_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Wands_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Wands_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Wands_fire/Rune_destruction_ChaosModifierEffect",
               "Wands_fire/Rune_destruction_ManaModifierEffect"
             ]
@@ -6975,6 +7047,9 @@
             "suffixes": [
               "Wands_lightning/Rune_destruction_PhysicalModifierEffect",
               "Wands_lightning/Rune_destruction_ElementalModifierEffect",
+              "Wands_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Wands_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Wands_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Wands_lightning/Rune_destruction_ChaosModifierEffect",
               "Wands_lightning/Rune_destruction_ManaModifierEffect"
             ]
@@ -7066,6 +7141,9 @@
             "suffixes": [
               "Wands_physical/Rune_destruction_PhysicalModifierEffect",
               "Wands_physical/Rune_destruction_ElementalModifierEffect",
+              "Wands_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Wands_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Wands_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
               "Wands_physical/Rune_destruction_ChaosModifierEffect",
               "Wands_physical/Rune_destruction_ManaModifierEffect"
             ]

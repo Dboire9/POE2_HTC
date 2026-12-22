@@ -28,16 +28,20 @@ const list = (names) => (names.length <= 1 ? names.join('')
 /**
  * `estimated` and `caveat` for the sheet.
  *
- * @param {{ inferredEssences: number, fallbackOmens: readonly string[], omenQuotesAsOf?: string }} p
+ * @param {{ inferredEssences: number, fallbackOmens: readonly string[], keptOmens?: readonly string[], omenQuotesAsOf?: string }} p
  *   `fallbackOmens` are the omen keys priced from the stored quotes because their live line was too thin
- *   (or absent); `omenQuotesAsOf` is the date those quotes were transcribed.
+ *   (or absent), with no previous price either; `keptOmens` those left at their previous price for the same
+ *   reason; `omenQuotesAsOf` is the date the quotes were transcribed.
  * @returns {{ estimated: boolean, caveat?: string }}
  */
-export function priceProvenance({ inferredEssences, fallbackOmens, omenQuotesAsOf }) {
+export function priceProvenance({ inferredEssences, fallbackOmens, keptOmens = [], omenQuotesAsOf }) {
   const parts = [];
   if (inferredEssences > 0) {
     parts.push(`${inferredEssences} essence variant${inferredEssences === 1 ? '' : 's'} nobody is currently `
       + 'trading (inferred from the same essence\'s other levels)');
+  }
+  if (keptOmens.length > 0) {
+    parts.push(`the ${list(keptOmens.map(omenName))} (too thinly traded to price live, so kept at the previous price)`);
   }
   if (fallbackOmens.length > 0) {
     const names = list(fallbackOmens.map(omenName));

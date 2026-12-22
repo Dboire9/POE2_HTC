@@ -51,6 +51,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when one of that boss's families was already on the item.
 - **Quick currency check gives the right reason with Serle's Triumph socketed.** Three suffixes read as a full
   side.
+- **Modifiers with two rolls show both of their own numbers.** On 61 of them the text kept the lowest tier's
+  number, so a bow's best lightning tier read "Adds 1 to 1–12" (it is 1–12 to 202–234) and the Light Radius and
+  Accuracy hybrid showed the wrong roll on each line.
+- **Trade searches for those modifiers ask for the right thing.** The Accuracy or Mana Regeneration half was
+  searched as Light Radius, and "Adds # to #" asked for far too low a minimum.
+- **Rune modifiers that differ are listed apart.** With Thrud's Might, "Explicit Fire Modifier magnitudes" also
+  counted Lightning, Cold and Elemental, so its odds read four times too high. The same went for Mark and Projectile
+  skill levels (Kolr's Hunt), and Spirit and Mana (Medved's Tending).
+- **An omen few people trade today keeps its previous price.** It could fall back to a quote saved in the league
+  before.
 
 ### Removed
 

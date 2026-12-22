@@ -97,15 +97,17 @@ for (const rune of POOL_RUNES) {
     // exclusions above resolve without a line of special-case code.
     const baseTags = [...picked.sig.split(','), tag];
 
-    // Group the tier rows into our mods: one per (side, exclusion group), tiers ascending by ilvl —
-    // the same shape `buildMod` produces for the normal pool.
+    // Group the tier rows into our mods: one per (side, exclusion group, stats), tiers ascending by ilvl —
+    // the same shape `buildMod` produces for the normal pool. The STATS belong in the key: Destruction's
+    // Fire, Lightning, Cold and Elemental magnitudes share one exclusion group, and grouped by that alone
+    // they were four "tiers" of a mod named Fire (34 mods, fixed 2026-12-22). They still exclude each other.
     const groups = new Map();
     for (const [gameId, rm] of candidates) {
       if (!(resolveWeight(rm, baseTags) > 0)) continue;
       const type = rm.generation_type;
       if (type !== 'prefix' && type !== 'suffix') { warn(`${gameId}: bad generation_type ${type}`); continue; }
       const family = (rm.groups && rm.groups[0]) || gameId;
-      const key = `${type}:${family}`;
+      const key = `${type}:${family}:${(rm.stats || []).map((s) => s.id).join('+')}`;
       if (!groups.has(key)) groups.set(key, { type, family, rows: [] });
       groups.get(key).rows.push([gameId, rm]);
     }
@@ -129,7 +131,11 @@ for (const rune of POOL_RUNES) {
       // PREFIX and Katla's Gloom's curse-magnitude SUFFIX are different modifiers that share RePoE's
       // `CurseEffectiveness` group — correctly, since a Mark is a curse. The first spelling dropped
       // six real modifiers with only a warning to show for it.
-      const id = `${base.id}/Rune_${tag}_${g.family}`;
+      // A family's first modifier (lowest level) has that id, which saved crafts and share links name; any
+      // other with different stats adds the game's own id for its lowest tier.
+      const first = `${base.id}/Rune_${tag}_${g.family}`;
+      const id = [...groups.values()].find((o) => o.type === g.type && o.family === g.family) === g
+        ? first : `${first}_${g.rows[0][0]}`;
       if (modsById.has(id)) { dropped.push(id); continue; }
       const mod = {
         id, group: `Rune_${g.family}`, field: `Rune_${g.family}`,

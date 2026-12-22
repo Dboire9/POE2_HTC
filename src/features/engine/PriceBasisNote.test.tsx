@@ -80,9 +80,10 @@ describe('priceBasis — reads the shipped sheet honestly', () => {
     // Live poe.ninja data, except what the sheet names: essence variants nobody is trading, and omens too
     // thin to price live, which fall back to a hand-copied quote (tools/refresh/priceProvenance.mjs).
     // WHICH of those applies is the market's business on the day, so this asserts only the promise the
-    // code makes: an estimated sheet always says what is estimated.
-    expect(basis.estimated).toBe(true);
-    expect(basis.caveat).toMatch(/^All prices are live market data, except .+\.$/);
+    // code makes: an estimated sheet always says what is estimated, and only such a sheet does. A day when
+    // everything trades has neither, and must not hold the price bot.
+    if (basis.estimated) expect(basis.caveat).toMatch(/^All prices are live market data, except .+\.$/);
+    else expect(basis.caveat).toBeUndefined();
     expect(basis.patch).toBe(SHIPPED_PATCH);
     expect(basis.asOf).toBeTruthy();
   });

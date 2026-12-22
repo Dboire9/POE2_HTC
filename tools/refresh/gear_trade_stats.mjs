@@ -89,6 +89,10 @@ let found = 0;
 for (const m of mods) {
   const tier = m.tiers[m.tiers.length - 1];
   const stats = tier.stats ?? [];
+  // Where the text's numbers and `#`s match the ranges one for one, a literal takes its range too: counting
+  // only `#` gave the second line of "15% increased …" / "+# to …" the first line's stat (until 2026-12-22).
+  const NUMBER = /#|-?\d+(?:\.\d+)?/g;
+  const literals = (m.text?.match(NUMBER) ?? []).length === tier.ranges.length;
   let next = 0;
   const filters = [];
   for (const printed of (m.text ?? '').split('\n')) {
@@ -97,7 +101,7 @@ for (const m of mods) {
     const attribute = /(Strength|Dexterity|Intelligence)$/.exec(m.id)?.[1];
     const line = attribute ? printed.replace('Strength, Dexterity or Intelligence', attribute) : printed;
     const first = next;
-    next += count;
+    next += literals ? (printed.match(NUMBER) ?? []).length : count;
     lines++;
     // By stat id where the modifier has them and they line up with its ranges; by wording otherwise.
     const byId = stats.length === tier.ranges.length ? byStat.get(stats[first]) : undefined;

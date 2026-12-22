@@ -18,9 +18,14 @@
  * exactly ONE number equal to it in magnitude — magnitude because the sign lives in the words, as
  * `15% reduced` does for a stored -15. Anything else is left alone, which is how
  * `Crossbows/AdditionalAmmo` ("Loads an additional bolt", no number at all) survives untouched.
+ *
+ * A text that already holds a `#` can still keep a literal beside it: `Adds 1 to # Lightning Damage`, or a
+ * Light Radius line above an Accuracy one. Until 2026-12-22 those were skipped, and 61 mods filled the `#` with
+ * the wrong line's roll. See `templateBesideRolls`.
  */
 export function templateFixedRoll(text, tiers) {
-  if (text == null || text.includes('#')) return text;
+  if (text == null) return text;
+  if (text.includes('#')) return templateBesideRolls(text, tiers);
   const rolls = tiers.flatMap((t) => (t.ranges || []).flat());
   if (new Set(rolls).size <= 1) return text; // a mod that really is one value keeps it
   const first = (tiers[0]?.ranges || [])[0];
@@ -28,4 +33,24 @@ export function templateFixedRoll(text, tiers) {
   const nums = text.match(/-?\d+(?:\.\d+)?/g) || [];
   if (nums.length !== 1 || Math.abs(Number(nums[0])) !== Math.abs(first[0])) return text;
   return text.replace(nums[0], '#');
+}
+
+/**
+ * The same repair where the text already has a `#`. The numbers and the `#`s of the text, read left to right,
+ * must match the tiers' ranges one for one; then each literal is judged against its own range by the rule
+ * above: the first tier rolls exactly that, and the tiers vary. "to fire 2 additional Projectiles" beside
+ * one range does not line up, so it is left alone.
+ */
+function templateBesideRolls(text, tiers) {
+  const TOKEN = /#|-?\d+(?:\.\d+)?/g;
+  const count = (text.match(TOKEN) || []).length;
+  if (tiers.length === 0 || tiers.some((t) => (t.ranges || []).length !== count)) return text;
+  let i = -1;
+  return text.replace(TOKEN, (token) => {
+    i++;
+    if (token === '#') return token;
+    const [lo, hi] = tiers[0].ranges[i];
+    const varies = new Set(tiers.flatMap((t) => t.ranges[i])).size > 1;
+    return varies && lo === hi && Math.abs(Number(token)) === Math.abs(lo) ? '#' : token;
+  });
 }

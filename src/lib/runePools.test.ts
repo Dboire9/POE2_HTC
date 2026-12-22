@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { loadPatch, loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
 import { withRunes, usesAssumedPool } from '../../packages/engine/src/runes.ts';
@@ -97,6 +99,25 @@ describe('rune pools — which bases get what', () => {
       return p.prefixes.length + p.suffixes.length;
     };
     expect(size('Body_Armours_str')).toBe(size('Body_Armours_dex'));
+  });
+
+  /**
+   * One exclusion group can hold several modifiers. Grouped by it alone, Destruction's Fire, Lightning, Cold and
+   * Elemental magnitudes were four "tiers" of one named Fire, whose odds were all four's (until 2026-12-22).
+   */
+  it('keeps modifiers with different stats apart, under the family that lets the item hold one', () => {
+    const raw = JSON.parse(readFileSync(join(SHIPPED_PATCH_DIR, 'mods.json'), 'utf8')) as {
+      mods: { id: string; tiers: { stats?: string[] }[] }[];
+    };
+    const mixed = raw.mods.filter((m) => new Set(m.tiers.map((t) => (t.stats ?? []).join('+'))).size > 1);
+    expect(mixed.map((m) => m.id)).toEqual([]);
+
+    const pool = poolOf('Bows', 'thruds-might')!;
+    const magnitudes = [...pool.prefixes, ...pool.suffixes].map((id) => data.mods.get(id)!)
+      .filter((m) => m.family === 'ElementalModifierEffect');
+    expect(magnitudes.map((m) => /Explicit (\w+)/.exec(m.text!)![1]).sort()).toEqual(['Cold', 'Elemental', 'Fire', 'Lightning']);
+    // A saved craft or share link that named the old modifier still finds Fire.
+    expect(data.mods.get('Bows/Rune_destruction_ElementalModifierEffect')!.text).toContain('Fire');
   });
 
   /**

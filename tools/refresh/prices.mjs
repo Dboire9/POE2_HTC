@@ -12,7 +12,7 @@
 // should proxy these requests through their own backend rather than calling the endpoints directly
 // from end-user machines". Writing a versioned JSON file matches how all other game data in this repo
 // works (data lives in data/patches/<patch>/, never in source), needs no backend, cannot fail at
-// runtime, and behaves identically in the web and Electron builds.
+// runtime.
 //
 // Usage: node tools/refresh/prices.mjs [--league "Runes of Aldur"] [--patch <patch>] [--dry-run]
 //                                      [--carry-from path/to/prices.json]
@@ -22,7 +22,8 @@
 // sheet on the bot's own open PR branch, which the workflow passes so the new-league hold can end
 // (see `leagueSinceFor`).
 
-import { OMEN_KEYS, omenId } from './omenKeys.mjs';
+import { OMEN_KEYS } from './omenKeys.mjs';
+import { priceOmens } from './priceOmens.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -129,41 +130,6 @@ const ESSENCE_PREFIX = { LESSER: 'lesser-', NORMAL: '', GREATER: 'greater-', PER
  * the orb they modify, a drifted omen:orb ratio changes which plans the optimizer recommends. Storing
  * the quote and converting late keeps the whole sheet on one consistent exchange rate.
  */
-/**
- * Live omen prices from the Ritual feed, in exalt-equivalents, falling back to the stored quote.
- *
- * Same depth rule as everything else: a line under `DEPTH.minUnits` traded per day is not a market,
- * and its quote is kept instead of taken. Measured 2026-09-02, that is 2 of 14 — the Blackblooded (23
- * a day) and the Sovereign (7) — while Whittling trades 839.
- */
-function priceOmens(feedLines, quotes, exalt, rates, newLeague = false) {
-  const lines = new Map(feedLines.map((l) => [l.id, l]));
-  const omens = {};
-  const fallback = [];
-  const thin = [];
-  for (const key of new Set([...Object.keys(quotes ?? {}), ...OMEN_KEYS])) {
-    const line = lines.get(omenId(key));
-    const units = line && line.primaryValue ? (line.volumePrimaryValue ?? 0) / line.primaryValue : 0;
-    if (line && units >= DEPTH.minUnits) {
-      omens[key] = Number((line.primaryValue / exalt).toPrecision(4));
-      continue;
-    }
-    if (line) thin.push(`${key} (${Math.round(units)}/day)`);
-    // On a NEW league the stored quotes are the old economy's: a thin line of the right market beats
-    // them (the maintainer's ruling, 2026-12-11; `newLeaguePrevious`).
-    if (line && line.primaryValue && newLeague) { omens[key] = Number((line.primaryValue / exalt).toPrecision(4)); continue; }
-    const q = quotes?.[key];
-    if (!q) continue; // no live line and no quote: leave the key absent rather than mint a free omen
-    const rate = rates[q.unit];
-    if (!rate) throw new Error(`omen ${key}: no exalt rate for unit "${q.unit}"`);
-    omens[key] = Number(((q.price * rate) / q.quantity).toPrecision(4));
-    fallback.push(key);
-  }
-  return { omens, fallback, thin };
-}
-
-
-
 /** A name as poe.ninja slugs it: "The Runebinders Alloy" → the-runebinders-alloy. */
 const nameSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -303,10 +269,15 @@ function priceEssences(essencesFile, lines, exalt, alloyIds = new Set(), prevPri
   return { prices, inferred, untraded: untraded.length };
 }
 
+/** A price is a number above zero. A line without one is not listed, so the rules for a missing line apply:
+ *  a 0 written to the sheet would read as free, and a null as no price at all (2026-12-22). */
+const listed = (l) => Number.isFinite(l?.primaryValue) && l.primaryValue > 0;
+
 async function getJson(url) {
   const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
-  return res.json();
+  const body = await res.json();
+  return Array.isArray(body?.lines) ? { ...body, lines: body.lines.filter(listed) } : body;
 }
 
 async function main() {
@@ -412,12 +383,14 @@ async function main() {
   // ── Forgemarks: by material and grade, from their own feed ──
   // A thin Forgemark keeps its previous price like a bone, but is NOT one of the depth gate's blockers: a
   // league material can trade thinly for days, and the hourly refresh of every other price must not wait on
-  // it. Reported below with the other kept/taken thin quotes. A feed that fails leaves the block as it was.
-  let forgemarks = prev.forgemarks ?? {};
+  // it. Reported below with the other kept/taken thin quotes. A feed that fails, or lists nothing, leaves the
+  // block as it was; on a new league that block is the old economy's, so there it is dropped (UNAVAILABLE).
+  let forgemarks = newLeaguePrevious(prev.forgemarks, newLeague) ?? {};
   let forgemarkTaken = { prices: forgemarks, kept: [], unbacked: [] };
   let forgemarkFresh = {};
   try {
     const fmFeed = await getJson(`${API}/exchange/current/overview?league=${encodeURIComponent(league)}&type=Forgemarks`);
+    if (fmFeed.lines.length === 0) throw new Error('it lists nothing');
     const fmLines = new Map(fmFeed.lines.map((l) => [l.id, l.primaryValue / exalt]));
     const fmThin = suspectsIn(depthIndex(fmFeed.lines), Object.entries(FORGEMARKS), 'forgemark');
     console.log('\nforgemarks (Iron: weapons and quivers; Hide: armour and belts; Gold: amulets and rings):');
@@ -525,10 +498,13 @@ async function main() {
   console.log(`  runes: ${runesPriced} modelled rune(s) priced of ${(runeFeed.lines ?? []).length} lines`);
 
   const ritualFeed = await getJson(`${API}/exchange/current/overview?league=${encodeURIComponent(league)}&type=Ritual`);
-  const { omens, fallback, thin } = priceOmens(ritualFeed.lines, prev.omenQuotes, exalt, rates, newLeague);
+  const { omens, fallback, kept: keptOmens, thin } = priceOmens(ritualFeed.lines, {
+    quotes: prev.omenQuotes, previous: newLeaguePrevious(prev.omens, newLeague), exalt, rates, newLeague,
+  });
   console.log(`\nomens (1 chaos = ${rates.chaos.toFixed(2)}ex, 1 divine = ${rates.divine.toFixed(2)}ex):`);
-  console.log(`  ${Object.keys(omens).length - fallback.length} of ${Object.keys(omens).length} priced live from type=Ritual (${ritualFeed.lines.length} lines).`);
-  if (thin.length) console.log(`  too thin to trust, kept the stored quote: ${thin.join(', ')}`);
+  console.log(`  ${Object.keys(omens).length - fallback.length - keptOmens.length} of ${Object.keys(omens).length} priced live from type=Ritual (${ritualFeed.lines.length} lines).`);
+  if (thin.length) console.log(`  too thin to trust: ${thin.join(', ')}`);
+  if (keptOmens.length) console.log(`  kept the previous price: ${keptOmens.join(', ')}`);
   const absent = OMEN_KEYS.filter((k) => omens[k] === undefined);
   if (absent.length) console.warn(`  WARNING no price at all (neither feed nor quote): ${absent.join(', ')}`);
   for (const [id, value] of Object.entries(omens)) {
@@ -601,7 +577,7 @@ async function main() {
 
   const ageDays = Math.round((Date.now() - Date.parse(prev.omenQuotesAsOf)) / 86_400_000);
   const staleness = fallback.length === 0
-    ? `  every omen priced live; the ${ageDays}-day-old omenQuotes were not consulted.`
+    ? `  no omen needed a stored quote; the ${ageDays}-day-old omenQuotes were not consulted.`
     : ageDays > 30
       // The page of the league being priced: the stored source names the league it was copied from.
       ? `  WARNING omenQuotes are ${ageDays} days old and ${fallback.length} omen(s) still fall back to them (${fallback.join(', ')}) — re-transcribe from ${omenPageUrl(league)}`
@@ -629,13 +605,13 @@ async function main() {
     source: `Live poe.ninja PoE2 economy (${league}), in exalt-equivalents: currency and desecration `
       + `bones from the API, essences priced individually, Alloys from the Verisium feed, Forgemarks from `
       + `the Forgemarks feed, omens from `
-      + `the Ritual feed (falling back to hand-transcribed quotes where one is too thinly traded) `
+      + `the Ritual feed (one too thinly traded keeps its previous price, or a saved quote) `
       + `— see tools/refresh/prices.mjs.`,
     // Every price not observed today is named — the essences inferred AND the omens priced from the stored
     // quotes (priceProvenance.mjs). Set outright, never inherited through `...prev`: a sheet that no
     // longer needs a caveat must not keep yesterday's.
-    ...priceProvenance({ inferredEssences: inferred.length, fallbackOmens: fallback, omenQuotesAsOf: prev.omenQuotesAsOf }),
-    ...(inferred.length === 0 && fallback.length === 0 ? { caveat: undefined } : {}),
+    ...priceProvenance({ inferredEssences: inferred.length, fallbackOmens: fallback, keptOmens, omenQuotesAsOf: prev.omenQuotesAsOf }),
+    ...(inferred.length === 0 && fallback.length === 0 && keptOmens.length === 0 ? { caveat: undefined } : {}),
     unit: 'exalt-equivalent',
   };
 

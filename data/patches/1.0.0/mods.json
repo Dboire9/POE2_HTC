@@ -2,7 +2,7 @@
   "patch": "1.0.0",
   "generated": "2026-12-13",
   "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.0.2.8) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS ARE AN ASSUMPTION: RePoE publishes 1 for every one of them, so all are set to 1000 — see docs/validation.md. They are NOT observed data.",
-  "count": 3140,
+  "count": 3218,
   "mods": [
     {
       "id": "Amulets/AllAttributes",
@@ -11954,7 +11954,30 @@
             "local_evasion_and_energy_shield_+%",
             "base_spirit_from_equipment"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Body_Armours_dex_int/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridEvasionEnergyShield",
+      "group": "Rune_BaseLocalDefencesAndLife",
+      "field": "Rune_BaseLocalDefencesAndLife",
+      "source": "normal",
+      "rune": "medveds-tending",
+      "type": "prefix",
+      "categories": [
+        "local_evasion_and_energy_shield_+%",
+        "base_maximum_mana"
+      ],
+      "family": "BaseLocalDefencesAndLife",
+      "tags": [
+        "defences",
+        "resource",
+        "mana",
+        "evasion",
+        "energy_shield"
+      ],
+      "text": "#% increased Evasion and Energy Shield\n+# to maximum Mana",
+      "tiers": [
         {
           "name": "Medved's",
           "ilvl": 65,
@@ -15744,7 +15767,29 @@
             "local_evasion_rating_+%",
             "base_spirit_from_equipment"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Body_Armours_dex/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridEvasion",
+      "group": "Rune_BaseLocalDefencesAndLife",
+      "field": "Rune_BaseLocalDefencesAndLife",
+      "source": "normal",
+      "rune": "medveds-tending",
+      "type": "prefix",
+      "categories": [
+        "local_evasion_rating_+%",
+        "base_maximum_mana"
+      ],
+      "family": "BaseLocalDefencesAndLife",
+      "tags": [
+        "defences",
+        "resource",
+        "mana",
+        "evasion"
+      ],
+      "text": "#% increased Evasion Rating\n+# to maximum Mana",
+      "tiers": [
         {
           "name": "Medved's",
           "ilvl": 65,
@@ -19492,7 +19537,29 @@
             "local_energy_shield_+%",
             "base_spirit_from_equipment"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Body_Armours_int/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridEnergyShield",
+      "group": "Rune_BaseLocalDefencesAndLife",
+      "field": "Rune_BaseLocalDefencesAndLife",
+      "source": "normal",
+      "rune": "medveds-tending",
+      "type": "prefix",
+      "categories": [
+        "local_energy_shield_+%",
+        "base_maximum_mana"
+      ],
+      "family": "BaseLocalDefencesAndLife",
+      "tags": [
+        "defences",
+        "resource",
+        "mana",
+        "energy_shield"
+      ],
+      "text": "#% increased Energy Shield\n+# to maximum Mana",
+      "tiers": [
         {
           "name": "Medved's",
           "ilvl": 65,
@@ -23478,7 +23545,30 @@
             "local_armour_and_evasion_+%",
             "base_spirit_from_equipment"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Body_Armours_str_dex/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridArmourEvasion",
+      "group": "Rune_BaseLocalDefencesAndLife",
+      "field": "Rune_BaseLocalDefencesAndLife",
+      "source": "normal",
+      "rune": "medveds-tending",
+      "type": "prefix",
+      "categories": [
+        "local_armour_and_evasion_+%",
+        "base_maximum_mana"
+      ],
+      "family": "BaseLocalDefencesAndLife",
+      "tags": [
+        "defences",
+        "resource",
+        "mana",
+        "armour",
+        "evasion"
+      ],
+      "text": "#% increased Armour and Evasion\n+# to maximum Mana",
+      "tiers": [
         {
           "name": "Medved's",
           "ilvl": 65,
@@ -27551,7 +27641,30 @@
             "local_armour_and_energy_shield_+%",
             "base_spirit_from_equipment"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Body_Armours_str_int/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridArmourEnergyShield",
+      "group": "Rune_BaseLocalDefencesAndLife",
+      "field": "Rune_BaseLocalDefencesAndLife",
+      "source": "normal",
+      "rune": "medveds-tending",
+      "type": "prefix",
+      "categories": [
+        "local_armour_and_energy_shield_+%",
+        "base_maximum_mana"
+      ],
+      "family": "BaseLocalDefencesAndLife",
+      "tags": [
+        "defences",
+        "resource",
+        "mana",
+        "armour",
+        "energy_shield"
+      ],
+      "text": "#% increased Armour and Energy Shield\n+# to maximum Mana",
+      "tiers": [
         {
           "name": "Medved's",
           "ilvl": 65,
@@ -31342,7 +31455,29 @@
             "local_physical_damage_reduction_rating_+%",
             "base_spirit_from_equipment"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Body_Armours_str/Rune_soul_BaseLocalDefencesAndLife_SoulInfluenceManaDefencesHybridArmour",
+      "group": "Rune_BaseLocalDefencesAndLife",
+      "field": "Rune_BaseLocalDefencesAndLife",
+      "source": "normal",
+      "rune": "medveds-tending",
+      "type": "prefix",
+      "categories": [
+        "local_physical_damage_reduction_rating_+%",
+        "base_maximum_mana"
+      ],
+      "family": "BaseLocalDefencesAndLife",
+      "tags": [
+        "defences",
+        "resource",
+        "mana",
+        "armour"
+      ],
+      "text": "#% increased Armour\n+# to maximum Mana",
+      "tiers": [
         {
           "name": "Medved's",
           "ilvl": 65,
@@ -57702,7 +57837,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -57910,7 +58045,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -58949,21 +59084,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Bows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -58977,7 +59117,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Bows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -58990,6 +59148,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Bows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -68094,7 +68285,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -68302,7 +68493,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -69337,21 +69528,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Crossbows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -69365,7 +69561,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Crossbows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -69378,6 +69592,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Crossbows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -72589,7 +72836,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -72808,7 +73055,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -73973,21 +74220,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Daggers/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -74001,7 +74253,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Daggers/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -74014,6 +74284,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Daggers/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -77128,7 +77431,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -78667,7 +78970,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -80012,7 +80315,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -81313,7 +81616,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -82396,20 +82699,6 @@
         },
         {
           "name": "of the Hunt",
-          "ilvl": 45,
-          "weight": 1000,
-          "ranges": [
-            [
-              1,
-              1
-            ]
-          ],
-          "stats": [
-            "projectile_skill_gem_level_+"
-          ]
-        },
-        {
-          "name": "of the Hunt",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82420,6 +82709,36 @@
           ],
           "stats": [
             "mark_skill_gem_level_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Gloves_dex_int/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1",
+      "group": "Rune_IncreaseSocketedGemLevel",
+      "field": "Rune_IncreaseSocketedGemLevel",
+      "source": "normal",
+      "rune": "kolrs-hunt",
+      "type": "suffix",
+      "categories": [
+        "projectile_skill_gem_level_+"
+      ],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [],
+      "text": "+# to Level of all Projectile Skills",
+      "tiers": [
+        {
+          "name": "of the Hunt",
+          "ilvl": 45,
+          "weight": 1000,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "projectile_skill_gem_level_+"
           ]
         },
         {
@@ -82767,7 +83086,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -84216,7 +84535,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -85432,7 +85751,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -86751,7 +87070,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -87834,20 +88153,6 @@
         },
         {
           "name": "of the Hunt",
-          "ilvl": 45,
-          "weight": 1000,
-          "ranges": [
-            [
-              1,
-              1
-            ]
-          ],
-          "stats": [
-            "projectile_skill_gem_level_+"
-          ]
-        },
-        {
-          "name": "of the Hunt",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -87858,6 +88163,36 @@
           ],
           "stats": [
             "mark_skill_gem_level_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Gloves_dex/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1",
+      "group": "Rune_IncreaseSocketedGemLevel",
+      "field": "Rune_IncreaseSocketedGemLevel",
+      "source": "normal",
+      "rune": "kolrs-hunt",
+      "type": "suffix",
+      "categories": [
+        "projectile_skill_gem_level_+"
+      ],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [],
+      "text": "+# to Level of all Projectile Skills",
+      "tiers": [
+        {
+          "name": "of the Hunt",
+          "ilvl": 45,
+          "weight": 1000,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "projectile_skill_gem_level_+"
           ]
         },
         {
@@ -88205,7 +88540,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -89598,7 +89933,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -90943,7 +91278,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -92262,7 +92597,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -93345,20 +93680,6 @@
         },
         {
           "name": "of the Hunt",
-          "ilvl": 45,
-          "weight": 1000,
-          "ranges": [
-            [
-              1,
-              1
-            ]
-          ],
-          "stats": [
-            "projectile_skill_gem_level_+"
-          ]
-        },
-        {
-          "name": "of the Hunt",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93369,6 +93690,36 @@
           ],
           "stats": [
             "mark_skill_gem_level_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Gloves_int/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1",
+      "group": "Rune_IncreaseSocketedGemLevel",
+      "field": "Rune_IncreaseSocketedGemLevel",
+      "source": "normal",
+      "rune": "kolrs-hunt",
+      "type": "suffix",
+      "categories": [
+        "projectile_skill_gem_level_+"
+      ],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [],
+      "text": "+# to Level of all Projectile Skills",
+      "tiers": [
+        {
+          "name": "of the Hunt",
+          "ilvl": 45,
+          "weight": 1000,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "projectile_skill_gem_level_+"
           ]
         },
         {
@@ -93805,7 +94156,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -95312,7 +95663,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -96528,7 +96879,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -97829,7 +98180,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -98912,20 +99263,6 @@
         },
         {
           "name": "of the Hunt",
-          "ilvl": 45,
-          "weight": 1000,
-          "ranges": [
-            [
-              1,
-              1
-            ]
-          ],
-          "stats": [
-            "projectile_skill_gem_level_+"
-          ]
-        },
-        {
-          "name": "of the Hunt",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -98936,6 +99273,36 @@
           ],
           "stats": [
             "mark_skill_gem_level_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Gloves_str_dex/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1",
+      "group": "Rune_IncreaseSocketedGemLevel",
+      "field": "Rune_IncreaseSocketedGemLevel",
+      "source": "normal",
+      "rune": "kolrs-hunt",
+      "type": "suffix",
+      "categories": [
+        "projectile_skill_gem_level_+"
+      ],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [],
+      "text": "+# to Level of all Projectile Skills",
+      "tiers": [
+        {
+          "name": "of the Hunt",
+          "ilvl": 45,
+          "weight": 1000,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "projectile_skill_gem_level_+"
           ]
         },
         {
@@ -99501,7 +99868,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -100952,7 +101319,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -102297,7 +102664,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -103598,7 +103965,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -104681,20 +105048,6 @@
         },
         {
           "name": "of the Hunt",
-          "ilvl": 45,
-          "weight": 1000,
-          "ranges": [
-            [
-              1,
-              1
-            ]
-          ],
-          "stats": [
-            "projectile_skill_gem_level_+"
-          ]
-        },
-        {
-          "name": "of the Hunt",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -104705,6 +105058,36 @@
           ],
           "stats": [
             "mark_skill_gem_level_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Gloves_str_int/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1",
+      "group": "Rune_IncreaseSocketedGemLevel",
+      "field": "Rune_IncreaseSocketedGemLevel",
+      "source": "normal",
+      "rune": "kolrs-hunt",
+      "type": "suffix",
+      "categories": [
+        "projectile_skill_gem_level_+"
+      ],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [],
+      "text": "+# to Level of all Projectile Skills",
+      "tiers": [
+        {
+          "name": "of the Hunt",
+          "ilvl": 45,
+          "weight": 1000,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "projectile_skill_gem_level_+"
           ]
         },
         {
@@ -105270,7 +105653,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -106631,7 +107014,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -107847,7 +108230,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -109166,7 +109549,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -110249,20 +110632,6 @@
         },
         {
           "name": "of the Hunt",
-          "ilvl": 45,
-          "weight": 1000,
-          "ranges": [
-            [
-              1,
-              1
-            ]
-          ],
-          "stats": [
-            "projectile_skill_gem_level_+"
-          ]
-        },
-        {
-          "name": "of the Hunt",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110273,6 +110642,36 @@
           ],
           "stats": [
             "mark_skill_gem_level_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Gloves_str/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1",
+      "group": "Rune_IncreaseSocketedGemLevel",
+      "field": "Rune_IncreaseSocketedGemLevel",
+      "source": "normal",
+      "rune": "kolrs-hunt",
+      "type": "suffix",
+      "categories": [
+        "projectile_skill_gem_level_+"
+      ],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [],
+      "text": "+# to Level of all Projectile Skills",
+      "tiers": [
+        {
+          "name": "of the Hunt",
+          "ilvl": 45,
+          "weight": 1000,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "projectile_skill_gem_level_+"
           ]
         },
         {
@@ -113257,7 +113656,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -117280,7 +117679,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -121130,7 +121529,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -125312,7 +125711,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -129426,7 +129825,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -133450,7 +133849,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -137853,7 +138252,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -138061,7 +138460,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -139212,21 +139611,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -139240,7 +139644,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -139253,6 +139675,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -142457,7 +142912,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -142676,7 +143131,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -143841,21 +144296,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -143869,7 +144329,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -143882,6 +144360,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -146803,7 +147314,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -147011,7 +147522,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -148116,21 +148627,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Quarterstaves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -148144,7 +148660,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Quarterstaves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -148157,6 +148691,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Quarterstaves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -148546,7 +149113,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -149191,7 +149758,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -149713,7 +150280,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -150065,7 +150632,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -150616,7 +151183,7 @@
         "cold",
         "attack"
       ],
-      "text": "Adds 1 to # Cold damage to Attacks",
+      "text": "Adds # to # Cold damage to Attacks",
       "tiers": [
         {
           "name": "Frosted",
@@ -152316,7 +152883,7 @@
         "fire",
         "attack"
       ],
-      "text": "Adds # to 3 Fire damage to Attacks",
+      "text": "Adds # to # Fire damage to Attacks",
       "tiers": [
         {
           "name": "Heated",
@@ -153897,7 +154464,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning damage to Attacks",
+      "text": "Adds # to # Lightning damage to Attacks",
       "tiers": [
         {
           "name": "Humming",
@@ -154324,7 +154891,7 @@
         "resource",
         "mana"
       ],
-      "text": "5% increased Light Radius\n#% increased Mana Regeneration Rate",
+      "text": "#% increased Light Radius\n#% increased Mana Regeneration Rate",
       "tiers": [
         {
           "name": "of Warmth",
@@ -154840,7 +155407,7 @@
         "physical",
         "attack"
       ],
-      "text": "Adds # to 3 Physical Damage to Attacks",
+      "text": "Adds # to # Physical Damage to Attacks",
       "tiers": [
         {
           "name": "Glinting",
@@ -155548,7 +156115,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Allies in your Presence deal 1 to # added Attack Lightning Damage",
+      "text": "Allies in your Presence deal # to # added Attack Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -157117,7 +157684,7 @@
         "resource",
         "mana"
       ],
-      "text": "5% increased Light Radius\n#% increased Mana Regeneration Rate",
+      "text": "#% increased Light Radius\n#% increased Mana Regeneration Rate",
       "tiers": [
         {
           "name": "of Warmth",
@@ -158096,21 +158663,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Sceptres/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -158124,7 +158696,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Sceptres/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -158137,6 +158727,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Sceptres/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -161212,7 +161835,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -161420,7 +162043,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -162558,21 +163181,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Spears/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -162586,7 +163214,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Spears/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -162599,6 +163245,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Spears/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -163677,21 +164356,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -163705,7 +164389,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -163718,6 +164420,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Staves_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -164700,21 +165435,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -164728,7 +165468,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -164741,6 +165499,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Staves_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -165723,21 +166514,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -165751,7 +166547,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -165764,6 +166578,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Staves_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -166746,21 +167593,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -166774,7 +167626,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -166787,6 +167657,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Staves_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -167769,21 +168672,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -167797,7 +168705,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -167810,6 +168736,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Staves_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -170228,7 +171187,7 @@
         "resource",
         "mana"
       ],
-      "text": "5% increased Light Radius\n#% increased Mana Regeneration Rate",
+      "text": "#% increased Light Radius\n#% increased Mana Regeneration Rate",
       "tiers": [
         {
           "name": "of Warmth",
@@ -171016,21 +171975,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -171044,7 +172008,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Staves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -171057,6 +172039,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Staves/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -182509,7 +183524,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -182717,7 +183732,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -183869,21 +184884,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -183897,7 +184917,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -183910,6 +184948,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Maces/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -187106,7 +188177,7 @@
         "lightning",
         "attack"
       ],
-      "text": "Adds 1 to # Lightning Damage",
+      "text": "Adds # to # Lightning Damage",
       "tiers": [
         {
           "name": "Humming",
@@ -187325,7 +188396,7 @@
       "tags": [
         "attack"
       ],
-      "text": "5% increased Light Radius\n+# to Accuracy Rating",
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
       "tiers": [
         {
           "name": "of Shining",
@@ -188491,21 +189562,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -188519,7 +189595,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -188532,6 +189626,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Swords/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -189657,21 +190784,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -189685,7 +190817,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -189698,6 +190848,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Wands_chaos/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -190718,21 +191901,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -190746,7 +191934,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -190759,6 +191965,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Wands_cold/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -191779,21 +193018,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -191807,7 +193051,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -191820,6 +193082,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Wands_fire/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -192840,21 +194135,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -192868,7 +194168,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -192881,6 +194199,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Wands_lightning/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -193901,21 +195252,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -193929,7 +195285,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -193942,6 +195316,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Wands_physical/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]
@@ -196313,7 +197720,7 @@
         "resource",
         "mana"
       ],
-      "text": "5% increased Light Radius\n#% increased Mana Regeneration Rate",
+      "text": "#% increased Light Radius\n#% increased Mana Regeneration Rate",
       "tiers": [
         {
           "name": "of Warmth",
@@ -197096,21 +198503,26 @@
           "stats": [
             "heist_enchantment_fire_mod_effect_+%"
           ]
-        },
-        {
-          "name": "of Destruction",
-          "ilvl": 65,
-          "weight": 1000,
-          "ranges": [
-            [
-              15,
-              20
-            ]
-          ],
-          "stats": [
-            "heist_enchantment_lightning_mod_effect_+%"
-          ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -197124,7 +198536,25 @@
           "stats": [
             "heist_enchantment_cold_mod_effect_+%"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "Wands/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
         {
           "name": "of Destruction",
           "ilvl": 65,
@@ -197137,6 +198567,39 @@
           ],
           "stats": [
             "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Wands/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
           ]
         }
       ]

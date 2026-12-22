@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { listMods } from './engine.ts';
 import { rollLabel, modTextAtTier } from './engineMap.ts';
 import { templateFixedRoll } from '../../tools/refresh/modText.mjs';
 import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
@@ -35,6 +36,20 @@ describe('templateFixedRoll — the data half', () => {
     expect(templateFixedRoll('+# to maximum Mana', tiers([10, 20], [30, 40]))).toBe('+# to maximum Mana');
     // The number in the text does not match the worst roll, so the match is not a match.
     expect(templateFixedRoll('Grants 9 Life per Enemy Hit', tiers([2, 2], [4, 4]))).toBe('Grants 9 Life per Enemy Hit');
+  });
+
+  it('repairs a literal beside a # when the numbers line up with the ranges, each against its own', () => {
+    const two = (...rows: [number[], number[]][]) => rows.map((ranges) => ({ ranges }));
+    expect(templateFixedRoll('Adds 1 to # Lightning Damage', two([[1, 1], [4, 6]], [[1, 12], [202, 234]])))
+      .toBe('Adds # to # Lightning Damage');
+    expect(templateFixedRoll('5% increased Light Radius\n+# to Accuracy Rating', two([[5, 5], [10, 20]], [[15, 15], [41, 60]])))
+      .toBe('#% increased Light Radius\n+# to Accuracy Rating');
+    // The first number never varies: it stays.
+    expect(templateFixedRoll('Adds 1 to # Lightning Damage', two([[1, 1], [4, 6]], [[1, 1], [8, 9]])))
+      .toBe('Adds 1 to # Lightning Damage');
+    // Two numbers, one range: nothing says which is which.
+    expect(templateFixedRoll('#% chance to fire 2 additional Projectiles', tiers([10, 15], [16, 20])))
+      .toBe('#% chance to fire 2 additional Projectiles');
   });
 
   // The whole point of fixing the generator as well as the file: a refresh must not put them back.
@@ -95,5 +110,17 @@ describe('modTextAtTier — the display half', () => {
     // The best tier really is the last one's roll. 1.0.0 trimmed this ladder from +5 to +4 (RePoE 1.0.0.2.8
     // has four tiers where 0.5.0's had five; docs/refresh-1.0.0-diff.md).
     expect(wand.tiers.at(-1)!.ranges[0]).toEqual([4, 4]);
+  });
+});
+
+// Until 2026-12-22 the bow's best lightning tier read "Adds 1 to 1–12" and the Light Radius hybrid "+15 to Accuracy".
+describe('a two-roll modifier shows both of its own numbers', () => {
+  it.each([
+    ['Bows', 'Bows/LocalLightningDamage', 'Adds 1–12 to 202–234 Lightning Damage'],
+    ['Bows', 'Bows/LocalLightRadiusAndAccuracy', '15% increased Light Radius\n+41–60 to Accuracy Rating'],
+    ['Rings', 'Rings/FireDamage', 'Adds 25–29 to 37–45 Fire damage to Attacks'],
+  ])('%s: %s', (base, id, shown) => {
+    const { prefixes, suffixes } = listMods(data, base);
+    expect(modTextAtTier([...prefixes, ...suffixes].find((m) => m.id === id)!, 1)).toBe(shown);
   });
 });

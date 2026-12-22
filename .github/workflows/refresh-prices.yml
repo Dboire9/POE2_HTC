@@ -47,9 +47,9 @@ on:
     # default branch, which is what the PR targets. GitHub may start a scheduled run some minutes
     # late under load, which only matters to the 1-hour new-league hold by making it one run longer.
     #
-    # It still costs poe.ninja almost nothing: one run is SEVEN requests (/leagues, then the Currency,
-    # Abyss, Essences, Verisium, Runes and Ritual overviews), from one runner, with a descriptive
-    # User-Agent — 168 a day now, from one machine. Their stated ask — quoted in prices.mjs's header —
+    # It still costs poe.ninja almost nothing: one run is EIGHT requests (/leagues, then the Currency,
+    # Abyss, Forgemarks, Essences, Verisium, Runes and Ritual overviews), from one runner, with a descriptive
+    # User-Agent — 192 a day now, from one machine. Their stated ask — quoted in prices.mjs's header —
     # is that clients not call the endpoints from end-user machines; the committed-snapshot design
     # already honours that, and a thousand players still generate zero requests.
     #
@@ -246,9 +246,9 @@ jobs:
           # a new one every hour. Nothing but this job ever writes here, so there is no work to lose.
           git push --force origin "$branch"
 
-          # The omenQuotes staleness warning is the one part of the refresh a bot cannot do: poe.ninja
-          # serves no omen endpoint (`type=Omens` returns byte-identical output to an invalid type), so
-          # those quotes are hand-transcribed. Lift it to the top of the body where it will be read.
+          # Omens come from the Ritual feed. The hand-saved omenQuotes are the last resort, for an omen with
+          # neither a live market nor a previous price; when one is used and old, that warning goes to the top
+          # of the body where it will be read.
           if [ "$VERDICT" = clean ]; then
             title="Refresh prices from poe.ninja"
           else
@@ -280,8 +280,8 @@ jobs:
               echo "> [!WARNING]"
               grep 'WARNING omenQuotes' /tmp/refresh.log | sed 's/^ */> /'
               echo ">"
-              echo "> Omen prices are hand-transcribed — poe.ninja serves no omen endpoint. Re-transcribe"
-              echo "> them before merging, or the omen half of every cost is as old as the warning says."
+              echo "> These omens have no live market and no previous price, so they use a hand-saved quote."
+              echo "> Re-transcribe it before merging, or those prices are as old as the warning says."
               echo
             fi
             if grep -q 'WARNING' /tmp/refresh.log; then

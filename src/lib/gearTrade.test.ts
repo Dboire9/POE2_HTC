@@ -30,6 +30,25 @@ describe('a trade search for gear', () => {
     expect(search.stats[0]!.value).toEqual({ min: 39 }); // (31 + 47) / 2
   });
 
+  it('searches each line of a two-line modifier by its own stat and roll', () => {
+    // Until 2026-12-22 the Accuracy line was searched as Light Radius, with the Light Radius roll.
+    const { search } = gearSearch(trade, data, 'Bows', [[{ modId: 'Bows/LocalLightRadiusAndAccuracy', tierDisplay: 1 }]]);
+    expect(search.stats.map((s) => [s.ids[0], s.value])).toEqual([
+      ['explicit.stat_1263695895', { min: 15 }], ['explicit.stat_691932474', { min: 41 }],
+    ]);
+    // "Adds 1–12 to 202–234": the average of the two lows, not the 1 alone.
+    const bow = gearSearch(trade, data, 'Bows', [[{ modId: 'Bows/LocalLightningDamage', tierDisplay: 1 }]]);
+    expect(bow.search.stats[0]!.value).toEqual({ min: 101 });
+  });
+
+  it('never searches one stat twice for a modifier', () => {
+    const twice = Object.entries(trade.mods).filter(([, lines]) => {
+      const rows = lines.flatMap((l) => (l === null ? [] : [l[0]]));
+      return new Set(rows).size < rows.length;
+    });
+    expect(twice.map(([id]) => id)).toEqual([]);
+  });
+
   it('lets any of a slot’s alternatives fill it, each at its own tier', () => {
     const { search } = gearSearch(trade, data, 'Wands', [[
       { modId: 'Wands/SpellCriticalStrikeMultiplier', tierDisplay: 1 },

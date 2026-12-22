@@ -39,6 +39,11 @@ export const QUOTED_UI = [
   'On a miss',
   'Finish this item',
   'Odds of one orb',
+  'Keep',
+  'Fractured (locked on the item)',
+  'Placed by a Desecration',
+  'What to buy instead',
+  'How far along your item is',
   'Already fractured on my base',
   'Must have (for the budget)',
   'Or another modifier…',
@@ -91,14 +96,15 @@ const PlanSteps: React.FC = () => (
 const ItemSteps: React.FC = () => (
   <ol className={`${LIST} list-decimal`}>
     <li>
-      Copy your item in game (Ctrl+Alt+C) and paste it, or build it by hand. Check its item level, its{' '}
-      <UI>Rarity</UI> and each modifier’s tier.
+      Copy your item in game (Ctrl+Alt+C) and paste it, or build it by hand. Check each modifier’s tier;{' '}
+      <UI>Change</UI> fixes its item level and <UI>Rarity</UI>.
     </li>
     <li>
       Choose <UI>Finish this item</UI>, or <UI>Odds of one orb</UI> for “what would one orb do?”.
     </li>
     <li>
-      To finish it, say which modifiers it should end with, then press <UI>Find the cheapest craft</UI>.
+      To finish it, press <UI>Keep</UI> on what it has, add the rest with <UI>+ Prefix</UI> or{' '}
+      <UI>+ Suffix</UI>, then press <UI>Find the cheapest craft</UI>.
     </li>
     <li>
       Use the orb under <UI>Next move</UI>. <UI>Craft along</UI> then follows you.
@@ -146,11 +152,11 @@ const PlanChoices: React.FC = () => (
 const ItemMarks: React.FC = () => (
   <ul className={`${LIST} list-disc`}>
     <li>
-      <UI>Fractured</UI>: locked on the item. Nothing removes or rerolls it.
+      <UI>Fractured (locked on the item)</UI>: nothing removes or rerolls it.
     </li>
     <li>
-      <UI>Desecrated</UI>: a Desecration placed it. An item carries one such modifier at a time, and while it
-      does, another bone will not touch the item.
+      <UI>Placed by a Desecration</UI>: an item carries one such modifier at a time, and while it does,
+      another bone will not touch the item.
     </li>
   </ul>
 );
@@ -193,7 +199,7 @@ const UserGuide: React.FC = () => {
 
           <div className="space-y-2">
             {onItem ? (
-              <Fold title="Fractured and desecrated modifiers">
+              <Fold title="Fractured and desecrated modifiers (⋯)">
                 <ItemMarks />
               </Fold>
             ) : (
@@ -206,14 +212,16 @@ const UserGuide: React.FC = () => {
                 <li>
                   <UI>Options</UI>:{' '}
                   {onItem
-                    ? <span>currency you don’t have and </span>
+                    ? <span>runes, currency you don’t have and </span>
                     : <span>Budget, Base cost, runes, currency you don’t have and </span>}
                   <UI>Search effort</UI>. <UI>Must end as a Rare</UI> appears there when everything you want
-                  fits on a Magic item.
+                  fits on a Magic item{onItem ? ' and yours is Magic' : ''}.
                 </li>
                 <li>
                   <UI>More about this craft</UI>, under the steps:{' '}
-                  {!onItem && <><UI>Buy a head start</UI>, <UI>Sell it</UI>, <UI>Check my method</UI>, </>}
+                  {onItem
+                    ? <><UI>What to buy instead</UI>, <UI>How far along your item is</UI>, </>
+                    : <><UI>Buy a head start</UI>, <UI>Sell it</UI>, <UI>Check my method</UI>, </>}
                   <UI>Every situation</UI> and <UI>Fixed step lists</UI>.
                 </li>
                 <li>Precursor Tablets have their own tab.</li>
@@ -224,7 +232,7 @@ const UserGuide: React.FC = () => {
                 <UI>Search effort</UI> is how long the app may look: <UI>Quick</UI> is seconds,{' '}
                 <UI>Standard</UI> is the default, <UI>Exhaustive</UI> is minutes. It does <em>not</em> change
                 the maths: every probability is exact at every setting. It changes whether the search
-                finishes. A cost marked <UI>at most</UI> (≤) or <UI>at least</UI> (≥), or “No route to show
+                finishes. A cost marked <UI>at most</UI> (≤) or <UI>at least</UI> (≥), or “No steps to show
                 yet”, means it ran out of time: raise it and run again.
               </p>
             </Fold>

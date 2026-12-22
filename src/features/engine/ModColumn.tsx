@@ -52,7 +52,7 @@ const ModColumn: React.FC<ModColumnProps> = ({ side, list, blockFor, onAdd, shar
               className={`${FOCUS_RING} flex min-h-10 w-full items-center gap-2 py-1 text-left hover:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent sm:min-h-8`}
             >
               {/* Wrapped, never cut: on a phone "Gain #% of Damage as Extra Cold" and "… Fire" ended the same. */}
-              <span className="min-w-0 flex-1 break-words text-sm">{m.text}</span>
+              <span className="min-w-0 flex-1 break-words text-sm whitespace-pre-line">{m.text}</span>
               {held && <Chip text="on your item" tone="good" />}
               <SourceTag source={m.source} />
               {EXTRA_SOURCE[m.source] && (

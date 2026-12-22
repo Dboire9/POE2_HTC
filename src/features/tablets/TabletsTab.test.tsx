@@ -742,7 +742,7 @@ describe('the Tablets tab — chips and ⓘs in place of sentences', () => {
     const user = await open();
     await pick(user);
     const line = await costLine();
-    expect(within(line).getByText('incl. tablet + fill')).toBeInTheDocument();
+    expect(within(line).getByText('tablet included')).toBeInTheDocument();
     expect(line.textContent).not.toMatch(/Exalts that fill it/);
     await user.click(within(line).getByRole('button', { name: 'What the cost includes' }));
     expect(screen.getByRole('note', { name: 'What the cost includes' }))

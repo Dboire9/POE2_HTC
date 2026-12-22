@@ -4,6 +4,7 @@
 // nobody asked for sit on each side.
 
 import type { EnginePolicyEdge, EnginePolicyNode } from './engineTypes';
+import { modWords } from './modWords';
 import { changesBetween } from './policyPath';
 
 export { START_OVER } from './policyPath';
@@ -23,16 +24,16 @@ export function describeItem(n: EnginePolicyNode, plain: string, blockers = true
   const kind = n.rarity === 'magic' ? 'Magic' : n.rarity === 'rare' ? 'Rare' : 'Normal';
   const junk = n.junkPrefixes + n.junkSuffixes === 0 ? ''
     : [n.junkPrefixes ? count(n.junkPrefixes, 'prefix') : '', n.junkSuffixes ? count(n.junkSuffixes, 'suffix') : ''].filter(Boolean).join(' + ');
-  const held = n.present.map((m) => m.text).join(' + ');
+  const held = n.present.map((m) => modWords(m.text)).join(' + ');
   const parts = [held, junk && `${junk} you did not ask for`].filter(Boolean);
   const item = `${kind} · ${parts.join(', and ') || 'nothing on it'}`;
   if (!blockers) return item;
   const stuck = [
     ...n.blocked.map((m) => n.isGoal
-      ? `${m.text} is below the tier you asked, in a free slot` : `${m.text} is below the tier you asked`),
-    ...(n.obstacles ?? []).map((m) => `${m.text} blocks a mod you want`),
+      ? `${modWords(m.text)} is below the tier you asked, in a free slot` : `${modWords(m.text)} is below the tier you asked`),
+    ...(n.obstacles ?? []).map((m) => `${modWords(m.text)} blocks a modifier you want`),
   ];
-  const carved = n.desecratedTarget ? `${n.desecratedTarget} came from a Desecration`
+  const carved = n.desecratedTarget ? `${modWords(n.desecratedTarget)} came from a Desecration`
     : n.desecratedJunk ? `the unwanted ${n.desecratedJunk} came from a Desecration` : '';
   return [item, ...stuck, carved, fracturedWords(n)].filter(Boolean).join('; ');
 }
@@ -41,8 +42,8 @@ export function describeItem(n: EnginePolicyNode, plain: string, blockers = true
 function fracturedWords(n: EnginePolicyNode): string {
   const f = n.fractured;
   if (!f) return '';
-  if (f.brick) return 'a wanted mod is fractured below the tier you asked';
-  const locked = [...f.mods, f.junkPrefixes ? count(f.junkPrefixes, 'prefix') : '', f.junkSuffixes ? count(f.junkSuffixes, 'suffix') : '']
+  if (f.brick) return 'a wanted modifier is fractured below the tier you asked';
+  const locked = [...f.mods.map(modWords), f.junkPrefixes ? count(f.junkPrefixes, 'prefix') : '', f.junkSuffixes ? count(f.junkSuffixes, 'suffix') : '']
     .filter(Boolean).join(' + ');
   return locked ? `fractured: ${locked}` : '';
 }
@@ -87,9 +88,9 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   // A Forgemark reveal: what it fractured is the whole story — the marked mods are what it replaced.
   if (next.fractured && !node.fractured) {
     const f = next.fractured;
-    if (f.brick) return 'A wanted mod lands fractured below the tier you asked — start over';
+    if (f.brick) return 'A wanted modifier lands fractured below the tier you asked — start over';
     const landed = [
-      ...f.mods.filter((m) => !node.present.some((p) => p.text === m)),
+      ...f.mods.filter((m) => !node.present.some((p) => p.text === m)).map(modWords),
       ...(['prefix', 'suffix'] as const).flatMap((side) => {
         const d = side === 'prefix' ? f.junkPrefixes : f.junkSuffixes;
         return d > 0 ? [`${some(d, side)} you did not ask for`] : [];
@@ -103,9 +104,9 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   const carved = desecratedChange(node, next);
   if (carved?.kind === 'removed') parts.push(`the desecrated ${carved.side} is removed`);
   if (carved?.kind === 'placed') parts.push(`a desecrated ${carved.side} you did not ask for lands`);
-  if (c.gained.length > 0) parts.push(`${c.gained.join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);
-  if (c.blocked.length > 0) parts.push(`${c.blocked.join(' and ')} ${verb(c.blocked.length, 'lands', 'land')} below the tier you asked`);
-  if (c.lost.length > 0) parts.push(`${c.lost.join(' and ')} ${verb(c.lost.length, 'is', 'are')} removed`);
+  if (c.gained.length > 0) parts.push(`${c.gained.map(modWords).join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);
+  if (c.blocked.length > 0) parts.push(`${c.blocked.map(modWords).join(' and ')} ${verb(c.blocked.length, 'lands', 'land')} below the tier you asked`);
+  if (c.lost.length > 0) parts.push(`${c.lost.map(modWords).join(' and ')} ${verb(c.lost.length, 'is', 'are')} removed`);
   // Into the goal the junk counts say nothing (the goal is drawn clean), and a finished item is finished
   // whatever else sits on it, so only the way there is worth a word.
   if (!next.isGoal) {

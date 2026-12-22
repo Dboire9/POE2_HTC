@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Card } from '../../components/ui/card';
+import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import { SideTag, SourceTag } from '../../components/ui/tags';
 import ModPicker from './ModPicker';
@@ -35,8 +36,10 @@ const QuickPick: React.FC<{ it: ItemCraft }> = ({ it }) => {
         <p className="text-sm font-medium">Modifier to add</p>
         {added && (
           <div className="flex items-center gap-2 rounded-md border border-border/60 px-2 py-1">
-            <span className="min-w-0 flex-1 break-words text-base">{added.text}</span>
+            <span className="min-w-0 flex-1 break-words text-base whitespace-pre-line">{added.text}</span>
             <SideTag side={added.type} />
+            {/* The plan asks for one tier or better; this check counts them all, so its odds read higher. */}
+            <Chip text="any tier" />
             <SourceTag source={added.source} />
             <button
               type="button" onClick={() => setAddPick(null)} aria-label={`Stop adding ${added.text}`}

@@ -50,12 +50,12 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
       priceBasis={engine ? priceBasis(engine) : undefined}
       result={plan}
       emptyHint={excludedKeys.length > 0 ? (
-        <p>No route avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
+        <p>No step list avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
           excluded. Untick some under “Currency I don’t have” in Options.</p>
       ) : (
         <p className="flex items-center gap-1.5">
-          <span>No route reaches this target from your item.</span>
-          <InfoTip label="Why no route">
+          <span>No step list reaches this target from your item.</span>
+          <InfoTip label="Why no step list">
             Usually the target needs more modifiers than fit, or a tier gated above the item level.
           </InfoTip>
         </p>
@@ -142,7 +142,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
               </Fold>
             )}
             {worth !== null && !behind && (
-              <Fold title="What your item is worth" line={`${shareWords(worth.share)} of the craft done`}>
+              <Fold title="How far along your item is" line={`${shareWords(worth.share)} of the craft done`}>
                 <ItemWorth markov={markov} rates={rates} />
               </Fold>
             )}

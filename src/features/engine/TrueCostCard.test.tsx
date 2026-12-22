@@ -21,7 +21,7 @@ describe('the average cost card', () => {
   it('writes the spread in the unit of the figure above it', () => {
     card(markov());
     expect(screen.getByText('Average cost').nextElementSibling).toHaveTextContent('7,340 ex');
-    expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under 10K ex; 1 in 10 goes over 18K ex.');
+    expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under about 10K ex; 1 in 10 goes over about 18K ex.');
   });
 
   it('says beside the figure whether a white base is counted in it', () => {

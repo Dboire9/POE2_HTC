@@ -156,15 +156,15 @@ describe('PolicyGraph — degenerate input', () => {
       edges: [{ from: 'a', to: 'b', action: 'Annul', prob: 1, regress: false }],
     };
     render(<PolicyGraph result={deadEnd} />);
-    expect(screen.getByText(/No route to show yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/No steps to show yet/i)).toBeInTheDocument();
     // Both the visible notice and the screen-reader copy must say what to do about it.
     expect(screen.getAllByText(/search effort/i).length).toBeGreaterThanOrEqual(2);
     // No route list is offered, and the toggle is gone — there is nothing to toggle between.
     expect(screen.queryByRole('list', { name: 'The steps' })).toBeNull();
     expect(screen.queryByRole('button', { name: /situations$/i })).toBeNull();
     // Why there is none is one tap away.
-    fireEvent.click(screen.getByRole('button', { name: 'Why no route' }));
-    expect(screen.getByRole('note', { name: 'Why no route' })).toHaveTextContent(/a dead end, not a plan/);
+    fireEvent.click(screen.getByRole('button', { name: 'Why no steps' }));
+    expect(screen.getByRole('note', { name: 'Why no steps' })).toHaveTextContent(/a dead end, not a plan/);
   });
 
   it('falls back to the full graph when no route can be walked', () => {
@@ -943,7 +943,7 @@ describe('the steps and the next move', () => {
   it('says what the plan plays on a miss, “usually” where there are others, and that a step can finish outright', () => {
     render(<RouteSteps result={long} />);
     const first = within(screen.getByRole('list', { name: 'The steps' })).getAllByRole('listitem')[0]!;
-    expect(first).toHaveTextContent('On a miss: usually then Orb of Annulment');
+    expect(first).toHaveTextContent('On a miss: usually use Orb of Annulment');
     expect(first).toHaveTextContent('can finish the item outright');
     expect(first).toHaveTextContent('with Omen of Dextral Exaltation active');
     expect(missLine([{ kind: 'restart', prob: 1 }])).toBe('On a miss: start over on a new base');

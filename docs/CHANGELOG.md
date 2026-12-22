@@ -26,13 +26,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   were 🔒, 📌 and "⊕ or…"). Tier lists offer only what your item level can roll.
 - **Tablets** show what to do with each tablet first, then what it sells for; the rest is folded. Your picks are
   kept per tablet type.
-- **I have an item** works the same way: paste the item, say what it should become, and read the same answer.
-  "Finish this item" comes first.
-- **The extras are easier to read**: buying a head start, selling the item, checking your method and the fixed
-  step lists.
+- **I have an item** works the same way. It opens on the paste box, then shows your item as one line and its
+  modifiers. "Keep" takes a modifier into what it should become, "Finish this item" comes first, and "Odds of
+  one orb" lists each currency as "about 1 in N" with its price.
+- **The extras are easier to read**: a head start is one card per item with "Pay at most" and "Show the steps";
+  "Sell it" says profit or loss in one line; "Check my method" reads "When … use …" and compares your rules with
+  the plan; fixed step lists show three, then the rest.
+- **A modifier with no published weight says "odds unknown"** where you pick it.
 - **Plain words throughout**: "unwanted modifier" (was junk), "at most" and "at least", "a miss".
 - **The tabs are in the header**, with the guide and Discord; everything else is under "Feedback and links".
 - **Try again** when the game data does not load.
+- The browser tests also pass in Firefox and in Safari’s engine.
 
 ### Fixed
 

@@ -82,7 +82,7 @@ const TargetRow: React.FC<{
   return (
     <div className={`rounded-md border px-2 py-1 ${isFractured ? 'border-good/50 bg-good/5' : 'border-border/60'}`}>
       <div className="flex items-start gap-1">
-        <span className="min-w-0 flex-1 break-words py-1 text-base">{modTextAtTier(mod, target.tierDisplay)}</span>
+        <span className="min-w-0 flex-1 break-words py-1 text-base whitespace-pre-line">{modTextAtTier(mod, target.tierDisplay)}</span>
         <button
           type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={menu}
           aria-label={`More choices for ${mod.text}`} className={`${ICON} ${FOCUS_RING}`}
@@ -197,7 +197,16 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold">Modifiers you want</h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-base font-semibold">Modifiers you want</h3>
+          {/* Only before the first pick: after it the player has used both words. */}
+          {targets.length === 0 && (
+            <InfoTip label="Prefix or suffix?">
+              Every modifier is one or the other, and an item has a set number of places for each. These two lists
+              keep them apart.
+            </InfoTip>
+          )}
+        </div>
         {/* The item as it stands in the list, before any solve: what it goes for, ready made. Not for a
             craft counted in what drops — a starter recipe is the weapon a player makes without trading. */}
         {engine && targets.length > 0 && !craftFound && (

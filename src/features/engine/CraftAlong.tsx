@@ -201,7 +201,7 @@ const CraftAlong: React.FC<{
   return (
     <section aria-label="Craft along" className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 aria-label="Craft along" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+        <h4 aria-label="Craft along" className="flex items-center gap-1.5 text-base font-semibold text-primary">
           <span>Craft along</span>
           <InfoTip label="About Craft along">
             <p>Use the move in game, then pick what happened here; the next move follows.</p>

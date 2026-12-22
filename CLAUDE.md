@@ -21,8 +21,8 @@ code is one function, `api/feedback.ts`.
   the shell and holds both gear tabs' state (`useLabCraft`, `useItemCraft`): it never unmounts, so a solve and
   its answer survive a tab switch; the Tablets tab stays mounted, hidden, once opened. Every tab loads the engine
   with `useEngine` and runs solves with `useSolveRunner`; both gear tabs draw a true cost in `TrueCostCard`,
-  which also hosts what a craft can cost (`CostSpread.tsx`; it plays itself out after a quick exact solve), the Plan tab's Craft to sell
-  and Craft along (`CraftAlong.tsx`: the solved plan read one move at a time). The profit tools — verdict,
+  which also hosts what a craft can cost (`CostSpread.tsx`; it plays itself out after a quick exact solve), Craft along
+  (`CraftAlong.tsx`: the solved plan read one move at a time) and the folds under "More about this craft", which start closed (Sell it, Buy a head start…). The profit tools — verdict,
   run plan, breakdown, risk chart, price box — live in `src/features/profit/`, shared with the Tablets tab.
 - `packages/engine` — the game rules: pools, weights, probabilities, item state. Pure TS, no I/O, no DOM.
 - `packages/optimizer` — the planners. Step routes: `optimize.ts` (from white), `fromItem.ts`,

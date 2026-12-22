@@ -104,7 +104,7 @@ const CostSpread: React.FC<{
       {replay && spread ? (
         <>
           <p>
-            Half finish under <strong className="tabular-nums">{fmt(spread[50]!)}</strong>; 1 in 10 goes over{' '}
+            Half finish under about <strong className="tabular-nums">{fmt(spread[50]!)}</strong>; 1 in 10 goes over about{' '}
             <strong className="tabular-nums">{fmt(spread[90]!)}</strong>.
           </p>
           <Fold title="Show the spread">

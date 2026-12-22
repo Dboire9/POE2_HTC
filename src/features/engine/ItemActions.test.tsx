@@ -521,7 +521,7 @@ describe('ItemActions — odds of one orb, the list', () => {
     expect(items[0]).toHaveTextContent('no price');
     expect(items[0]!.textContent).not.toMatch(/(?<!almost )always/);
     expect(items[1]).toHaveTextContent('about 5 in 10');
-    expect(items[1]).toHaveTextContent('2 ex per orb');
+    expect(items[1]).toHaveTextContent('2 ex per try');
     expect(items[2]).toHaveTextContent('Blocked orb: can’t apply, the suffix side is full');
   });
 });
@@ -559,7 +559,7 @@ describe('ItemActions — how far along your item really is', () => {
   it('reports progress in currency, and warns that counting mods overstates it', async () => {
     await computeWith(withWorth({ expectedCost: 956, bareCost: 1000 }));
     // A fold, its key number on the line.
-    fireEvent.click(await screen.findByRole('button', { name: 'What your item is worth 4.4% of the craft done' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'How far along your item is 4.4% of the craft done' }));
     await waitFor(() => expect(screen.getByText(/has done 4\.4% of this craft/i)).toBeInTheDocument());
     expect(screen.getByText(/saves/).textContent).toMatch(/^· saves \S+/);
     // The warning is one tap away, behind the ⓘ beside the figure (2026-12-15).
@@ -575,7 +575,7 @@ describe('ItemActions — how far along your item really is', () => {
     await waitFor(() => expect(screen.getByText(/behind a clean start/i)).toBeInTheDocument());
     expect(screen.queryByText(/has done .* of this craft/i)).toBeNull();
     // Worth a line of its own: not folded away.
-    expect(screen.queryByRole('button', { name: /What your item is worth/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /How far along your item is/ })).toBeNull();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Why your item is behind' }));
     expect(screen.getByRole('note', { name: 'Why your item is behind' })).toHaveTextContent(/an Annulment takes a modifier at random/);
   });
@@ -586,7 +586,7 @@ describe('ItemActions — how far along your item really is', () => {
     await computeWith(withWorth({ expectedCost: 956, bareCost: 1000, bound: 'lower', converged: false }));
     await waitFor(() => expect(panelHeading()).toBeInTheDocument());
     expect(screen.queryByText(/of this craft/i)).toBeNull();
-    expect(screen.queryByRole('button', { name: /What your item is worth/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /How far along your item is/ })).toBeNull();
   });
 
   // A bare start IS the baseline. This is also what keeps the row off the Lab tab, where every craft
@@ -602,7 +602,7 @@ describe('ItemActions — how far along your item really is', () => {
     await computeWith(withWorth({ expectedCost: 956 }));
     await waitFor(() => expect(panelHeading()).toBeInTheDocument());
     expect(screen.queryByText(/of this craft/i)).toBeNull();
-    expect(screen.queryByRole('button', { name: /What your item is worth/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /How far along your item is/ })).toBeNull();
   });
 
   /**
@@ -640,7 +640,7 @@ describe('ItemActions — a declined step planner says why', () => {
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await user.click(await screen.findByRole('button', { name: /Fixed step lists/i }));
     expect(await screen.findByText(/because of its shape/)).toBeInTheDocument();
-    expect(screen.queryByText(/No route reaches this target from your item/)).toBeNull();
+    expect(screen.queryByText(/No step list reaches this target from your item/)).toBeNull();
     expect(screen.queryByText(/every path scored/i)).toBeNull();
   });
 });
@@ -751,7 +751,7 @@ describe('ItemActions — have it, have it too low, or need it', () => {
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
     addTargetMod('Normal Prefix');
     addTargetMod('Normal Suffix');
-    expect(screen.getByText(/2 slots:/)).toHaveTextContent('2 slots: 1 already on your item · 1 to add');
+    expect(screen.getByText(/2 modifiers:/)).toHaveTextContent('2 modifiers: 1 already on your item · 1 to add');
   });
 });
 
@@ -950,7 +950,7 @@ describe('ItemActions — playing the plan out', () => {
     expect(opts).toMatchObject({ replay: { watch: [], maxMillis: 4_000 } });
     expect(mocks.optimizeItemMarkov.mock.calls[before - 1]!.slice(1, 3)).toEqual([heldItem, wanted]);
     // Your item never starts over, so no base is added: the spread is finishing it alone.
-    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under 5 ex; 1 in 10 goes over 9 ex.');
+    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under about 5 ex; 1 in 10 goes over about 9 ex.');
     await user.click(screen.getByRole('button', { name: 'Show the spread' }));
     expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 1 ex.');
     mocks.optimizeItemMarkov.mockReturnValue(okMarkov);

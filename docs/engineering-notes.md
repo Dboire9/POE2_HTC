@@ -1292,9 +1292,9 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   order — never re-sort on a typed price** (it sent the row to the top on its first digit and the price
   seemed to vanish, reported 2026-09-11); `bestStart` tags the cheapest total instead. **Price boxes are
   `type="text"` read by `parsePrice`**, not `type="number"`: Chrome's number box dropped the comma of
-  "0,5" and read 5. Same reason `FrontierView` sets `freeRestart={false}` on the Item tab.
-  **It is its own Card on every Lab craft, open by default** (hide remembered under
-  `poe2htc.startFromItem.hidden.v1`), and **when the solve is not exact it SAYS SO rather than
+  "0,5" and read 5.
+  **It is the fold "Buy a head start" under the answer, one card an item** (since 2026-12-22; before, its own
+  Card, open by default, with a remembered Hide), and **when the solve is not exact it SAYS SO rather than
   vanishing**, with a one-click **Compute again at {`nextEffort(ranAt)`}** — stepped from the effort the
   solve RAN at, not the dropdown, and passed into `compute(effortId)` rather than read from its closure.
   A solve that ran out of clock or sweeps before it had any number carries `stoppedEarly`, so the panel
@@ -1303,7 +1303,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   IS the fix — that craft needs **~2.3M value-iteration sweeps and ~262 s**, inside Exhaustive's
   20M/900s cap and far outside Standard's 100k. And the floor is not a usable estimate: **5.08e6
   against a true 2.33e7, out by 4.6x**, which is why no table is drawn from it.
-  **The table takes ONE unit for the whole view** (`pickUnit` over its largest row, then `formatIn`).
+  **The list takes ONE unit for the whole view** (`pickUnit` over its largest value, then `formatIn`).
   `formatCost` picks per value and its own comment says it is for "a single number with no sibling
   values to stay comparable with" — used per row it printed a real table as "123K div / 120.6K div /
   4,781 chaos". Percentages under 0.01% render as `<0.01%` rather than `0.00%`, which looked like a

@@ -34,7 +34,7 @@ describe('FrontierView — the empty state does not overclaim', () => {
 
   it('admits the search may simply not cover the route', () => {
     render(<FrontierView result={empty} />);
-    expect(tip('Why no plan')).toMatch(/route the planner doesn’t explore/i);
+    expect(tip('Why no plan')).toMatch(/possible in a way this search doesn’t try/i);
   });
 
   // The caller's own reason must still win — it is always more specific than the fallback, and showing
@@ -68,7 +68,7 @@ describe('FrontierView — the empty state does not overclaim', () => {
     expect(screen.queryByText(/every path scored/i)).toBeNull();
     // …and it sends the reader to the model, which is not limited to fixed routes.
     expect(screen.getByText(/above shows a number, the craft is reachable/i)).toBeInTheDocument();
-    expect(tip('Why the true cost differs')).toMatch(/isn’t limited to fixed routes/);
+    expect(tip('Why the average cost can differ')).toMatch(/isn’t limited to fixed lists/);
   });
 
   // Regression from the same sweep: "1 plans evaluated".

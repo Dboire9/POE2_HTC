@@ -247,7 +247,7 @@ export const TabletResult: React.FC<{
               {markov.bound !== 'exact' && (
                 <Chip data-chip="bound" tone="info" text={markov.bound === 'lower' ? 'at least' : 'at most'} />
               )}
-              <Chip data-chip="includes" text="incl. tablet + fill" tip="What the cost includes">
+              <Chip data-chip="includes" text="tablet included" tip="What the cost includes">
                 Following the plan below: the {startOne} you start from and the Exalts that fill it to four
                 modifiers included.
               </Chip>

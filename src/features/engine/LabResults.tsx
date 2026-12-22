@@ -151,7 +151,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           ) : excludedKeys.length > 0 ? (
             <p>
               <span>No plan avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
-                excluded — untick some under “Currency I don’t have”. </span>
+                excluded. Untick some under “Currency I don’t have”. </span>
               <InfoTip label="Why no plan">
                 Or the target may be out of reach anyway, which this can’t tell you without re-running it
                 unrestricted.
@@ -164,11 +164,11 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                spent on a position you left open, and the generic "try a lower tier" below would
                send the reader off adjusting something that was never the problem. */
             <p>
-              <span>These routes can’t use the slot you left free. </span>
-              <InfoTip label="Why no route">
-                Every step in a route names the mod it adds, so none of them can be spent on “anything”. The
+              <span>These lists can’t use the slot you left free. </span>
+              <InfoTip label="Why no step list">
+                Every step in a list names the modifier it aims for, so none can be spent on “anything”. The
                 {' '}<strong>average cost</strong> above is not restricted that way: if it came back with a
-                number, the craft is reachable even though no route here is.
+                number, the craft is reachable even though no list here is.
               </InfoTip>
             </p>
           ) : undefined}
@@ -269,6 +269,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           sell={engine && solvedFor && saleKey !== null && (
             <Fold title="Sell it" line={sellLine(markov, rates, sale?.ex)}>
               <CraftToSell
+                spreading={spreading}
                 engine={engine} markov={markov} solvedFor={solvedFor} rates={rates}
                 sale={sale} saleKey={saleKey} onSale={setSale}
               />

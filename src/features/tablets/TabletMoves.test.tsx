@@ -69,6 +69,6 @@ describe('TabletMoves — why that orb', () => {
       node({ key: 'a', rarity: 'magic', present: [want], action: 'Augment' }),
       node({ key: 'g', isGoal: true, present: [want] }),
     ])} />);
-    expect(container.querySelector('tbody tr')!.textContent).toContain('has what you want, now fill it');
+    expect(container.querySelector('tbody tr')!.textContent).toContain('has what you want; fill the free places');
   });
 });

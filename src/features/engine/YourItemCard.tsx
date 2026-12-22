@@ -45,7 +45,7 @@ const ItemModRow: React.FC<{
   return (
     <li className={`rounded-md border px-2 py-1 ${isFractured ? 'border-good/50 bg-good/5' : 'border-border/60'}`}>
       <div className="flex items-start gap-1">
-        <span className="min-w-0 flex-1 break-words py-1 text-base">{modTextAtTier(mod, tier)}</span>
+        <span className="min-w-0 flex-1 break-words py-1 text-base whitespace-pre-line">{modTextAtTier(mod, tier)}</span>
         <button
           type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={menu}
           aria-label={`More choices for ${mod.text} on your item`} className={`${ICON} ${FOCUS_RING}`}

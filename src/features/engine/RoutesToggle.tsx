@@ -21,7 +21,7 @@ const RoutesToggle: React.FC<{
       {open && (
         <>
           <p className="text-sm text-muted-foreground">
-            Higher: each step must hit a <em>named</em> modifier; the plan above takes whatever lands.
+            Each step must hit a <em>named</em> modifier; the plan above takes whatever lands.
           </p>
           <InFold.Provider value>{children}</InFold.Provider>
         </>

@@ -858,7 +858,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     expect(again![2]).toEqual(first![2]);
     expect((first![3] as { replay?: unknown }).replay).toBeUndefined();
     expect((again![3] as { replay?: unknown }).replay).toMatchObject({ watch: [], maxMillis: 4_000 });
-    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under 501 ex; 1 in 10 goes over 901 ex.');
+    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under about 501 ex; 1 in 10 goes over about 901 ex.');
     await user.click(screen.getByRole('button', { name: 'Show the spread' }));
     expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 101 ex.');
     expect(screen.queryByRole('button', { name: 'Play it out' })).toBeNull();

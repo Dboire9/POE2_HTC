@@ -162,7 +162,8 @@ most 3 of each, and the buttons count them ("2 of 3"). Pick a modifier and it is
 item level can roll.
 
 A modifier that cannot be added says why: **Needs item level N**, or **Can’t be on one item with** another
-one you already chose. PoE2 allows one modifier per family on an item.
+one you already chose. PoE2 allows one modifier per family on an item. A modifier marked **odds unknown** has
+no published weight yet: a cost or a chance worked out with it means nothing.
 
 Modifiers that no plain orb rolls carry a tag, because what places them changes the whole route:
 
@@ -239,6 +240,7 @@ The tags beside it say what to be careful about. Each has an ⓘ:
 | Tag | Meaning |
 |---|---|
 | **odds estimated** | Some weights behind the odds are estimates (see [Where the numbers come from](#where-the-numbers-come-from)) |
+| **cost not meaningful** | One of your modifiers has no published weight: do not read the figure |
 | **at most** / **at least** | The solver stopped before the number settled: the real cost is at most (≤), or at least (≥), this |
 | **base free**, or **+ X base** | The first white base is not in this figure. "+ X base" counts it in the spread |
 | **some prices estimated** / **prices** *date* | What the price sheet rests on, and its date |
@@ -255,7 +257,7 @@ they save.
 
 ### The spread
 
-Under the cost: **Half finish under X; 1 in 10 goes over Y.** One craft is a draw: most cost less than the
+Under the cost: **Half finish under about X; 1 in 10 goes over about Y.** One craft is a draw: most cost less than the
 average, a few cost several times it. **Show the spread** adds the luckiest 1 in 10 and a curve of how often a
 craft finishes within a budget. With a **Budget** typed, it says what share of crafts it covers.
 
@@ -302,12 +304,13 @@ the average cost above is the total.
 ### Closest crafts for your budget
 
 With a **Budget** typed, this shows above **More about this craft**: *"what is the best item this money can
-actually finish?"*. Each row is a real item with your chance of **finishing it for ≤ your budget** following
-one route, closest to what you asked for first, so the odds rise as you read down. Every miss buys another
-base, at your Base cost. A base with a fractured modifier can't be bought again, so there each row is the
-chance of a single run (**one run**).
+actually finish?"*. Each card is a real item with your **chance within** the budget following one fixed step
+list, the modifiers on it, what **you give up** against your target, what **one run costs**, and **Show the
+steps**. They run from closest to what you asked for, so the odds rise as you read down. The first three and
+the **best fit** show; **Show all N** opens the rest. Every miss buys another base, at your Base cost. A base
+with a fractured modifier can't be bought again, so there each chance is for a single run (**one run**).
 
-Row 0 is always your exact target, however hopeless. **Must have** (under ⋯) stops the search from swapping or
+The first card is always **your target**, however hopeless. **Must have** (under ⋯) stops the search from swapping or
 dropping a modifier. "No craftable alternative found" is **not** about your budget: nothing near the target
 could be planned at all, usually a tier above your item level or a modifier that cannot roll on the base.
 
@@ -319,34 +322,35 @@ Each line opens. Its right side answers on its own (for example "pay at most 317
 
 ### Buy a head start
 
-Every item you could **buy** that already carries some of your modifiers, and what finishing from it costs.
+Every item you could **buy** that already carries some of your modifiers, one card each, and what finishing
+from it costs. **From scratch** at the top is the figure they are compared with.
 
 - **Pay at most** is crafting from scratch (a white base plus the craft) minus the cost to finish from that
   item. Pay less and you come out ahead. *not worth buying* means finishing from it costs as much as starting
   over.
-- **Cost to finish** follows the same plan. It still drops the item for a white base when that is cheaper than
-  repairing it: what you paid is spent either way.
-- You choose how many of your modifiers the bought item carries (2 to start with). Magic and Rare items are
-  both listed. A Magic row only carries modifiers an orb rolls, because the plan has no other way to put one
-  on a Magic item.
-- **Search on trade** opens the official trade site on that item. A **≈** means the search is looser than the
-  item, so look at the listings. The app only builds the link; your browser opens it.
-- Type the price you find (ex, chaos or div). The **best buy** is marked, and a line says whether it beats
-  crafting from scratch. The rows stay where they are while you type.
+- **Then finishing it costs** follows the best plan. It still drops the item for a white base when that is
+  cheaper than repairing it: what you paid is spent either way.
+- You choose **Modifiers already on it** (2 to start with). Magic and Rare items are both listed. A Magic item
+  only carries modifiers an orb rolls, because the plan has no other way to put one on it.
+- **Show the steps** draws how to finish from that card.
+- The trade link opens the official trade site on that item. A **≈** means the search is looser than the item,
+  so look at the listings. The app only builds the link; your browser opens it.
+- Type the **Trade price** you find (**Prices in** ex, chaos or div). The **best buy** is marked, and a line
+  says whether it beats crafting from scratch. The cards stay where they are while you type.
 
-Each row assumes the **rest of the item is empty**: a listing with other modifiers costs more to finish. The
+Each card assumes the **rest of the item is empty**: a listing with other modifiers costs more to finish. The
 list needs a settled cost; when the solve stopped early it offers **Compute again** at the next Search effort.
 It is not available from a fractured base, which has no white base for a bought item to replace.
 
 ### Sell it
 
-Type what the finished item sells for and the line says whether crafting it pays.
+Type what the finished item **sells for**. A trade link beside the box finds what it goes for.
 
-- **Profit** or **loss per item**: the price, less the white base and the average cost.
-- Once the spread is known: **how often one craft pays for itself**, and **Plan a run**: how many items to
-  craft to come out ahead 9 times in 10, what that run makes, and what to have on hand before sales pay you
-  back.
-- **How is this worked out?** lists every move the played crafts used, how often and at what price.
+- **Profit** or **loss per item**: the price, less the white base and the average cost, with what you spend
+  and what it sells for under it.
+- Once the spread is known: **Will one craft pay?** says how often. Open it for **Plan a run** (how many items
+  to craft to come out ahead 9 times in 10, what that run makes, and what to have on hand before sales pay you
+  back) and **How is this worked out?** (every move the played crafts used, how often and at what price).
 
 The price is kept in this browser. On a fractured base, what the base cost you is not counted. A bound gets no
 verdict: raise Search effort first.
@@ -357,13 +361,13 @@ You already craft a certain way — "Transmute, Regal, Exalt; annul a bad suffix
 **Check my method**, a line under **More about this craft** on the Plan tab, prices that way exactly and
 shows where it loses money against the best plan.
 
-Open it and write your method as **rules**, read top to bottom. Each rule is one or more tests on the item
-and a move: *if* the tests all hold, play that move. The first rule whose tests all hold wins; the
-**Otherwise** row, always last, plays where no rule does. A test reads:
+Open it and write your method as **rules**, read top to bottom. A rule reads **When** … **and** … **use** …:
+one or more tests on the item, then a move. The first rule whose tests all hold wins; the **Otherwise** row,
+always last, plays where no rule does. **+ Add a rule** adds one and **+ Add a test** adds to it. A test reads:
 
 - a **modifier you want** — on the item, missing, or blocked (rolled below your tier, or its family taken);
 - how many **prefixes / suffixes / modifiers you did not ask for**, or how many **open** prefixes or
-  suffixes, compared with = ≥ ≤ and a number;
+  suffixes, **exactly**, **at least** or **at most** a number;
 - the **rarity**; and, on a craft with Desecration, whether a **Desecrated modifier** is on the item and
   whether it is one you asked for.
 
@@ -386,8 +390,8 @@ craft. Add your own rules from there, then press **Check my method**.
 
 Press **Check my method**:
 
-- **Your method's cost, the best plan's and the difference**, per finished item. When the best plan is only
-  known as "at most", the gap cannot be measured until a higher Search effort settles it.
+- **Your rules**, **The plan** and the **Difference**, per finished item. When the plan is only known as
+  "at most", the difference cannot be measured until a higher Search effort settles it.
 - **What a craft can cost with your method**: the spread, as in [The spread](#the-spread).
 - **Where it costs you** — up to five items your method reaches where its move is not the best plan's, each
   with your move, the best move, and what that costs you per finished item. Each figure is how often your
@@ -420,17 +424,20 @@ and its **cost to finish**, and to highlight its route. It can name:
 | **Unwanted to clear** | Modifiers you didn't ask for that take room you need |
 | **Placed by a Desecration** | Desecrated modifiers, which behave differently under Annulment |
 
-A dashed red line is a miss. "No route to show yet" means the solve stopped before the plan settled: raise
+A dashed red line is a miss. "No steps to show yet" means the solve stopped before the plan settled: raise
 Search effort.
 
 ### Fixed step lists
 
 A fixed step list is a sequence of orbs you follow without checking back, each step aimed at a named modifier.
-It shows the **chance per attempt** and **what one run costs**, and never a total (see below). The lists
-shown are the ones nothing else beats on both cost and chance, the likeliest first. They read higher than the
+Each list shows its **chance per attempt** and **what one run costs**, never a total (see below), then its
+steps: the orb, the chance that step lands, and what it **aims for**. One miss on any step and the attempt is
+over. The lists shown are the ones nothing else beats on both cost and chance, the likeliest first: three of
+them, then **Show all N lists**. They read higher than the
 average cost because a step must hit a named modifier, where the best plan takes whatever lands.
 
-When there is no average cost to show, these lists are on screen by themselves.
+When there is no average cost to show, the panel says why, offers **Compute again** at the next Search effort
+if time ran out, and puts these lists under it by themselves.
 
 **Why no total.** A total for a fixed list would assume that every miss costs only a new white base. You only
 have one of the Rare in your stash, and nobody bins an item holding five of six wanted modifiers: they annul
@@ -441,65 +448,78 @@ really is cheapest.
 
 ## I have an item
 
-For an item you already hold. Paste it, or build it by hand.
+For an item you already hold. The tab opens on a box to paste it into, or **build it by hand**.
 
-1. **Your item.** In game, hover the item and press **Ctrl+Alt+C** (it includes tiers), then paste it. Or
-   enter the base, item level, rarity and modifiers yourself. Check each modifier's tier: the list shows what
-   your item is actually rolled at, and a modifier at or above the tier you ask for is **kept**, where one
-   below it has to come off and be rerolled.
-2. **Fractured** and **Desecrated** marks on a modifier change what your orbs may touch, so set them:
-   - **Fractured**: locked on the item. Never removed or rerolled, and left out of what an Annulment, Chaos or
+1. **Your item.** In game, hover the item and press **Ctrl+Alt+C** (it includes tiers), then paste it. The item
+   becomes one line with its modifiers as rows. **Change** opens its base, item level and rarity, lets you add
+   modifiers with **+ Prefix** and **+ Suffix**, and puts an **✕** on each row. **Paste another** swaps the item.
+2. **Check each tier.** Each row has a list showing the tier your item is rolled at. A modifier at or above the
+   tier you ask for is **kept**; one below it has to come off and be rerolled.
+3. **Mark fractured and desecrated modifiers** under a row's **⋯**, because they change what your orbs may
+   touch:
+   - **Fractured (locked on the item)**: never removed or rerolled, and left out of what an Annulment, Chaos or
      Essence can take at random, which *raises* the odds those orbs hit something you did want gone. Mark every
      one your item has.
-   - **Desecrated**: a Desecration placed it. The mark follows the **modifier, not the pool**: a bone that
-     happened to place an ordinary one marks it just the same. While an item carries a marked modifier another
-     bone won't touch it, so removing that modifier is what buys you a second Desecration.
-3. **Rarity** is the item you hold, not the one you want. A **Magic** item (1 prefix, 1 suffix) is a good
-   start: it is opened with a Regal or an Augmentation.
+   - **Placed by a Desecration**: the mark follows the **modifier, not the pool**: a bone that happened to
+     place an ordinary one marks it just the same. While an item carries a marked modifier another bone won't
+     touch it, so removing that modifier is what buys you a second Desecration.
+
+**Rarity** is the item you hold, not the one you want. A **Magic** item (1 prefix, 1 suffix) is a good start:
+it is opened with a Regal or an Augmentation.
 
 Then pick **Finish this item** (the default) or **Odds of one orb**.
 
 ### Finish this item
 
-Say what the item should end up as. The modifiers already on your item can be kept with one click; add others
-with **+ Prefix** and **+ Suffix**. Anything on your item that is not wanted is treated as unwanted and
-removed, unless a free place may keep it. Each row says whether it is **on your item** or needs a better tier.
+Under **What it should become**, say what the item should end up as:
+
+- Each modifier already on it has a **Keep** button; **Keep all** takes them all while you have asked for
+  nothing.
+- **+ Prefix** and **+ Suffix** add others, and a row's **⋯** adds **Or another modifier…**.
+- Each row says **on your item**, or **needs a better tier than yours**. A line above counts what is there, what
+  has to be rolled again and what has to be added.
+- Anything on your item that you did not ask for is unwanted and gets removed, unless a free place may keep it.
+
+**Options** holds Search effort, **Must end as a Rare** (for a Magic item whose target fits on a Magic item),
+runes, currency you don't have, **Copy link** and **Reset**.
 
 Then press **Find the cheapest craft**. The answer reads as on the Plan tab: average cost, spread, next move,
-Craft along, the steps, then **More about this craft**.
+Craft along, the steps, then **More about this craft**, which here holds:
 
-**Your item has done N% of this craft** is measured in **currency, not in modifier count**. Holding four of six
-modifiers is not 67% of the work, because the last is by far the hardest: on one measured Wand craft, four of
-six came to **4.4%**, and the last one was 53% of the cost. The panel also says when your item is *behind* a
-clean start, when unwanted modifiers take places and families you need: a Wand with three of them measured
-489 ex worse than a bare base.
-
-**What to look for when you buy one** asks a different question from **Buy a head start**: you keep the item,
-so the plan never starts over.
+- **What to buy instead**: a trade search for the finished item, and **What to look for when you buy one**: the
+  best modifiers to already have on a bare base, and what finishing costs from there. Unlike **Buy a head
+  start**, you keep the item, so the plan never starts over.
+- **How far along your item is**: **Your item has done N% of this craft**, measured in **currency, not in modifier
+  count**. Holding four of six modifiers is not 67% of the work, because the last is by far the hardest: on one
+  measured Wand craft, four of six came to **4.4%**, and the last one was 53% of the cost. When your item is
+  *behind* a clean start, unwanted modifiers taking places and families you need, the panel says so without
+  opening anything: a Wand with three of them measured 489 ex worse than a bare base.
+- **Every situation** and **Fixed step lists**, as on the Plan tab.
 
 ### Odds of one orb
 
-*"I'm holding this. What does one orb do?"* Pick what you want **added**, what you want **removed**, or both,
-and each currency shows the chance **one orb** does exactly that, and its price.
+*"I'm holding this. What does one orb do?"* Pick the **Modifier to add** (**+ Prefix** or **+ Suffix**), the
+**Modifier to remove**, or both. **Odds with each orb** then lists every currency that could do it: the chance
+**one orb** does exactly that, as "about 1 in N" with the percentage, and the price of one orb.
 
 **Which currencies it checks**, exactly — this list is the whole list:
 
 | | when |
 |---|---|
 | **Exalted Orb** | Rare, you named a modifier to add |
-| **Chaos Orb** | Rare, you named both an add and a sacrifice |
+| **Chaos Orb** | Rare, you named a modifier to add and one to remove |
 | **Desecration** | Rare, you named a modifier to add |
 | **Desecration (Ancient bone)** | …where the price sheet prices one |
 | **Desecration + a boss omen** | …and that modifier is a desecrated one |
-| **Desecration, replacing your sacrifice** (alone, + a Necromancy omen, + a boss omen) | …you also named a sacrifice, and the side (or the whole item) is full |
+| **Desecration, replacing the modifier to remove** (alone, + a Necromancy omen, + a boss omen) | …you also named one to remove, and the side (or the whole item) is full |
 | **…+ Omen of Abyssal Echoes** | each Desecration row that adds, again, where the sheet prices the omen |
 | **Perfect Essence** | Rare, and the modifier you want is a Perfect-Essence one |
-| **Perfect Essence + a Crystallisation omen** | …and you named a sacrifice, on the side that omen can reach |
+| **Perfect Essence + a Crystallisation omen** | …and you named one to remove, on the side that omen can reach |
 | **Orb of Augmentation** | Magic, you named a modifier to add |
 | **Regal Orb** | Magic, you named a modifier to add |
 | **Essence** | Magic, and the modifier you want is an Essence-only one |
-| **Forgemark** (each grade the sheet prices) | Rare, you named both: it marks the sacrifice, and the odds are that the reveal lands your add |
-| **Orb of Annulment** | you named a modifier to sacrifice |
+| **Forgemark** (each grade the sheet prices) | Rare, you named both: it marks the one to remove, and the odds are that the reveal lands your add |
+| **Orb of Annulment** | you named a modifier to remove |
 | **Annulment + Omen of Light** | …and a bone placed that modifier |
 
 Every orb that adds a modifier also appears at **Greater** and **Perfect** strength, when the price sheet
@@ -521,9 +541,9 @@ is not listed rather than shown crossed out — the plain row above it already e
 rules the modifier out entirely.
 
 **About the Essence rows.** A Perfect Essence adds its modifier **for certain** and takes one of your
-existing modifiers at random in exchange, so the only thing worth quoting is *which* modifier it eats — name a
-sacrifice and the row gives you the odds it takes that one. The Sinistral and Dextral Crystallisation
-omens restrict it to prefixes or to suffixes, and only the omen that can actually reach your sacrifice
+existing modifiers at random in exchange, so the only thing worth quoting is *which* modifier it eats — name the
+one to remove and the row gives you the odds it takes that one. The Sinistral and Dextral Crystallisation
+omens restrict it to prefixes or to suffixes, and only the omen that can actually reach that modifier
 is offered. A regular Essence is a Magic-item move: it forces its modifier and turns the item Rare, at 100%.
 **Essence of the Infinite** is the one exception: it gives a random attribute among those the base can roll, so it
 is certain on a pure base, one in two on a two-attribute armour and one in three on an Amulet.
@@ -795,8 +815,9 @@ In rough order of likelihood:
 3. **Two targets are in the same family.** PoE2 allows only one modifier per family; two targets from the
    same family are mutually exclusive.
 4. **You asked for more than 3 prefixes or 3 suffixes.**
-5. **An exclusion closed the only route.** Clear **Currency I don't have** (under Options) and retry.
-6. **The planner genuinely doesn't model that route.** It has no concept of "roll filler and annul it
+5. **The solve ran out of time.** Press **Compute again** where the panel offers it.
+6. **An exclusion closed the only route.** Clear **Currency I don't have** (under Options) and retry.
+7. **The planner genuinely doesn't model that route.** It has no concept of "roll filler and annul it
    off", so a few real routes are outside its search. The average cost may still find one.
 
 ### A cost says "at most" or "at least"

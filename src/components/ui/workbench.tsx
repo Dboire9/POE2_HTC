@@ -116,7 +116,7 @@ export const Workbench: React.FC<{
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-lg font-bold leading-tight tabular-nums text-primary">{bar.summary.cost}</p>
-                {bar.summary.next && <p className="truncate text-sm">First: {bar.summary.next}</p>}
+                {bar.summary.next && <p className="line-clamp-2 text-sm">First: {bar.summary.next}</p>}
               </div>
               <Button onClick={() => topEl?.scrollIntoView({ block: 'start' })}>See the plan</Button>
             </div>

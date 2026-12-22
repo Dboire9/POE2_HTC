@@ -105,7 +105,7 @@ const TrueCostCard: React.FC<{
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3 aria-label="Average cost" className="flex w-full items-center gap-1.5 text-base font-bold">
           Average cost
-          {about && <InfoTip label="About the average cost">{about}</InfoTip>}
+          {about && <InfoTip label="About the average cost">{about}<p>ex = Exalted Orb, div = Divine Orb.</p></InfoTip>}
         </h3>
         {/* An unconverged solve is a BOUND, not an estimate, and `bound` says which way it leans. The figure
             stays the heading's first following <span> (e2e reads it that way). */}

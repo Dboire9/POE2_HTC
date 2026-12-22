@@ -88,8 +88,8 @@ const FrontierView: React.FC<{
             <p>{result.reason}</p>
             <p>
               <span>If the <strong>average cost</strong> above shows a number, the craft is reachable. </span>
-              <InfoTip label="Why the true cost differs">
-                It is worked out a different way and isn’t limited to fixed routes.
+              <InfoTip label="Why the average cost can differ">
+                It is worked out a different way and isn’t limited to fixed lists.
               </InfoTip>
             </p>
           </>
@@ -107,8 +107,8 @@ const FrontierView: React.FC<{
                 <span>Try a lower target tier or a higher item level. </span>
                 <InfoTip label="Why no plan">
                   Nothing this search tried worked. The usual cause is a target tier gated above the item
-                  level, or a mod that can’t roll on this base. If neither applies, the craft may still be
-                  possible by a route the planner doesn’t explore.
+                  level, or a modifier that can’t roll on this base. If neither applies, the craft may still be
+                  possible in a way this search doesn’t try.
                 </InfoTip>
               </p>
             )}

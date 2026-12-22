@@ -84,7 +84,7 @@ export function missLine(misses: readonly Miss[]): string | null {
   const top = real[0];
   if (!top) return null;
   const words = top.kind === 'again' ? 'play it again'
-    : top.kind === 'restart' ? 'start over on a new base' : `then ${orbText(top.action!)}`;
+    : top.kind === 'restart' ? 'start over on a new base' : `use ${orbText(top.action!)}`;
   return `On a miss: ${real.length > 1 ? 'usually ' : ''}${words}`;
 }
 
@@ -136,8 +136,8 @@ const RouteSteps: React.FC<{
   if (!result.nodes.some((n) => n.isGoal)) {
     return (
       <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-bad/50 bg-bad/10 px-3 py-2 text-sm text-bad">
-        <span><strong>No route to show yet.</strong> Raise <strong>Search effort</strong> and run it again.</span>
-        <InfoTip label="Why no route">
+        <span><strong>No steps to show yet.</strong> Raise <strong>Search effort</strong> and run it again.</span>
+        <InfoTip label="Why no steps">
           The solver stopped before its plan settled, and what it had worked out does not reach your target:
           every situation it looked at still needs more modifiers than it found a way to add. Those
           situations are real, but they are a dead end, not a plan.

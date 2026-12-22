@@ -67,7 +67,7 @@ const QuickCurrencyCheck: React.FC<{
                 className="text-xs text-muted-foreground"
                 title={a.cost === undefined ? undefined : exactExalts(a.cost)}
               >
-                <span>{a.cost === undefined ? 'no price' : `${formatIn(unit, a.cost)} per orb`}</span>
+                <span>{a.cost === undefined ? 'no price' : `${formatIn(unit, a.cost)} per try`}</span>
               </p>
             </div>
           </li>

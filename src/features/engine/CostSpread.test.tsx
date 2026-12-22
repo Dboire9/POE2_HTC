@@ -64,7 +64,7 @@ describe('what a craft can cost', () => {
 
   it('says the median and the unluckiest 1 in 10 in one sentence, and the rest once opened', () => {
     render(<CostSpread markov={{ ...settled, replay }} rates={undefined} playOut={undefined} budget={500} />);
-    expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under 500 ex; 1 in 10 goes over 900 ex.');
+    expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under about 500 ex; 1 in 10 goes over about 900 ex.');
     expect(screen.queryByText(/Your budget of|luckiest/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Show the spread' }));
     expect(screen.getByText(/Your budget of/)).toHaveTextContent('Your budget of 500 ex covers 50% of crafts.');

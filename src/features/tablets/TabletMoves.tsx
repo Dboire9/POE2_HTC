@@ -84,7 +84,7 @@ export const TabletMoves: React.FC<{
                   {stop ? <span>a fresh one costs less than going on; run or sell this one</span> : (
                     <>
                       {missing.length > 0 && <span className="block">aims for {missing.join(' or ')}</span>}
-                      {missing.length === 0 && wanted.length > 0 && <span className="block">has what you want, now fill it</span>}
+                      {missing.length === 0 && wanted.length > 0 && <span className="block">has what you want; fill the free places</span>}
                       <span className="block tabular-nums">{`${bound}${fmt(n.expectedCost)} still to spend`}</span>
                     </>
                   )}

@@ -352,7 +352,7 @@ describe('a starter recipe, loaded', () => {
     expect(panel()).toHaveTextContent('0 moves so far.');
     expect(panel()).not.toHaveTextContent(/Spent so far|still to spend/);
     // The lucky Transmute, then the Essence for the other slot: the item has both, and is done.
-    await user.click(within(panel()).getByRole('button', { name: /^Adds # to # Physical Damage lands/ }));
+    await user.click(within(panel()).getByRole('button', { name: /^Adds Physical Damage lands/ }));
     expect(panel()).toHaveTextContent('1 move so far.');
     const finish = within(panel()).getAllByRole('button').find((b) => /finished/i.test(b.textContent ?? ''))!;
     await user.click(finish);
@@ -412,7 +412,7 @@ Crude Bow of Frost
 Item Level: 16
 --------
 Adds 2 to 3 Cold Damage`);
-    expect(panel).toHaveTextContent('Your item: Magic · Adds # to # Fire Damage or Adds # to # Cold Damage');
+    expect(panel).toHaveTextContent('Your item: Magic · Adds Fire Damage or Adds Cold Damage');
     expect(panel).not.toHaveTextContent('Your weapon is done.');
   });
 
@@ -432,7 +432,7 @@ Item Level: 30
 --------
 Adds 5 to 9 Physical Damage
 12% increased Attack Speed`);
-    expect(panel).toHaveTextContent('Your item: Magic · Adds # to # Physical Damage + #% increased Attack Speed');
+    expect(panel).toHaveTextContent('Your item: Magic · Adds Physical Damage + increased Attack Speed');
     expect(panel).toHaveTextContent('Your weapon is done. It has the modifiers you asked for; the others can be anything.');
   });
 });

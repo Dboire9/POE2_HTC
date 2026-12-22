@@ -190,7 +190,7 @@ describe('a finished solve is announced', () => {
     await addTarget(user, 'Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
 
-    expect((await screen.findByRole('status')).textContent).toMatch(/no achievable plan/i);
+    expect((await screen.findByRole('status')).textContent).toMatch(/no step list reaches this craft/i);
   });
 });
 

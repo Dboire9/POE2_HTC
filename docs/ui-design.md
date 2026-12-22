@@ -40,7 +40,7 @@ Order on the answer side: cost → the spread in one sentence → the next move 
 - Orb names come from `orbName` / `orbText`, chances from `chanceWords` (`src/lib/orbNames.ts`), tiers from `tierWords`,
   sides and sources from `SideTag` / `SourceTag` (`src/components/ui/tags.tsx`).
 - What a miss leads to comes from `missesOf` (`src/lib/policyPath.ts`): "start over on a new base", "play it again",
-  "then Orb of Annulment". It is read from the plan, never guessed.
+  "use Orb of Annulment". It is read from the plan, never guessed.
 - A step **aims for** a modifier. It never adds it.
 
 ## Colour

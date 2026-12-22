@@ -81,6 +81,11 @@ describe('every string the panel quotes is still on screen somewhere', () => {
     'On a miss': { file: 'features/engine/RouteSteps.tsx', find: '`On a miss: ' },
     'Finish this item': { file: 'features/engine/ItemActions.tsx' },
     'Odds of one orb': { file: 'features/engine/ItemActions.tsx' },
+    'Keep': { file: 'features/engine/ItemFullPlan.tsx', find: '>Keep</span>' },
+    'Fractured (locked on the item)': { file: 'features/engine/YourItemCard.tsx', find: '<span>Fractured (locked on the item)</span>' },
+    'Placed by a Desecration': { file: 'features/engine/YourItemCard.tsx', find: '<span>Placed by a Desecration</span>' },
+    'What to buy instead': { file: 'features/engine/ItemResults.tsx', find: 'title="What to buy instead"' },
+    'How far along your item is': { file: 'features/engine/ItemResults.tsx', find: 'title="How far along your item is"' },
     'Already fractured on my base': { file: 'features/engine/LabTargets.tsx', find: '<span>Already fractured on my base</span>' },
     'Must have (for the budget)': { file: 'features/engine/LabTargets.tsx', find: '<span>Must have (for the budget)</span>' },
     'Or another modifier…': { file: 'features/engine/LabTargets.tsx' },
@@ -177,9 +182,9 @@ describe('the modifier choices are explained before you have used them', () => {
   it('covers fractured and desecrated on the item tab', async () => {
     onTab('item');
     const text = await openPanel();
-    expect(text).toContain('Fractured');
-    expect(text).toContain('Desecrated');
-    expect(text).toContain('Desecration');
+    expect(text).toContain('Fractured (locked on the item)');
+    expect(text).toContain('Placed by a Desecration');
+    expect(text).toContain('desecrated');
   });
 
   it('names no symbol the screens no longer draw, on either tab', async () => {
@@ -209,7 +214,7 @@ describe('the Search effort block', () => {
     expect(text).toContain('≤');
     expect(text).toContain('at most');
     expect(text).toContain('at least');
-    expect(text).toContain('No route to show yet');
+    expect(text).toContain('No steps to show yet');
   });
 
   it('is on both tabs, because the control is', async () => {

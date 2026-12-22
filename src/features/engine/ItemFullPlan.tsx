@@ -44,7 +44,7 @@ const TargetRow: React.FC<{ it: ItemCraft; target: TargetInput; mod: EngineMod; 
   return (
     <div data-state={state} className={`rounded-md border px-2 py-1 ${tone}`}>
       <div className="flex items-start gap-1">
-        <span className="min-w-0 flex-1 break-words py-1 text-base">{modTextAtTier(mod, target.tierDisplay)}</span>
+        <span className="min-w-0 flex-1 break-words py-1 text-base whitespace-pre-line">{modTextAtTier(mod, target.tierDisplay)}</span>
         <button
           type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={menu}
           aria-label={`More choices for ${mod.text}`} className={`${ICON} ${FOCUS_RING}`}
@@ -124,7 +124,7 @@ const Keep: React.FC<{ it: ItemCraft }> = ({ it }) => {
               className={`${FOCUS_RING} flex min-h-10 w-full items-center gap-2 rounded-md border border-dashed border-border px-2 py-1 text-left text-sm hover:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50`}
             >
               <span className="shrink-0 font-semibold">Keep</span>
-              <span className="min-w-0 flex-1 break-words">{modTextAtTier(m, tier)}</span>
+              <span className="min-w-0 flex-1 break-words whitespace-pre-line">{modTextAtTier(m, tier)}</span>
             </button>
             {why !== null && <p id={`why-keep-${m.id}`} className="text-xs text-muted-foreground">{why}</p>}
           </div>
@@ -153,7 +153,7 @@ const Tally: React.FC<{ it: ItemCraft }> = ({ it }) => {
   ].filter((x): x is string => x !== null);
   return (
     <p className="text-sm text-muted-foreground" data-tally="">
-      <span>{`${total} slot${total === 1 ? '' : 's'}: ${parts.join(' · ')}`}</span>
+      <span>{`${total} modifier${total === 1 ? '' : 's'}: ${parts.join(' · ')}`}</span>
     </p>
   );
 };

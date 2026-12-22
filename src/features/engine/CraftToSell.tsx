@@ -48,7 +48,9 @@ const CraftToSell: React.FC<{
   /** What the sale is kept under: the box is keyed by it, so text typed for one item never lands on another. */
   saleKey: string;
   onSale: (price: PriceEntry | undefined) => void;
-}> = ({ engine, markov, solvedFor, rates, sale, saleKey, onSale }) => {
+  /** The spread is being worked out by itself: there is no button to press yet. */
+  spreading?: boolean;
+}> = ({ engine, markov, solvedFor, rates, sale, saleKey, onSale, spreading = false }) => {
   const saleEx = sale?.ex;
   const [detail, setDetail] = React.useState(false);
   // Keyed on the numbers, not on arrays rebuilt every render: a plan is a million draws.
@@ -144,9 +146,9 @@ const CraftToSell: React.FC<{
               </div>
               )}
             </div>
-          ) : !markov.replayReason && (
+          ) : !markov.replayReason && !spreading && (
             <p className="text-sm text-muted-foreground">
-              Play it out, above, to see how often it pays.
+              Press Play it out, above, to see how often it pays.
             </p>
           )}
         </>

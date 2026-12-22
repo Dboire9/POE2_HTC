@@ -30,7 +30,7 @@ export {
 export {
   addAffixProbability, addNormalAffixProbability,
   transmuteProbability, augmentationProbability, regalProbability, exaltProbability, throwawayProbability,
-  annulProbability, perfectEssenceProbability, essenceForcedProbability,
+  annulProbability, perfectEssenceProbability, essenceForcedProbability, essenceRivals, essencePickChance,
   carvedInReach, desecrationBossProbability, desecrationBossAnySideProbability, desecrationProbability, desecrationOmenForMod, chaosProbability, chaosRemovalProbability, lowestLevelMods, alchemyProbability,
   ALCHEMY_MOD_COUNT, greaterExaltProbability, GREATER_EXALT_MOD_COUNT,
   bossOmenAllowed, desecrationBoneFor, isEssenceMod, ANCIENT_BONE_FLOOR,

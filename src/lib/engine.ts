@@ -13,11 +13,11 @@ import { assumedWeightsFor } from '../../packages/engine/src/assumedWeights.ts';
 import { runeOpportunity } from '../../packages/engine/src/runeConvert.ts';
 import { withRunes, usesAssumedPool } from '../../packages/engine/src/runes.ts';
 import type { RuneOpportunity } from '../../packages/engine/src/runeConvert.ts';
-import type { ItemState, PatchData } from '../../packages/engine/src/types.ts';
+import type { ItemState, Mod, PatchData } from '../../packages/engine/src/types.ts';
 import { TABLET_CATEGORY } from '../../packages/engine/src/types.ts';
 import {
   annulProbability, augmentationProbability, bossOmenAllowed, chaosProbability,
-  exaltProbability, isEssenceMod, regalProbability,
+  essenceRivals, exaltProbability, isEssenceMod, regalProbability,
 } from '../../packages/engine/src/probability.ts';
 // Whether a Desecration on this base can be boss-targeted ("Weapon or Jewellery" only). Re-exported
 // because the UI has to DESCRIBE desecration differently on armour, not just cost it differently.
@@ -601,6 +601,8 @@ export function currencyActions(
   if (addModId) {
     const add = resolveMod(data, addModId);
     const reason = (): string => addBlockedReason(data, state, add);
+    /** How many mods the Essence that gives `mod` chooses between here: 1 for all but the attribute ones. */
+    const picks = (mod: Mod): number => 1 + essenceRivals(data, state.base.pools.essence, mod).length;
     // Why a currency that takes `gone` off and then adds can't: the removal, else the add on what is left.
     const swapReason = (gone: string): string =>
       removeBlockedReason(data, state, gone) ?? addBlockedReason(data, withoutMod(state, gone), add);
@@ -624,7 +626,10 @@ export function currencyActions(
       // mandatory to the question, not optional to it: `PlanStep`'s perfect-essence variant requires
       // `remove`, and without one there is no probability to state, only the trade to explain.
       if (add.source === 'perfect_essence') {
-        const essence = `adds ${text(addModId)} for certain, in exchange for one mod at random`;
+        const pick = picks(add);
+        const essence = pick > 1 ? `adds one of ${pick} attributes at random, in exchange for one mod at random`
+          : `adds ${text(addModId)} for certain, in exchange for one mod at random`;
+        const aim = pick > 1 ? `odds it gives ${text(addModId)} and takes` : 'odds it’s';
         if (removeModId === undefined) {
           push({ currency: 'perfect-essence', add: addModId }, 'Perfect Essence', essence, 0,
             'name a mod to sacrifice above and this shows the odds it takes that one');
@@ -638,7 +643,7 @@ export function currencyActions(
             const prob = stepProbability(data, state, step);
             if (omen !== undefined && !(prob > 0)) continue; // an omen for the side the mod isn't on
             const why = prob > 0 ? undefined : swapReason(removeModId);
-            push(step, label, `${essence} — odds it’s ${text(removeModId)}, ${note}`, prob,
+            push(step, label, `${essence} — ${aim} ${text(removeModId)}, ${note}`, prob,
               why === `the ${add.type} side is full` ? `${why} — pick a ${add.type} to sacrifice` : why);
           }
         }
@@ -663,7 +668,8 @@ export function currencyActions(
         const level = essenceLevelOf(add.tiers[essenceTier]?.name ?? '');
         const step: PlanStep = { currency: 'essence', add: addModId, essenceTier, ...(level ? { essenceLevel: level } : {}) };
         const prob = stepProbability(data, state, step);
-        push(step, 'Essence', `forces ${text(addModId)} onto the open ${add.type} and makes the item Rare`, prob,
+        const gives = picks(add) > 1 ? `one of ${picks(add)} attributes at random` : text(addModId);
+        push(step, 'Essence', `forces ${gives} onto the open ${add.type} and makes the item Rare`, prob,
           prob > 0 ? undefined : reason());
       }
     }

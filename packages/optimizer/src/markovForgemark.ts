@@ -75,7 +75,7 @@ export interface ForgemarkParams extends ActionSpaceParams {
   readonly policy?: CurrencyPolicy;
   readonly list: readonly McTarget[];
   readonly side: SideIndex;
-  readonly limits: { readonly prefixes: number; readonly suffixes: number };
+  readonly limits: { readonly prefixes: number; readonly suffixes: number; readonly crafted?: number };
   /** The base's Forgemark material — named on each move, never priced from (`pricesForBase` does that). */
   readonly material: ForgemarkMaterial;
   /** Grades the sheet prices and the player has (`forgemarkGrades` in markovProblem.ts). */
@@ -88,7 +88,7 @@ export interface ForgemarkParams extends ActionSpaceParams {
 export interface ForgedClass {
   readonly tag: ForgeTag;
   readonly actionsOf: (s: McState) => ActionDef[];
-  readonly limits: { readonly prefixes: number; readonly suffixes: number };
+  readonly limits: { readonly prefixes: number; readonly suffixes: number; readonly crafted?: number };
 }
 
 export function createForgemark(params: ForgemarkParams): {

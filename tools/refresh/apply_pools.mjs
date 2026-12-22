@@ -26,6 +26,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { attributeOfFamily } from './modText.mjs';
 import { parsePoe2dbHtml } from './poe2db.mjs';
 import { CATEGORY_CLASS, attributeTag as variantAttributeTag, pageName } from './variants.mjs';
 import { PATCH, PATCH_INFO, PATCH_DIR as OUT, POE2DB_DIR as PDB } from './patch.mjs';
@@ -230,7 +231,7 @@ for (const base of basesFile.items) {
     const mod = {
       id, group: `Essence_${g.family}`, field: `Essence_${g.family}`, source: 'essence', type: g.type,
       categories: [], family: g.family, ...(families.length > 1 ? { families } : {}),
-      tags: [], text: cleanText(g.rows[0].text), tiers,
+      tags: [], text: attributeOfFamily(cleanText(g.rows[0].text), g.family), tiers,
     };
     modsById.set(id, mod); modsFile.mods.push(mod);
     base.pools.essence[g.type === 'prefix' ? 'prefixes' : 'suffixes'].push(id);
@@ -273,7 +274,7 @@ for (const base of basesFile.items) {
       // Carried so the UI can LABEL an Alloy as one. Deliberately not a different `source`: the source
       // is what decides the mechanic, and the mechanic is genuinely the perfect-essence one.
       ...(isEssenceOf ? {} : { alloy: true }),
-      text: cleanText(row.text),
+      text: attributeOfFamily(cleanText(row.text), family),
       tiers: [{ name: isEssenceOf ? `Perfect Essence of ${essence}` : essence, ilvl: row.ilvl ?? 0, weight: 0, ranges: parseRanges(row.text), stats: [] }],
     };
     modsById.set(id, mod); modsFile.mods.push(mod);

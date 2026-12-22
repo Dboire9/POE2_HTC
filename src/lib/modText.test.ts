@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { listMods } from './engine.ts';
 import { rollLabel, modTextAtTier } from './engineMap.ts';
-import { templateFixedRoll } from '../../tools/refresh/modText.mjs';
+import { attributeOfFamily, templateFixedRoll } from '../../tools/refresh/modText.mjs';
 import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import type { EngineMod } from './engineTypes.ts';
 
@@ -122,5 +122,21 @@ describe('a two-roll modifier shows both of its own numbers', () => {
   ])('%s: %s', (base, id, shown) => {
     const { prefixes, suffixes } = listMods(data, base);
     expect(modTextAtTier([...prefixes, ...suffixes].find((m) => m.id === id)!, 1)).toBe(shown);
+  });
+});
+
+describe('attributeOfFamily — an Essence that picks an attribute names the one it gave', () => {
+  it('replaces the three-attribute words by the family’s own', () => {
+    expect(attributeOfFamily('+# to Strength, Dexterity or Intelligence', 'Dexterity')).toBe('+# to Dexterity');
+    expect(attributeOfFamily('#% increased Strength, Dexterity or Intelligence', 'PercentageStrength')).toBe('#% increased Strength');
+    expect(attributeOfFamily('+# to all Attributes', 'AllAttributes')).toBe('+# to all Attributes');
+  });
+
+  it('the shipped data lists no two Essence modifiers with the same words on one base', () => {
+    for (const b of data.bases.values()) {
+      const texts = [...b.pools.essence.prefixes, ...b.pools.essence.suffixes].map((id) => data.mods.get(id)!)
+        .filter((m) => /Strength|Dexterity|Intelligence/.test(m.text ?? '')).map((m) => `${m.source} ${m.text}`);
+      expect(new Set(texts).size, b.id).toBe(texts.length);
+    }
   });
 });

@@ -36,6 +36,16 @@ export function templateFixedRoll(text, tiers) {
 }
 
 /**
+ * The one attribute an Essence of the Infinite's mod gives. poe2db prints every row of it as "+# to Strength,
+ * Dexterity or Intelligence"; its family says which (`Dexterity`, `PercentageDexterity`), and the item in the
+ * game shows only that. Without this the picker listed two or three rows with the same words.
+ */
+export function attributeOfFamily(text, family) {
+  const attribute = /^(?:Percentage)?(Strength|Dexterity|Intelligence)$/.exec(family ?? '')?.[1];
+  return text != null && attribute ? text.replace('Strength, Dexterity or Intelligence', attribute) : text;
+}
+
+/**
  * The same repair where the text already has a `#`. The numbers and the `#`s of the text, read left to right,
  * must match the tiers' ranges one for one; then each literal is judged against its own range by the rule
  * above: the first tier rolls exactly that, and the tiers vary. "to fire 2 additional Projectiles" beside

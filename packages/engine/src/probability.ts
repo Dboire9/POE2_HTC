@@ -603,9 +603,44 @@ export function perfectEssenceProbability(
   }
 }
 
+/** Whether one Essence gives both mods: same kind, same side, and the same Essence by name on their first tier. */
+const sameEssence = (a: Mod, b: Mod): boolean =>
+  a.source === b.source && a.type === b.type && a.tiers[0]?.name !== undefined && a.tiers[0].name === b.tiers[0]?.name;
+
+const RIVALS = new WeakMap<ItemBase['pools']['essence'], Map<string, readonly Mod[]>>();
+
 /**
- * A non-perfect essence (Lesser/Normal/Greater) forces its guaranteed mod, deterministically — so
- * the probability of obtaining it is 1 (no weights; user: "the essence is deterministic"). Per the
+ * The OTHER mods the Essence that gives `mod` can give on a base with this Essence pool — empty for every
+ * Essence that names one mod.
+ *
+ * Essence of the Infinite reads "+# to Strength, Dexterity or Intelligence", and the game picks at random
+ * among the attributes the base can roll: an Energy Shield armour only ever gets Intelligence, a
+ * two-attribute armour one of two, an Amulet one of three (the maintainer's ruling, 2026-12-22). The data
+ * already holds one mod per attribute the base can roll, so the mods that share the Essence ARE the choice.
+ */
+export function essenceRivals(data: PatchData, pool: ItemBase['pools']['essence'], mod: Mod): readonly Mod[] {
+  if (!isEssenceMod(mod)) return [];
+  let byMod = RIVALS.get(pool);
+  if (!byMod) RIVALS.set(pool, byMod = new Map<string, readonly Mod[]>());
+  const cached = byMod.get(mod.id);
+  if (cached) return cached;
+  const out = (mod.type === 'prefix' ? pool.prefixes : pool.suffixes)
+    .filter((id) => id !== mod.id).map((id) => resolveMod(data, id)).filter((m) => sameEssence(m, mod));
+  byMod.set(mod.id, out);
+  return out;
+}
+
+/**
+ * The chance the Essence that gives `mod` picks it, on `item` as the Essence finds it: 1, or one in the mods
+ * it could give there. Each is counted equally likely — no weights are published for the pick.
+ */
+export function essencePickChance(data: PatchData, item: ItemState, mod: Mod): number {
+  return 1 / (1 + essenceRivals(data, item.base.pools.essence, mod).filter((m) => familyAvailable(data, item, m)).length);
+}
+
+/**
+ * A non-perfect essence (Lesser/Normal/Greater) forces its mod — certain when it names one, and
+ * `essencePickChance` when it picks an attribute (no weights; user: "the essence is deterministic"). Per the
  * PoE2 rule these apply ONLY to a **Magic** item (adding the mod and converting it to Rare), never a
  * white or an already-Rare item. Returns 1 only if the forced add is legal: item is Magic, the mod
  * exists, its side has an open slot, its family isn't already present, and the chosen essence level's
@@ -623,7 +658,7 @@ export function essenceForcedProbability(
   if (!familyAvailable(data, item, mod)) return 0;
   const tier = mod.tiers[essenceTier ?? 0];
   if (tier === undefined || tier.ilvl > item.level) return 0;
-  return 1;
+  return essencePickChance(data, item, mod);
 }
 
 /** Desecration boss omen: Blackblooded=Kurgal, Liege=Amanamu, Sovereign=Ulaman. */

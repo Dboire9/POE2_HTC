@@ -12,7 +12,7 @@ import { limitsOf, prefixesFull, suffixesFull, whiteItem, withAffix } from './it
 import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTarget, EssenceOmen } from './probability.ts';
 import {
   alchemyProbability, annulProbability, augmentationProbability, chaosProbability, desecrationBossAnySideProbability,
-  desecrationOffered, desecrationProbability, essenceForcedProbability, exaltProbability,
+  desecrationOffered, desecrationProbability, essenceForcedProbability, essencePickChance, exaltProbability,
   forgemarkProbability, greaterExaltProbability, isEssenceMod, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
 } from './probability.ts';
 
@@ -239,7 +239,7 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       // refuses. A perfect essence has exactly one tier (its "perfect" level), so index 0 is it.
       const perfTier = added.tiers[0];
       if (perfTier === undefined || perfTier.ilvl > state.level) return 0;
-      if (state.prefixes.length + state.suffixes.length === 0) return 1;
+      if (state.prefixes.length + state.suffixes.length === 0) return essencePickChance(data, state, added);
       // The essence removes BEFORE it adds, so the add needs a free slot on its own side once
       // `step.remove` is gone — the removal only helps if it came off that same side. (Mirrors the
       // `sideFull` guard on 'desecrate' above; without it a 3-prefix item could take a 4th prefix by
@@ -252,7 +252,9 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       const craftedLeft = [...state.prefixes, ...state.suffixes].filter((p) =>
         p.throwaway !== true && p.modId !== step.remove && isEssenceMod(resolveMod(data, p.modId))).length;
       if (craftedLeft >= limitsOf(state.base).crafted) return 0;
-      return perfectEssenceProbability(data, state, added.type, step.remove, step.omen ? { omen: step.omen } : {});
+      // An Essence that picks an attribute picks it on the item the removal leaves.
+      return perfectEssenceProbability(data, state, added.type, step.remove, step.omen ? { omen: step.omen } : {})
+        * essencePickChance(data, removeMod(state, step.remove), added);
     }
   }
 }

@@ -10,7 +10,9 @@
 import { CURRENCY_FLOOR, type ForgemarkMaterial, type ItemBase, type PatchData } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
-import { ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod } from '../../engine/src/probability.ts';
+import {
+  ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, isEssenceMod,
+} from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, PricePart, Prices, PricedStep } from './cost.ts';
 import type { Siblings } from './markovSiblings.ts';
 import { ECHOES_OMEN, allowsStep, cheapestEssenceLevel, essenceLevelOf, stepCost, stepIsPriced, stepPriceParts } from './cost.ts';
@@ -241,7 +243,7 @@ export interface ActionSpaceParams {
    * The base's Rare per-side limits (`limitsOf`) — a socketed Serle's Triumph allows a fourth suffix.
    * Absent means the game's three a side. The Magic rung holds one per side whatever this says.
    */
-  readonly limits?: { readonly prefixes: number; readonly suffixes: number };
+  readonly limits?: { readonly prefixes: number; readonly suffixes: number; readonly crafted?: number };
   /** Whether desecration is in play at all — see `desecratable` in markovFromItem. */
   readonly desecratable: boolean;
   /** Currencies the player doesn't have; actions needing one are never offered. */
@@ -795,6 +797,13 @@ export function createActionSpace(params: ActionSpaceParams): {
   // help, so every branch is legal; when it IS full the add depends on the removal landing on that same
   // side, which is guaranteed only under a matching Crystallisation omen. Rather than invent what the
   // game does in the ambiguous case, the action simply isn't offered there.
+  /** Positions holding a crafted mod, of the `limits.crafted` an item may carry. */
+  const craftedPositions = list.reduce((m, t, i) => (isEssenceMod(representative(t)) ? m | bit(i) : m), 0);
+  /** The other mods the Essence behind position `i` can give, where they are positions (`essenceRivals`). */
+  const rivalsAt = (i: number): number[] => {
+    const ids = new Set(essenceRivals(data, pools.essence, representative(list[i]!)).map((m) => m.id));
+    return ids.size === 0 ? [] : list.flatMap((t, j) => (ids.has(representative(t).id) ? [j] : []));
+  };
   const perfectEssenceOutcomes = (s: McState, i: number, constrainTo?: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
     const t = list[i]!;
@@ -808,14 +817,21 @@ export function createActionSpace(params: ActionSpaceParams): {
     if (removals.size === 0) {
       // Nothing removable: only legal when the item is genuinely empty, which is the deterministic add.
       const empty = s.present === 0 && s.blocked === 0 && s.jp === 0 && s.js === 0 && s.flagged === FLAG_NONE;
-      if (empty) addTo(out, encodeState(bit(i), 0, 0, 0, FLAG_NONE, s.rarity), 1);
+      const gives = empty ? [i, ...rivalsAt(i)] : [];
+      for (const j of gives) addTo(out, encodeState(bit(j), 0, 0, 0, FLAG_NONE, s.rarity), 1 / gives.length);
       return out;
     }
+    // It lands a crafted mod, and the item holds `limits.crafted` of them (plan.ts). Offered only where every
+    // removal leaves room for it, so with one crafted mod allowed a wrong attribute has to come off first.
+    const mids = [...removals].map(([k, p]) => ({ mid: decodeState(k), p }));
+    if (mids.some(({ mid }) => popcount(mid.present & craftedPositions) >= (limits.crafted ?? 1))) return new Map();
     // The essence's own mod is never flagged; the removal half may well have cleared a flag, which
     // `removeOutcomes` has already recorded in each mid-state.
-    for (const [midKey, p] of removals) {
-      const mid = decodeState(midKey);
-      addTo(out, encodeState(mid.present | bit(i), mid.blocked, mid.jp, mid.js, mid.flagged, s.rarity), p);
+    for (const { mid, p } of mids) {
+      const gives = [i, ...rivalsAt(i).filter((j) => !has(mid.present, j))];
+      for (const j of gives) {
+        addTo(out, encodeState(mid.present | bit(j), mid.blocked, mid.jp, mid.js, mid.flagged, s.rarity), p / gives.length);
+      }
     }
     return out;
   };
@@ -824,7 +840,10 @@ export function createActionSpace(params: ActionSpaceParams): {
    *
    * The mirror of `essenceForcedProbability` (packages/engine/src/probability.ts), condition for
    * condition, because the two planners must agree on when a step is legal as well as what it costs —
-   * that is the D8 lesson. It returns 1 or 0, so this distribution is a single outcome at P=1.
+   * that is the D8 lesson. One outcome at P=1 — except an Essence that picks an attribute at random
+   * (`essenceRivals`): each one equally likely, landing on its own position when it has one and as junk
+   * otherwise. Not offered at a level too low for another attribute the craft also wants from it: that
+   * attribute's own action buys a level good for both.
    *
    * The side-room check is against the RARE cap, not the Magic one, exactly as a Regal's is: the
    * essence converts as it adds, so the slot it needs is a slot on the item it produces. Checking the
@@ -849,7 +868,17 @@ export function createActionSpace(params: ActionSpaceParams): {
     if (!open) return out;
     const tier = mod.tiers[tierIndex];
     if (tier === undefined || tier.ilvl > level) return out;  // the level outranks the item
-    addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, s.flagged, 'rare'), 1);
+    const rivals = essenceRivals(data, pools.essence, mod);
+    const p = 1 / (1 + rivals.length);
+    addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, s.flagged, 'rare'), p);
+    for (const r of rivals) {
+      const j = list.findIndex((x) => representative(x).id === r.id);
+      if (j < 0) {
+        const pre = r.type === 'prefix' ? 1 : 0;
+        addTo(out, encodeState(s.present, s.blocked, s.jp + pre, s.js + 1 - pre, s.flagged, 'rare'), p);
+      } else if (list[j]!.mods[0]!.minIndex > tierIndex) return new Map();
+      else addTo(out, encodeState(s.present | bit(j), s.blocked, s.jp, s.js, s.flagged, 'rare'), p);
+    }
     return out;
   };
 
@@ -873,7 +902,7 @@ export function createActionSpace(params: ActionSpaceParams): {
 
   // Always singleton positions: a Perfect Essence FORCES its mod at its own price, so two of them are
   // a choice rather than a union and `mergeKey` keeps them apart (see markovSymmetry.ts).
-  const perfectTargets = list.map((t, i) => (representative(t).source === 'perfect_essence' ? i : -1)).filter((i) => i >= 0);
+  const perfectTargets = list.map((t, i) => (!t.obstacle && representative(t).source === 'perfect_essence' ? i : -1)).filter((i) => i >= 0);
   const crystallisationOk = (sd: 'prefix' | 'suffix'): boolean =>
     omenOk(sd === 'prefix' ? 'OmenofSinistralCrystallisation' : 'OmenofDextralCrystallisation');
 

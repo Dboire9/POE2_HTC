@@ -61,6 +61,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skill levels (Kolr's Hunt), and Spirit and Mana (Medved's Tending).
 - **An omen few people trade today keeps its previous price.** It could fall back to a quote saved in the league
   before.
+- **Essence of the Infinite picks its attribute at random.** Every tab counted the attribute you asked for as
+  certain. It is one of those the base can roll: always Intelligence on an Energy Shield armour, one in two on a
+  two-attribute armour, one in three on an Amulet (Perfect). A wrong one has to come off before the next try. The
+  picker now names the attribute each row gives instead of "Strength, Dexterity or Intelligence".
 - **Step routes are back for a single modifier that an Essence can also give.** Life on a body armour, a resistance
   on a ring: the Plan tab showed no route and said the craft "needs a Magic item first".
 - **A prefix, a suffix and a desecrated modifier get their step routes.** The second modifier is now a Regal, so the

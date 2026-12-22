@@ -22,6 +22,11 @@
 //     in no slot, never wanted, tracked like a target and conflicting with whatever it blocks.
 //     `isAccepting` treats one on the item as junk.
 //
+// A third kind of obstacle is no sibling: the other attributes a wanted Perfect Essence of the Infinite can
+// give (`essenceRivals`, passed in as `rivals`). One of them on the item is a crafted mod in the way of the next
+// try, which plain junk could not say. A REGULAR Essence's wrong attribute needs none: that Essence is never
+// played twice on an item, so it lands as junk (markovActions.ts `essenceOutcomes`).
+//
 // Crafts whose targets share a family with nothing the base can roll get no siblings and no obstacles,
 // and every number they produce is unchanged — `siblings.test.ts` holds that to the byte.
 
@@ -48,6 +53,7 @@ export interface Siblings {
  */
 export function resolveSiblings(
   data: PatchData, pools: ItemBase['pools'], targets: readonly McTarget[], desecratable: boolean,
+  rivals: readonly Mod[] = [],
 ): Siblings {
   const members = new Set(targets.flatMap((t) => t.mods.map((m) => m.mod.id)));
   const famsOf = targets.map((t) => familiesOf(representative(t)));
@@ -77,6 +83,8 @@ export function resolveSiblings(
     const key = `${mod.type}|${mod.source}|${[...fams].sort().join('+')}`;
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(mod);
   }
+
+  for (const mod of rivals) if (!members.has(mod.id)) groups.set(mod.id, [mod]);
 
   const list: McTarget[] = [...targets];
   let prefix = 0;

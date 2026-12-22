@@ -566,6 +566,8 @@ existing mods at random in exchange, so the only thing worth quoting is *which* 
 sacrifice and the row gives you the odds it takes that one. The Sinistral and Dextral Crystallisation
 omens restrict it to prefixes or to suffixes, and only the omen that can actually reach your sacrifice
 is offered. A regular Essence is a Magic-item move: it forces its mod and turns the item Rare, at 100%.
+**Essence of the Infinite** is the one exception: it gives a random attribute among those the base can roll, so it
+is certain on a pure base, one in two on a two-attribute armour and one in three on an Amulet.
 
 **An Essence can stand in for a rolled modifier.** An Essence's modifier is the rolled one at a fixed
 tier — a Greater Essence of Insulation gives exactly the 31–35% Fire Resistance a T3 roll does. So when

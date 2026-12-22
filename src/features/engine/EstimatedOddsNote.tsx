@@ -1,7 +1,7 @@
 import React from 'react';
 import { InfoTip } from '../../components/ui/info-tip';
 import { cn } from '../../lib/utils';
-import { assumedWeightsFor } from '../../../packages/engine/src/assumedWeights.ts';
+import { assumedWeightsFor, attributePickFor } from '../../../packages/engine/src/assumedWeights.ts';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
 
 /** What a craft is on, for the note: the data, the base, and the modifiers it aims at. */
@@ -16,7 +16,8 @@ export interface OddsSubject {
  * them exact.
  */
 export const oddsEstimated = (odds: OddsSubject | undefined): boolean =>
-  odds !== undefined && assumedWeightsFor(odds.data, odds.baseId, odds.modIds).poolAssumed;
+  odds !== undefined && (assumedWeightsFor(odds.data, odds.baseId, odds.modIds).poolAssumed
+    || attributePickFor(odds.data, odds.baseId, odds.modIds) > 0);
 
 /** A mod's text on one line ("A / B" for a hybrid). */
 const oneLine = (data: PatchData, id: string): string => (data.mods.get(id)?.text ?? id).replace(/\n/g, ' / ');
@@ -74,7 +75,8 @@ const EstimatedOddsNote: React.FC<{ odds: OddsSubject; className?: string; what?
 }) => {
   const { data, baseId, modIds } = odds;
   const w = assumedWeightsFor(data, baseId, modIds);
-  if (!w.poolAssumed && w.unknownTargets.length === 0) return null;
+  const attributes = attributePickFor(data, baseId, modIds);
+  if (!w.poolAssumed && w.unknownTargets.length === 0 && attributes === 0) return null;
 
   const fromPrevious = w.sources.some((s) => s.startsWith('inferred:0.5.0'));
   const fromOthers = w.sources.some((s) => s.startsWith('inferred:other-weapons'));
@@ -102,6 +104,9 @@ const EstimatedOddsNote: React.FC<{ odds: OddsSubject; className?: string; what?
     >
       {meaningless && <p><strong>{unknownLine}</strong></p>}
       {w.poolAssumed && <p>{poolLine}</p>}
+      {attributes > 0 && (
+        <p>An Essence of the Infinite gives one of {attributes} attributes here, at random. The app counts each as equally likely.</p>
+      )}
     </NoteChip>
   );
 };

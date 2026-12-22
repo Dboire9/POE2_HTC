@@ -4,7 +4,7 @@
 
 import type { ItemBase, ItemState, PatchData } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
-import { carvedInReach, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
+import { carvedInReach, essenceRivals, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
 import { pricesForBase } from './cost.ts';
@@ -211,7 +211,9 @@ export function resolveProblem(
    * lands its target as blocked, as an off-tier roll does; anything else becomes an OBSTACLE position,
    * appended after the targets so that every target keeps its index — and every state its key.
    */
-  const siblings = resolveSiblings(data, pools, merged.targets, desecratable);
+  const rivals = [...new Set(cands.filter((c) => c.mod.source === 'perfect_essence')
+    .flatMap((c) => essenceRivals(data, pools.essence, c.mod)))];
+  const siblings = resolveSiblings(data, pools, merged.targets, desecratable, rivals);
   const list = siblings.list;
   const n = list.length;
   if (n > MAX_CANDIDATES) {
@@ -328,7 +330,7 @@ export function resolveProblem(
   // so "Fire Resistance, or its Greater Essence" asks for no crafted mod, and at most one twin ever lands
   // (a regular Essence needs a Magic item and leaves it Rare). Every position the player NAMED still
   // counts as before — two Perfect Essences named in one slot could both be stacked on a Rare.
-  const craftedTargets = list.filter((t) => !t.twin && isEssenceMod(representative(t))).length;
+  const craftedTargets = list.filter((t) => !t.twin && !t.obstacle && isEssenceMod(representative(t))).length;
   if (craftedTargets > limits.crafted) {
     return fail(limits.crafted === 1
       ? 'an item can hold at most one crafted modifier (Essence, Perfect Essence or Alloy) — pick one, '
@@ -420,9 +422,14 @@ export function resolveProblem(
    */
   const twinMask = list.reduce((m, t, i) => (t.twin ? m | bit(i) : m), 0);
   const canonical = canonicalFilterFor(classes);
-  const onlyCanonical = twinMask === 0 ? canonical
+  // The other attributes of a wanted Essence (`rivals`) are crafted too: never blocked, never past the cap.
+  const isRival = (t: McTarget): boolean => t.obstacle === true && isEssenceMod(representative(t));
+  const rivalMask = list.reduce((m, t, i) => (isRival(t) ? m | bit(i) : m), 0);
+  const craftedMask = rivalMask === 0 ? 0 : list.reduce((m, t, i) => (isEssenceMod(representative(t)) ? m | bit(i) : m), 0);
+  const onlyCanonical = twinMask === 0 && rivalMask === 0 ? canonical
     : (present: number, blocked: number, rarity: McRarity): boolean =>
-      (blocked & twinMask) === 0 && popcount(present & twinMask) <= (rarity === 'rare' ? 1 : 0)
+      (blocked & (twinMask | rivalMask)) === 0 && popcount(present & twinMask) <= (rarity === 'rare' ? 1 : 0)
+      && popcount(present & craftedMask) <= limits.crafted
       && (canonical ? canonical(present, blocked) : true);
 
   const s0 = classifyStart(data, start, list, idxOf, siblings.blocks);
@@ -445,6 +452,17 @@ export function resolveProblem(
       return fail(`${mod.id} can only be added by a regular Essence, which needs a Magic item — `
         + 'this one is already Rare, so no route reaches it (a Perfect Essence works on a Rare, '
         + 'a regular one does not)');
+    }
+  }
+  // …and an Essence that picks its attribute at random is one try per Magic item: a miss leaves a Rare without
+  // the target, so a craft that may not start over is never certain to finish, and has no expected cost.
+  if (opts.restartCost === undefined && start.rarity !== 'rare') {
+    const gamble = slotMasks.find((m) => list.every((t, i) => !has(m, i)
+      || (representative(t).source === 'essence' && essenceRivals(data, pools.essence, representative(t)).length > 0)));
+    if (gamble !== undefined) {
+      const mod = representative(list.find((_, i) => has(gamble, i))!);
+      return fail(`the Essence that gives ${mod.id} picks its attribute at random, and a miss leaves this item Rare — `
+        + 'one try only, so there is no plan sure to finish unless you can start over on another base');
     }
   }
   // Where "start over" lands: the item you began with, which for a from-white craft is the bare base.

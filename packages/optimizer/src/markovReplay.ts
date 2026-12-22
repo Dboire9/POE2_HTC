@@ -16,8 +16,10 @@
 
 import type { AffixType, ItemState, Mod, PatchData, PlacedMod, Rarity } from '../../engine/src/types.ts';
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR } from '../../engine/src/types.ts';
-import { familiesOf, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
-import { ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, lowestLevelMods } from '../../engine/src/probability.ts';
+import { familiesOf, familyAvailable, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
+import {
+  ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, lowestLevelMods,
+} from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { McAction } from './markovActions.ts';
 import type { McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
@@ -275,6 +277,13 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     return again ? { item: again.item, extra: reroll!.cost } : 'nothing-rolls';
   };
 
+  /** What an Essence gives: its mod — or, where it picks an attribute, one of those the item can take. */
+  const given = (item: ItemState, mod: Mod, tierIndex: number, into: Rarity): ItemState => {
+    const others = essenceRivals(data, start.base.pools.essence, mod).filter((m) => familyAvailable(data, item, m));
+    const got = others.length === 0 ? mod : [mod, ...others][Math.floor(rng() * (others.length + 1))]!;
+    return place(item, got.type, { modId: got.id, tierName: got.tiers[tierIndex]!.name }, into);
+  };
+
   /**
    * What a move does to a real item — each one the concrete twin of its distribution in markovActions.ts.
    * A Desecration is `offer`'s, since keeping one of three needs the state the item is in.
@@ -313,8 +322,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
       case 'essence': {
         // A regular Essence forces its mod at the level bought and turns the Magic item Rare (`essenceOutcomes`).
         const mod = resolveMod(data, action.target);
-        const tier = mod.tiers[action.tierIndex];
-        return tier ? place(item, mod.type, { modId: mod.id, tierName: tier.name }, 'rare') : undefined;
+        return mod.tiers[action.tierIndex] ? given(item, mod, action.tierIndex, 'rare') : undefined;
       }
       case 'perfect-essence': {
         // Eats one mod at random — on one side under a Crystallisation omen — then forces its own
@@ -324,12 +332,11 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
         const mod = resolveMod(data, action.target);
         const i = idxOf.get(action.target);
         const minIndex = i === undefined ? 0 : list[i]!.mods.find((m) => m.mod.id === mod.id)?.minIndex ?? 0;
-        const tier = mod.tiers[minIndex] ?? mod.tiers.at(-1);
         const addFull = (mod.type === 'prefix' ? item.prefixes : item.suffixes).length >= capOf(item.rarity, mod.type);
         const mid = item.prefixes.length + item.suffixes.length === 0 ? item
           : remove(item, action.side ?? (addFull ? mod.type : undefined));
         if ((mod.type === 'prefix' ? mid.prefixes : mid.suffixes).length >= capOf(mid.rarity, mod.type)) return undefined;
-        return tier ? place(mid, mod.type, { modId: mod.id, tierName: tier.name }, mid.rarity) : undefined;
+        return given(mid, mod, Math.min(minIndex, mod.tiers.length - 1), mid.rarity);
       }
       default:
         return undefined;

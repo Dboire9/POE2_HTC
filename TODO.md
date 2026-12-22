@@ -1985,10 +1985,9 @@ desecrated-bone counts (§15), which is now the only item left in the README's S
 - Boss omens gated to Weapon/Jewellery bases — they were being planned on armour, where the game
   refuses them (2026-08-22). The follow-on is the item above.
 
-## 38. The attribute Essences: is the attribute random? — OPEN, a question for the maintainer, 2026-12-22
+## 39. The attribute Essences — DONE 2026-12-22, one number still assumed
 
-Essence of the Infinite reads *"+# to Strength, Dexterity or Intelligence"* (Perfect, Amulets: *"#% increased …"*). The
-data holds one mod per attribute, 39 in all, and the planner forces the one you pick at 100%. poe2db (three pages, read
-2026-12-22) gives no selection rule and no weights. If the game picks the attribute at random, those crafts are priced about
-three times too low on an Amulet and two times on a two-attribute armour. Until it is settled, the picker also lists two or
-three rows with the same words: only the id says which attribute.
+Essence of the Infinite picks its attribute at random among those the base can roll (the maintainer's ruling), and
+every planner now scores it so (engineering-notes, "Game mechanics: essences"). Left: whether the pick is even. The
+app counts each attribute as equally likely and says so; poe2db publishes no weights. Also not offered: "either
+attribute will do" as one target, refused because each counts as a crafted modifier of its own.

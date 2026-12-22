@@ -3,7 +3,7 @@
 
 import type { AffixType, ItemState, Mod, PatchData } from '../../engine/src/types.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
-import { isEssenceMod } from '../../engine/src/probability.ts';
+import { essenceRivals, isEssenceMod } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, Prices, PricedStep } from './cost.ts';
 import { stepAvailable, stepCost } from './cost.ts';
 
@@ -33,14 +33,17 @@ export function removerSides(
 /**
  * The cheapest priced and allowed Perfect Essence or Alloy mod among `ids` (one side of a base's essence
  * pool, already without the wanted ones) that the item level allows. A tie keeps the first in pool order.
+ * Never one that picks its mod at random (Essence of the Infinite): the loop's next bone replaces the mod BY NAME.
  */
 export function cheapestRemover(
   data: PatchData, prices: Prices, policy: CurrencyPolicy | undefined, ids: readonly string[], level: number,
 ): string | undefined {
   let best: { id: string; cost: number } | undefined;
+  const pool = { prefixes: ids, suffixes: ids }; // one side's ids: a mod's rivals share its side
   for (const id of ids) {
     const m = data.mods.get(id);
     if (!m || m.source !== 'perfect_essence' || isAbyssalMark(m) || (m.tiers[0]?.ilvl ?? Infinity) > level) continue;
+    if (essenceRivals(data, pool, m).length > 0) continue;
     const step: PricedStep = { currency: 'perfect-essence', add: id };
     if (!stepAvailable(prices, policy, step)) continue;
     const cost = stepCost(prices, step);

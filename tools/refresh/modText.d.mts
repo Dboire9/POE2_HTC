@@ -10,3 +10,6 @@ export interface RollTier {
 
 /** Restore a `#` placeholder that a fixed worst-tier roll left as a literal. See the .mjs for why. */
 export function templateFixedRoll<T extends string | null>(text: T, tiers: readonly RollTier[]): T;
+
+/** The one attribute an Essence of the Infinite’s mod gives, in place of "Strength, Dexterity or Intelligence". */
+export function attributeOfFamily(text: string, family: string): string;

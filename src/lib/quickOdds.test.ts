@@ -9,17 +9,22 @@ const mod = (id: string, type: 'prefix' | 'suffix', source: Mod['source'] = 'nor
   id, source, type, family: `fam_${id}`, tags: source === 'desecrated' ? ['amanamu_mod'] : [], text: id,
   tiers: [{ name: source === 'essence' ? 'Greater Essence' : 't1', ilvl, weight: 1000, ranges: [] }],
 });
+/** One attribute of an Essence of the Infinite: the mods of one Essence share its name. */
+const named = (id: string, source: 'essence' | 'perfect_essence'): Mod => ({
+  ...mod(id, 'suffix', source), tiers: [{ name: `${source} of the Infinite`, ilvl: 1, weight: 0, ranges: [] }],
+});
 const MODS = [
   mod('P1', 'prefix'), mod('P2', 'prefix'), mod('P3', 'prefix'), mod('P4', 'prefix'),
   mod('S1', 'suffix'), mod('S2', 'suffix'), mod('High', 'suffix', 'normal', 75),
   mod('D', 'prefix', 'desecrated'), mod('PE', 'prefix', 'perfect_essence', 72), mod('E', 'suffix', 'essence'),
+  named('InfStr', 'essence'), named('InfDex', 'essence'), named('PctStr', 'perfect_essence'), named('PctInt', 'perfect_essence'),
 ];
 const amulet: ItemBase = {
   id: 'Am', name: 'Am', category: 'Amulets',
   pools: {
     normal: { prefixes: ['P1', 'P2', 'P3', 'P4'], suffixes: ['S1', 'S2', 'High'] },
     desecrated: { prefixes: ['D'], suffixes: [] },
-    essence: { prefixes: ['PE'], suffixes: ['E'] },
+    essence: { prefixes: ['PE'], suffixes: ['E', 'InfStr', 'InfDex', 'PctStr', 'PctInt'] },
   },
 };
 const data: PatchData = { patch: 't', mods: new Map(MODS.map((m) => [m.id, m])), bases: new Map([['Am', amulet]]) };
@@ -96,6 +101,22 @@ describe('Quick odds — why a currency can’t apply', () => {
   it('an Ancient bone says the mod has no tier it can offer', () => {
     expect(row(item(['P1'], ['S1']), { addModId: 'P2' }, 'Desecration (Ancient bone)').reason)
       .toBe('it has no tier at modifier level 40 or above');
+  });
+});
+
+describe('Quick odds — an Essence that picks its attribute at random', () => {
+  it('a regular one: one in two, and the row says so', () => {
+    const r = row(item(['P1'], [], { rarity: 'magic' }), { addModId: 'InfStr' }, 'Essence');
+    expect(r.prob).toBeCloseTo(1 / 2, 12);
+    expect(r.detail).toBe('forces one of 2 attributes at random onto the open suffix and makes the item Rare');
+  });
+  it('a Perfect one: half the odds of taking the sacrifice, and never “for certain”', () => {
+    const r = row(item(['P1'], ['S1']), { addModId: 'PctInt', removeModId: 'S1' }, 'Perfect Essence');
+    expect(r.prob).toBeCloseTo(1 / 4, 12);
+    expect(r.detail).toBe('adds one of 2 attributes at random, in exchange for one mod at random — odds it gives PctInt and takes S1, it takes any mod');
+  });
+  it('one that names its mod is still certain', () => {
+    expect(row(item(['P1'], [], { rarity: 'magic' }), { addModId: 'E' }, 'Essence').prob).toBe(1);
   });
 });
 

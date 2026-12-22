@@ -227,7 +227,8 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
       if (m.source === 'essence') {
         const k = int(m.tiers.length);
         const want = item.rarity === 'magic' && R.room(item, m.type) && !R.fams(m).some((f) => occ.has(f))
-          && m.tiers[k]!.ilvl <= item.level && crafted < item.limits.crafted ? 1 : 0;
+          && m.tiers[k]!.ilvl <= item.level && crafted < item.limits.crafted
+          ? R.attributePick(raw, item, m, occ) : 0;
         check('essence', { currency: 'essence', add: id, essenceTier: k }, want);
         continue;
       }
@@ -242,7 +243,8 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
           const craftedAfter = R.held(freed).filter((q) => R.isCrafted(raw.mods.get(q.modId)!)).length;
           const ok = item.rarity === 'rare' && pool.includes(p) && m.tiers[0]!.ilvl <= item.level
             && !R.fams(m).some((f) => occ.has(f)) && R.room(freed, m.type) && craftedAfter < item.limits.crafted;
-          probs.push(check(`perfect ${omen}`, { currency: 'perfect-essence', add: id, remove: p.modId, omen }, ok ? 1 / pool.length : 0));
+          probs.push(check(`perfect ${omen}`, { currency: 'perfect-essence', add: id, remove: p.modId, omen }, ok
+            ? R.attributePick(raw, item, m, R.occupied(raw, R.held(freed))) / pool.length : 0));
         }
         const s = probs.reduce((a, b) => a + b, 0);
         if (s > 1 + 1e-9) miss('perfect: odds sum', `${s}`);

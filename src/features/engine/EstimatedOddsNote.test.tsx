@@ -66,6 +66,29 @@ describe('EstimatedOddsNote — what it says', () => {
     expect(said).not.toMatch(/unknown/);
   });
 
+  it('says an Essence of the Infinite picks its attribute at random, only where the base has several', () => {
+    const inf = (id: string): Mod => mod(id, undefined, {
+      type: 'suffix', source: 'essence', family: id, tiers: [{ ...tier(0), name: 'Lesser Essence of the Infinite' }],
+    });
+    const on = (ids: string[]): PatchData => {
+      const d = synthetic([mod('a', undefined), ...ids.map(inf)]);
+      const b = d.bases.get('B')!;
+      return { ...d, bases: new Map([['B', { ...b, pools: { ...b.pools,
+        normal: { prefixes: ['a'], suffixes: [] }, essence: { prefixes: [], suffixes: ids } } }]]) };
+    };
+    const two = render(<EstimatedOddsNote odds={{ data: on(['Dexterity', 'Intelligence']), baseId: 'B', modIds: ['a', 'Dexterity'] }} />);
+    expect(two.container.querySelector(NOTE)).toHaveTextContent(/^odds estimated$/);
+    expect(tipOf()).toBe('An Essence of the Infinite gives one of 2 attributes here, at random. The app counts each as equally likely.');
+    cleanup();
+    for (const odds of [
+      { data: on(['Intelligence']), baseId: 'B', modIds: ['a', 'Intelligence'] }, // one attribute: certain
+      { data: on(['Dexterity', 'Intelligence']), baseId: 'B', modIds: ['a'] }, // no attribute asked
+    ]) {
+      expect(render(<EstimatedOddsNote odds={odds} />).container.querySelector(NOTE)).toBeNull();
+      cleanup();
+    }
+  });
+
   it('names other weapons as the source when that is the source, and both when both are', () => {
     const others = synthetic([mod('a', 'inferred:other-weapons', { weightsAssumed: true })]);
     render(<EstimatedOddsNote odds={{ data: others, baseId: 'B', modIds: [] }} />);

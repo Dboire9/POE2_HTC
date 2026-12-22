@@ -4747,7 +4747,7 @@
       "categories": [],
       "family": "PercentageDexterity",
       "tags": [],
-      "text": "#% increased Strength, Dexterity or Intelligence",
+      "text": "#% increased Dexterity",
       "tiers": [
         {
           "name": "Perfect Essence of the Infinite",
@@ -4775,7 +4775,7 @@
       "categories": [],
       "family": "PercentageIntelligence",
       "tags": [],
-      "text": "#% increased Strength, Dexterity or Intelligence",
+      "text": "#% increased Intelligence",
       "tiers": [
         {
           "name": "Perfect Essence of the Infinite",
@@ -4803,7 +4803,7 @@
       "categories": [],
       "family": "PercentageStrength",
       "tags": [],
-      "text": "#% increased Strength, Dexterity or Intelligence",
+      "text": "#% increased Strength",
       "tiers": [
         {
           "name": "Perfect Essence of the Infinite",
@@ -9570,7 +9570,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -9744,7 +9744,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -13605,7 +13605,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -17464,7 +17464,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -21290,7 +21290,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -21522,7 +21522,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -25475,7 +25475,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -25591,7 +25591,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -29569,7 +29569,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -33273,7 +33273,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -33505,7 +33505,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -37128,7 +37128,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -40892,7 +40892,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -44535,7 +44535,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -44883,7 +44883,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -48556,7 +48556,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -48730,7 +48730,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -52528,7 +52528,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -78437,7 +78437,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -78699,7 +78699,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -84060,7 +84060,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -89750,7 +89750,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -95130,7 +95130,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -95508,7 +95508,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -101078,7 +101078,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -101252,7 +101252,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -106947,7 +106947,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -111994,7 +111994,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -112226,7 +112226,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -116075,7 +116075,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -120187,7 +120187,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -124049,7 +124049,7 @@
       "categories": [],
       "family": "Dexterity",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Dexterity",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -124397,7 +124397,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -128425,7 +128425,7 @@
       "categories": [],
       "family": "Intelligence",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Intelligence",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -128599,7 +128599,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",
@@ -132623,7 +132623,7 @@
       "categories": [],
       "family": "Strength",
       "tags": [],
-      "text": "+# to Strength, Dexterity or Intelligence",
+      "text": "+# to Strength",
       "tiers": [
         {
           "name": "Lesser Essence of the Infinite",

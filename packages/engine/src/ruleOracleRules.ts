@@ -32,6 +32,14 @@ export function readRaw(dir: string): Raw {
 }
 
 export const isCrafted = (m: RMod): boolean => m.source === 'essence' || m.source === 'perfect_essence';
+/** Essence of the Infinite gives a random attribute among those the base can roll (maintainer, 2026-12-22): the
+ *  chance it is this one, given the crafted families already on the item. 1 for every other Essence. */
+export const attributePick = (raw: Raw, it: Item, m: RMod, taken: Set<string>): number => {
+  if (!m.tiers[0]!.name.endsWith('of the Infinite')) return 1;
+  const its = it.base.pools.essence.suffixes.map((id) => raw.mods.get(id)!)
+    .filter((o) => o.source === m.source && o.tiers[0]!.name === m.tiers[0]!.name);
+  return 1 / its.filter((o) => o.id === m.id || !fams(o).some((f) => taken.has(f))).length;
+};
 /** Crafted mods exclude only other crafted mods. */
 export const fams = (m: RMod): string[] => {
   const own = m.families?.length ? m.families : m.family ? [m.family] : [];

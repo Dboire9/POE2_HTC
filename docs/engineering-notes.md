@@ -252,6 +252,17 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 
 ## Game mechanics: essences
 
+- **Essence of the Infinite gives a random attribute among those the base can roll** (the maintainer's ruling,
+  2026-12-22): one on a pure base, so certain; two on a hybrid; three on an Amulet (Perfect only). The data had it
+  right all along — one mod per attribute the base rolls, all from one Essence — and every planner forced the one
+  asked at 100%, so those crafts were priced two or three times too low. `essenceRivals` finds the mods that share
+  an Essence (by the first tier's name; no other Essence has two on one base) and `essencePickChance` scores the
+  pick, each equally likely: poe2db publishes no weights, so the app says it is an estimate.
+  In the true cost a wrong attribute from a REGULAR Essence is plain junk — that Essence is never played twice on
+  an item. From a PERFECT one it is an obstacle position (`resolveSiblings`' `rivals`): it is the item's one
+  crafted mod, so the next try is offered only where the removal is sure to take it. Never the loop's remover: the
+  bone after it replaces the mod by name. A held Magic item that may not start over gets one try, so no expected
+  cost exists and the refusal says why.
 - **On a FULL side, a Perfect Essence or Alloy removes from that side only** (the maintainer's ruling,
   2026-12-21). Every Perfect Essence and every Alloy reads *"Removes a random modifier and augments a Rare
   item with a new guaranteed modifier"* (RePoE `base_items.json`, checked 2026-12-21), so they always remove;

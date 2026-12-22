@@ -10,6 +10,7 @@
 //
 // Pure: reads the snapshot the engine already holds, no I/O.
 
+import { essenceRivals } from './probability.ts';
 import type { Mod, PatchData } from './types.ts';
 
 export interface AssumedWeights {
@@ -43,6 +44,25 @@ function sourcesOf(mod: Mod): string[] {
   const out: string[] = [];
   for (const t of mod.tiers) if (t.weightSource && !out.includes(t.weightSource)) out.push(t.weightSource);
   return out;
+}
+
+/**
+ * How many attributes an Essence chooses between, where one of these targets can come from an Essence that picks
+ * at random (Essence of the Infinite) — named itself, or as the Essence of the same rolled attribute. 0 when none
+ * can. The game publishes no weights for the pick, so the app counts each as equally likely and says so.
+ */
+export function attributePickFor(data: PatchData, baseId: string, targetModIds: readonly string[]): number {
+  const pool = data.bases.get(baseId)?.pools.essence;
+  if (!pool) return 0;
+  const families = new Set(targetModIds.map((id) => data.mods.get(id)?.family).filter(Boolean));
+  let most = 0;
+  for (const id of [...pool.prefixes, ...pool.suffixes]) {
+    const mod = data.mods.get(id);
+    if (!mod?.family || !families.has(mod.family)) continue;
+    const rivals = essenceRivals(data, pool, mod).length;
+    if (rivals > 0) most = Math.max(most, rivals + 1);
+  }
+  return most;
 }
 
 /** A mod with a tier kept at the placeholder: its weight is unknown, not estimated. */

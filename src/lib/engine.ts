@@ -7,6 +7,7 @@
 // The UI-shaped types live in ./engineTypes.ts and the presentation/mapping helpers in ./engineMap.ts;
 // this file is the thin public API (data loading + the list/compute/currency calls the UI imports).
 
+import { modWords } from './modWords.ts';
 import { indexPatch, type BasesFile, type ModsFile } from '../../packages/engine/src/indexPatch.ts';
 import { resolveMod } from '../../packages/engine/src/pool.ts';
 import { assumedWeightsFor } from '../../packages/engine/src/assumedWeights.ts';
@@ -561,7 +562,9 @@ export function currencyActions(
   // second copy of the pricing rule, which is the exact shape the D8 mispricing hid in. A row that
   // quotes a different number from the route that uses the same orb is worse than no row.
   const sheet = pricesForBase(prices, state.base);
-  const text = (id: string): string => data.mods.get(id)?.text ?? id;
+  const text = (id: string): string => modWords(data.mods.get(id)?.text ?? id);
+  /** "adds Cold damage to Attacks": a modifier that itself starts with "Adds" does not say it twice. */
+  const adds = (id: string): string => `adds ${text(id).replace(/^Adds /, '')}`;
   const push = (
     step: PricedStep, label: string, detail: string, prob: number, reason?: string, extraCost = 0,
   ): void => {
@@ -608,12 +611,12 @@ export function currencyActions(
       removeBlockedReason(data, state, gone) ?? addBlockedReason(data, withoutMod(state, gone), add);
     if (state.rarity === 'rare') {
       const p = exaltProbability(data, state, addModId);
-      const exalt = `adds ${text(addModId)} to an open ${add.type}`;
+      const exalt = `${adds(addModId)} to an open ${add.type}`;
       push({ currency: 'exalt' }, 'Exalted Orb', exalt, p, p > 0 ? undefined : reason());
       pushStrengths({ currency: 'exalt', add: addModId }, 'Exalted Orb', exalt);
       if (removeModId) {
         const c = chaosProbability(data, state, removeModId, addModId);
-        const swap = `removes ${text(removeModId)}, adds ${text(addModId)}`;
+        const swap = `removes ${text(removeModId)}, ${adds(addModId)}`;
         push({ currency: 'chaos' }, 'Chaos Orb', swap, c,
           c > 0 ? undefined : swapReason(removeModId));
         pushStrengths({ currency: 'chaos', add: addModId, remove: removeModId }, 'Chaos Orb', swap);
@@ -627,12 +630,12 @@ export function currencyActions(
       // `remove`, and without one there is no probability to state, only the trade to explain.
       if (add.source === 'perfect_essence') {
         const pick = picks(add);
-        const essence = pick > 1 ? `adds one of ${pick} attributes at random, in exchange for one mod at random`
-          : `adds ${text(addModId)} for certain, in exchange for one mod at random`;
+        const essence = pick > 1 ? `adds one of ${pick} attributes at random, in exchange for one modifier at random`
+          : `${adds(addModId)} for certain, in exchange for one modifier at random`;
         const aim = pick > 1 ? `odds it gives ${text(addModId)} and takes` : 'odds it’s';
         if (removeModId === undefined) {
           push({ currency: 'perfect-essence', add: addModId }, 'Perfect Essence', essence, 0,
-            'name a mod to sacrifice above and this shows the odds it takes that one');
+            'pick a modifier to remove and this shows the odds it takes that one');
         } else {
           for (const [omen, label, note] of [
             [undefined, 'Perfect Essence', 'it takes any mod'],
@@ -644,18 +647,18 @@ export function currencyActions(
             if (omen !== undefined && !(prob > 0)) continue; // an omen for the side the mod isn't on
             const why = prob > 0 ? undefined : swapReason(removeModId);
             push(step, label, `${essence} — ${aim} ${text(removeModId)}, ${note}`, prob,
-              why === `the ${add.type} side is full` ? `${why} — pick a ${add.type} to sacrifice` : why);
+              why === `the ${add.type} side is full` ? `${why} — pick a ${add.type} to remove` : why);
           }
         }
       }
     }
     if (state.rarity === 'magic') {
       const a = augmentationProbability(data, state, addModId);
-      const augment = `adds ${text(addModId)} to the open ${add.type}`;
+      const augment = `${adds(addModId)} to the open ${add.type}`;
       push({ currency: 'augment' }, 'Orb of Augmentation', augment, a, a > 0 ? undefined : reason());
       pushStrengths({ currency: 'augment', add: addModId }, 'Orb of Augmentation', augment);
       const rg = regalProbability(data, state, addModId);
-      const regal = `upgrades to Rare, adds ${text(addModId)}`;
+      const regal = `upgrades to Rare, ${adds(addModId)}`;
       push({ currency: 'regal' }, 'Regal Orb', regal, rg,
         rg > 0 ? undefined : addBlockedReason(data, { ...state, rarity: 'rare' }, add));
       pushStrengths({ currency: 'regal', add: addModId }, 'Regal Orb', regal);
@@ -676,7 +679,7 @@ export function currencyActions(
   }
   if (removeModId) {
     const p = annulProbability(data, state, removeModId);
-    push({ currency: 'annul' }, 'Orb of Annulment', `removes one random mod — odds it’s ${text(removeModId)}`, p,
+    push({ currency: 'annul' }, 'Orb of Annulment', `removes one random modifier — odds it’s ${text(removeModId)}`, p,
       p > 0 ? undefined : removeBlockedReason(data, state, removeModId));
     // Omen of Light makes the Annulment remove the DESECRATED mod for certain (P=1) — the targeted-
     // removal lever. Only meaningful when the sacrifice is the mod a bone placed, ordinary ones included.

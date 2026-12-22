@@ -31,7 +31,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
     bases, baseId, changeBase, level, setLevel, targets, freeSlots, compute, canCompute, computing, progress,
     startedAt, cancel, runErr, outcome, offered, counts, spare, limits, spareBlock, addSpare, blockFor,
-    addTarget, addingTo, setAddingTo, slots, modById,
+    addTarget, addingTo, setAddingTo, slots, modById, engine,
   } = lab;
   // Open while the craft has no modifier, until the player says otherwise.
   const [baseOpen, setBaseOpen] = useState<boolean | null>(null);
@@ -49,7 +49,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const alternativePicker = joining && (
     <ModPicker
       key={`${baseId}-${joining.id}`} lists={offered} side={joining.type} level={level} blockFor={blockFor} oneSide
-      onAdd={addTarget} onClose={() => setAddingTo(null)}
+      onAdd={addTarget} onClose={() => setAddingTo(null)} data={engine?.data}
       intro={<p className="text-xs text-info">Pick one that would do as well as {joinedName}.</p>}
     />
   );
@@ -101,7 +101,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       </div>
       {picking !== null && addingTo === null && (
         <ModPicker
-          key={`${baseId}-${picking}`} lists={offered} side={picking} level={level} blockFor={blockFor}
+          key={`${baseId}-${picking}`} data={engine?.data} lists={offered} side={picking} level={level} blockFor={blockFor}
           onAdd={(mod, tier) => { addTarget(mod, tier); close(picking); }}
           onClose={() => close(picking)}
           spare={{ block: spareBlock(picking), onAdd: () => { addSpare(picking); close(picking); } }}

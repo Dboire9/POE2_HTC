@@ -41,7 +41,7 @@ async function waitForReady(page: Page) {
  * precondition rather than on anything it meant to check.
  */
 async function addFirstMod(page: Page, within?: Locator) {
-  // The Plan tab's picker opens from "+ Prefix"; the Item tab's builder is always open.
+  // The picker opens from "+ Prefix".
   const prefix = (within ?? page.locator('body')).getByRole('button', { name: /^Prefix \d of \d$/ });
   if (await prefix.isVisible()) await prefix.click();
   const add = (within ?? page.locator('body')).getByRole('button', { name: /^Add / }).first();
@@ -88,7 +88,7 @@ test('1b — a base with estimated odds says so under the picker, on both gear t
   await expect(hint).toHaveCount(0);
 
   await page.getByRole('button', { name: 'I have an item' }).click();
-  await waitForReady(page);
+  await page.getByRole('button', { name: 'or build it by hand' }).click();
   await pick('Daggers');
   await expect(hint).toBeVisible();
 });
@@ -257,31 +257,22 @@ test('3 — item compute: the from-item planner answers on a held item', async (
   await waitForReady(page);
 
   await page.getByRole('button', { name: 'I have an item' }).click();
+  await page.getByRole('button', { name: 'or build it by hand' }).click();
   await expect(page.getByRole('button', { name: 'Finish this item' })).toBeVisible();
   await page.getByRole('button', { name: 'Finish this item' }).click();
 
-  // Target one mod. The Item tab picks a target from a <select>, not from the "Add …" buttons the Lab
-  // uses — those buttons here build the item you HOLD, which is why an unscoped click left
-  // `Find the cheapest craft` disabled on "Pick at least one target mod above".
-  const picker = page.getByRole('combobox', { name: /add a target mod/i });
-  await expect(picker).toBeVisible();
-
-  // The list opens with the two FREE-SLOT options ("Any prefix / Any suffix"), which are positions on
-  // the item rather than modifiers — so "the first enabled option" stopped meaning "a target mod" the
-  // day they shipped, and this test failed on exactly that. Assert the distinction rather than route
-  // around it: a craft of nothing but free slots has nothing to aim at, and Compute stays disabled.
+  // A free slot is a position, not a modifier: a craft of nothing but free slots has nothing to aim at,
+  // and the button stays disabled.
   const compute = page.getByRole('button', { name: 'Find the cheapest craft' });
-  await picker.selectOption('any:suffix');
+  const suffix = page.getByRole('button', { name: /^Suffix \d of \d$/ });
+  await suffix.click();
+  await page.getByRole('button', { name: 'Any suffix will do' }).click();
   await expect(page.getByRole('button', { name: /Stop leaving a suffix free/i })).toBeVisible();
   await expect(compute).toBeDisabled();
   await page.getByRole('button', { name: /Stop leaving a suffix free/i }).click();
 
-  const firstEnabled = await picker
-    .locator('option:not([disabled]):not([value=""]):not([value^="any:"])')
-    .first()
-    .getAttribute('value');
-  expect(firstEnabled, 'at least one target mod is selectable').toBeTruthy();
-  await picker.selectOption(firstEnabled!);
+  await suffix.click();
+  await page.getByRole('button', { name: /^Add / }).first().click();
 
   await expect(compute).toBeEnabled();
   await compute.click();

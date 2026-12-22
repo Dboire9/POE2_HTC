@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { CurrencyAction, EngineMod, EngineResult } from '../../lib/engine';
 import type { ImportedItem } from '../../lib/engineTypes';
-import { oddsText } from './QuickCurrencyCheck';
+import { addButton, openChoices, openOptions } from '../../test/lab';
 
 // ItemActions ("I have an item") holds the item builder + quick-check + full-plan target rules. Driven
 // against a MOCKED facade with a tiny controlled mod set; the facade logic (currencyActions, optimizeItem)
@@ -60,7 +60,7 @@ vi.mock('../../lib/engine', async (importOriginal) => {
     // `Wands`, the default base, is not in the map and so is nothing the data tags.
     loadEngine: () => Promise.resolve({
       data: {
-        patch: '9.9.9', mods: new Map(),
+        patch: '9.9.9', mods: new Map([['np', { type: 'prefix', tiers: [] }], ['ns', { type: 'suffix', tiers: [] }]]),
         bases: new Map([['Staves', {
           id: 'Staves', weightsAssumed: true,
           pools: { normal: { prefixes: [], suffixes: [] }, desecrated: { prefixes: [], suffixes: [] }, essence: { prefixes: [], suffixes: [] } },
@@ -84,11 +84,31 @@ vi.mock('../../lib/engine', async (importOriginal) => {
 import { ItemWorth } from './ItemWorth';
 import { ItemActions } from '../../test/shells';
 
+/** An item tab with the item line open: the base and the two pickers that build the item by hand. */
 async function loaded() {
-  render(<ItemActions />);
-  await screen.findByPlaceholderText(/Search modifiers to add to your item/i);
+  const view = render(<ItemActions />);
+  fireEvent.click(await screen.findByRole('button', { name: 'or build it by hand' }));
+  return view;
 }
-const builderButton = (text: string | RegExp) => screen.getByRole('button', { name: text });
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The row of the ITEM's picker for a modifier, opening whichever side holds it. */
+const builderButton = (text: string): HTMLElement => {
+  const name = new RegExp(`^Add ${escape(text)}($|,)`);
+  for (const side of ['Prefix', 'Suffix']) {
+    if (screen.queryByRole('button', { name })) break;
+    const toggle = screen.getByRole('button', { name: new RegExp(`^${side} \\d+ of \\d+ on your item$`) });
+    if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+  }
+  return screen.getByRole('button', { name });
+};
+/** A target picked in the picker under "What it should become". */
+const addTargetMod = (text: string) => fireEvent.click(addButton(text));
+/** The item row's ⋯ box, by its words. */
+const itemBox = (modifier: string, label: string): HTMLElement => {
+  const more = screen.getByRole('button', { name: `More choices for ${modifier} on your item` });
+  if (more.getAttribute('aria-expanded') !== 'true') fireEvent.click(more);
+  return screen.getByRole('checkbox', { name: `${label}: ${modifier}` });
+};
 
 const okMarkov = {
   applicable: true, feasible: true, expectedCost: 5, converged: true, bound: 'exact', assumedOdds: false,
@@ -115,20 +135,22 @@ beforeEach(() => {
 describe('ItemActions — item builder', () => {
   it('lists rollable AND desecrated mods, badging the desecrated ones', async () => {
     await loaded();
-    expect(builderButton(/Normal Prefix/)).toBeInTheDocument();
-    const desBtn = builderButton(/Carved Cast Speed/);
-    expect(within(desBtn).getByText('desecrated')).toBeInTheDocument();
+    expect(builderButton('Normal Prefix')).toBeInTheDocument();
+    const desBtn = builderButton('Carved Cast Speed');
+    expect(within(desBtn).getByText('Desecrated')).toBeInTheDocument();
   });
 
   it('adds a desecrated mod to the item and explains the Omen of Light lever', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Carved Cast Speed/));
-    // The Light hint appears: one short line, the rule behind its ⓘ (2026-12-15).
-    expect(screen.getByText(/: Annulment \+ Omen of Light removes it for certain/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'About desecrated mods' }));
-    expect(screen.getByRole('note', { name: 'About desecrated mods' })).toHaveTextContent(/occupy a slot and a\s+family/i);
-    expect(screen.getByRole('note', { name: 'About desecrated mods' })).toHaveTextContent(/a plain Annulment only hits it 1-in-N at random/);
+    await user.click(builderButton('Carved Cast Speed'));
+    // A chip on the row, the rule behind its ⓘ.
+    expect(screen.getByText('desecrated')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About desecrated modifiers' }));
+    const note = screen.getByRole('note', { name: 'About desecrated modifiers' });
+    expect(note).toHaveTextContent(/takes a slot and a family/i);
+    expect(note).toHaveTextContent(/Orb of Annulment \+ Omen of Light, which removes it for certain/);
+    expect(note).toHaveTextContent(/a plain Annulment only hits it 1-in-N at random/);
   });
 });
 
@@ -139,11 +161,11 @@ describe('ItemActions — quick check renders every currency action', () => {
     await loaded();
     await user.click(screen.getByRole('button', { name: 'Odds of one orb' }));
     // Put the desecrated mod on the item, then pick it as the sacrifice → currencyActions fires.
-    await user.click(builderButton(/Carved Cast Speed/));
-    await user.selectOptions(screen.getByLabelText(/Mod to sacrifice/i), 'ds');
+    await user.click(builderButton('Carved Cast Speed'));
+    await user.selectOptions(screen.getByLabelText(/Modifier to remove/i), 'ds');
     expect(screen.getByText('Orb of Annulment')).toBeInTheDocument();
     expect(screen.getByText('Orb of Annulment + Omen of Light')).toBeInTheDocument();
-    expect(screen.getByText('guaranteed')).toBeInTheDocument(); // P=1 phrasing
+    expect(screen.getByText('always')).toBeInTheDocument(); // P=1 phrasing
   });
 
   /**
@@ -163,22 +185,22 @@ describe('ItemActions — quick check renders every currency action', () => {
     mocks.currencyActions.mockReturnValue(annulActions);
     await loaded();
     await user.click(screen.getByRole('button', { name: 'Odds of one orb' }));
-    await user.click(builderButton(/Carved Cast Speed/));
-    await user.selectOptions(screen.getByLabelText(/Mod to sacrifice/i), 'ds');
+    await user.click(builderButton('Carved Cast Speed'));
+    await user.selectOptions(screen.getByLabelText(/Modifier to remove/i), 'ds');
     expect(screen.getByText('Orb of Annulment')).toBeInTheDocument();
 
     // Rare (3+3) → Magic (1+1). One suffix survives, and here it is the one that was selected — so
     // add a second first, and drop to Magic: the trim keeps the FIRST, discarding the selected one.
-    await user.click(builderButton(/Carved Armour Break/));
-    await user.selectOptions(screen.getByLabelText(/Mod to sacrifice/i), 'ds2');
+    await user.click(builderButton('Carved Armour Break'));
+    await user.selectOptions(screen.getByLabelText(/Modifier to remove/i), 'ds2');
     await user.selectOptions(screen.getByLabelText(/Rarity/i), 'magic');
 
     // Asserted on the DOM, not on the mock: the trim is an effect, so there is one intermediate render
     // where the rarity is already Magic and the suffix list has not been cut yet. What matters is what
     // the user is left looking at, and that has to be one thing, not a refusal under an empty select.
-    expect(screen.getByLabelText(/Mod to sacrifice/i)).toHaveValue('');
+    expect(screen.getByLabelText(/Modifier to remove/i)).toHaveValue('');
     expect(screen.queryByText('Orb of Annulment')).toBeNull();
-    expect(screen.getByText(/Pick a/)).toBeInTheDocument();
+    expect(screen.getByText(/Pick a modifier to add or one to remove/)).toBeInTheDocument();
   });
 });
 
@@ -189,37 +211,28 @@ describe('ItemActions — full plan target', () => {
   }
 
   it('offers perfect-essence and desecrated targets, and enforces one desecrated mod', async () => {
-    const user = userEvent.setup();
-    await toPlanMode(user);
-    const dropdown = screen.getByRole('combobox', { name: /Add a target mod/i });
-    // The dropdown labels the special sources.
-    expect(within(dropdown).getByRole('option', { name: /Carved Cast Speed · Desecrated/ })).toBeInTheDocument();
-    expect(within(dropdown).getByRole('option', { name: /Abyssal Mark · Perfect Essence/ })).toBeInTheDocument();
+    await toPlanMode(userEvent.setup());
+    // The picker's rows name the special sources.
+    expect(addButton('Carved Cast Speed')).toHaveAccessibleName('Add Carved Cast Speed, Desecrated');
+    expect(addButton('Abyssal Mark')).toHaveAccessibleName('Add Abyssal Mark, Perfect Essence');
     /*
-     * Pick a desecrated target and the other is refused — but it stays LISTED, disabled, with the
-     * reason in its own text.
-     *
-     * It used to be filtered out of the dropdown entirely, which told the user nothing: a mod they had
-     * just seen simply vanished. And filtering was only ever applied to the one-desecrated and
-     * one-essence rules, so the rules it did not cover — a full side, an occupied family — left the
-     * option selectable and did nothing at all when picked. A `<select>` has nowhere to hang an
-     * `aria-describedby`, so the option's text is the one place a keyboard, a screen reader and a
-     * touch user all reach the reason.
+     * Pick a desecrated target and the other is refused — but it stays LISTED, disabled, with the reason
+     * said: a mod that simply vanished told the player nothing.
      */
-    await user.selectOptions(dropdown, 'ds');
-    const other = within(dropdown).getByRole('option', { name: /Carved Armour Break/ });
+    addTargetMod('Carved Cast Speed');
+    const other = addButton('Carved Armour Break');
     expect(other).toBeDisabled();
     // The limit is on the finished ITEM, so the reason names what is actually unsatisfiable: two slots
     // that can ONLY be filled by a carved mod. Offering either one as an alternative to something
     // normal is fine, and the message says so rather than just refusing.
-    expect(other.textContent).toMatch(/an item holds one/i);
-    expect(other.textContent).toMatch(/non-desecrated alternative/i);
+    expect(other).toHaveAccessibleDescription(/an item holds one/i);
+    expect(other).toHaveAccessibleDescription(/non-desecrated alternative/i);
   });
 
   it('computes through optimizeItem for a Rare item', async () => {
     const user = userEvent.setup();
     await toPlanMode(user);
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     // Asynchronous now — the solve runs in a Worker. See the note in EngineLab.test.tsx.
     await waitFor(() => expect(mocks.optimizeItem).toHaveBeenCalledTimes(1));
@@ -245,22 +258,22 @@ describe('ItemActions — why Find the cheapest craft is unavailable', () => {
   it('names the missing precondition when no target is picked', async () => {
     await toPlanMode(userEvent.setup());
     expect(computeButton()).toBeDisabled();
-    expect(screen.getByText(/Pick at least one target mod/i)).toBeInTheDocument();
+    expect(screen.getByText(/Keep or add a modifier first/i)).toBeInTheDocument();
   });
 
   it('keeps the reason inside the button’s own block, not adrift below it', async () => {
     await toPlanMode(userEvent.setup());
     // The message must be reachable from the button without crossing unrelated copy — same parent.
-    const reason = screen.getByText(/Pick at least one target mod/i);
+    const reason = screen.getByText(/Keep or add a modifier first/i);
     expect(computeButton().parentElement).toBe(reason.parentElement);
   });
 
   it('enables the button once a target is chosen', async () => {
     const user = userEvent.setup();
     await toPlanMode(user);
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     expect(computeButton()).toBeEnabled();
-    expect(screen.queryByText(/Pick at least one target mod/i)).toBeNull();
+    expect(screen.queryByText(/Keep or add a modifier first/i)).toBeNull();
   });
 });
 
@@ -272,6 +285,7 @@ describe('ItemActions — search effort', () => {
 
   it('renders the effort picker on this tab', async () => {
     await toPlanMode(userEvent.setup());
+    openOptions();
     const select = screen.getByLabelText(/How hard the solver should look/i);
     expect(select).toBeInTheDocument();
     // Every preset is offered, not just the current one.
@@ -284,7 +298,7 @@ describe('ItemActions — search effort', () => {
   it('reports how long the last solve took, after it has finished', async () => {
     const user = userEvent.setup();
     await toPlanMode(user);
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(screen.getByText(/Last solve took/i)).toBeInTheDocument());
   });
@@ -293,6 +307,7 @@ describe('ItemActions — search effort', () => {
     const user = userEvent.setup();
     await toPlanMode(user);
     // Behind the ⓘ beside the field's name (the text rule, 2026-12-15).
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'About search effort' }));
     expect(screen.getByRole('note', { name: 'About search effort' })).toHaveTextContent(/Raise it if a result says the search stopped early/);
   });
@@ -312,34 +327,28 @@ describe('ItemActions — the Desecration marker', () => {
   it('marks a mod, and only ever one at a time', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
-    await user.click(builderButton(/Normal Suffix/));
-    const marks = screen.getAllByRole('button', { name: /Placed by a Desecration/i });
-    expect(marks).toHaveLength(2);
-    await user.click(marks[0]!);
-    await waitFor(() => expect(
-      screen.getAllByRole('button', { name: /Placed by a Desecration/i })
-        .filter((b) => b.getAttribute('aria-pressed') === 'true'),
-    ).toHaveLength(1));
+    await user.click(builderButton('Normal Prefix'));
+    await user.click(builderButton('Normal Suffix'));
+    const prefix = () => itemBox('Normal Prefix', 'Placed by a Desecration');
+    const suffix = () => itemBox('Normal Suffix', 'Placed by a Desecration');
+    await user.click(prefix());
+    expect(prefix()).toBeChecked();
+    expect(suffix()).not.toBeChecked();
     // An item carries at most one, so marking the second must release the first rather than add to it.
-    await user.click(screen.getAllByRole('button', { name: /Placed by a Desecration/i })[1]!);
-    await waitFor(() => expect(
-      screen.getAllByRole('button', { name: /Placed by a Desecration/i })
-        .filter((b) => b.getAttribute('aria-pressed') === 'true'),
-    ).toHaveLength(1));
-    expect(screen.getAllByRole('button', { name: /Placed by a Desecration/i })[1]!)
-      .toHaveAttribute('aria-pressed', 'true');
+    await user.click(suffix());
+    expect(suffix()).toBeChecked();
+    expect(prefix()).not.toBeChecked();
   });
 
   it('explains what the flag costs you once something is marked', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
-    await user.click(screen.getAllByRole('button', { name: /Placed by a Desecration/i })[0]!);
-    // One line on screen, the rule behind its ⓘ (2026-12-15).
-    expect(await screen.findByText('💀 blocks another Desecration until removed')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'About the Desecration flag' }));
-    expect(screen.getByRole('note', { name: 'About the Desecration flag' })).toHaveTextContent(/won.t touch it\s+again/i);
+    await user.click(builderButton('Normal Prefix'));
+    await user.click(itemBox('Normal Prefix', 'Placed by a Desecration'));
+    // A chip on the row, the rule behind its ⓘ (2026-12-15).
+    expect(await screen.findByText('desecrated')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'About desecrated modifiers' }));
+    expect(screen.getByRole('note', { name: 'About desecrated modifiers' })).toHaveTextContent(/won.t touch it\s+again/i);
   });
 });
 
@@ -349,7 +358,7 @@ describe('ItemActions — when there is no average cost', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
   }
 
@@ -394,7 +403,7 @@ describe('ItemActions — step routes defer to the true cost', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     return user;
   }
@@ -446,38 +455,42 @@ describe('ItemActions — a slot with alternatives', () => {
     await loaded();
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
   }
-  const dropdown = () => screen.getByRole('combobox', { name: /Add a target mod/i });
+  const orAnother = async (user: ReturnType<typeof userEvent.setup>) => {
+    openChoices('Normal Prefix');
+    await user.click(screen.getByRole('button', { name: 'Or another modifier…' }));
+  };
 
   it('offers "or" on a target, so the tab has the feature at all', async () => {
     const user = userEvent.setup();
     await toPlanMode(user);
-    expect(screen.queryByRole('button', { name: /or…/i })).toBeNull();
-    await user.selectOptions(dropdown(), 'np');
-    expect(screen.getByRole('button', { name: /or…/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /More choices for/i })).toBeNull();
+    addTargetMod('Normal Prefix');
+    openChoices('Normal Prefix');
+    expect(screen.getByRole('button', { name: 'Or another modifier…' })).toBeInTheDocument();
   });
 
   it('groups the next pick into the slot, and says so while it waits', async () => {
     const user = userEvent.setup();
     await toPlanMode(user);
-    await user.selectOptions(dropdown(), 'np');
-    await user.click(screen.getByRole('button', { name: /or…/i }));
-    expect(screen.getByText(/Choose a mod above to add as an/i)).toBeInTheDocument();
+    addTargetMod('Normal Prefix');
+    await orAnother(user);
+    expect(screen.getByText('Pick one that would do as well as Normal Prefix.')).toBeInTheDocument();
 
     // A suffix cannot be an alternative to a prefix — the slot would be a prefix on one route and a
-    // suffix on another, which makes the 3-per-side count meaningless.
-    expect(within(dropdown()).getByRole('option', { name: /Normal Suffix/ })).toBeDisabled();
+    // suffix on another, which makes the 3-per-side count meaningless. So none is offered.
+    expect(screen.queryByRole('button', { name: /^Add Normal Suffix/ })).toBeNull();
 
-    await user.selectOptions(dropdown(), 'pe'); // a prefix, different family
+    await user.click(screen.getByRole('button', { name: /^Add Abyssal Mark/ })); // a prefix, different family
     expect(screen.getByText(/Any one of/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Choose a mod above to add as an/i)).toBeNull();
+    expect(screen.queryByText(/Pick one that would do as well/)).toBeNull();
   });
 
   it('ungroups when a slot drops back to one candidate', async () => {
     const user = userEvent.setup();
     await toPlanMode(user);
-    await user.selectOptions(dropdown(), 'np');
-    await user.click(screen.getByRole('button', { name: /or…/i }));
-    await user.selectOptions(dropdown(), 'pe');
+    addTargetMod('Normal Prefix');
+    await orAnother(user);
+    await user.click(screen.getByRole('button', { name: /^Add Abyssal Mark/ }));
     expect(screen.getByText(/Any one of/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Remove Abyssal Mark from the target/i }));
@@ -485,32 +498,31 @@ describe('ItemActions — a slot with alternatives', () => {
   });
 });
 
-// The panel's plain-language odds. Regression-guarded because the failure is silent and specific: an
-// integer "1 in N" turns any probability above two-thirds into "1 in 1", which reads as a certainty
-// right beneath the percentage that says otherwise. Nothing here cleared 50% until the boss-omened
-// Desecration row arrived at 70.4%.
-describe('ItemActions — oddsText', () => {
-  it('never rounds a real chance into a certainty', () => {
-    expect(oddsText(0.7037)).toBe('≈ 1 in 1.4 each orb');
-    // Above 95% the decimal cannot save it either — 1/0.99 shows as "1.0" — so the idiom is dropped.
-    expect(oddsText(0.99)).toBe('almost every orb');
-    expect(oddsText(0.96)).toBe('almost every orb');
-    expect(oddsText(1)).toBe('guaranteed'); // the ONLY string that may claim certainty
+// The list's words for a chance. Regression-guarded because the failure is silent and specific: a rounded
+// "10 in 10" or "1 in 1" reads as a certainty right beside the percentage that says otherwise (chanceWords
+// holds the words themselves, orbNames.test.ts). What a list does with them is held here.
+describe('ItemActions — odds of one orb, the list', () => {
+  const row = (label: string, prob: number, cost?: number, reason?: string): CurrencyAction => ({
+    currency: 'annul', label, detail: 'd', prob, feasible: prob > 0,
+    ...(cost === undefined ? {} : { cost }), ...(reason ? { reason } : {}),
   });
 
-  it('keeps whole numbers whole and groups large ones', () => {
-    expect(oddsText(0.5)).toBe('≈ 1 in 2 each orb');
-    expect(oddsText(1 / 3)).toBe('≈ 1 in 3 each orb');
-    expect(oddsText(0.0003)).toBe('≈ 1 in 3,333 each orb');
-    expect(oddsText(0)).toBe('—');
-  });
-
-  it('holds the relative error under 5% across the range', () => {
-    for (const p of [0.9, 0.7037, 0.42, 0.2684, 0.1262, 0.05, 0.011, 0.0004]) {
-      // Read back only the N — the digits in the leading "1 in" are part of the idiom, not the value.
-      const shown = Number(/1 in ([\d.,]+)/.exec(oddsText(p))![1]!.replace(/,/g, ''));
-      expect(Math.abs(shown - 1 / p) / (1 / p)).toBeLessThan(0.05);
-    }
+  it('says the chance in words and percent, never a certainty below one, and can’t-apply last with why', async () => {
+    const user = userEvent.setup();
+    mocks.currencyActions.mockReturnValue([row('Blocked orb', 0, 1, 'the suffix side is full'), row('Sure-ish orb', 0.99), row('Priced orb', 0.5, 2)]);
+    await loaded();
+    await user.click(screen.getByRole('button', { name: 'Odds of one orb' }));
+    await user.click(builderButton('Normal Prefix'));
+    await user.selectOptions(screen.getByLabelText(/Modifier to remove/i), 'np');
+    const items = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('data-orb'));
+    expect(items.map((li) => li.getAttribute('data-orb'))).toEqual(['can', 'can', 'cannot']);
+    expect(items[0]).toHaveTextContent('almost always');
+    expect(items[0]).toHaveTextContent('99.00%');
+    expect(items[0]).toHaveTextContent('no price');
+    expect(items[0]!.textContent).not.toMatch(/(?<!almost )always/);
+    expect(items[1]).toHaveTextContent('about 5 in 10');
+    expect(items[1]).toHaveTextContent('2 ex per orb');
+    expect(items[2]).toHaveTextContent('Blocked orb: can’t apply, the suffix side is full');
   });
 });
 
@@ -540,18 +552,20 @@ describe('ItemActions — how far along your item really is', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
   }
 
   it('reports progress in currency, and warns that counting mods overstates it', async () => {
     await computeWith(withWorth({ expectedCost: 956, bareCost: 1000 }));
+    // A fold, its key number on the line.
+    fireEvent.click(await screen.findByRole('button', { name: 'What your item is worth 4.4% of the craft done' }));
     await waitFor(() => expect(screen.getByText(/has done 4\.4% of this craft/i)).toBeInTheDocument());
     expect(screen.getByText(/saves/).textContent).toMatch(/^· saves \S+/);
     // The warning is one tap away, behind the ⓘ beside the figure (2026-12-15).
     await userEvent.setup().click(screen.getByRole('button', { name: 'About how far along your item is' }));
     expect(screen.getByRole('note', { name: 'About how far along your item is' }))
-      .toHaveTextContent(/Counting mods overstates how far along you are/i);
+      .toHaveTextContent(/Counting modifiers overstates how far along you are/i);
   });
 
   // A dirty item is worth LESS than a clean one — the junk has to come off, and an Annulment takes a
@@ -560,8 +574,10 @@ describe('ItemActions — how far along your item really is', () => {
     await computeWith(withWorth({ expectedCost: 1200, bareCost: 1000, nodes: [startNode([], 2)] }));
     await waitFor(() => expect(screen.getByText(/behind a clean start/i)).toBeInTheDocument());
     expect(screen.queryByText(/has done .* of this craft/i)).toBeNull();
+    // Worth a line of its own: not folded away.
+    expect(screen.queryByRole('button', { name: /What your item is worth/ })).toBeNull();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Why your item is behind' }));
-    expect(screen.getByRole('note', { name: 'Why your item is behind' })).toHaveTextContent(/an Annulment takes a mod at random/);
+    expect(screen.getByRole('note', { name: 'Why your item is behind' })).toHaveTextContent(/an Annulment takes a modifier at random/);
   });
 
   // Both figures come from ONE solve. When it ran out of clock they are two floors on values still
@@ -570,6 +586,7 @@ describe('ItemActions — how far along your item really is', () => {
     await computeWith(withWorth({ expectedCost: 956, bareCost: 1000, bound: 'lower', converged: false }));
     await waitFor(() => expect(panelHeading()).toBeInTheDocument());
     expect(screen.queryByText(/of this craft/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /What your item is worth/ })).toBeNull();
   });
 
   // A bare start IS the baseline. This is also what keeps the row off the Lab tab, where every craft
@@ -585,6 +602,7 @@ describe('ItemActions — how far along your item really is', () => {
     await computeWith(withWorth({ expectedCost: 956 }));
     await waitFor(() => expect(panelHeading()).toBeInTheDocument());
     expect(screen.queryByText(/of this craft/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /What your item is worth/ })).toBeNull();
   });
 
   /**
@@ -618,7 +636,7 @@ describe('ItemActions — a declined step planner says why', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await user.click(await screen.findByRole('button', { name: /Fixed step lists/i }));
     expect(await screen.findByText(/because of its shape/)).toBeInTheDocument();
@@ -640,14 +658,14 @@ describe('ItemActions — the tier a held mod is rolled at', () => {
   it('is settable, and is what the solver is told', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
+    await user.click(builderButton('Normal Prefix'));
     await user.selectOptions(heldTierSelect(), '3');
     // The control must READ from the item, not merely write to it. Pinning its `value` to 1 left this
     // whole test green — `selectOptions` still fires the change, so only the displayed tier was wrong,
     // and the one place a player checks what they told the app is the box itself.
     expect(heldTierSelect()).toHaveValue('3');
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'ns');
+    addTargetMod('Normal Suffix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(mocks.optimizeItem).toHaveBeenCalled());
     const [, item] = mocks.optimizeItem.mock.calls.at(-1)!;
@@ -657,7 +675,7 @@ describe('ItemActions — the tier a held mod is rolled at', () => {
   it('defaults to the best roll, which is what the app already assumed', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
+    await user.click(builderButton('Normal Prefix'));
     expect(heldTierSelect()).toHaveValue('1');
   });
 });
@@ -668,31 +686,28 @@ describe('ItemActions — the tier a held mod is rolled at', () => {
 // and it rendered green. Reported again once the three states existed but sat in a 10px badge on the
 // right edge: "do something that we see more, maybe a separation or make it more visible".
 describe('ItemActions — have it, have it too low, or need it', () => {
+  const rowState = (container: HTMLElement) => container.querySelector('[data-state]')!.getAttribute('data-state');
   const toTarget = async (user: ReturnType<typeof userEvent.setup>, heldTier?: string) => {
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
+    await user.click(builderButton('Normal Prefix'));
     if (heldTier) await user.selectOptions(screen.getByLabelText(/Tier this mod is rolled at/i), heldTier);
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
   };
-  /** The row's own state, read off the stripe — the signal a player actually sees first. */
-  const stripe = (container: HTMLElement): string => {
-    const row = container.querySelector('[class*="border-l-4"]')!;
-    return /good/.test(row.className) ? 'have' : /bad/.test(row.className) ? 'reroll' : 'add';
-  };
-
   it('says "on your item" only when the roll is good enough', async () => {
     const user = userEvent.setup();
     await toTarget(user, '1'); // held T1, target defaults to T1
-    expect(screen.getByText(/on your item \(T1\)/)).toBeInTheDocument();
-    expect(screen.queryByText(/must re-roll/)).toBeNull();
+    expect(screen.getByText('on your item')).toBeInTheDocument();
+    expect(screen.queryByText(/needs a better tier/)).toBeNull();
   });
 
   it('says the roll must be re-rolled when it is below the tier you asked for', async () => {
     const user = userEvent.setup();
     await toTarget(user, '3'); // held T3, target still T1
-    expect(screen.getByText(/yours is T3 — must re-roll/)).toBeInTheDocument();
-    expect(screen.queryByText(/on your item \(/)).toBeNull();
+    expect(screen.getByText('needs a better tier than yours')).toBeInTheDocument();
+    expect(screen.queryByText('on your item')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Why a better tier for Normal Prefix' }));
+    expect(screen.getByRole('note', { name: 'Why a better tier for Normal Prefix' })).toHaveTextContent(/Your item has this at tier 3/);
   });
 
   // A better roll than you asked for still satisfies "this tier or better".
@@ -700,7 +715,7 @@ describe('ItemActions — have it, have it too low, or need it', () => {
     const user = userEvent.setup();
     await toTarget(user, '1');
     await user.selectOptions(screen.getByLabelText(/Target tier for Normal Prefix/i), '3');
-    expect(screen.getByText(/on your item \(T1\)/)).toBeInTheDocument();
+    expect(screen.getByText('on your item')).toBeInTheDocument();
   });
 
   // The half the report was actually about: telling a mod you will be ADDING from one already there.
@@ -708,25 +723,23 @@ describe('ItemActions — have it, have it too low, or need it', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
-    expect(screen.getByText(/^\+ to add$/)).toBeInTheDocument();
-    expect(screen.queryByText(/on your item \(/)).toBeNull();
+    addTargetMod('Normal Prefix');
+    expect(document.querySelector('[data-state]')).toHaveAttribute('data-state', 'add');
+    expect(screen.queryByText('on your item')).toBeNull();
   });
 
-  // The badge is small and sits at the right edge. The stripe is the signal that survives a glance,
-  // so it has to agree with the badge rather than merely exist.
-  it('stripes the row to match, so the state survives a glance', async () => {
+  // The row's tint is the signal that survives a glance, so it has to agree with the chip.
+  it('marks the row to match, so the state survives a glance', async () => {
     const user = userEvent.setup();
-    const { container } = render(<ItemActions />);
-    await screen.findByPlaceholderText(/Search modifiers to add to your item/i);
-    await user.click(builderButton(/Normal Prefix/));
+    const { container } = await loaded();
+    await user.click(builderButton('Normal Prefix'));
     await user.selectOptions(screen.getByLabelText(/Tier this mod is rolled at/i), '3');
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
-    expect(stripe(container)).toBe('reroll');
+    addTargetMod('Normal Prefix');
+    expect(rowState(container)).toBe('reroll');
     // Ask for the tier you actually hold and the same row turns green.
     await user.selectOptions(screen.getByLabelText(/Target tier for Normal Prefix/i), '3');
-    expect(stripe(container)).toBe('have');
+    expect(rowState(container)).toBe('have');
   });
 
   // Counted by SLOT, not by target: alternatives are one position on the item, filled by whichever
@@ -734,13 +747,11 @@ describe('ItemActions — have it, have it too low, or need it', () => {
   it('tallies the slots above the list so the shape is readable before the rows are', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
+    await user.click(builderButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'ns');
-    const tally = screen.getByText(/2 slots:/).parentElement!;
-    expect(tally.textContent).toMatch(/1.*already on your item/);
-    expect(tally.textContent).toMatch(/1.*to add/);
+    addTargetMod('Normal Prefix');
+    addTargetMod('Normal Suffix');
+    expect(screen.getByText(/2 slots:/)).toHaveTextContent('2 slots: 1 already on your item · 1 to add');
   });
 });
 
@@ -749,36 +760,36 @@ describe('ItemActions — have it, have it too low, or need it', () => {
 // the item really has. A second mark cleared the first until 2026-12-22, so an essence-cycle item (two on a
 // side) could not be entered.
 describe('ItemActions — an item can hold several fractured mods', () => {
-  const lock = (text: RegExp) => screen.getByLabelText(new RegExp(`Fractured \\(locked on the item\\): ${text.source}`));
+  const lock = (modifier: string) => itemBox(modifier, 'Fractured (locked on the item)');
 
   it('marking a second keeps the first', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
-    await user.click(builderButton(/Normal Suffix/));
-    await user.click(lock(/Normal Prefix/));
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'true');
+    await user.click(builderButton('Normal Prefix'));
+    await user.click(builderButton('Normal Suffix'));
+    await user.click(lock('Normal Prefix'));
+    expect(lock('Normal Prefix')).toBeChecked();
 
-    await user.click(lock(/Normal Suffix/));
-    expect(lock(/Normal Suffix/)).toHaveAttribute('aria-pressed', 'true');
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'true');
+    await user.click(lock('Normal Suffix'));
+    expect(lock('Normal Suffix')).toBeChecked();
+    expect(lock('Normal Prefix')).toBeChecked();
   });
 
   it('still lets you unmark the one you have', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
-    await user.click(lock(/Normal Prefix/));
-    await user.click(lock(/Normal Prefix/));
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'false');
+    await user.click(builderButton('Normal Prefix'));
+    await user.click(lock('Normal Prefix'));
+    await user.click(lock('Normal Prefix'));
+    expect(lock('Normal Prefix')).not.toBeChecked();
   });
 
   it('says to mark every one the item has', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
-    await user.click(lock(/Normal Prefix/));
-    expect(screen.getByText('🔒 locked')).toBeInTheDocument();
+    await user.click(builderButton('Normal Prefix'));
+    await user.click(lock('Normal Prefix'));
+    expect(screen.getByText('fractured')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'About fractured mods' }));
     expect(screen.getByRole('note', { name: 'About fractured mods' })).toHaveTextContent(/Mark every one your item has/i);
   });
@@ -789,16 +800,29 @@ describe('ItemActions — an item can hold several fractured mods', () => {
 // only honest option while a held mod had no tier of its own; now that the builder carries the real
 // one, claiming the worst understates the item you are holding.
 describe('ItemActions — copying the item to the target', () => {
-  it('copies the tier the mod is actually rolled at', async () => {
+  it('keeps one at the tier it is actually rolled at', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.click(builderButton(/Normal Prefix/));
+    await user.click(builderButton('Normal Prefix'));
     await user.selectOptions(screen.getByLabelText(/Tier this mod is rolled at/i), '2');
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.click(screen.getByRole('button', { name: /Copy my current mods/i }));
+    await user.click(screen.getByRole('button', { name: 'Keep Normal Prefix' }));
     // T2 held -> T2 wanted, so the row reads as satisfied rather than as something to re-roll.
     expect(screen.getByLabelText(/Target tier for Normal Prefix/i)).toHaveValue('2');
-    expect(screen.getByText(/on your item \(T2\)/)).toBeInTheDocument();
+    expect(screen.getByText('on your item')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Keep Normal Prefix' })).toBeNull();
+  });
+
+  it('keeps them all in one press while nothing is asked for yet', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(builderButton('Normal Prefix'));
+    await user.click(builderButton('Normal Suffix'));
+    await user.selectOptions(screen.getByLabelText(/Tier this mod is rolled at: Normal Suffix/i), '3');
+    await user.click(screen.getByRole('button', { name: 'Keep all' }));
+    expect(screen.getByLabelText(/Target tier for Normal Suffix/i)).toHaveValue('3');
+    expect(screen.getAllByText('on your item')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /^Keep/ })).toBeNull();
   });
 });
 
@@ -816,11 +840,17 @@ describe('applying an imported item', () => {
     await screen.findByRole('button', { name: /apply a test import/i });
     await user.click(screen.getByRole('button', { name: /apply a test import/i }));
 
+    // And it arrives as one line, with nothing to build by hand until Change is pressed.
+    const change = await screen.findByRole('button', { name: 'Change your item' });
+    expect(change).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: /from your item/i })).toBeNull();
+    await user.click(change);
     // Asserted through the REMOVE control, which exists only for a mod that is on the item — the mod's
     // text alone also appears in the "add" columns, so a text query would pass without the import.
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Remove Normal Prefix from your item/i })).toBeInTheDocument();
     });
+
     expect(screen.getByRole('button', { name: /Remove Normal Suffix from your item/i })).toBeInTheDocument();
   });
 });
@@ -833,8 +863,8 @@ describe('Reset', () => {
   const resetBtn = () => screen.getByRole('button', { name: /^Reset$/ });
 
   it('is offered but inert while there is nothing to clear', async () => {
-    render(<ItemActions />);
-    await screen.findByRole('button', { name: /apply a test import/i });
+    await loaded();
+    openOptions();
     expect(resetBtn()).toBeDisabled();
   });
 
@@ -843,7 +873,9 @@ describe('Reset', () => {
     render(<ItemActions />);
     await screen.findByRole('button', { name: /apply a test import/i });
     await user.click(screen.getByRole('button', { name: /apply a test import/i }));
+    await user.click(await screen.findByRole('button', { name: 'Change your item' }));
     await screen.findByRole('button', { name: /Remove Normal Prefix from your item/i });
+    openOptions();
 
     await user.click(resetBtn());
 
@@ -880,7 +912,7 @@ describe('a true cost that did not settle', () => {
     await screen.findByRole('button', { name: /apply a test import/i });
     await user.click(screen.getByRole('button', { name: /apply a test import/i }));
     await user.click(await screen.findByRole('button', { name: 'Finish this item' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: 'Find the cheapest craft' }));
 
     await screen.findByRole('button', { name: 'Why at least' });
@@ -901,7 +933,7 @@ describe('ItemActions — playing the plan out', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const play = await screen.findByRole('button', { name: 'Play it out' });
     const before = mocks.optimizeItemMarkov.mock.calls.length;
@@ -933,9 +965,11 @@ describe('ItemActions — odds on a base whose weights are estimated', () => {
   async function planOn(user: ReturnType<typeof userEvent.setup>, importFirst: boolean) {
     render(<ItemActions />);
     await screen.findByRole('button', { name: /apply a test import/i });
-    if (importFirst) await user.click(screen.getByRole('button', { name: /apply a test import/i }));
+    await user.click(importFirst
+      ? screen.getByRole('button', { name: /apply a test import/i })
+      : screen.getByRole('button', { name: 'or build it by hand' }));
     await user.click(await screen.findByRole('button', { name: 'Finish this item' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: 'Find the cheapest craft' }));
     await screen.findByRole('heading', { name: /Average cost/i });
   }
@@ -964,9 +998,8 @@ describe('ItemActions — an answer the item has moved on from', () => {
   it('keeps the answer and marks it, for an edit to the item as for one to the target', async () => {
     const user = userEvent.setup();
     await loaded();
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Find the cheapest craft/i })).toBeInTheDocument());
     await screen.findByText(/Last solve took/);
     const mark = () => screen.queryByText('for your previous choices');
     expect(mark()).toBeNull();
@@ -974,7 +1007,41 @@ describe('ItemActions — an answer the item has moved on from', () => {
     expect(mark()).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText(/Target tier for Normal Prefix/i), '1');
     expect(mark()).toBeNull();
-    await user.click(builderButton(/Carved Cast Speed/));
+    await user.click(builderButton('Carved Cast Speed'));
     expect(mark()).toBeInTheDocument();
+  });
+});
+
+describe('ItemActions — what is behind Options and the folds', () => {
+  // The hook has had "Must end as a Rare" since the Plan tab got it; this tab never drew the box.
+  it('offers "Must end as a Rare" on a Magic item whose target fits one, and says it is on', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    await user.selectOptions(screen.getByRole('combobox', { name: /Rarity/i }), 'magic');
+    addTargetMod('Normal Prefix');
+    openOptions();
+    await user.click(screen.getByRole('checkbox', { name: 'Must end as a Rare' }));
+    expect(screen.getByRole('button', { name: /^Options/ })).toHaveTextContent('must be a Rare');
+  });
+
+  it('copies a link to the item and what it should become', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    openOptions();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeDisabled();
+    addTargetMod('Normal Prefix');
+    await user.click(screen.getByRole('button', { name: 'Copy link' }));
+    await waitFor(async () => expect(await navigator.clipboard.readText()).toContain('?s='));
+  });
+
+  it('keeps buying instead behind one line', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    addTargetMod('Normal Prefix');
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    const fold = await screen.findByRole('button', { name: /^What to buy instead/ });
+    expect(screen.queryByText(/Or buy it already made/)).toBeNull();
+    await user.click(fold);
+    expect(screen.getByText(/Or buy it already made/)).toBeInTheDocument();
   });
 });

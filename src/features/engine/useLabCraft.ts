@@ -349,7 +349,7 @@ export function useLabCraft(engine: Engine | null) {
   // A planner that declined scored nothing, so it must not be announced as one whose every route scored
   // zero — the same distinction FrontierView draws on screen, heard the same way.
   const outcome = !result ? '' : result.frontier.length === 0
-    ? (result.reason ? 'No fixed step list for this craft.' : 'No achievable plan — every route scored zero.')
+    ? (result.reason ? 'No fixed step list for this craft.' : 'No step list reaches this craft.')
     : `${result.frontier.length} plan${result.frontier.length === 1 ? '' : 's'} found.`
       + (() => {
         // Whatever the top card says, said the same way. This is the one channel a screen-reader user

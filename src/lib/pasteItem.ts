@@ -166,7 +166,7 @@ export function readPastedItem(
   if (tablet) problems.push(`${baseName} is a Precursor Tablet — craft it on the Tablets tab.`);
   else if (!base) {
     problems.push(match.ids.length > 1
-      ? `“${baseName}” could be ${match.ids.join(' or ')} — pick the base by hand.`
+      ? `“${baseName}” matches more than one base, so build this item by hand.`
       : `“${baseName}” is not a base in the ${data.patch} data. It may be from a newer patch.`);
   }
   if (parsed.corrupted) problems.push('This item is Corrupted, so no currency can modify it further.');

@@ -3,12 +3,15 @@ import { Card } from '../../components/ui/card';
 import { priceBasis } from '../../lib/engine';
 import { EFFORT_PRESETS, isTopEffort, useEffort } from '../../lib/searchEffort';
 import { slotsOfTargets } from '../../lib/gearTrade';
+import { buyAdvice } from '../../lib/startingItem';
+import { formatIn, pickUnit } from '../../lib/currency';
+import { Fold } from '../../components/ui/fold';
 import AppUpdatedNotice from './AppUpdatedNotice';
 import FrontierView from './FrontierView';
 import RoutesToggle from './RoutesToggle';
 import { GearTradeLink } from './GearTradeLink';
 import WhatToBuy from './WhatToBuy';
-import { ItemWorth } from './ItemWorth';
+import { ItemWorth, itemWorth, shareWords } from './ItemWorth';
 import TrueCostCard from './TrueCostCard';
 import { InfoTip } from '../../components/ui/info-tip';
 import type { ItemCraft } from './useItemCraft';
@@ -28,12 +31,17 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const topped = isTopEffort(effort);
   const finishAdvice = topped
     ? <>Already at <strong>{EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label}</strong>: beyond what the solver can settle.</>
-    : <>Raise <strong>Search effort</strong> and compute again.</>;
+    : <>Raise <strong>Search effort</strong> under Options and try again.</>;
   // What the answers on screen were solved for — see LabResults.
   const odds = engine && solvedFor
     ? { data: engine.data, baseId: solvedFor.baseId, modIds: solvedFor.targets.map((t) => t.modId) }
     : undefined;
   const carded = Boolean(plan && !planErr && markov?.applicable && markov.feasible);
+  const unit = markov ? pickUnit(markov.expectedCost, rates) : undefined;
+  const worth = markov ? itemWorth(markov) : null;
+  // An item that costs more to finish than a clean base is the one thing here worth a line of its own.
+  const behind = worth !== null && worth.worth <= 0;
+  const advice = markov ? buyAdvice(markov.holdings) : null;
   const frontier = plan && !planErr && (
     <FrontierView
       odds={odds}
@@ -41,15 +49,14 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
       oddsNoteAbove={Boolean(markov?.applicable && markov.feasible)}
       priceBasis={engine ? priceBasis(engine) : undefined}
       result={plan}
-      title="Fixed step lists (per-plan view)"
       emptyHint={excludedKeys.length > 0 ? (
         <p>No route avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
-          excluded. Untick some under “Currency I don’t have”.</p>
+          excluded. Untick some under “Currency I don’t have” in Options.</p>
       ) : (
         <p className="flex items-center gap-1.5">
           <span>No route reaches this target from your item.</span>
           <InfoTip label="Why no route">
-            Usually the target needs more mods than fit, or a tier gated above the item level.
+            Usually the target needs more modifiers than fit, or a tier gated above the item level.
           </InfoTip>
         </p>
       )}
@@ -90,7 +97,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           about={<>
             <p>
               <strong>Average cost</strong> is the whole answer: the average spend to reach this target,
-              following the best plan. It weighs Greater/Perfect Exalts and side omens, and{' '}
+              following the best plan. It weighs Greater and Perfect Exalted Orbs and side omens, and{' '}
               <strong>recovers in place</strong> after a bad roll, taking whatever lands, rather than restarting.
             </p>
             <p>
@@ -108,21 +115,37 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           // prefixes, Standard's was 5.08e6 against a settled 2.33e7: out by 4.6x, and it settles at ~2.3M
           // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.
           boundAbout="The solver stopped before this number settled, so the real cost is at least this and can be several times it."
-          aboveFolds={<>
-            {engine && solvedFor && (
-              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span>Or buy it already made (your tiers or better):</span>
-                <GearTradeLink
-                  data={engine.data} league={priceBasis(engine).league} baseId={solvedFor.baseId}
-                  slots={slotsOfTargets(solvedFor.targets)} rarity="nonunique" label="the finished item"
-                />
-              </p>
+          aboveFolds={behind && <ItemWorth markov={markov} rates={rates} />}
+          headStart={<>
+            {(advice || (engine && solvedFor)) && (
+              <Fold
+                title="What to buy instead"
+                line={advice && unit
+                  ? markov.bound !== 'exact' ? 'needs a settled cost' : `from a bare base ${formatIn(unit, advice.bare)}`
+                  : 'trade search'}
+              >
+                <div className="space-y-3">
+                  {engine && solvedFor && (
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                      <span>Or buy it already made (your tiers or better):</span>
+                      <GearTradeLink
+                        data={engine.data} league={priceBasis(engine).league} baseId={solvedFor.baseId}
+                        slots={slotsOfTargets(solvedFor.targets)} rarity="nonunique" label="the finished item"
+                      />
+                    </p>
+                  )}
+                  <WhatToBuy
+                    markov={markov} rates={rates} unit={unit}
+                    {...(engine && solvedFor ? { trade: { data: engine.data, league: priceBasis(engine).league, ...solvedFor } } : {})}
+                  />
+                </div>
+              </Fold>
             )}
-            <ItemWorth markov={markov} rates={rates} />
-            <WhatToBuy
-              markov={markov} rates={rates}
-              {...(engine && solvedFor ? { trade: { data: engine.data, league: priceBasis(engine).league, ...solvedFor } } : {})}
-            />
+            {worth !== null && !behind && (
+              <Fold title="What your item is worth" line={`${shareWords(worth.share)} of the craft done`}>
+                <ItemWorth markov={markov} rates={rates} />
+              </Fold>
+            )}
           </>}
           lists={plan && trueCostAnswered && (
             <RoutesToggle open={showRoutes} count={plan.frontier.length} onToggle={setShowRoutes}>{frontier}</RoutesToggle>

@@ -51,16 +51,17 @@ interface TradeContext {
 }
 
 const Row: React.FC<{ row: BuyRow; unit: CostUnit; trade: TradeContext | undefined }> = ({ row, unit, trade }) => (
-  <tr className="border-t border-border/60">
-    <td className="py-1 pr-3 align-top">{row.present.join(' + ')}</td>
-    <td className="py-1 pr-3 text-right tabular-nums align-top" title={exactExalts(row.cost)}>
+  // On a phone each row is a small block, the names on their own line: four columns did not fit.
+  <tr className="flex flex-wrap items-center gap-x-3 border-t border-border/60 py-1 sm:table-row sm:py-0">
+    <td className="basis-full align-top sm:py-1 sm:pr-3">{row.present.join(' + ')}</td>
+    <td className="tabular-nums align-top before:content-['finishing_'] sm:py-1 sm:pr-3 sm:text-right sm:before:content-none" title={exactExalts(row.cost)}>
       {formatIn(unit, row.cost)}
     </td>
-    <td className={`py-1 pr-3 text-right tabular-nums align-top ${row.saving > 0 ? '' : 'text-bad'}`}>
+    <td className={`tabular-nums align-top after:content-['_vs_bare'] sm:py-1 sm:pr-3 sm:text-right sm:after:content-none ${row.saving > 0 ? '' : 'text-bad'}`}>
       {row.saving > 0 ? '−' : '+'}{pct(row.share)}
     </td>
     {trade && (
-      <td className="py-1 text-right align-top">
+      <td className="ml-auto align-top sm:py-1 sm:text-right">
         <GearTradeLink
           data={trade.data} league={trade.league} baseId={trade.baseId}
           slots={slotsOfHolding(row.positions, trade.targets)} rarity="rare" label={`a Rare with ${row.present.join(' + ')}`}
@@ -70,7 +71,11 @@ const Row: React.FC<{ row: BuyRow; unit: CostUnit; trade: TradeContext | undefin
   </tr>
 );
 
-const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: TradeContext }> = ({ markov, rates, trade }) => {
+const WhatToBuy: React.FC<{
+  markov: EngineMarkovResult; rates?: Rates; trade?: TradeContext;
+  /** The unit of the figure above, so one screen does not mix two. Its own, from its largest value, if absent. */
+  unit?: CostUnit | undefined;
+}> = ({ markov, rates, trade, unit: given }) => {
   const advice = buyAdvice(markov.holdings);
   if (!advice) return null;
 
@@ -106,12 +111,12 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
    * "123K div / 120.6K div / 4,781 chaos", making the reader do the conversion the ladder exists to
    * remove. Exactly the mistake `pickUnit`'s own comment warns about.
    */
-  const unit = pickUnit(Math.max(advice.bare, ...advice.best.map((r) => r.cost)), rates);
+  const unit = given ?? pickUnit(Math.max(advice.bare, ...advice.best.map((r) => r.cost)), rates);
 
   return (
     <div className="rounded-md border border-border bg-muted/40 px-3 py-2 space-y-2">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
           <span>What to look for when you buy one</span>
           <InfoTip label="About what to look for">
             <p>
@@ -130,9 +135,9 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
       </p>
 
       <div className="overflow-x-auto">
-      <table className="w-full text-xs">
+      <table className="block w-full text-sm sm:table">
         <thead>
-          <tr className="text-muted-foreground text-left">
+          <tr className="flex text-muted-foreground text-left sm:table-row">
             <th className="font-normal pb-1">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 Already on it
@@ -142,9 +147,9 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
                 </InfoTip>
               </span>
             </th>
-            <th className="font-normal pb-1 text-right">Finishing costs</th>
-            <th className="font-normal pb-1 text-right">vs bare</th>
-            {trade && <th className="pb-1"><span className="sr-only">Trade search</span></th>}
+            <th className="hidden font-normal pb-1 text-right sm:table-cell">Finishing costs</th>
+            <th className="hidden font-normal pb-1 text-right sm:table-cell">vs bare</th>
+            {trade && <th className="hidden pb-1 sm:table-cell"><span className="sr-only">Trade search</span></th>}
           </tr>
         </thead>
         <tbody>

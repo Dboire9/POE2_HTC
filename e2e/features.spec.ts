@@ -28,9 +28,19 @@ const RING = [
 async function pasteRing(page: Page, ring: string = RING): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'I have an item' }).click();
-  await page.getByRole('button', { name: /Paste your item/ }).click({ timeout: 60_000 });
-  await page.getByLabel('Paste your item’s text from the game').fill(ring);
+  // An empty tab opens on the box; one that already holds an item folds it under "Paste another".
+  const box = page.getByLabel('Paste your item’s text from the game');
+  const another = page.getByRole('button', { name: /^Paste another/ });
+  await expect(box.or(another)).toBeVisible({ timeout: 60_000 });
+  if (await another.isVisible()) await another.click();
+  await box.fill(ring);
   await page.getByRole('button', { name: 'Use this item' }).click();
+}
+
+/** Add Cold Damage from the picker a button opens. */
+async function addCold(page: Page, toggle: RegExp): Promise<void> {
+  await page.getByRole('button', { name: toggle }).click();
+  await page.getByRole('button', { name: /^Add .*Cold damage to Attacks/i }).click();
 }
 
 test('tablets: a craft is priced, and an unreadable tablet price holds the button', async ({ page }) => {
@@ -56,10 +66,10 @@ test('quick check: each orb that could add a modifier shows its chance', async (
   await pasteRing(page);
 
   await page.getByRole('button', { name: 'Odds of one orb' }).click();
-  await page.getByLabel('Mod to add').selectOption('Rings/ColdDamage');
-  await expect(page.getByRole('heading', { name: 'Currency options' })).toBeVisible();
+  await addCold(page, /^Prefix to add$/);
+  await expect(page.getByRole('heading', { name: 'Odds with each orb' })).toBeVisible();
   // The Ring has a free prefix, so an Exalted Orb can land it: neither certain nor impossible.
-  await expect(page.getByText(/^≈ 1 in [\d.,]+ each orb$/).first()).toBeVisible();
+  await expect(page.getByText(/^about (\d+ in 10|1 in [\d,]+)$/).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -70,8 +80,8 @@ test('two fractured prefixes: the Ring is priced exactly, and Craft along starts
   await pasteRing(page, LIGHT_RING);
 
   await page.getByRole('button', { name: 'Finish this item' }).click();
-  await page.getByRole('button', { name: 'Copy my current mods' }).click();
-  await page.getByRole('combobox', { name: /add a target mod/i }).selectOption('Rings/ColdDamage');
+  await page.getByRole('button', { name: 'Keep all' }).click();
+  await addCold(page, /^Prefix \d of \d$/);
   await page.getByRole('button', { name: 'Find the cheapest craft' }).click();
 
   const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
@@ -98,12 +108,12 @@ test('phone: nothing scrolls sideways on a solved example, an item with a plan, 
 
   await pasteRing(page);
   await page.getByRole('button', { name: 'Odds of one orb' }).click();
-  await page.getByLabel('Mod to add').selectOption('Rings/ColdDamage');
-  await expect(page.getByRole('heading', { name: 'Currency options' })).toBeVisible();
+  await addCold(page, /^Prefix to add$/);
+  await expect(page.getByRole('heading', { name: 'Odds with each orb' })).toBeVisible();
   expect(await sideways(page), 'the quick check').toBeLessThanOrEqual(0);
 
   await page.getByRole('button', { name: 'Finish this item' }).click();
-  await page.getByRole('button', { name: 'Copy my current mods' }).click();
+  await page.getByRole('button', { name: 'Keep all' }).click();
   expect(await sideways(page), 'the plan form').toBeLessThanOrEqual(0);
 });
 
@@ -163,8 +173,8 @@ for (const width of [390, 320]) {
     expect(await sideways(page), 'Plan').toBeLessThanOrEqual(0);
 
     await pasteRing(page, LIGHT_RING);
-    await page.getByRole('button', { name: 'Copy my current mods' }).click();
-    await page.getByRole('combobox', { name: /Add a target mod/i }).selectOption('Rings/ColdDamage');
+    await page.getByRole('button', { name: 'Keep all' }).click();
+    await addCold(page, /^Prefix \d of \d$/);
     await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
     await expect(page.getByText('Average cost')).toBeVisible({ timeout: 60_000 });
     expect(await sideways(page), 'I have an item').toBeLessThanOrEqual(0);

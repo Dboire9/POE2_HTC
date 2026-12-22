@@ -1,322 +1,290 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Card } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
+import { Chip } from '../../components/ui/chip';
+import { InfoTip } from '../../components/ui/info-tip';
+import { SideTag, SourceTag, tierWords } from '../../components/ui/tags';
 import { RunSpot } from '../../components/ui/workbench';
-import { priceBasis } from '../../lib/engine';
-import { modSourceLabel, modTextAtTier } from '../../lib/engineMap';
+import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
+import { modTextAtTier } from '../../lib/engineMap';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
 import { slotsOfTargets } from '../../lib/gearTrade';
-import { SearchEffort } from './SearchEffort';
 import SolveProgress from './SolveProgress';
-import CurrencyExclusions from './CurrencyExclusions';
 import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
+import ItemOptions from './ItemOptions';
+import ModPicker from './ModPicker';
 import RuneHint from './RuneHint';
 import { FOCUS_RING, selectCls } from './ui';
-import { InfoTip } from '../../components/ui/info-tip';
 import type { ItemCraft } from './useItemCraft';
 
-/**
- * Adding a FREE slot, from the same `<select>` the mods come from.
- *
- * The sentinels can't collide with a mod id: every id in the data carries a `<baseId>/` prefix, and
- * neither of these has a slash. Only the side cap can refuse one — a free slot has no id to
- * duplicate, no family to clash and no source to count — and it is asked through `roomOnSide`, the
- * same helper the mod rows' cap check goes through.
- */
-const ANY: Readonly<Record<string, 'prefix' | 'suffix'>> = { 'any:prefix': 'prefix', 'any:suffix': 'suffix' };
+type Side = 'prefix' | 'suffix';
+const SIDES: readonly { readonly side: Side; readonly label: string }[] = [
+  { side: 'prefix', label: 'Prefix' }, { side: 'suffix', label: 'Suffix' },
+];
+const ICON = 'grid h-10 w-10 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent sm:h-8 sm:w-8';
 
-/** The Item tab's "Finish this item" card: what the item should end up as, and the Compute button. */
+const tierOption = (t: EngineMod['tiers'][number]): string => {
+  const values = t.values.join(', ') || t.range;
+  return values ? `${tierWords(t.display)} · ${values}` : tierWords(t.display);
+};
+
+/** One modifier asked for: its words, whether the item has it, the tier wanted, and ⋯ for an alternative. */
+const TargetRow: React.FC<{ it: ItemCraft; target: TargetInput; mod: EngineMod; index: number }> = ({ it, target, mod, index }) => {
+  const { level, heldTier, targetState, patchTarget, removeTargetMod, startAlternative } = it;
+  const [open, setOpen] = useState(false);
+  const menu = `target-choices-${target.modId}`;
+  // Three states, not two. A modifier held below the tier asked for is worse than one that is not there:
+  // the slot and family are taken and the roll has to come off first.
+  const state = targetState(target);
+  const held = heldTier.get(target.modId);
+  const heldWords = held === undefined ? '' : held === 1 ? 'the best tier' : `tier ${held}`;
+  const chosen = mod.tiers.find((t) => t.display === target.tierDisplay);
+  const tone = state === 'have' ? 'border-good/50 bg-good/5' : state === 'reroll' ? 'border-bad/50 bg-bad/5' : 'border-border/60';
+  return (
+    <div data-state={state} className={`rounded-md border px-2 py-1 ${tone}`}>
+      <div className="flex items-start gap-1">
+        <span className="min-w-0 flex-1 break-words py-1 text-base">{modTextAtTier(mod, target.tierDisplay)}</span>
+        <button
+          type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={menu}
+          aria-label={`More choices for ${mod.text}`} className={`${ICON} ${FOCUS_RING}`}
+        >
+          <span aria-hidden="true">⋯</span>
+        </button>
+        <button
+          type="button" onClick={() => removeTargetMod(target.modId)}
+          aria-label={`Remove ${mod.text} from the target`} className={`${ICON} ${FOCUS_RING}`}
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
+        <SideTag side={mod.type} />
+        <SourceTag source={mod.source} />
+        {mod.source === 'alloy' && <Chip text="Alloy" />}
+        <select
+          className={`${selectCls} h-10 max-w-full min-w-0 sm:h-8`}
+          value={target.tierDisplay}
+          onChange={(e) => patchTarget(target.modId, Number(e.target.value))}
+          aria-label={`Target tier for ${mod.text}`}
+        >
+          {/* What the item level cannot roll is not offered; the one already chosen stays, and is marked. */}
+          {mod.tiers.filter((t) => t.ilvl <= level || t.display === target.tierDisplay).map((t) => (
+            <option key={t.display} value={t.display}>{tierOption(t)}</option>
+          ))}
+        </select>
+        {state === 'have' && <Chip text="on your item" tone="good" />}
+        {state === 'reroll' && (
+          <Chip text={`needs a better tier than yours`} tone="bad" tip={`Why a better tier for ${mod.text}`}>
+            Your item has this at {heldWords}, below the tier you want. The plan has to take it off and roll the
+            slot again, which costs more than an empty slot would.
+          </Chip>
+        )}
+        {chosen !== undefined && chosen.ilvl > level && state !== 'have' && (
+          <Chip text={`needs item level ${chosen.ilvl}`} tone="bad" />
+        )}
+      </div>
+      <div id={menu} hidden={!open} className={open ? 'mt-1 border-t border-border pt-1' : 'hidden'}>
+        {open && (
+          <button
+            type="button" onClick={() => { setOpen(false); startAlternative(index); }}
+            className={`${FOCUS_RING} flex min-h-10 items-center text-sm underline underline-offset-4 sm:min-h-8`}
+          >
+            Or another modifier…
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/** What is on the item and not yet asked for: one press keeps it, at the tier it is rolled. */
+const Keep: React.FC<{ it: ItemCraft }> = ({ it }) => {
+  const { itemMods, target, heldTier, blockFor, addTarget, copyItemToTarget, addingTo } = it;
+  const left = itemMods.filter((m) => !target.some((t) => t.modId === m.id));
+  // While an alternative is being picked, a press here would join that slot without saying so.
+  if (left.length === 0 || addingTo !== null) return null;
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">On your item</p>
+        {target.length === 0 && left.length > 1 && (
+          <Button variant="outline" size="sm" className="min-h-10 sm:min-h-8" onClick={copyItemToTarget}>Keep all</Button>
+        )}
+      </div>
+      {left.map((m) => {
+        const why = blockFor(m);
+        const tier = heldTier.get(m.id) ?? 1;
+        return (
+          <div key={m.id}>
+            <button
+              type="button" disabled={why !== null} onClick={() => addTarget(m, tier)}
+              aria-label={`Keep ${modTextAtTier(m, tier)}`}
+              {...(why !== null ? { 'aria-describedby': `why-keep-${m.id}` } : {})}
+              className={`${FOCUS_RING} flex min-h-10 w-full items-center gap-2 rounded-md border border-dashed border-border px-2 py-1 text-left text-sm hover:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50`}
+            >
+              <span className="shrink-0 font-semibold">Keep</span>
+              <span className="min-w-0 flex-1 break-words">{modTextAtTier(m, tier)}</span>
+            </button>
+            {why !== null && <p id={`why-keep-${m.id}`} className="text-xs text-muted-foreground">{why}</p>}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/** How the positions asked for stand against the item. A slot of alternatives is one position. */
+const Tally: React.FC<{ it: ItemCraft }> = ({ it }) => {
+  const { targetSlots, target, targetState, freeSlots } = it;
+  const total = targetSlots.length + freeSlots;
+  if (total === 0) return null;
+  const per = targetSlots.map((slot) => {
+    const states = slot.members.map((i) => targetState(target[i]!));
+    return states.includes('have') ? 'have' : states.includes('reroll') ? 'reroll' : 'add';
+  });
+  const n = (k: string): number => per.filter((x) => x === k).length;
+  const parts = [
+    n('have') > 0 ? `${n('have')} already on your item` : null,
+    n('reroll') > 0 ? `${n('reroll')} to roll again` : null,
+    n('add') > 0 ? `${n('add')} to add` : null,
+    // A free slot is in none of the three: nothing has to be there.
+    freeSlots > 0 ? `${freeSlots} free` : null,
+  ].filter((x): x is string => x !== null);
+  return (
+    <p className="text-sm text-muted-foreground" data-tally="">
+      <span>{`${total} slot${total === 1 ? '' : 's'}: ${parts.join(' · ')}`}</span>
+    </p>
+  );
+};
+
+/** What the item should become, the options and the main button. */
 const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
-    engine, rates, baseId, itemMods, copyItemToTarget, freeSlots, addSpare, modById, addTarget, addingTo,
-    setAddingTo, spareBlock, targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target,
-    targetState, heldTier, patchTarget, removeTargetMod, startAlternative, spare, setSpare, computing,
-    progress, cancel, compute, blockedBy, tookMs, startedAt,
+    engine, rates, baseId, level, freeSlots, addSpare, modById, addTarget, addingTo, setAddingTo, spareBlock,
+    targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target, spare, setSpare, computing,
+    progress, cancel, compute, blockedBy, tookMs, startedAt, capOf,
   } = it;
+  const [picking, setPicking] = useState<Side | null>(null);
+  const toggles = useRef<Partial<Record<Side, HTMLButtonElement | null>>>({});
+  const close = (side: Side) => { setPicking(null); toggles.current[side]?.focus(); };
+  const offered = (() => {
+    const all = [...targetable, ...perfect, ...desecratedTargets].filter((m) => !target.some((t) => t.modId === m.id));
+    return { prefixes: all.filter((m) => m.type === 'prefix'), suffixes: all.filter((m) => m.type === 'suffix') };
+  })();
+  const slotsUsed = (side: Side): number =>
+    targetSlots.filter((s) => s.type === side).length + (side === 'prefix' ? spare.prefixes : spare.suffixes);
+  const joining = addingTo === null ? undefined : targetSlots.find((s) => s.id === addingTo);
+  const joinedName = joining && modById.get(target[joining.members[0]!]!.modId)?.text;
+
   return (
-    <Card className="p-4 space-y-3">
+    <Card className="space-y-3 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 aria-label="What should the item end up as?" className="flex items-center gap-1.5 text-sm font-bold">
-          <span>What should the item end up as?</span>
+        <h3 aria-label="What it should become" className="flex items-center gap-1.5 text-base font-semibold">
+          <span>What it should become</span>
           <InfoTip label="About the target">
-            Pick the <strong>final</strong> mods you want. Any mod on your item that isn’t in this list is treated
-            as junk and removed{freeSlots > 0 ? ' — except for the free slots below, which may keep one' : ''}.
-            The plan below keeps everything you already have that’s in the target.
+            The <strong>final</strong> modifiers you want. Anything on your item that is not listed here counts as
+            unwanted and is removed{freeSlots > 0 ? ', except for the free slots, which may keep one' : ''}. The plan
+            keeps what you already have that is listed.
           </InfoTip>
         </h3>
-        <Button variant="outline" size="sm" onClick={copyItemToTarget} disabled={itemMods.length === 0}>
-          Copy my current mods
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <label className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Add a target mod</span>
-          <select
-            className={`${selectCls} w-full sm:w-auto sm:min-w-72`} value=""
-            onChange={(e) => {
-              const side = ANY[e.target.value];
-              if (side) { addSpare(side); return; }
-              const m = modById.get(e.target.value);
-              if (m) addTarget(m);
-            }}
-          >
-            <option value="">— choose —</option>
-            {/* Offered only while starting a NEW slot: an alternative answers "which of these
-                would do?", and "anything" is not an answer to that but a different question about
-                the whole slot. */}
-            {addingTo === null && (['prefix', 'suffix'] as const).map((side) => {
-              const why = spareBlock(side);
-              return (
-                <option key={side} value={`any:${side}`} disabled={why !== null}>
-                  {side === 'prefix' ? 'P' : 'S'} · Any {side} — I don’t care what lands here
-                  {why ? ` — ${why}` : ''}
-                </option>
-              );
-            })}
-            {/* Every mod that cannot be added is DISABLED with its reason, rather than filtered
-                away or — as before — left selectable and silently ignored. This list used to
-                hide the one-desecrated and one-essence cases and enforce nothing else, so
-                picking a fourth prefix, or a mod whose family was taken, was a dead choice with
-                no explanation anywhere. A <select> gives no room for a described-by node, so the
-                reason rides in the option's own text: it is the only place a screen reader,
-                a keyboard and a touch user all reach it. */}
-            {[...targetable, ...perfect, ...desecratedTargets].map((m) => {
-              const why = blockFor(m);
-              return (
-                <option key={m.id} value={m.id} disabled={why !== null}>
-                  {m.type === 'prefix' ? 'P' : 'S'} · {m.text}
-                  {modSourceLabel(m.source)}
-                  {/* Which of these you already hold is the thing this panel was worst at
-                      saying. The row it becomes says it too, but by then you have picked. */}
-                  {onItem.has(m.id) ? ' · on your item' : ''}
-                  {why ? ` — ${why}` : ''}
-                </option>
-              );
-            })}
-          </select>
-        </label>
-      </div>
-      {addingTo !== null && (
-        <p className="flex flex-wrap items-center gap-2 rounded-md border border-info/50 bg-info/10 px-2 py-1.5 text-xs text-info">
-          <span>Choose a mod above to add as an <strong>alternative</strong>.</span>
-          <button onClick={() => setAddingTo(null)} className={`underline ${FOCUS_RING}`}>Cancel</button>
-        </p>
-      )}
-
-      {/* Read before the rows are read. A slot is one POSITION on the item, so alternatives count
-          once — and a slot counts as held if ANY of its candidates is, since whichever lands
-          fills it. This is the answer to "how far along am I" that the list itself makes you
-          assemble row by row. */}
-      {targetSlots.length + freeSlots > 0 && (() => {
-        const per = targetSlots.map((slot) => {
-          const states = slot.members.map((i) => targetState(target[i]!));
-          return states.includes('have') ? 'have' : states.includes('reroll') ? 'reroll' : 'add';
-        });
-        const n = (k: string): number => per.filter((x) => x === k).length;
-        const parts: React.ReactNode[] = [];
-        if (n('have') > 0) parts.push(<span key="h" className="text-good"><strong>{n('have')}</strong> already on your item</span>);
-        if (n('reroll') > 0) parts.push(<span key="r" className="text-bad"><strong>{n('reroll')}</strong> to re-roll</span>);
-        if (n('add') > 0) parts.push(<span key="a" className="text-info"><strong>{n('add')}</strong> to add</span>);
-        // A free slot is in none of the three states above: nothing has to be there, so it is
-        // neither held, nor to re-roll, nor to add. Left out of them and counted here instead.
-        if (freeSlots > 0) parts.push(<span key="f" className="text-muted-foreground"><strong>{freeSlots}</strong> free</span>);
-        return (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
-            <span className="font-semibold text-foreground">
-              {targetSlots.length + freeSlots} slot{targetSlots.length + freeSlots === 1 ? '' : 's'}:
-            </span>
-            {parts.map((el, i) => (
-              <React.Fragment key={i}>{i > 0 && <span className="text-muted-foreground">·</span>}{el}</React.Fragment>
-            ))}
-          </p>
-        );
-      })()}
-
-      {/* The target as it stands in the list, before any solve: what it goes for, ready made. */}
-      {engine && target.length > 0 && (
-        <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span>Or buy it already made:</span>
+        {/* The item as it stands in the list, before any solve: what it goes for, ready made. */}
+        {engine && target.length > 0 && (
           <GearTradeLink
             data={engine.data} league={priceBasis(engine).league} baseId={baseId}
             slots={slotsOfTargets(target)} rarity="nonunique" label="the target item"
           />
-        </p>
+        )}
+      </div>
+      <Tally it={it} />
+      <Keep it={it} />
+      {engine && target.length > 0 && (
+        <RuneHint data={engine.data} baseId={baseId} targets={target} prices={engine.prices.currency} rates={rates} />
       )}
-
-      {/* Same note as the Plan tab: these targets were always legal together, and the rune
-          that fuses them is the part no plan would otherwise mention. */}
-      {engine && (
-        <RuneHint
-          data={engine.data} baseId={baseId} targets={target}
-          prices={engine.prices.currency} rates={rates}
-        />
-      )}
-      {target.length + freeSlots > 0 && (
-        <div className="space-y-2">
-          {/* By SLOT, not by target: a slot with alternatives is one position on the item and has
-              to read as one, or a three-way choice looks like three mods you must all get. */}
-          {targetSlots.map((slot) => {
-            const key = slot.id === undefined ? `solo-${target[slot.members[0]!]!.modId}` : `slot-${slot.id}`;
-            const rows = slot.members.map((memberIndex) => {
-            const t = target[memberIndex]!;
-            const mod = modById.get(t.modId);
-            if (!mod) return null;
-            // Three states, not two. A target is a mod you already have AT A GOOD ENOUGH ROLL,
-            // a mod you have but too low — which is worse than not having it, because the slot
-            // and family are occupied and the bad roll has to be stripped first — or a mod that
-            // is simply not on the item yet. The list showed only "already have", keyed on the
-            // mod id alone, so the middle case rendered as the first: green, reassuring, and the
-            // exact opposite of the truth. Lower display = better roll, so "good enough" is
-            // `held <= wanted`, the same "this tier or better" the target selector means.
-            const held = heldTier.get(t.modId);
-            const state = targetState(t);
-            const heldLabel = mod.tiers.find((ti) => ti.display === held)?.label ?? `T${held}`;
-            // A 10px badge on the right edge was the whole signal, and it read as decoration.
-            // The stripe puts the state where the eye lands first and makes the list scannable
-            // as three groups without reordering it — which the slots forbid, since a slot's
-            // alternatives are one position and must stay together whatever state each is in.
-            const stripe = state === 'have'
-              ? 'border-l-4 border-l-good bg-good/[0.07]'
-              : state === 'reroll'
-                ? 'border-l-4 border-l-bad bg-bad/[0.07]'
-                : 'border-l-4 border-l-info bg-info/[0.07]';
-            return (
-              <div key={t.modId} className={`flex flex-wrap items-center gap-2 rounded-md border border-border/60 px-2 py-1.5 ${stripe}`}>
-                <Badge variant={mod.type === 'prefix' ? 'default' : 'secondary'} className="text-xs">{mod.type === 'prefix' ? 'P' : 'S'}</Badge>
-                {/* The sentence with the numbers this tier actually rolls. It read
-                    "+# to Level of all Fire Spell Skills" — or worse, before the data fix,
-                    "+1 …" from the WORST tier — beside a dropdown saying "T1 · of Inferno ·
-                    ilvl 81 · 5–5", leaving the reader to join the two up. */}
-                <span className="flex-1 min-w-40 text-sm">{modTextAtTier(mod, t.tierDisplay)}</span>
-                {mod.source === 'desecrated' && <span className="text-xs rounded bg-bad/15 px-1 text-bad">desecrated</span>}
-                {mod.source === 'perfect' && <span className="text-xs rounded bg-muted px-1 text-muted-foreground">perfect essence</span>}
-                {mod.source === 'alloy' && <span className="text-xs rounded bg-muted px-1 text-muted-foreground">alloy</span>}
-                {state === 'have' && (
-                  <span
-                    className="rounded bg-good/15 px-1.5 py-0.5 text-xs font-medium text-good"
-                    title={`Your item already has this at ${heldLabel} — the planner keeps it`}
-                  >
-                    ✓ on your item ({heldLabel})
-                  </span>
-                )}
-                {state === 'reroll' && (
-                  <span
-                    className="rounded bg-info/15 px-1.5 py-0.5 text-xs font-medium text-info"
-                    title={`Your item has this at ${heldLabel}, below the tier you want — the planner has to strip it and re-roll the slot, which costs more than an empty slot would`}
-                  >
-                    ↻ yours is {heldLabel} — must re-roll
-                  </span>
-                )}
-                {state === 'add' && (
-                  <span
-                    className="rounded bg-info/15 px-1.5 py-0.5 text-xs font-medium text-info"
-                    title="Not on your item — the plan has to land this one"
-                  >
-                    + to add
-                  </span>
-                )}
-                <select
-                  className={`${selectCls} max-w-full`}
-                  value={t.tierDisplay}
-                  onChange={(e) => patchTarget(t.modId, Number(e.target.value))}
-                  aria-label={`Target tier for ${mod.text}`}
-                  title="Target tier (or better)"
-                >
-                  {mod.tiers.map((ti) => <option key={ti.display} value={ti.display}>{ti.label}</option>)}
-                </select>
-                <button
-                  onClick={() => removeTargetMod(t.modId)}
-                  className={`text-muted-foreground hover:text-destructive px-1 ${FOCUS_RING}`}
-                  aria-label={`Remove ${mod.text} from the target`}
-                  title="Remove from target"
-                >
-                  <span aria-hidden="true">✕</span>
-                </button>
-              </div>
-            );
-            });
-            const orButton = (
-              <button
-                onClick={() => startAlternative(slot.members[0]!)}
-                className={`shrink-0 rounded border border-dashed border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/50 ${FOCUS_RING}`}
-                title="Add an alternative: this slot is filled by whichever of its mods lands, so you don’t have to pick one"
-              >
-                <span aria-hidden="true">⊕ </span>or…
-              </button>
-            );
-            if (slot.members.length === 1) {
-              return (
-                <div key={key} className="flex items-center gap-2">
-                  <div className="flex-1 min-w-0">{rows}</div>
-                  {orButton}
-                </div>
-              );
-            }
-            return (
-              <div key={key} className="rounded-md border border-info/40 bg-info/5 p-1.5 space-y-1.5">
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-info">
-                    <span>Any one of</span>
-                    <InfoTip label="About alternatives">
-                      An alternative slot is filled by whichever of its mods lands, so it never costs you a choice. It
-                      eases <strong>one</strong> slot, though — expect a bigger saving on a short target than on a full
-                      six-mod one.
-                    </InfoTip>
-                  </span>
-                  {orButton}
-                </div>
-                {rows}
-                {mixedTierAlternatives(slot, target, modById) && (
-                  /* A PLANNER note, not a game rule: the craft is legal and the answer identical.
-                     Same-family alternatives merge whatever tiers you ask of them; different-family
-                     ones can only be folded together while they are indistinguishable, and a
-                     different tier is the one difference the player controls. */
-                  <p className="px-0.5 text-xs text-muted-foreground">{MIXED_TIER_NOTE}</p>
-                )}
-              </div>
-            );
-          })}
-          <FreeSlotRows spare={spare} onRemove={(side) => setSpare(withSpare(spare, side, -1))} />
-        </div>
-      )}
-      {/* `fromWhite` is false here by definition: this tab plans from an item you hold, and its
-          step planner CAN use a free slot — it decides which junk to leave before spending an
-          orb, where a from-white route would have to decide after the roll. */}
+      {/* By SLOT: a slot with alternatives is one position on the item and has to read as one. */}
+      {targetSlots.map((slot) => {
+        const key = slot.id === undefined ? `solo-${target[slot.members[0]!]!.modId}` : `slot-${slot.id}`;
+        const rows = slot.members.map((i) => {
+          const t = target[i]!;
+          const mod = modById.get(t.modId);
+          return mod ? <TargetRow key={t.modId} it={it} target={t} mod={mod} index={i} /> : null;
+        });
+        const picker = joining && slot.id === joining.id ? (
+          <ModPicker
+            key={`${baseId}-${joining.id}`} data={engine?.data} lists={offered} side={joining.type} level={level}
+            blockFor={blockFor} onItem={onItem} oneSide onAdd={addTarget} onClose={() => setAddingTo(null)}
+            intro={<p className="text-xs text-info">Pick one that would do as well as {joinedName}.</p>}
+          />
+        ) : null;
+        if (slot.members.length === 1) return <div key={key} className="space-y-1.5">{rows}{picker}</div>;
+        return (
+          <div key={key} className="space-y-1.5 rounded-md border border-info/40 bg-info/5 p-1.5">
+            <span className="flex items-center gap-1.5 px-0.5 text-xs font-semibold text-info">
+              <span>Any one of</span>
+              <InfoTip label="About alternatives">
+                An alternative slot is filled by whichever of its modifiers lands, so it never costs you a choice.
+                It eases <strong>one</strong> slot, though: expect a bigger saving on a short target than on a full
+                six-modifier one.
+              </InfoTip>
+            </span>
+            {rows}
+            {mixedTierAlternatives(slot, target, modById) && (
+              /* A PLANNER note, not a game rule: the craft is legal and the answer identical. */
+              <p className="px-0.5">
+                <Chip text="mixed tiers: slower" tip="About mixed tiers">{MIXED_TIER_NOTE}</Chip>
+              </p>
+            )}
+            {picker}
+          </div>
+        );
+      })}
+      <FreeSlotRows spare={spare} onRemove={(side) => setSpare(withSpare(spare, side, -1))} />
+      {/* `fromWhite` is false: this tab plans from an item you hold, and its step planner can use a free slot. */}
       <FreeSlotNote spare={spare} fromWhite={false} />
 
-      <CurrencyExclusions />
-
-      {computing ? (
-        <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />
-      ) : (
-        <>
-          {/* This tab always OBEYED the effort setting (`limitsFor(effort)` below) but never
-              rendered the control, so a from-item craft ran under whatever was last picked on
-              the Lab tab with no way to see or change it. */}
-          <div className="flex flex-wrap items-end gap-3">
-            <SearchEffort />
-            <div className="flex-1" />
-            {/* The reason a disabled button is disabled belongs NEXT TO IT. This message used to
-                share the button's row; moving it below the effort hint left the button greyed out
-                with an unrelated paragraph between it and its explanation, which reads as a broken
-                button rather than an unmet precondition. */}
-            <RunSpot className="flex flex-col items-start sm:items-end gap-1">
-              <Button onClick={compute} disabled={blockedBy !== null} size="lg">
-                Find the cheapest craft
-              </Button>
-              {blockedBy && <span className="text-xs text-muted-foreground">{blockedBy}</span>}
-            </RunSpot>
-          </div>
-          {tookMs !== null && (
-            <p className="text-xs text-muted-foreground" role="status">
-              Last solve took <strong className="tabular-nums">{(tookMs / 1000).toFixed(1)}s</strong>.
-            </p>
-          )}
-        </>
+      <div className="grid grid-cols-2 gap-2">
+        {SIDES.map(({ side, label }) => (
+          <button
+            key={side} type="button" ref={(el) => { toggles.current[side] = el; }}
+            aria-expanded={picking === side && addingTo === null}
+            onClick={() => { setPicking(picking === side && addingTo === null ? null : side); setAddingTo(null); }}
+            className={`flex min-h-10 flex-wrap items-center justify-center gap-x-2 rounded-md border px-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              picking === side && addingTo === null ? 'border-primary bg-primary/10' : 'border-border hover:bg-accent/50'}`}
+          >
+            <span aria-hidden="true">+</span>
+            <span>{label}</span>{' '}
+            <span className="font-normal text-muted-foreground">{`${slotsUsed(side)} of ${capOf(side)}`}</span>
+          </button>
+        ))}
+      </div>
+      {picking !== null && addingTo === null && (
+        <ModPicker
+          key={`${baseId}-${picking}`} data={engine?.data} lists={offered} side={picking} level={level}
+          blockFor={blockFor} onItem={onItem}
+          onAdd={(mod, tier) => { addTarget(mod, tier); close(picking); }}
+          onClose={() => close(picking)}
+          spare={{ block: spareBlock(picking), onAdd: () => { addSpare(picking); close(picking); } }}
+          full={spareBlock(picking) === null ? null
+            : `${picking === 'prefix' ? 'Prefixes' : 'Suffixes'} are full: remove one to pick another.`}
+        />
       )}
+
+      <ItemOptions it={it} />
+
+      <div className="space-y-2">
+        <RunSpot className="flex flex-col gap-1">
+          <Button onClick={compute} disabled={blockedBy !== null || computing} size="lg" className="w-full">
+            Find the cheapest craft
+          </Button>
+          {blockedBy && <span className="text-center text-xs text-muted-foreground">{blockedBy}</span>}
+        </RunSpot>
+        {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
+        {!computing && tookMs !== null && (
+          <p className="text-center text-xs text-muted-foreground" role="status">
+            <span>{`Last solve took ${(tookMs / 1000).toFixed(1)}s.`}</span>
+          </p>
+        )}
+      </div>
     </Card>
   );
 };

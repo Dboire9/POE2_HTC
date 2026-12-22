@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import {
   listBases, listMods, listPerfectEssences, listDesecrated, priceBasis, modFamilies, isRollable,
   type EngineBase, type EngineMod, type ExistingItem, type ItemModInput, type TargetInput,
@@ -6,7 +7,7 @@ import {
 } from '../../lib/engine';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { limitsFor, useEffort } from '../../lib/searchEffort';
-import { useField } from '../../lib/workspace';
+import { shareUrl, useField } from '../../lib/workspace';
 import { fitsOnMagic, nextSlotId, roomOnSide, slotsOf, whyNotAdd } from '../../lib/targetSlots';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
@@ -49,7 +50,11 @@ export function useItemCraft() {
   const [rarity, setRarity] = useField('item', 'rarity');
   const [prefixes, setPrefixes] = useField('item', 'prefixes');
   const [suffixes, setSuffixes] = useField('item', 'suffixes');
-  const [search, setSearch] = useState('');
+  // Set by "or build it by hand": the item line and the target show before the item holds anything.
+  const [byHand, setByHand] = useState(false);
+  // "Odds of one orb": the modifier asked to be added, and the one to take off.
+  const [addPick, setAddPick] = useState<string | null>(null);
+  const [removePick, setRemovePick] = useState<string | null>(null);
 
   const [subMode, setSubMode] = useField('item', 'subMode');
   // Runes socketed in the item you hold: they change what it may HOLD, so the builder's per-side caps
@@ -128,7 +133,8 @@ export function useItemCraft() {
    */
   const clearItem = () => {
     setPrefixes([]); setSuffixes([]);
-    setTarget([]); setPlan(null); setMarkov(null); setPlanErr(null); setSearch(''); setTookMs(null);
+    setTarget([]); setPlan(null); setMarkov(null); setPlanErr(null); setTookMs(null);
+    setAddPick(null); setRemovePick(null); setByHand(true);
     // Free slots are part of the TARGET, so they go with it — a base change that left "any suffix"
     // behind would carry a position from a craft the player has finished with.
     setSpare(NO_SPARE);
@@ -211,18 +217,27 @@ export function useItemCraft() {
   const limits = useMemo(() => limitsWithRunes(category, runes), [category, runes]);
   const capOf = (type: 'prefix' | 'suffix'): number =>
     (rarity === 'magic' ? CAP.magic : type === 'prefix' ? limits.prefixes : limits.suffixes);
-  const addItemMod = (mod: EngineMod) => {
-    if (onItem.has(mod.id) || modFamilies(mod).some((f) => occupiedFamilies.has(f))) return;
-    const cur = mod.type === 'prefix' ? prefixes : suffixes;
-    if (cur.length >= capOf(mod.type)) return;
-    (mod.type === 'prefix' ? setPrefixes : setSuffixes)((l) => [...l, { modId: mod.id, tierDisplay: 1 }]);
+  /** Why a modifier can't be put on the item, in words, or null. */
+  const itemBlock = (mod: EngineMod): string | null => {
+    if (onItem.has(mod.id)) return 'Already on your item';
+    const clash = modFamilies(mod).find((f) => occupiedFamilies.has(f));
+    if (clash !== undefined) {
+      const holder = [...onItem].map((id) => modById.get(id)).find((m) => modFamilies(m).includes(clash));
+      return `Can’t be on one item with “${holder?.text ?? 'one already on it'}”`;
+    }
+    const held = mod.type === 'prefix' ? prefixes : suffixes;
+    return held.length >= capOf(mod.type) ? `This side is full (max ${capOf(mod.type)})` : null;
+  };
+  const addItemMod = (mod: EngineMod, tierDisplay = 1) => {
+    if (itemBlock(mod) !== null) return;
+    (mod.type === 'prefix' ? setPrefixes : setSuffixes)((l) => [...l, { modId: mod.id, tierDisplay }]);
   };
   const dropItemMod = (modId: string) => {
     setPrefixes((l) => l.filter((x) => x.modId !== modId));
     setSuffixes((l) => l.filter((x) => x.modId !== modId));
-    // No selection to clear: the Quick check clamps its two picks against the lists it is handed, so a
-    // mod that leaves the item stops being selectable by construction rather than by remembering to
-    // say so here — which the rarity trim below never did.
+    // No pick to clear: the two picks of "Odds of one orb" are clamped against the live lists below, so a
+    // mod that leaves the item stops being picked by construction rather than by remembering to say so
+    // here — which the rarity trim above never did.
   };
 
   /**
@@ -246,13 +261,6 @@ export function useItemCraft() {
     setPrefixes(set);
     setSuffixes(set);
   };
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const pick = (list: readonly EngineMod[]) =>
-      (q ? list.filter((m) => m.text.toLowerCase().includes(q)) : list).filter((m) => !onItem.has(m.id));
-    return { prefixes: pick(pool.prefixes), suffixes: pick(pool.suffixes) };
-  }, [pool, search, onItem]);
 
   // "Mod to add" (quick-check) — currency can only add ROLLABLE mods, so desecrated ones are excluded
   // here, and so is anything already on the item: no orb can add a mod you have. A rune pool's
@@ -294,6 +302,10 @@ export function useItemCraft() {
     () => [...addable, ...essenceMods, ...perfect, ...desecratedTargets].filter((m) => !onItem.has(m.id)),
     [addable, essenceMods, perfect, desecratedTargets, onItem],
   );
+  // Clamped against the live lists, not cleared by whoever changes them: the rarity trim drops mods
+  // without telling anyone, and a pick left on one of them asked the engine about a mod no longer there.
+  const addModId = addPick !== null && checkAddable.some((m) => m.id === addPick) ? addPick : null;
+  const removeModId = removePick !== null && onItem.has(removePick) ? removePick : null;
 
   const item: ExistingItem = { baseId, level, rarity, prefixes, suffixes, ...(runes.length ? { runes } : {}) };
   /**
@@ -303,7 +315,7 @@ export function useItemCraft() {
    * from a broken one.
    */
   const blockedBy: string | null = target.length === 0
-    ? 'Pick at least one target mod above.'
+    ? 'Keep or add a modifier first.'
     : null;
   /**
    * Did the true-cost model actually answer? ONE predicate, because two things hang off it and they
@@ -340,10 +352,10 @@ export function useItemCraft() {
     setSpare(withSpare(spare, side, 1));
     setAddingTo(null);
   };
-  const addTarget = (mod: EngineMod) => {
+  const addTarget = (mod: EngineMod, tierDisplay = 1) => {
     if (blockFor(mod) !== null) return;
     const slot = addingTo;
-    setTarget((t) => [...t, slot === null ? { modId: mod.id, tierDisplay: 1 } : { modId: mod.id, tierDisplay: 1, slot }]);
+    setTarget((t) => [...t, slot === null ? { modId: mod.id, tierDisplay } : { modId: mod.id, tierDisplay, slot }]);
     setAddingTo(null);
   };
   /** Stamp a slot id on a lone target so a second candidate has something to join. */
@@ -452,11 +464,24 @@ export function useItemCraft() {
   /** "Play it out": the craft on screen solved again and played out on real items — see `useLabCraft`. */
   const playOut = () => { if (solved) run(solved, true); };
 
+  /** A link to this item and what it should become. */
+  const share = async () => {
+    const url = shareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Link copied', { description: 'It reproduces your item and what it should become.' });
+    } catch {
+      // Clipboard is permission-gated and unavailable over plain http on some browsers.
+      toast.message('Copy this link', { description: url });
+    }
+  };
+
   return {
     engine, loadErr, retry, rates, bases, baseId, changeBase, level, setLevel, rarity, setRarity, runes, setRunes,
-    category, prefixes, suffixes, search, setSearch, filtered, capOf, occupiedFamilies, addItemMod,
+    category, prefixes, suffixes, capOf, itemBlock, addItemMod, pool, byHand, setByHand,
     itemMods, clearItem, fracturedIds, desecratedIds, heldTier, patchItemMod, toggleFractured,
-    toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable,
+    toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable, addModId, removeModId, setAddPick,
+    setRemovePick, share,
     target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,

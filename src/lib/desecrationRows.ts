@@ -2,6 +2,7 @@
 // sacrifice on a full side or item. Its own module so engine.ts's `currencyActions` stays the list of
 // currencies, not their rules.
 
+import { modWords } from './modWords.ts';
 import type { ItemState, Mod, PatchData } from '../../packages/engine/src/types.ts';
 import { stepProbability, type PlanStep } from '../../packages/engine/src/plan.ts';
 import {
@@ -33,15 +34,15 @@ const NECROMANCY = { prefix: 'Omen of Sinistral Necromancy', suffix: 'Omen of De
  */
 function replaceRows(data: PatchData, state: ItemState, add: Mod, sheet: Prices, remove: string): ActionRow[] {
   const rows: ActionRow[] = [];
-  const text = (id: string): string => data.mods.get(id)?.text ?? id;
+  const text = (id: string): string => modWords(data.mods.get(id)?.text ?? id);
   const offer = (step: PlanStep, label: string, detail: string): void => {
     if (!stepIsPriced(sheet, step)) return;
     const prob = stepProbability(data, state, step);
     if (prob > 0) rows.push({ step, label, detail, prob });
   };
   const bone = { currency: 'desecrate', add: add.id, remove } as const;
-  const gets = `then offers 3 mods — the odds one of them is ${add.text}`;
-  offer(bone, 'Desecration', `removes one random mod — odds it’s ${text(remove)}, ${gets}`);
+  const gets = `then offers 3 modifiers — the odds one of them is ${modWords(add.text ?? add.id)}`;
+  offer(bone, 'Desecration', `removes one random modifier — odds it’s ${text(remove)}, ${gets}`);
   const sided = `removes one random ${add.type} — odds it’s ${text(remove)}, ${gets}`;
   offer({ ...bone, constrainTo: add.type }, `Desecration + ${NECROMANCY[add.type]}`, sided);
   const boss = desecrationOmenForMod(add);
@@ -95,7 +96,7 @@ export function desecrationRows(
   const canReplace = replaceable(data, state, add, sheet);
   const replaces = canReplace && remove !== undefined ? replaceRows(data, state, add, sheet, remove) : [];
   const why = (): string => held ?? (canReplace
-    ? `the ${add.type} side is full — pick a ${add.type} to sacrifice`
+    ? `the ${add.type} side is full — pick a ${add.type} to remove`
     : addBlockedReason(data, state, add));
   const row = (step: PricedStep, label: string, detail: string, draw: number): ActionRow => {
     const prob = desecrationOffered(draw, step.echoes ? 1 : 0);
@@ -125,7 +126,7 @@ export function desecrationRows(
   // ordinary mod as well as a carved one — which is why this row belongs on every add, not only on
   // desecrated ones.
   const plain = carried ? 0 : desecrationProbability(data, state, add.id);
-  offer({ currency: 'desecrate' }, 'Desecration', `offers 3 mods — the odds one of them is ${add.text}`, plain);
+  offer({ currency: 'desecrate' }, 'Desecration', `offers 3 modifiers — the odds one of them is ${modWords(add.text ?? add.id)}`, plain);
   // An Ancient bone reads "Minimum Modifier Level: 40": the same draw with every normal tier below ilvl
   // 40 taken out — better odds for a high tier, at a much dearer bone.
   if (sheet.currency.desecrate_ancient !== undefined) {
@@ -134,7 +135,7 @@ export function desecrationRows(
     const floored = add.source === 'normal' && !carried && plain > 0
       && add.tiers.every((t) => t.ilvl < ANCIENT_BONE_FLOOR);
     offer({ currency: 'desecrate', ancient: true }, 'Desecration (Ancient bone)',
-      `offers 3 mods of modifier level 40+ — the odds one of them is ${add.text}`,
+      `offers 3 modifiers of modifier level 40+ — the odds one of them is ${modWords(add.text ?? add.id)}`,
       carried ? 0 : desecrationProbability(data, state, add.id, { floor: ANCIENT_BONE_FLOOR }),
       floored ? `it has no tier at modifier level ${ANCIENT_BONE_FLOOR} or above` : undefined);
   }

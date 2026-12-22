@@ -289,29 +289,31 @@ describe('EngineLab — work survives a tab switch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /I have an item/i }));
-    await screen.findByPlaceholderText(/Search modifiers to add to your item/i);
+    await user.click(await screen.findByRole('button', { name: 'or build it by hand' }));
 
     // Put a mod on the item, and confirm it landed.
-    await user.click(screen.getByRole('button', { name: /Normal Prefix/ }));
-    expect(await screen.findByTitle(/Remove from item/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Prefix \d+ of \d+ on your item$/ }));
+    await user.click(screen.getByRole('button', { name: 'Add Normal Prefix' }));
+    const onItem = () => screen.getByRole('button', { name: 'More choices for Normal Prefix on your item' });
+    expect(onItem()).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Plan from scratch/i }));
-    expect(screen.queryByPlaceholderText(/Search modifiers to add to your item/i)).toBeNull(); // unmounted
+    expect(screen.queryByRole('heading', { name: 'Your item' })).toBeNull(); // unmounted
 
     await user.click(screen.getByRole('button', { name: /I have an item/i }));
-    expect(await screen.findByTitle(/Remove from item/i)).toBeInTheDocument();
+    expect(onItem()).toBeInTheDocument();
   });
 
   it('remembers which tab you were on across a remount', async () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /I have an item/i }));
-    await screen.findByPlaceholderText(/Search modifiers to add to your item/i);
+    await screen.findByRole('heading', { name: 'Your item' });
 
     // A fresh mount reads the store, which is exactly what a page reload does.
     cleanup();
     render(<EngineLab />);
-    expect(await screen.findByPlaceholderText(/Search modifiers to add to your item/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Your item' })).toBeInTheDocument();
   });
 });
 
@@ -1128,7 +1130,8 @@ describe('EngineLab — the answer against the choices that made it', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: 'I have an item' }));
-    await user.selectOptions(await screen.findByRole('combobox', { name: /Add a target mod/i }), 'np');
+    await user.click(await screen.findByRole('button', { name: 'or build it by hand' }));
+    await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await screen.findByText('Average cost');
     await user.click(screen.getByRole('button', { name: 'Plan from scratch' }));

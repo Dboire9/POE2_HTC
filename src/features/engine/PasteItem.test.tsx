@@ -36,6 +36,12 @@ async function paste(text: string, onApply = vi.fn()) {
 }
 
 describe('the paste panel', () => {
+  it('can be the box itself, with no line to open it', () => {
+    render(<PasteItem data={data} onApply={vi.fn()} bare />);
+    expect(screen.getByLabelText(/Paste your item’s text/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Paste your item/i })).toBeNull();
+  });
+
   it('is collapsed on arrival, so it costs the tab one line', () => {
     render(<PasteItem data={data} onApply={vi.fn()} />);
     expect(screen.getByRole('button', { name: /Paste your item/i })).toHaveAttribute('aria-expanded', 'false');
@@ -45,22 +51,23 @@ describe('the paste panel', () => {
   it('shows what it read: the base, the level, and each modifier', async () => {
     await paste(HELMET);
     expect(shown(/Masked Greathelm/)).toBeInTheDocument();
-    expect(shown(/Helmets_str/)).toBeInTheDocument();
-    expect(shown(/ilvl 81/)).toBeInTheDocument();
+    expect(shown(/item level 81/)).toBeInTheDocument();
+    // No internal ids: a base or a modifier is said in words.
+    expect(document.body.textContent).not.toMatch(/Helmets_str|LocalPhysicalDamage|ItemFoundRarity/);
     expect(shown(/^\+219 to Armour$/)).toBeInTheDocument();
   });
 
   /** The one instruction on screen; why Ctrl+Alt+C is better is behind its ⓘ (2026-12-15). */
   it('says how to copy the item, and why Ctrl+Alt+C, behind an ⓘ', async () => {
     const { user } = await paste('');
-    expect(screen.getByText(/hover the item and press/)).toHaveTextContent('In game, hover the item and press Ctrl+Alt+C (or Ctrl+C), then paste it below.');
+    expect(screen.getByText(/hover your item/)).toHaveTextContent('In game, hover your item, press Ctrl+Alt+C, then paste here.');
     await user.click(screen.getByRole('button', { name: 'Why Ctrl+Alt+C' }));
     expect(screen.getByRole('note', { name: 'Why Ctrl+Alt+C' })).toHaveTextContent(/each modifier’s tier and whether it’s a prefix or a suffix/);
   });
 
   it('says what applying does to the tab', async () => {
     const { user } = await paste(HELMET);
-    await user.selectOptions(screen.getByRole('combobox', { name: /Which mod/i }), 'Helmets_str/ItemFoundRarityIncreasePrefix');
+    await user.selectOptions(screen.getByRole('combobox', { name: /Which modifier/i }), 'Helmets_str/ItemFoundRarityIncreasePrefix');
     expect(shown(/replaces what’s on the tab/)).toHaveTextContent('2 prefixes, 0 suffixes · replaces what’s on the tab');
   });
 
@@ -114,10 +121,18 @@ describe('the paste panel', () => {
     expect(onApply.mock.calls[0]![0].suffixes).toEqual([]);
   });
 
+  it('asks which modifier in words, not by the data’s ids', async () => {
+    await paste(HELMET);
+    const options = [...screen.getByRole('combobox', { name: /Which modifier/i }).querySelectorAll('option')].map((o) => o.textContent);
+    expect(options.length).toBeGreaterThan(2);
+    for (const o of options.slice(1)) expect(o).toMatch(/^(Prefix|Suffix) · \S.* /);
+    expect(new Set(options).size).toBe(options.length);
+  });
+
   it('takes the answer and puts the mod on the item', async () => {
     const { user, onApply } = await paste(HELMET);
     await user.selectOptions(
-      screen.getByRole('combobox', { name: /Which mod/i }),
+      screen.getByRole('combobox', { name: /Which modifier/i }),
       'Helmets_str/ItemFoundRarityIncreasePrefix',
     );
     await user.click(screen.getByRole('button', { name: /Use this item/i }));
@@ -144,6 +159,6 @@ Item Level: 81
 --------
 188% increased Physical Damage
 +113 to Accuracy Rating`);
-    expect(screen.getByRole('button', { name: /two separate mods/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /two separate modifiers/i })).toBeInTheDocument();
   });
 });

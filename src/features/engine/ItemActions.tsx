@@ -5,6 +5,7 @@ import { Segmented } from '../../components/ui/segmented';
 import { Spinner } from '../../components/ui/spinner';
 import { Workbench } from '../../components/ui/workbench';
 import QuickCurrencyCheck from './QuickCurrencyCheck';
+import QuickPick from './QuickPick';
 import YourItemCard from './YourItemCard';
 import ItemFullPlan from './ItemFullPlan';
 import ItemResults from './ItemResults';
@@ -18,7 +19,7 @@ import type { ItemCraft } from './useItemCraft';
  * to finish it, or the odds of one orb. Its state is `EngineLab`'s (`useItemCraft`), so it outlives the tab.
  */
 const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
-  const { engine, loadErr, retry, subMode, setSubMode, item, checkAddable, itemMods, rates } = it;
+  const { engine, loadErr, retry, subMode, setSubMode, item, itemMods, rates } = it;
 
   if (loadErr) {
     return (
@@ -40,20 +41,29 @@ const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
 
   const finish = subMode === 'plan';
   const answered = it.plan !== null || it.planErr !== null || it.stale;
+  // Until there is an item (pasted, built, or a target kept from before) there is nothing to work out.
+  const hasItem = it.byHand || itemMods.length > 0 || it.target.length > 0;
   return (
     <Workbench
       setup={<>
         <YourItemCard it={it} />
-        <Segmented
-          label="What to work out"
-          value={subMode}
-          options={[{ value: 'plan', label: 'Finish this item' }, { value: 'check', label: 'Odds of one orb' }]}
-          onChange={setSubMode}
-        />
-        {finish && <ItemFullPlan it={it} />}
+        {hasItem && (
+          <Segmented
+            label="What to work out"
+            value={subMode}
+            options={[{ value: 'plan', label: 'Finish this item' }, { value: 'check', label: 'Odds of one orb' }]}
+            onChange={setSubMode}
+          />
+        )}
+        {hasItem && (finish ? <ItemFullPlan it={it} /> : <QuickPick it={it} />)}
       </>}
       answer={<>
-        {!finish && <QuickCurrencyCheck engine={engine} item={item} addable={checkAddable} itemMods={itemMods} rates={rates} />}
+        {!finish && <QuickCurrencyCheck engine={engine} item={item} addModId={it.addModId} removeModId={it.removeModId} rates={rates} />}
+        {finish && !answered && !it.computing && (
+          <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+            The cost, the first orb and every step will show here.
+          </p>
+        )}
         {(!finish || !answered) && <UserGuide />}
         {finish && <ItemResults it={it} />}
       </>}

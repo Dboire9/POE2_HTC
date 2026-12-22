@@ -1,5 +1,7 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { EngineMod } from '../../lib/engine';
+import { modUnknown } from '../../../packages/engine/src/assumedWeights.ts';
+import type { PatchData } from '../../../packages/engine/src/types.ts';
 import ModColumn from './ModColumn';
 import { bestTier, firstLevel } from './modTiers';
 import { FOCUS_RING, selectCls } from './ui';
@@ -24,6 +26,18 @@ export interface ModPickerProps {
   readonly oneSide?: boolean;
   /** A line above the search box. */
   readonly intro?: React.ReactNode;
+  /** The game data, to mark a modifier whose own weight nobody has published. */
+  readonly data?: PatchData | undefined;
+  /** Modifiers already on the item held, marked so. */
+  readonly onItem?: ReadonlySet<string> | undefined;
+}
+
+/** The ids with an unknown weight, read once per patch: a list redraws on every keystroke. */
+const UNKNOWN = new WeakMap<PatchData, ReadonlySet<string>>();
+function unknownIn(data: PatchData): ReadonlySet<string> {
+  let found = UNKNOWN.get(data);
+  if (!found) UNKNOWN.set(data, found = new Set([...data.mods.keys()].filter((id) => modUnknown(data, id))));
+  return found;
 }
 
 const HEADING: Record<Side, string> = { prefix: 'Prefixes', suffix: 'Suffixes' };
@@ -33,8 +47,9 @@ const HEADING: Record<Side, string> = { prefix: 'Prefixes', suffix: 'Suffixes' }
  * finds on the other one sits under its own heading.
  */
 const ModPicker: React.FC<ModPickerProps> = ({
-  lists, side, level, blockFor, onAdd, onClose, spare, full, oneSide = false, intro,
+  lists, side, level, blockFor, onAdd, onClose, spare, full, oneSide = false, intro, data, onItem,
 }) => {
+  const unknown = useMemo(() => (data ? { ids: unknownIn(data), patch: data.patch } : undefined), [data]);
   const [search, setSearch] = useState('');
   const box = useRef<HTMLInputElement>(null);
   const fullId = useId();
@@ -78,12 +93,12 @@ const ModPicker: React.FC<ModPickerProps> = ({
         <ModColumn
           side={side} list={here} blockFor={reasonFor} onAdd={add}
           shared={fullReason ? { reason: fullReason, id: fullId } : undefined}
-          spare={q ? undefined : spare}
+          spare={q ? undefined : spare} unknown={unknown} onItem={onItem}
         />
         {there.length > 0 && (
           <>
             <h4 className="border-y border-border bg-muted/40 px-2 py-1 text-xs font-semibold">{HEADING[other]}</h4>
-            <ModColumn side={other} list={there} blockFor={reasonFor} onAdd={add} />
+            <ModColumn side={other} list={there} blockFor={reasonFor} onAdd={add} unknown={unknown} onItem={onItem} />
           </>
         )}
       </div>

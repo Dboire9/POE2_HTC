@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import { assumedWeightsFor } from '../../../packages/engine/src/assumedWeights.ts';
 import { loadFrozenPrices } from '../../../packages/optimizer/src/frozenPrices.ts';
@@ -256,26 +255,23 @@ describe('where it is drawn', () => {
   });
 
   it('is on Quick odds once a modifier is picked, for the base the item is on', async () => {
-    const user = userEvent.setup();
     const engine = { data, prices: loadFrozenPrices() };
     const item = { baseId: 'TwoHand_Swords', level: 82, rarity: 'rare' as const, prefixes: [], suffixes: [] };
     const addable = listMods(data, 'TwoHand_Swords').prefixes.slice(0, 3);
-    render(<QuickCurrencyCheck engine={engine} item={item} addable={addable} itemMods={[]} />);
+    const view = render(<QuickCurrencyCheck engine={engine} item={item} addModId={null} removeModId={null} />);
     expect(document.querySelector(NOTE)).toBeNull();
-    await user.selectOptions(screen.getByRole('combobox', { name: /Mod to add/ }), addable[0]!.id);
+    view.rerender(<QuickCurrencyCheck engine={engine} item={item} addModId={addable[0]!.id} removeModId={null} />);
     await waitFor(() => expect(document.querySelector(NOTE)).not.toBeNull());
     expect(document.querySelector(NOTE)).toHaveTextContent('odds estimated');
     expect(tipOf(document.querySelector<HTMLElement>(NOTE)!)).toMatch(/Odds on this base are estimated/);
   });
 
   it('is not on Quick odds for a base poe2db weighs', async () => {
-    const user = userEvent.setup();
     const engine = { data, prices: loadFrozenPrices() };
     const item = { baseId: 'Rings', level: 82, rarity: 'rare' as const, prefixes: [], suffixes: [] };
     const addable = listMods(data, 'Rings').prefixes.slice(0, 3);
-    render(<QuickCurrencyCheck engine={engine} item={item} addable={addable} itemMods={[]} />);
-    await user.selectOptions(screen.getByRole('combobox', { name: /Mod to add/ }), addable[0]!.id);
-    await screen.findByText('Currency options');
+    render(<QuickCurrencyCheck engine={engine} item={item} addModId={addable[0]!.id} removeModId={null} />);
+    await screen.findByText('Odds with each orb');
     expect(document.querySelector(NOTE)).toBeNull();
   });
 });

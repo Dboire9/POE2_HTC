@@ -42,7 +42,7 @@ describe('Quick odds — Forgemark rows', () => {
     const rows = acts.filter((a) => a.currency === 'forgemark');
     expect(rows).toHaveLength(1);
     expect(rows[0]!.feasible).toBe(false);
-    expect(rows[0]!.reason).toBe('a Forgemark needs at least 4 mods on the item');
+    expect(rows[0]!.reason).toBe('a Forgemark needs at least 4 modifiers on the item');
   });
 
   it('shows none where the sheet prices none', () => {

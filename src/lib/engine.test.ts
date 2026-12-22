@@ -204,7 +204,7 @@ describe('engine facade — existing-item currency actions (Option 1)', () => {
     const acts = currencyActions(eng, rare([MANA], []), { addModId: PERFECT_ESS });
     const pe = acts.find((a) => a.currency === 'perfect-essence')!;
     expect(pe.feasible).toBe(false);
-    expect(pe.reason).toMatch(/name a mod to sacrifice/i);
+    expect(pe.reason).toMatch(/pick a modifier to remove/i);
   });
 
   it('offers a regular Essence on a Magic item, forced and certain', () => {

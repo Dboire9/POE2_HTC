@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ModPicker, { type ModPickerProps } from './ModPicker';
 import type { EngineMod } from '../../lib/engine';
+import type { PatchData } from '../../../packages/engine/src/types.ts';
 
 const mod = (id: string, text: string, type: 'prefix' | 'suffix', ilvls: readonly number[]): EngineMod => ({
   id, text, type, family: id, source: 'normal',
@@ -57,5 +58,32 @@ describe('ModPicker', () => {
     const { onClose } = show();
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('ModPicker — what the row says about a modifier', () => {
+  // `p`'s weight was never published (kept at the placeholder); `h`'s was estimated, which is not the same.
+  const data = {
+    patch: '9.9.9',
+    mods: new Map([
+      ['p', { tiers: [{ weightSource: 'placeholder:no-counterpart' }] }],
+      ['h', { tiers: [{ weightSource: 'inferred:0.5.0' }] }],
+    ]),
+  } as unknown as PatchData;
+
+  it('marks a modifier whose own weight nobody has published, with why behind the ⓘ', async () => {
+    const user = userEvent.setup();
+    show({ data });
+    const row = screen.getByRole('button', { name: 'Add Fire Damage' });
+    expect(document.getElementById(row.getAttribute('aria-describedby')!)).toHaveTextContent('odds unknown');
+    expect(screen.getAllByText('odds unknown')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'About the odds of Fire Damage' }));
+    expect(screen.getByRole('note', { name: 'About the odds of Fire Damage' }))
+      .toHaveTextContent('Nobody has published this modifier’s weight for 9.9.9 yet');
+  });
+
+  it('marks one already on the item held, in the row’s name too', () => {
+    show({ onItem: new Set(['p']) });
+    expect(screen.getByRole('button', { name: 'Add Fire Damage, on your item' })).toHaveTextContent('on your item');
   });
 });

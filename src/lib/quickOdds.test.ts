@@ -95,7 +95,7 @@ describe('Quick odds — why a currency can’t apply', () => {
   it('…and one whose sacrifice sits on the other side asks for a mod of the full side', () => {
     const it_ = item(['P1', 'P2', 'P3'], ['S1']);
     expect(row(it_, { addModId: 'PE', removeModId: 'S1' }, 'Perfect Essence').reason)
-      .toBe('the prefix side is full — pick a prefix to sacrifice');
+      .toBe('the prefix side is full — pick a prefix to remove');
   });
 
   it('an Ancient bone says the mod has no tier it can offer', () => {
@@ -113,7 +113,7 @@ describe('Quick odds — an Essence that picks its attribute at random', () => {
   it('a Perfect one: half the odds of taking the sacrifice, and never “for certain”', () => {
     const r = row(item(['P1'], ['S1']), { addModId: 'PctInt', removeModId: 'S1' }, 'Perfect Essence');
     expect(r.prob).toBeCloseTo(1 / 4, 12);
-    expect(r.detail).toBe('adds one of 2 attributes at random, in exchange for one mod at random — odds it gives PctInt and takes S1, it takes any mod');
+    expect(r.detail).toBe('adds one of 2 attributes at random, in exchange for one modifier at random — odds it gives PctInt and takes S1, it takes any mod');
   });
   it('one that names its mod is still certain', () => {
     expect(row(item(['P1'], [], { rarity: 'magic' }), { addModId: 'E' }, 'Essence').prob).toBe(1);

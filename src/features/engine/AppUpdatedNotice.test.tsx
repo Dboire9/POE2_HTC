@@ -88,9 +88,9 @@ describe('ItemActions — a solve that fails because the site moved on', () => {
     mocks.solve.mockImplementation(() => ({ promise: Promise.reject(new AppUpdated()), cancel: () => undefined }));
     const user = userEvent.setup();
     render(<ItemActions />);
-    await screen.findByPlaceholderText(/Search modifiers to add to your item/i);
+    await user.click(await screen.findByRole('button', { name: 'or build it by hand' }));
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
-    await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
+    await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/updated since you opened this tab/i)).toBeInTheDocument();
   });

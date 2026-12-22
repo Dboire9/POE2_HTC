@@ -100,7 +100,6 @@ const TrueCostCard: React.FC<{
   const situations = markov.nodes.length;
   const finished = markov.nodes.filter((n) => n.isGoal);
   const endsMagic = !finished.some((n) => n.rarity === 'magic') ? null : finished.every((n) => n.rarity === 'magic') ? 'always' : 'sometimes';
-  const rareIn = along?.tab === 'item' ? '' : ' in Options';
   return (
     <Card className="p-4 space-y-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -122,7 +121,7 @@ const TrueCostCard: React.FC<{
           {endsMagic && (
             <Chip text={endsMagic === 'always' ? 'ends as a Magic item' : 'can end as a Magic item'} tip="About the finished item" tone="info">
               Everything you asked for fits on a Magic item, so the plan stops when one holds it. To be left with a
-              Rare, tick <strong>Must end as a Rare</strong>{rareIn}.
+              Rare, tick <strong>Must end as a Rare</strong> under Options.
             </Chip>
           )}
           {odds && <EstimatedOddsNote odds={odds} also={markov.assumedOdds ? alsoAssumedLine(markov.assumedFrom) : undefined} />}

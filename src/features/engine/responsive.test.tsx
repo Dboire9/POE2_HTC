@@ -13,21 +13,17 @@ import { readFileSync } from 'node:fs';
 const read = (f: string): string => readFileSync(`src/features/engine/${f}`, 'utf8');
 
 describe('the mod columns stack on a phone', () => {
-  // The Item tab's builder. The Plan tab's picker is one column at every width (ModPicker), one side at a time.
-  for (const file of ['YourItemCard.tsx']) {
-    it(`${file} lays its two mod columns out column-first`, () => {
-      const src = read(file);
-      expect(src).toContain('flex flex-col sm:flex-row gap-4');
-      // …and no bare horizontal-only container is left behind.
-      expect(src).not.toContain('<div className="flex gap-4">');
-    });
-  }
+  // Both tabs pick a modifier in ModPicker: one column at every width, one side at a time. The Item tab's two
+  // side-by-side lists (BuilderColumn) are gone.
+  it('the Item tab picks its modifiers in the same one-column picker', () => {
+    expect(read('YourItemCard.tsx')).toContain('<ModPicker');
+    expect(read('ItemFullPlan.tsx')).toContain('<ModPicker');
+  });
 
   it('each column can actually shrink — flex-1 alone still overflows on long mod text', () => {
     // `min-w-0` is what lets a flex child narrower than its content; without it the column keeps its
     // intrinsic width and pushes the row wider than the screen instead of truncating.
     expect(read('ModColumn.tsx')).toContain('flex-1 min-w-0');
-    expect(read('BuilderColumn.tsx')).toContain('flex-1 min-w-0');
   });
 });
 

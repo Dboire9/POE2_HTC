@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
 import { Button } from '../../components/ui/button';
+import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
+import { modSourceLabel } from '../../lib/engineMap';
 import {
   readPastedItem, itemModsFrom, isSettled, NO_CHOICES,
   type PasteChoices, type PasteReading, type PasteRow,
@@ -37,22 +39,43 @@ const withSplit = (c: PasteChoices, key: string): PasteChoices => {
 const withEntry = <V,>(m: ReadonlyMap<string, V>, key: string, v: V): Map<string, V> =>
   new Map(m).set(key, v);
 
+/**
+ * The modifiers a line could be, in words. Two can carry the same words (and source), and then only a number
+ * tells them apart: the data's own ids are not words the game shows.
+ */
+function choiceWords(data: PatchData, ids: readonly string[]): ReadonlyMap<string, string> {
+  const plain = ids.map((id) => {
+    const m = data.mods.get(id);
+    if (!m) return 'unknown modifier';
+    const source = m.source === 'perfect_essence' ? 'perfect' : m.source;
+    return `${m.type === 'prefix' ? 'Prefix' : 'Suffix'} · ${(m.text ?? '').replace(/\n/g, ' / ')}${modSourceLabel(source)}`;
+  });
+  return new Map(ids.map((id, i) => {
+    const same = plain.filter((w) => w === plain[i]).length;
+    const nth = plain.slice(0, i + 1).filter((w) => w === plain[i]).length;
+    return [id, same > 1 ? `${plain[i]} (${nth} of ${same})` : plain[i]!];
+  }));
+}
+
+const tierName = (display: number): string => (display === 1 ? 'best tier' : `tier ${display}`);
+
 /** One read line: what it resolved to, and any question left on it. */
 const Row: React.FC<{
   row: PasteRow; data: PatchData; onChoose: (c: (prev: PasteChoices) => PasteChoices) => void;
 }> = ({ row, data, onChoose }) => {
   const settled = isSettled(row);
+  const words = choiceWords(data, row.modIds);
   return (
     <li className={`rounded border px-2 py-1.5 ${settled ? 'border-border/60' : 'border-info/60 bg-info/5'}`}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-mono text-xs">{row.lines.join(' / ')}</span>
-        {row.fractured && <span className="text-xs text-info">🔒 fractured</span>}
-        {row.desecrated && <span className="text-xs text-muted-foreground">💀 desecrated</span>}
+        <span className="min-w-0 break-words text-sm">{row.lines.join(' / ')}</span>
+        {row.fractured && <Chip text="fractured" tone="good" />}
+        {row.desecrated && <Chip text="desecrated" />}
         {/* Above anything the mod can roll. Saying so is the difference between "your best mod" and
             a line the app appears not to understand. */}
         {row.sanctified && (
           <span className="inline-flex items-center gap-1 text-xs text-info">
-            <span>✨ sanctified · best tier</span>
+            <span>sanctified · best tier</span>
             <InfoTip label="About sanctified" className="-my-[5px]">
               Sanctified: this rolled higher than the modifier can normally reach, so it is read as the best tier.
             </InfoTip>
@@ -62,24 +85,20 @@ const Row: React.FC<{
 
       <div className="mt-1 flex flex-wrap items-center gap-2">
         {row.modIds.length > 1 ? (
-          <label className="flex items-center gap-1 text-xs text-info">
-            <span>Which mod?</span>
+          <label className="flex min-w-0 max-w-full items-center gap-1 text-xs text-info">
+            <span className="shrink-0">Which modifier?</span>
             <select
-              className={selectCls}
+              className={`${selectCls} max-w-full min-w-0`}
               value={row.modId ?? ''}
               onChange={(e) => onChoose((p) => ({ ...p, modId: withEntry(p.modId, row.key, e.target.value) }))}
             >
               <option value="">— pick one —</option>
-              {row.modIds.map((id) => (
-                <option key={id} value={id}>
-                  {data.mods.get(id)?.type === 'prefix' ? 'prefix' : 'suffix'} · {id.split('/').at(-1)}
-                </option>
-              ))}
+              {row.modIds.map((id) => <option key={id} value={id}>{words.get(id)}</option>)}
             </select>
           </label>
         ) : (
           <span className="text-xs text-muted-foreground">
-            {row.side ?? '—'} · {row.modId?.split('/').at(-1) ?? 'not in this base’s pools'}
+            {row.side ? (row.side === 'prefix' ? 'Prefix' : 'Suffix') : 'not one this base can roll'}
           </span>
         )}
 
@@ -93,12 +112,12 @@ const Row: React.FC<{
             >
               <option value="">— pick one —</option>
               {row.tiers.map((t) => (
-                <option key={t.display} value={t.display}>T{t.display} · {t.name}</option>
+                <option key={t.display} value={t.display}>{`${tierName(t.display)} · ${t.name}`}</option>
               ))}
             </select>
           </label>
         ) : row.tierDisplay !== undefined && (
-          <span className="text-xs text-muted-foreground">T{row.tierDisplay}</span>
+          <span className="text-xs text-muted-foreground">{tierName(row.tierDisplay)}</span>
         )}
 
         {row.canSplit && (
@@ -107,7 +126,7 @@ const Row: React.FC<{
             onClick={() => onChoose((p) => withSplit(p, row.key))}
             className="text-xs underline text-info hover:text-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           >
-            these are two separate mods
+            these are two separate modifiers
           </button>
         )}
       </div>
@@ -130,8 +149,16 @@ const PasteItem: React.FC<{
    * item holds that the plan would not see, and so the wrong place in the plan.
    */
   requireSettled?: boolean;
-}> = ({ data, onApply, inputId = 'paste-item', applyLabel = 'Use this item', applyNote, requireSettled = false }) => {
-  const [open, setOpen] = useState(false);
+  /** The box itself, with no line to open it: where pasting is the first thing to do. */
+  bare?: boolean;
+  /** The words of the line that opens it. */
+  label?: string;
+}> = ({
+  data, onApply, inputId = 'paste-item', applyLabel = 'Use this item', applyNote, requireSettled = false,
+  bare = false, label = 'Paste your item',
+}) => {
+  const [opened, setOpen] = useState(false);
+  const open = bare || opened;
   const [text, setText] = useState('');
   const [choices, setChoices] = useState<PasteChoices>(NO_CHOICES);
 
@@ -161,28 +188,28 @@ const PasteItem: React.FC<{
   };
 
   return (
-    <div className="rounded-md border border-border">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
-        aria-expanded={open}
-      >
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          📋 Paste your item
-        </span>
-        <span aria-hidden="true" className="text-xs text-muted-foreground">{open ? '▾' : '▸'}</span>
-      </button>
+    <div className={bare ? undefined : 'rounded-md border border-border'}>
+      {!bare && (
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="w-full flex min-h-10 items-center justify-between gap-2 px-3 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+          aria-expanded={open}
+        >
+          <span className="font-medium">{label}</span>
+          <span aria-hidden="true" className="text-muted-foreground">{open ? '▾' : '▸'}</span>
+        </button>
+      )}
 
       {open && (
-        <div className="px-3 pb-3 space-y-2 border-t border-border pt-2">
-          <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+        <div className={bare ? 'space-y-2' : 'px-3 pb-3 space-y-2 border-t border-border pt-2'}>
+          <p className="text-xs text-muted-foreground">
             <span>
-              In game, hover the item and press <strong>Ctrl+Alt+C</strong> (or Ctrl+C), then paste it below.
-            </span>
-            <InfoTip label="Why Ctrl+Alt+C">
+              In game, hover your item, press <strong>Ctrl+Alt+C</strong>, then paste here.
+            </span>{' '}
+            <InfoTip label="Why Ctrl+Alt+C" className="align-middle">
               Ctrl+Alt+C includes each modifier’s tier and whether it’s a prefix or a suffix, which saves you
-              answering that here.
+              answering that here. Plain Ctrl+C works too.
             </InfoTip>
           </p>
           <label htmlFor={inputId} className="sr-only">Paste your item’s text from the game</label>
@@ -190,7 +217,7 @@ const PasteItem: React.FC<{
             id={inputId}
             value={text}
             onChange={(e) => { setText(e.target.value); setChoices(NO_CHOICES); }}
-            rows={5}
+            rows={bare ? 4 : 5}
             placeholder={'Item Class: Helmets\nRarity: Rare\n…'}
             className="w-full rounded-md border border-input bg-background p-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
           />
@@ -205,8 +232,7 @@ const PasteItem: React.FC<{
             <>
               <p className="text-xs">
                 <strong>{reading.baseName || '(no name)'}</strong>
-                {reading.baseId && <span className="text-muted-foreground"> · {reading.baseId}</span>}
-                {reading.level !== undefined && <span className="text-muted-foreground"> · ilvl {reading.level}</span>}
+                {reading.level !== undefined && <span className="text-muted-foreground"> · item level {reading.level}</span>}
                 {reading.rarity && <span className="text-muted-foreground"> · {reading.rarity}</span>}
                 {reading.advanced && <span className="text-good"> · tiers included</span>}
               </p>
@@ -237,7 +263,7 @@ const PasteItem: React.FC<{
               )}
               {mods && mods.dropped > 0 && (
                 <p className="text-xs text-info">
-                  {mods.dropped} over what an item holds, left off — check the grouping above.
+                  {`${mods.dropped} more than an item holds, left off: check the grouping above.`}
                 </p>
               )}
 
@@ -257,8 +283,8 @@ const PasteItem: React.FC<{
                     {!canApply ? 'Can’t use this one — see above.'
                       : applyNote !== undefined ? applyNote
                       : unsettled > 0
-                        ? `${mods!.prefixes.length + mods!.suffixes.length} mods ready · ${unsettled} unanswered, left off`
-                        : `${mods!.prefixes.length} prefixes, ${mods!.suffixes.length} suffixes · replaces what’s on the tab`}
+                        ? `${mods!.prefixes.length + mods!.suffixes.length} modifier${mods!.prefixes.length + mods!.suffixes.length === 1 ? '' : 's'} ready · ${unsettled} unanswered, left off`
+                        : `${mods!.prefixes.length} prefix${mods!.prefixes.length === 1 ? '' : 'es'}, ${mods!.suffixes.length} suffix${mods!.suffixes.length === 1 ? '' : 'es'} · replaces what’s on the tab`}
                   </span>
                 )}
               </div>

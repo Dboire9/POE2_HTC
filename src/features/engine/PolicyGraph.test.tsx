@@ -266,7 +266,7 @@ describe('a step into the goal', () => {
       { restartCost: 0, solver: 'policy', spare: { prefixes: 1, suffixes: 0 } });
     render(<RouteSteps result={wand} />);
     const steps = within(screen.getByRole('list', { name: 'The steps' })).getAllByRole('listitem');
-    const filler = steps.find((li) => li.textContent!.includes('fills the free prefix'))!;
+    const filler = steps.find((li) => li.textContent.includes('fills the free prefix'))!;
     expect(filler).toHaveTextContent(/Essence of .+fills the free prefix.*makes the item Rare/);
     expect(filler).not.toHaveTextContent(/unwanted/);
   });

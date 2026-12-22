@@ -60,8 +60,8 @@ describe('Quick odds — a bone that replaces the sacrifice', () => {
     // The Liege's prefixes are D1 and D2: 1/2 a draw, 1 − (1/2)³ = 0.875.
     expect(rows[2]!.prob).toBeCloseTo(0.875, 12);
     expect(rows.map((r) => r.cost)).toEqual([10, 15, 22]);
-    expect(rows[0]!.detail).toBe('removes one random mod — odds it’s A, then offers 3 mods — the odds one of them is D1');
-    expect(rows[1]!.detail).toBe('removes one random prefix — odds it’s A, then offers 3 mods — the odds one of them is D1');
+    expect(rows[0]!.detail).toBe('removes one random modifier — odds it’s A, then offers 3 modifiers — the odds one of them is D1');
+    expect(rows[1]!.detail).toBe('removes one random prefix — odds it’s A, then offers 3 modifiers — the odds one of them is D1');
     expect(rows[2]!.detail).toBe(`${rows[1]!.detail}, from the Liege’s carved pool`);
   });
 
@@ -83,7 +83,7 @@ describe('Quick odds — a bone that replaces the sacrifice', () => {
     for (const remove of ['P1', 'S1', 'Q', undefined]) {
       const rows = bones(prefixFull, remove);
       expect(rows.map((r) => r.label)).toEqual(['Desecration', 'Desecration + Omen of the Liege']);
-      expect(rows.map((r) => r.reason)).toEqual(Array(2).fill('the prefix side is full — pick a prefix to sacrifice'));
+      expect(rows.map((r) => r.reason)).toEqual(Array(2).fill('the prefix side is full — pick a prefix to remove'));
       expect(rows.every((r) => !r.feasible)).toBe(true);
     }
   });

@@ -4,6 +4,24 @@ import { exactExalts, formatIn, pickUnit, type Rates } from '../../lib/currency'
 import { InfoTip } from '../../components/ui/info-tip';
 
 /**
+ * How far this item gets you: what it saves against a bare base, or null when nothing may be claimed
+ * (an unsettled solve, a bare start, no baseline).
+ */
+export function itemWorth(markov: EngineMarkovResult): { readonly worth: number; readonly share: number } | null {
+  const bare = markov.bareCost;
+  if (bare === undefined || markov.bound !== 'exact') return null;
+  const start = markov.nodes.find((n) => n.isStart);
+  const bareStart = start !== undefined && start.present.length === 0 && start.blocked.length === 0
+    && start.junkPrefixes === 0 && start.junkSuffixes === 0;
+  if (bareStart || bare <= 0) return null;
+  const worth = bare - markov.expectedCost;
+  return { worth, share: worth / bare };
+}
+
+/** "18.2%", and "under 0.1%" rather than a share rounded away. */
+export const shareWords = (share: number): string => `${share < 0.001 ? 'under 0.1' : (share * 100).toFixed(1)}%`;
+
+/**
  * What the item you are holding is actually worth to this craft.
  *
  * "I have four of the six, I just need two more" feels two-thirds done. Measured on a 6-target T2
@@ -30,32 +48,26 @@ import { InfoTip } from '../../components/ui/info-tip';
  * "1,733 div" — the side-by-side conversion `pickUnit` exists to spare them.
  */
 export const ItemWorth: React.FC<{ markov: EngineMarkovResult; rates?: Rates }> = ({ markov, rates }) => {
-  const bare = markov.bareCost;
-  if (bare === undefined || markov.bound !== 'exact') return null;
-  const start = markov.nodes.find((n) => n.isStart);
-  const bareStart = start !== undefined && start.present.length === 0 && start.blocked.length === 0
-    && start.junkPrefixes === 0 && start.junkSuffixes === 0;
-  if (bareStart || bare <= 0) return null;
-
-  const worth = bare - markov.expectedCost;
-  const share = worth / bare;
+  const found = itemWorth(markov);
+  if (!found) return null;
+  const { worth, share } = found;
   const unit = pickUnit(markov.expectedCost, rates); // the headline's own choice, via formatBoundedCost
   return (
     // One line: the share and the saving on screen, the why behind the ⓘ (2026-12-15).
-    <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+    <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
       {worth > 0 ? (
         <>
           <strong className="text-foreground">
-            Your item has done {share < 0.001 ? 'under 0.1' : (share * 100).toFixed(1)}% of this craft
+            Your item has done {shareWords(share)} of this craft
           </strong>
           <span>· saves <span title={exactExalts(worth)}>{formatIn(unit, worth)}</span></span>
           <InfoTip label="About how far along your item is">
             <p>
-              Saved against the same base carrying none of these mods. The rest is in what you still need:
-              cost is back-loaded, because every mod already on the item leaves fewer open slots for the next
+              Saved against the same base carrying none of these modifiers. The rest is in what you still need:
+              cost is back-loaded, because every modifier already on the item leaves fewer open slots for the next
               one to land in.
             </p>
-            <p><strong>Counting mods overstates how far along you are.</strong></p>
+            <p><strong>Counting modifiers overstates how far along you are.</strong></p>
           </InfoTip>
         </>
       ) : (
@@ -63,8 +75,8 @@ export const ItemWorth: React.FC<{ markov: EngineMarkovResult; rates?: Rates }> 
           <strong className="text-foreground">Your item is behind a clean start</strong>
           <span>· costs <span title={exactExalts(-worth)}>{formatIn(unit, -worth)}</span> more</span>
           <InfoTip label="Why your item is behind">
-            More than the same base carrying none of these mods, because what you do not want has to come off
-            first, and an Annulment takes a mod at random rather than the one you picked.
+            More than the same base carrying none of these modifiers, because what you do not want has to come off
+            first, and an Annulment takes a modifier at random rather than the one you picked.
           </InfoTip>
         </>
       )}

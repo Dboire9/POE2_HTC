@@ -323,12 +323,10 @@ export function useLabCraft(engine: Engine | null) {
   // while an essence is in the craft (essence needs Magic, a fracture forces a Rare start); unlocking is
   // always allowed so the user can resolve the conflict.
   //
-  // ONE per base, so marking a second clears the first — the Fracturing Orb's own text: it locks "a
-  // random modifier" and "cannot be used on Fractured items", so a second is unreachable in game. The
-  // Item tab enforces the same cap on the item you hold.
+  // As many as the base really has: a Forgemark reveal fractures every mark at once (a Fracturing Orb, one).
   const toggleFractured = (modId: string) => {
     if (!fractured.has(modId) && regularEssenceUsed) return;
-    setFractured((f) => (f.has(modId) ? new Set<string>() : new Set([modId])));
+    setFractured((f) => { const n = new Set(f); if (n.has(modId)) n.delete(modId); else n.add(modId); return n; });
   };
   // Pin a target as non-negotiable so the budget search never relaxes/swaps/drops it.
   const togglePinned = (modId: string) =>

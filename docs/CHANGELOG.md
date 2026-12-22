@@ -42,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An item can hold several fractured modifiers.** A Forgemark reveal can lock two or more, but marking a second
+  one 🔒 cleared the first, and a shared link kept only one, so an item ready for the essence cycle could only be
+  pasted. Both pickers and links now keep every one you mark.
+- **The FAQ says what the site sends.** It said nothing is sent. Visit counts, error reports and the feedback you
+  send yourself are; your crafts are still worked out in your browser.
 - **A desecrated modifier needs item level 65, with a boss omen too.** Below that level, every tab priced a
   boss-omened bone the game would never let land it. Quick currency check now says "it needs item level 65".
 - **One crafted modifier per item, checked at every step.** An Alloy or Perfect Essence could be planned on an

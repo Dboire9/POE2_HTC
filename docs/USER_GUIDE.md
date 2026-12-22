@@ -198,8 +198,8 @@ The app routes accordingly, and tells you when a mod is out of reach rather than
     that modifier as a target can come out cheaper than leaving the position free.
 - **Fractured** — mark a mod as fractured if it's already locked on your base. A fractured mod can't be
   removed or rerolled, so this changes the whole route; the planner starts from a Rare rather than white.
-  **One per item**: a Fracturing Orb locks a single random modifier and can't be used on an item that
-  already has one, so marking a second releases the first.
+  Mark every one the base has: a Fracturing Orb locks one modifier, a [Forgemark](#forgemarks) reveal can lock
+  several.
 - **Pin** — pin a target as non-negotiable so budget mode may not relax it. Only relevant with a budget.
 
 ### 4. Find plans
@@ -493,8 +493,8 @@ same **Search on trade**.
 
 ## I have an item
 
-Enter the base, the item level, the rarity, and the mods currently on it. Then pick one of two
-sub-modes.
+Enter the base, the item level, the rarity, and the mods currently on it, or let **Paste your item** read them:
+in game, hover the item, press Ctrl+Alt+C and paste. Then pick one of two sub-modes.
 
 **Give each mod the tier it is actually rolled at.** Every mod you add to your item carries a tier
 selector, and it defaults to T1 — so an item entered without touching them is described as better than
@@ -511,7 +511,7 @@ orbs are allowed to touch — so leaving them off doesn't just lose detail, it g
 
 | | What it means |
 |---|---|
-| **🔒 Fractured** | Locked on the item. Never removed, never re-rolled, and excluded from what an Annulment, Chaos or Essence can take at random — which *raises* the odds those orbs hit something you did want gone. An item holds **one**: a Fracturing Orb needs an unfractured item, so marking a second here clears the first |
+| **🔒 Fractured** | Locked on the item. Never removed, never re-rolled, and excluded from what an Annulment, Chaos or Essence can take at random — which *raises* the odds those orbs hit something you did want gone. Mark every one your item has: a Fracturing Orb locks one modifier, a [Forgemark](#forgemarks) reveal can lock several |
 | **💀 Desecrated** | A Desecration placed this mod. The flag follows the **mod, not the pool** — a bone that happened to place an ordinary mod flags it just the same. While an item carries a flagged mod the Well of Souls won't touch it again, so removing that mod is what buys you a second Desecration |
 
 Neither is guesswork you should skip. A fractured mod you didn't mark will be planned as though it
@@ -1071,9 +1071,9 @@ slot:
 
 You don't have to ask for it: the true expected cost plays it wherever it is cheapest. It can also set it up:
 one [Forgemark](#forgemarks) that marks two unwanted modifiers on that side leaves the two fractured ones. For
-that, add **Any prefix** (or **Any suffix**) twice to your target, so the junk may stay. [Craft along](#craft-along) follows it move by move. The app only
-plays the loop when nothing else crafted (Essence, Perfect Essence or Alloy) is on the item or in your target,
-because an item holds one crafted modifier.
+that, add **Any prefix** (or **Any suffix**) twice to your target, so the junk may stay. [Craft along](#craft-along) follows it move by move. The loop's
+Alloy adds a crafted modifier and an item holds one, so the app doesn't play it when your target includes a
+crafted modifier (Essence, Perfect Essence or Alloy) or the item holds one on the other side, or a fractured one.
 
 ### Runes
 
@@ -1130,8 +1130,10 @@ including in the policy solver's state space.
 
 **Do I need to install anything?** No. It's a web page.
 
-**Does it send my data anywhere?** No. The engine runs in your browser; the only network request is
-loading the page and its data files.
+**Does it send my data anywhere?** Your crafts are worked out in your browser, not on a server. The site does
+send three things: visit counts (Vercel Web Analytics); when something breaks, an error report with a recording
+of what was on the page, and page-load timings from about one visit in ten (Sentry); and what you type under
+**Rate the app** or **What next**, when you press Send.
 
 **Which patch does it model?** Path of Exile 2 1.0.0 (Conquerors of Wraeclast). Some of its odds are estimates for now — see [Where the numbers come from](#where-the-numbers-come-from).
 

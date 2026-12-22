@@ -166,18 +166,10 @@ export function useItemCraft() {
     [prefixes, suffixes],
   );
   /**
-   * Toggle a mod's fractured lock. **At most one per item**, so marking a second clears the first.
-   *
-   * This is a GAME RULE, and it comes from the Fracturing Orb's own text in the RePoE dump rather than
-   * from anyone's recollection: *"Fracture a random modifier on a rare item with at least 4 modifiers,
-   * locking it in place"*, and — the half that caps it — *"Cannot be used on Fractured items."* One orb
-   * fractures one mod, and it refuses an item that already carries one, so two is unreachable. The orb
-   * is the only fracture source in the dump (`CurrencyFractureRare`; the Shard combines into it, and
-   * `Fractured Fossil` is a PoE1 leftover).
-   *
-   * Clearing rather than refusing, the same way `toggleDesecrated` handles the one-carved-mod rule: a
-   * player fixing a mistake wants the new mark to take, not a control that goes dead with no reason
-   * given.
+   * Toggle a mod's fractured lock. **As many as the item really has.** A Fracturing Orb locks one and
+   * refuses an item that already has one, but a Forgemark reveal fractures every mark at once, so an item
+   * can hold several — two on a side is what the essence cycle is played on. Until 2026-12-22 a second
+   * mark cleared the first, and such an item could only be pasted, never entered.
    *
    * NOT gated on "at least 4 modifiers", which is a rule about APPLYING the orb, not about the item
    * afterwards — annul a fractured 4-mod Rare down to two and the fracture stays. Enforcing it here
@@ -185,8 +177,7 @@ export function useItemCraft() {
    */
   const toggleFractured = (modId: string) => {
     const on = !fracturedIds.has(modId);
-    const set = (l: readonly ItemModInput[]) => l.map((x) => (
-      x.modId === modId ? { ...x, fractured: on } : { ...x, fractured: false }));
+    const set = (l: readonly ItemModInput[]) => l.map((x) => (x.modId === modId ? { ...x, fractured: on } : x));
     setPrefixes(set);
     setSuffixes(set);
     setPlan(null);

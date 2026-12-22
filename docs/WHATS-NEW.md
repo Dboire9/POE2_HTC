@@ -58,14 +58,14 @@ The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the r
 ### Plan a craft from a white base
 
 Pick a base, an item level, and the mods you want — with a tier on each, or "any tier" if you'll take
-what you get. You get a list of routes, cheapest first:
+what you get. Under the true expected cost you get a list of step-by-step routes:
 
 - every step named, in order, with the orb to buy and the odds that step lands
-- what one attempt costs, and what the whole thing is expected to cost
-- how many attempts it's likely to take
+- the chance one attempt lands the whole item, likeliest route first
+- what one run costs
 
-The routes are a genuine trade, not a ranking of one answer. The cheapest is usually a grind; the
-surest costs more per attempt but fewer of them. Pick the row that matches how much of your evening
+The routes are a genuine trade, not a ranking of one answer. The cheapest per run is usually a grind; the
+likeliest costs more per run but takes fewer of them. Pick the row that matches how much of your evening
 you want to spend.
 
 ### Work out the best move on an item you already hold
@@ -75,9 +75,8 @@ two different questions:
 
 - **Quick currency check:** "if I slam this right now, what happens?" Name a mod to add and/or one
   you'd sacrifice, and get the exact odds a *single* orb does what you asked, with what it costs.
-  Covers Exalted, Chaos, Augmentation, Regal and Annulment — plus Annulment with an Omen of Light
-  when the mod you'd sacrifice is a desecrated one. Bones and essences aren't in this list yet; ask
-  for them through the full planner below.
+  Covers the orbs at every strength, bones, Essences, Perfect Essences, Alloys, Forgemarks and
+  Annulment with an Omen of Light. The guide has [the whole list](USER_GUIDE.md#quick-currency-check).
 - **Full plan to a target:** the same route list as above, but costed from *your* item rather than
   from a blank base, so it never proposes throwing away the good mods you already have.
 
@@ -177,12 +176,9 @@ Stated plainly, because a tool that hides its limits wastes your money:
 - **Charms and jewels aren't supported.** Both are built differently from ordinary gear in the game's
   own data, so neither fits the three-prefix/three-suffix rare this plans for.
 - **Recombinators aren't modelled.** They're a different mechanic, not a missing orb.
-- **One number rests on an assumption:** how often a Desecration produces a carved modifier. It isn't
-  published anywhere, so it was measured from 40 bone offerings on a single base. Any plan that uses a
-  Desecration *without* a boss omen says so on screen and marks those odds as an estimate — everything
-  else is exact. If you use bones, [we'd like your counts](https://github.com/Dboire9/POE2_HTC/issues).
-- **"Plan from scratch" can't target a Perfect-Essence-only mod.** Use the *I have an item* tab, which
-  handles them fully.
+- **Some odds are estimates, and the app marks them on screen.** How often a Desecration without a boss omen
+  produces a carved modifier isn't published anywhere: it was measured from 40 bone offerings on a single base.
+  And some 1.0.0 modifier weights aren't published yet, so they are inferred. If you use bones, [we'd like your counts](https://github.com/Dboire9/POE2_HTC/issues).
 
 The full inventory of what the app claims and what enforces each claim is in
 [copy-audit.md](copy-audit.md).

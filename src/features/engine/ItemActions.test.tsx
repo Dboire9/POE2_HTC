@@ -740,15 +740,14 @@ describe('ItemActions — have it, have it too low, or need it', () => {
   });
 });
 
-// ── One fractured modifier per item ──────────────────────────────────────────
-// A GAME RULE, from the Fracturing Orb's own text in the RePoE dump: it locks "a random modifier on a
-// rare item with at least 4 modifiers" and "cannot be used on Fractured items". One orb, one mod, and
-// it refuses an item that already carries one — so two is unreachable, and the builder let you mark
-// every mod on the item.
-describe('ItemActions — an item holds one fractured mod', () => {
+// ── Several fractured modifiers on an item ───────────────────────────────────
+// A Fracturing Orb locks one, a Forgemark reveal fractures every mark at once: the builder takes as many as
+// the item really has. A second mark cleared the first until 2026-12-22, so an essence-cycle item (two on a
+// side) could not be entered.
+describe('ItemActions — an item can hold several fractured mods', () => {
   const lock = (text: RegExp) => screen.getByLabelText(new RegExp(`Fractured \\(locked on the item\\): ${text.source}`));
 
-  it('marking a second clears the first', async () => {
+  it('marking a second keeps the first', async () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(builderButton(/Normal Prefix/));
@@ -758,8 +757,7 @@ describe('ItemActions — an item holds one fractured mod', () => {
 
     await user.click(lock(/Normal Suffix/));
     expect(lock(/Normal Suffix/)).toHaveAttribute('aria-pressed', 'true');
-    // …and the first is released rather than both being locked.
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'false');
+    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('still lets you unmark the one you have', async () => {
@@ -771,16 +769,14 @@ describe('ItemActions — an item holds one fractured mod', () => {
     expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'false');
   });
 
-  // The rule has to be visible, not just enforced — a control that silently undoes your last click is
-  // indistinguishable from a broken one.
-  it('says why on screen', async () => {
+  it('says to mark every one the item has', async () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(builderButton(/Normal Prefix/));
     await user.click(lock(/Normal Prefix/));
-    expect(screen.getByText('🔒 locked, one per item')).toBeInTheDocument();
+    expect(screen.getByText('🔒 locked')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'About fractured mods' }));
-    expect(screen.getByRole('note', { name: 'About fractured mods' })).toHaveTextContent(/can.t be used on an item that already has one/i);
+    expect(screen.getByRole('note', { name: 'About fractured mods' })).toHaveTextContent(/Mark every one your item has/i);
   });
 });
 

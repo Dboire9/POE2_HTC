@@ -683,14 +683,13 @@ describe('EngineLab — a slot with alternatives', () => {
   });
 });
 
-// ── One fractured modifier per base ──────────────────────────────────────────
-// The same game rule the Item tab enforces, from the Fracturing Orb's own text: it locks "a random
-// modifier" and "cannot be used on Fractured items". The Lab let you mark every target as already
-// fractured, which describes a base that cannot exist.
-describe('EngineLab — a base holds one fractured mod', () => {
+// ── Several fractured modifiers on a base ────────────────────────────────────
+// A Fracturing Orb locks one, a Forgemark reveal fractures every mark at once: the picker takes as many as
+// the base really has. A second mark cleared the first until 2026-12-22.
+describe('EngineLab — a base can hold several fractured mods', () => {
   const lock = (name: RegExp) => screen.getByLabelText(new RegExp(`Fractured on the base: ${name.source}`));
 
-  it('marking a second clears the first', async () => {
+  it('marking a second keeps the first', async () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
@@ -700,7 +699,7 @@ describe('EngineLab — a base holds one fractured mod', () => {
 
     await user.click(lock(/Normal Suffix/));
     expect(lock(/Normal Suffix/)).toHaveAttribute('aria-pressed', 'true');
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'false');
+    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('still releases the one you have', async () => {

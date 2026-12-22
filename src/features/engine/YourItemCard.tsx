@@ -156,15 +156,15 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
             )}
             {fracturedIds.size > 0 && (
               <span className="inline-flex items-center gap-1.5">
-                <span>🔒 locked, one per item</span>
+                <span>🔒 locked</span>
                 <InfoTip label="About fractured mods">
                   <p>
                     Fractured mods are locked — the planner keeps them, never removes them, and they’re excluded
                     from what an Annulment / Chaos / Essence can randomly remove (so those odds go up).
                   </p>
                   <p>
-                    An item holds <strong>one</strong>: a Fracturing Orb locks a random modifier and can’t be
-                    used on an item that already has one, so marking a second here clears the first.
+                    Mark every one your item has: a Fracturing Orb locks one modifier, a Forgemark reveal can
+                    lock several.
                   </p>
                 </InfoTip>
               </span>

@@ -25,7 +25,10 @@ const FIXTURE = join(import.meta.dirname, '__fixtures__', 'pre-split-markov.json
 
 /** Everything in the result, as JSON: Maps and Sets as entry lists, typed arrays as plain arrays. */
 function fingerprint(r: MarkovResult, events: MarkovProgress[]): unknown {
-  const json = JSON.stringify({ r, events }, (_k, v: unknown) => {
+  const json = JSON.stringify({ r, events }, (k, v: unknown) => {
+    // Added to `ObstacleMasks` on 2026-12-22, after the recording: with it left out, every craft below is
+    // still byte-identical, so no answer moved.
+    if (k === 'onPrefix') return undefined;
     if (v instanceof Map) return { map: [...v.entries()] };
     if (v instanceof Set) return { set: [...v] };
     if (ArrayBuffer.isView(v)) return { typed: Array.from(v as unknown as ArrayLike<number>) };

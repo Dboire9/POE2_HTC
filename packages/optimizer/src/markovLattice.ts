@@ -82,7 +82,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
    * solve reported the target unreachable. Filtering the lattice instead has both properties for free:
    * it can only ever name states that exist, and it accepts any one member per slot.
    *
-   * `isAccepting` still demands zero blocked and Rare, and no more junk than `spare` allows, so this is
+   * `isAccepting` still demands every slot met and Rare, and no more junk than `spare` allows, so this is
    * the same standard of "finished" as before — with every slot a singleton and no free slots it
    * reproduces the old set exactly, which the test suite asserts against a from-white craft.
    */
@@ -110,7 +110,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   // one to draw as "the item you're aiming at".
   const bareGoal = (k: StateKey): boolean => {
     const s = decodeState(k);
-    return s.flagged === FLAG_NONE && s.jp === 0 && s.js === 0;
+    return s.flagged === FLAG_NONE && s.blocked === 0 && s.jp === 0 && s.js === 0;
   };
   const keys = [...goalKeys];
   const goalKey = keys.find(bareGoal) ?? keys.find((k) => decodeState(k).flagged === FLAG_NONE) ?? keys[0]!;

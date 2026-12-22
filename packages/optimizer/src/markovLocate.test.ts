@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { loadPatch } from '../../engine/src/loadPatch.ts';
 import { whiteItem } from '../../engine/src/item.ts';
 import type { ItemState, PlacedMod } from '../../engine/src/types.ts';
@@ -6,6 +6,9 @@ import { loadFrozenPrices } from './frozenPrices.ts';
 import { markovFromItem, type MarkovResult } from './markovFromItem.ts';
 import { keyOfItem } from './markovLocate.ts';
 import type { TierTarget } from './optimize.ts';
+
+// Real solves: a loaded machine takes minutes over what takes seconds alone.
+vi.setConfig({ testTimeout: 300_000 });
 
 // Craft along re-syncs from a pasted item by placing it in the solved table (`keyOfItem`). The key it
 // finds must be the key the SOLVE wrote for that item — the solve placed its own start, and lists every

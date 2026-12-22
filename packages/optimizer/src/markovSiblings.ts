@@ -96,5 +96,6 @@ export function resolveSiblings(
     list.push({ mods: mods.map((mod) => ({ mod, minIndex: 0 })), type, fractured: false, obstacle: true });
     sameSide.push([]);
   }
-  return { list, obstacles: { prefix, suffix }, sameSide, blocks };
+  const onPrefix = list.reduce((m, t, i) => (t.type === 'prefix' ? m | bit(i) : m), 0);
+  return { list, obstacles: { prefix, suffix, onPrefix }, sameSide, blocks };
 }

@@ -76,6 +76,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Quick currency check gives the real reason in five more cases**: a fractured sacrifice, a Chaos whose new
   modifier needs a higher item level, a Regal, a Perfect Essence, and an Ancient bone.
 - **An Essence-only target on a Magic item you hold** no longer reads as "needs a Magic item" in step routes.
+- **A low roll of an alternative you no longer need can stay in a free slot.** A Ring with Strength at tier 1, a
+  free suffix, and Dexterity (its alternative) at a low tier read as 569 ex away from finished; it is finished.
+- **Adding an Essence as an alternative no longer raises the cost.** It stopped the plan from using the cheaper
+  Essence that gives the slot's other modifier: a Bow's Physical Damage went from 32 to 39 ex.
 
 ### Removed
 

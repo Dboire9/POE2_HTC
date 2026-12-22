@@ -992,6 +992,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   suffix). Nothing validates `spare` against the item's limits, deliberately: an over-cap free slot is
   inert because `enumerateStates` never emits the state. The PICKER refuses it anyway (`roomOnSide`),
   because inert-and-silent is the wrong answer to a player who just added something.
+  **"Zero `blocked`" was wrong for an alternative whose slot is already met** (2026-12-22). A Ring wanting
+  Strength or Dexterity T3 with one free suffix, held with Strength T1: finished with that suffix empty or
+  holding Dexterity T1, and 569.5 ex away with Dexterity T9. A blocked bit in a met slot now counts against the
+  free slots of its side (`ObstacleMasks.onPrefix`); in an unmet slot the slot test refuses it, as before.
   **`optimizePareto` does not read it and that is not a bug** — a fixed sequence names a mod at every
   step, so an "anything" step costs an orb and absorbs nothing, and a miss on a named step is still a
   miss. `optimizeFromItem` DOES: which junk to leave is chosen before any orb is spent, so it becomes

@@ -72,8 +72,9 @@ export function essenceTwinOf(
  *
  * Nothing is added to a craft that can spend no crafted modifier on a twin: one whose slots already
  * need as many crafted mods as the base holds (an Essence or Perfect Essence the player named), and one
- * holding a crafted mod already. A slot that already names a crafted candidate gets no twin either —
- * the player has said which essence they mean. Targets keep their order; twins follow, and an unslotted
+ * holding a crafted mod already. A slot that names an Essence among its alternatives still gets the twins
+ * of its rolled ones: refusing them made an added alternative cost MORE (a Bow's Physical Damage T4, 31.79
+ * ex alone and 39.12 ex with an Essence offered beside it, 2026-12-22). Targets keep their order; twins follow, and an unslotted
  * target is given a slot id so its twin can share it.
  */
 export function withEssenceTwins(
@@ -88,9 +89,8 @@ export function withEssenceTwins(
   const out: TierTarget[] = targets.map((t) => (t.slot === undefined ? { ...t, slot: next++ } : t));
   const twins: TierTarget[] = [];
   for (const g of groups) {
-    if (g.some(crafted)) continue;
     const slot = out[g[0]!]!.slot!;
-    const seen = new Set<string>();
+    const seen = new Set(g.map((i) => targets[i]!.modId));
     for (const i of g) {
       const t = targets[i]!;
       const twin = essenceTwinOf(data, base, resolveMod(data, t.modId), t.minTierIndex ?? 0, itemLevel, available);

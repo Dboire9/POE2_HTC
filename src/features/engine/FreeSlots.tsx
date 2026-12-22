@@ -122,7 +122,7 @@ export const FreeSlotNote: React.FC<{ readonly spare: Spare; readonly fromWhite:
         <InfoTip label="About free slots">
           A <strong>free slot</strong> is one the craft may finish with anything in — or with nothing: you can
           always <strong>Exalt</strong> (or <strong>Desecrate</strong>) afterwards to fill it, and whatever
-          lands counts.
+          lands counts. The plan never uses an Essence just to fill it, which can be cheaper.
         </InfoTip>
       </span>
       {/* A planner limit, so a chip that stays on screen with the reason in its ⓘ. */}

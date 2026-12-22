@@ -1665,6 +1665,8 @@ says the default tolerance reads low:
   1e-12 596.1716101257705, seeded 596.1719573402944 `exact` — old composition and new alike, at the
   default tolerance and at 1e-9. The Rings counterpart: all three solves 571.8968783865325, value
   iteration 571.8968783888877.
+- **A held item, 1.0% high** (2026-12-22). A Belt held as an empty Rare, Flask Charges T5 and Life Regeneration T1:
+  the Item tab says 808,165 `exact`, and the from-white solve prices that same item at 799,845, also `exact`.
 - **The default tolerance reads slightly low.** At `tolerance: 1e-9` every cost measured came out a little
   HIGHER than at the default (a thousandth of the cheapest action), plain and built up alike: Rings ×6 T2
   no bones 163,469.79 → 163,487.96 (+1.1e-4); Amulets ×6 T2 674,492.78 → 674,705.54; Wands ×4 T2
@@ -1889,6 +1891,29 @@ Ways back, each with the player's consent built in — options for the maintaine
 - **Shared builds by link.** A player who wants to show their gear exports it (pastes or PoB) and shares a
   `?g=` link, decoded through `WireIn` like `?s=`. Streamers could post their own: opt-in by construction.
 
+## 39. The attribute Essences — DONE 2026-12-22, one number still assumed
+
+Essence of the Infinite picks its attribute at random among those the base can roll (the maintainer's ruling), and
+every planner now scores it so (engineering-notes, "Game mechanics: essences"). Left: whether the pick is even. The
+app counts each attribute as equally likely and says so; poe2db publishes no weights. Also not offered: "either
+attribute will do" as one target, refused because each counts as a crafted modifier of its own.
+
+## 40. An Essence that only fills a free slot — OPEN, found 2026-12-22
+
+The true cost offers an Essence only where it gives a target, or the same modifier as one (an essence twin). It never
+offers one to put ANY modifier in a free position, though a Magic item holding the target can often be finished that
+way: a regular Essence makes it Rare and lands one certain modifier on the side it names, where a Regal lands one at
+random on either. Asking for less can so cost more: a Staff at base cost 0, Spell Damage T4 and the gem level T1,
+14.38 ex; the gem level and "any prefix", 42.13 ex (frozen sheet). The free-slot ⓘ and the guide say so. Doing it
+needs the state to remember that the junk modifier is a crafted one (the cap of one per item), which junk counts do not.
+
+## 41. The bone and Omen of Light loop can read low — SUSPECT, 2026-12-22
+
+A Staff held as an empty Rare, one free suffix, four targets (Spell Damage and Mana T7, gem level T2, Intelligence T8,
+Damage gained as Fire T1): 49,282 ex marked exact, and five seeds of the replay read 3.3 to 8.4% above it. Without the
+Omen of Light the two agree (-2.0%, within noise), and without bones too (+0.2%). It may be the averaged-junk
+approximation, measured before as within 2%, or the loop itself. About 35 other crafts agree with their replays.
+
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 
 The definition written on 2026-09-01 was: §7 the docs describe the app that exists, §8 prices refresh
@@ -1984,10 +2009,3 @@ desecrated-bone counts (§15), which is now the only item left in the README's S
 - Price line rendered as broken English when the sheet's caveat became a full sentence (2026-08-22).
 - Boss omens gated to Weapon/Jewellery bases — they were being planned on armour, where the game
   refuses them (2026-08-22). The follow-on is the item above.
-
-## 39. The attribute Essences — DONE 2026-12-22, one number still assumed
-
-Essence of the Infinite picks its attribute at random among those the base can roll (the maintainer's ruling), and
-every planner now scores it so (engineering-notes, "Game mechanics: essences"). Left: whether the pick is even. The
-app counts each attribute as equally likely and says so; poe2db publishes no weights. Also not offered: "either
-attribute will do" as one target, refused because each counts as a crafted modifier of its own.

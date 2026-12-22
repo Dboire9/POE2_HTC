@@ -29,7 +29,8 @@ export function describeItem(n: EnginePolicyNode, plain: string, blockers = true
   const item = `${kind} · ${parts.join(', and ') || 'nothing on it'}`;
   if (!blockers) return item;
   const stuck = [
-    ...n.blocked.map((m) => `${m.text} is below the tier you asked`),
+    ...n.blocked.map((m) => n.isGoal
+      ? `${m.text} is below the tier you asked, in a free slot` : `${m.text} is below the tier you asked`),
     ...(n.obstacles ?? []).map((m) => `${m.text} blocks a mod you want`),
   ];
   const carved = n.desecratedTarget ? `${n.desecratedTarget} came from a Desecration`

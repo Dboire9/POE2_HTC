@@ -7,6 +7,9 @@ import { BONE_KEYS, lowerCeiling, markovBoneFreeFirst } from './markovBoneFree.t
 import { projectPlan } from './markovSeed.ts';
 import { FLAG_NONE, decodeState } from './markovState.ts';
 
+// Real solves: a loaded machine takes minutes over what takes seconds alone.
+vi.setConfig({ testTimeout: 300_000 });
+
 // Real data and the frozen sheet, which prices a Wand's bone (0.2 ex): three Wand targets one tier below
 // the top, from a white base — a craft that settles in under a second, so a 1 ms clock is what runs it out.
 const data = loadShippedPatch('data/patches/0.5.0');

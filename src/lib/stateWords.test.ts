@@ -22,6 +22,9 @@ describe('what the item is, in words', () => {
     expect(describeItem(stuck, 'x')).toBe(
       'Rare · one prefix, none of them wanted; Cast Speed is below the tier you asked; the unwanted prefix came from a Desecration');
     expect(describeItem(stuck, 'x', false)).toBe('Rare · one prefix, none of them wanted');
+    // Finished: it does not have to come off, it sits in a free slot.
+    expect(describeItem(node({ isGoal: true, present: [mod('Strength', 'suffix')], blocked: [mod('Dexterity', 'suffix')] }), 'x'))
+      .toBe('Rare · Strength; Dexterity is below the tier you asked, in a free slot');
   });
 });
 

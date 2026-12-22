@@ -194,6 +194,8 @@ The app routes accordingly, and tells you when a mod is out of reach rather than
     **true expected cost** underneath can, and is where the saving shows. On the **I have an item** tab
     the step plan *does* use it — there the choice (leave that junk mod alone, or annul it) is made
     before any orb is spent, so a fixed sequence can express it.
+  - No plan uses an **Essence just to fill it**. Where a cheap Essence gives any modifier on that side, naming
+    that modifier as a target can come out cheaper than leaving the position free.
 - **Fractured** — mark a mod as fractured if it's already locked on your base. A fractured mod can't be
   removed or rerolled, so this changes the whole route; the planner starts from a Rare rather than white.
   **One per item**: a Fracturing Orb locks a single random modifier and can't be used on an item that

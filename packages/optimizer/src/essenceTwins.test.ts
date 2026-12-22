@@ -79,6 +79,27 @@ describe('withEssenceTwins — offered in the target’s own slot', () => {
   });
 });
 
+describe('withEssenceTwins — a slot that already names an Essence', () => {
+  const bow = base('Bows');
+  const phys = t('Bows/LocalPhysicalDamage', 4);
+  const lightning: TierTarget = { modId: 'Bows/Essence_LightningDamage_2', minTierIndex: 0 };
+
+  it('still offers its rolled alternatives’ twins, and never one the player named', () => {
+    const out = withEssenceTwins(data, bow, [{ ...phys, slot: 0 }, { ...lightning, slot: 0 }], 82, 1);
+    const twin = out.filter((x) => x.essenceTwin);
+    expect(twin.map((x) => x.slot)).toEqual([0]);
+    const named = withEssenceTwins(data, bow, [{ ...phys, slot: 0 }, { modId: twin[0]!.modId, minTierIndex: 0, slot: 0 }], 82, 1);
+    expect(named).toHaveLength(2);
+  });
+
+  it('so an added alternative never costs more', () => {
+    const solve = (targets: TierTarget[]): number => markovFromItem(data, prices, white('Bows'),
+      withEssenceTwins(data, bow, targets, 82, 1), { restartCost: 1, tolerance: 1e-9 }).expectedCost;
+    const alone = solve([{ ...phys, slot: 0 }]);
+    expect(solve([{ ...phys, slot: 0 }, { ...lightning, slot: 0 }])).toBeLessThanOrEqual(alone * (1 + 1e-6));
+  }, 300_000);
+});
+
 describe('fitTwins — twins are dropped to fit the model, never a reason to refuse', () => {
   const cand = (x: TierTarget): ResolvedCandidate => ({
     mod: resolveMod(data, x.modId), minIndex: x.minTierIndex ?? 0, fractured: false, ...(x.essenceTwin ? { twin: true as const } : {}),

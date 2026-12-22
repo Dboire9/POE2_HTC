@@ -106,8 +106,8 @@ export function writeSession(tab: CraftTab, s: CraftSession | undefined): void {
 }
 
 /**
- * Whether the item at `key` holds every slot of the craft — each wanted modifier at its tier, nothing of
- * it below — whatever else is on it, and whatever its rarity.
+ * Whether the item at `key` holds every slot of the craft — each at its tier — whatever else is on it, a
+ * low roll of an alternative it no longer needs included, and whatever its rarity.
  *
  * A starter recipe's weapon is done then (starterRecipes.ts). Its free slots (`targetsAt`'s `spare`) already
  * make the solve's goal a RARE holding the recipe and anything else; what this adds is the MAGIC weapon
@@ -118,5 +118,5 @@ export function writeSession(tab: CraftTab, s: CraftSession | undefined): void {
 export function holdsEverySlot(t: Pick<RouteTable, 'slotMasks'>, key: string): boolean {
   // A key of the table's own (a session holds no other), branded only in the solver's types.
   const s = decodeState(key as StateKey);
-  return s.blocked === 0 && slotsFilled(s.present, t.slotMasks) === t.slotMasks.length;
+  return slotsFilled(s.present, t.slotMasks) === t.slotMasks.length;
 }

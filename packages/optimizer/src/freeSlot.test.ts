@@ -133,15 +133,12 @@ describe('a free slot — what the model accepts as finished', () => {
   });
 
   /**
-   * …and the `blocked` clause itself, which only bites where a slot is filled AND carries an off-tier
-   * roll: one slot offering TP or XP, TP landed at the tier asked, XP sitting on the item below it.
-   *
-   * A free slot must not reach this. `spare` is about mods you never NAMED; an off-tier roll of a mod
-   * you did name is a different thing, and whether the engine should insist on removing it is a
-   * question that predates free slots and is not theirs to answer. The assertion is therefore
-   * equality with the strict run, not a claim about which answer is right.
+   * An off-tier roll of an alternative whose slot is already filled: one slot offering TP or XP, TP landed
+   * at the tier asked, XP sitting on the item below it. The free prefix takes it as it takes anything —
+   * the same item with XP at its top tier was always finished, and a worse roll of a mod nobody still
+   * needs cannot be worth paying to remove. This file used to pin the opposite (changed 2026-12-22).
    */
-  it('does not reach an off-tier roll of a named alternative', () => {
+  it('takes an off-tier roll of an alternative the craft no longer needs, on its own side only', () => {
     const want = [
       { modId: 'TP', minTierIndex: 1, slot: 0 },
       { modId: 'XP', minTierIndex: 1, slot: 0 },
@@ -150,9 +147,12 @@ describe('a free slot — what the model accepts as finished', () => {
     const held = rare(['TP', 'XP'], ['TS'], { TP: 2, XP: 1 }); // TP at the top tier, XP at the bottom
     const strict = markovFromItem(data, prices, held, want, EXACT);
     const free = markovFromItem(data, prices, held, want,
-      { ...EXACT, spare: { prefixes: 1, suffixes: 1 } });
+      { ...EXACT, spare: { prefixes: 1, suffixes: 0 } });
+    const wrongSide = markovFromItem(data, prices, held, want,
+      { ...EXACT, spare: { prefixes: 0, suffixes: 1 } });
     expect(strict.expectedCost).toBeGreaterThan(0);
-    expect(free.expectedCost).toBe(strict.expectedCost);
+    expect(free.expectedCost).toBe(0);
+    expect(wrongSide.expectedCost).toBe(strict.expectedCost);
   });
 
   /**

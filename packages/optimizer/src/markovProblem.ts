@@ -481,7 +481,7 @@ export function resolveProblem(
    * short-circuited this (`fromItem.ts`, the `steps: []` frontier) — only the MDP did the work.
    *
    * `isAccepting` is the same predicate `goalKeys` is built from below — same `spare` and all — so this
-   * cannot disagree with the solver about what "finished" means: zero blocked, Rare, and no more junk
+   * cannot disagree with the solver about what "finished" means: every slot met, Rare, and no more junk
    * than the free slots allow.
    *
    * The node is built exactly as the graph BFS builds one, from `s0` rather than from constants. That

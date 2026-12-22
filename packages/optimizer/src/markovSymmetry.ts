@@ -205,7 +205,8 @@ export interface SymmetryContext {
  * landed". That is a claim about the DATA, not about the player's intent, so it is measured rather
  * than assumed — and it holds far less often than it looks:
  *
- *   - Same side, source and lock state, or they are removed and re-added by different actions.
+ *   - Same side, source and lock state, or they are removed and re-added by different actions. An essence
+ *     twin and an Essence the player named differ too: the lattice holds no state with a twin blocked.
  *   - Identical filling AND occupying weight at every floor a craft can draw at. This is what mixed
  *     tiers break: `Extra Cold` at T1 and `Extra Lightning` at T3 fill on different halves of their
  *     weight, so "Cold landed below tier" is not "Lightning landed below tier".
@@ -258,7 +259,7 @@ export function permutationClasses(
   const signature = (i: number): string => {
     const t = list[i]!;
     const occ = new Set(famsOf[i]);
-    const parts: (string | number)[] = [t.type, representative(t).source, String(t.fractured)];
+    const parts: (string | number)[] = [t.type, representative(t).source, String(t.fractured), String(t.twin === true)];
     for (const floor of REACHABLE_FLOORS) {
       parts.push(succWeightOf(t, floor, level), anyWeightOf(t, floor, level));
       for (const ids of poolLists) parts.push(poolTotalWeight(data, ids, floor, level, occ));

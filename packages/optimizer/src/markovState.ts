@@ -382,10 +382,11 @@ export function enumerateStates(
  * once has four prefixes and `enumerateStates` (rightly) never emits it. The solve then reported the
  * goal unreachable.
  *
- * `blocked` must be zero whatever `spare` says, and the asymmetry with junk is the point: a blocked bit
- * is a NAMED target rolled below the tier you asked for. Its family is occupied and your goal is unmet,
- * so it has to come off no matter how relaxed you are about the rest of the item. Junk is weight in a
- * family you never named, which is exactly what a free slot is willing to carry.
+ * A `blocked` bit is a named mod rolled below the tier you asked for. In a slot nothing else fills, the
+ * slot is unmet and the item is not finished, however many slots are free. In a slot another member DOES
+ * fill it is only an extra mod, so it counts against the free slots as junk does: until 2026-12-22 it was
+ * refused outright, and a Ring with Strength at tier 1 and a free suffix read as finished with nothing in
+ * that suffix, with Dexterity (its alternative) at tier 1 there, and 569 ex away with Dexterity at tier 9.
  *
  * `jp`/`js` within `spare` are accepted. At the default `NO_SPARE` that is `=== 0` — the finished item
  * is exactly what was asked for, with no off-tier roll to annul and no junk riding along — so every
@@ -399,12 +400,13 @@ export function enumerateStates(
 export function isAccepting(
   s: McState, slotMasks: readonly number[], spare: Spare = NO_SPARE, obstacles: ObstacleMasks = NO_OBSTACLES,
 ): boolean {
-  if (s.blocked !== 0 || s.rarity !== 'rare' || isBrick(s)) return false;
+  if (s.rarity !== 'rare' || isBrick(s)) return false;
   // An obstacle on the item is a mod the player did not ask for, which is what junk is — it merely
   // also happens to block a target. So it counts against the free slots exactly as junk does, and so
   // does junk a Forgemark reveal fractured (`ForgeTag`), which `jp` / `js` leave out.
-  const jp = s.jp + popcount(s.present & obstacles.prefix) + (s.forge?.fjp ?? 0);
-  const js = s.js + popcount(s.present & obstacles.suffix) + (s.forge?.fjs ?? 0);
+  // The slot test below refuses a blocked mod whose own slot is unmet; here it only takes up room.
+  const jp = s.jp + popcount(s.present & obstacles.prefix) + popcount(s.blocked & obstacles.onPrefix) + (s.forge?.fjp ?? 0);
+  const js = s.js + popcount(s.present & obstacles.suffix) + popcount(s.blocked & ~obstacles.onPrefix) + (s.forge?.fjs ?? 0);
   if (jp > spare.prefixes || js > spare.suffixes) return false;
   for (const m of slotMasks) if ((s.present & m) === 0) return false;
   return true;
@@ -414,10 +416,12 @@ export function isAccepting(
 export interface ObstacleMasks {
   readonly prefix: number;
   readonly suffix: number;
+  /** EVERY position on the prefix side, wanted or not: which side a blocked one takes room on. */
+  readonly onPrefix: number;
 }
 
-/** No obstacles: every craft whose targets share a family with nothing on the other side. */
-export const NO_OBSTACLES: ObstacleMasks = { prefix: 0, suffix: 0 };
+/** No obstacles, and no prefix position: every craft whose targets share a family with nothing on the other side. */
+export const NO_OBSTACLES: ObstacleMasks = { prefix: 0, suffix: 0, onPrefix: 0 };
 
 /** How many slots this state has filled — the goal-progress count `distanceToGoal` works down from. */
 export function slotsFilled(present: number, slotMasks: readonly number[]): number {

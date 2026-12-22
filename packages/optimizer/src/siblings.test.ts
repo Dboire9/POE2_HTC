@@ -113,7 +113,7 @@ describe('family siblings — a different mod of the target’s family blocks it
       .map((c) => ({ mods: [c], type: 'prefix' as const, fractured: false }));
     const sib = resolveSiblings(data, base.pools, list, false);
     expect(sib.list.map((t) => t.mods.map((m) => m.mod.id))).toEqual([['T'], ['P'], ['H']]);
-    expect(sib.obstacles).toEqual({ prefix: 0b100, suffix: 0 });
+    expect(sib.obstacles).toEqual({ prefix: 0b100, suffix: 0, onPrefix: 0b111 });
     expect([...sib.blocks]).toEqual([['K', 0]]);
   });
 
@@ -131,7 +131,7 @@ describe('family siblings — a different mod of the target’s family blocks it
   });
 
   it('an obstacle on the finished item counts against the free slots, like any other unwanted mod', () => {
-    const obstacles = { prefix: 0, suffix: 0b10 };
+    const obstacles = { prefix: 0, suffix: 0b10, onPrefix: 0b01 };
     const state = { present: 0b11, blocked: 0, jp: 0, js: 0, flagged: 0, rarity: 'rare' as const };
     expect(isAccepting(state, [0b01], { prefixes: 0, suffixes: 0 }, obstacles)).toBe(false);
     expect(isAccepting(state, [0b01], { prefixes: 0, suffixes: 1 }, obstacles)).toBe(true);

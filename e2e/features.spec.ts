@@ -180,11 +180,11 @@ test('one prefix and one suffix: the plan stops on a Magic item, unless a Rare i
     await page.getByRole('button', { name: mod, exact: true }).click();
   }
   await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
-  await expect(page.getByText('ends as a Magic item')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/ends? as a Magic item/)).toBeVisible({ timeout: 60_000 });
   await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByLabel('Must end as a Rare').check();
   await page.getByRole('button', { name: 'Update' }).first().click();
   await expect(page.getByText('for your previous choices')).toHaveCount(0, { timeout: 60_000 });
-  await expect(page.getByText('ends as a Magic item')).toHaveCount(0);
+  await expect(page.getByText(/ends? as a Magic item/)).toHaveCount(0);
   await expect(page.getByText('✓ Done', { exact: true })).toBeVisible();
 });

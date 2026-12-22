@@ -4,7 +4,7 @@
 
 import type { ItemBase, ItemState, PatchData } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
-import { forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
+import { carvedInReach, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
 import { pricesForBase } from './cost.ts';
@@ -378,8 +378,9 @@ export function resolveProblem(
   }
 
   // A rollable target that can never roll (weight 0 even at base strength, the most permissive) is
-  // impossible. Desecrated targets don't roll from the normal pool, so the pool check above covers them.
-  const ungettable = cands.find((c) => c.mod.source === 'normal' && modTierWeight(c.mod, 0, level, c.minIndex) === 0);
+  // impossible, and so is a carved one above the item's level: no bone lands it, boss-omened or not.
+  const ungettable = cands.find((c) => (c.mod.source === 'normal' && modTierWeight(c.mod, 0, level, c.minIndex) === 0)
+    || (c.mod.source === 'desecrated' && !carvedInReach(c.mod, level)));
   if (ungettable) return fail(`${ungettable.mod.id} can't roll at item level ${level}`);
 
   const side = sideIndexOf(list);

@@ -10,7 +10,7 @@
 import { CURRENCY_FLOOR, type ForgemarkMaterial, type ItemBase, type PatchData } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
-import { ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod } from '../../engine/src/probability.ts';
+import { ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, PricePart, Prices, PricedStep } from './cost.ts';
 import type { Siblings } from './markovSiblings.ts';
 import { ECHOES_OMEN, allowsStep, cheapestEssenceLevel, essenceLevelOf, stepCost, stepIsPriced, stepPriceParts } from './cost.ts';
@@ -590,7 +590,7 @@ export function createActionSpace(params: ActionSpaceParams): {
   // validation.md D3). Unconstrained the draw spans both sides; a Necromancy side omen narrows it to
   // one, which is what recovers the engine's per-slot 1/N. Candidates whose family is already on the
   // item, or whose side is full, are excluded from the draw rather than wasting it — the same way
-  // poolTotalWeight excludes occupied families from a normal add.
+  // poolTotalWeight excludes occupied families from a normal add. So is a tier above the item's level.
   const bossPool: Record<DesecrationBossOmen, { readonly prefix: string[]; readonly suffix: string[] }> = {
     blackblooded: { prefix: [], suffix: [] }, liege: { prefix: [], suffix: [] }, sovereign: { prefix: [], suffix: [] },
   };
@@ -598,7 +598,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     for (const sd of ['prefix', 'suffix'] as const) {
       for (const id of sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes) {
         const mod = data.mods.get(id);
-        if (!mod) continue;
+        if (!mod || !carvedInReach(mod, level)) continue;
         const boss = desecrationOmenForMod(mod);
         if (boss) bossPool[boss][sd].push(id);
       }

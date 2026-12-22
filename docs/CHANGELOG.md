@@ -40,6 +40,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Omen of Light is offered on any modifier a bone placed**, ordinary ones included, in the Quick check and
   in step routes. The true cost already did.
 
+### Fixed
+
+- **A desecrated modifier needs item level 65, with a boss omen too.** Below that level, every tab priced a
+  boss-omened bone the game would never let land it. Quick currency check now says "it needs item level 65".
+- **One crafted modifier per item, checked at every step.** An Alloy or Perfect Essence could be planned on an
+  item that keeps another crafted modifier. It is offered only where it takes that one, or with Astrid's
+  Creativity socketed.
+- **A boss omen with a Necromancy omen counts only the modifiers that can land.** Its odds read slightly low
+  when one of that boss's families was already on the item.
+- **Quick currency check gives the right reason with Serle's Triumph socketed.** Three suffixes read as a full
+  side.
+
 ### Removed
 
 - **The Streamer gear tab.** poe.ninja's API page says its builds / profiles API is internal and not for

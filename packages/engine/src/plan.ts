@@ -12,8 +12,8 @@ import { limitsOf, prefixesFull, suffixesFull, whiteItem, withAffix } from './it
 import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTarget, EssenceOmen } from './probability.ts';
 import {
   alchemyProbability, annulProbability, augmentationProbability, chaosProbability, desecrationBossAnySideProbability,
-  desecrationBossProbability, desecrationOffered, desecrationProbability, essenceForcedProbability, exaltProbability,
-  forgemarkProbability, greaterExaltProbability, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
+  desecrationOffered, desecrationProbability, essenceForcedProbability, exaltProbability,
+  forgemarkProbability, greaterExaltProbability, isEssenceMod, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
 } from './probability.ts';
 
 /**
@@ -159,7 +159,10 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
         // Only an Exalt takes a side omen here, so only an Exalt's side constraint counts — see stepOmenIds.
         ...(step.orb === 'exalt' && step.constrainTo !== undefined ? { constrainTo: step.constrainTo } : {}),
       });
-    case 'transmute': return transmuteProbability(data, state.base, step.add, { ...addOpts(step), level: state.level });
+    case 'transmute':
+      // A Transmute needs a Normal item, which carries nothing.
+      if (state.rarity !== 'normal' || state.prefixes.length + state.suffixes.length > 0) return 0;
+      return transmuteProbability(data, state.base, step.add, { ...addOpts(step), level: state.level });
     case 'augment': return augmentationProbability(data, state, step.add, addOpts(step));
     case 'regal': return regalProbability(data, state, step.add, addOpts(step));
     case 'exalt': return exaltProbability(data, state, step.add, addOpts(step));
@@ -213,15 +216,12 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       }
       // A boss draw cannot weigh tiers, so a tier above "any" is never claimed.
       if ((step.minTierIndex ?? 0) > 0) return 0;
-      // D8: a boss draw spans BOTH sides unless a Sinistral/Dextral Necromancy omen locks it to one.
-      // With the omen the draw is the per-slot 1/N (and it must be the added mod's own side, or the
-      // omen is pointing away from what we want); without it, the wider both-sides denominator.
-      if (step.constrainTo) {
-        return step.constrainTo === mod.type
-          ? desecrationOffered(desecrationBossProbability(data, state, step.add, { omen: step.boss }))
-          : 0;
-      }
-      return desecrationOffered(desecrationBossAnySideProbability(data, state, step.add, { omen: step.boss }));
+      // D8: a boss draw spans BOTH sides unless a Sinistral/Dextral Necromancy omen locks it to one (0 when
+      // that is not the added mod's side). Either way only the mods that can land here are counted: family
+      // free, side open, item level high enough.
+      return desecrationOffered(desecrationBossAnySideProbability(data, state, step.add, {
+        omen: step.boss, ...(step.constrainTo ? { constrainTo: step.constrainTo } : {}),
+      }));
     }
     case 'essence': return essenceForcedProbability(data, state, step.add, step.essenceTier);
     case 'forgemark':
@@ -248,6 +248,10 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       const freesAddSide = addSide.some((p) => p.modId === step.remove);
       const sideLimit = added.type === 'prefix' ? limitsOf(state.base).prefixes : limitsOf(state.base).suffixes;
       if (addSide.length - (freesAddSide ? 1 : 0) >= sideLimit) return 0;
+      // It lands a crafted mod, and an item holds `limits.crafted` of them: the ones that stay count.
+      const craftedLeft = [...state.prefixes, ...state.suffixes].filter((p) =>
+        p.throwaway !== true && p.modId !== step.remove && isEssenceMod(resolveMod(data, p.modId))).length;
+      if (craftedLeft >= limitsOf(state.base).crafted) return 0;
       return perfectEssenceProbability(data, state, added.type, step.remove, step.omen ? { omen: step.omen } : {});
     }
   }
@@ -304,7 +308,7 @@ function applyStep(data: PatchData, state: ItemState, step: PlanStep): ItemState
     case 'greater-exalt':
       return step.adds.reduce((s, t) => addMod(data, s, 'greater-exalt', t.modId, t.minTierIndex ?? 0), state);
     // Chaos removes the target mod then adds the new one (item stays Rare).
-    case 'chaos': return addMod(data, removeMod(state, step.remove), 'chaos', step.add);
+    case 'chaos': return addMod(data, removeMod(state, step.remove), 'chaos', step.add, step.minTierIndex ?? 0);
     case 'perfect-essence': return addMod(data, removeMod(state, step.remove), step.currency, step.add);
     case 'essence': return addMod(data, state, step.currency, step.add, step.essenceTier ?? 0);
     // `minTierIndex` — "this tier or better" — is what the step ASKED for, and until 2026-09-02 every

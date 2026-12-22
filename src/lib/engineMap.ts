@@ -3,6 +3,8 @@
 // engine.ts so the facade stays a thin public API. Pure — each takes a PatchData, never the memoized Engine.
 
 import { resolveMod, familyAvailable } from '../../packages/engine/src/pool.ts';
+import { limitsOf } from '../../packages/engine/src/item.ts';
+import { isEssenceMod } from '../../packages/engine/src/probability.ts';
 import { withRunes } from '../../packages/engine/src/runes.ts';
 import type { PatchData, ItemState, PlacedMod, CurrencyTier, ForgemarkMaterial, Mod } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
@@ -236,9 +238,16 @@ export function buildItemState(data: PatchData, item: ExistingItem): ItemState {
 /** Why an add of `mod` onto `state` is impossible (side full / family taken / off-pool). */
 export function addBlockedReason(data: PatchData, state: ItemState, mod: Mod): string {
   const onSide = mod.type === 'prefix' ? state.prefixes.length : state.suffixes.length;
-  const cap = state.rarity === 'magic' ? 1 : 3;
+  const limits = limitsOf(state.base);
+  const cap = state.rarity === 'magic' ? 1 : mod.type === 'prefix' ? limits.prefixes : limits.suffixes;
   if (onSide >= cap) return `the ${mod.type} side is full`;
   if (!familyAvailable(data, state, mod)) return `its “${mod.family}” family is already on the item`;
+  const needs = Math.min(...mod.tiers.map((t) => t.ilvl));
+  if (needs > state.level) return `it needs item level ${needs}`;
+  if (isEssenceMod(mod) && [...state.prefixes, ...state.suffixes].filter((p) =>
+    isEssenceMod(resolveMod(data, p.modId))).length >= limits.crafted) {
+    return `the item already holds ${limits.crafted === 1 ? 'a crafted mod' : `${limits.crafted} crafted mods`}`;
+  }
   // A carved or essence-only mod IS craftable on this base — just not by the orb being asked about.
   // The catch-all below said "it can’t roll on this base", which is false for these three and sends
   // the player looking for a different base instead of a different currency. Name the currency that

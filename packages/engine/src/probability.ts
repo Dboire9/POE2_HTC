@@ -799,6 +799,14 @@ export function desecrationOffered(pSingleDraw: number, rerolls = 0): number {
 }
 
 /**
+ * Whether the item level reaches a carved mod's one tier. They are all ilvl 65, and a bone, boss-omened or
+ * not, never lands a modifier above the item's level.
+ */
+export function carvedInReach(mod: Mod, level: number): boolean {
+  return (mod.tiers[0]?.ilvl ?? Infinity) <= level;
+}
+
+/**
  * Boss-omen desecration probability, restricted to the added mod's own slot — a faithful port of
  * `DesProbability.ComputePercentageDesecrated_currency`. A boss omen forces the desecration to add a
  * uniformly-random mod from that boss's desecrated pool for that slot:
@@ -808,10 +816,10 @@ export function desecrationOffered(pSingleDraw: number, rerolls = 0): number {
  * counted as one) — so this mirrors that exactly. When real weight-based desecration is adopted at
  * the poe2db refresh this becomes weight/Σweight; tracked for Phase 3.
  *
- * PER D8 (see docs/validation.md) this per-slot number is the **side-constrained** case: it is what a
- * Desecration yields once a Sinistral/Dextral Necromancy omen has locked the draw to one side. The
- * UNCONSTRAINED draw spans both sides — see `desecrationBossAnySideProbability`. Java models only this
- * narrow path, so this function (and its differential fixture) stays exactly as ported.
+ * It reads no item: not the families already on it, nor its level. Java models only this narrow path, so the
+ * function (and its differential fixture) stays exactly as ported, and nothing prices a step with it: a real
+ * bone goes through `desecrationBossAnySideProbability`, whose `constrainTo` is the Necromancy omen's one
+ * side (D8, see docs/validation.md).
  */
 export function desecrationBossProbability(
   data: PatchData, item: ItemState, desiredModId: string, opts: { omen: DesecrationBossOmen },
@@ -833,7 +841,8 @@ export function desecrationBossProbability(
  * Boss-omen desecration with NO side omen: the draw spans BOTH sides of that boss's desecrated pool
  * (D8), so the denominator is every candidate the desecration could actually land —
  *   P = 1 / (count of that boss's desecrated mods, both sides, that are LEGAL on this item)
- * where legal means the mod's family isn't already present and its side isn't full. Filtering rather
+ * where legal means the mod's family isn't already present, its side isn't full and the item level reaches
+ * its tier. `constrainTo` (a Necromancy omen) keeps the same filter and narrows it to one side. Filtering rather
  * than counting the whole pool is what keeps this a real distribution: an illegal candidate can't be
  * the result, so including it would understate every legal one. This mirrors the MDP's own
  * `desecrateOutcomes` exactly, so the two planners agree.
@@ -843,14 +852,19 @@ export function desecrationBossProbability(
  * Not differential-tested: Java has no unconstrained desecration to compare against.
  */
 export function desecrationBossAnySideProbability(
-  data: PatchData, item: ItemState, desiredModId: string, opts: { omen: DesecrationBossOmen },
+  data: PatchData, item: ItemState, desiredModId: string,
+  opts: { omen: DesecrationBossOmen; constrainTo?: AffixType },
 ): number {
   const mod = data.mods.get(desiredModId);
   if (!mod) return 0;
   const tag = DES_BOSS_TAG[opts.omen];
   if (!mod.tags.includes(tag)) return 0;
-  const sideOpen = { prefix: !prefixesFull(item), suffix: !suffixesFull(item) };
-  const legal = (m: Mod): boolean => m.tags.includes(tag) && sideOpen[m.type] && familyAvailable(data, item, m);
+  const sideOpen = {
+    prefix: opts.constrainTo !== 'suffix' && !prefixesFull(item),
+    suffix: opts.constrainTo !== 'prefix' && !suffixesFull(item),
+  };
+  const legal = (m: Mod): boolean => m.tags.includes(tag) && sideOpen[m.type] && familyAvailable(data, item, m)
+    && carvedInReach(m, item.level);
   if (!legal(mod)) return 0;
   const des = item.base.pools.desecrated;
   let count = 0;

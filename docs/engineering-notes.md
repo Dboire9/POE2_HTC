@@ -186,9 +186,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   `packages/engine/src/probability.ts`), and you cannot decline — all three bad means you still take
   one. Confirmed by the user 2026-08-24. This is applied where a bone is SPENT (`plan.ts`'s desecrate
   step; `offer` on the MDP's desecrate actions), never inside the three probability primitives:
-  `desecrationBossProbability` / `desecrationBossAnySideProbability` are faithful ports of Java's
-  `DesProbability` pinned by a differential fixture, and that fixture is the oracle for the per-draw
-  number. Worth ~3x — a specific carved mod on a Body Armour goes 0.74% → 2.21% — and it drops the
+  `desecrationBossProbability` is a faithful port of Java's `DesProbability` pinned by a differential
+  fixture, and that fixture is the oracle for the per-draw number. Worth ~3x — a specific carved mod on a Body Armour goes 0.74% → 2.21% — and it drops the
   chance of being *forced* to burn the carved slot from 6.7% to 0.03%, because that now needs all
   three offers to be unwanted carved mods.
 
@@ -243,6 +242,13 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 - **The desecrated spawn weight is MEASURED, not published.** poe2db reports a literal 1 for every row, so it cannot be read off the data. As of 2026-08-24 all 527 are set to `DESECRATED_ASSUMED_WEIGHT = 2500` in `tools/refresh/apply_pools.mjs`, from an in-game sample: 40 bones on an empty Rare `Helmets_dex_int` showing 120 modifiers, **22 of them carved**, inverted by `scripts/desecrate-weight.mts` (ML 2,512; range 1,995–3,981). Count MODIFIERS, not offers — reading that 22 as "offers holding one" overstates the weight by ~50% and did, once. It matters enormously — at poe2db's literal 1 a bone produced a desecrated mod about 1 in 121,510 on a Body Armour. Only the UNOMENED draw uses weights, so only it depends on this — the boss-omen path is count-uniform and stays exact. The UI must still say which, since one base is not every base: `assumedOdds` (engineMap) → `PriceBasisNote`'s `exactOdds`. See docs/validation.md D4.
 
 - **Two desecrations, not one.** With a boss omen the draw is count-uniform over that boss's pool (`desecrationBossProbability` / `desecrationBossAnySideProbability`); *without* one it is weighted over the base's combined **normal ∪ desecrated** pool (`desecrationProbability`, and `desecrateAnyOutcomes` in the MDP). Armour only ever gets the second. Both planners must offer both, or a base loses the ability to desecrate entirely — that bug reported `feasible: false` for 342 of 527 desecrated mods for a day (fixed 2026-08-22).
+
+- **A boss draw counts only what can land** (fixed 2026-12-21, found by `ruleOracle.test.ts`). The Java port
+  reads no item, and pricing with it went wrong twice: a side-omened boss bone counted carved mods whose
+  family was already on the item (0.2917 shown where the odds were 0.3333), and no boss bone checked the
+  item's level, so every tab priced a carved mod (all ilvl 65, `carvedInReach`) on an item below 65, the true
+  cost "exactly". Every real bone now goes through `desecrationBossAnySideProbability`, with `constrainTo` for
+  the Necromancy omen; the port stays for its fixture alone, and the true cost refuses the target by name.
 
 ## Game mechanics: essences
 
@@ -328,7 +334,9 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   because a socketed rune raises one of them and nine places used to hard-code the answer. **One
   crafted modifier is the game's rule** (0.5.0: "items can only have 1 crafted modifier at a time"),
   and crafted covers Essences, Perfect Essences and Alloys alike: poe.ninja's item data files all
-  three that way, 68 crafted mods across 64 items on 18 streamer characters.
+  three that way, 68 crafted mods across 64 items on 18 streamer characters. Checking the TARGETS against
+  the cap is not enough: until 2026-12-21 `plan.ts`'s perfect-essence step never counted the crafted mods the
+  item keeps, so a route put a second one beside a fractured first at 100%. The step itself refuses now.
 
 - **`runes.ts` IS THE RUNE TABLE, and `withRunes` is the only place a rune changes anything.**
   Astrid's Creativity allows a second crafted modifier, Serle's Triumph a fourth suffix; every planner
@@ -2011,6 +2019,13 @@ is under Data pipeline and what ships.
 ## Testing and measuring
 
 - Unit tests per currency rule on tiny synthetic pools (3–5 fake mods) with hand-computed expected probabilities.
+
+- **`ruleOracle.test.ts` is a second reading of the rules** (2026-12-21). `ruleOracleRules.ts` reads the raw
+  JSON and calls nothing from `probability.ts`, `pool.ts` or `item.ts`; the test compares every odds of every
+  currency on seeded-random items across all bases, and checks each move leaves a legal item. The replay cannot
+  do this job: it shares the engine's pool code, so a wrong rule passes both sides. Five bugs fell out of its
+  first run. `ORACLE_ITEMS` and `ORACLE_SEED` widen it. A new rule goes in both files, from its source each time,
+  never copied from one to the other.
 
 - Optimizer self-check: 100k MC runs of recommended plan match analytic success % / cost within tolerance.
 

@@ -248,6 +248,11 @@ export interface MarkovOptions {
    */
   readonly fullSideRules?: boolean;
   /**
+   * Let a regular Essence fill a free position (`spare`), its modifier being no target's (essenceFillers.ts,
+   * TODO 40). ON unless `false`, which is the model before 2026-12-22, kept for measuring it.
+   */
+  readonly essenceFillers?: boolean;
+  /**
    * Play the Omen of Whittling (`ActionSpaceParams.whittling`, TODO 12b): OFF unless `true` (it fails the
    * replay, docs/validation.md 2026-11-22), and then offered only
    * where the sheet prices the omen and the player has not excluded it. `'ceiling'` swaps it for the

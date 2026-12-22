@@ -9,6 +9,7 @@ import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
 import { pricesForBase } from './cost.ts';
 import { cheapestRemover, removerSides } from './removerPick.ts';
+import { essenceFillers } from './essenceFillers.ts';
 import { FORGEMARK_GRADES } from './markovForgemark.ts';
 import type { TierTarget } from './optimize.ts';
 import { NO_SPARE, slotIndexGroups } from './slots.ts';
@@ -539,8 +540,15 @@ export function resolveProblem(
     baseLimits: { prefixes: baseLimits.prefixes, suffixes: baseLimits.suffixes },
   };
 
+  const fillers = opts.essenceFillers === false || start.rarity === 'rare' ? undefined : essenceFillers({
+    data, prices, policy: opts.policy, level, pool: pools.essence, spare, isGoal,
+    targets: list.flatMap((t) => t.mods.map((m) => m.mod)),
+    // A second crafted mod can only come from a target's own Essence or from the remover's Alloy.
+    anywhere: remover === undefined && !list.some((t) => t.twin === true || isEssenceMod(representative(t))),
+  });
+
   return {
-    remover,
+    remover, fillers,
     data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
     restartKey, isGoal, desecratable,

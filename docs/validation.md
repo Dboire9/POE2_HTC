@@ -6084,6 +6084,23 @@ Gap = replay − shown cost.
 Seed 1 reads low on the Ring: 10,000 crafts on seeds 2, 3 and 4 give −0.4, −0.5 and −1.8%. What is left is a cost
 shown one or two percent high, never low. Without bones the Ring agrees with its replay (+0.1%).
 
+## An Essence that only fills a free position (2026-12-22)
+
+TODO 40. White item, item level 82, the item must end as a Rare, frozen sheet, exact solves. Time is the median of three
+interleaved runs of the same code with `essenceFillers` off and on, on a machine busy with other work; the three small crafts ran once.
+
+| Craft | Cost off | Cost on | Replay of the plan (6,000 crafts) | Time off → on |
+|---|---|---|---|---|
+| Staff, gem level T1, any prefix, base 0 | 207.30 | 68.35 | +0.9% ± 1.3 | 0.24 → 0.20 s |
+| Wand, 1 prefix + 1 suffix, any prefix | 297.45 | 146.46 | −2.0% ± 1.3 | 0.39 → 0.38 s |
+| Ring, 1 + 1, any prefix and any suffix | 593.84 | 593.84 | −3.3% ± 1.2 (same plan both ways) | 0.25 → 0.37 s |
+| Wand, 2 + 1, any suffix | 3,734.37 | 3,734.37 | not run | 1.19 → 1.22 s |
+| Ring, 2 + 2, any suffix | 805.24 | 805.24 | not run | 11.7 → 12.7 s |
+| Boots, 2 + 2, any prefix and any suffix | 193.35 | 193.35 | not run | 6.5 → 6.2 s |
+
+The gain is on small crafts, where the Regal's side is a coin toss the craft cannot absorb. Where the wanted modifiers fit on a
+Magic item, the app stops there anyway (`magicCounts`), so a player sees it with "Must end as a Rare".
+
 ## Forgemark routes from white (2026-12-21) — measured, not built
 
 A step route from white can only mark a throwaway: Exalt anything, mark it, aim the reveal at a target. Prototyped on

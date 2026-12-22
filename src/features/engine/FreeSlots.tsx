@@ -112,16 +112,16 @@ export const FreeSlotNote: React.FC<{ readonly spare: Spare; readonly fromWhite:
         <InfoTip label="About free slots">
           A <strong>free slot</strong> is one the craft may finish with anything in — or with nothing: you can
           always <strong>Exalt</strong> (or <strong>Desecrate</strong>) afterwards to fill it, and whatever
-          lands counts. The plan never uses an Essence just to fill it, which can be cheaper.
+          lands counts.
         </InfoTip>
       </span>
       {/* A planner limit, so a chip that stays on screen with the reason in its ⓘ. */}
       {fromWhite && (
         <span data-chip="free-slot-routes" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px">
-          <span>step plans don’t use it</span>
-          <InfoTip label="Why the step plans don’t use it" className="-my-[5px]">
-            The <strong>step-by-step plans</strong> below don’t use it — every step in a route has to name the
-            mod it’s aiming at, so a route can’t decide after the fact which roll was the spare. The{' '}
+          <span>fixed step lists don’t use it</span>
+          <InfoTip label="Why the fixed step lists don’t use it" className="-my-[5px]">
+            The <strong>fixed step lists</strong> below don’t use it: every step in a list has to name the
+            modifier it’s aiming at, so a list can’t decide after the fact which roll was the spare. The{' '}
             <strong>average cost</strong> can, and does.
           </InfoTip>
         </span>

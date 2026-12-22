@@ -1898,14 +1898,14 @@ every planner now scores it so (engineering-notes, "Game mechanics: essences"). 
 app counts each attribute as equally likely and says so; poe2db publishes no weights. Also not offered: "either
 attribute will do" as one target, refused because each counts as a crafted modifier of its own.
 
-## 40. An Essence that only fills a free slot — OPEN, found 2026-12-22
+## 40. An Essence that only fills a free slot — SHIPPED 2026-12-22
 
-The true cost offers an Essence only where it gives a target, or the same modifier as one (an essence twin). It never
-offers one to put ANY modifier in a free position, though a Magic item holding the target can often be finished that
-way: a regular Essence makes it Rare and lands one certain modifier on the side it names, where a Regal lands one at
-random on either. Asking for less can so cost more: a Staff at base cost 0, Spell Damage T4 and the gem level T1,
-14.38 ex; the gem level and "any prefix", 42.13 ex (frozen sheet). The free-slot ⓘ and the guide say so. Doing it
-needs the state to remember that the junk modifier is a crafted one (the cap of one per item), which junk counts do not.
+The average cost offers the cheapest Essence on a side with a free position (`essenceFillers.ts`): a Magic item holding
+everything asked for becomes a finished Rare for certain, where a Regal lands its modifier on either side. A Staff with
+the gem level T1 and "any prefix": 207.30 → 68.35 ex, a Wand with one prefix, one suffix and "any prefix": 297.45 →
+146.46 ex, both when the item must end as a Rare; no measured solve got slower (docs/validation.md). Beside a crafted
+target or the essence-cycle remover it is played only where it finishes the item, because junk counts do not remember
+that one of them is crafted. Left: the fixed step lists do not play it.
 
 ## 41. The bone and Omen of Light loop read low — FIXED 2026-12-22
 

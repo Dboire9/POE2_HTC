@@ -19,6 +19,9 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // Re-recorded once, 2026-12-22: the junk correction now averages the odds (`junkTakesOut`, TODO 41), which moves
 // every craft here that uses it. The crafts on `junkFamilies: false` kept their recordings to the byte.
 //
+// The identity and sibling crafts run without the Essence that fills a free position (`essenceFillers`, TODO 40),
+// which moves the one craft with a free suffix on purpose.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 
@@ -72,8 +75,8 @@ const solve = (start: ItemState, targets: TierTarget[], opts: MarkovOptions): Ru
 function crafts(): { name: string; run: Run }[] {
   const seed = markovFromItem(data, prices, white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, fullSideRules: false }).routes!;
   return [
-    ...markovIdentityCrafts(data, prices).map((c) => ({ name: `identity: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),
-    ...markovSiblingCrafts(data, prices).map((c) => ({ name: `sibling: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),
+    ...markovIdentityCrafts(data, prices).map((c) => ({ name: `identity: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, essenceFillers: false, ...e }) })),
+    ...markovSiblingCrafts(data, prices).map((c) => ({ name: `sibling: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, essenceFillers: false, ...e }) })),
     { name: 'caster, policy, routes', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true }) },
     { name: 'two mods, value iteration, paid base', run: solve(white, TWO, { restartCost: 3, solver: 'value', keepRoutes: true }) },
     { name: 'caster, ceiling (one round)', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, maxRounds: 1 }) },

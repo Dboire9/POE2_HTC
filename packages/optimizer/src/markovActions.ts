@@ -21,6 +21,7 @@ import { actionCostOf, addPriceKey, allowsAction, pricedStepOf, strengthPriceKey
 import type { Dist, FlagCode, McRarity, McState, McTarget, SideIndex, StateEncoder } from './markovState.ts';
 import type { RemovalOdds } from './markovWhittling.ts';
 import { ceilingChoices, createWhittling } from './markovWhittling.ts';
+import type { EssenceFillers } from './essenceFillers.ts';
 import {
   FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, anyWeightOf, bit, decodeState,
   encodeState as encodeStateRaw, flagJunkSide, flagTarget, flaggedTarget, has, hasDesecrated,
@@ -105,6 +106,8 @@ export interface ActionSpaceParams {
     readonly mods: { readonly prefix?: string; readonly suffix?: string };
     readonly baseLimits: { readonly prefixes: number; readonly suffixes: number };
   };
+  /** An Essence that only fills a free position (`fillerOutcomes`), per side. Built by `essenceFillers`. */
+  readonly fillers?: EssenceFillers;
 }
 
 /**
@@ -749,6 +752,24 @@ export function createActionSpace(params: ActionSpaceParams): {
     return { i, tierIndex, level: essenceLevelOf(mod.tiers[tierIndex]?.name), target: mod.id };
   }).filter((e) => e !== undefined);
 
+  // ── An Essence that only fills a free position (TODO 40) ─────────────────────────────────────────
+  // The mod is certain and so is its side, where a Regal's is neither: a Magic item holding everything asked
+  // for, with one free position left, is finished by it. It lands as junk, and junk counts do not say that the
+  // mod is a crafted one, so it is played where that cannot matter: where it FINISHES the item, or in a craft
+  // where nothing else ever lands a crafted mod (`EssenceFillers.anywhere`).
+  const fillers = params.fillers;
+  const fillerOutcomes = (s: McState, sd: 'prefix' | 'suffix'): Dist => {
+    const out: Dist = new Map();
+    const f = fillers!;
+    if (s.rarity !== 'magic' || (craftedPositions & s.present) !== 0) return out; // one crafted mod an item
+    if ((sd === 'prefix' ? s.jp : s.js) >= (sd === 'prefix' ? f.spare.prefixes : f.spare.suffixes)) return out;
+    if (!(sd === 'prefix' ? prefixOpenIn(s, 'rare') : suffixOpenIn(s, 'rare'))) return out;
+    const to: McState = { ...s, jp: s.jp + (sd === 'prefix' ? 1 : 0), js: s.js + (sd === 'suffix' ? 1 : 0), rarity: 'rare' };
+    if (!f.anywhere && !f.isGoal(to)) return out;
+    addTo(out, encodeState(to.present, to.blocked, to.jp, to.js, to.flagged, 'rare'), 1);
+    return out;
+  };
+
   // Always singleton positions: a Perfect Essence FORCES its mod at its own price, so two of them are
   // a choice rather than a union and `mergeKey` keeps them apart (see markovSymmetry.ts).
   const perfectTargets = list.map((t, i) => (!t.obstacle && representative(t).source === 'perfect_essence' ? i : -1)).filter((i) => i >= 0);
@@ -876,6 +897,10 @@ export function createActionSpace(params: ActionSpaceParams): {
       for (const e of essenceTargets) {
         push({ currency: 'essence', target: e.target, tierIndex: e.tierIndex, level: e.level },
           essenceOutcomes(s, e.i, e.tierIndex));
+      }
+      for (const sd of ['prefix', 'suffix'] as const) {
+        const e = fillers?.[sd];
+        if (e) push({ currency: 'essence', ...e, filler: true }, fillerOutcomes(s, sd));
       }
       // An Annulment works on a Magic item too. It is nearly always the wrong move there — 158.7ex to
       // undo a 0.18ex Transmute — but the policy should reach that conclusion from the prices rather

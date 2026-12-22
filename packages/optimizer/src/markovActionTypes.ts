@@ -56,6 +56,8 @@ export type McAction =
   | {
     readonly currency: 'essence'; readonly target: string; readonly tierIndex: number;
     readonly level: string;
+    /** Played only to fill a free position: its mod is no target's and lands as junk (`fillerOutcomes`). */
+    readonly filler?: true;
   }
   // The add-chain, for a craft that starts below Rare. Transmute takes a white base to Magic, Augment
   // fills the Magic item's second slot, Regal converts to Rare — each adding one random mod as it goes,

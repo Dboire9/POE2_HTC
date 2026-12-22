@@ -471,7 +471,9 @@ export function actionLabel(data: PatchData, action: McAction): string {
   // refresh ever drops the name, rather than printing a level the sheet did not price.
   if (action.currency === 'essence') {
     const name = data.mods.get(action.target)?.tiers[action.tierIndex]?.name;
-    return name ?? `${action.level === 'lesser' ? 'Lesser ' : action.level === 'greater' ? 'Greater ' : ''}Essence`;
+    const essence = name ?? `${action.level === 'lesser' ? 'Lesser ' : action.level === 'greater' ? 'Greater ' : ''}Essence`;
+    // Its mod is no target's: played to fill a position left free (essenceFillers.ts), so the label says that.
+    return action.filler ? `${essence} · fills the free ${data.mods.get(action.target)?.type ?? 'place'}` : essence;
   }
   // The Omen of Whittling, named in full as the step planners name it: "+ Whittling" alone would not say
   // which orb it modifies. The true cost plays it only when asked (`MarkovOptions.whittling`, OFF today).

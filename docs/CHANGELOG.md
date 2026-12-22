@@ -46,6 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A craft that fits on a Magic item can end there.** When everything you want is at most one prefix and one
   suffix, the plan may stop on a Magic item and says so. Tick **Must end as a Rare** in Options to ask for a Rare.
+- **An Essence can fill a place you left free.** The average cost may finish a Magic item with a cheap Essence instead
+  of a Regal, whose modifier lands on either side. A Staff with one suffix, "any prefix" and Must end as a Rare:
+  207 → 68 ex.
 - **The essence cycle.** A player's video showed a cheap way to hunt one modifier: with two fractured modifiers
   on a side, Desecrate the third slot; on a miss, an Alloy or Perfect Essence that adds to that side has to
   remove the desecrated modifier; then a bone with that side's Necromancy omen replaces the Alloy's modifier,

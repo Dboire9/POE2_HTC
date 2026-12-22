@@ -23,13 +23,13 @@ describe('FreeSlotNote', () => {
   });
 
   /** On the Plan tab the step routes ignore the slot: a planner limit, shown as a chip, never dropped. */
-  it('marks that the step plans do not use it, on a craft from a white base only', async () => {
+  it('marks that the fixed step lists do not use it, on a craft from a white base only', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<FreeSlotNote spare={{ prefixes: 1, suffixes: 0 }} fromWhite />);
-    expect(document.querySelector('[data-chip="free-slot-routes"]')).toHaveTextContent(/^step plans don’t use it$/);
-    await user.click(screen.getByRole('button', { name: 'Why the step plans don’t use it' }));
-    expect(screen.getByRole('note', { name: 'Why the step plans don’t use it' }))
-      .toHaveTextContent(/every step in a route has to name the mod it’s aiming at.*The average cost can, and does\./);
+    expect(document.querySelector('[data-chip="free-slot-routes"]')).toHaveTextContent(/^fixed step lists don’t use it$/);
+    await user.click(screen.getByRole('button', { name: 'Why the fixed step lists don’t use it' }));
+    expect(screen.getByRole('note', { name: 'Why the fixed step lists don’t use it' }))
+      .toHaveTextContent(/every step in a list has to name the modifier it’s aiming at.*The average cost can, and does\./);
     rerender(<FreeSlotNote spare={{ prefixes: 1, suffixes: 0 }} fromWhite={false} />);
     expect(document.querySelector('[data-chip="free-slot-routes"]')).toBeNull();
   });

@@ -194,8 +194,8 @@ whose content you do not care about: the craft is done with *anything* in it, an
 - It takes up a place, so three named suffixes plus a free one is four, and the list refuses it.
 - The fixed step lists cannot use it, because every step names the modifier it aims for. The average cost can.
   On **I have an item**, the step lists do use it: there the choice is made before any orb is spent.
-- No plan uses an **Essence just to fill it**. Where a cheap Essence gives any modifier on that side, naming
-  that modifier can come out cheaper than leaving the place free.
+- The average cost may spend a cheap **Essence just to fill it**: the Essence makes a Magic item Rare and its
+  modifier is certain to land on that side. The fixed step lists never do.
 
 ### 3. Options
 

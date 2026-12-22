@@ -399,8 +399,10 @@ export function enumerateStates(
  */
 export function isAccepting(
   s: McState, slotMasks: readonly number[], spare: Spare = NO_SPARE, obstacles: ObstacleMasks = NO_OBSTACLES,
+  /** A Magic item holding every slot is finished too (`MarkovOptions.magicCounts`). */
+  magicCounts = false,
 ): boolean {
-  if (s.rarity !== 'rare' || isBrick(s)) return false;
+  if ((s.rarity !== 'rare' && !(magicCounts && s.rarity === 'magic')) || isBrick(s)) return false;
   // An obstacle on the item is a mod the player did not ask for, which is what junk is — it merely
   // also happens to block a target. So it counts against the free slots exactly as junk does, and so
   // does junk a Forgemark reveal fractured (`ForgeTag`), which `jp` / `js` leave out.

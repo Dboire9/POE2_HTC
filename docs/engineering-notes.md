@@ -967,7 +967,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   model they were recorded with (`junkFamilies: false`).
 
 - **A junk mod's family comes out of the next roll's pool ON AVERAGE** (2026-09-24, TODO 23,
-  `junkFamilyWeight` in markovActions.ts; on unless `junkFamilies: false`). The lattice counts junk, not
+  `junkTakesOut` in markovActions.ts; on unless `junkFamilies: false`). The lattice counts junk, not
   which junk, so each junk mod on a side takes out the family it holds on average — SIZE-BIASED, Σw²/Σw
   over the families no position holds, because a junk mod that landed was drawn in proportion to its
   family's weight — never more than the side's junk share. In `addOutcomes` (Exalts, Transmutes,
@@ -978,6 +978,21 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   outside the gate both used Desecration, and correcting that draw too brought them in. Still an
   average: it gets two junk mods of a two-family pool exactly and one of them slightly short
   (junkFamilies.test.ts), which is the residue left on the gear crafts.
+
+- **The average is of the ODDS, and a bone's junk is drawn from two pools** (2026-12-22, TODO 41). Two errors that
+  hid each other. (1) Junk a bone landed was read as ordinary junk, but its pool is a quarter to a third desecrated
+  by weight and a desecrated family takes nothing out of an Exalt, so the odds after a bone's miss read too good. The
+  state already says which junk is the bone's (`FLAG_JUNK_*`), so only that one is averaged over both pools. (2) The
+  correction took out the average WEIGHT; the odds divide by what is left, and the average of 1/x is above 1/average,
+  so every roll with junk read slightly too poor. Fixing (1) alone moved the Staff it was found on from 8.6% low to
+  4.2% high and pushed three other crafts 2% further out, which is how (2) showed. Numbers in validation.md.
+
+- **A Magic item can be the finished one** (`magicCounts`, 2026-12-22, the maintainer's call). A craft of one prefix and
+  one suffix used to go on through a Regal and pay to clear what the Regal added, while its step route stopped at the
+  Augment. The rule for "finished" is built once, `isGoal` in markovProblem.ts, and read by the lattice, the replay and
+  Check my method. It is an option, off unless the request asks, so no recording moved. The graph draws a finished Magic
+  item as its own box (`magicGoalIdx`): folded into one box with the Rare, a plan that ends on a Rare read as Magic.
+  Not asked for on tablets, which are run with four modifiers, nor by the starter recipes.
 
 - **A FRACTURED MOD NO TARGET NAMES IS PART OF THE BASE, NOT JUNK** (2026-11-10, TODO 28). `classifyStart`
   counted it in `jp`/`js`, so `removeOutcomes` could take it off — which the game never does — and with
@@ -1582,7 +1597,14 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   under a clean verdict: `getJson` now drops such lines, so the missing-line rules apply. A thin omen skipped its previous
   price and took `omenQuotes`, which can be the last league's (Abyssal Echoes: 701 ex live, 7.4 ex saved);
   `priceOmens.mjs` keeps the previous price first, like any thin currency. An empty Forgemarks feed keeps the block,
-  as a failed one does. **Not gated: a deep line that jumps x1000 in an hour is taken at face value.**
+  as a failed one does. A deep line that jumped
+  x1000 in an hour was then taken at face value: next bullet.
+- **A price that moves more than x10 between two refreshes waits for the next one to agree** (`holdJumps`,
+  priceDepth.mjs, 2026-12-22). The sheet keeps the previous price and records the quote in `pendingJumps`; a second
+  refresh still over the factor the same way takes the new quote, one that is back in range forgets it. In 190
+  hourly sheets no orb, bone, Forgemark or omen ever moved that much, but Essences did 29 times, most of them one
+  essence flipping between about 1 ex and 80 ex within hours. Not applied on a league change, where every price is a jump. A
+  waiting price counts as a change, so the sheet is always written and the wait always ends.
 - **On a league change a thin line takes the NEW league's quote** (2026-12-11, the maintainer's ruling). `keepPreviousIfThin` keeps `prev.prices[key]`, and on the first run of a new league `prev` is the old league's sheet: a thin line would have kept a price from a dead economy, often 5-50x off, while the right market's quote was discarded. Now, while `prev.league !== league`, currency and bones pass no previous prices (`newLeaguePrevious`, priceDepth.mjs), so the thin quote is taken and listed as unbacked, and a thin omen with a live line takes it rather than the old league's `omenQuotes`. The quarter-thin blocker still holds a feed that is thin across the board. Not changed: an essence or omen ABSENT from the new feed still keeps its previous price (dropping it would make it unavailable, or free for essences), and the omen path has no unit test (prices.mjs fetches on import).
 
 - **One thin price no longer holds the refresh (2026-11-18, the maintainer's ruling: poe.ninja is the reference, and a normal day merges by itself).** From 2026-11-10 to 2026-11-18 the bot merged nothing and the live site kept an eight-day-old sheet, held every day by blockers that were never about the feed. (1) *Essence keys with no live quote* — 26, 8, 2, 1, 20 across the week. Those keys already keep their previous value (a deleted one prices the essence at 0), which is correct; but essences are thin every day by nature (median 2 units/day), so some go unlisted on most days, and a blocker that fires on most days is a bot that never merges. It is now reported in the PR body and holds nothing. (2) *One currency or bone thin-and-moving* held ~1,500 good prices hostage to one bad quote. That price now **keeps its previous value**, exactly as a too-thin omen keeps its stored quote, decided in `keepPreviousIfThin` BEFORE the sheet is written — the old code took the thin quote into the sheet and only then held the PR, so a by-hand merge shipped it. A key with no previous price keeps the thin quote and is named, never 0. What still holds the PR (`depthBlockers`, `tools/refresh/priceDepth.mjs`): the first `leagueHoldDays` of a league (since 2026-12-11 the first `leagueHoldHours`, 1), since a league start was handled by hand; 90% of essence lines moving at once; and, new, **more than a quarter of the sheet's 25 currency and bone lines thin-and-moving in one run** (`DEPTH.thinShareToBlock`) — those lines are deep, so that many going thin at once is the feed serving partial or reset volumes, not a market, and every kept price would be a guess. The verdict moved into `priceDepth.mjs` because `prices.mjs` fetches on import; `priceDepth.test.mjs` runs it (each case mutation-checked), where before only `deployConfig.test.ts` pinned its text.

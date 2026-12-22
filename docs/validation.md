@@ -6065,6 +6065,24 @@ three resistances and two free prefixes neither variant settled in 110 s: not me
 mod, a bone's mod from the desecrated pool included, whose family blocks no ordinary roll. On a made-up pool of four
 unwanted prefix families the solver reads 2.3% low (54.20 against 55.46 ± 0.18); with twenty more families, 199.64
 against 199.33 ± 0.71, no gap; with the desecrated pool weighing nothing, none either (32.81, 32.89 ± 0.11).
+Fixed 2026-12-22, next section.
+
+## The bone and Omen of Light loop read low — fixed (2026-12-22)
+
+TODO 41. A Staff held as an empty Rare, one free suffix, four targets: Spell Damage and Mana T7, Damage gained as Fire
+T1, level of all Spell Skills T2, Intelligence T8. Frozen sheet, exact solves, the plan replayed on real items. "Bone"
+counts a bone's junk over both pools it is drawn from; "odds" also averages the odds instead of the weight taken out.
+Gap = replay − shown cost.
+
+| Craft | Before | Bone | Bone + odds (shipped) |
+|---|---|---|---|
+| the Staff above, 5,000 crafts a seed | +8.4%, +8.9% (2 seeds) | −5.5, −3.6, −3.1, −4.5% | −4.5, −2.0, −1.7, −1.9% |
+| Ring 3 (T2), base 30, seed 1 | −2.3% | −3.8% | −3.7% |
+| Staff 3 (T2), base 30, seed 1 | +1.6% | −2.0% | −1.1% |
+| Wand 3 (T2), base 30, seed 1 | +0.4% | −1.8% | −1.4% |
+
+Seed 1 reads low on the Ring: 10,000 crafts on seeds 2, 3 and 4 give −0.4, −0.5 and −1.8%. What is left is a cost
+shown one or two percent high, never low. Without bones the Ring agrees with its replay (+0.1%).
 
 ## Forgemark routes from white (2026-12-21) — measured, not built
 

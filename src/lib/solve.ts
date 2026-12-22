@@ -64,6 +64,12 @@ interface ExcludingRequest {
    */
   readonly spare?: Spare;
   /**
+   * A Magic item holding every wanted modifier is a finished craft (`MarkovOptions.magicCounts`). Like `spare` it
+   * changes what FINISHED means. The step planners need no telling: a route of one prefix and one suffix has
+   * always stopped at its Augment.
+   */
+  readonly magicCounts?: boolean;
+  /**
    * The player's "how hard should I look?" limits (src/lib/searchEffort.ts). Plain numbers so the
    * worker message stays trivially structured-clone-safe, same reasoning as `excluded` above.
    * Absent ⇒ each planner keeps its own built-in default, which is what tests rely on.
@@ -405,7 +411,8 @@ export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveP
   // Free slots, carried onto every planner's OPTIONS. Unlike runes there is no item half to this: a
   // free slot describes the target, not the thing in your stash.
   const spare = req.spare && (req.spare.prefixes > 0 || req.spare.suffixes > 0) ? req.spare : undefined;
-  const spared = <T extends object>(o: T): T => (spare ? { ...o, spare } : o);
+  const spared = <T extends object>(o: T): T =>
+    ({ ...o, ...(spare ? { spare } : {}), ...(req.magicCounts ? { magicCounts: true } : {}) });
   // Each limit goes to the planner that owns it: relaxed targets to the budget search, the clock to
   // the step planner. Absent ⇒ the planner's own default stands.
   //

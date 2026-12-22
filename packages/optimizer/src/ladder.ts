@@ -158,7 +158,7 @@ export function ladderFromItem(
   const goalIdx = [...Array(N).keys()].filter((i) => lat.isGoalIdx[i] === 1);
   const reach = Uint8Array.from(lat.canReach);
   const mc: McLattice = {
-    rarities: ['rare'], allStates: [...keyOf], goalKeys: new Set(goalIdx.map((i) => keyOf[i]!)),
+    rarities: ['rare'], allStates: [...keyOf], magicGoalKey: undefined, goalKeys: new Set(goalIdx.map((i) => keyOf[i]!)),
     goalKey: keyOf[goalIdx[0] ?? 0]!, idxOfState: new Map(keyOf.map((k, i) => [k, i])), N, compiled: lat.compiled,
     cheapestAction: lat.cheapestAction, widestOffer: 0, isGoalIdx: Uint8Array.from(lat.isGoalIdx), finishCost: new Float64Array(N),
     canRestart: false, canReachPushForward: reach, canReach: reach,

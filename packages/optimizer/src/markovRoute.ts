@@ -164,6 +164,8 @@ export interface RouteTable {
   readonly goal: Uint8Array;
   /** The one goal every goal state is drawn as — see the fold in `routeFrom`. */
   readonly goalIdx: number;
+  /** …and the one every finished MAGIC item is drawn as, where one counts (`MarkovOptions.magicCounts`). */
+  readonly magicGoalIdx?: number;
   /** Where "start over" lands: the craft's own start. */
   readonly restartIdx: number;
   /** Whether "start over" is a move at all — a from-white craft only. */
@@ -312,9 +314,11 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
    * The lattice has a goal per value of the flag axis — a finished item is finished whether or not a
    * Desecration placed one of its mods — and they all have V = 0, so they are the same answer. Drawn
    * as they come they would put several identical "✓ target" boxes in the graph and imply the player
-   * has a choice of endings.
+   * has a choice of endings. A finished Magic item is the one that differs (`magicGoalIdx`): the player has to
+   * know the craft can end there, so it is a box of its own.
    */
-  const canonical = (i: number): number => (t.goal[i] === 1 ? t.goalIdx : i);
+  const canonical = (i: number): number => (t.goal[i] !== 1 ? i
+    : t.magicGoalIdx !== undefined && decodeState(t.keys[i]!).rarity === 'magic' ? t.magicGoalIdx : t.goalIdx);
   const obstacleMask = t.obstacles.prefix | t.obstacles.suffix;
   // Distance-to-goal per state, decoded once: a walk asks it of both ends of every edge.
   const depthMemo = new Int32Array(t.keys.length).fill(-1);
@@ -361,25 +365,28 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
     const key = t.keys[i]!;
     const edges: PolicyEdge[] = [];
     const to: number[] = [];
-    let goalEdge = -1;
-    const finishes: { junkPrefixes: number; junkSuffixes: number; prob: number }[] = [];
+    // Per finished box: the edge into it, and the items it stands for.
+    const goals = new Map<number, { edge: number; finishes: { junkPrefixes: number; junkSuffixes: number; prob: number }[] }>();
     for (let j = t.outStart[i]!; j < t.outStart[i + 1]!; j++) {
       const real = t.outTo[j]!;
       const prob = t.outProb[j]!;
       const end = canonical(real);
       if (t.goal[real] === 1) {
         const fin = decodeState(t.keys[real]!);
-        const same = finishes.find((f) => f.junkPrefixes === fin.jp && f.junkSuffixes === fin.js);
+        const goal = goals.get(end) ?? { edge: -1, finishes: [] };
+        goals.set(end, goal);
+        const same = goal.finishes.find((f) => f.junkPrefixes === fin.jp && f.junkSuffixes === fin.js);
         if (same) same.prob += prob;
-        else finishes.push({ junkPrefixes: fin.jp, junkSuffixes: fin.js, prob });
-        if (goalEdge >= 0) { edges[goalEdge] = { ...edges[goalEdge]!, prob: edges[goalEdge]!.prob + prob }; continue; }
-        goalEdge = edges.length;
+        else goal.finishes.push({ junkPrefixes: fin.jp, junkSuffixes: fin.js, prob });
+        if (goal.edge >= 0) { edges[goal.edge] = { ...edges[goal.edge]!, prob: edges[goal.edge]!.prob + prob }; continue; }
+        goal.edge = edges.length;
       }
       edges.push({ from: key, to: t.keys[end]!, action, prob, regress: depthOf(end) > depthOf(i) });
       to.push(end);
     }
-    if (finishes.some((f) => f.junkPrefixes + f.junkSuffixes > 0)) {
-      edges[goalEdge] = { ...edges[goalEdge]!, finishes: finishes.sort((x, y) => y.prob - x.prob) };
+    for (const { edge, finishes } of goals.values()) {
+      if (!finishes.some((f) => f.junkPrefixes + f.junkSuffixes > 0)) continue;
+      edges[edge] = { ...edges[edge]!, finishes: finishes.sort((x, y) => y.prob - x.prob) };
     }
     return { edges, to };
   };

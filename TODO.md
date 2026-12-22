@@ -1907,12 +1907,11 @@ random on either. Asking for less can so cost more: a Staff at base cost 0, Spel
 14.38 ex; the gem level and "any prefix", 42.13 ex (frozen sheet). The free-slot ⓘ and the guide say so. Doing it
 needs the state to remember that the junk modifier is a crafted one (the cap of one per item), which junk counts do not.
 
-## 41. The bone and Omen of Light loop can read low — SUSPECT, 2026-12-22
+## 41. The bone and Omen of Light loop read low — FIXED 2026-12-22
 
-A Staff held as an empty Rare, one free suffix, four targets (Spell Damage and Mana T7, gem level T2, Intelligence T8,
-Damage gained as Fire T1): 49,282 ex marked exact, and five seeds of the replay read 3.3 to 8.4% above it. Without the
-Omen of Light the two agree (-2.0%, within noise), and without bones too (+0.2%). It may be the averaged-junk
-approximation, measured before as within 2%, or the loop itself. About 35 other crafts agree with their replays.
+The junk a bone lands was read as ordinary junk, so its family left the next Exalt's pool even when the bone had drawn a
+desecrated modifier, which is in no Exalt's pool. The Staff it was found on read 8.6% low; it now reads about 2.5% high,
+like the other crafts measured (docs/validation.md). The Omen of Light itself was not at fault.
 
 ## What 1.0 means — ALL FIVE SHIPPED, prepared 2026-09-02
 

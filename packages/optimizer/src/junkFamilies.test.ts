@@ -2,17 +2,17 @@ import { describe, it, expect } from 'vitest';
 import type { ItemBase, Mod, PatchData } from '../../engine/src/index.ts';
 import type { Prices } from './cost.ts';
 import { createActionSpace } from './markovActions.ts';
-import { FLAG_NONE, decodeState, encodeState, sideIndexOf } from './markovState.ts';
+import { FLAG_JUNK_PREFIX, FLAG_NONE, decodeState, encodeState, sideIndexOf } from './markovState.ts';
 import type { McTarget } from './markovState.ts';
 
 /**
  * TODO 23: a junk mod's family, taken out of the next roll's pool on average (`junkFamilies`).
  *
  * One target prefix T (weight 100) and two junk families, A (300) and B (100). A junk mod that landed
- * took A three times in four, so the family it holds weighs (300² + 100²) / 400 = 250 on average. With
- * one junk prefix on the item an Exalt's pool is then 500 − 250 = 250, and T lands 100 / 250 = 0.4 of
- * the time — against 0.2 with the family left in, and 0.75·(100/200) + 0.25·(100/400) = 0.4375 in the
- * game. With two, both families are out and T is certain, which the correction gets exactly.
+ * took A three times in four, so with one junk prefix on the item T lands 0.75·(100/200) + 0.25·(100/400)
+ * = 0.4375 of the time in the game — against 0.2 with the family left in. (Taking out the average WEIGHT,
+ * 250, gave 100/250 = 0.4 until 2026-12-22: the odds are what has to be averaged.) With two, both families
+ * are out and T is certain.
  */
 const mk = (id: string, family: string, weight: number): Mod => ({
   id, source: 'normal', type: 'prefix', family, tags: [], text: id,
@@ -52,16 +52,42 @@ describe('a junk mod’s family, out of the next roll', () => {
     expect(landsT(exalt(1, false), 1)).toBeCloseTo(0.2, 12);
   });
 
-  it('takes out the family a junk mod holds on average, size-biased', () => {
+  it('takes out the family a junk mod holds, averaging the odds and not the weight', () => {
     const d = exalt(1, true);
-    expect(landsT(d, 1)).toBeCloseTo(0.4, 12);
-    expect(d.get(encodeState(0, 0, 2, 0, FLAG_NONE, 'rare'))).toBeCloseTo(0.6, 12);
+    expect(landsT(d, 1)).toBeCloseTo(0.4375, 12);
+    expect(d.get(encodeState(0, 0, 2, 0, FLAG_NONE, 'rare'))).toBeCloseTo(0.5625, 12);
     expect(sum(d)).toBeCloseTo(1, 12);
   });
 
   it('changes nothing with no junk on the item, and gets two junk mods exactly', () => {
     expect(landsT(exalt(0, true), 0)).toBeCloseTo(0.2, 12);
     expect(landsT(exalt(2, true), 2)).toBeCloseTo(1, 12);
+  });
+});
+
+/**
+ * TODO 41: the junk a BONE landed was drawn from the desecrated pool too, and a desecrated family takes nothing
+ * out of an Exalt. With a desecrated prefix D of weight 400 beside A (300) and B (100), the bone's junk is D
+ * half the time, A 3 in 8, B 1 in 8: T lands 1/2·(100/500) + 3/8·(100/200) + 1/8·(100/400) = 0.31875. Read as
+ * ordinary junk it was 0.4375, and the bone and Omen of Light loop read 9% cheaper than it plays.
+ */
+describe('a bone’s junk mod, out of the next roll', () => {
+  const d: Mod = { ...mk('D', 'FD', 400), source: 'desecrated' };
+  const carvable: ItemBase = { ...base, pools: { ...base.pools, desecrated: { prefixes: ['D'], suffixes: [] } } };
+  const withBone: PatchData = { ...data, mods: new Map([...data.mods, ['D', d]]), bases: new Map([['S', carvable]]) };
+  const landsAfter = (flag: number): number => {
+    const { actionsOf } = createActionSpace({
+      data: withBone, prices, level: 82, pools: carvable.pools, list, side: sideIndexOf(list), desecratable: true,
+      bossTargetable: false, junkFamilies: true,
+    });
+    const s = decodeState(encodeState(0, 0, 1, 0, flag, 'rare'));
+    const a = actionsOf(s).find((x) => x.action.currency === 'exalt' && x.action.strength === 'base' && !x.action.side)!;
+    return a.dist.get(encodeState(1, 0, 1, 0, flag, 'rare')) ?? 0;
+  };
+
+  it('takes a family out only as often as the bone drew an ordinary modifier', () => {
+    expect(landsAfter(FLAG_JUNK_PREFIX)).toBeCloseTo(0.31875, 12);
+    expect(landsAfter(FLAG_NONE)).toBeCloseTo(0.4375, 12);
   });
 });
 

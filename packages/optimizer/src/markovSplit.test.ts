@@ -16,6 +16,9 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // come back byte-identical — the whole result (route table and its `locate`, policy, holdings, replay)
 // AND the progress events, so a phase that stops reporting, or reports in another order, fails here too.
 //
+// Re-recorded once, 2026-12-22: the junk correction now averages the odds (`junkTakesOut`, TODO 41), which moves
+// every craft here that uses it. The crafts on `junkFamilies: false` kept their recordings to the byte.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 

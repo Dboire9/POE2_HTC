@@ -102,13 +102,13 @@ describe('the request a check sends', () => {
   it('is the solve’s own craft, with its table and bound — and nothing only the solve reads', () => {
     const full: LabRequest = {
       ...req, budget: 50, want: targets, excluded: ['regal'], runes: ['r'], spare: { prefixes: 1, suffixes: 0 },
-      effort: { maxMillis: 1000, maxNodes: 10 },
+      magicCounts: true, effort: { maxMillis: 1000, maxNodes: 10 },
     };
     const method: Method = { rules: [], otherwise: { currency: 'restart' } };
     const got = methodRequest(full, method, lab.markov);
     expect(got).toEqual({
       kind: 'method', from: req.from, targets, method, baseCost: 1, excluded: ['regal'], runes: ['r'],
-      spare: { prefixes: 1, suffixes: 0 }, effort: { maxMillis: 1000, maxNodes: 10 },
+      spare: { prefixes: 1, suffixes: 0 }, magicCounts: true, effort: { maxMillis: 1000, maxNodes: 10 },
       best: { routes: lab.markov.routes, bound: lab.markov.bound },
     });
   });

@@ -304,6 +304,12 @@ export interface MarkovOptions {
    */
   readonly spare?: Spare;
   /**
+   * A Magic item that holds every wanted modifier counts as finished, where only a Rare does otherwise. The app
+   * asks for it unless the player wants a Rare (2026-12-22): a craft of one prefix and one suffix was sent on
+   * through a Regal, and an unwanted modifier to clear, for nothing the player had asked for.
+   */
+  readonly magicCounts?: boolean;
+  /**
    * A finished item still has its empty slots filled, one Exalted Orb each. A Precursor Tablet is
    * always run with all four modifiers, so a craft that stops at two still has two Exalts to pay —
    * and an Exalt on a Rare with room always lands something, so that is exactly what filling costs.

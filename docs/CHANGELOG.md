@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The tabs are in the header**, with the guide and Discord; everything else is under "Feedback and links".
 - **Try again** when the game data does not load.
 
+### Fixed
+
+- **Crafts that lean on bones were shown too cheap.** After a bone missed, the odds of the next orb read better than
+  they are. On the Staff it was found on, 104,600 ex shown for a craft that costs about 113,000 to play. Checked by
+  playing each plan thousands of times. Most crafts move by 1 to 3%.
+- **One bad price no longer reaches you.** A price that jumps more than tenfold in an hour waits for the next hourly
+  refresh to say the same.
+
 ### Added
 
 - **The essence cycle.** A player's video showed a cheap way to hunt one modifier: with two fractured modifiers

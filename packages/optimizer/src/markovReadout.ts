@@ -8,7 +8,7 @@ import { ECHOES_OMEN } from './cost.ts';
 import type { McAction } from './markovActions.ts';
 import { actionCostOf } from './markovActions.ts';
 import type { StateKey } from './markovState.ts';
-import { FLAG_NONE, isAccepting } from './markovState.ts';
+import { FLAG_NONE } from './markovState.ts';
 import type { RouteTable } from './markovRoute.ts';
 import { finishesFrom, routeFrom } from './markovRoute.ts';
 import { startCandidates } from './markovStarts.ts';
@@ -24,9 +24,10 @@ export type TableFrame = Omit<RouteTable, 'value' | 'act' | 'actions' | 'actCost
 /** The frame of any plan over this lattice — the solved one (`readOut`) or a player's (markovMethod.ts). */
 export function tableFrame(p: McProblem, l: McLattice): TableFrame {
   const { start, level, locked, list, slotMasks, siblings, idsOf, classes, restartKey } = p;
-  const { allStates, goalKey, idxOfState, isGoalIdx, canRestart } = l;
+  const { allStates, goalKey, magicGoalKey, idxOfState, isGoalIdx, canRestart } = l;
   return {
     keys: allStates, goal: isGoalIdx, goalIdx: idxOfState.get(goalKey)!,
+    ...(magicGoalKey === undefined ? {} : { magicGoalIdx: idxOfState.get(magicGoalKey)! }),
     restartIdx: idxOfState.get(restartKey)!, canRestart,
     positions: list.map(idsOf), slotMasks, obstacles: siblings.obstacles,
     locate: {
@@ -45,7 +46,7 @@ export function planTable(f: TableFrame, plan: Omit<RouteTable, keyof TableFrame
   return {
     keys: f.keys, value: plan.value, act: plan.act, actions: plan.actions, actCost: plan.actCost,
     outStart: plan.outStart, outTo: plan.outTo, outProb: plan.outProb,
-    goal: f.goal, goalIdx: f.goalIdx, restartIdx: f.restartIdx, canRestart: f.canRestart, rerollAbove: plan.rerollAbove,
+    goal: f.goal, goalIdx: f.goalIdx, ...(f.magicGoalIdx === undefined ? {} : { magicGoalIdx: f.magicGoalIdx }), restartIdx: f.restartIdx, canRestart: f.canRestart, rerollAbove: plan.rerollAbove,
     positions: f.positions, slotMasks: f.slotMasks, obstacles: f.obstacles, locate: f.locate,
   };
 }
@@ -54,7 +55,7 @@ export function readOut(
   p: McProblem, l: McLattice, s: McSolved, opts: MarkovOptions, bones: MarkovResult['bones'], fail: Refuse,
 ): MarkovResult | Answer {
   const {
-    data, start, prices, baseLimits, spare, list, slotMasks, siblings, idxOf, exaltPrice, encode, s0, restartKey,
+    data, start, prices, baseLimits, list, slotMasks, siblings, idxOf, exaltPrice, encode, s0, restartKey,
   } = p;
   const { N, allStates, rarities, goalKeys, idxOfState, compiled, canReach } = l;
   const { V, converged, bound, offers: { keepWeights, valueOf, scratch, last } } = s;
@@ -189,7 +190,7 @@ export function readOut(
   const replay = opts.replay && bound === 'exact'
     ? replayPolicy({
       data, start, list, idxOf, encode, policy, blocks: siblings.blocks,
-      isGoal: (s) => isAccepting(s, slotMasks, spare, siblings.obstacles),
+      isGoal: p.isGoal,
       valueOf: (key) => { const i = idxOfState.get(key); return i === undefined ? undefined : V[i]; },
       ...(opts.restartCost === undefined ? {} : { restartCost: opts.restartCost }),
       ...(opts.fillOnFinish ? { finishCost: (item: ItemState) =>

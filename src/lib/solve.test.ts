@@ -34,6 +34,32 @@ const targets = [{ modId: p0, tierDisplay: 99 }, { modId: s0, tierDisplay: 99 }]
 /** "I don't have essences" — every level, as the currency list excludes them (currencyPrefs.ts). */
 const NO_ESSENCES = ['essence_lesser', 'essence', 'essence_greater'] as const;
 
+describe('a finished Magic item counts as done, when the request says so', () => {
+  const frozen = { data: eng.data, prices: loadFrozenPrices() };
+  const ask = { kind: 'lab' as const, from: { baseId: 'Wands', level: 82 }, targets, baseCost: 5 };
+
+  it('from white: cheaper, ending on a Magic item, and a method on that craft is checked by the same rule', () => {
+    const rare = runSolve(frozen, ask);
+    const either = runSolve(frozen, { ...ask, magicCounts: true });
+    if (rare.kind !== 'lab' || either.kind !== 'lab') throw new Error('wrong kind');
+    expect(either.markov.bound).toBe('exact');
+    expect(either.markov.expectedCost).toBeLessThan(rare.markov.expectedCost);
+    expect(mainLine(either.markov).steps.length).toBeGreaterThan(0);
+    const best = { routes: either.markov.routes!, bound: either.markov.bound };
+    const check = runSolve(frozen, { kind: 'method', from: ask.from, targets, baseCost: 5, magicCounts: true, best, method: 'best' });
+    if (check.kind !== 'method' || !check.method?.ok) throw new Error('not checked');
+    // The plan written as rules and costed on its own lattice: the same number, to the solve’s tolerance.
+    expect(Math.abs(check.method.cost / either.markov.expectedCost - 1)).toBeLessThan(1e-3);
+  });
+
+  it('from an item you hold: a Magic one with both modifiers costs nothing more', () => {
+    const held: ExistingItem = { ...item, rarity: 'magic', suffixes: [{ modId: s0, tierDisplay: 99 }] };
+    const got = runSolve(frozen, { kind: 'item', item: held, targets, magicCounts: true });
+    if (got.kind !== 'item') throw new Error('wrong kind');
+    expect(got.markov.expectedCost).toBe(0);
+  });
+});
+
 describe('runSolve — dispatches to the same planners the UI called inline', () => {
   it('lab from a white base matches optimize()', () => {
     const got = runSolve(eng, { kind: 'lab', from: { baseId: 'Wands', level: 82 }, targets });

@@ -262,7 +262,7 @@ describe('routes from starting items on a real craft', () => {
     for (const k of Object.keys(t) as (keyof typeof t)[]) {
       const [a, b] = [t[k], back[k]];
       if (ArrayBuffer.isView(a)) {
-        expect(b.constructor.name, k).toBe(a.constructor.name);
+        expect(b!.constructor.name, k).toBe(a.constructor.name);
         expect(Array.from(b as Float64Array), k).toEqual(Array.from(a as Float64Array));
       } else expect(b, k).toEqual(a);
     }

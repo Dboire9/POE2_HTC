@@ -7,17 +7,19 @@
 // off-tier trap), side-constrained exalts and annuls (Omen of Sinistral/Dextral), and Chaos. A strength
 // or omen with no price is NOT offered, so a missing price can't mint a free super-orb.
 
-import { CURRENCY_FLOOR, type ForgemarkMaterial, type ItemBase, type PatchData } from '../../engine/src/types.ts';
+import { CURRENCY_FLOOR, type ItemBase, type PatchData } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import {
   ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, isEssenceMod,
 } from '../../engine/src/probability.ts';
-import type { CurrencyPolicy, PricePart, Prices, PricedStep } from './cost.ts';
+import type { CurrencyPolicy, Prices } from './cost.ts';
 import type { Siblings } from './markovSiblings.ts';
-import { ECHOES_OMEN, allowsStep, cheapestEssenceLevel, essenceLevelOf, stepCost, stepIsPriced, stepPriceParts } from './cost.ts';
+import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from './cost.ts';
+import type { ActionDef, DesecrateAction, ExaltStrength, McAction } from './markovActionTypes.ts';
+import { actionCostOf, addPriceKey, allowsAction, pricedStepOf, strengthPriceKey } from './markovActionTypes.ts';
 import type { Dist, FlagCode, McRarity, McState, McTarget, SideIndex, StateEncoder } from './markovState.ts';
-import type { RemovalOdds, WhittlingChoice } from './markovWhittling.ts';
+import type { RemovalOdds } from './markovWhittling.ts';
 import { ceilingChoices, createWhittling } from './markovWhittling.ts';
 import {
   FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, anyWeightOf, bit, decodeState,
@@ -25,209 +27,10 @@ import {
   occupiedFamilies, perSideCap, popcount, prefUsed, representative, succWeightOf, sufUsed,
 } from './markovState.ts';
 
-export type ExaltStrength = 'base' | 'greater' | 'perfect';
-
-/** Every currency+omen the MDP can play. Exalts fan out over {side} × {strength}. */
-export type McAction =
-  | { readonly currency: 'exalt'; readonly strength: ExaltStrength; readonly side?: 'prefix' | 'suffix' }
-  // `light` = Omen of Light: removes the item's desecrated mod outright (P=1) instead of rolling the
-  // uniform 1/N. Mutually exclusive with a side omen — Light already names its target exactly.
-  | { readonly currency: 'annul'; readonly side?: 'prefix' | 'suffix'; readonly light?: true }
-  // `whittling` = Omen of Whittling: the removal takes the lowest-LEVEL mod instead of a uniform one, on
-  // average over levels the state does not hold (markovWhittling.ts). `named` is the measurement-only
-  // stand-in of `whittling: 'ceiling'` — the player names the removal (`WhittlingChoice`) — which no app
-  // solve offers and the replay declines.
-  | { readonly currency: 'chaos'; readonly whittling?: true; readonly named?: WhittlingChoice }
-  // A Desecration. WITH a boss omen it draws from that boss's desecrated pool (count-uniform);
-  // unconstrained it draws across both sides, and a Sinistral/Dextral Necromancy omen (`side`)
-  // restricts it to one, shrinking the pool. WITHOUT a boss omen (`boss` absent) it draws by weight
-  // from the base's combined normal ∪ desecrated pool — longer odds, but no omen to buy, and the only
-  // desecration armour can perform at all (the boss omens are "Weapon or Jewellery" only).
-  //
-  // `ancient` is the bone's grade: an Ancient bone draws its three offers at minimum modifier level 40
-  // (ANCIENT_BONE_FLOOR), a Preserved one at 0. `echoes` is an Omen of Abyssal Echoes: see the offer,
-  // and pay the omen to throw all three back for a fresh three when that beats keeping the best of them.
-  | {
-    readonly currency: 'desecrate'; readonly boss?: DesecrationBossOmen; readonly side?: 'prefix' | 'suffix';
-    readonly ancient?: true; readonly echoes?: true;
-  }
-  // A Perfect Essence forces one specific mod on while removing one at random. `side` is a
-  // Sinistral/Dextral Crystallisation omen constraining WHICH mod the essence eats.
-  // `remover`: the essence-cycle loop's Alloy (or Perfect Essence) whose mod no target wants — played only to
-  // take the item's desecrated mod off a full side, for certain (`removerOutcomes`). Its mod lands as junk.
-  | {
-    readonly currency: 'perfect-essence'; readonly target: string; readonly side?: 'prefix' | 'suffix';
-    readonly remover?: true;
-  }
-  // A REGULAR Essence: forces one specific mod on and converts the item Magic → Rare, removing nothing.
-  // `tierIndex` picks the essence LEVEL — an essence mod's tiers ARE its levels (Lesser / Essence /
-  // Greater, ascending), so the index into `mod.tiers` is both the tier the player gets and the level
-  // they buy. It is the mod, not the currency, that carries the price: see `PricedStep`.
-  //
-  // `level` is derivable from `tierIndex` given the mod, and is carried anyway because `pricedStepOf`
-  // is a pure translation with no `PatchData` to look it up in. Resolved once where the mod IS in
-  // scope, by the linear planner's own `essenceLevelOf`.
-  | {
-    readonly currency: 'essence'; readonly target: string; readonly tierIndex: number;
-    readonly level: string;
-  }
-  // The add-chain, for a craft that starts below Rare. Transmute takes a white base to Magic, Augment
-  // fills the Magic item's second slot, Regal converts to Rare — each adding one random mod as it goes,
-  // and each with the same Greater/Perfect strengths an Exalt has (all six variants are priced).
-  | { readonly currency: 'transmute' | 'augment' | 'regal'; readonly strength: ExaltStrength }
-  // A Forgemark mark-and-reveal (markovForgemark.ts): `markJp` / `markJs` junk mods and the blocked
-  // positions in `markBlocked` (a mask), revealed at once at `strength`'s floor. One Forgemark per mark.
-  | {
-    readonly currency: 'forgemark'; readonly strength: ExaltStrength;
-    readonly markJp: number; readonly markJs: number; readonly markBlocked: number;
-    /** Which Forgemark the base takes — read only to NAME it (the price is `pricesForBase`'s). */
-    readonly material: ForgemarkMaterial;
-  }
-  // Scrap what you have and buy another base. NOT a currency — it carries its own cost because the
-  // price is a property of the craft (which base), not of the currency sheet. Offered only when the
-  // caller says starting over is actually possible; a specific Rare in your stash cannot be rebought.
-  | { readonly currency: 'restart'; readonly cost: number };
-
-type DesecrateAction = Extract<McAction, { readonly currency: 'desecrate' }>;
-
-/** An action bound to a state: what it is, what it costs, and where it lands. */
-export interface ActionDef {
-  readonly action: McAction;
-  readonly cost: number;
-  /**
-   * Outcome distribution of ONE draw.
-   *
-   * For an ordinary action that is the outcome distribution, full stop. When `offer` is set it is
-   * still the per-draw distribution — the action shows `offer` draws and the player keeps the best,
-   * so the solver combines these entries rather than sampling one. See `offer`.
-   */
-  readonly dist: Dist;
-  /**
-   * How many independent draws from `dist` the player is shown, of which they keep ONE (they cannot
-   * decline). Absent means the ordinary single-outcome action.
-   *
-   * Only a Desecration has this, and it cannot be folded into `dist` ahead of time: which draw a
-   * player keeps is whichever leads to the cheapest state from here, so the value of the action is
-   * `E[min over the offer]`, which depends on V and has to be evaluated inside value iteration. See
-   * the tail-sum identity in markovFromItem's `valueOf`.
-   */
-  readonly offer?: number;
-  /**
-   * The player may throw the whole offer back ONCE for a fresh one — an Omen of Abyssal Echoes — paying
-   * `cost` only if they do. Absent means no reroll. Only meaningful with `offer`; see `keepWeights`.
-   */
-  readonly reroll?: { readonly cost: number };
-  /** Dearer spellings `pusher` folded into this one (same outcomes): a player's move resolves to them, at its own price (markovMethod.ts). */
-  readonly aliases?: McAction[];
-}
-
-/**
- * The pricing view of an McAction — a rename, not a second price table.
- *
- * The MDP and the linear planner describe the same orb in different words (`strength` vs `tier`,
- * `side` vs `constrainTo`/`omen`), and an McAction names no mods, so it can never BE a PlanStep. But
- * both cost exactly the same thing, so translating here and deferring to `stepCost` leaves one table
- * to keep correct. Keeping two is how the D8 desecration mispricing survived: the linear planner
- * charged for a boss omen the MDP did not.
- */
-export function pricedStepOf(action: McAction): PricedStep {
-  // On exalt and desecrate a side constraint is a Sinistral/Dextral omen on `constrainTo`; on annul
-  // and perfect-essence the same idea is spelled `omen`. That split is PlanStep's, and it is load-
-  // bearing for probability, so it is mirrored rather than "tidied" here.
-  const asOmen = (side?: 'prefix' | 'suffix'): 'sinistral' | 'dextral' | undefined =>
-    side === 'prefix' ? 'sinistral' : side === 'suffix' ? 'dextral' : undefined;
-  switch (action.currency) {
-    case 'exalt':
-      return { currency: 'exalt', tier: action.strength, ...(action.side ? { constrainTo: action.side } : {}) };
-    case 'annul': {
-      // Light names its target outright, so it is never combined with a side omen (see McAction).
-      const omen = action.light ? 'light' : asOmen(action.side);
-      return { currency: 'annul', ...(omen ? { omen } : {}) };
-    }
-    case 'desecrate':
-      // No boss omen → no boss surcharge; `stepOmenIds` already prices `boss` being absent as zero
-      // omens, so the step costs the bone alone (which `pricesForBase` has already resolved).
-      return {
-        currency: 'desecrate',
-        ...(action.boss ? { boss: action.boss } : {}),
-        ...(action.side ? { constrainTo: action.side } : {}),
-        ...(action.ancient ? { ancient: true } : {}),
-        ...(action.echoes ? { echoes: true } : {}),
-      };
-    case 'perfect-essence': {
-      const omen = asOmen(action.side);
-      // `target` is the mod the essence forces, which is what prices it — see PricedStep.
-      return { currency: 'perfect-essence', add: action.target, ...(omen ? { omen } : {}) };
-    }
-    case 'essence':
-      // Both halves of the price come from the mod: `add` selects `essence:<level>:<modId>`, and
-      // `essenceLevel` is the fallback for a sheet with no per-essence entry.
-      // No `essenceTier` here: that is a PlanStep field the PROBABILITY side reads. Pricing needs
-      // only which mod and which level, and `PricedStep` carries exactly that.
-      return { currency: 'essence', add: action.target, essenceLevel: action.level };
-    case 'forgemark':
-      return { currency: 'forgemark', tier: action.strength, marks: { length: forgemarkCount(action) } };
-    case 'transmute':
-    case 'augment':
-    case 'regal':
-      // `tier` is what `currencyKey` turns into `regal_greater` and friends — the same mapping the
-      // linear planner's add steps use, so the two cannot drift.
-      return { currency: action.currency, tier: action.strength };
-    case 'chaos':
-      // Both the omen and its stand-in are priced as the omen: Chaos Orb + Omen of Whittling.
-      return action.whittling ? { currency: 'chaos', omen: 'whittling' } : { currency: 'chaos' };
-    default:
-      return { currency: 'chaos' };
-  }
-}
-
-/** How many mods a Forgemark action marks — and so how many Forgemarks it spends. */
-export const forgemarkCount = (a: Extract<McAction, { readonly currency: 'forgemark' }>): number =>
-  a.markJp + a.markJs + popcount(a.markBlocked);
-
-/**
- * Cost of a single McAction from a price sheet — the same table the linear planner's steps use.
- *
- * `restart` is the one action that is not a currency purchase: it is the price of another base, which
- * belongs to the craft rather than to the sheet, so it travels on the action itself.
- */
-export function actionCostOf(prices: Prices, action: McAction): number {
-  if (action.currency === 'restart') return action.cost;
-  return stepCost(prices, pricedStepOf(action));
-}
-
-/**
- * What one play of an action spends, item by item — its orb and each omen paid up front — through the
- * same pricing view as `actionCostOf`, so the parts always sum to it. Empty for `restart`, which buys a
- * base rather than anything on the sheet. Read by markovUses.ts to count each currency a plan uses.
- */
-export function actionPriceParts(prices: Prices, action: McAction): PricePart[] {
-  if (action.currency === 'restart') return [];
-  return stepPriceParts(prices, pricedStepOf(action));
-}
-
-/** Whether the player can play this action — the same permission the linear planner's steps get. */
-export function allowsAction(policy: CurrencyPolicy | undefined, action: McAction): boolean {
-  // Nobody can "not own" the ability to start over, so there is nothing for a policy to exclude.
-  if (action.currency === 'restart') return true;
-  return allowsStep(policy, pricedStepOf(action));
-}
-
-/**
- * Every ilvl floor a craft can draw at: every orb strength of every currency (CURRENCY_FLOOR — the
- * ladders differ, a Perfect Transmute sits at 70), an Ancient bone's 40, and 0 for the draws that have
- * none (a Preserved bone, a Chaos). Exported because the interchangeability test in markovSymmetry.ts
- * has to compare weights at each of them — miss one and two positions could pass as swappable while
- * behaving differently under a Perfect Exalt.
- */
-export const REACHABLE_FLOORS: readonly number[] = [...new Set([
-  0, ANCIENT_BONE_FLOOR, ...Object.values(CURRENCY_FLOOR).flatMap((ladder) => Object.values(ladder)),
-])];
-/** Map each exalt strength to its price key in the Prices record. */
-const strengthPriceKey = (s: ExaltStrength): string => s === 'base' ? 'exalt' : s === 'greater' ? 'exalt_greater' : 'exalt_perfect';
-/** The price key for any add currency at a strength — `regal_greater`, `transmute_perfect`, … */
-const addPriceKey = (c: 'transmute' | 'augment' | 'regal' | 'exalt', s: ExaltStrength): string =>
-  s === 'base' ? c : `${c}_${s}`;
+export type { ActionDef, ExaltStrength, McAction } from './markovActionTypes.ts';
+export {
+  REACHABLE_FLOORS, actionCostOf, actionPriceParts, allowsAction, forgemarkCount, pricedStepOf,
+} from './markovActionTypes.ts';
 
 /** Everything the distribution builders close over — resolved once per solve. */
 export interface ActionSpaceParams {
@@ -276,7 +79,7 @@ export interface ActionSpaceParams {
   /**
    * Take each junk mod's family out of the next roll's pool, as the game does — on average (TODO 23).
    * The lattice counts junk, never which junk, so without this every roll with junk on the item is
-   * priced a little worse than it is. See `junkFamilyWeight`.
+   * priced a little worse than it is. See `junkTakesOut`.
    */
   readonly junkFamilies?: boolean;
   /**
@@ -384,35 +187,78 @@ export function createActionSpace(params: ActionSpaceParams): {
    *  A weighted add lands a target at tier (→ present), the target below tier (→ blocked), or foreign
    *  junk (→ jp/js). Empty if no slot is open or nothing is addable; probabilities sum to 1. */
   /**
-   * The weight a junk mod's family takes out of a roll's pool, on average — a MEAN-FIELD stand-in for the
-   * family the lattice does not record (TODO 23). Over the side's families no position holds, a junk mod
-   * that landed was drawn in proportion to its family's weight, so the family it took is on average
-   * Σw² / Σw — heavier than the mean family, which is why a plain mean undershoots. Per side and floor,
-   * cached: it depends on nothing else.
+   * What the junk on a side takes out of a roll's pool — a MEAN-FIELD stand-in for the families the lattice
+   * does not record (TODO 23). A junk mod that landed was drawn in proportion to its family's weight, over the
+   * side's families no position holds, and no two junk mods share one. The odds divide by what is LEFT, so
+   * what is averaged is 1 / left: the answer is the weight whose removal gives those average odds. Averaging
+   * the weight itself always read the roll as slightly worse than it is (2026-12-22).
+   *
+   * `carved`: one of the `held` is what a bone landed, drawn from the normal AND the desecrated pool
+   * (`desecrateAnyDraw`). A desecrated family takes nothing out of an ordinary roll unless the normal pool has
+   * it too. Read as ordinary junk, a bone's miss made the next Exalt look better than it is, and the bone and
+   * Omen of Light loop read 9% low (TODO 41).
+   *
+   * `grand` is the whole pool the roll draws from, both sides, before this junk is taken out.
    */
   const positionFamilies = occupiedFamilies((1 << n) - 1, 0, list);
-  const junkMean = new Map<string, number>();
-  const junkFamilyWeight = (sd: 'prefix' | 'suffix', floor: number): number => {
-    const key = `${sd}:${floor}`;
-    const cached = junkMean.get(key);
+  /** A junk family: what it weighs in an ordinary roll, and how often the junk is one of it. */
+  interface JunkFamily { rolls: number; drawn: number }
+  const junkPools = new Map<string, readonly JunkFamily[]>();
+  const junkFamiliesOf = (sd: 'prefix' | 'suffix', floor: number, carved: boolean): readonly JunkFamily[] => {
+    const key = `${sd}:${floor}:${carved}`;
+    const cached = junkPools.get(key);
     if (cached !== undefined) return cached;
-    const byFamily = new Map<string, number>();
-    for (const id of sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes) {
-      const mod = data.mods.get(id);
-      if (!mod) continue;
-      const fams = [...familiesOf(mod)];
-      if (fams.some((f) => positionFamilies.has(f))) continue;
-      const w = modTierWeight(mod, floor, level);
-      if (w <= 0) continue;
-      const k = fams.sort().join('|');
-      byFamily.set(k, (byFamily.get(k) ?? 0) + w);
-    }
-    let sum = 0;
-    let sumSq = 0;
-    for (const w of byFamily.values()) { sum += w; sumSq += w * w; }
-    const mean = sum > 0 ? sumSq / sum : 0;
-    junkMean.set(key, mean);
-    return mean;
+    const byFamily = new Map<string, JunkFamily>();
+    const read = (ids: readonly string[], ordinary: boolean): void => {
+      for (const id of ids) {
+        const mod = data.mods.get(id);
+        if (!mod) continue;
+        const fams = [...familiesOf(mod)];
+        if (fams.some((f) => positionFamilies.has(f))) continue;
+        const w = modTierWeight(mod, floor, level);
+        if (w <= 0) continue;
+        const k = fams.sort().join('|');
+        const fam = byFamily.get(k) ?? { rolls: 0, drawn: 0 };
+        if (ordinary) fam.rolls += w;
+        fam.drawn += w;
+        byFamily.set(k, fam);
+      }
+    };
+    // The normal pool first, so an index names the same family in both lists.
+    read(sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, true);
+    if (carved) read(sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes, false);
+    const families = [...byFamily.values()];
+    junkPools.set(key, families);
+    return families;
+  };
+  const takenOut = new Map<string, number>();
+  const junkTakesOut = (sd: 'prefix' | 'suffix', floor: number, held: number, carved: boolean, grand: number): number => {
+    const key = `${sd}:${floor}:${held}:${carved}:${grand}`;
+    const cached = takenOut.get(key);
+    if (cached !== undefined) return cached;
+    const ordinary = junkFamiliesOf(sd, floor, false);
+    const first = carved ? junkFamiliesOf(sd, floor, true) : ordinary;
+    let odds = 0;
+    let seen = 0;
+    const used: number[] = [];
+    const draw = (left: number, p: number, rest: number): void => {
+      // Nothing left to draw on: this item offers no such roll, so it says nothing about the odds of one.
+      if (rest <= 0) return;
+      const pool = used.length === 0 ? first : ordinary;
+      let sum = 0;
+      if (left > 0) for (let i = 0; i < pool.length; i++) if (!used.includes(i)) sum += pool[i]!.drawn;
+      if (left === 0 || sum <= 0) { odds += p / rest; seen += p; return; }
+      for (let i = 0; i < pool.length; i++) {
+        if (used.includes(i)) continue;
+        used.push(i);
+        draw(left - 1, (p * pool[i]!.drawn) / sum, rest - pool[i]!.rolls);
+        used.pop();
+      }
+    };
+    draw(held, 1, grand);
+    const out = odds > 0 ? grand - seen / odds : grand;
+    takenOut.set(key, out);
+    return out;
   };
 
   const addOutcomes = (
@@ -433,16 +279,17 @@ export function createActionSpace(params: ActionSpaceParams): {
       if (excluded(representative(t), occ)) continue;
       positionWeight[t.type] += (rollable(t) ? anyWeight(t, floor) : 0) + siblingWeight(i, floor, false);
     }
-    const sideTotal = (sd: 'prefix' | 'suffix', open: boolean, junkHeld: number): number => {
-      if (!open) return 0;
-      const total = poolTotalWeight(data, sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, floor, level, occ);
-      if (!params.junkFamilies || junkHeld === 0) return total;
-      // Never below what the positions draw on: the correction only ever shrinks the junk share.
+    const whole = (sd: 'prefix' | 'suffix', open: boolean): number =>
+      (open ? poolTotalWeight(data, sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, floor, level, occ) : 0);
+    // Never below what the positions draw on: the correction only ever shrinks the junk share.
+    const withoutJunk = (sd: 'prefix' | 'suffix', total: number, other: number, junkHeld: number): number => {
+      if (!params.junkFamilies || junkHeld === 0 || total === 0) return total;
       const junk = Math.max(0, total - positionWeight[sd]);
-      return total - Math.min(junk, junkHeld * junkFamilyWeight(sd, floor));
+      return total - Math.min(junk, junkTakesOut(sd, floor, junkHeld, s.flagged === flagJunkSide(sd), total + other));
     };
-    const prefTotal = sideTotal('prefix', prefixOpen, s.jp + fixedJunk.prefix);
-    const sufTotal = sideTotal('suffix', suffixOpen, s.js + fixedJunk.suffix);
+    const wholeSuffix = whole('suffix', suffixOpen);
+    const prefTotal = withoutJunk('prefix', whole('prefix', prefixOpen), wholeSuffix, s.jp + fixedJunk.prefix);
+    const sufTotal = withoutJunk('suffix', wholeSuffix, prefTotal, s.js + fixedJunk.suffix);
     const grand = prefTotal + sufTotal;
     const out: Dist = new Map();
     if (grand <= 0) return out;
@@ -708,15 +555,17 @@ export function createActionSpace(params: ActionSpaceParams): {
     }
     // With `junkFamilies`, the junk already on the item has taken its families out of the normal pool —
     // on average, as in `addOutcomes`; never more than the side's junk.
-    const side = (sd: 'prefix' | 'suffix', open: boolean, junkHeld: number): number => {
-      const normal = weigh(sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, open);
-      const des = weigh(sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes, open);
-      if (!params.junkFamilies || junkHeld === 0) return normal + des;
-      const junk = Math.max(0, normal + des - claimed[sd]);
-      return normal + des - Math.min(junk, junkHeld * junkFamilyWeight(sd, floor));
+    // No carved junk here: an item with a desecrated mod takes no bone.
+    const whole = (sd: 'prefix' | 'suffix', open: boolean): number =>
+      weigh(sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, open)
+      + weigh(sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes, open);
+    const withoutJunk = (sd: 'prefix' | 'suffix', total: number, other: number, junkHeld: number): number => {
+      if (!params.junkFamilies || junkHeld === 0 || total === 0) return total;
+      return total - Math.min(Math.max(0, total - claimed[sd]), junkTakesOut(sd, floor, junkHeld, false, total + other));
     };
-    const prefTotal = side('prefix', prefixOpen, s.jp + fixedJunk.prefix);
-    const sufTotal = side('suffix', suffixOpen, s.js + fixedJunk.suffix);
+    const wholeSuffix = whole('suffix', suffixOpen);
+    const prefTotal = withoutJunk('prefix', whole('prefix', prefixOpen), wholeSuffix, s.jp + fixedJunk.prefix);
+    const sufTotal = withoutJunk('suffix', wholeSuffix, prefTotal, s.js + fixedJunk.suffix);
     const grand = prefTotal + sufTotal;
     if (grand <= 0) return out;
     for (const i of landing) {

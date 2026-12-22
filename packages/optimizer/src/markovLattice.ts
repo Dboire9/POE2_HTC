@@ -6,7 +6,7 @@ import { bossOmenAllowed, forgemarkMaterialFor } from '../../engine/src/probabil
 import type { ActionDef } from './markovActions.ts';
 import { createActionSpace } from './markovActions.ts';
 import type { ForgeTag, McRarity, McState, StateKey } from './markovState.ts';
-import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, isAccepting, popcount } from './markovState.ts';
+import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, popcount } from './markovState.ts';
 import { createForgemark, loopSides } from './markovForgemark.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
@@ -37,8 +37,8 @@ export interface CompiledAction {
 
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const {
-    data, start, prices, level, limits, spare, pools, list, n, slotMasks, siblings, desecratedBit, conflicts, side,
-    fillCostOf, encode, onlyCanonical, restartKey, desecratable, forgemarkGrades, exaltPrice, remover,
+    data, start, prices, level, limits, spare, pools, list, n, siblings, desecratedBit, conflicts, side,
+    fillCostOf, encode, isGoal, onlyCanonical, restartKey, desecratable, forgemarkGrades, exaltPrice, remover,
   } = p;
   const spaceParams = {
     data, prices, level, pools, list, side, desecratable, limits, siblings,
@@ -82,7 +82,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
    * solve reported the target unreachable. Filtering the lattice instead has both properties for free:
    * it can only ever name states that exist, and it accepts any one member per slot.
    *
-   * `isAccepting` still demands every slot met and Rare, and no more junk than `spare` allows, so this is
+   * `isGoal` still demands every slot met and Rare (or Magic, with `magicCounts`), and no more junk than `spare` allows, so this is
    * the same standard of "finished" as before — with every slot a singleton and no free slots it
    * reproduces the old set exactly, which the test suite asserts against a from-white craft.
    */
@@ -99,7 +99,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   for (const k of allStates) {
     const st = decodeState(k);
     if (popcount(st.present & carvedMask) > 1) continue;
-    if (isAccepting(st, slotMasks, spare, siblings.obstacles)) goalKeys.add(k);
+    if (isGoal(st)) goalKeys.add(k);
   }
   if (goalKeys.size === 0) return fail('no legal item satisfies every slot of this target');
   // The canonical goal for DISPLAY: the *barest* finished item — the one that fills each slot once and
@@ -112,8 +112,13 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     const s = decodeState(k);
     return s.flagged === FLAG_NONE && s.blocked === 0 && s.jp === 0 && s.js === 0;
   };
-  const keys = [...goalKeys];
-  const goalKey = keys.find(bareGoal) ?? keys.find((k) => decodeState(k).flagged === FLAG_NONE) ?? keys[0]!;
+  const barest = (keys: readonly StateKey[]): StateKey | undefined =>
+    keys.find(bareGoal) ?? keys.find((k) => decodeState(k).flagged === FLAG_NONE) ?? keys[0];
+  // The Rare one first: with `magicCounts` a finished Magic item is drawn as a box of its own.
+  const [magicGoals, rareGoals] = [true, false].map((magic) =>
+    [...goalKeys].filter((k) => (decodeState(k).rarity === 'magic') === magic)) as [StateKey[], StateKey[]];
+  const magicGoalKey = barest(magicGoals);
+  const goalKey = (barest(rareGoals) ?? magicGoalKey)!;
   // The dominant cost of the whole solve: one full action set, with its outcome distribution, per
   // state. `allStates.length` is known before the loop, so progress here is genuinely linear.
   const report = opts.onProgress;
@@ -151,7 +156,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
         const key = forgedKey(base, tag);
         const s: McState = { ...st, forge: tag };
         allStates.push(key);
-        const goal = popcount(s.present & carvedMask) <= 1 && isAccepting(s, slotMasks, spare, siblings.obstacles);
+        const goal = popcount(s.present & carvedMask) <= 1 && isGoal(s);
         if (goal) { goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
         actionCache.set(key, goal ? [] : cls.actionsOf(s));
       }
@@ -258,7 +263,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const canReach = canRestart ? prob1(N, compiled, isGoalIdx, true) : canReachPushForward;
 
   return {
-    rarities, allStates, goalKeys, goalKey, idxOfState, N, compiled, cheapestAction, widestOffer,
+    rarities, allStates, goalKeys, goalKey, magicGoalKey, idxOfState, N, compiled, cheapestAction, widestOffer,
     isGoalIdx, finishCost, canRestart, canReachPushForward, canReach,
   };
 }

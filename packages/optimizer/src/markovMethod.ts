@@ -52,7 +52,7 @@ import { flagFieldsOf } from './markovRoute.ts';
 import { solveLattice } from './markovSolve.ts';
 import type { McRarity, McState, ObstacleMasks, SideIndex, StateKey } from './markovState.ts';
 import {
-  decodeState, hasDesecrated, isAccepting, perSideCap, popcount, prefUsed, representative, sufUsed,
+  decodeState, hasDesecrated, perSideCap, popcount, prefUsed, representative, sufUsed,
 } from './markovState.ts';
 import { markovVisits } from './markovUses.ts';
 import type { TierTarget } from './optimize.ts';
@@ -694,7 +694,7 @@ function replayMethod(
   const echoes = p.prices.omens[ECHOES_OMEN];
   return replayPolicy({
     data: p.data, start: p.start, list: p.list, idxOf: p.idxOf, blocks: p.siblings.blocks, encode: p.encode, policy: moves,
-    isGoal: (s) => isAccepting(s, p.slotMasks, p.spare, p.siblings.obstacles),
+    isGoal: p.isGoal,
     valueOf: (key) => { const i = l.idxOfState.get(key); return i === undefined ? undefined : V[i]; },
     ...(mo.restartCost === undefined ? {} : { restartCost: mo.restartCost }),
     ...(mo.fillOnFinish ? { finishCost: (item: ItemState) =>

@@ -433,6 +433,8 @@ export function resolveProblem(
       && (canonical ? canonical(present, blocked) : true);
 
   const s0 = classifyStart(data, start, list, idxOf, siblings.blocks);
+  /** What finished means for this craft — the one rule the lattice, the replay and a player's method all read. */
+  const isGoal = (s: McState): boolean => isAccepting(s, slotMasks, spare, siblings.obstacles, opts.magicCounts === true);
 
   /**
    * A regular Essence needs a MAGIC item, so a held Rare can never apply one.
@@ -480,9 +482,9 @@ export function resolveProblem(
    * rendered "≥ 0 ex" under the heading `True expected cost`. The step planner beside it has always
    * short-circuited this (`fromItem.ts`, the `steps: []` frontier) — only the MDP did the work.
    *
-   * `isAccepting` is the same predicate `goalKeys` is built from below — same `spare` and all — so this
-   * cannot disagree with the solver about what "finished" means: every slot met, Rare, and no more junk
-   * than the free slots allow.
+   * `isGoal` is the same predicate `goalKeys` is built from below, so this cannot disagree with the solver about
+   * what "finished" means: every slot met, Rare (or Magic, with `magicCounts`), and no more junk than the free
+   * slots allow.
    *
    * The node is built exactly as the graph BFS builds one, from `s0` rather than from constants. That
    * mattered before as a way to keep one construction instead of two that could drift apart, and it
@@ -491,7 +493,7 @@ export function resolveProblem(
    * is nothing to walk: no edges, and an empty policy (which is also what a test can assert on to
    * prove the lattice was never built, without timing anything).
    */
-  if (isAccepting(s0, slotMasks, spare, siblings.obstacles)) {
+  if (isGoal(s0)) {
     return answered({
       expectedCost: fillCostOf(s0),
       feasible: true,
@@ -541,7 +543,7 @@ export function resolveProblem(
     remover,
     data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
-    restartKey, desecratable,
+    restartKey, isGoal, desecratable,
     // Not where positions are interchangeable: a mark names a position, and the canonical spelling of a
     // state may hold a different one than the real item (markovSymmetry.ts) — the replay could not follow.
     forgemarkGrades: encode === encodeState ? forgemarkGrades : [],

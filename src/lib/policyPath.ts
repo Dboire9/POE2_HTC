@@ -147,8 +147,7 @@ export interface MainLine {
 export function mainLine(result: EngineMarkovResult): MainLine {
   const byKey = new Map(result.nodes.map((n) => [n.key, n]));
   const start = result.nodes.find((n) => n.isStart);
-  const goalNode = result.nodes.find((n) => n.isGoal);
-  if (!start || !goalNode) return { steps: [] };
+  if (!start || !result.nodes.some((n) => n.isGoal)) return { steps: [] };
 
   // Group edges by source once: the walk is short but the edge list is not (thousands on a big craft).
   const out = new Map<string, EnginePolicyEdge[]>();
@@ -158,7 +157,7 @@ export function mainLine(result: EngineMarkovResult): MainLine {
     else out.set(e.from, [e]);
   }
   const canStartOver = start.rarity === 'normal' || result.nodes.some((n) => n.isRestart === true);
-  const worth = canStartOver ? successWeight(result, byKey, out, start) : closerWeight(result, byKey, goalNode);
+  const worth = canStartOver ? successWeight(result, byKey, out, start) : closerWeight(result, byKey);
 
   // Depth-first from the start, each state's outcomes tried best first, a state entered at most once
   // — so a branch that only leads back where the line has been gives way to the next best rather than
@@ -224,8 +223,9 @@ function successWeight(
  * be reached by moving closer. Without the second half the walk followed the likeliest closer outcome
  * into a state whose own best move is to go BACKWARDS and stalled, and the route disappeared.
  */
-function closerWeight(result: EngineMarkovResult, byKey: ReadonlyMap<string, EnginePolicyNode>, goal: EnginePolicyNode): Worth {
-  const canFinish = new Set<string>([goal.key]);
+function closerWeight(result: EngineMarkovResult, byKey: ReadonlyMap<string, EnginePolicyNode>): Worth {
+  // Every finished box: a plan can end on a Magic item in one and on a Rare in another.
+  const canFinish = new Set<string>(result.nodes.filter((n) => n.isGoal).map((n) => n.key));
   for (let grew = true; grew;) {
     grew = false;
     for (const e of result.edges) {

@@ -67,7 +67,7 @@ describe('the counts, priced back up, are the solve’s own expected cost', () =
     expect(u.expectedCost).toBeCloseTo(priced(u), 9);
     // Static sheet, so pinned: every base takes exactly one Transmute, and the plan bins ~129 of them.
     expect(u.restartCost).toBe(FOUND_BASE_WEIGHT);
-    expect(u.restarts).toBeCloseTo(128.7072, 3);
+    expect(u.restarts).toBeCloseTo(128.7065, 3);
     expect(countOf(u, 'transmute')).toBeCloseTo(u.restarts + 1, 9);
     expect(countOf(u, 'regal')).toBeCloseTo(11.0272, 3);
     expect(countOf(u, 'chaos')).toBeCloseTo(21.9956, 3);

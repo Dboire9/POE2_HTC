@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { EngineMod, TargetInput } from './engineTypes.ts';
 import {
   MAX_PER_SIDE, MIXED_TIER_NOTE, mixedTierAlternatives, nextSlotId, roomOnSide, slotCounts, slotsOf, whyNotAdd,
+  fitsOnMagic,
 } from './targetSlots.ts';
 
 const tier = (d: number) => ({ display: d, name: `t${d}`, ilvl: 1, label: `T${d}`, range: '1–2', values: ['1–2'] });
@@ -61,6 +62,19 @@ describe('slotCounts — the 3-per-side limit counts SLOTS, not candidates', () 
 
   it('counts ungrouped targets one apiece', () => {
     expect(slotCounts([t('fire'), t('spell'), t('cast')], modById)).toEqual({ prefix: 2, suffix: 1 });
+  });
+});
+
+describe('fitsOnMagic — one prefix and one suffix', () => {
+  const mods = new Map(['p1', 'p2', 's1', 's2'].map((id) => [id, { type: id.startsWith('p') ? 'prefix' as const : 'suffix' as const }]));
+  const at = (...ids: (string | [string, number])[]) =>
+    ids.map((x) => (typeof x === 'string' ? { modId: x, tierDisplay: 1 } : { modId: x[0], tierDisplay: 1, slot: x[1] }));
+  it('counts positions, so alternatives count once and two on a side do not fit', () => {
+    expect(fitsOnMagic(at('p1', 's1'), mods)).toBe(true);
+    expect(fitsOnMagic(at('p1', 'p2'), mods)).toBe(false);
+    expect(fitsOnMagic(at(['p1', 0], ['p2', 0], 's1'), mods)).toBe(true);
+    expect(fitsOnMagic(at(['p1', 0], ['p2', 1]), mods)).toBe(false);
+    expect(fitsOnMagic(at('gone'), mods)).toBe(false);
   });
 });
 

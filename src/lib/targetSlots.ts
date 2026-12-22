@@ -49,6 +49,21 @@ export function slotsOf(targets: readonly TargetInput[], modById: ReadonlyMap<st
   return slots;
 }
 
+/**
+ * Whether a Magic item can hold the whole target: one prefix and one suffix at most, alternatives counting once.
+ * Reads the mods from the patch data, not a base's list, so it also answers for a craft about to be loaded.
+ */
+export function fitsOnMagic(targets: readonly TargetInput[], mods: ReadonlyMap<string, { readonly type: 'prefix' | 'suffix' }>): boolean {
+  const positions = { prefix: new Set<string>(), suffix: new Set<string>() };
+  for (const t of targets) {
+    const type = mods.get(t.modId)?.type;
+    // A modifier this patch does not have: say no, so nothing is promised about it.
+    if (!type) return false;
+    positions[type].add(t.slot === undefined ? t.modId : `slot ${t.slot}`);
+  }
+  return positions.prefix.size <= 1 && positions.suffix.size <= 1;
+}
+
 /** Slots in use per side — what the 3-per-side limit actually counts. */
 export function slotCounts(
   targets: readonly TargetInput[], modById: ReadonlyMap<string, EngineMod>,

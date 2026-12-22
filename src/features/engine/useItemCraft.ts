@@ -7,7 +7,7 @@ import {
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { limitsFor, useEffort } from '../../lib/searchEffort';
 import { useField } from '../../lib/workspace';
-import { nextSlotId, roomOnSide, slotsOf, whyNotAdd } from '../../lib/targetSlots';
+import { fitsOnMagic, nextSlotId, roomOnSide, slotsOf, whyNotAdd } from '../../lib/targetSlots';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
@@ -61,6 +61,7 @@ export function useItemCraft() {
   // Positions on the finished item the player doesn't care about — the same target-side setting the
   // Lab tab has, read by the same guard and sent to the same solve.
   const [spare, setSpare] = useField('item', 'spare');
+  const [rareOnly, setRareOnly] = useField('item', 'rareOnly');
   const freeSlots = spare.prefixes + spare.suffixes;
   const [solved, setSolved] = useState<ItemRun | null>(null);
   const markovSpare = solved?.spare ?? NO_SPARE;
@@ -131,6 +132,7 @@ export function useItemCraft() {
     // Free slots are part of the TARGET, so they go with it — a base change that left "any suffix"
     // behind would carry a position from a craft the player has finished with.
     setSpare(NO_SPARE);
+    setRareOnly(false);
   };
 
   /**
@@ -428,10 +430,13 @@ export function useItemCraft() {
     );
   };
 
+  /** Whether the finished item can still be Magic: it is now, and every modifier fits on one. */
+  const canEndMagic = rarity === 'magic' && target.length > 0 && engine !== null && fitsOnMagic(target, engine.data.mods);
   const requestNow = (): SolveRequest => ({
     kind: 'item', item, targets: target, effort: limitsFor(effort),
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
     ...(freeSlots > 0 ? { spare } : {}),
+    ...(canEndMagic && !rareOnly ? { magicCounts: true } : {}),
   });
   const compute = () => {
     if (!engine || target.length === 0) return;
@@ -452,7 +457,7 @@ export function useItemCraft() {
     category, prefixes, suffixes, search, setSearch, filtered, capOf, occupiedFamilies, addItemMod,
     itemMods, clearItem, fracturedIds, desecratedIds, heldTier, patchItemMod, toggleFractured,
     toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable,
-    target, spare, setSpare, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
+    target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, alongSig, planErr, stale, trueCostAnswered, showRoutes, setShowRoutes,

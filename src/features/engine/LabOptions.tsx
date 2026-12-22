@@ -8,6 +8,7 @@ import { DEFAULT_EFFORT, EFFORT_PRESETS, useEffort } from '../../lib/searchEffor
 import { exactExalts } from '../../lib/currency';
 import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import CurrencyExclusions from './CurrencyExclusions';
+import RareOnlyBox from './RareOnlyBox';
 import RunePicker from './RunePicker';
 import { SearchEffort } from './SearchEffort';
 import { selectCls } from './ui';
@@ -34,7 +35,7 @@ const PriceField: React.FC<{
 const LabOptions: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
     budget, setBudget, baseCost, setBaseCost, fractured, craftFound, category, runes, setRunes, share, targets,
-    reset, result,
+    reset, result, canEndMagic, rareOnly, setRareOnly,
   } = lab;
   const excluded = toExcludedKeys(useExclusions()).length;
   const effort = useEffort();
@@ -51,6 +52,7 @@ const LabOptions: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     showBudget ? priced('Budget', budget) : null,
     showBaseCost ? priced('Base cost', baseCost) : null,
     ...runes.map((id) => RUNES.find((r) => r.id === id)?.name ?? null),
+    canEndMagic && rareOnly ? 'must be a Rare' : null,
     excluded > 0 ? `${excluded} excluded` : null,
     effort !== DEFAULT_EFFORT ? `${EFFORT_PRESETS.find((p) => p.id === effort)?.label ?? effort} search` : null,
   ].filter((x): x is string => x !== null);
@@ -73,6 +75,7 @@ const LabOptions: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           )}
           <SearchEffort />
         </div>
+        {canEndMagic && <RareOnlyBox checked={rareOnly} onChange={setRareOnly} />}
         <RunePicker category={category} value={runes} onChange={setRunes} />
         <CurrencyExclusions />
         <div className="flex flex-wrap gap-2">

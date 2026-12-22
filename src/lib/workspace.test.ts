@@ -24,7 +24,7 @@ const filled = (): Workspace => ({
     runes: ['astrids-creativity'],
     // No FREE SLOTS here on purpose: the version tests below strip the runes off this fixture and
     // assert it falls back to version 1, which a free slot would silently prevent.
-    spare: { prefixes: 0, suffixes: 0 },
+    spare: { prefixes: 0, suffixes: 0 }, rareOnly: true,
   },
   item: {
     baseId: 'Wands', level: 81, rarity: 'rare',
@@ -33,7 +33,7 @@ const filled = (): Workspace => ({
     subMode: 'plan',
     target: [{ modId: P[2]!, tierDisplay: 1 }],
     runes: ['serles-triumph'],
-    spare: { prefixes: 0, suffixes: 0 },
+    spare: { prefixes: 0, suffixes: 0 }, rareOnly: true,
   },
 });
 
@@ -686,6 +686,21 @@ describe('URL codec — free slots', () => {
     const out = decodeWorkspace(b64(link), data)!;
     expect(out.workspace.lab.spare).toEqual({ prefixes: 0, suffixes: 0 });
     expect(out.workspace.item.spare).toEqual({ prefixes: 0, suffixes: 0 });
+  });
+});
+
+describe('“Must end as a Rare” in a link', () => {
+  const put = (ro: unknown): string => {
+    const w = wireOf(encodeWorkspace({ ...filled(), lab: { ...filled().lab, rareOnly: false } })) as { l: { ro?: unknown } };
+    if (ro !== undefined) w.l.ro = ro;
+    return btoa(JSON.stringify(w)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  it('is off when the link does not say, and only the encoder’s own value turns it on', () => {
+    expect(put(undefined)).not.toBe(put(1));
+    expect(decodeWorkspace(put(1), data)!.workspace.lab.rareOnly).toBe(true);
+    for (const junk of [undefined, 0, true, 'yes', {}, [1]]) {
+      expect(decodeWorkspace(put(junk), data)!.workspace.lab.rareOnly).toBe(false);
+    }
   });
 });
 

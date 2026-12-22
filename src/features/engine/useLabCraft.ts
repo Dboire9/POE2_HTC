@@ -15,7 +15,7 @@ import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
 import { limitsWithRunes } from '../../../packages/engine/src/runes.ts';
 import { shareUrl, useField } from '../../lib/workspace';
 import { toast } from 'sonner';
-import { nextSlotId, roomOnSide, slotCounts, slotsOf, whyNotAdd } from '../../lib/targetSlots';
+import { fitsOnMagic, nextSlotId, roomOnSide, slotCounts, slotsOf, whyNotAdd } from '../../lib/targetSlots';
 import { formatChance } from '../../lib/currency';
 import { useSolveRunner } from './useSolveRunner';
 import type { SolveRequest } from '../../lib/solve';
@@ -33,6 +33,7 @@ interface CraftFields {
   readonly pinned: ReadonlySet<string>;
   readonly runes: readonly string[];
   readonly spare: Spare;
+  readonly rareOnly: boolean;
 }
 
 /**
@@ -112,6 +113,7 @@ export function useLabCraft(engine: Engine | null) {
   // Positions on the finished item the player doesn't care about. Part of the TARGET, not of the item,
   // so it clears with the rest of the craft when the base changes.
   const [spare, setSpare] = useField('lab', 'spare');
+  const [rareOnly, setRareOnly] = useField('lab', 'rareOnly');
 
   const [result, setResult] = useState<EngineResult | null>(null);
   const [alts, setAlts] = useState<EngineAlternatives | null>(null);
@@ -200,6 +202,7 @@ export function useLabCraft(engine: Engine | null) {
     setFractured(new Set());
     setPinned(new Set());
     setSpare(NO_SPARE);
+    setRareOnly(false);
     setBasis(TRADE);
   };
   const changeBase = (id: string) => { setBaseId(id); clearCraft(); };
@@ -367,6 +370,7 @@ export function useLabCraft(engine: Engine | null) {
     setFractured(new Set());
     setPinned(new Set());
     setSpare(NO_SPARE);
+    setRareOnly(false);
     setResult(null);
     setMarkov(null);
     setAlts(null);
@@ -446,6 +450,9 @@ export function useLabCraft(engine: Engine | null) {
       ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
       ...(c.runes.length > 0 ? { runes: c.runes } : {}),
       ...(c.spare.prefixes + c.spare.suffixes > 0 ? { spare: c.spare } : {}),
+      // A finished Magic item counts, unless the player asked for a Rare. Not for a starter recipe: its cards
+      // were cut, and their base counts worked out, on a weapon that ends Rare.
+      ...(!c.rareOnly && !fromItem && !on.starter && data !== null && fitsOnMagic(c.targets, data.mods) ? { magicCounts: true } : {}),
       ...(on.found ? { priceBasis: 'found' as const } : {}),
     };
     return {
@@ -453,7 +460,7 @@ export function useLabCraft(engine: Engine | null) {
     };
   };
 
-  const fields: CraftFields = { baseId, level, targets, fractured, pinned, runes, spare };
+  const fields: CraftFields = { baseId, level, targets, fractured, pinned, runes, spare, rareOnly };
   const compute = (effortId: string = effort) => {
     if (!engine || targets.length === 0) return;
     run(jobFor(fields, effortId));
@@ -487,7 +494,7 @@ export function useLabCraft(engine: Engine | null) {
     if (engine) {
       run(jobFor({
         baseId: goal.baseId, level: goal.level, targets: goal.targets, fractured: new Set(), pinned: new Set(),
-        runes: goal.runes ?? [], spare: free,
+        runes: goal.runes ?? [], spare: free, rareOnly: false,
       }, effort, on));
     }
   };
@@ -521,7 +528,9 @@ export function useLabCraft(engine: Engine | null) {
 
   return {
     engine, data, bases, baseId, level, setLevel, changeBase, category, limits, runes, setRunes,
-    budget, setBudget, baseCost, setBaseCost, targets, fractured, pinned, pinEffect, spare, setSpare,
+    budget, setBudget, baseCost, setBaseCost, targets, fractured, pinned, pinEffect, spare, setSpare, rareOnly, setRareOnly,
+    /** Whether "Must end as a Rare" is a choice here: every modifier fits on a Magic item. */
+    canEndMagic: fractured.size === 0 && !basis.starter && targets.length > 0 && data !== null && fitsOnMagic(targets, data.mods),
     freeSlots, offered, counts, slots, modById,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare,
     addTarget, startAlternative, removeTarget, patchTarget, toggleFractured, togglePinned,

@@ -1,4 +1,4 @@
-import { test, expect, type ConsoleMessage, type Locator, type Page } from '@playwright/test';
+import { test, expect, type BrowserContext, type ConsoleMessage, type Locator, type Page } from '@playwright/test';
 
 /**
  * Five smoke tests. See playwright.config.ts for why they exist and what they deliberately do NOT
@@ -293,8 +293,20 @@ test('3 — item compute: the from-item planner answers on a held item', async (
   expect(errors.filter(cspish), 'CSP refusals').toEqual([]);
 });
 
-test('4 — share link: a workspace survives a round trip through the URL', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+/** Only Chromium lets a test read the real clipboard. Elsewhere what the page writes is kept beside it. */
+async function readableClipboard(context: BrowserContext, browserName: string): Promise<void> {
+  if (browserName === 'chromium') return context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async (text: string) => { sessionStorage.setItem('copied', text); },
+      readText: async () => sessionStorage.getItem('copied') ?? '',
+    } });
+  });
+}
+const copied = (page: Page): Promise<string> => page.evaluate(() => navigator.clipboard.readText());
+
+test('4 — share link: a workspace survives a round trip through the URL', async ({ page, context, browserName }) => {
+  await readableClipboard(context, browserName);
   await page.goto('/');
   await waitForReady(page);
 
@@ -304,7 +316,7 @@ test('4 — share link: a workspace survives a round trip through the URL', asyn
 
   await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByRole('button', { name: 'Copy link' }).click();
-  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const url = await copied(page);
   expect(url).toContain('?s=');
 
   // A fresh CONTEXT, not merely a fresh page. `context.newPage()` shares this origin's localStorage,
@@ -318,11 +330,11 @@ test('4 — share link: a workspace survives a round trip through the URL', asyn
   await iso.close();
 });
 
-test('4b — a share link on a base other than the default keeps its targets', async ({ page, context }) => {
+test('4b — a share link on a base other than the default keeps its targets', async ({ page, context, browserName }) => {
   // The bug this pins: the Lab cleared the craft from an effect watching `baseId`, so applying a link
   // whose base differed from the one on screen wiped every target it carried. Test 4 could not see it
   // — it never left the default base, and its second page had the answer in localStorage already.
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await readableClipboard(context, browserName);
   await page.goto('/');
   await waitForReady(page);
 
@@ -333,7 +345,7 @@ test('4b — a share link on a base other than the default keeps its targets', a
 
   await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByRole('button', { name: 'Copy link' }).click();
-  const url = await page.evaluate(() => navigator.clipboard.readText());
+  const url = await copied(page);
 
   const iso = await context.browser()!.newContext();
   const fresh = await iso.newPage();

@@ -24,17 +24,23 @@ export const RunSpot: React.FC<{ className?: string; children: React.ReactNode }
   <div ref={useContext(RunContext)} className={className}>{children}</div>
 );
 
-/** Where an element is against the window. Null where it cannot be told (jsdom has no observer). */
-function useSeen(el: HTMLElement | null): 'here' | 'above' | 'below' | null {
+/** The height the cost needs under the answer's top edge before the bar may leave: less, and neither is on screen. */
+const COST_ROOM = 160;
+
+/**
+ * Where an element is against the window, whose last `skip` pixels do not count. Null where it cannot be told
+ * (jsdom has no observer).
+ */
+function useSeen(el: HTMLElement | null, skip = 0): 'here' | 'above' | 'below' | null {
   const [seen, setSeen] = useState<'here' | 'above' | 'below' | null>(null);
   useEffect(() => {
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const o = new IntersectionObserver(([e]) => {
       if (e) setSeen(e.isIntersecting ? 'here' : e.boundingClientRect.top < 0 ? 'above' : 'below');
-    });
+    }, { rootMargin: `0px 0px ${-skip}px 0px` });
     o.observe(el);
     return () => o.disconnect();
-  }, [el]);
+  }, [el, skip]);
   return el ? seen : null;
 }
 
@@ -61,7 +67,7 @@ export const Workbench: React.FC<{
   const [runEl, setRunEl] = useState<HTMLElement | null>(null);
   const [topEl, setTopEl] = useState<HTMLElement | null>(null);
   const run = useSeen(runEl);
-  const top = useSeen(topEl);
+  const top = useSeen(topEl, COST_ROOM);
   const shown = useRef(answerKey);
   useEffect(() => {
     if (shown.current === answerKey) return;

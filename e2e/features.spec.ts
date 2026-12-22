@@ -129,6 +129,11 @@ test('phone: the bottom bar holds the cost and the first orb until the plan is o
   const bar = page.locator('[data-bar]');
   await expect(bar).toContainText(/\d/);
   await expect(bar).toContainText(/First: .+(Orb|bone|Essence)/);
+  // Only the first line of the answer peeks in at the bottom: the cost is not readable yet, so the bar stays.
+  const top = await page.getByRole('heading', { name: 'Average cost' }).evaluate((h) => h.getBoundingClientRect().top);
+  await page.setViewportSize({ width: 390, height: Math.ceil(top) + 10 });
+  await page.waitForTimeout(300);
+  await expect(bar).toContainText(/First: /);
   await see.click();
   await expect(page.getByText('Average cost')).toBeInViewport();
   await expect(bar).toHaveCount(0);

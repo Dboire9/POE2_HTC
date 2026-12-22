@@ -19,7 +19,8 @@ export const RunPlanView: React.FC<{
   noun?: readonly [string, string];
 }> = ({ plan, perCraft, fmt, noun: [one, many] = ['tablet', 'tablets'] }) => {
   if (plan.rows.length === 0) return null;
-  const best = plan.rows.find((r) => r.crafts === plan.best);
+  // Cheap crafts most of the time and a ruinous one now and then: ahead 9 times in 10, and a loss all the same.
+  const best = perCraft > 0 ? plan.rows.find((r) => r.crafts === plan.best) : undefined;
   const tablets = (n: number): string => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
   return (
     <div className="space-y-2 rounded-lg border border-border/70 bg-background/40 p-3">
@@ -59,8 +60,8 @@ export const RunPlanView: React.FC<{
           </thead>
           <tbody>
             {plan.rows.map((r) => (
-              <tr key={r.crafts} className={cn('border-t border-border/60', r.crafts === plan.best && 'bg-emerald-500/10 font-semibold')}>
-                <td className="py-1">{r.crafts.toLocaleString('en')}{r.crafts === plan.best && <span className="ml-1 text-[10px] font-semibold text-emerald-400">best</span>}</td>
+              <tr key={r.crafts} className={cn('border-t border-border/60', r === best && 'bg-emerald-500/10 font-semibold')}>
+                <td className="py-1">{r.crafts.toLocaleString('en')}{r === best && <span className="ml-1 text-[10px] font-semibold text-emerald-400">best</span>}</td>
                 <td className="py-1 text-right">{pct(r.ahead)}</td>
                 <td className={cn('py-1 text-right', r.profit >= 0 ? 'text-emerald-400' : 'text-amber-400')}>
                   {r.profit >= 0 ? '+' : '−'}{fmt(Math.abs(r.profit))}

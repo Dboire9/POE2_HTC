@@ -187,7 +187,7 @@ export const TabletResult: React.FC<{
   const sale = targetPrice?.ex;
   // The verdict taken apart: every orb and plain tablet a craft uses, against the tablet and the sales.
   const breakdown = markov.replay && sale !== undefined ? {
-    spend: spendBreakdown(markov.replay.movesPerCraft, plainCost, markov.replay.meanCost, (k) => orbPrices[k], start),
+    spend: spendBreakdown(markov.replay, plainCost, orbPrices['exalt'], start),
     get: [
       { name: 'The tablet you asked for', count: 1, each: sale, total: sale },
       ...watch.flatMap((e, i) => {
@@ -208,10 +208,12 @@ export const TabletResult: React.FC<{
   const runPlan = React.useMemo(() => {
     const replay = markov.replay;
     if (sale === undefined || !replay || replay.costPercentiles.length === 0) return undefined;
-    const meanCost = plainCost + replay.meanCost;
-    const income = sale + revenue;
-    return { plan: planRuns(replay.costPercentiles.map((c) => c + plainCost), meanCost, income), perCraft: income - meanCost };
-  }, [sale, markov.replay, plainCost, revenue]);
+    const own = (pct: readonly number[]): number[] => pct.map((c) => c + plainCost);
+    // What a craft costs net of what THAT craft sold on the way, so a run only counts the sales it makes.
+    const net = plainCost + replay.meanCost - (replay.sales?.revenue ?? 0);
+    const costs = own(replay.sales?.netPercentiles ?? replay.costPercentiles);
+    return { plan: planRuns(costs, net, sale, own(replay.sales?.spentAt ?? replay.costPercentiles)), perCraft: sale - net };
+  }, [sale, markov.replay, plainCost]);
   // Why the plan goes the way it does, in the terms a player weighs: the prices of the alternatives.
   const why: Record<NonNullable<typeof plan>['strategy'], string> = {
     fresh: `It starts a fresh tablet whenever a roll misses. At these prices that is cheaper than repairing a wrong roll with Chaos `
@@ -342,7 +344,9 @@ export const TabletResult: React.FC<{
                 <p>
                   About <strong className="tabular-nums">{formatIn(unit, revenue)}</strong> a craft
                   <span className="text-muted-foreground">
-                    {' '}· the craft costs about <span className="tabular-nums text-foreground">{formatIn(unit, net)}</span> net
+                    {net > 0
+                      ? <>{' '}· the craft costs about <span className="tabular-nums text-foreground">{formatIn(unit, net)}</span> net</>
+                      : <>{' '}· that pays for the craft, with about <span className="tabular-nums text-foreground">{formatIn(unit, -net)}</span> over</>}
                   </span>
                 </p>
               </div>
@@ -361,7 +365,7 @@ export const TabletResult: React.FC<{
               // Where it stops paying, both ways: the dearest plain tablet it still pays at, and the
               // cheapest the tablet can sell for. The first is a floor — the plan adapts to the price.
               const spendNow = net !== undefined ? plainCost + markov.replay!.meanCost : cost;
-              const most = plainBreakEven(breakdown.spend, sale + revenue);
+              const most = plainBreakEven(breakdown.spend, sale + revenue, spendNow);
               const least = spendNow - revenue;
               return (
                 <div className="space-y-1 rounded-lg border border-border/70 bg-background/40 p-3 text-sm">
@@ -384,10 +388,12 @@ export const TabletResult: React.FC<{
                         </>}
                   </p>
                   <p>
-                    Or while it sells for{' '}
-                    <strong className="tabular-nums text-emerald-400">{formatIn(unit, least)} or more</strong>
-                    {' '}— you typed{' '}
-                    <span className={cn('tabular-nums', sale >= least ? 'text-emerald-300' : 'text-amber-300')}>{formatIn(unit, sale)}</span>.
+                    {least <= 0 ? 'Whatever it sells for: what you sell on the way already covers the craft.' : <>
+                      {most === undefined ? 'It pays once it sells for' : 'Or while it sells for'}{' '}
+                      <strong className="tabular-nums text-emerald-400">{formatIn(unit, least)} or more</strong>
+                      {' '}— you typed{' '}
+                      <span className={cn('tabular-nums', sale >= least ? 'text-emerald-300' : 'text-amber-300')}>{formatIn(unit, sale)}</span>.
+                    </>}
                   </p>
                 </div>
               );
@@ -404,7 +410,7 @@ export const TabletResult: React.FC<{
             )}
             {/* "Y% finish within the price" is the chart's own label once a price is typed (RiskChart). */}
             {spread && (
-              <RiskChart percentiles={spread} mean={cost} salePrice={targetPrice?.ex} fmt={(ex) => formatIn(unit, ex)} />
+              <RiskChart percentiles={spread} mean={net !== undefined ? plainCost + markov.replay!.meanCost : cost} salePrice={targetPrice?.ex} fmt={(ex) => formatIn(unit, ex)} />
             )}
           </>
         )}

@@ -223,6 +223,12 @@ describe('replayPolicy — the solved policy played on real items', () => {
       expect(sales.revenue).toBeCloseTo(sales.perEntry[0]! * prices[0]! + sales.perEntry[1]! * prices[1]!, 6);
       expect(sales.revenue).toBeGreaterThan(0);
       expect(rp.movesPerCraft['sell']).toBeGreaterThan(0);
+      // Craft by craft: the net spread is sorted, sells in some crafts and not in others, and nets to the average.
+      expect(sales.netPercentiles).toHaveLength(101);
+      expect([...sales.netPercentiles].sort((a, b) => a - b)).toEqual(sales.netPercentiles);
+      const kept = sales.netPercentiles.map((n, p) => sales.spentAt[p]! - n);
+      expect(kept.some((x) => x > 0)).toBe(true);
+      expect(Math.min(...kept)).toBeCloseTo(0, 6);
       expect(rp.meanCost - sales.revenue).toBeLessThan(bare.meanCost + 3 * Math.hypot(rp.stdErr, bare.stdErr));
     });
 

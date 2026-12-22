@@ -15,7 +15,8 @@
 //              loses a little of the tail between the 99th percentile and the worst craft played);
 //   bankroll — what a run has to have on hand to never run dry: the most it is down, mid-craft, before
 //              a sale pays it back — the 90th percentile of that over the runs.
-// Sales on the way are counted at their average per craft; they are small beside the sale itself.
+// Sales on the way are netted out craft by craft (`ReplayResult.sales.netPercentiles`), never averaged over all of
+// them: only some crafts hold a priced set, and an average had every craft of a run "ahead" (2026-12-22).
 
 import { mulberry32 } from '../../packages/optimizer/src/simulate.ts';
 
@@ -52,10 +53,13 @@ const drawFrom = (pct: readonly number[], u: number): number => {
 
 /**
  * Plan runs of crafts. `percentiles`: one craft's full cost at every percentile (plain tablet included),
- * `meanCost` its exact average, `income` what one craft brings back — the tablet's price plus the average
- * sold on the way. Deterministic for a given seed, so the page does not flicker between renders.
+ * `meanCost` its average, `income` what the finished one sells for. When crafts sell on the way, both are NET of
+ * that, and `spent` is what the craft at each percentile paid out, for the money to have on hand. Deterministic
+ * for a given seed, so the page does not flicker between renders.
  */
-export function planRuns(percentiles: readonly number[], meanCost: number, income: number, seed = 1): RunPlan {
+export function planRuns(
+  percentiles: readonly number[], meanCost: number, income: number, spent: readonly number[] = percentiles, seed = 1,
+): RunPlan {
   if (percentiles.length < 2) return { rows: [] };
   const rng = mulberry32(seed);
   const perCraft = income - meanCost;
@@ -70,9 +74,10 @@ export function planRuns(percentiles: readonly number[], meanCost: number, incom
   for (let n = 1; n <= MAX_CRAFTS; n++) {
     let ahead = 0;
     for (let r = 0; r < RUNS; r++) {
-      const c = drawFrom(percentiles, rng());
+      const u = rng();
+      const c = drawFrom(percentiles, u);
       // Down by the whole craft before its tablet sells: that is the moment the bankroll has to cover.
-      deepest[r] = Math.max(deepest[r]!, c - cash[r]!);
+      deepest[r] = Math.max(deepest[r]!, drawFrom(spent, u) - cash[r]!);
       cash[r] = cash[r]! + income - c;
       if (cash[r]! > 0) ahead++;
     }

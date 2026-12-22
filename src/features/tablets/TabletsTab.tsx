@@ -113,7 +113,8 @@ const TabletsTab: React.FC = () => {
     store: WatchStore = watchStore,
   ): void => {
     const { tablet, chosen, plain: cost, start } = spec;
-    if (!engine || !tablet || chosen.length === 0) return;
+    // A starting tablet nobody priced is not a free one: with no cost the solve would buy as many as it likes.
+    if (!engine || !tablet || chosen.length === 0 || cost === undefined) return;
     // A Magic starting tablet is planned as holding the likeliest modifier on its side that the craft
     // neither wants nor is blocked by; a start over buys another of the same.
     const junk = start === 'plain' ? undefined : standInJunk(tablet, chosen, ruledOutBy(engine.data, chosen), start);
@@ -136,7 +137,7 @@ const TabletsTab: React.FC = () => {
       },
       ...(junk === undefined ? {} : { rebuyable: true }),
       targets: chosen.map((modId) => ({ modId, tierDisplay: 1 })),
-      ...(cost === undefined ? {} : { baseCost: cost }),
+      baseCost: cost,
       // A tablet is always run with all four modifiers: whatever lands beside the ones picked is fine,
       // and any slot still empty at the end is filled with an Exalt, which the cost includes.
       spare: { prefixes: PER_SIDE - picked(tablet.prefixes), suffixes: PER_SIDE - picked(tablet.suffixes) },
@@ -156,7 +157,7 @@ const TabletsTab: React.FC = () => {
     }, {
       onResult: (res) => {
         if (res.kind !== 'lab') return;
-        setSolved({ tablet, chosen, watch, markov: res.markov, plainCost: cost ?? 0, start });
+        setSolved({ tablet, chosen, watch, markov: res.markov, plainCost: cost, start });
       },
       onError: (e, appUpdated) => {
         setSolved(null);
@@ -239,10 +240,14 @@ const TabletsTab: React.FC = () => {
               {startKind === 'plain' ? 'Find a plain one on trade' : 'Find one on trade'}
             </a>
           )}
-          <Button onClick={() => compute()} disabled={computing || chosen.length === 0} size="lg">
+          <Button onClick={() => compute()} disabled={computing || chosen.length === 0 || plainCost === undefined} size="lg">
             {computing ? 'Working…' : 'What does it cost?'}
           </Button>
-          {chosen.length === 0 && <span className="text-xs text-muted-foreground">Pick at least one modifier.</span>}
+          {(chosen.length === 0 || plainCost === undefined) && (
+            <span className="text-xs text-muted-foreground">
+              {chosen.length === 0 ? 'Pick at least one modifier.' : `Type what a ${START_NAMES[startKind][0]} costs.`}
+            </span>
+          )}
         </div>
 
         {computing && <SolveProgressBar progress={progress} onCancel={runner.cancel} />}

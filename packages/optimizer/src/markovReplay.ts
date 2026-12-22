@@ -103,8 +103,16 @@ export interface ReplayResult {
    * unit, and how many of each watch entry were sold (`perEntry`, in the order of `watch`). `meanCost`
    * and the percentiles then include the fresh bases those sales forced; revenue is NOT netted out of
    * them, so a caller shows both. Absent without `sell`.
+   *
+   * `netPercentiles` is the spread of what one craft costs LESS what it sold on the way (0th–100th), and
+   * `spentAt[p]` what the craft at that percentile spent. The average spread over every craft hides that only
+   * some of them ever hold a priced set: at 10,000 ex a sale it had a run ahead 100% of the time where 51% of
+   * the crafts sell anything (2026-12-22).
    */
-  readonly sales?: { readonly revenue: number; readonly perEntry: readonly number[] };
+  readonly sales?: {
+    readonly revenue: number; readonly perEntry: readonly number[];
+    readonly netPercentiles: readonly number[]; readonly spentAt: readonly number[];
+  };
   /**
    * What the policy actually PLAYS, per craft on average, by currency — `restart` included (a fresh
    * base each time). The solved policy is a table over every state; this is what following it spends,
@@ -368,6 +376,8 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     : `over ${inThisOne.toLocaleString('en')}`} orbs and restarts a craft`;
   let shown = 0;
   const costs: number[] = [];
+  /** What each craft sold on the way, beside its cost. */
+  const earned: number[] = [];
   const moveCount = new Map<string, number>();
   const spendBy = new Map<string, { action: McAction; count: number; spent: number }>();
   /** One move played and what it spent — the line-by-line bill (`spendByMove`). */
@@ -430,6 +440,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     }
     let item = start;
     let cost = 0;
+    let got = 0;
     let moves = 0;
     const seen = new Uint8Array(watch.length);
     const look = (): void => {
@@ -453,7 +464,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
           const full = fillUp(item);
           const best = bestSale(full.item) ?? sale;
           sold[best[0]]! += 1;
-          revenue += best[1];
+          got += best[1];
           cost += full.spent + restartCost!;
           tally({ currency: 'restart', cost: restartCost! }, restartCost!);
           moveCount.set('sell', (moveCount.get('sell') ?? 0) + 1);
@@ -489,6 +500,8 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     }
     played++;
     costs.push(cost);
+    earned.push(got);
+    revenue += got;
     sum += cost;
     sumSq += cost * cost;
     movesTotal += moves;
@@ -504,17 +517,23 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     meanActions: movesTotal / played,
     seen: seenCount.map((c) => c / played),
     costPercentiles: percentiles(costs),
-    ...(sellAt ? { sales: { revenue: revenue / played, perEntry: sold.map((n) => n / played) } } : {}),
+    ...(sellAt ? { sales: { revenue: revenue / played, perEntry: sold.map((n) => n / played), ...netSpread(costs, earned) } } : {}),
     movesPerCraft: Object.fromEntries([...moveCount].map(([k, n]) => [k, n / played])),
     spendByMove: [...spendBy.values()].map((e) => ({ action: e.action, count: e.count / played, spent: e.spent / played })),
   };
 }
 
-/** The 0th to 100th percentile of `xs`, nearest-rank — 101 values, however many crafts were played. */
-export function percentiles(xs: readonly number[]): number[] {
-  const sorted = [...xs].sort((a, b) => a - b);
-  if (sorted.length === 0) return [];
-  return Array.from({ length: 101 }, (_, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))]!);
+/** The 0th to 100th percentile of a list already sorted, nearest-rank — 101 values, however long it is. */
+const rank = <T>(sorted: readonly T[]): T[] => (sorted.length === 0 ? []
+  : Array.from({ length: 101 }, (_, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))]!));
+
+/** The 0th to 100th percentile of `xs`. */
+export const percentiles = (xs: readonly number[]): number[] => rank([...xs].sort((a, b) => a - b));
+
+/** Crafts by what they cost net of their own sales: that spread, and what the craft at each percentile spent. */
+function netSpread(costs: readonly number[], earned: readonly number[]): { netPercentiles: number[]; spentAt: number[] } {
+  const at = rank(costs.map((cost, i) => ({ cost, net: cost - earned[i]! })).sort((a, b) => a.net - b.net));
+  return { netPercentiles: at.map((c) => c.net), spentAt: at.map((c) => c.cost) };
 }
 
 /** The real-item dice the replays share: one random mod by weight, one removal, where a tier lands. Extracted

@@ -74,6 +74,11 @@ describe('rounding', () => {
   it('keeps precision where the number is small enough to need it', () => {
     expect(formatIn(ex, 0.25)).toBe('0.25 ex');
     expect(formatIn(ex, 12.34)).toBe('12.3 ex');
+    // An Orb in the Divine view: it costs something, so it is never written as nothing.
+    const div = { key: 'divine', label: 'div', perExalt: 303.6 } as const;
+    expect(formatIn(div, 1.25)).toBe('0.0041 div');
+    expect(formatIn(div, 0.01)).toBe('under 0.0001 div');
+    expect(formatIn(div, 0)).toBe('0 div');
   });
 
   // A whole view shares one unit so rows stay comparable — mixing "9,800 ex" with "300 chaos" in a

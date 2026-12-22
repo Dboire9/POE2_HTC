@@ -89,6 +89,8 @@ function round(x: number): string {
   if (x >= 1e6) return magnitude(x);
   if (x >= 10_000) return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(x);
   if (x >= 100) return Math.round(x).toLocaleString('en');
+  // Two decimals called a 1.25 ex orb "0 div". Something that costs is never written as nothing.
+  if (x > 0 && x < 0.01) return x < 0.0001 ? 'under 0.0001' : String(Number(x.toPrecision(2)));
   const dp = x >= 10 ? 1 : 2;
   return Number(x.toFixed(dp)).toLocaleString('en', { maximumFractionDigits: dp });
 }

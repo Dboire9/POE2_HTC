@@ -39,6 +39,19 @@ describe('planning a run of tablet crafts', () => {
     expect(plan.rows.find((r) => r.crafts === 100)!.profit).toBeCloseTo(-300, 6);
   });
 
+  it('counts a sale on the way only for the crafts that make one', () => {
+    // Every craft spends 20 and the finished one sells for 5; half of them also sell something for 100 on the
+    // way. 35 a craft on average, yet one craft alone comes out ahead half the time, not every time.
+    const net = table((p) => (p <= 50 ? -80 : 20));
+    const plan = planRuns(net, -30, 5, table(() => 20));
+    const one = plan.rows.find((r) => r.crafts === 1)!;
+    expect(one.ahead).toBeGreaterThan(0.45);
+    expect(one.ahead).toBeLessThan(0.55);
+    expect(one.profit).toBe(35);
+    // The money to have on hand is what a craft pays out, not what it nets.
+    expect(one.bankroll).toBe(20);
+  });
+
   it('gives the same plan every time for the same inputs', () => {
     const pct = table((p) => 1 + p);
     expect(planRuns(pct, 51, 60)).toEqual(planRuns(pct, 51, 60));

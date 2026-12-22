@@ -552,7 +552,10 @@ export interface EngineMarkovResult {
     /** What one craft cost, 0th–100th percentile (101 values) — see `ReplayResult.costPercentiles`. */
     readonly costPercentiles: readonly number[];
     /** What selling priced sets on the way brought back, per craft — see `ReplayResult.sales`. */
-    readonly sales?: { readonly revenue: number; readonly perEntry: readonly number[] };
+    readonly sales?: {
+      readonly revenue: number; readonly perEntry: readonly number[];
+      readonly netPercentiles: readonly number[]; readonly spentAt: readonly number[];
+    };
     /** What following the plan spends, per craft on average, by currency (`restart` = a fresh base). */
     readonly movesPerCraft: Readonly<Record<string, number>>;
     /** The same, move by move as priced (strength and omens named): uses a craft and spend a craft. */

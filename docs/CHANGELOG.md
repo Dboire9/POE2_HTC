@@ -92,6 +92,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An open tab survives a site update.** Opening the guide or the Tablets tab after one replaced the whole app with
   "Something went wrong"; it now says to reload, and everything else stays.
 - **The site opens with browser storage blocked or full.** The page stayed blank.
+- **Tablets: a starting tablet with no price is no longer free.** With the box empty or unreadable the craft was
+  priced as if tablets cost nothing. It now asks for the price.
+- **Tablets: a run counts only the sales it makes.** "Ahead 100%" could show where half the crafts ever hold the set
+  you priced, because every craft was given the average sale.
+- **Tablets: "What to do with each tablet" tells two look-alike tablets apart.** One whose unwanted modifier blocks a
+  wanted one has its own row and its own move.
+- **Tablets: the breakdown bills an Exalt with its omen.** The omens were missing and their price showed as dozens of
+  Exalts "filling the finished tablet".
+- **Tablets: sales worth more than the craft** read as a negative cost. They now read as paying for it.
+- **A price typed in exalts reads back in exalts**, and small prices no longer show as "0 div".
 
 ### Removed
 

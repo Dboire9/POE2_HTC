@@ -6,8 +6,17 @@ import { START_OVER, describeItem } from '../../lib/stateWords';
 
 const RANK = { normal: 0, magic: 1, rare: 2 } as const;
 
-/** "Rare · Rituals rerolled # times, and one prefix + one suffix you did not ask for". */
-const tabletOf = (n: EnginePolicyNode): string => describeItem(n, 'A plain tablet', false);
+/**
+ * "Rare · Rituals rerolled # times, and one prefix + one suffix you did not ask for" — and, when one of those
+ * keeps a wanted modifier from landing, which: that tablet's next move is another one. Left out, the two read
+ * the same and the table showed one tablet's move for the other (found 2026-12-22).
+ */
+const tabletOf = (n: EnginePolicyNode): string => {
+  const inTheWay = [...n.blocked, ...(n.obstacles ?? [])];
+  const on = (side: 'prefix' | 'suffix'): number => inTheWay.filter((m) => m.type === side).length;
+  const said = describeItem({ ...n, junkPrefixes: n.junkPrefixes + on('prefix'), junkSuffixes: n.junkSuffixes + on('suffix') }, 'A plain tablet', false);
+  return [said, ...n.blocked.map((m) => `blocks “${m.text}”`), ...(n.obstacles ?? []).map((m) => `“${m.text}” blocks one you want`)].join(' · ');
+};
 
 /**
  * "What do I do with THIS one?" — every tablet the plan can leave in your hands, and its next move.
@@ -27,7 +36,10 @@ export const TabletMoves: React.FC<{
   const rows = markov.nodes
     .filter((n) => !n.isGoal && !n.isRestart && n.action)
     .map((n) => ({ n, tablet: tabletOf(n) }))
-    .filter(({ tablet }) => (seen.has(tablet) ? false : (seen.add(tablet), true)))
+    .filter(({ n, tablet }) => {
+      const row = `${tablet}|${n.action}`;
+      return seen.has(row) ? false : (seen.add(row), true);
+    })
     .sort((a, b) => RANK[a.n.rarity] - RANK[b.n.rarity] || b.n.present.length - a.n.present.length
       || (a.n.junkPrefixes + a.n.junkSuffixes) - (b.n.junkPrefixes + b.n.junkSuffixes) || a.tablet.localeCompare(b.tablet));
   if (rows.length === 0) return null;

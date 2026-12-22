@@ -20,7 +20,7 @@ export const PriceBox: React.FC<{
   /** Names the field for a screen reader: "Price of a Ritual Tablet with …". */
   label: string;
 }> = ({ unit: fallback, units, price, onPrice, label }) => {
-  const [unit, setUnit] = React.useState(units.find((u) => u.key === price?.unit) ?? fallback);
+  const [unit, setUnit] = React.useState(units.find((u) => u.key === (price ? price.unit ?? 'exalt' : undefined)) ?? fallback);
   const [text, setText] = React.useState(price === undefined ? '' : String(+(price.ex / unit.perExalt).toFixed(4)));
   const typed = parsePrice(text);
   const unreadable = text.trim() !== '' && typed === undefined;

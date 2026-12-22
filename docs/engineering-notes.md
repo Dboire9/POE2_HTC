@@ -973,7 +973,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   family's weight — never more than the side's junk share. In `addOutcomes` (Exalts, Transmutes,
   Augments, Regals, a Chaos's add) and the unconstrained Desecration's normal pool. Measured on 18 crafts
   against the replay (validation.md): from 2–12% high (tablets the worst, their pools are small) to
-  within 2% and 2.4 standard errors on all. The first cut covered the rolls only; the two crafts it left
+  within 2% and 2.4 standard errors on all (since then, tablets against an independent exact enumeration of 150
+  crafts: never low, 145 of 149 within 1%, the worst 3.0% high, from a Magic tablet; 2026-12-22). The first cut covered the rolls only; the two crafts it left
   outside the gate both used Desecration, and correcting that draw too brought them in. Still an
   average: it gets two junk mods of a two-family pool exactly and one of them slightly short
   (junkFamilies.test.ts), which is the residue left on the gear crafts.
@@ -1927,6 +1928,12 @@ is under Data pipeline and what ships.
   remembered price, never a person's name.
 - **Tablets are priced in chaos by default** (`tabletPrices.ts`) — that is what they trade in. A price
   can be typed in ex, chaos or div, and the shown unit is remembered per browser.
+- **Never average sales over every craft** (2026-12-22). `planRuns` gave each craft of a run the mean revenue, so a
+  set that sells for 10,000 ex in half the crafts had a run ahead 100% of the time. The replay now returns the
+  spread of cost less that craft's own sales (`sales.netPercentiles`), with what it spent beside it for the money
+  to have on hand.
+- **Bill moves from `spendByMove`, never `movesPerCraft` times the orb's price** (2026-12-22): the count drops the
+  omen. A remainder line then swallows the difference in silence, as "41.61 Exalts filling the finished tablet".
 
 ## Deploy, monitoring and security
 

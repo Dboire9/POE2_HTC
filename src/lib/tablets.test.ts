@@ -164,26 +164,29 @@ describe('saying how a plan works', () => {
 });
 
 describe('where a craft’s spend goes', () => {
-  const priceOf = (k: string): number | undefined => ({ transmute: 1.25, regal: 2.3, exalt: 1, chaos: 63 } as Record<string, number>)[k];
+  const move = (label: string, count: number, each: number) => ({ label, count, spent: count * each });
 
-  it('adds up to exactly what the verdict spends, the Exalts that fill the finished tablet included', () => {
-    // 57 fresh starts and one sale on the way: 59 plain tablets. The orbs come to 57×1.25 + 57×2.3 + 90×1
-    // + 27×63, and the replay charged 2 Exalts more at the finish.
-    const moves = { transmute: 57, regal: 57, exalt: 90, chaos: 27, restart: 57, sell: 1 };
-    const orbs = 57 * 1.25 + 57 * 2.3 + 90 + 27 * 63;
+  it('adds up to exactly what the verdict spends, omens and the Exalts that fill the finished tablet included', () => {
+    // 57 fresh starts and one sale on the way: 59 plain tablets. An omened Exalt is billed with its omen: billed as
+    // a bare one, the rest had landed on "filling the finished tablet", 41 Exalts of it (2026-12-22).
+    const spendByMove = [
+      move('Transmute', 57, 1.25), move('Regal', 57, 2.3), move('Exalt', 90, 1), move('Exalt (Sinistral)', 4, 12), move('Chaos', 27, 63),
+      move('Start over with a new base', 58, 130),
+    ];
     const plain = 130;
-    const meanCost = 58 * plain + orbs + 2;
-    const lines = spendBreakdown(moves, plain, meanCost, priceOf);
-    expect(lines.reduce((a, l) => a + l.total, 0)).toBeCloseTo(plain + meanCost, 9);
+    const meanCost = spendByMove.reduce((n, m) => n + m.spent, 0) + 2;
+    const lines = spendBreakdown({ movesPerCraft: { exalt: 94, restart: 57, sell: 1 }, meanCost, spendByMove }, plain, 1);
+    expect(lines.reduce((n, l) => n + l.total, 0)).toBeCloseTo(plain + meanCost, 9);
     expect(lines.find((l) => l.name === 'plain tablets')).toMatchObject({ count: 59, each: 130 });
     expect(lines.find((l) => l.name === 'Exalted Orbs filling the finished tablet')!.count).toBeCloseTo(2, 9);
+    expect(lines.find((l) => l.name === 'Exalted Orbs (Sinistral)')).toMatchObject({ count: 4, each: 12 });
     expect(lines.find((l) => l.name === 'Chaos Orbs')).toMatchObject({ count: 27, each: 63 });
     // Dearest first.
-    expect(lines.map((l) => l.total)).toEqual([...lines.map((l) => l.total)].sort((a, b) => b - a));
+    expect(lines.map((l) => l.total)).toEqual([...lines.map((l) => l.total)].sort((x, y) => y - x));
   });
 
   it('names one of something in the singular, and leaves out what was never used', () => {
-    const lines = spendBreakdown({ regal: 1 }, 10, 2.3, priceOf);
+    const lines = spendBreakdown({ movesPerCraft: { regal: 1 }, meanCost: 2.3, spendByMove: [move('Regal', 1, 2.3)] }, 10, 1);
     expect(lines.map((l) => l.name)).toEqual(['plain tablet', 'Regal Orb']);
   });
 });
@@ -197,6 +200,12 @@ describe('the dearest plain tablet a craft still pays at', () => {
   it('is where the spend, held to this plan, meets what the craft brings back', () => {
     // 50 plain tablets and 20 of orbs, against 170 back: (170 − 20) / 50 = 3 a tablet.
     expect(plainBreakEven(lines, 170)).toBe(3);
+  });
+
+  it('sits on the side the verdict is on, when the verdict’s average is not the lines’', () => {
+    // The lines come to 120; the solver's own average is 110. At 115 back the craft pays, at the price typed too.
+    expect(plainBreakEven(lines, 115, 110)).toBeGreaterThan(2);
+    expect(plainBreakEven(lines, 105, 110)).toBeLessThan(2);
   });
 
   it('is none when the orbs alone cost more than the craft brings back', () => {

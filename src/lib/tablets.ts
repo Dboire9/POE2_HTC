@@ -12,6 +12,7 @@ import { TABLET_CATEGORY } from '../../packages/engine/src/types.ts';
 import { familiesOf, resolveMod } from '../../packages/engine/src/pool.ts';
 import type { TradeStat } from './tradeLink.ts';
 import { priceKey } from './tabletPrices.ts';
+import { START_OVER } from './stateWords.ts';
 import { FLAG_NONE, encodeState } from '../../packages/optimizer/src/markovState.ts';
 import morce from '../../data/tablets/morce-faster.json';
 import tradeStats from '../../data/tablets/trade-stats.json';
@@ -271,28 +272,30 @@ export function summarizePlan(moves: Readonly<Record<string, number>>, start: St
  * Where one craft's average spend goes, line by line — every orb and every plain tablet the played-out
  * plan used, at its price — for the "how is this worked out" panel.
  *
- * The lines add up to exactly `plainCost + meanCost`, the spend the verdict shows: the replay counts
- * each orb it plays (`movesPerCraft`) but not the Exalts that fill a finished tablet, which it charges
- * at the end, so those are the remainder — named as Exalts, counted from their price. A plain tablet is
+ * The lines add up to exactly `plainCost + meanCost`, the spend the verdict shows: the replay bills each move
+ * it plays as priced, its omen included (`spendByMove`), but not the Exalts that fill a finished tablet, which it
+ * charges at the end, so those are the remainder — named as Exalts, counted from their price. A plain tablet is
  * bought for the first try, for each start over, and after each sale on the way.
  */
 export function spendBreakdown(
-  moves: Readonly<Record<string, number>>, plainCost: number, meanCost: number,
-  priceOf: (currency: string) => number | undefined, start: StartKind = 'plain',
+  replay: {
+    readonly movesPerCraft: Readonly<Record<string, number>>; readonly meanCost: number;
+    readonly spendByMove: readonly { readonly label: string; readonly count: number; readonly spent: number }[];
+  },
+  plainCost: number, exalt: number | undefined, start: StartKind = 'plain',
 ): CostLine[] {
-  const line = (key: string, count: number, each: number): CostLine => {
-    const [one, many] = (key === 'restart' ? START_NAMES[start] : MOVE_NAMES[key]) ?? [key, key];
-    return { name: Math.abs(count - 1) < 0.05 ? one : many, count, each, total: count * each };
-  };
-  const lines: CostLine[] = [{ ...line('restart', 1 + (moves['restart'] ?? 0) + (moves['sell'] ?? 0), plainCost), plain: true }];
-  for (const key of ['transmute', 'augment', 'regal', 'exalt', 'chaos', 'annul']) {
-    const n = moves[key] ?? 0;
-    const each = priceOf(key);
-    if (n > 0 && each !== undefined) lines.push(line(key, n, each));
+  const moves = replay.movesPerCraft;
+  const one = (count: number): 0 | 1 => (Math.abs(count - 1) < 0.05 ? 0 : 1);
+  const tablets = 1 + (moves['restart'] ?? 0) + (moves['sell'] ?? 0);
+  const lines: CostLine[] = [{ name: START_NAMES[start][one(tablets)], count: tablets, each: plainCost, total: tablets * plainCost, plain: true }];
+  for (const m of replay.spendByMove) {
+    if (m.label === START_OVER || !(m.count > 0)) continue;
+    // "Exalt + Omen of Sinistral Exaltation" → "Exalted Orbs + Omen of Sinistral Exaltation".
+    const name = m.label.replace(/\b(Transmute|Augment|Regal|Exalt|Chaos|Annul)\b/, (w) => MOVE_NAMES[w.toLowerCase()]![one(m.count)]);
+    lines.push({ name, count: m.count, each: m.spent / m.count, total: m.spent });
   }
   const counted = lines.reduce((a, l) => a + l.total, 0);
-  const fill = plainCost + meanCost - counted;
-  const exalt = priceOf('exalt');
+  const fill = plainCost + replay.meanCost - counted;
   if (exalt && fill > exalt * 0.01) {
     lines.push({ name: 'Exalted Orbs filling the finished tablet', count: fill / exalt, each: exalt, total: fill });
   }
@@ -302,7 +305,8 @@ export function spendBreakdown(
 /**
  * The most a plain tablet can cost for the craft to still pay. Its plan buys `count` plain tablets a
  * craft and spends the rest on orbs, so with the plan held fixed the spend is `price × count + orbs` —
- * a straight line — and it breaks even where that meets what the craft brings back:
+ * a straight line — and it breaks even where that meets what the craft brings back. `spend` is the average the
+ * verdict uses, so the two never disagree on which side of the line a craft is:
  *
  *     price ≤ (income − orbs) / count
  *
@@ -310,10 +314,12 @@ export function spendBreakdown(
  * never dearer than the one held fixed — so at this price or less the craft pays for certain, and the
  * true line may sit a little higher. Undefined when no price makes it pay (the orbs alone cost more).
  */
-export function plainBreakEven(lines: readonly CostLine[], income: number): number | undefined {
+export function plainBreakEven(
+  lines: readonly CostLine[], income: number, spend: number = lines.reduce((a, l) => a + l.total, 0),
+): number | undefined {
   const plain = lines.find((l) => l.plain);
   if (!plain || !(plain.count > 0)) return undefined;
-  const orbs = lines.filter((l) => !l.plain).reduce((a, l) => a + l.total, 0);
+  const orbs = spend - plain.total;
   const most = (income - orbs) / plain.count;
   return most > 0 ? most : undefined;
 }

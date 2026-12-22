@@ -165,6 +165,35 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     expect((await screen.findByText(/Crafting it costs/)).textContent).toMatch(/costs 1,588 ex on average/);
   });
 
+  it('waits for a starting tablet’s price: one nobody priced is not free', async () => {
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
+    const box = screen.getByRole('textbox', { name: 'A plain tablet costs' });
+    for (const text of ['', 'abc', '-5', '1e9']) {
+      await user.clear(box);
+      if (text) await user.type(box, text);
+      expect(screen.getByRole('button', { name: /What does it cost/ })).toBeDisabled();
+      expect(screen.getByText('Type what a plain tablet costs.')).toBeInTheDocument();
+    }
+    await user.clear(box);
+    await user.type(box, '0');
+    expect(screen.getByRole('button', { name: /What does it cost/ })).toBeEnabled();
+  });
+
+  it('says the sales pay for the craft, never a negative cost', async () => {
+    const costPercentiles = Array.from({ length: 101 }, (_, p) => p * 10);
+    solved(markov({ replay: { runs: 1_000, seen: [], meanCost: 500, stdErr: 5, costPercentiles, spendByMove: [], movesPerCraft: {},
+      sales: { revenue: 5000, perEntry: [], netPercentiles: costPercentiles.map((c) => c - 5000), spentAt: costPercentiles } } }));
+    const user = await open();
+    await pick(user);
+    const box = (await screen.findByText('Selling what lands on the way')).parentElement!.parentElement!;
+    expect(box.textContent).toContain('that pays for the craft, with about 4,499 ex over');
+    await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet with .*Gold/ }), '800');
+    await user.tab();
+    expect(await screen.findByText(/already covers the craft/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/-\d/);
+  });
+
   it('takes a plain tablet’s price in the orb it is listed in', async () => {
     const user = await open();
     const box = screen.getByRole('textbox', { name: 'A plain tablet costs' });
@@ -312,7 +341,8 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
   it('opens to the arithmetic behind the verdict: every orb and tablet, what it sells, the difference', async () => {
     const costPercentiles = Array.from({ length: 101 }, (_, p) => p * 10);
     // 5 plain tablets and 20 Transmutations and Regals a craft, for 500 ex of rolling on average.
-    solved(markov({ replay: { runs: 1_000, seen: [], meanCost: 500, stdErr: 5, costPercentiles, spendByMove: [], movesPerCraft: { restart: 4, transmute: 20, regal: 20 } } }));
+    solved(markov({ replay: { runs: 1_000, seen: [], meanCost: 500, stdErr: 5, costPercentiles,
+      spendByMove: [{ label: 'Transmute', count: 20, spent: 20 }, { label: 'Regal', count: 20, spent: 50 }], movesPerCraft: { restart: 4, transmute: 20, regal: 20 } } }));
     const user = await open();
     await pick(user);
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '800');
@@ -332,7 +362,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
   it('says the dearest plain tablet it still pays at, and the cheapest it can sell for', async () => {
     const costPercentiles = Array.from({ length: 101 }, (_, p) => p * 10);
     // 5 plain tablets a craft at 1 ex, and 496 ex of orbs: against 800 back, (800 − 496) / 5 = 60.8.
-    solved(markov({ replay: { runs: 1_000, seen: [], meanCost: 500, stdErr: 5, costPercentiles, spendByMove: [], movesPerCraft: { restart: 4, transmute: 20, regal: 20 } } }));
+    solved(markov({ expectedCost: 500, replay: { runs: 1_000, seen: [], meanCost: 500, stdErr: 5, costPercentiles, spendByMove: [], movesPerCraft: { restart: 4, transmute: 20, regal: 20 } } }));
     const user = await open();
     await pick(user);
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '800');
@@ -343,8 +373,8 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     expect(within(pays).getByText('floor')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Why this is a floor' }));
     expect(screen.getByRole('note', { name: 'Why this is a floor' })).toHaveTextContent('the plan adapts, so the real line may sit a little higher');
-    // Nothing sold on the way: it needs to sell for the solver's 1,588 ex.
-    expect(screen.getByText(/Or while it sells for/)).toHaveTextContent('1,588 ex or more — you typed 800 ex');
+    // Nothing sold on the way: it needs to sell for what the solver says it costs, 501 ex.
+    expect(screen.getByText(/Or while it sells for/)).toHaveTextContent('501 ex or more — you typed 800 ex');
   });
 
   it('tips the two Magic tablets to buy instead of a plain one, each with its worth and its search', async () => {
@@ -444,7 +474,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     vi.mocked(solve)
       .mockReturnValueOnce(answer(markov({ replay })))
       // Recounted with the price: half a craft's worth of those tablets sold at 1,000.
-      .mockReturnValueOnce(answer(markov({ replay: { ...replay, sales: { revenue: 500, perEntry: [0.5] } } })));
+      .mockReturnValueOnce(answer(markov({ replay: { ...replay, sales: { revenue: 500, perEntry: [0.5], netPercentiles: [], spentAt: [] } } })));
     const user = await open();
     await pick(user);
     expect(vi.mocked(solve).mock.calls[0]![0]).toMatchObject({ sell: [0] });

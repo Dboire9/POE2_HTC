@@ -206,13 +206,17 @@ export function whyNotAdd(
 
   // Families held by every OTHER slot. The slot being joined is exempt: its members are alternatives,
   // so they are meant to be mutually exclusive.
-  const taken = new Set<string>();
+  const taken = new Map<string, string>();
   for (const s of slots) {
     if (joining && s === joining) continue;
-    for (const i of s.members) for (const f of modFamilies(modById.get(targets[i]!.modId))) taken.add(f);
+    for (const i of s.members) {
+      const held = modById.get(targets[i]!.modId);
+      for (const f of modFamilies(held)) taken.set(f, held!.text);
+    }
   }
+  // Named by the modifier that holds the family: the family's own id is the data's, not a word the game shows.
   const clash = modFamilies(mod).find((f) => taken.has(f));
-  if (clash !== undefined) return `Family “${clash}” is already on the item — one mod per family`;
+  if (clash !== undefined) return `Can’t be on one item with “${taken.get(clash)}”`;
 
   // A CRAFTED modifier is an Essence, a Perfect Essence or an Alloy: the engine's source for the last
   // two is `perfect_essence`, and `isEssenceMod` counts all three together. 0.5.0 states the cap —

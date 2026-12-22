@@ -31,7 +31,7 @@ export const TradePrice: React.FC<{
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn('rounded border border-border px-1.5 py-0.5 text-xs hover:border-primary/60 hover:text-foreground', FOCUS)}
+      className={cn('inline-flex min-h-10 items-center rounded border border-border px-2 text-sm hover:border-primary/60 sm:min-h-8', FOCUS)}
       title={loose ? 'Opens the trade site. This modifier shares its wording with a similar one, so the search may list both.' : 'Opens the trade site with this search filled in'}
     >
       Search on trade{loose && <span aria-hidden="true" className="ml-1 text-info">≈</span>}

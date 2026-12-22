@@ -1,9 +1,10 @@
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import { cn } from '../../lib/utils';
 import { STARTER_RECIPES, modWords, targetsAt, type StarterRecipe } from '../../lib/starterRecipes';
 import { STOP_LINE } from '../../lib/foundUses';
 import { FOCUS_RING, selectCls } from './ui';
 import { InfoTip } from '../../components/ui/info-tip';
+import { Chip } from '../../components/ui/chip';
 import type { LabCraft } from './useLabCraft';
 
 /** The highest item level any recipe is offered at: above it, the build-type crafts are the ones to try. */
@@ -49,7 +50,6 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   // START_LEVEL. Typing writes the Lab's level too: it is the same field, for the craft about to load.
   const [typed, setTyped] = useState<string | null>(null);
   const [weapon, setWeapon] = useState(WEAPONS[0]!.weapon);
-  const weaponLabel = useId();
   const recipes = WEAPONS.find((w) => w.weapon === weapon)?.recipes ?? [];
   const shown = typed ?? String(lab.level <= LAST_LEVEL ? lab.level : START_LEVEL);
   const n = Number(shown);
@@ -67,7 +67,7 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         </InfoTip>
       </p>
       <label className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Item level of your base</span>
+        <span className="text-sm">Item level of your base</span>
         <input
           type="number" inputMode="numeric" min={1} max={100} value={shown}
           onChange={(e) => {
@@ -75,7 +75,7 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             const v = Number(e.target.value);
             if (e.target.value.trim() !== '' && Number.isInteger(v) && v >= 1 && v <= 100) lab.setLevel(v);
           }}
-          className={`${selectCls} w-20`}
+          className={`${selectCls} h-10 w-20 sm:h-9`}
         />
       </label>
       {/* No line on where the game shows an item level: nothing in the app explains it yet, and a game
@@ -88,23 +88,12 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           Recipes stop at item level {LAST_LEVEL}: pick a build type above.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span id={weaponLabel} className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your weapon</span>
-        <div role="group" aria-labelledby={weaponLabel} className="inline-flex flex-wrap rounded-md border border-border bg-muted/40 p-0.5 text-sm">
-          {WEAPONS.map((w) => (
-            <button
-              key={w.weapon}
-              type="button"
-              aria-pressed={weapon === w.weapon}
-              onClick={() => setWeapon(w.weapon)}
-              // FOCUS_RING first: it carries a `rounded-sm` that would otherwise win the merge.
-              className={cn(FOCUS_RING, 'rounded px-2.5 py-1', weapon === w.weapon ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}
-            >
-              {w.weapon}
-            </button>
-          ))}
-        </div>
-      </div>
+      <label className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-sm">Your weapon</span>
+        <select value={weapon} onChange={(e) => setWeapon(e.target.value)} className={`${selectCls} h-10 sm:h-9`}>
+          {WEAPONS.map((w) => <option key={w.weapon} value={w.weapon}>{w.weapon}</option>)}
+        </select>
+      </label>
       <div className="grid gap-3 sm:grid-cols-2">
         {recipes.map((r) => {
           const at = level === null || !data ? null : targetsAt(data, r, level);
@@ -115,7 +104,7 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               type="button"
               disabled={reason !== null || lab.computing}
               onClick={() => { if (level !== null) lab.tryStarter(r, level); }}
-              className={cn('block w-full rounded-md border border-border px-3 py-2 text-left hover:border-primary/60 hover:bg-primary/5 disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-transparent', FOCUS_RING)}
+              className={cn('block w-full rounded-md border border-border px-3 py-1.5 text-left hover:border-primary/60 hover:bg-primary/5 disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-transparent', FOCUS_RING)}
             >
               {/* A space between every line, as a text node of the button's own: the lines are its
                   name too, and without one a screen reader hears "A hard-hitting BowEasyAdds…". */}
@@ -123,9 +112,7 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                 <span className="text-sm font-medium">{r.name}</span>
                 {recipes.length > 1 && ' '}
                 {recipes.length > 1 && (
-                  <span className={cn('rounded px-1.5 py-px text-xs font-semibold uppercase tracking-wide', r.grade === 'easy' ? 'bg-good/15 text-good' : 'bg-info/15 text-info')}>
-                    {GRADE_LABEL[r.grade]}
-                  </span>
+                  <Chip text={GRADE_LABEL[r.grade]} tone={r.grade === 'easy' ? 'good' : 'neutral'} />
                 )}
               </span>
               {r.slots.map((s, i) => (

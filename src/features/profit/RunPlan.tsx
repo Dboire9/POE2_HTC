@@ -25,7 +25,7 @@ export const RunPlanView: React.FC<{
   return (
     <div className="space-y-2 rounded-lg border border-border/70 bg-background/40 p-3">
       <div className="flex items-center gap-1.5">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Plan a run</h4>
+        <h4 className="text-sm font-semibold">Plan a run</h4>
         <InfoTip label="How a run is played out">
           Each run crafts one {one} after another, selling each as it is done — played out thousands of times from the
           crafts above. More {many} make the average more certain, never bigger per {one}.

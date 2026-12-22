@@ -3,7 +3,12 @@ import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Spinner } from '../../components/ui/spinner';
 import { InfoTip } from '../../components/ui/info-tip';
+import { Chip } from '../../components/ui/chip';
+import { Fold } from '../../components/ui/fold';
+import { Segmented } from '../../components/ui/segmented';
+import { RunSpot, Workbench } from '../../components/ui/workbench';
 import { cn } from '../../lib/utils';
+import { orbText } from '../../lib/orbNames';
 import { priceBasis } from '../../lib/engine';
 import { parsePrice } from '../../lib/startingItem';
 import {
@@ -12,7 +17,7 @@ import {
 } from '../../lib/tablets';
 import { addMine, hide, prefsFor, readWatch, removeMine, unhideAll, type WatchStore } from '../../lib/tabletWatch';
 import { readPrices, readShownUnit, writePrice, writeShownUnit, type PriceEntry, type TypedPrice } from '../../lib/tabletPrices';
-import { priceUnits, type CostUnit } from '../../lib/currency';
+import { formatIn, priceUnits, type CostUnit } from '../../lib/currency';
 import { FULL_USES, tradeUrl } from '../../lib/tradeLink';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { limitsFor, useEffort } from '../../lib/searchEffort';
@@ -24,10 +29,21 @@ import { TabletResult, type SolvedTablet } from './TabletResult';
 import { PriceInput } from '../profit/PriceInput';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-const tabCls = (on: boolean): string => cn(
-  'rounded px-3 py-1.5 text-sm transition-colors',
-  on ? 'bg-primary/20 text-foreground' : 'text-muted-foreground hover:text-foreground',
-);
+
+/** What a starting tablet's price box holds until the player types their own, and is said to be. */
+const ASSUMED_PRICE = '1';
+
+const NO_PICKS: readonly string[] = [];
+
+const START_LABELS: Record<StartKind, string> = { plain: 'Plain tablet', prefix: 'Magic · one prefix', suffix: 'Magic · one suffix' };
+
+/**
+ * What an answer was asked for, as one string: two that differ are two crafts. Search effort is left out
+ * (the same craft searched longer is not another craft), and so are the watch list and its prices, which
+ * recount the answer by themselves.
+ */
+const jobKey = (tabletId: string, chosen: readonly string[], start: StartKind, cost: number, excluded: readonly string[]): string =>
+  JSON.stringify([tabletId, [...chosen].sort(), start, cost, [...excluded].sort()]);
 
 /**
  * Precursor Tablets: what a tablet costs to craft, what it sells for, and what ELSE you might roll on
@@ -38,20 +54,29 @@ const tabCls = (on: boolean): string => cn(
  * way round: nothing lists tablets, so the player brings the prices and the app does the arithmetic.
  */
 const TabletsTab: React.FC = () => {
-  const { engine, loadErr } = useEngine();
+  const { engine, loadErr, retry } = useEngine();
   const [tabletId, setTabletId] = useState('Tablets_ritual');
-  const [chosen, setChosen] = useState<readonly string[]>([]);
+  // What is ticked, kept for each tablet: looking at another one and coming back loses nothing.
+  const [picks, setPicks] = useState<Readonly<Record<string, readonly string[]>>>({});
+  const chosen = picks[tabletId] ?? NO_PICKS;
+  // The modifier list is folded once a craft is asked for, and opens again from its line.
+  const [listOpen, setListOpen] = useState(true);
   // The unit every number on the tab is shown in, and the one a new price box starts in: chaos unless
   // the player picked another, remembered in this browser.
   const [shownKey, setShownKey] = useState<CostUnit['key']>(readShownUnit);
   // What the craft starts from — a plain tablet or a Magic one off the market — and what each costs, kept
   // apart so switching back and forth keeps both prices.
   const [startKind, setStartKind] = useState<StartKind>('plain');
-  const [startPrices, setStartPrices] = useState<Record<StartKind, { readonly text: string; readonly unit: CostUnit['key'] }>>(
-    () => ({ plain: { text: '1', unit: shownKey }, prefix: { text: '1', unit: shownKey }, suffix: { text: '1', unit: shownKey } }));
+  const [startPrices, setStartPrices] = useState<Record<StartKind, {
+    readonly text: string; readonly unit: CostUnit['key']; readonly typed: boolean;
+  }>>(() => {
+    const fresh = { text: ASSUMED_PRICE, unit: shownKey, typed: false };
+    return { plain: fresh, prefix: fresh, suffix: fresh };
+  });
   const baseCost = startPrices[startKind].text;
-  const setBaseCost = (text: string): void => setStartPrices((p) => ({ ...p, [startKind]: { ...p[startKind], text } }));
-  const setBaseUnit = (unit: CostUnit['key']): void => setStartPrices((p) => ({ ...p, [startKind]: { ...p[startKind], unit } }));
+  const assumed = !startPrices[startKind].typed;
+  const setBaseCost = (text: string): void => setStartPrices((p) => ({ ...p, [startKind]: { ...p[startKind], text, typed: true } }));
+  const setBaseUnit = (unit: CostUnit['key']): void => setStartPrices((p) => ({ ...p, [startKind]: { ...p[startKind], unit, typed: true } }));
   const [solved, setSolved] = useState<SolvedTablet | null>(null);
   // Every price the player typed, by set. Read once, at the first render: what they typed before is part
   // of the initial state. Kept here, not in the result, because a watch-list price is sent with the solve.
@@ -83,7 +108,7 @@ const TabletsTab: React.FC = () => {
     const next = writePrice(key, price);
     setPrices(next);
     if (solved && solved.watch.some((e) => setPriceKey(solved.tablet.id, e.mods) === key)) {
-      compute({ tablet: solved.tablet, chosen: solved.chosen, plain: solved.plainCost, start: solved.start }, next);
+      compute(again(solved), next);
     }
   };
 
@@ -97,22 +122,29 @@ const TabletsTab: React.FC = () => {
       : 'add' in change ? addMine(watchStore, id, change.add, keyOf)
       : unhideAll(watchStore, id);
     setWatchStore(next);
-    compute({ tablet: solved.tablet, chosen: solved.chosen, plain: solved.plainCost, start: solved.start }, prices, next);
+    compute(again(solved), prices, next);
   };
 
-  const toggle = (id: string): void => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  const toggle = (id: string): void => setPicks((p) => {
+    const c = p[tabletId] ?? [];
+    return { ...p, [tabletId]: c.includes(id) ? c.filter((x) => x !== id) : [...c, id] };
+  });
+  // Never an Annulment Orb on a tablet (the maintainer's call, 2026-09-23): at ~7 Chaos Orbs apiece it
+  // pays only on the rarest pairs with dear plain tablets — crafts that lose hundreds of div anyway —
+  // and costs under 1% more on half the crafts that ever reach for it.
+  const excluded = [...new Set([...excludedKeys, 'annul'])];
 
   /**
    * Solve a craft: by default the one ticked now; after a watch-list price changes, the one already
    * solved, again — with `priceMap` holding that price, which state has not delivered yet.
    */
   const compute = (
-    spec: { tablet: TabletBase | undefined; chosen: readonly string[]; plain: number | undefined; start: StartKind }
-      = { tablet, chosen, plain: plainCost, start: startKind },
+    spec: { tablet: TabletBase | undefined; chosen: readonly string[]; plain: number | undefined; start: StartKind; assumed: boolean }
+      = { tablet, chosen, plain: plainCost, start: startKind, assumed },
     priceMap: Readonly<Record<string, TypedPrice>> = prices,
     store: WatchStore = watchStore,
   ): void => {
-    const { tablet, chosen, plain: cost, start } = spec;
+    const { tablet, chosen, plain: cost, start, assumed } = spec;
     // A starting tablet nobody priced is not a free one: with no cost the solve would buy as many as it likes.
     if (!engine || !tablet || chosen.length === 0 || cost === undefined) return;
     // A Magic starting tablet is planned as holding the likeliest modifier on its side that the craft
@@ -150,14 +182,11 @@ const TabletsTab: React.FC = () => {
       // What each of those sells for, as typed: the replay then sells one whenever that beats carrying on.
       sell: watch.map((e) => priceMap[setPriceKey(tablet.id, e.mods)]?.ex ?? 0),
       effort: limitsFor(effort),
-      // Never an Annulment Orb on a tablet (the maintainer's call, 2026-09-23): at ~7 Chaos Orbs apiece
-      // it pays only on the rarest pairs with dear plain tablets — crafts that lose hundreds of div
-      // anyway — and costs under 1% more on half the crafts that ever reach for it.
-      excluded: [...new Set([...excludedKeys, 'annul'])],
+      excluded,
     }, {
       onResult: (res) => {
         if (res.kind !== 'lab') return;
-        setSolved({ tablet, chosen, watch, markov: res.markov, plainCost: cost, start });
+        setSolved({ tablet, chosen, watch, markov: res.markov, plainCost: cost, start, assumed, key: jobKey(tablet.id, chosen, start, cost, excluded) });
       },
       onError: (e, appUpdated) => {
         setSolved(null);
@@ -167,51 +196,57 @@ const TabletsTab: React.FC = () => {
     });
   };
 
-  if (loadErr) return <p className="text-sm text-bad">The tablet data could not be loaded: {loadErr}</p>;
+  if (loadErr) {
+    return (
+      <Card className="space-y-3 p-4">
+        <p className="text-sm text-bad">The tablet data could not be loaded: {loadErr}</p>
+        <Button onClick={retry}>Try again</Button>
+      </Card>
+    );
+  }
   if (!tablet) return <Spinner />;
 
-  return (
-    <div className="space-y-4">
+  const outdated = solved !== null && (plainCost === undefined
+    || jobKey(tablet.id, chosen, startKind, plainCost, excluded) !== solved.key);
+  const canRun = !computing && chosen.length > 0 && plainCost !== undefined;
+  const run = (): void => { setListOpen(false); compute(); };
+  const progressBar = computing
+    ? <SolveProgressBar progress={progress} onCancel={runner.cancel} startedAt={runner.startedAt} />
+    : undefined;
+  // The phone bar's glance: what it costs, and the first orb.
+  const answer = solved?.markov.feasible ? solved : undefined;
+  const first = answer?.markov.nodes.find((n) => n.isStart)?.action;
+  const bound = answer?.markov.bound === 'lower' ? 'at least ' : answer?.markov.bound === 'upper' ? 'at most ' : '';
+  const summary = answer && {
+    cost: `${bound}${formatIn(shown, answer.plainCost + answer.markov.expectedCost)}`,
+    next: first === undefined ? undefined : orbText(first),
+  };
+  // What is set away from the plain case, on the Options line.
+  const optionsLine = [
+    ...(startKind === 'plain' ? [] : [START_LABELS[startKind]]),
+    ...(shownKey === 'chaos' ? [] : [`prices in ${shown.label}`]),
+  ].join(' · ') || 'none set';
+
+  const setup = (
+    <>
       <Card className="space-y-4 p-4">
-        <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5">
-          {tablets.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={cn(tabCls(t.id === tablet.id), FOCUS)}
-              aria-pressed={t.id === tablet.id}
-              // A solve still running is for the tablet being left: stop it, as its Cancel button would.
-              onClick={() => { runner.cancel(); setTabletId(t.id); setChosen([]); setSolved(null); }}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Tablet type"
+          value={tablet.id}
+          options={tablets.map((t) => ({ value: t.id, label: t.name }))}
+          // A solve still running is for the tablet being left: stop it, as its Cancel button would.
+          onChange={(id) => { runner.cancel(); setTabletId(id); setListOpen(true); }}
+        />
 
-        <TabletModPicker tablet={tablet} chosen={chosen} ruledOut={ruledOut} onToggle={toggle} />
+        <TabletModPicker
+          tablet={tablet} chosen={chosen} ruledOut={ruledOut} onToggle={toggle}
+          open={listOpen || chosen.length === 0} onOpen={setListOpen}
+        />
 
-        <div className="flex flex-wrap items-end gap-4">
-          {/* What the craft starts from, and buys again on every start over (2026-09-23). */}
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Start from</span>
-            <div role="group" aria-label="Start from" className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-sm">
-              {(['plain', 'prefix', 'suffix'] as const).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={startKind === k}
-                  onClick={() => setStartKind(k)}
-                  className={cn('rounded px-2.5 py-1', FOCUS, startKind === k ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}
-                >
-                  {k === 'plain' ? 'Plain tablet' : `Magic · one ${k}`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground" aria-hidden="true">
-              {startCostLabel}
-            </span>
+        {/* What the craft starts from, and buys again on every start over (2026-09-23). */}
+        <div className="space-y-1">
+          <span className="block text-sm font-medium" aria-hidden="true">{startCostLabel}</span>
+          <div className="flex flex-wrap items-center gap-2">
             <PriceInput
               text={baseCost}
               onText={setBaseCost}
@@ -220,41 +255,91 @@ const TabletsTab: React.FC = () => {
               onUnit={(u) => setBaseUnit(u.key)}
               label={startCostLabel}
               invalid={baseCost.trim() !== '' && plainTyped === undefined}
+              placeholder="price"
               size="md"
             />
+            {assumed && (
+              <Chip text="assumed" tone="info" tip="About this price" data-chip="assumed">
+                Nothing lists tablet prices, so {ASSUMED_PRICE} {plainUnit.label} is filled in until you type what a{' '}
+                {START_NAMES[startKind][0]} really costs.
+              </Chip>
+            )}
+            {basis?.league && (
+              // What the starting tablet goes for, to type into the box: a plain one is Normal; a Magic one
+              // holds only that side's modifier (the empty-slot filter the trade site answers, standInFilters).
+              <a
+                href={tradeUrl(startKind === 'plain'
+                  ? { league: basis.league, baseName: tablet.name, rarity: 'normal', require: [FULL_USES], stats: [] }
+                  : { league: basis.league, baseName: tablet.name, rarity: 'magic', require: [FULL_USES, ...standInFilters({ side: startKind, worth: 0 })], stats: [] })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn('inline-flex min-h-10 items-center rounded border border-border px-2 text-sm hover:border-primary/60 sm:min-h-8', FOCUS)}
+                title={startKind === 'plain'
+                  ? `Opens the trade site: Normal ${tablet.name}s with all 10 uses, instant buyout, cheapest first`
+                  : `Opens the trade site: Magic ${tablet.name}s holding only a ${startKind}, all 10 uses, instant buyout, cheapest first`}
+              >
+                {startKind === 'plain' ? 'Find a plain one on trade' : 'Find one on trade'}
+              </a>
+            )}
           </div>
-          {basis?.league && (
-            // What the starting tablet goes for, to type into the box: a plain one is Normal; a Magic one
-            // holds only that side's modifier (the empty-slot filter the trade site answers, standInFilters).
-            <a
-              href={tradeUrl(startKind === 'plain'
-                ? { league: basis.league, baseName: tablet.name, rarity: 'normal', require: [FULL_USES], stats: [] }
-                : { league: basis.league, baseName: tablet.name, rarity: 'magic', require: [FULL_USES, ...standInFilters({ side: startKind, worth: 0 })], stats: [] })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn('rounded border border-border px-2 py-1 text-xs hover:border-primary/60 hover:text-foreground', FOCUS)}
-              title={startKind === 'plain'
-                ? `Opens the trade site: Normal ${tablet.name}s with all 10 uses, instant buyout, cheapest first`
-                : `Opens the trade site: Magic ${tablet.name}s holding only a ${startKind}, all 10 uses, instant buyout, cheapest first`}
-            >
-              {startKind === 'plain' ? 'Find a plain one on trade' : 'Find one on trade'}
-            </a>
-          )}
-          <Button onClick={() => compute()} disabled={computing || chosen.length === 0 || plainCost === undefined} size="lg">
+        </div>
+
+        <Fold title="Options" line={optionsLine}>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <span className="block text-sm text-muted-foreground" aria-hidden="true">Start from</span>
+              <Segmented
+                label="Start from"
+                value={startKind}
+                options={(['plain', 'prefix', 'suffix'] as const).map((k) => ({ value: k, label: START_LABELS[k] }))}
+                onChange={setStartKind}
+              />
+            </div>
+            <div className="space-y-1">
+              <span className="block text-sm text-muted-foreground" aria-hidden="true">Show prices in</span>
+              <Segmented
+                label="Show prices in"
+                value={shown.key}
+                options={units.map((u) => ({ value: u.key, label: u.label }))}
+                onChange={showIn}
+              />
+            </div>
+          </div>
+        </Fold>
+
+        <RunSpot className="space-y-1">
+          <Button onClick={run} disabled={!canRun} size="lg" className="w-full">
             {computing ? 'Working…' : 'Find the cheapest craft'}
           </Button>
           {(chosen.length === 0 || plainCost === undefined) && (
-            <span className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {chosen.length === 0 ? 'Pick at least one modifier.' : `Type what a ${START_NAMES[startKind][0]} costs.`}
-            </span>
+            </p>
           )}
-        </div>
+        </RunSpot>
 
-        {computing && <SolveProgressBar progress={progress} onCancel={runner.cancel} />}
+        {progressBar}
         {runErr && <p className="text-sm text-bad">{runErr}</p>}
       </Card>
 
-      {solved && (
+      {/* The credits stay on screen (CLAUDE.md: data a third party shared is credited where it is shown). */}
+      <p className="text-xs text-muted-foreground">
+        <span>
+          Modifier odds: {ODDS_CREDIT.who}’s rolling data ({ODDS_CREDIT.rolls.toLocaleString('en')} modifiers seen) ·
+          trade ids: Exiled Exchange 2
+        </span>
+        {' '}
+        <InfoTip label="About this tab’s data">
+          Prices are the ones you type, kept in this browser. Plans never use an Annulment Orb.
+        </InfoTip>
+      </p>
+    </>
+  );
+
+  return (
+    <Workbench
+      setup={setup}
+      answer={solved ? (
         <TabletResult
           solved={solved}
           league={basis?.league}
@@ -265,24 +350,31 @@ const TabletsTab: React.FC = () => {
           recounting={computing}
           unit={shown}
           units={units}
-          onUnit={showIn}
           onWatch={onWatch}
           hiddenCount={watchStore.hidden.filter((k) => k.startsWith(`${solved.tablet.id}|`)).length}
         />
+      ) : (
+        <Card className="p-4">
+          <p className="text-base text-muted-foreground">The average cost and what to do with each tablet show here.</p>
+        </Card>
       )}
-
-      {/* The credits stay on screen (CLAUDE.md: data a third party shared is credited where it is shown). */}
-      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-        <span>
-          Modifier odds: {ODDS_CREDIT.who}’s rolling data ({ODDS_CREDIT.rolls.toLocaleString('en')} modifiers seen) ·
-          trade ids: Exiled Exchange 2
-        </span>
-        <InfoTip label="About this tab’s data">
-          Prices are the ones you type, kept in this browser. Plans never use an Annulment Orb.
-        </InfoTip>
-      </p>
-    </div>
+      outdated={outdated}
+      answerKey={solved?.key}
+      bar={{
+        runLabel: 'Find the cheapest craft',
+        onRun: run,
+        canRun,
+        idle: chosen.length === 0,
+        ...(progressBar ? { progress: progressBar } : {}),
+        summary,
+      }}
+    />
   );
 };
+
+/** The craft on screen, to solve again as it was asked — whatever is ticked by now. */
+const again = (s: SolvedTablet): {
+  tablet: TabletBase; chosen: readonly string[]; plain: number; start: StartKind; assumed: boolean;
+} => ({ tablet: s.tablet, chosen: s.chosen, plain: s.plainCost, start: s.start, assumed: s.assumed });
 
 export default TabletsTab;

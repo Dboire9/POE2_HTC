@@ -23,9 +23,9 @@ export const StandInTip: React.FC<{
 }> = ({ standIns, plainCost, fmt, urlFor }) => {
   if (!(plainCost > 0) || standIns.length === 0) return null;
   return (
-    <div className="space-y-2 rounded-md border border-info/30 bg-info/5 p-3 text-sm">
+    <div className="space-y-2 text-sm">
       <div className="flex items-center gap-1.5">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-info">Tip · buy a Magic one instead</h4>
+        <p className="text-muted-foreground">Magic tablets that can stand in</p>
         <InfoTip label="About buying a Magic one">
           A Magic tablet with one modifier you do not want can stand in for a plain one — worth more when the
           modifier sits on the side the craft does not need. Pay no more than its worth; a plain tablet is {fmt(plainCost)}.
@@ -49,7 +49,7 @@ export const StandInTip: React.FC<{
                   href={url} target="_blank" rel="noopener noreferrer"
                   aria-label={`Search on trade for ${standInName(s)}`}
                   title="Opens the trade site: Magic, 10 uses, holding only this side's modifier, instant buyout, cheapest first"
-                  className={cn('rounded border border-border px-1.5 py-0.5 text-xs hover:border-primary/60 hover:text-foreground', FOCUS)}
+                  className={cn('inline-flex min-h-10 items-center rounded border border-border px-2 text-sm hover:border-primary/60 sm:min-h-8', FOCUS)}
                 >
                   Search on trade
                 </a>

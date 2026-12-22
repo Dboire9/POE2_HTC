@@ -74,7 +74,7 @@ describe('the guide route', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /New here/i }));
+    await user.click(screen.getByRole('button', { name: /How to use this/i }));
     await user.click(screen.getByRole('button', { name: /Read the full guide/i }));
     expect(await screen.findByRole('heading', { level: 1, name: /User Guide/i })).toBeInTheDocument();
 
@@ -98,7 +98,7 @@ describe('the guide route', () => {
     await user.type(field, 'half a craft');
     expect(field).toHaveValue('half a craft');
 
-    await user.click(screen.getByRole('button', { name: /New here/i }));
+    await user.click(screen.getByRole('button', { name: /How to use this/i }));
     await user.click(screen.getByRole('button', { name: /Read the full guide/i }));
     await screen.findByRole('heading', { level: 1, name: /User Guide/i });
 

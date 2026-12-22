@@ -17,7 +17,7 @@ const LevelInput: React.FC<{ level: number; onLevel: (level: number) => void }> 
   const shown = typed !== null && (valid(typed) === undefined || valid(typed) === level) ? typed : String(level);
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Item level</span>
+      <span className="text-xs font-medium text-muted-foreground">Item level</span>
       <input
         type="number" inputMode="numeric" min={1} max={100} value={shown}
         onChange={(e) => {

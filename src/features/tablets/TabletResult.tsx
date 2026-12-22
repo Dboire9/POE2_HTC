@@ -1,11 +1,13 @@
 import React from 'react';
-import { Card } from '../../components/ui/card';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
+import { Chip } from '../../components/ui/chip';
+import { Fold } from '../../components/ui/fold';
+import { mainLine } from '../../lib/policyPath';
 import type { EngineMarkovResult } from '../../lib/engineTypes';
 import { formatIn, type CostUnit, type Rates } from '../../lib/currency';
 import {
-  START_NAMES, WATCH_TIERS, plainBreakEven, searchIsLoose, standIns as listStandIns, setPriceKey, spendBreakdown, summarizePlan, tradeStatsFor, watchText,
+  ODDS_CREDIT, START_NAMES, WATCH_TIERS, plainBreakEven, searchIsLoose, standIns as listStandIns, setPriceKey, spendBreakdown, summarizePlan, tradeStatsFor, watchText,
   type StartKind, type TabletBase, type WatchEntry, type WatchMod, type WatchTier,
 } from '../../lib/tablets';
 import type { PriceEntry, TypedPrice } from '../../lib/tabletPrices';
@@ -33,6 +35,10 @@ export interface SolvedTablet {
   readonly plainCost: number;
   /** What that tablet is: plain, or a Magic one off the market holding one unwanted modifier. */
   readonly start: StartKind;
+  /** Its price is the filled-in one, not one the player typed. */
+  readonly assumed: boolean;
+  /** What was asked, for the tab to tell whether its fields still say the same. */
+  readonly key: string;
 }
 
 const TIER_TITLE: Record<WatchTier, string> = {
@@ -43,21 +49,21 @@ const TIER_TITLE: Record<WatchTier, string> = {
   good: 'Good',
 };
 
-/** Each tier's colour — its heading, its dot, and the bar of how often a row turns up. */
+/** Each tier's colour — its heading, its dot, and the bar of how often a row turns up. The words say the rank. */
 const TIER_TONE: Record<WatchTier, { text: string; fill: string; dot: string }> = {
-  yours: { text: 'text-good', fill: 'bg-good', dot: 'bg-good' },
-  superJackpot: { text: 'text-amber-300', fill: 'bg-gradient-to-r from-amber-400 to-yellow-200', dot: 'bg-amber-300 motion-safe:animate-soft-glow' },
-  jackpot: { text: 'text-orange-300', fill: 'bg-orange-400', dot: 'bg-orange-400' },
-  veryGood: { text: 'text-violet-300', fill: 'bg-violet-400', dot: 'bg-violet-400' },
-  good: { text: 'text-info', fill: 'bg-info', dot: 'bg-info' },
+  yours: { text: 'text-foreground', fill: 'bg-foreground', dot: 'bg-foreground' },
+  superJackpot: { text: 'text-primary', fill: 'bg-primary', dot: 'bg-primary' },
+  jackpot: { text: 'text-good', fill: 'bg-good', dot: 'bg-good' },
+  veryGood: { text: 'text-info', fill: 'bg-info', dot: 'bg-info' },
+  good: { text: 'text-muted-foreground', fill: 'bg-muted-foreground', dot: 'bg-muted-foreground' },
 };
 
-/** The plan's strategy as a coloured badge. */
-const STRATEGY: Record<'fresh' | 'chaos' | 'mixed' | 'direct', { label: string; tone: string }> = {
-  fresh: { label: 'Fresh tablets', tone: 'border-info/50 bg-info/15 text-info' },
-  chaos: { label: 'Chaos rerolls', tone: 'border-violet-400/50 bg-violet-400/15 text-violet-200' },
-  mixed: { label: 'Fresh tablets + Chaos', tone: 'border-amber-400/50 bg-amber-400/15 text-amber-200' },
-  direct: { label: 'Straight up', tone: 'border-good/50 bg-good/15 text-good' },
+/** The plan's strategy, in a few words. */
+const STRATEGY: Record<'fresh' | 'chaos' | 'mixed' | 'direct', string> = {
+  fresh: 'Fresh tablets',
+  chaos: 'Chaos rerolls',
+  mixed: 'Fresh tablets + Chaos',
+  direct: 'Straight up',
 };
 
 /**
@@ -65,11 +71,6 @@ const STRATEGY: Record<'fresh' | 'chaos' | 'mixed' | 'direct', { label: string; 
  * the way. Everything here reads from `solved` — never from what is ticked in the picker since — so the
  * odds, the searches and the prices on it always describe the same tablet.
  */
-/** A one-to-three-word chip beside a number, its sentence in the ⓘ inside it (CLAUDE.md, the text rule). */
-const CHIP = 'inline-flex items-center gap-1 rounded border px-1.5 py-px text-xs font-normal';
-const CHIP_MUTED = 'border-border text-muted-foreground';
-const CHIP_WARN = 'border-info/50 text-info';
-
 /** How many of something a craft uses, readably: 72, 3.2, 0.4. */
 const howMany = (n: number): string => (n >= 10 ? Math.round(n).toLocaleString('en') : `${+n.toFixed(1)}`);
 
@@ -87,14 +88,13 @@ export const TabletResult: React.FC<{
   recounting: boolean;
   /** The unit every number here is shown in, and the one a new price box starts in. */
   unit: CostUnit;
-  /** The units there is a rate for, to switch between. */
+  /** The units there is a rate for, for a price box's menu. */
   units: readonly CostUnit[];
-  onUnit: (key: CostUnit['key']) => void;
   /** Change the watch list: hide a curated set, drop one of your own, add one, or show the hidden again. */
   onWatch: (change: { hide: WatchEntry } | { remove: WatchEntry } | { add: readonly WatchMod[] } | { showHidden: true }) => void;
   /** Curated sets hidden on this tablet. */
   hiddenCount: number;
-}> = ({ solved: { tablet, chosen, watch, markov, plainCost, start }, league, rates, orbPrices, prices, onPrice, recounting, unit, units, onUnit, onWatch, hiddenCount }) => {
+}> = ({ solved: { tablet, chosen, watch, markov, plainCost, start, assumed }, league, rates, orbPrices, prices, onPrice, recounting, unit, units, onWatch, hiddenCount }) => {
   // What the whole craft costs: the plain tablet you start from, then rolling it — restarts, and the
   // Exalts that fill it to four modifiers, included.
   const cost = markov.feasible ? plainCost + markov.expectedCost : undefined;
@@ -169,7 +169,7 @@ export const TabletResult: React.FC<{
           type="button"
           onClick={() => onWatch(entry.tier === 'yours' ? { remove: entry } : { hide: entry })}
           aria-label={`${entry.tier === 'yours' ? 'Remove' : 'Hide'} ${label(entry.mods).join(' + ')}`}
-          className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="min-h-10 rounded px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground sm:min-h-8"
         >
           {entry.tier === 'yours' ? 'Remove' : 'Hide'}
         </button>
@@ -229,45 +229,37 @@ export const TabletResult: React.FC<{
     direct: 'What you asked for is common enough that most crafts land it on the way up — Transmute, Augment, Regal, Exalt — '
       + 'without starting over or rerolling.',
   };
+  const steps = React.useMemo(() => (markov.feasible ? mainLine(markov).steps.length : 0), [markov]);
+  const spendAll = markov.replay ? plainCost + markov.replay.meanCost : undefined;
+  const run = runPlan?.plan.rows.find((r) => r.crafts === runPlan.plan.best);
   return (
     <>
-      <Card className="space-y-3 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="text-sm font-semibold">{chosen.map(modText).join(' · ')}</h3>
-          <div role="group" aria-label="Show prices in" className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-xs">
-            {units.map((u) => (
-              <button
-                key={u.key}
-                type="button"
-                aria-pressed={u.key === unit.key}
-                onClick={() => onUnit(u.key)}
-                className={cn('rounded px-2 py-0.5', u.key === unit.key ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}
-              >
-                {u.label}
-              </button>
-            ))}
-          </div>
-        </div>
+      <section className="space-y-2 rounded-lg border border-border bg-card p-4">
+        <p className="text-sm text-muted-foreground">{chosen.map(modText).join(' · ')}</p>
         {cost === undefined ? (
-          <p className="text-sm text-bad">{markov.reason ?? 'No route reaches this tablet.'}</p>
+          <p className="text-base text-bad">{markov.reason ?? 'No route reaches this tablet.'}</p>
         ) : (
           <>
-            {/* The figure, then what it includes as a chip — the sentence is one tap away. */}
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-              <span>
-                Crafting it costs{' '}
-                <strong className="tabular-nums">
-                  {markov.bound === 'lower' ? '≥ ' : markov.bound === 'upper' ? '≤ ' : ''}{formatIn(unit, cost)}
-                </strong>{' '}
-                on average
-              </span>
-              <span data-chip="includes" className={cn(CHIP, CHIP_MUTED)}>
-                <span>incl. tablet + fill</span>
-                <InfoTip label="What the cost includes" className="-my-[5px]">
-                  Following the plan below: the {startOne} you start from and the Exalts that fill it to four
-                  modifiers included.
-                </InfoTip>
-              </span>
+            <h2 className="text-base font-semibold">Average cost</h2>
+            {/* The figure, then what it includes and how sure it is as chips — the sentences are one tap away. */}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <strong data-cost="" className="text-3xl font-bold tabular-nums text-primary">{formatIn(unit, cost)}</strong>
+              {markov.bound !== 'exact' && (
+                <Chip data-chip="bound" tone="info" text={markov.bound === 'lower' ? 'at least' : 'at most'} />
+              )}
+              <Chip data-chip="includes" text="incl. tablet + fill" tip="What the cost includes">
+                Following the plan below: the {startOne} you start from and the Exalts that fill it to four
+                modifiers included.
+              </Chip>
+              {assumed && (
+                <Chip data-chip="assumed-cost" tone="info" text="tablet price assumed" tip="About the assumed price">
+                  The {startOne} is counted at {formatIn(unit, plainCost)}, which you did not type. Type what one costs
+                  in its price box.
+                </Chip>
+              )}
+              <Chip data-chip="estimated" tone="info" text="odds estimated" tip="About these odds">
+                The game publishes no odds for tablet modifiers. These are read from the rolls {ODDS_CREDIT.who} recorded.
+              </Chip>
             </p>
             {!markov.replay && markov.replayReason && (
               <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
@@ -279,128 +271,189 @@ export const TabletResult: React.FC<{
               </p>
             )}
             {spread && (
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
                 <span>
-                  Half the crafts cost less than <span className="tabular-nums text-foreground">{formatIn(unit, spread[50]!)}</span>;
-                  {' '}1 in 10 more than <span className="tabular-nums text-foreground">{formatIn(unit, spread[90]!)}</span>
+                  Half the crafts cost less than <span className="tabular-nums">{formatIn(unit, spread[50]!)}</span>;
+                  {' '}1 in 10 more than <span className="tabular-nums">{formatIn(unit, spread[90]!)}</span>
                 </span>
                 {/* Measured, so the count is the disclosure; a short run is flagged rough. */}
-                <span data-chip="runs" className={cn(CHIP, markov.replay!.runs < 500 ? CHIP_WARN : CHIP_MUTED)}>
-                  <span>{markov.replay!.runs.toLocaleString('en')} played out{markov.replay!.runs < 500 ? ' · rough' : ''}</span>
-                  {markov.replay!.runs < 500 && (
-                    <InfoTip label="Why a rough read" className="-my-[5px]">
-                      A long craft, so only {markov.replay!.runs.toLocaleString('en')} crafts were played out: a rough read.
-                    </InfoTip>
-                  )}
-                </span>
+                {markov.replay!.runs < 500 ? (
+                  <Chip data-chip="runs" tone="info" text={`${markov.replay!.runs.toLocaleString('en')} played out · rough`} tip="Why a rough read">
+                    A long craft, so only {markov.replay!.runs.toLocaleString('en')} crafts were played out: a rough read.
+                  </Chip>
+                ) : (
+                  <Chip data-chip="runs" text={`${markov.replay!.runs.toLocaleString('en')} played out`} />
+                )}
               </p>
             )}
-            {plan && (
-              <div className="space-y-1 rounded-md border border-border/60 bg-muted/30 p-3 text-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Why this plan</h4>
-                  <span className={cn('rounded-full border px-2 py-0.5 text-xs font-medium', STRATEGY[plan.strategy].tone)}>
-                    {STRATEGY[plan.strategy].label}
-                  </span>
-                  <InfoTip label="Why this plan">{why[plan.strategy]}</InfoTip>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <span>Average craft:</span>
-                  {plan.uses.map((u) => (
-                    <span key={u.name} className="rounded-md border border-border bg-background/60 px-1.5 py-0.5">
-                      <strong className="tabular-nums text-foreground">{howMany(u.perCraft)}</strong> {u.name}
-                    </span>
-                  ))}
-                  <span data-chip="no-annul" className={cn(CHIP, CHIP_MUTED)}>
-                    <span>no Annul</span>
-                    <InfoTip label="Why no Annulment Orbs" className="-my-[5px]">
-                      No Annulment Orbs ({price(orbPrices.annul)} each): on a tablet they rarely pay for themselves.
-                    </InfoTip>
-                  </span>
-                </div>
+          </>
+        )}
+      </section>
+
+      {cost !== undefined && <TabletMoves markov={markov} startName={startOne} fmt={(ex) => formatIn(unit, ex)} />}
+
+      {cost !== undefined && (
+        <section className="space-y-3 rounded-lg border border-border bg-card p-4">
+          <h3 className="text-base font-semibold">What it sells for</h3>
+          <div className="flex flex-wrap items-center gap-2 text-sm">{tradePrice(asMods(chosen))}</div>
+          {net !== undefined && (
+            <div className="space-y-1 rounded-md border border-good/30 bg-good/5 p-3 text-sm">
+              <div className="flex items-center gap-1.5">
+                <h4 className="text-sm font-semibold">Selling what lands on the way</h4>
+                <InfoTip label="How selling on the way works">
+                  <p>
+                    Whenever the tablet holds one of the sets you priced below and selling it beats carrying on, fill it
+                    to four modifiers first — a third or fourth good one can only raise its price — then sell it and
+                    start a fresh tablet.
+                  </p>
+                  <p>
+                    Played out that way: {formatIn(unit, plainCost + markov.replay!.meanCost)} spent (the filling
+                    included), less what you sell.
+                  </p>
+                </InfoTip>
               </div>
-            )}
-            <TabletMoves markov={markov} startName={startOne} fmt={(ex) => formatIn(unit, ex)} />
-            {/* The Magic tip reads its worths off a plain-tablet solve; planned from a Magic one, it is moot. */}
-            {start === 'plain' && <StandInTip
-              standIns={standIns} plainCost={plainCost} fmt={(ex) => formatIn(unit, ex)}
-              urlFor={(filters) => (league
-                ? tradeUrl({ league, baseName: tablet.name, rarity: 'magic', require: [FULL_USES, ...filters], stats: [] })
-                : '')}
-            />}
-            {net !== undefined && (
-              <div className="space-y-1 rounded-md border border-good/30 bg-good/5 p-3 text-sm">
-                <div className="flex items-center gap-1.5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selling what lands on the way</h4>
-                  <InfoTip label="How selling on the way works">
-                    <p>
-                      Whenever the tablet holds one of the sets you priced below and selling it beats carrying on, fill it
-                      to four modifiers first — a third or fourth good one can only raise its price — then sell it and
-                      start a fresh tablet.
-                    </p>
-                    <p>
-                      Played out that way: {formatIn(unit, plainCost + markov.replay!.meanCost)} spent (the filling
-                      included), less what you sell.
-                    </p>
-                  </InfoTip>
-                </div>
-                <p>
-                  About <strong className="tabular-nums">{formatIn(unit, revenue)}</strong> a craft
-                  <span className="text-muted-foreground">
-                    {net > 0
-                      ? <>{' '}· the craft costs about <span className="tabular-nums text-foreground">{formatIn(unit, net)}</span> net</>
-                      : <>{' '}· that pays for the craft, with about <span className="tabular-nums text-foreground">{formatIn(unit, -net)}</span> over</>}
-                  </span>
-                </p>
-              </div>
-            )}
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">What it sells for:</span>
-              {tradePrice(asMods(chosen))}
+              <p>
+                About <strong className="tabular-nums">{formatIn(unit, revenue)}</strong> a craft
+                <span className="text-muted-foreground">
+                  {net > 0
+                    ? <>{' '}· the craft costs about <span className="tabular-nums text-foreground">{formatIn(unit, net)}</span> net</>
+                    : <>{' '}· that pays for the craft, with about <span className="tabular-nums text-foreground">{formatIn(unit, -net)}</span> over</>}
+                </span>
+              </p>
             </div>
+          )}
+          {(sale !== undefined || revenue > 0) && (
             <ProfitVerdict
-              spend={net !== undefined ? plainCost + markov.replay!.meanCost : cost}
-              salePrice={targetPrice?.ex}
+              spend={net !== undefined ? spendAll! : cost}
+              salePrice={sale}
               salesOnWay={revenue}
               fmt={(ex) => formatIn(unit, ex)}
             />
-            {breakdown && sale !== undefined && (() => {
-              // Where it stops paying, both ways: the dearest plain tablet it still pays at, and the
-              // cheapest the tablet can sell for. The first is a floor — the plan adapts to the price.
-              const spendNow = net !== undefined ? plainCost + markov.replay!.meanCost : cost;
-              const most = plainBreakEven(breakdown.spend, sale + revenue, spendNow);
-              const least = spendNow - revenue;
-              return (
-                <div className="space-y-1 rounded-lg border border-border/70 bg-background/40 p-3 text-sm">
-                  <p>
-                    {most === undefined
-                      ? <>No plain-tablet price makes it pay: the orbs alone cost more than it brings back.</>
-                      : <>
-                          Pays while a {startOne} costs{' '}
-                          <strong className="tabular-nums text-good">{formatIn(unit, most)} or less</strong>
-                          {' '}— you typed{' '}
-                          <span className={cn('tabular-nums', plainCost <= most ? 'text-good' : 'text-bad')}>{formatIn(unit, plainCost)}</span>
-                          {' '}
-                          {/* A floor, not the exact line: said as a chip, the reason in its ⓘ. */}
-                          <span data-chip="floor" className={cn(CHIP, CHIP_WARN, 'align-middle')}>
-                            <span>floor</span>
-                            <InfoTip label="Why this is a floor" className="-my-[5px]">
-                              At a dearer or cheaper tablet the plan adapts, so the real line may sit a little higher.
-                            </InfoTip>
-                          </span>
-                        </>}
-                  </p>
-                  <p>
-                    {least <= 0 ? 'Whatever it sells for: what you sell on the way already covers the craft.' : <>
-                      {most === undefined ? 'It pays once it sells for' : 'Or while it sells for'}{' '}
-                      <strong className="tabular-nums text-good">{formatIn(unit, least)} or more</strong>
-                      {' '}— you typed{' '}
-                      <span className={cn('tabular-nums', sale >= least ? 'text-good' : 'text-bad')}>{formatIn(unit, sale)}</span>.
-                    </>}
-                  </p>
-                </div>
-              );
-            })()}
+          )}
+          {breakdown && sale !== undefined && (() => {
+            // Where it stops paying, both ways: the dearest plain tablet it still pays at, and the
+            // cheapest the tablet can sell for. The first is a floor — the plan adapts to the price.
+            const spendNow = net !== undefined ? plainCost + markov.replay!.meanCost : cost;
+            const most = plainBreakEven(breakdown.spend, sale + revenue, spendNow);
+            const least = spendNow - revenue;
+            return (
+              <div className="space-y-1 rounded-lg border border-border/70 bg-background/40 p-3 text-sm">
+                <p>
+                  {most === undefined
+                    ? <>No plain-tablet price makes it pay: the orbs alone cost more than it brings back.</>
+                    : <>
+                        Pays while a {startOne} costs{' '}
+                        <strong className="tabular-nums text-good">{formatIn(unit, most)} or less</strong>
+                        {' '}— you typed{' '}
+                        <span className={cn('tabular-nums', plainCost <= most ? 'text-good' : 'text-bad')}>{formatIn(unit, plainCost)}</span>
+                        {' '}
+                        {/* A floor, not the exact line: said as a chip, the reason in its ⓘ. */}
+                        <Chip data-chip="floor" tone="info" text="floor" tip="Why this is a floor" className="align-middle">
+                          At a dearer or cheaper tablet the plan adapts, so the real line may sit a little higher.
+                        </Chip>
+                      </>}
+                </p>
+                <p>
+                  {least <= 0 ? 'Whatever it sells for: what you sell on the way already covers the craft.' : <>
+                    {most === undefined ? 'It pays once it sells for' : 'Or while it sells for'}{' '}
+                    <strong className="tabular-nums text-good">{formatIn(unit, least)} or more</strong>
+                    {' '}— you typed{' '}
+                    <span className={cn('tabular-nums', sale >= least ? 'text-good' : 'text-bad')}>{formatIn(unit, sale)}</span>.
+                  </>}
+                </p>
+              </div>
+            );
+          })()}
+        </section>
+      )}
+
+      {/* Not under the cost's condition: what can land is listed whether or not the craft has a figure. */}
+      <Fold title="What else can land" line={recounting ? 'recounting…' : `${watch.length} watched`}>
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {recounting
+                ? 'Recounting with your prices…'
+                : anyWatchPriced
+                  ? 'Your prices are counted.'
+                  : 'Type a price to sell one whenever that pays.'}
+            </p>
+            <InfoTip label="About what else can land">
+              <p>Modifiers worth having that can land while you roll for yours, with how often each turned up.</p>
+              <p>
+                Type what one of these sells for, and the craft is recounted with you selling it whenever that pays:
+                the plan fills a tablet holding one to four modifiers and sells it, whenever that beats carrying on.
+              </p>
+            </InfoTip>
+          </div>
+          {WATCH_TIERS.map((tier) => {
+            // Shown by tier, but `seen` follows the list the solver was given, so each row keeps its
+            // index in that list rather than its place in the tier.
+            const rows = watch.flatMap((entry, i) => (entry.tier === tier
+              ? [watchRow(entry, markov.replay?.seen[i], sales?.perEntry[i])] : []));
+            return rows.length === 0 ? null : (
+              <section key={tier} className="space-y-1">
+                <h5 className={cn('flex items-center gap-2 text-sm font-semibold', TIER_TONE[tier].text)}>
+                  <span className={cn('inline-block h-2 w-2 rounded-full', TIER_TONE[tier].dot)} aria-hidden="true" />
+                  {TIER_TITLE[tier]}
+                </h5>
+                <ul className="space-y-1.5 text-sm">{rows}</ul>
+              </section>
+            );
+          })}
+          {markov.replay && (
+            <p className="text-xs text-muted-foreground">
+              Played out {markov.replay.runs.toLocaleString('en')} times.
+            </p>
+          )}
+          <AddWatch tablet={tablet} chosen={chosen} onAdd={(mods) => onWatch({ add: mods })} />
+          {hiddenCount > 0 && (
+            <button type="button" onClick={() => onWatch({ showHidden: true })} className="min-h-10 text-sm text-muted-foreground underline hover:text-foreground sm:min-h-8">
+              {hiddenCount} hidden — show {hiddenCount === 1 ? 'it' : 'them'} again
+            </button>
+          )}
+        </div>
+      </Fold>
+
+      {runPlan && (
+        <Fold title="A run of tablets" line={run && runPlan.perCraft > 0 ? `${run.crafts.toLocaleString('en')}: about ${formatIn(unit, run.profit)} profit` : 'no sure profit'}>
+          <RunPlanView plan={runPlan.plan} perCraft={runPlan.perCraft} fmt={(ex) => formatIn(unit, ex)} />
+        </Fold>
+      )}
+
+      {/* The Magic tip reads its worths off a plain-tablet solve; planned from a Magic one, it is moot. */}
+      {start === 'plain' && plainCost > 0 && standIns.length > 0 && (
+        <Fold title="Buy a Magic one instead" line={`worth up to ${formatIn(unit, Math.max(...standIns.map((x) => x.worth)))}`}>
+          <StandInTip
+            standIns={standIns} plainCost={plainCost} fmt={(ex) => formatIn(unit, ex)}
+            urlFor={(filters) => (league
+              ? tradeUrl({ league, baseName: tablet.name, rarity: 'magic', require: [FULL_USES, ...filters], stats: [] })
+              : '')}
+          />
+        </Fold>
+      )}
+
+      {cost !== undefined && plan && (
+        <Fold title="Where the money goes" line={STRATEGY[plan.strategy]}>
+          <div className="space-y-3">
+            <div className="space-y-1 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="font-semibold">Why this plan</h4>
+                <Chip text={STRATEGY[plan.strategy]} />
+                <InfoTip label="Why this plan">{why[plan.strategy]}</InfoTip>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+                <span>Average craft:</span>
+                {plan.uses.map((u) => (
+                  <span key={u.name} className="rounded-md border border-border px-1.5 py-0.5">
+                    <strong className="tabular-nums text-foreground">{howMany(u.perCraft)}</strong> {u.name}
+                  </span>
+                ))}
+                <Chip data-chip="no-annul" text="no Annul" tip="Why no Annulment Orbs">
+                  No Annulment Orbs ({price(orbPrices.annul)} each): on a tablet they rarely pay for themselves.
+                </Chip>
+              </div>
+            </div>
             {breakdown && (
               <ProfitBreakdown
                 spend={breakdown.spend} get={breakdown.get} runs={markov.replay!.runs} stdErr={markov.replay!.stdErr}
@@ -408,68 +461,22 @@ export const TabletResult: React.FC<{
                 fmt={(ex) => formatIn(unit, ex)}
               />
             )}
-            {runPlan && (
-              <RunPlanView plan={runPlan.plan} perCraft={runPlan.perCraft} fmt={(ex) => formatIn(unit, ex)} />
-            )}
-            {/* "Y% finish within the price" is the chart's own label once a price is typed (RiskChart). */}
-            {spread && (
-              <RiskChart percentiles={spread} mean={net !== undefined ? plainCost + markov.replay!.meanCost : cost} salePrice={targetPrice?.ex} fmt={(ex) => formatIn(unit, ex)} />
-            )}
-          </>
-        )}
-
-        {(
-          <div className="space-y-2 border-t border-border/60 pt-3">
-            <div className="flex items-center gap-1.5">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                What else can land
-              </h4>
-              <InfoTip label="About what else can land">
-                <p>Modifiers worth having that can land while you roll for yours, with how often each turned up.</p>
-                <p>
-                  Type what one of these sells for, and the craft is recounted with you selling it whenever that pays:
-                  the plan fills a tablet holding one to four modifiers and sells it, whenever that beats carrying on.
-                </p>
-              </InfoTip>
-            </div>
-            <p className="text-xs text-muted-foreground" aria-live="polite">
-              {recounting
-                ? 'Recounting with your prices…'
-                : anyWatchPriced
-                  ? 'Your prices are counted.'
-                  : 'Type a price to sell one whenever that pays.'}
-            </p>
-            {WATCH_TIERS.map((tier) => {
-              // Shown by tier, but `seen` follows the list the solver was given, so each row keeps its
-              // index in that list rather than its place in the tier.
-              const rows = watch.flatMap((entry, i) => (entry.tier === tier
-                ? [watchRow(entry, markov.replay?.seen[i], sales?.perEntry[i])] : []));
-              return rows.length === 0 ? null : (
-                <section key={tier} className="space-y-1">
-                  <h5 className={cn('flex items-center gap-2 text-xs font-semibold', TIER_TONE[tier].text)}>
-                    <span className={cn('inline-block h-2 w-2 rounded-full', TIER_TONE[tier].dot)} aria-hidden="true" />
-                    {TIER_TITLE[tier]}
-                  </h5>
-                  <ul className="space-y-1.5 text-sm">{rows}</ul>
-                </section>
-              );
-            })}
-            {markov.replay && (
-              <p className="text-xs text-muted-foreground">
-                Played out {markov.replay.runs.toLocaleString('en')} times.
-              </p>
-            )}
-            <AddWatch tablet={tablet} chosen={chosen} onAdd={(mods) => onWatch({ add: mods })} />
-            {hiddenCount > 0 && (
-              <button type="button" onClick={() => onWatch({ showHidden: true })} className="text-xs text-muted-foreground underline hover:text-foreground">
-                {hiddenCount} hidden — show {hiddenCount === 1 ? 'it' : 'them'} again
-              </button>
-            )}
           </div>
-        )}
-      </Card>
+        </Fold>
+      )}
 
-      {markov.feasible && <PolicyGraph result={markov} rates={rates} unit={unit} />}
+      {cost !== undefined && spread && (
+        // "Y% finish within the price" is the chart's own label once a price is typed (RiskChart).
+        <Fold title="The spread" line={`9 in 10 under ${formatIn(unit, spread[90]!)}`}>
+          <RiskChart percentiles={spread} mean={net !== undefined ? spendAll! : cost} salePrice={sale} fmt={(ex) => formatIn(unit, ex)} />
+        </Fold>
+      )}
+
+      {markov.feasible && (
+        <Fold title="The route" {...(steps > 0 ? { line: `${steps} step${steps === 1 ? '' : 's'}` } : {})}>
+          <PolicyGraph result={markov} rates={rates} unit={unit} />
+        </Fold>
+      )}
     </>
   );
 };

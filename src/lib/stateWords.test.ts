@@ -14,14 +14,14 @@ describe('what the item is, in words', () => {
     expect(describeItem(node({ isStart: true, rarity: 'normal' }), 'A white base')).toBe('A white base');
     expect(describeItem(node({ present: [mod('Spell Damage')], junkSuffixes: 1 }), 'x'))
       .toBe('Rare · Spell Damage, and one suffix you did not ask for');
-    expect(describeItem(node({ rarity: 'magic', junkPrefixes: 1 }), 'x')).toBe('Magic · one prefix, none of them wanted');
+    expect(describeItem(node({ rarity: 'magic', junkPrefixes: 1 }), 'x')).toBe('Magic · one prefix you did not ask for');
   });
 
   it('says what has to come off first — unless asked not to, as the Tablets tab does', () => {
     const stuck = node({ blocked: [mod('Cast Speed', 'suffix')], desecratedJunk: 'prefix', junkPrefixes: 1 });
     expect(describeItem(stuck, 'x')).toBe(
-      'Rare · one prefix, none of them wanted; Cast Speed is below the tier you asked; the unwanted prefix came from a Desecration');
-    expect(describeItem(stuck, 'x', false)).toBe('Rare · one prefix, none of them wanted');
+      'Rare · one prefix you did not ask for; Cast Speed is below the tier you asked; the unwanted prefix came from a Desecration');
+    expect(describeItem(stuck, 'x', false)).toBe('Rare · one prefix you did not ask for');
     // Finished: it does not have to come off, it sits in a free slot.
     expect(describeItem(node({ isGoal: true, present: [mod('Strength', 'suffix')], blocked: [mod('Dexterity', 'suffix')] }), 'x'))
       .toBe('Rare · Strength; Dexterity is below the tier you asked, in a free slot');

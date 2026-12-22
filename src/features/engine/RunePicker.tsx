@@ -60,10 +60,10 @@ const RunePicker: React.FC<{
 
   return (
     <fieldset className="flex flex-col gap-1">
-      <legend className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Runes socketed</legend>
+      <legend className="text-xs font-medium text-muted-foreground">Runes socketed</legend>
       <div className="flex flex-wrap items-center gap-3">
         {offered.map((r) => (
-          <label key={r.id} className="flex items-center gap-1.5 text-sm" title={`Allows ${effectOf(r)}.`}>
+          <label key={r.id} className="flex min-h-10 flex-wrap items-center gap-1.5 text-sm sm:min-h-0" title={`Allows ${effectOf(r)}.`}>
             <input
               type="checkbox"
               checked={value.includes(r.id)}

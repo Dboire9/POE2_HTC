@@ -47,7 +47,7 @@ test('tablets: a craft is priced, and an unreadable tablet price holds the butto
   await price.fill('1');
   await go.click();
 
-  await expect(page.getByText(/Crafting it costs [≤≥]?\s*[\d.,]+/)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { name: 'Average cost' })).toBeVisible({ timeout: 60_000 });
   expect(errors).toEqual([]);
 });
 
@@ -116,7 +116,7 @@ test('a solved craft shows its cost in the first screen, and nothing has to be s
   const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
   await expect(cost).toBeInViewport({ timeout: 60_000 });
   // Beside the choices that made it, not under them.
-  await expect(page.getByRole('combobox', { name: /^Base/ }).first()).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Change the base or item level' })).toBeInViewport();
 });
 
 test('phone: the bottom bar holds the cost and the first orb until the plan is on screen', async ({ page }) => {
@@ -168,7 +168,7 @@ for (const width of [390, 320]) {
     await page.getByRole('button', { name: /^Add / }).first().click();
     await page.getByRole('textbox', { name: /plain tablet/i }).fill('1');
     await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
-    await expect(page.getByText(/Crafting it costs [≤≥]?\s*[\d.,]+/)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole('heading', { name: 'Average cost' })).toBeVisible({ timeout: 60_000 });
     expect(await sideways(page), 'Tablets').toBeLessThanOrEqual(0);
   });
 }

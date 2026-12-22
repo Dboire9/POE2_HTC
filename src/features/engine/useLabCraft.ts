@@ -94,9 +94,6 @@ export function useLabCraft(engine: Engine | null) {
   const [baseId, setBaseId] = useField('lab', 'baseId');
   const [level, setLevel] = useField('lab', 'level');
   const [targets, setTargets] = useField('lab', 'targets');
-  const [search, setSearch] = useState('');
-  // Per-mod tier chosen in the picker BEFORE adding (default T1 = display 1); the "+" commits mod+tier.
-  const [pickTier, setPickTier] = useState<Record<string, number>>({});
   // Targets the user marks as already FRACTURED ("carved") on the base — the craft starts from a Rare
   // holding these (locked, never removed) and rolls the rest around them (routes via the from-item planner).
   const [fractured, setFractured] = useField('lab', 'fractured');
@@ -199,8 +196,7 @@ export function useLabCraft(engine: Engine | null) {
     setMarkov(null);
     setAlts(null);
     setRunErr(null);
-    setSearch('');
-    setPickTier({});
+    setAddingTo(null);
     setFractured(new Set());
     setPinned(new Set());
     setSpare(NO_SPARE);
@@ -268,25 +264,14 @@ export function useLabCraft(engine: Engine | null) {
       : `This side is full (max ${side === 'prefix' ? limits.prefixes : limits.suffixes})`);
   const addSpare = (side: 'prefix' | 'suffix') => { setSpare(withSpare(spare, side, 1)); setAddingTo(null); };
 
-  /*
-   * Offer "Any …" only when the picker is showing its whole list and starting a new slot.
-   *
-   * A SEARCH is the obvious half: the row matches no query, so leaving it in would put the one result
-   * that ignored what you typed at the top of the list. Joining a slot is the less obvious half and the
-   * more important one — an alternative answers "which of these would do?", and "anything" is not an
-   * answer to that question but a different question about the whole slot. A slot that already offers
-   * "anything" among its alternatives is not a choice at all.
-   */
-  const offerSpare = search.trim() === '' && addingTo === null;
   /** Free slots across both sides — positions on the item, so counted with `slots` and not with mods. */
   const freeSlots = spare.prefixes + spare.suffixes;
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const pick = (list: readonly EngineMod[]) =>
-      (q ? list.filter((m) => m.text.toLowerCase().includes(q)) : list).filter((m) => !selectedIds.has(m.id));
+  /** What the picker offers: everything on the base that is not on the target yet. */
+  const offered = useMemo(() => {
+    const pick = (list: readonly EngineMod[]) => list.filter((m) => !selectedIds.has(m.id));
     return { prefixes: pick(mods.prefixes), suffixes: pick(mods.suffixes) };
-  }, [mods, search, selectedIds]);
+  }, [mods, selectedIds]);
 
   // One guard, shared with the picker's disabled state and with the other tab — so a mod can never be
   // rejected here for a reason the picker did not show, which is how a dead "+" used to happen.
@@ -311,6 +296,8 @@ export function useLabCraft(engine: Engine | null) {
     setAddingTo(id);
   };
   const removeTarget = (modId: string) => {
+    // A slot being picked for may be the one going.
+    setAddingTo(null);
     // The last one gone, what the player builds next is their own craft, not the recipe.
     if (targets.every((x) => x.modId === modId)) setBasis(TRADE);
     setTargets((t) => {
@@ -376,7 +363,7 @@ export function useLabCraft(engine: Engine | null) {
   // the card of crafts to try hidden behind a target of nothing but "Any prefix".
   const reset = () => {
     setTargets([]);
-    setPickTier({});
+    setAddingTo(null);
     setFractured(new Set());
     setPinned(new Set());
     setSpare(NO_SPARE);
@@ -384,7 +371,6 @@ export function useLabCraft(engine: Engine | null) {
     setMarkov(null);
     setAlts(null);
     setRunErr(null);
-    setSearch('');
     setBasis(TRADE);
   };
 
@@ -497,7 +483,6 @@ export function useLabCraft(engine: Engine | null) {
     setResult(null);
     setMarkov(null);
     setAlts(null);
-    setSearch('');
     setBasis(on);
     if (engine) {
       run(jobFor({
@@ -533,13 +518,12 @@ export function useLabCraft(engine: Engine | null) {
     && (basis.found || (!unreadPrice(budget) && !(fractured.size === 0 && unreadPrice(baseCost))));
   // The same test as the Item tab's: a true cost on screen to read instead of the routes.
   const trueCostAnswered = markov !== null && markov.applicable && markov.feasible;
-  const onPickTier = (modId: string, t: number) => setPickTier((p) => ({ ...p, [modId]: t }));
 
   return {
     engine, data, bases, baseId, level, setLevel, changeBase, category, limits, runes, setRunes,
     budget, setBudget, baseCost, setBaseCost, targets, fractured, pinned, pinEffect, spare, setSpare,
-    freeSlots, search, setSearch, pickTier, onPickTier, filtered, counts, slots, modById,
-    addingTo, setAddingTo, blockFor, spareBlock, addSpare, offerSpare,
+    freeSlots, offered, counts, slots, modById,
+    addingTo, setAddingTo, blockFor, spareBlock, addSpare,
     addTarget, startAlternative, removeTarget, patchTarget, toggleFractured, togglePinned,
     regularEssenceUsed, desecratedUsed, normalTargets, bossTargetable, desecrationNeedsRare,
     essenceFractureConflict, excludedKeys,

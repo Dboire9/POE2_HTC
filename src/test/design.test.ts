@@ -74,7 +74,7 @@ describe('the classes the design left behind', () => {
   it('no colour outside the palette: a meaning has one colour (tones.ts)', () => {
     const FAMILY = /\b(?:text|bg|border(?:-[lrtb])?|fill|stroke|ring)-(?:amber|yellow|orange|red|rose|pink|green|emerald|teal|sky|blue|indigo|violet|purple)-\d/;
     // Left to restyle: a list that only shrinks.
-    const TODO = ['features/tablets/TabletResult.tsx'];
+    const TODO: string[] = [];
     expect(files.filter(({ src }) => FAMILY.test(src)).map(({ f }) => f).sort()).toEqual(TODO);
   });
 });

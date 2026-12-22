@@ -56,6 +56,22 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
+type User = ReturnType<typeof userEvent.setup>;
+/** Open one of the folded lines, by the words on it. */
+const openFold = async (user: User, title: RegExp): Promise<void> => {
+  const line = await screen.findByRole('button', { name: title });
+  if (line.getAttribute('aria-expanded') !== 'true') await user.click(line);
+};
+const options = (user: User) => openFold(user, /^Options/);
+const list = (user: User) => openFold(user, /^Choose modifiers/);
+const landing = (user: User) => openFold(user, /^What else can land/);
+const money = (user: User) => openFold(user, /^Where the money goes/);
+/** The average cost, once there is one: the figure and the chips beside it. */
+const costLine = async (): Promise<HTMLElement> => {
+  await screen.findByRole('heading', { name: 'Average cost' });
+  return document.querySelector<HTMLElement>('[data-cost]')!.parentElement!;
+};
+
 /** Render the tab and wait for the shipped data to arrive. */
 async function open() {
   const user = userEvent.setup();
@@ -162,7 +178,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     });
     // The plain tablet you start from (1 ex) plus rolling it (1,587.3) — the number once, with its unit
     // once (it once read "1,587 ex ex").
-    expect((await screen.findByText(/Crafting it costs/)).textContent).toMatch(/costs 1,588 ex on average/);
+    expect((await costLine()).querySelector('[data-cost]')!.textContent).toBe('1,588 ex');
   });
 
   it('waits for a starting tablet’s price: one nobody priced is not free', async () => {
@@ -231,15 +247,17 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     // sheet, where the app rightly shows "25 chaos".
     const chaos = prices.currency['chaos']!;
     const inChaos = formatIn({ key: 'chaos', label: 'chaos', perExalt: chaos }, 1 * chaos + 1587.3);
-    expect((await screen.findByText(/Crafting it costs/)).textContent).toContain(inChaos);
+    expect((await costLine()).textContent).toContain(inChaos);
     expect(vi.mocked(solve).mock.calls[0]![0]).toMatchObject({ baseCost: chaos }); // the box starts in chaos too
+    await options(user);
     await user.click(screen.getByRole('button', { name: 'div' }));
-    expect(screen.getByText(/Crafting it costs/).textContent).toMatch(/costs [\d.]+ div/);
+    expect((await costLine()).textContent).toMatch(/[\d.]+ div/);
     expect(localStorage.getItem('poe2htc.tablets.unit')).toBe('divine');
   });
 
   it('plans from a Magic tablet holding one prefix, at its own price, bought again on every start over', async () => {
     const user = await open();
+    await options(user);
     await user.click(screen.getByRole('button', { name: 'Magic · one prefix' }));
     const box = screen.getByRole('textbox', { name: 'A Magic tablet with one prefix costs' });
     await user.clear(box);
@@ -259,7 +277,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     expect(req.from.item.suffixes).toEqual([]);
     expect(req.baseCost).toBe(3);
     expect(req.rebuyable).toBe(true);
-    await screen.findByText(/Crafting it costs/);
+    await costLine();
     await user.click(screen.getByRole('button', { name: 'What the cost includes' }));
     expect(screen.getByRole('note', { name: 'What the cost includes' })).toHaveTextContent(/the Magic tablet with one prefix you start from/);
     // Switching back keeps the plain tablet's own price.
@@ -314,6 +332,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '501');
     await user.tab();
     // 501 ex covers the crafts up to the 50th percentile — said once, by the chart's own label.
+    await openFold(user, /^The spread/);
     expect(await screen.findByText('50% finish within 501 ex')).toBeInTheDocument();
     expect(screen.queryByText(/Spend up to what it sells for/)).toBeNull();
     expect(screen.getByText(/Loss per tablet/)).toHaveTextContent('buying one is cheaper');
@@ -328,6 +347,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await pick(user);
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '800');
     await user.tab();
+    await openFold(user, /^A run of tablets/);
     const headline = await screen.findByText(/and you come out ahead/);
     const n = Number(/Craft ([\d,]+) tablets/.exec(headline.textContent)![1]!.replace(/,/g, ''));
     expect(n).toBeGreaterThan(1);
@@ -347,6 +367,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await pick(user);
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '800');
     await user.tab();
+    await money(user);
     await user.click(await screen.findByText('How is this worked out?'));
     const panel = screen.getByText('How is this worked out?').closest('details')!;
     expect(panel.open).toBe(true);
@@ -384,7 +405,8 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     solved(markov({ routes: routes as never }));
     const user = await open();
     await pick(user);
-    const tip = (await screen.findByText(/Tip · buy a Magic one instead/)).parentElement!.parentElement!;
+    await openFold(user, /^Buy a Magic one instead/);
+    const tip = (await screen.findByText('Magic tablets that can stand in')).parentElement!.parentElement!;
     expect(tip.textContent).toMatch(/Magic · one prefix, no suffixworth up to 1\.3 ex · more than a plain one/);
     expect(tip.textContent).toMatch(/Magic · one suffix, no prefixworth up to 0\.3 ex · less than a plain one/);
     // What a stand-in is, and to pay no more than its worth, is one tap away.
@@ -416,14 +438,14 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     }));
     const user = await open();
     await pick(user);
-    const table = (await screen.findByText('What to do with each tablet')).closest('details')!;
+    const table = (await screen.findByText('What to do with each tablet')).closest('section')!;
     const rows = within(table).getAllByRole('row').slice(1).map((r) => r.textContent);
     expect(rows).toEqual([
-      'A plain tabletTransmute1,587 ex',
-      'Magic · one prefix, none of them wantedRegal1,586 ex',
-      'Magic · one suffix, none of them wantedRegal1,600 ex',
-      'Rare · one prefix + one suffix, none of them wantedExalt1,600 ex',
-      'Rare · two suffixes, none of them wantedStop — run or sell it, start a new plain tablet—',
+      'A plain tabletOrb of Transmutation1,587 ex still to spend',
+      'Magic · one prefix you did not ask forRegal Orb1,586 ex still to spend',
+      'Magic · one suffix you did not ask forRegal Orb1,600 ex still to spend',
+      'Rare · one prefix + one suffix you did not ask forExalted Orb1,600 ex still to spend',
+      'Rare · two suffixes you did not ask forStop, start a new plain tableta fresh one costs less than going on; run or sell this one',
     ]);
   });
 
@@ -436,6 +458,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await waitFor(() => expect(solve).toHaveBeenCalledTimes(1));
     expect(watched(0).some((set) => set[0]!.id === 'Tablets/RitualOmenChance')).toBe(true);
 
+    await landing(user);
     await user.click(await screen.findByRole('button', { name: /^Hide Ritual Favours in Map have #% increased chance to be Omens$/ }));
     await waitFor(() => expect(solve).toHaveBeenCalledTimes(2));
     expect(watched(1).some((set) => set[0]!.id === 'Tablets/RitualOmenChance')).toBe(false);
@@ -461,6 +484,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await pick(user);
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '300');
     await user.tab();
+    await openFold(user, /^A run of tablets/);
     expect(await screen.findByText(/No number of crafts turns this into a profit/)).toHaveTextContent('each loses about 201 ex');
   });
 
@@ -478,8 +502,10 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     const user = await open();
     await pick(user);
     expect(vi.mocked(solve).mock.calls[0]![0]).toMatchObject({ sell: [0] });
+    await landing(user);
     expect(await screen.findByText('Type a price to sell one whenever that pays.')).toBeInTheDocument();
 
+    await landing(user);
     const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '1000');
     await user.tab();
@@ -507,6 +533,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
       spendByMove: [], movesPerCraft: { restart: 71, transmute: 72, augment: 3.2, regal: 1, exalt: 2 } } }));
     const user = await open();
     await pick(user);
+    await money(user);
     const box = (await screen.findByText('Why this plan')).parentElement!.parentElement!;
     expect(box.textContent).toMatch(/Fresh tablets/); // the strategy, as a badge
     // Restarts and no Chaos: a fresh tablet each miss, set against the Chaos Orb it beat — behind its ⓘ.
@@ -528,6 +555,7 @@ describe('the Tablets tab — what it costs and what it sells for', () => {
     await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet/ }), '2000');
     await user.tab();
 
+    await list(user);
     await user.click(screen.getByRole('button', { name: /Add .*increased Experience gain in Map/ }));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
     const next = await screen.findByRole('textbox', { name: /Gold found in Map, .*Experience gain in Map/ });
@@ -563,6 +591,7 @@ describe('the Tablets tab — what else you might roll', () => {
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
 
+    await landing(user);
     const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     expect(row.textContent).toMatch(/turns up in 23% of crafts/);
     // Weight 41 of the Ritual suffix pool's 7,491.
@@ -582,6 +611,7 @@ describe('the Tablets tab — what else you might roll', () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await landing(user);
     const row = (await screen.findByText(/rerolling Favours 3 additional times/, { selector: 'li > span' })).closest('li')!;
     // "1 in 150 rolls" is the odds of the modifier, not of rolling a 3 on it.
     expect(row.textContent).not.toMatch(/rolls on that side/);
@@ -604,6 +634,7 @@ describe('the Tablets tab — what else you might roll', () => {
 
     const tier = (title: string): string[] =>
       within(screen.getByText(title).closest('section')!).getAllByRole('listitem').map((li) => li.textContent ?? '');
+    await landing(user);
     expect(await screen.findByText('Jackpot')).toBeInTheDocument();
     expect(tier('Jackpot')).toEqual([
       expect.stringMatching(/additional random Modifier.*turns up in 4% of crafts/),
@@ -626,6 +657,7 @@ describe('the Tablets tab — what else you might roll', () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await landing(user);
     const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '5000');
     await user.tab();
@@ -638,6 +670,7 @@ describe('the Tablets tab — what else you might roll', () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await landing(user);
     const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '5');
     await user.tab();
@@ -651,6 +684,7 @@ describe('the Tablets tab — what else you might roll', () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await landing(user);
     const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '5000');
     await user.tab();
@@ -673,6 +707,7 @@ describe('the Tablets tab — what else you might roll', () => {
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
     // Said once, under the cost; the row itself says only that it was not played out.
     expect(await screen.findByText(/Not played out: the route plays a desecrate move the replay does not model/)).toBeInTheDocument();
+    await landing(user);
     expect(screen.getByText(/odds not played out/)).toBeInTheDocument();
   });
 
@@ -683,8 +718,11 @@ describe('the Tablets tab — what else you might roll', () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await landing(user);
     expect(await screen.findByText(/no odds while the cost is only a bound/)).toBeInTheDocument();
-    expect(screen.getByText(/Crafting it costs/).textContent).toMatch(/costs ≤ 1,588 ex/);
+    const line = await costLine();
+    expect(line.textContent).toContain('1,588 ex');
+    expect(within(line).getByText('at most')).toBeInTheDocument();
   });
 
   it('credits the rolling data the odds come from', async () => {
@@ -703,7 +741,7 @@ describe('the Tablets tab — chips and ⓘs in place of sentences', () => {
   it('says what the cost includes as a chip, with the sentence behind its ⓘ', async () => {
     const user = await open();
     await pick(user);
-    const line = (await screen.findByText(/Crafting it costs/)).parentElement!;
+    const line = await costLine();
     expect(within(line).getByText('incl. tablet + fill')).toBeInTheDocument();
     expect(line.textContent).not.toMatch(/Exalts that fill it/);
     await user.click(within(line).getByRole('button', { name: 'What the cost includes' }));
@@ -737,7 +775,7 @@ describe('the Tablets tab — chips and ⓘs in place of sentences', () => {
     solved(markov({ nodes: [node('r02', 'Start over with a new base')] }));
     const user = await open();
     await pick(user);
-    const table = (await screen.findByText('What to do with each tablet')).closest('details')!;
+    const table = (await screen.findByText('What to do with each tablet')).closest('section')!;
     expect(table.textContent).not.toMatch(/counts it at nothing/);
     await user.click(within(table).getByRole('button', { name: 'What Stop means' }));
     expect(screen.getByRole('note', { name: 'What Stop means' })).toHaveTextContent('the plan simply counts it at nothing');
@@ -749,5 +787,100 @@ describe('the Tablets tab — chips and ⓘs in place of sentences', () => {
     await user.click(screen.getByRole('button', { name: 'About this tab’s data' }));
     expect(screen.getByRole('note', { name: 'About this tab’s data' }))
       .toHaveTextContent('Prices are the ones you type, kept in this browser. Plans never use an Annulment Orb.');
+  });
+});
+
+describe('the Tablets tab — the answer beside the choices', () => {
+  const pick = async (user: User) => {
+    await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await costLine();
+  };
+  const stale = () => screen.queryByText('for your previous choices');
+
+  it('says a price nobody typed is assumed, beside the box and beside the cost', async () => {
+    const user = await open();
+    expect(screen.getByText('assumed')).toBeInTheDocument();
+    await pick(user);
+    expect(screen.getByText('tablet price assumed')).toBeInTheDocument();
+    const box = screen.getByRole('textbox', { name: 'A plain tablet costs' });
+    await user.clear(box);
+    await user.type(box, '2');
+    expect(screen.queryByText('assumed')).toBeNull();
+    // The answer on screen was still worked out on the assumed price, and says so until it is redone.
+    expect(screen.getByText('tablet price assumed')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+    await waitFor(() => expect(screen.queryByText('tablet price assumed')).toBeNull());
+  });
+
+  it('says the odds are estimates: the game publishes none for tablets', async () => {
+    const user = await open();
+    await pick(user);
+    expect(screen.getByText('odds estimated')).toBeInTheDocument();
+  });
+
+  it('keeps the old answer, marked, when a pick or a price moves, and unmarks it when they move back', async () => {
+    const user = await open();
+    await pick(user);
+    expect(stale()).toBeNull();
+    await list(user);
+    await user.click(screen.getByRole('button', { name: /Add .*increased Experience gain in Map/ }));
+    expect(stale()).toBeInTheDocument();
+    expect(document.querySelector('[data-cost]')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Remove #% increased Experience gain in Map$/ }));
+    expect(stale()).toBeNull();
+    const box = screen.getByRole('textbox', { name: 'A plain tablet costs' });
+    await user.clear(box);
+    expect(stale()).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Update' })).toBeDisabled();
+  });
+
+  it('keeps each tablet’s picks, and the answer marked while you look at another', async () => {
+    const user = await open();
+    await pick(user);
+    await user.click(screen.getByRole('button', { name: 'Temple Tablet' }));
+    expect(stale()).toBeInTheDocument();
+    expect(screen.getByText(/Click a modifier below to add it/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ritual Tablet' }));
+    expect(screen.getByRole('button', { name: /^Remove #% increased Gold found in Map$/ })).toBeInTheDocument();
+    expect(stale()).toBeNull();
+  });
+
+  it('tries the data again when it did not load', async () => {
+    vi.mocked(loadEngine).mockRejectedValueOnce(new Error('offline'));
+    const user = userEvent.setup();
+    render(<TabletsTab />);
+    expect(await screen.findByText(/could not be loaded: offline/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: 'Ritual Tablet' })).toBeInTheDocument();
+  });
+
+  it('names on the Options line what is set away from the plain case', async () => {
+    const user = await open(); // exalts, from this file's setup
+    expect(screen.getByRole('button', { name: /^Options prices in ex$/ })).toBeInTheDocument();
+    await options(user);
+    await user.click(screen.getByRole('button', { name: 'chaos' }));
+    await user.click(screen.getByRole('button', { name: 'Magic · one suffix' }));
+    expect(screen.getByRole('button', { name: /^Options Magic · one suffix$/ })).toBeInTheDocument();
+  });
+
+  it('folds the modifier list once a craft is asked for', async () => {
+    const user = await open();
+    const line = screen.getByRole('button', { name: /^Choose modifiers/ });
+    expect(line).toHaveAttribute('aria-expanded', 'true');
+    await pick(user);
+    expect(line).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows six tablets of a long table, and the rest on asking', async () => {
+    const node = (i: number) => ({ key: `n${i}`, present: [], blocked: [], junkPrefixes: i % 3, junkSuffixes: Math.floor(i / 3),
+      rarity: 'rare' as const, isStart: false, isGoal: false, depth: 1, expectedCost: 1, visitRate: 1, action: 'Chaos' });
+    solved(markov({ nodes: Array.from({ length: 8 }, (_, i) => node(i)) }));
+    const user = await open();
+    await pick(user);
+    const table = screen.getByText('What to do with each tablet').closest('section')!;
+    expect(within(table).getAllByRole('row')).toHaveLength(7); // the heading and six
+    await user.click(within(table).getByRole('button', { name: 'Show all 8 tablets' }));
+    expect(within(table).getAllByRole('row')).toHaveLength(9);
   });
 });

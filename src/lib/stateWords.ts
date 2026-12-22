@@ -24,7 +24,7 @@ export function describeItem(n: EnginePolicyNode, plain: string, blockers = true
   const junk = n.junkPrefixes + n.junkSuffixes === 0 ? ''
     : [n.junkPrefixes ? count(n.junkPrefixes, 'prefix') : '', n.junkSuffixes ? count(n.junkSuffixes, 'suffix') : ''].filter(Boolean).join(' + ');
   const held = n.present.map((m) => m.text).join(' + ');
-  const parts = [held, junk && (held ? `${junk} you did not ask for` : `${junk}, none of them wanted`)].filter(Boolean);
+  const parts = [held, junk && `${junk} you did not ask for`].filter(Boolean);
   const item = `${kind} · ${parts.join(', and ') || 'nothing on it'}`;
   if (!blockers) return item;
   const stuck = [

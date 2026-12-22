@@ -124,7 +124,7 @@ const UserGuide: React.FC = () => {
         aria-expanded={open}
       >
         <span className={LABEL}>
-          <span aria-hidden="true">📖</span> New here? How to use this
+          <span aria-hidden="true">📖</span> How to use this
         </span>
         <span className="text-xs text-muted-foreground">
           {open ? 'hide' : 'read the guide'}{' '}

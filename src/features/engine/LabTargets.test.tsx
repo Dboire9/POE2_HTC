@@ -5,8 +5,7 @@ import type { EngineMod } from '../../lib/engine';
 import type { LabCraft } from './useLabCraft';
 
 /**
- * The marks on the target rows are explained by a legend of ⓘs under them (the text rule, 2026-12-15),
- * where five paragraphs used to sit. What the player must act on stays a visible line; the boss omen's
+ * The marks on the target rows are explained by ⓘs on the rows and in their ⋯ (the text rule, 2026-12-15). What the player must act on stays a visible line; the boss omen's
  * 1-in-N is an approximation, a disclosure, so it is a chip on screen and not only an ⓘ.
  */
 const mod = (id: string, source: EngineMod['source'], type: EngineMod['type'] = 'suffix'): EngineMod => ({
@@ -22,6 +21,7 @@ const labOf = (over: Partial<Record<keyof LabCraft, unknown>> = {}): LabCraft =>
     toggleFractured: vi.fn(), togglePinned: vi.fn(), pinEffect: 'the budget search will never relax it',
     removeTarget: vi.fn(), startAlternative: vi.fn(), spare: { prefixes: 0, suffixes: 0 }, setSpare: vi.fn(),
     essenceFractureConflict: false, desecratedUsed: true, bossTargetable: true, normalTargets: 0, craftFound: false,
+    level: 82, budget: '',
     ...over,
   } as unknown as LabCraft;
 };
@@ -57,16 +57,31 @@ describe('LabTargets — the legend under the targets', () => {
     expect(screen.queryByText(/a Desecration needs a Rare first/)).toBeNull();
   });
 
-  it('always offers what a pin means, one tap away', () => {
-    render(<LabTargets lab={labOf({ desecratedUsed: false })} />);
-    expect(screen.getByText('📌 non-negotiable')).toBeInTheDocument();
-    expect(tip('About pins')).toMatch(/Pin everything and there’s nothing left for it to search/);
+  it('offers what “Must have” means, one tap away, once there is a Budget', () => {
+    const plain = mod('ds', 'normal');
+    render(<LabTargets lab={labOf({ budget: '5', modById: new Map([['ds', plain]]) })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More choices for Text of ds' }));
+    expect(tip('About must have')).toMatch(/Mark them all and there’s nothing left for it to search/);
     expect(screen.queryByRole('button', { name: 'About desecrated mods' })).toBeNull();
+  });
+
+  // The tier list offers what the item level can roll; a tier chosen before the level dropped stays, marked.
+  it('offers only the tiers the item level can roll, and keeps a chosen one that it cannot', () => {
+    const tiers = [{ display: 1, label: 'T1', name: 'a', ilvl: 80, values: ['9'] }, { display: 2, label: 'T2', name: 'b', ilvl: 40, values: ['5'] }, { display: 3, label: 'T3', name: 'c', ilvl: 1, values: ['1'] }];
+    const m = { ...mod('ds', 'normal'), tiers } as unknown as EngineMod;
+    const lab = (tierDisplay: number) => labOf({ level: 50, desecratedUsed: false, modById: new Map([['ds', m]]), targets: [{ modId: 'ds', tierDisplay }] });
+    const options = () => screen.getAllByRole('option').map((o) => o.textContent);
+    const { rerender } = render(<LabTargets lab={lab(2)} />);
+    expect(options()).toEqual(['tier 2 or better · 5', 'tier 3 or better · 1']);
+    expect(screen.queryByText(/needs item level/)).toBeNull();
+    rerender(<LabTargets lab={lab(1)} />);
+    expect(options()).toEqual(['best tier · 9', 'tier 2 or better · 5', 'tier 3 or better · 1']);
+    expect(screen.getByText('needs item level 80')).toBeInTheDocument();
   });
 
   it('keeps the essence-and-fracture conflict on screen, since the craft cannot be planned until it is fixed', () => {
     render(<LabTargets lab={labOf({ essenceFractureConflict: true })} />);
-    expect(screen.getByText(/Can’t be planned: a regular/)).toHaveTextContent(/Unlock the fractured mod \(🔒→🔓\) or remove the essence-only mod\./);
+    expect(screen.getByText(/Can’t be planned: a regular/)).toHaveTextContent(/Untick “Already fractured on my base” under ⋯, or remove the essence-only modifier\./);
     expect(tip('How to end up fractured')).toMatch(/craft the item from white first, then fracture it/);
   });
 });

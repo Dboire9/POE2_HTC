@@ -12,7 +12,7 @@ const onTab = (mode: 'plan' | 'item') => { setWorkspace({ ...getWorkspace(), mod
 async function openPanel(): Promise<string> {
   const user = userEvent.setup();
   const { container } = render(<UserGuide />);
-  await user.click(screen.getByRole('button', { name: /New here/i }));
+  await user.click(screen.getByRole('button', { name: /How to use this/i }));
   return container.textContent ?? '';
 }
 
@@ -21,7 +21,7 @@ const SRC = resolve(__dirname, '../..');
 describe('the guide disclosure', () => {
   it('is collapsed on arrival, so it costs a first-time visitor one line', () => {
     render(<UserGuide />);
-    const toggle = screen.getByRole('button', { name: /New here/i });
+    const toggle = screen.getByRole('button', { name: /How to use this/i });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     // None of the body copy is on the page until asked for.
     expect(screen.queryByText(/start to finish/i)).not.toBeInTheDocument();
@@ -30,7 +30,7 @@ describe('the guide disclosure', () => {
   it('opens on click and closes again', async () => {
     const user = userEvent.setup();
     render(<UserGuide />);
-    const toggle = screen.getByRole('button', { name: /New here/i });
+    const toggle = screen.getByRole('button', { name: /How to use this/i });
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -44,7 +44,7 @@ describe('the guide disclosure', () => {
   it('offers a way through to the full guide', async () => {
     const user = userEvent.setup();
     render(<UserGuide />);
-    await user.click(screen.getByRole('button', { name: /New here/i }));
+    await user.click(screen.getByRole('button', { name: /How to use this/i }));
     expect(screen.getByRole('button', { name: /Read the full guide/i })).toBeInTheDocument();
   });
 });

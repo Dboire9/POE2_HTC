@@ -13,7 +13,6 @@ import WorkerBlockedNotice from './WorkerBlockedNotice';
 const TabletsTab = lazy(() => import('../tablets/TabletsTab'));
 import UserGuide from './UserGuide';
 import LabSetup from './LabSetup';
-import LabTargets from './LabTargets';
 import ExampleCrafts from './ExampleCrafts';
 import LabResults from './LabResults';
 import SolveProgress from './SolveProgress';
@@ -116,14 +115,16 @@ const EngineLab: React.FC = () => {
       )}
       {mode === 'plan' && (
         <Workbench
-          setup={<>
-            <LabSetup lab={lab} />
-            <LabTargets lab={lab} />
-          </>}
+          setup={<LabSetup lab={lab} />}
           answer={<>
             {/* The ready crafts first: a first visit should get an answer in one click before it meets the
                 base picker and the modifiers (ExampleCrafts.tsx). Gone once the craft has a target. */}
             <ExampleCrafts lab={lab} />
+            {empty && lab.targets.length > 0 && !lab.computing && (
+              <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                The cost, the first orb and every step will show here.
+              </p>
+            )}
             {empty && <UserGuide />}
             <LabResults lab={lab} />
           </>}

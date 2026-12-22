@@ -23,7 +23,7 @@ export const SearchEffort: React.FC = () => {
   const effort = useEffort();
   return (
     <label className="flex flex-col gap-1">
-      <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         Search effort
         <InfoTip label="About search effort">
           <p><strong>{EFFORT_PRESETS.find((p) => p.id === effort)?.label}:</strong> {EFFORT_PRESETS.find((p) => p.id === effort)?.hint}</p>

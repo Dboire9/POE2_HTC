@@ -6,6 +6,7 @@ import { EXAMPLE_CATEGORIES, EXAMPLE_CRAFTS, type ExampleCategory } from '../../
 import { FOCUS_RING } from './ui';
 import type { LabCraft } from './useLabCraft';
 import StarterRecipes from './StarterRecipes';
+import { Segmented, type SegmentedOption } from '../../components/ui/segmented';
 import { readFolded, writeFolded } from '../../lib/examplesFold';
 
 // Only the categories that hold a craft get a chip: a chip that opens an empty grid is a dead end.
@@ -14,7 +15,9 @@ const CATEGORIES = EXAMPLE_CATEGORIES.filter((c) => EXAMPLE_CRAFTS.some((e) => e
 /** The Starter chip, before the build types: a first weapon from what drops (`StarterRecipes`). */
 const STARTER = 'starter';
 type Chip = typeof STARTER | ExampleCategory;
-const CHIPS: readonly { readonly id: Chip; readonly label: string }[] = [{ id: STARTER, label: 'Starter' }, ...CATEGORIES];
+const CHIPS: readonly SegmentedOption<Chip>[] = [
+  { value: STARTER, label: 'Starter' }, ...CATEGORIES.map((c) => ({ value: c.id, label: c.label })),
+];
 
 /** "a Gemling Legionnaire", "an Invoker" — every class name in the streamer data reads as it is spelt. */
 const withArticle = (name: string) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
@@ -48,7 +51,7 @@ const ExampleCrafts: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           type="button"
           aria-expanded={false}
           onClick={() => fold(false)}
-          className={cn(FOCUS_RING, 'flex w-full flex-wrap items-baseline gap-x-2 text-left')}
+          className={cn(FOCUS_RING, 'flex min-h-10 w-full flex-wrap items-center gap-x-2 text-left sm:min-h-8')}
         >
           <span className="text-sm font-bold">▸ Crafts to try</span>
         </button>
@@ -71,25 +74,12 @@ const ExampleCrafts: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           aria-controls={body}
           aria-label="Hide crafts to try"
           onClick={() => fold(true)}
-          className={cn(FOCUS_RING, 'shrink-0 rounded px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground')}
+          className={cn(FOCUS_RING, 'min-h-10 shrink-0 rounded px-2 py-0.5 text-xs sm:min-h-8 text-muted-foreground hover:text-foreground')}
         >
           Hide
         </button>
       </div>
-      <div role="group" aria-label="Crafts to try" className="inline-flex flex-wrap rounded-md border border-border bg-muted/40 p-0.5 text-sm">
-        {CHIPS.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            aria-pressed={category === c.id}
-            onClick={() => setCategory(c.id)}
-            // FOCUS_RING first: it carries a `rounded-sm` that would otherwise win the merge.
-            className={cn(FOCUS_RING, 'rounded px-2.5 py-1', category === c.id ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+      <Segmented label="Crafts to try" value={category} options={CHIPS} onChange={setCategory} />
       {category === STARTER ? <StarterRecipes lab={lab} /> : (
       <div className="grid gap-2 sm:grid-cols-2">
         {EXAMPLE_CRAFTS.filter((e) => e.category === category).map((e) => (
@@ -98,10 +88,10 @@ const ExampleCrafts: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             type="button"
             onClick={() => lab.tryExample(e.goal)}
             disabled={lab.computing}
-            className={cn('rounded-md border border-border px-3 py-2 text-left hover:border-primary/60 hover:bg-primary/5 disabled:opacity-50', FOCUS_RING)}
+            className={cn('rounded-md border border-border px-3 py-1.5 text-left hover:border-primary/60 hover:bg-primary/5 disabled:opacity-50', FOCUS_RING)}
           >
-            <span className="block text-sm font-medium">{e.name}</span>
-            <span className="block text-xs text-muted-foreground">{e.mods}</span>
+            <span className="block text-sm font-medium">{e.name}</span>{' '}
+            <span className="block text-xs text-muted-foreground">{e.mods}</span>{' '}
             <span className="block text-xs text-muted-foreground">From {withArticle(e.build)} build</span>
           </button>
         ))}

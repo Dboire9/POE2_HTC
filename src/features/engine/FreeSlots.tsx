@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { InfoTip } from '../../components/ui/info-tip';
+import { SideTag } from '../../components/ui/tags';
 
 /**
  * "Any prefix / any suffix" — a position on the finished item whose contents the player doesn't care
@@ -30,11 +31,8 @@ export const withSpare = (spare: Spare, side: 'prefix' | 'suffix', delta: number
     : { ...spare, suffixes: Math.max(0, spare.suffixes + delta) });
 
 /**
- * The picker's "Any …" row, pinned above the mods of its column.
- *
- * Pinned rather than sorted in among them because it matches no search and belongs to no family: it is
- * a different KIND of thing to want, and burying it at wherever "a" sorts would hide the one row that
- * has no name to search for.
+ * The picker's "Any … will do" row, last on its side's list: it is not a modifier (no name to search for,
+ * no family, no tier), so it sits after them.
  */
 export const AnyModRow: React.FC<{
   readonly side: 'prefix' | 'suffix';
@@ -44,24 +42,18 @@ export const AnyModRow: React.FC<{
 }> = ({ side, block, onAdd }) => {
   const reasonId = block ? `why-any-${side}` : undefined;
   return (
-    <div
-      className={`flex items-center gap-1.5 border-b border-border/50 bg-info/5 px-2 py-1 ${block ? 'opacity-40' : ''}`}
-      title={block ?? `Finish the craft whatever lands in one ${SIDE_WORD[side]}, or leave it empty.`}
-    >
-      <span className="flex-1 min-w-0 break-words text-sm">
-        <span className="font-medium">Any {SIDE_WORD[side]}</span>
-        <span className="text-muted-foreground"> — anything goes</span>
-      </span>
-      {reasonId && <span id={reasonId} className="sr-only">{block}</span>}
+    <div className="border-t border-border/50 bg-info/5 px-2">
       <button
+        type="button"
         onClick={onAdd}
         disabled={block !== null}
-        className="shrink-0 grid h-7 w-7 place-items-center rounded-md border border-border text-lg leading-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
-        aria-label={`Leave one ${SIDE_WORD[side]} free — anything can land in it`}
         {...(reasonId ? { 'aria-describedby': reasonId } : {})}
+        className="flex min-h-10 w-full items-center gap-2 rounded-sm py-1 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-8"
       >
-        <span aria-hidden="true">+</span>
+        <span className="min-w-0 flex-1 break-words">Any {SIDE_WORD[side]} will do</span>
+        <span aria-hidden="true" className="shrink-0 text-muted-foreground">+</span>
       </button>
+      {reasonId && <p id={reasonId} className="pb-1 text-xs text-muted-foreground">{block}</p>}
     </div>
   );
 };
@@ -82,19 +74,17 @@ export const FreeSlotRows: React.FC<{
       Array.from({ length: spareOn(spare, side) }, (_, i) => (
         <div
           key={`free-${side}-${i}`}
-          className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-info/50 bg-info/5 px-2 py-1.5"
+          className="flex items-center gap-2 rounded-md border border-dashed border-info/50 bg-info/5 px-2 py-1"
         >
-          <span className="rounded bg-info/15 px-1.5 py-0.5 text-xs font-semibold text-info">
-            {side === 'prefix' ? 'P' : 'S'}
-          </span>
-          <span className="flex-1 min-w-40 text-sm text-muted-foreground">
+          <SideTag side={side} />
+          <span className="min-w-0 flex-1 text-sm text-muted-foreground">
             <strong className="text-foreground">Any {SIDE_WORD[side]}</strong> — anything, or empty
           </span>
           <button
+            type="button"
             onClick={() => onRemove(side)}
-            className="grid h-7 w-7 place-items-center rounded-md border border-border text-sm leading-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`Stop leaving a ${SIDE_WORD[side]} free`}
-            title="Remove this free slot"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-sm text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-8 sm:w-8"
+            aria-label={`Stop leaving a ${side} free`}
           >
             <span aria-hidden="true">✕</span>
           </button>

@@ -76,7 +76,7 @@ describe('whyNotAdd — adding a NEW slot', () => {
   });
 
   it('refuses a family another slot already holds', () => {
-    expect(whyNotAdd(COLD, [t('fire')], modById)).toMatch(/WeaponDamageTypePrefix/);
+    expect(whyNotAdd(COLD, [t('fire')], modById)).toMatch(/one item with “(fire|coldAlloy)”/);
   });
 
   /**
@@ -92,7 +92,7 @@ describe('whyNotAdd — adding a NEW slot', () => {
 
   it('still refuses a second crafted modifier of that family', () => {
     // Refused for the family, before the one-crafted-modifier cap is even reached.
-    expect(whyNotAdd(COLD_ESSENCE, [t('coldAlloy')], modById)).toMatch(/WeaponDamageTypePrefix/);
+    expect(whyNotAdd(COLD_ESSENCE, [t('coldAlloy')], modById)).toMatch(/one item with “(fire|coldAlloy)”/);
   });
 
   // Two carved mods in slots of their own can never both land, so this stays refused…
@@ -127,7 +127,7 @@ describe('whyNotAdd — joining an existing slot', () => {
   // …but a family held by a DIFFERENT slot still blocks: both could never be filled.
   it('still refuses a family another slot holds', () => {
     const targets = [t('fire'), t('xcold', 0)];
-    expect(whyNotAdd(COLD, targets, modById, { intoSlot: 0 })).toMatch(/WeaponDamageTypePrefix/);
+    expect(whyNotAdd(COLD, targets, modById, { intoSlot: 0 })).toMatch(/one item with “(fire|coldAlloy)”/);
   });
 
   it('refuses an alternative from the other side', () => {

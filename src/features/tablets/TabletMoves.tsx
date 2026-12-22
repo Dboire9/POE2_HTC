@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
+import { orbText } from '../../lib/orbNames';
 import type { EngineMarkovResult, EnginePolicyNode } from '../../lib/engineTypes';
 import { START_OVER, describeItem } from '../../lib/stateWords';
 
@@ -18,20 +19,25 @@ const tabletOf = (n: EnginePolicyNode): string => {
   return [said, ...n.blocked.map((m) => `blocks “${m.text}”`), ...(n.obstacles ?? []).map((m) => `“${m.text}” blocks one you want`)].join(' · ');
 };
 
+/** How many rows stand open before "Show all": enough for the way up, short enough to scroll past. */
+const SHOWN = 6;
+
 /**
  * "What do I do with THIS one?" — every tablet the plan can leave in your hands, and its next move.
  *
- * The route above follows the crafts that go well, so it never said what to do with the rest (asked
+ * The route follows the crafts that go well, so it never said what to do with the rest (asked
  * 2026-09-23: "what do I do with the ones that have only 1 prefix and are magic, and the rare with 1 prefix
  * 1 suffix?"). The solved policy has an answer for every state it reaches; this is that, as a lookup: the
- * tablet, the next orb — or stop, when the plan would start a fresh one — and what finishing still costs.
- * A tablet the plan stops on is not worthless: it can still be run or sold; the plan just counts it at nothing.
+ * tablet, the next orb — or stop, when the plan would start a fresh one — and why: what that orb aims for
+ * and what finishing still costs. A tablet the plan stops on is not worthless: it can still be run or sold;
+ * the plan just counts it at nothing.
  */
 export const TabletMoves: React.FC<{
   markov: EngineMarkovResult;
   startName: string;
   fmt: (ex: number) => string;
 }> = ({ markov, startName, fmt }) => {
+  const [all, setAll] = React.useState(false);
   const seen = new Set<string>();
   const rows = markov.nodes
     .filter((n) => !n.isGoal && !n.isRestart && n.action)
@@ -40,47 +46,64 @@ export const TabletMoves: React.FC<{
       const row = `${tablet}|${n.action}`;
       return seen.has(row) ? false : (seen.add(row), true);
     })
-    .sort((a, b) => RANK[a.n.rarity] - RANK[b.n.rarity] || b.n.present.length - a.n.present.length
+    .sort((a, b) => Number(b.n.isStart) - Number(a.n.isStart)
+      || RANK[a.n.rarity] - RANK[b.n.rarity] || b.n.present.length - a.n.present.length
       || (a.n.junkPrefixes + a.n.junkSuffixes) - (b.n.junkPrefixes + b.n.junkSuffixes) || a.tablet.localeCompare(b.tablet));
   if (rows.length === 0) return null;
+  // What the craft is after, read off the finished tablet: a row aims for whatever of it is not held yet.
+  const wanted = markov.nodes.find((n) => n.isGoal)?.present ?? [];
+  const bound = markov.bound === 'lower' ? 'at least ' : markov.bound === 'upper' ? 'at most ' : '';
   return (
-    <details open className="rounded-md border border-border/60 bg-muted/20 p-3 text-sm">
-      <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        What to do with each tablet
-      </summary>
-      <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th className="pb-1 font-normal">You hold</th>
-              <th className="pb-1 font-normal">
-                <span className="inline-flex items-center gap-1.5">
-                  Next
-                  <InfoTip label="What Stop means">
-                    Whatever a roll leaves you holding, the plan’s next move for it. <strong>Stop</strong> means the plan
-                    starts a fresh tablet instead — this one can still be run or sold; the plan simply counts it at nothing.
-                  </InfoTip>
-                </span>
-              </th>
-              <th className="pb-1 text-right font-normal" title="What finishing from here still costs, on average">Still to spend</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ n, tablet }) => {
-              const stop = n.action === START_OVER;
-              return (
-                <tr key={n.key} className="border-t border-border/60">
-                  <td className="py-1 pr-3">{tablet}</td>
-                  <td className={cn('py-1 pr-3 font-medium', stop ? 'text-bad' : 'text-primary')}>
-                    {stop ? `Stop — run or sell it, start a new ${startName.toLowerCase()}` : n.action}
-                  </td>
-                  <td className="py-1 text-right tabular-nums text-muted-foreground">{stop ? '—' : fmt(n.expectedCost)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+    <section className="space-y-2 rounded-lg border border-border bg-card p-4">
+      <div className="flex items-center gap-1.5">
+        <h3 className="text-base font-semibold">What to do with each tablet</h3>
+        <InfoTip label="What Stop means">
+          Whatever a roll leaves you holding, the plan’s next move for it. <strong>Stop</strong> means the plan
+          starts a fresh tablet instead — this one can still be run or sold; the plan simply counts it at nothing.
+        </InfoTip>
       </div>
-    </details>
+      <table className="block w-full text-sm sm:table">
+        <thead className="hidden sm:table-header-group">
+          <tr className="text-left text-muted-foreground">
+            <th className="pb-1 font-normal">You hold</th>
+            <th className="pb-1 font-normal">Use</th>
+            <th className="pb-1 font-normal">Why</th>
+          </tr>
+        </thead>
+        <tbody className="block sm:table-row-group">
+          {(all ? rows : rows.slice(0, SHOWN)).map(({ n, tablet }) => {
+            const stop = n.action === START_OVER;
+            const missing = wanted.filter((w) => !n.present.some((m) => m.text === w.text)).map((w) => `“${w.text}”`);
+            return (
+              <tr key={n.key} className="block border-t border-border py-2 sm:table-row sm:py-0">
+                <td className="block align-top sm:table-cell sm:w-2/5 sm:py-1.5 sm:pr-3">{tablet}</td>
+                <td className={cn('block align-top text-base font-semibold sm:table-cell sm:py-1.5 sm:pr-3', stop && 'text-bad')}>
+                  {stop ? `Stop, start a new ${startName}` : orbText(n.action!)}
+                </td>
+                <td className="block align-top text-muted-foreground sm:table-cell sm:py-1.5">
+                  {stop ? <span>a fresh one costs less than going on; run or sell this one</span> : (
+                    <>
+                      {missing.length > 0 && <span className="block">aims for {missing.join(' or ')}</span>}
+                      {missing.length === 0 && wanted.length > 0 && <span className="block">has what you want, now fill it</span>}
+                      <span className="block tabular-nums">{`${bound}${fmt(n.expectedCost)} still to spend`}</span>
+                    </>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {rows.length > SHOWN && (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="min-h-10 rounded text-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
+        >
+          {all ? 'Show fewer' : `Show all ${rows.length} tablets`}
+        </button>
+      )}
+    </section>
   );
 };

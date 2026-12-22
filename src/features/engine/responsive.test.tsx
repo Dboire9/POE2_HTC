@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 const read = (f: string): string => readFileSync(`src/features/engine/${f}`, 'utf8');
 
 describe('the mod columns stack on a phone', () => {
-  // The Plan tab's picker and the Item tab's builder, each in the card that holds it.
-  for (const file of ['LabSetup.tsx', 'YourItemCard.tsx']) {
+  // The Item tab's builder. The Plan tab's picker is one column at every width (ModPicker), one side at a time.
+  for (const file of ['YourItemCard.tsx']) {
     it(`${file} lays its two mod columns out column-first`, () => {
       const src = read(file);
       expect(src).toContain('flex flex-col sm:flex-row gap-4');
@@ -39,12 +39,15 @@ describe('the Starter panel stacks on a phone', () => {
   it('lays the recipes out one column first, and its rows wrap', () => {
     const src = read('StarterRecipes.tsx');
     expect(src).toContain('grid gap-3 sm:grid-cols-2');
-    expect(src).toContain('role="group" aria-labelledby={weaponLabel} className="inline-flex flex-wrap');
+    // Nine weapons are one menu; the build-type chips are a `Segmented`, which wraps.
+    expect(src).toContain('<select value={weapon}');
+    expect(src).toContain('flex flex-wrap items-center gap-x-3 gap-y-1');
     expect(src).not.toMatch(/"grid gap-3 grid-cols-/); // two columns at every width
     expect(src).toContain('block w-full');
     expect(src).toContain('flex flex-wrap items-center gap-x-2');
     expect(read('LabResults.tsx')).toContain('inline-flex flex-wrap');
-    expect(read('ExampleCrafts.tsx')).toContain('inline-flex flex-wrap');
+    expect(read('ExampleCrafts.tsx')).toContain('<Segmented label="Crafts to try"');
+    expect(readFileSync('src/components/ui/segmented.tsx', 'utf8')).toContain('inline-flex flex-wrap');
   });
 });
 

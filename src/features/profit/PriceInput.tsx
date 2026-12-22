@@ -23,7 +23,7 @@ export const PriceInput: React.FC<{
   placeholder?: string;
   size?: 'sm' | 'md';
 }> = ({ text, onText, unit, units, onUnit, label, onBlur, invalid = false, placeholder, size = 'sm' }) => {
-  const box = size === 'sm' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-1 text-sm';
+  const box = cn('min-h-10 sm:min-h-8', size === 'sm' ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-1 text-sm');
   return (
     <span className="inline-flex items-center">
       <input

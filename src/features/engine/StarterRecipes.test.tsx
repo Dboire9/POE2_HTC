@@ -28,6 +28,7 @@ import { STARTER_RECIPES, targetsAt, type StarterRecipe } from '../../lib/starte
 import { EXAMPLE_CRAFTS } from '../../lib/exampleCrafts';
 import { STOP_LINE } from '../../lib/foundUses';
 import { holdsEverySlot } from '../../lib/craftAlong';
+import { openBase, openPicker, openOptions, slotsOn } from '../../test/lab';
 
 const solveSpy = vi.mocked(runSolve);
 /** The Lab requests sent so far, oldest first. */
@@ -39,7 +40,7 @@ beforeEach(() => { solveSpy.mockClear(); });
 
 async function loaded() {
   render(<EngineLab />);
-  await screen.findByPlaceholderText(/Search modifiers to add as targets/i);
+  await screen.findByRole('heading', { name: 'Modifiers you want' });
 }
 const chips = () => within(screen.getByRole('group', { name: 'Crafts to try' }));
 const levelBox = () => screen.getByRole('spinbutton', { name: 'Item level of your base' });
@@ -49,7 +50,7 @@ async function typeLevel(user: ReturnType<typeof userEvent.setup>, level: number
   await user.clear(levelBox());
   await user.type(levelBox(), String(level));
 }
-const weaponChips = () => within(screen.getByRole('group', { name: 'Your weapon' }));
+const weaponMenu = () => screen.getByRole('combobox', { name: 'Your weapon' });
 /** The weapons in the list's order, each with its recipes. */
 const WEAPONS = [...new Set(STARTER_RECIPES.map((r) => r.weapon))]
   .map((weapon) => ({ weapon, recipes: STARTER_RECIPES.filter((r) => r.weapon === weapon) }));
@@ -58,7 +59,7 @@ const WEAPONS = [...new Set(STARTER_RECIPES.map((r) => r.weapon))]
  * in one of them, and what is tested is the picker's state, not how a pointer reaches it (8.7 s → 7.7 s
  * alone for the level walk, 2026-11-15).
  */
-const pickWeapon = (weapon: string) => { fireEvent.click(weaponChips().getByRole('button', { name: weapon })); };
+const pickWeapon = (weapon: string) => { fireEvent.change(weaponMenu(), { target: { value: weapon } }); };
 const easyBow = STARTER_RECIPES.find((r) => r.weapon === 'Bow' && r.grade === 'easy')!;
 const fastBow = STARTER_RECIPES.find((r) => r.weapon === 'Bow' && r.grade === 'better')!;
 
@@ -95,14 +96,12 @@ describe('the Starter chip', () => {
   const WALK = 120_000;
 
   // Nine weapons, up to two recipes each, ran to about 2,400 px on a phone: one weapon at a time.
-  it('shows one weapon’s recipes at a time, the weapon picked by a chip', async () => {
+  it('shows one weapon’s recipes at a time, the weapon picked in a menu', async () => {
     await loaded();
-    expect(weaponChips().getAllByRole('button').map((b) => b.textContent)).toEqual(WEAPONS.map((w) => w.weapon));
+    expect([...(weaponMenu() as HTMLSelectElement).options].map((o) => o.textContent)).toEqual(WEAPONS.map((w) => w.weapon));
     for (const { weapon, recipes } of WEAPONS) {
       pickWeapon(weapon);
-      for (const w of WEAPONS) {
-        expect(weaponChips().getByRole('button', { name: w.weapon })).toHaveAttribute('aria-pressed', String(w.weapon === weapon));
-      }
+      expect(weaponMenu()).toHaveValue(weapon);
       for (const r of STARTER_RECIPES) {
         if (recipes.includes(r)) expect(recipeButton(r), r.name).toBeInTheDocument();
         else expect(screen.queryByRole('button', { name: new RegExp(`^${r.name}\\b`) }), r.name).toBeNull();
@@ -118,6 +117,7 @@ describe('the Starter chip', () => {
       pickWeapon(weapon);
       for (const r of recipes) expect(recipeButton(r)).toBeEnabled();
     }
+    openBase();
     expect(screen.getByRole('spinbutton', { name: /^Item level$/i })).toHaveValue(82);
   });
 
@@ -150,6 +150,7 @@ describe('the Starter chip', () => {
       else expect(above).toBeNull();
     }
     // The Lab's own level follows what was typed: it is the same field.
+    openBase();
     expect(screen.getByRole('spinbutton', { name: /^Item level$/i })).toHaveValue(last + 1);
   }, WALK);
 
@@ -207,10 +208,14 @@ describe('a starter recipe, loaded', () => {
     expect(at.spare.prefixes + at.spare.suffixes).toBeGreaterThan(0); // the premise
     // The targets card holds the recipe — one slot of its own, one of alternatives — and the free slots.
     const free = at.spare.prefixes + at.spare.suffixes;
-    expect(await screen.findByText(new RegExp(`Target item \\(${2 + free} slots, ${want.length} mods named\\)`))).toBeInTheDocument();
+    await screen.findAllByRole('button', { name: /^Remove / });
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(want.length);
+    // Two slots of the recipe's (one of them alternatives) and the free ones.
+    expect([slotsOn('prefix'), slotsOn('suffix')].map((t) => Number(t[0])).reduce((a, b) => a + b)).toBe(2 + free);
     expect(screen.getByText(/Any one of/i)).toBeInTheDocument();
     expect(screen.queryAllByRole('button', { name: 'Stop leaving a prefix free' })).toHaveLength(at.spare.prefixes);
     expect(screen.queryAllByRole('button', { name: 'Stop leaving a suffix free' })).toHaveLength(at.spare.suffixes);
+    openBase();
     expect(screen.getByRole('spinbutton', { name: /^Item level$/i })).toHaveValue(16);
     // The craft is loaded, so the card of crafts to try has given way.
     expect(screen.queryByText('New here? Start with a ready craft')).toBeNull();
@@ -249,7 +254,10 @@ describe('a starter recipe, loaded', () => {
     expect(sw().getByRole('button', { name: 'Counted in what drops' })).toHaveAttribute('aria-pressed', 'true');
 
     // Budget and Base cost are in exalts, which a craft counted in what drops does not read: not shown.
-    const exaltFields = () => [/^Budget/, /^Base cost/].map((name) => screen.queryByRole('textbox', { name }));
+    const exaltFields = () => {
+      openOptions(); // or an absent field would only mean a closed fold
+      return [/^Budget/, /^Base cost/].map((name) => screen.queryByRole('textbox', { name }));
+    };
     expect(exaltFields()).toEqual([null, null]);
 
     await user.click(sw().getByRole('button', { name: 'Priced on the trade market' }));
@@ -303,6 +311,7 @@ describe('a starter recipe, loaded', () => {
     const [first, again] = labRequests();
     expect(again!.kind === 'lab' && again!.spare).toEqual(first!.kind === 'lab' && first!.spare);
 
+    openOptions();
     await user.click(screen.getByRole('button', { name: /^Reset$/ }));
     await user.click(await chips().findByRole('button', { name: 'Caster' }));
     const wand = EXAMPLE_CRAFTS.find((e) => e.category === 'caster')!;
@@ -320,7 +329,9 @@ describe('a starter recipe, loaded', () => {
     await typeLevel(user, 16);
     await user.click(recipeButton(easyBow));
     await screen.findByRole('list', { name: 'What you’ll use' });
+    openOptions();
     await user.click(screen.getByRole('button', { name: /^Reset$/ }));
+    openPicker('prefix');
     await user.click(screen.getAllByRole('button', { name: /^Add / })[0]!);
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(labRequests()).toHaveLength(2));

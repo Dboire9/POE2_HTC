@@ -45,26 +45,26 @@ vi.mock('../../lib/engine', async (importOriginal) => {
 });
 
 import { LabWithTabs as EngineLab } from '../../test/shells';
+import { addButton, fractureBox, openChoices, openOptions } from '../../test/lab';
 
 async function lab() {
   render(<EngineLab />);
-  await screen.findByPlaceholderText(/Search modifiers to add as targets/i);
+  await screen.findByRole('heading', { name: 'Modifiers you want' });
 }
 const addTarget = async (user: ReturnType<typeof userEvent.setup>, text: string) =>
-  user.click(screen.getByRole('button', { name: new RegExp(`Add ${text}`, 'i') }));
+  user.click(addButton(text));
 
 describe('controls are named by what they do, not by their icon', () => {
-  it('the target-row buttons have real names', async () => {
+  it('the target-row controls have real names', async () => {
     const user = userEvent.setup();
     await lab();
     await addTarget(user, 'Normal Prefix');
 
-    expect(screen.getByRole('button', { name: /Fractured on the base: Normal Prefix/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Pin as non-negotiable: Normal Prefix/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'More choices for Normal Prefix' })).toHaveAttribute('aria-expanded', 'false');
+    expect(fractureBox('Normal Prefix')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Remove Normal Prefix from the target/i })).toBeInTheDocument();
-    // The emoji must not be the name — that is exactly what it used to announce as.
-    expect(screen.queryByRole('button', { name: '🔓' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '📌' })).toBeNull();
+    // A symbol must not be the name.
+    expect(screen.queryByRole('button', { name: '⋯' })).toBeNull();
     expect(screen.queryByRole('button', { name: '✕' })).toBeNull();
   });
 
@@ -77,7 +77,8 @@ describe('controls are named by what they do, not by their icon', () => {
 
   it('the search box has a name that survives typing, unlike a placeholder', async () => {
     await lab();
-    expect(screen.getByRole('textbox', { name: /Search modifiers to add as targets/i })).toBeInTheDocument();
+    addButton('Normal Prefix'); // opens the picker
+    expect(screen.getByRole('textbox', { name: 'Search modifiers' })).toBeInTheDocument();
   });
 });
 
@@ -108,43 +109,47 @@ describe('toggles report their state', () => {
     expect(screen.getByRole('button', { name: /I have an item/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('the fracture toggle flips aria-pressed, not just its colour', async () => {
+  it('the fracture box says whether it is ticked, not just its colour', async () => {
     const user = userEvent.setup();
     await lab();
     await addTarget(user, 'Normal Prefix');
-    const lock = () => screen.getByRole('button', { name: /Fractured on the base: Normal Prefix/i });
-    expect(lock()).toHaveAttribute('aria-pressed', 'false');
-    await user.click(lock());
-    expect(lock()).toHaveAttribute('aria-pressed', 'true');
+    expect(fractureBox('Normal Prefix')).not.toBeChecked();
+    await user.click(fractureBox('Normal Prefix'));
+    expect(fractureBox('Normal Prefix')).toBeChecked();
   });
 
   /**
-   * The pin used to be rendered only while the budget box held text, on the reasoning that it means
-   * nothing to the frontier. That made it unreachable in the order people actually build a craft —
-   * pick the mods, decide what is non-negotiable, THEN price it — and worse, it stranded pins already
-   * set: clearing the budget kept them in state while removing every way to see or undo them.
-   *
-   * No budget is typed anywhere in this test. That is the point of it.
+   * "Must have" is offered once there is a Budget, the only thing that reads it, and stays offered while it
+   * is on: clearing the Budget must not strand a mark the player can no longer see or undo.
    */
-  it('the pin is a plain toggle, reachable before any budget exists', async () => {
+  it('“Must have” shows with a Budget, and stays reachable while it is on', async () => {
     const user = userEvent.setup();
     await lab();
     await addTarget(user, 'Normal Prefix');
-    const pin = () => screen.getByRole('button', { name: /Pin as non-negotiable: Normal Prefix/i });
-    expect(pin()).toHaveAttribute('aria-pressed', 'false');
-    await user.click(pin());
-    expect(pin()).toHaveAttribute('aria-pressed', 'true');
-    // Dormant, not absent — the title has to admit a pin does nothing until a budget is set.
-    expect(pin().getAttribute('title')).toMatch(/when you set a budget/i);
-    // …and the trade-off is stated where touch reaches it: not a `title`, which touch never shows, but
-    // the ⓘ beside "📌 non-negotiable", which opens on a tap (the text rule, 2026-12-15).
-    expect(screen.getByText('📌 non-negotiable')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'About pins' }));
-    expect(screen.getByRole('note', { name: 'About pins' }))
-      .toHaveTextContent(/Pin everything and there’s nothing left for it to search/i);
+    const must = () => screen.queryByRole('checkbox', { name: 'Must have (for the budget): Normal Prefix' });
+    openChoices('Normal Prefix');
+    expect(must()).toBeNull();
+
+    openOptions();
+    await user.type(screen.getByRole('textbox', { name: /Budget/ }), '5');
+    await user.click(must()!);
+    expect(must()).toBeChecked();
+    expect(screen.getByText('must have')).toBeInTheDocument();
+    // The trade-off is stated where touch reaches it: an ⓘ, never a `title`.
+    await user.click(screen.getByRole('button', { name: 'About must have' }));
+    expect(screen.getByRole('note', { name: 'About must have' }))
+      .toHaveTextContent(/Mark them all and there’s nothing left for it to search/i);
     await user.keyboard('{Escape}');
-    await user.click(pin());
-    expect(pin()).toHaveAttribute('aria-pressed', 'false');
+
+    await user.clear(screen.getByRole('textbox', { name: /Budget/ }));
+    openChoices('Normal Prefix');
+    expect(must()).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'About must have' }));
+    // Dormant, not absent: it has to admit it does nothing until a budget is set.
+    expect(screen.getByRole('note', { name: 'About must have' })).toHaveTextContent(/when you set a budget/i);
+    await user.keyboard('{Escape}');
+    await user.click(must()!);
+    expect(must()).toBeNull();
   });
 });
 
@@ -156,12 +161,12 @@ describe('a disabled control explains itself where it can be reached', () => {
     await lab();
     await addTarget(user, 'Normal Prefix');
 
-    const sibling = screen.getByRole('button', { name: /Add Sibling Prefix/i });
+    const sibling = addButton('Sibling Prefix');
     expect(sibling).toBeDisabled();
     const describedBy = sibling.getAttribute('aria-describedby');
     expect(describedBy).toBeTruthy();
     expect(document.getElementById(describedBy!)?.textContent)
-      .toMatch(/family .* is already on the item/i);
+      .toBe('Can’t be on one item with “Normal Prefix”');
   });
 });
 

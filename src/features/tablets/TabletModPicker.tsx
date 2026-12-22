@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Badge } from '../../components/ui/badge';
+import { Fold } from '../../components/ui/fold';
+import { SideTag } from '../../components/ui/tags';
 import { cn } from '../../lib/utils';
 import { PER_SIDE, THIN_EVIDENCE, type TabletBase, type TabletMod } from '../../lib/tablets';
 
@@ -8,7 +9,7 @@ export const oneIn = (share: number): string => `1 in ${share > 0 ? Math.round(1
 
 // The same controls the Plan tab's modifier picker uses, so the two pickers read as one.
 const inputCls =
-  'h-9 w-full rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
+  'h-10 w-full rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm';
 
 /**
@@ -32,7 +33,7 @@ const Row: React.FC<{ mod: TabletMod; picked: boolean; reason: string | undefine
       aria-label={picked ? `Remove ${mod.text} from the tablet` : `Add ${mod.text}`}
       {...(reasonId ? { 'aria-describedby': reasonId } : {})}
       className={cn(
-        'flex w-full items-start gap-2 border-l-2 px-2 py-1.5 text-left text-sm transition-colors',
+        'flex min-h-10 w-full items-start gap-2 border-l-2 px-2 py-1.5 text-left text-sm transition-colors',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         picked ? 'border-l-primary bg-primary/15 hover:bg-primary/25' : 'border-l-transparent hover:bg-accent',
         'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent',
@@ -70,14 +71,14 @@ const Column: React.FC<{
   blockFor: (m: TabletMod) => string | undefined;
   onToggle: (id: string) => void;
 }> = ({ title, mods, picked, count, blockFor, onToggle }) => (
-  <div className="min-w-0 flex-1">
+  <div className="min-w-0">
     <div className="mb-1 flex items-center justify-between">
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h4>
+      <h4 className="text-sm font-semibold">{title}</h4>
       <span className={cn('text-xs tabular-nums', count >= PER_SIDE ? 'text-primary' : 'text-muted-foreground')}>
         {count} of {PER_SIDE} picked{count >= PER_SIDE ? ' — full' : ''}
       </span>
     </div>
-    <div className="max-h-80 divide-y divide-border/50 overflow-y-auto rounded-md border border-border">
+    <div className="max-h-60 divide-y divide-border/50 overflow-y-auto rounded-md border border-border">
       {mods.length === 0 && <p className="px-2 py-3 text-xs text-muted-foreground">No matches</p>}
       {mods.map((m) => (
         <Row key={m.id} mod={m} picked={picked.has(m.id)} reason={blockFor(m)} onToggle={() => onToggle(m.id)} />
@@ -97,7 +98,10 @@ export const TabletModPicker: React.FC<{
   chosen: readonly string[];
   ruledOut: ReadonlyMap<string, string>;
   onToggle: (id: string) => void;
-}> = ({ tablet, chosen, ruledOut, onToggle }) => {
+  /** Whether the list is unfolded, for a tab that folds it once a craft is asked for. */
+  open?: boolean;
+  onOpen?: (open: boolean) => void;
+}> = ({ tablet, chosen, ruledOut, onToggle, open, onOpen }) => {
   const [search, setSearch] = useState('');
   const picked = new Set(chosen);
   const needle = search.trim().toLowerCase();
@@ -111,37 +115,41 @@ export const TabletModPicker: React.FC<{
   const all = [...tablet.prefixes, ...tablet.suffixes];
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your tablet</span>
-        {chosen.length === 0 ? (
-          <span className="text-muted-foreground">Click a modifier below to add it.</span>
-        ) : (
-          chosen.map((id) => {
+    <div className="space-y-2">
+      <h3 className="text-base font-semibold">Modifiers you want</h3>
+      {chosen.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Click a modifier below to add it.</p>
+      ) : (
+        <ul className="space-y-1">
+          {chosen.map((id) => {
             const m = all.find((x) => x.id === id);
             if (!m) return null;
             return (
-              <span key={id} className="inline-flex max-w-full items-center gap-1 rounded-full border border-primary/40 bg-primary/10 py-0.5 pl-1.5 pr-1">
-                <Badge variant={m.side === 'prefix' ? 'default' : 'secondary'} className="px-1 text-xs">
-                  {m.side === 'prefix' ? 'P' : 'S'}
-                </Badge>
-                <span className="truncate">{m.text}</span>
+              <li key={id} className="flex items-center gap-2 rounded-md border border-primary/40 bg-primary/10 pl-2 text-sm">
+                <SideTag side={m.side} />
+                <span className="min-w-0 flex-1 py-1">{m.text}</span>
                 <button
                   type="button"
                   onClick={() => onToggle(id)}
-                  className={cn('px-1 text-muted-foreground hover:text-destructive', FOCUS_RING)}
+                  className={cn('h-10 w-10 shrink-0 text-muted-foreground hover:text-bad sm:h-8 sm:w-8', FOCUS_RING)}
                   aria-label={`Remove ${m.text}`}
                   title="Remove"
                 >
                   <span aria-hidden="true">✕</span>
                 </button>
-              </span>
+              </li>
             );
-          })
-        )}
-      </div>
+          })}
+        </ul>
+      )}
 
-      <div>
+      <Fold
+        title="Choose modifiers"
+        line={`${chosen.length} picked`}
+        defaultOpen
+        {...(open === undefined ? {} : { open })}
+        {...(onOpen ? { onToggle: onOpen } : {})}
+      >
         <label htmlFor="tablet-mod-search" className="sr-only">Search tablet modifiers</label>
         <input
           id="tablet-mod-search"
@@ -150,11 +158,11 @@ export const TabletModPicker: React.FC<{
           placeholder="Search modifiers…"
           className={cn(inputCls, 'mb-2')}
         />
-        <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="space-y-3">
           <Column title="Prefixes" mods={shown(tablet.prefixes)} picked={picked} count={count(tablet.prefixes)} blockFor={blockFor(tablet.prefixes)} onToggle={onToggle} />
           <Column title="Suffixes" mods={shown(tablet.suffixes)} picked={picked} count={count(tablet.suffixes)} blockFor={blockFor(tablet.suffixes)} onToggle={onToggle} />
         </div>
-      </div>
+      </Fold>
     </div>
   );
 };

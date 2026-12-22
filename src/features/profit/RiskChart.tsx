@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { shareWithin } from '../../lib/profit';
 
 const H = 200;
-const PAD = { l: 40, r: 14, t: 16, b: 30 };
+const PAD = { l: 48, r: 14, t: 16, b: 30 };
 
 /**
  * How risky the craft is, drawn: the share of crafts that finish within a given spend. It climbs from
@@ -52,7 +52,7 @@ export const RiskChart: React.FC<{
 
   return (
     <figure className="space-y-1">
-      <figcaption className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <figcaption className="text-sm font-semibold">
         How often a craft finishes within a budget
       </figcaption>
       <div ref={box} className="w-full">
@@ -95,7 +95,7 @@ export const RiskChart: React.FC<{
 
         {/* the average */}
         <line x1={x(mean)} x2={x(mean)} y1={PAD.t} y2={y(0)} strokeDasharray="4 4" className="stroke-info/80" strokeWidth={1.5} />
-        <text x={x(mean) + 4} y={PAD.t + 10} className="fill-info text-xs">average {fmt(mean)}</text>
+        <text x={x(mean) + 4} y={y(0) - 6} className="fill-info text-xs">average {fmt(mean)}</text>
 
         {/* what it sells for, and how often a craft comes in under it */}
         {salePrice !== undefined && share !== undefined && (

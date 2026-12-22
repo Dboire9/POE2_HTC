@@ -1,129 +1,133 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { RunSpot } from '../../components/ui/workbench';
-import { SearchEffort } from './SearchEffort';
-import { InfoTip } from '../../components/ui/info-tip';
-import RunePicker from './RunePicker';
-import SolveProgress from './SolveProgress';
-import CurrencyExclusions from './CurrencyExclusions';
-import BaseSelect, { BaseOddsHint } from './BaseSelect';
-import LevelInput from './LevelInput';
-import ModColumn from './ModColumn';
-import { selectCls } from './ui';
 import { unreadPrice } from '../../lib/startingItem';
+import SolveProgress from './SolveProgress';
+import BaseSelect, { BaseOddsHint, baseWords } from './BaseSelect';
+import LevelInput from './LevelInput';
+import LabTargets from './LabTargets';
+import LabOptions from './LabOptions';
+import ModPicker from './ModPicker';
+import { FOCUS_RING } from './ui';
 import type { LabCraft } from './useLabCraft';
 
-/** A price box whose text is not a price: marked, and the main button waits (`canCompute`). */
-const UNREAD = 'border-bad';
+type Side = 'prefix' | 'suffix';
+const SIDES: readonly { readonly side: Side; readonly label: string }[] = [
+  { side: 'prefix', label: 'Prefix' }, { side: 'suffix', label: 'Suffix' },
+];
 
-/** The Plan tab's first card: the base, what the craft may spend, the Compute button, and the mod picker. */
+/** Why the main button waits, in one line; null when it does not. */
+function waitsFor(lab: LabCraft): string | null {
+  if (lab.canCompute || lab.computing) return null;
+  if (lab.targets.length === 0) return 'Add a modifier first.';
+  if (lab.essenceFractureConflict) return 'An essence and a fractured modifier can’t both be in the craft.';
+  if (unreadPrice(lab.budget)) return 'Budget under Options is not a price.';
+  return 'Base cost under Options is not a price.';
+}
+
+/** The Plan tab's left half: the base, the modifiers wanted, the options and the main button. */
 const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
-    bases, baseId, changeBase, level, setLevel, budget, setBudget, fractured, baseCost, setBaseCost,
-    category, runes, setRunes, share, targets, reset, result, compute, canCompute, computing, progress, startedAt,
-    cancel, runErr, outcome, search, setSearch, filtered, counts, spare, limits, offerSpare, spareBlock,
-    addSpare, blockFor, pickTier, onPickTier, addTarget, craftFound,
+    bases, baseId, changeBase, level, setLevel, targets, freeSlots, compute, canCompute, computing, progress,
+    startedAt, cancel, runErr, outcome, offered, counts, spare, limits, spareBlock, addSpare, blockFor,
+    addTarget, addingTo, setAddingTo, slots, modById,
   } = lab;
+  // Open while the craft has no modifier, until the player says otherwise.
+  const [baseOpen, setBaseOpen] = useState<boolean | null>(null);
+  const showBase = baseOpen ?? (targets.length === 0 && freeSlots === 0);
+  const [picking, setPicking] = useState<Side | null>(null);
+  const toggles = useRef<Partial<Record<Side, HTMLButtonElement | null>>>({});
+  const close = (side: Side) => {
+    setPicking(null);
+    setAddingTo(null);
+    toggles.current[side]?.focus();
+  };
+
+  const joining = addingTo === null ? undefined : slots.find((s) => s.id === addingTo);
+  const joinedName = joining && modById.get(targets[joining.members[0]!]!.modId)?.text;
+  const alternativePicker = joining && (
+    <ModPicker
+      key={`${baseId}-${joining.id}`} lists={offered} side={joining.type} level={level} blockFor={blockFor} oneSide
+      onAdd={addTarget} onClose={() => setAddingTo(null)}
+      intro={<p className="text-xs text-info">Pick one that would do as well as {joinedName}.</p>}
+    />
+  );
+  const why = waitsFor(lab);
   return (
-    <Card className="p-4 space-y-4">
-      <div className="flex flex-wrap items-end gap-4">
-        <BaseSelect bases={bases} value={baseId} onChange={changeBase} />
-        <LevelInput level={level} onLevel={setLevel} />
-        {/* Budget and Base cost are typed in exalts, and a craft counted in what drops reads neither
-            (`jobFor`): a field that does nothing is not shown. They come back with the trade market. */}
-        {!craftFound && (
-          <div className="flex flex-col gap-1">
-            {/* The ⓘ sits outside the <label>, so the field's name stays "Budget (ex, optional)". */}
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <label htmlFor="lab-budget">Budget <span className="font-normal normal-case opacity-70">(ex, optional)</span></label>
-              <InfoTip label="About Budget">
-                What you're willing to spend, in Exalted-Orb equivalents. Adds a panel showing the closest items
-                this much money can actually finish.
-              </InfoTip>
-            </span>
-            <input
-              id="lab-budget" type="text" inputMode="decimal" value={budget} placeholder="ex"
-              onChange={(e) => setBudget(e.target.value)} aria-invalid={unreadPrice(budget)}
-              className={`${selectCls} w-28 ${unreadPrice(budget) ? UNREAD : ''}`}
-            />
+    <Card className="space-y-3 p-3 sm:p-4">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-base font-semibold">
+              <span>{`${baseWords(bases, baseId)}, item level ${level}`}</span>
+            </p>
+            <BaseOddsHint bases={bases} value={baseId} inline />
+          </div>
+          <button
+            type="button" aria-expanded={showBase} aria-label="Change the base or item level"
+            onClick={() => setBaseOpen(!showBase)}
+            className={`${FOCUS_RING} min-h-10 shrink-0 px-1 text-sm underline underline-offset-4 sm:min-h-8`}
+          >
+            Change
+          </button>
+        </div>
+        {showBase && (
+          <div className="flex flex-wrap items-end gap-3">
+            <BaseSelect bases={bases} value={baseId} onChange={changeBase} />
+            <LevelInput level={level} onLevel={setLevel} />
           </div>
         )}
-        {/* Only a from-WHITE craft can start over, so this is the one place the number means
-            anything — a carved base is an item you hold and the planner may not bin it. */}
-        {fractured.size === 0 && !craftFound && (
-          <div className="flex flex-col gap-1">
-            {/* The ⓘ sits outside the <label>, so the field's name stays "Base cost (ex, optional)". */}
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <label htmlFor="lab-base-cost">Base cost <span className="font-normal normal-case opacity-70">(ex, optional)</span></label>
-              <InfoTip label="About Base cost">
-                What another white base costs you. At 0 the planner will bin a nearly-finished item rather than pay
-                to fix it — right if bases are free, wrong if they aren't.
-              </InfoTip>
+      </div>
+
+      <LabTargets lab={lab} alternativePicker={alternativePicker} />
+
+      <div className="grid grid-cols-2 gap-2">
+        {SIDES.map(({ side, label }) => (
+          <button
+            key={side} type="button" ref={(el) => { toggles.current[side] = el; }}
+            aria-expanded={picking === side && addingTo === null}
+            onClick={() => { setPicking(picking === side && addingTo === null ? null : side); setAddingTo(null); }}
+            className={`flex min-h-10 flex-wrap items-center justify-center gap-x-2 rounded-md border px-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              picking === side && addingTo === null ? 'border-primary bg-primary/10' : 'border-border hover:bg-accent/50'}`}
+          >
+            <span aria-hidden="true">+</span>
+            <span>{label}</span>{' '}
+            <span className="font-normal text-muted-foreground">
+              {`${counts[side] + (side === 'prefix' ? spare.prefixes : spare.suffixes)} of ${side === 'prefix' ? limits.prefixes : limits.suffixes}`}
             </span>
-            <input
-              id="lab-base-cost" type="text" inputMode="decimal" value={baseCost} placeholder="0"
-              onChange={(e) => setBaseCost(e.target.value)} aria-invalid={unreadPrice(baseCost)}
-              className={`${selectCls} w-28 ${unreadPrice(baseCost) ? UNREAD : ''}`}
-            />
-          </div>
-        )}
-        {/* A line of its own (basis-full) between the base's fields and the runes. */}
-        <BaseOddsHint bases={bases} value={baseId} />
-        <RunePicker category={category} value={runes} onChange={setRunes} />
-        <SearchEffort />
-        <div className="flex-1" />
-        <Button variant="outline" onClick={() => void share()} disabled={targets.length === 0} size="lg" title="Copy a link that reproduces this workspace">
-          Copy link
-        </Button>
-        <Button variant="outline" onClick={reset} disabled={targets.length === 0 && !result} size="lg">
-          Reset
-        </Button>
+          </button>
+        ))}
+      </div>
+      {picking !== null && addingTo === null && (
+        <ModPicker
+          key={`${baseId}-${picking}`} lists={offered} side={picking} level={level} blockFor={blockFor}
+          onAdd={(mod, tier) => { addTarget(mod, tier); close(picking); }}
+          onClose={() => close(picking)}
+          spare={{ block: spareBlock(picking), onAdd: () => { addSpare(picking); close(picking); } }}
+          full={spareBlock(picking) === null ? null
+            : `${picking === 'prefix' ? 'Prefixes' : 'Suffixes'} are full: remove one to pick another.`}
+        />
+      )}
+
+      <LabOptions lab={lab} />
+
+      <div className="space-y-2">
         <RunSpot>
-          <Button onClick={() => compute()} disabled={!canCompute} size="lg">
+          <Button onClick={() => compute()} disabled={!canCompute} size="lg" className="w-full">
             Find the cheapest craft
           </Button>
         </RunSpot>
+        {why !== null && <p className="text-center text-xs text-muted-foreground">{why}</p>}
+        {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
       </div>
 
-      <CurrencyExclusions />
-
-      {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
-
       {/* The one place a finished solve is announced. `polite` so it waits for a pause rather than
-          interrupting, and it lives outside the conditional above so the region exists before the
-          text lands — a live region inserted together with its content is often not announced. */}
+          interrupting, and it lives outside any conditional so the region exists before the text lands —
+          a live region inserted together with its content is often not announced. */}
       <p className="sr-only" role="status" aria-live="polite">
         {computing ? '' : runErr ? `Could not compute: ${runErr}` : outcome}
       </p>
-
-      {/* Mod picker */}
-      <div>
-        <label htmlFor="lab-mod-search" className="sr-only">Search modifiers to add as targets</label>
-        <input
-          id="lab-mod-search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search modifiers to add as targets…"
-          className={`${selectCls} w-full mb-2`}
-        />
-        {/* Stacks on a phone. A bare `flex` kept both columns side by side at every width, so
-            on a narrow screen each got half of it and the mod text was crushed to nothing. */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <ModColumn
-            title="Prefixes" side="prefix" list={filtered.prefixes}
-            count={counts.prefix + spare.prefixes} cap={limits.prefixes}
-            {...(offerSpare ? { spare: { block: spareBlock('prefix'), onAdd: () => addSpare('prefix') } } : {})}
-            blockFor={blockFor} pickTier={pickTier} onPickTier={onPickTier} onAdd={addTarget}
-          />
-          <ModColumn
-            title="Suffixes" side="suffix" list={filtered.suffixes}
-            count={counts.suffix + spare.suffixes} cap={limits.suffixes}
-            {...(offerSpare ? { spare: { block: spareBlock('suffix'), onAdd: () => addSpare('suffix') } } : {})}
-            blockFor={blockFor} pickTier={pickTier} onPickTier={onPickTier} onAdd={addTarget}
-          />
-        </div>
-      </div>
     </Card>
   );
 };

@@ -26,7 +26,10 @@ const cspish = (e: string) => /Content Security Policy|Refused to/i.test(e);
 
 /** Wait until the engine data has loaded and the Lab is usable. */
 async function waitForReady(page: Page) {
-  await expect(page.getByRole('combobox', { name: /base/i }).first()).toBeEnabled({ timeout: 60_000 });
+  // The Plan tab folds its base fields to one line once a modifier is chosen; "Change" opens them.
+  const base = page.getByRole('button', { name: 'Change the base or item level' })
+    .or(page.getByRole('combobox', { name: /base/i }));
+  await expect(base.first()).toBeEnabled({ timeout: 60_000 });
 }
 
 /**
@@ -38,6 +41,9 @@ async function waitForReady(page: Page) {
  * precondition rather than on anything it meant to check.
  */
 async function addFirstMod(page: Page, within?: Locator) {
+  // The Plan tab's picker opens from "+ Prefix"; the Item tab's builder is always open.
+  const prefix = (within ?? page.locator('body')).getByRole('button', { name: /^Prefix \d of \d$/ });
+  if (await prefix.isVisible()) await prefix.click();
   const add = (within ?? page.locator('body')).getByRole('button', { name: /^Add / }).first();
   await expect(add).toBeVisible();
   await add.click();
@@ -73,11 +79,10 @@ test('1b — a base with estimated odds says so under the picker, on both gear t
   const pick = async (cat: string) => page.getByRole('combobox', { name: /base/i }).first().selectOption(cat);
   await pick('TwoHand_Swords');
   await expect(hint).toBeVisible();
-  // Under the base's fields and above the runes and Find the cheapest craft — not after the buttons, where it first
+  // Beside the base's line, above its fields and Find the cheapest craft — not after the buttons, where it first
   // landed, below the first screen.
   const hintBox = (await hint.boundingBox())!;
-  expect(hintBox.y).toBeGreaterThan((await page.getByRole('combobox', { name: /base/i }).first().boundingBox())!.y);
-  expect(hintBox.y).toBeLessThan((await page.getByText('Runes socketed').first().boundingBox())!.y);
+  expect(hintBox.y).toBeLessThan((await page.getByRole('combobox', { name: /base/i }).first().boundingBox())!.y);
   expect(hintBox.y).toBeLessThan((await page.getByRole('button', { name: 'Find the cheapest craft' }).boundingBox())!.y);
   await pick('Rings');
   await expect(hint).toHaveCount(0);
@@ -162,7 +167,7 @@ test('2c — an example craft on the empty Plan tab loads and solves in one clic
   await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click();
   await page.getByRole('button', { name: /A caster Wand/ }).click();
   // Its targets fill the card, and the true cost answers — exactly, with no bound marker.
-  await expect(page.getByText(/Target item \(3 mods\)/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Remove .+ from the target$/ })).toHaveCount(3);
   const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
   await expect(cost).toBeVisible({ timeout: 60_000 });
   await expect(cost).not.toHaveText(/[≤≥]/);
@@ -182,7 +187,7 @@ test('2d — a build-type chip swaps the example crafts, and one of its crafts s
   await expect(page.getByRole('button', { name: /A caster Wand/ })).toHaveCount(0);
 
   await page.getByRole('button', { name: /^Armour Boots/ }).click();
-  await expect(page.getByText(/Target item \(3 mods\)/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Remove .+ from the target$/ })).toHaveCount(3);
   const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
   await expect(cost).toBeVisible({ timeout: 60_000 });
   await expect(cost).not.toHaveText(/[≤≥]/);
@@ -197,7 +202,7 @@ test('2f — the ready crafts come first, and Hide folds them away for the next 
 
   // A first visit meets the card before the base picker and the modifiers — on screen, not just in order.
   const title = page.getByRole('heading', { name: 'New here? Start with a ready craft' });
-  const search = page.getByPlaceholder(/Search modifiers to add as targets/i);
+  const search = page.getByRole('heading', { name: 'Modifiers you want' });
   const [t, s] = [await title.boundingBox(), await search.boundingBox()];
   expect(t && s && t.y < s.y, 'card above the modifiers').toBe(true);
 
@@ -229,7 +234,7 @@ test('2e — a starter recipe loads at the typed item level and reads as what yo
 
   // Its two slots fill the targets card, the second one of alternatives, and the rest of the item is
   // left free — "the others can be anything" — on both sides.
-  await expect(page.getByText(/Target item \(\d+ slots, 6 mods named\)/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Remove .+ from the target$/ })).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Stop leaving a prefix free' }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop leaving a suffix free' }).first()).toBeVisible();
   const uses = page.getByRole('list', { name: 'What you’ll use' });
@@ -297,6 +302,7 @@ test('4 — share link: a workspace survives a round trip through the URL', asyn
   const target = await page.getByRole('button', { name: /^Remove / }).first().getAttribute('aria-label');
   expect(target, 'a target was actually added').toBeTruthy();
 
+  await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByRole('button', { name: 'Copy link' }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
   expect(url).toContain('?s=');
@@ -321,10 +327,11 @@ test('4b — a share link on a base other than the default keeps its targets', a
   await waitForReady(page);
 
   await page.getByRole('combobox', { name: /^Base$/ }).selectOption({ label: 'Bows' });
-  await page.getByRole('button', { name: /^Add / }).first().click();
+  await addFirstMod(page);
   const target = await page.getByRole('button', { name: /^Remove / }).first().getAttribute('aria-label');
   expect(target, 'a target was actually added on the non-default base').toBeTruthy();
 
+  await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByRole('button', { name: 'Copy link' }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
 
@@ -378,7 +385,7 @@ test('6 — the user guide opens, renders, and fits a phone', async ({ page }) =
   await page.goto('/');
   await waitForReady(page);
 
-  await page.getByRole('button', { name: /New here/i }).click();
+  await page.getByRole('button', { name: /How to use this/i }).click();
   await page.getByRole('button', { name: /Read the full guide/i }).click();
 
   // Content APPEARS — this suite never asserts a value, and the guide's text is the .md's business.

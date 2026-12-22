@@ -1,111 +1,63 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { EngineMod } from '../../lib/engine';
+import { SourceTag } from '../../components/ui/tags';
 import { AnyModRow } from './FreeSlots';
-import { selectCls } from './ui';
+import { FOCUS_RING } from './ui';
 
-// Tier label for the picker dropdown: "T1 · 165–179" — a compact tier name plus the roll range. Normal
-// mods use "T1"…"Tn" ("Tn · any" for the any-tier worst); essence mods use the level (Lesser/Normal/
-// Greater). The full name/ilvl label is shown in the target list once added.
-function tierHead(mod: EngineMod, ti: EngineMod['tiers'][number]): string {
-  if (mod.source === 'desecrated') return 'desecrated';
-  if (mod.source === 'essence') {
-    const m = ti.name.match(/^(Lesser|Greater) Essence of/);
-    return m ? m[1]! : 'Normal';
-  }
-  return ti.display === mod.tiers.length ? `T${ti.display} · any` : `T${ti.display}`;
-}
-function tierOption(mod: EngineMod, ti: EngineMod['tiers'][number]): string {
-  const head = tierHead(mod, ti);
-  return ti.range ? `${head} · ${ti.range}` : head;
-}
+/** The words for the two sources `SourceTag` leaves to the picker. */
+const EXTRA_SOURCE: Partial<Record<EngineMod['source'], string>> = { alloy: 'Alloy', rune: 'Rune' };
+const SPOKEN: Partial<Record<EngineMod['source'], string>> = {
+  ...EXTRA_SOURCE, essence: 'Essence', perfect: 'Perfect Essence', desecrated: 'Desecrated',
+};
 
 interface ModColumnProps {
-  readonly title: string;
   readonly side: 'prefix' | 'suffix';
   readonly list: readonly EngineMod[];
-  /** SLOTS used on this side, not mods — a slot with three alternatives still fills one, and a FREE
-   *  slot fills one while naming nothing. */
-  readonly count: number;
-  /** Slots this side can hold. Read rather than printed as `3`, which a socketed Serle's Triumph
-   *  (a fourth suffix) has made wrong since runes shipped. */
-  readonly cap: number;
-  /** The "Any …" row, or absent to leave it out — which is what a search does, since it matches no
-   *  query and would sit there as the one result that ignored what you typed. */
-  readonly spare?: { readonly block: string | null; readonly onAdd: () => void };
-  /**
-   * Why this mod can't be added, or null. The column used to work the rules out itself from four
-   * separate flags; it now asks, because the answer depends on something it has no business knowing —
-   * whether the next pick starts a new slot or joins an existing one, where the side cap and the
-   * family rule both change. See `whyNotAdd`.
-   */
+  /** Why this modifier can't be added, or null. */
   readonly blockFor: (mod: EngineMod) => string | null;
-  readonly pickTier: Record<string, number>;
-  readonly onPickTier: (modId: string, tier: number) => void;
-  readonly onAdd: (mod: EngineMod, tier: number) => void;
+  readonly onAdd: (mod: EngineMod) => void;
+  /** A reason every row shares (the side is full), already on screen under this id: not repeated per row. */
+  readonly shared?: { readonly reason: string; readonly id: string } | undefined;
+  /** The "Any … will do" row, last; absent to leave it out. */
+  readonly spare?: { readonly block: string | null; readonly onAdd: () => void } | undefined;
 }
 
 // Module-level (NOT defined inside a component): a component created inside render gets a fresh identity
-// each render, so React would remount this whole subtree on every keystroke — dropping the search box's
-// focus and detaching the "+" buttons mid-interaction. Hoisting it fixes both.
-const ModColumn: React.FC<ModColumnProps> = ({
-  title, side, list, count, cap, spare, blockFor, pickTier, onPickTier, onAdd,
-}) => (
-  <div className="flex-1 min-w-0">
-    <div className="flex items-center justify-between mb-1">
-      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h4>
-      <span className="text-xs text-muted-foreground">{count}/{cap}</span>
-    </div>
-    <div className="max-h-64 overflow-y-auto rounded-md border border-border divide-y divide-border/50">
-      {spare && <AnyModRow side={side} block={spare.block} onAdd={spare.onAdd} />}
-      {list.length === 0 && <p className="px-2 py-3 text-xs text-muted-foreground">No matches</p>}
+// each render, so React would remount this whole subtree on every keystroke.
+const ModColumn: React.FC<ModColumnProps> = ({ side, list, blockFor, onAdd, shared, spare }) => {
+  const id = useId();
+  return (
+    <div className="flex-1 min-w-0 divide-y divide-border/50">
       {list.map((m) => {
-        const isEssence = m.source === 'essence';
-        const isPerfect = m.source === 'perfect';
-        const isAlloy = m.source === 'alloy';
-        const reason = blockFor(m) ?? '';
-        const disabled = reason !== '';
-        const tier = pickTier[m.id] ?? 1;
-        // A disabled button is not focusable, so a `title` explaining WHY is unreachable by keyboard,
-        // screen reader and touch alike. Render the reason as real text and point the controls at it.
-        const reasonId = disabled ? `why-${m.id}` : undefined;
+        const reason = blockFor(m);
+        const own = reason !== null && reason !== shared?.reason;
+        const describedBy = reason === null ? undefined : own ? `${id}-${m.id}` : shared?.id;
+        const spoken = SPOKEN[m.source];
         return (
-          <div
-            key={m.id}
-            className={`flex items-center gap-1.5 px-2 py-1 ${disabled ? 'opacity-40' : ''}`}
-            title={disabled ? reason : undefined}
-          >
-            {/* Wrapped, never cut: on a phone "Gain #% of Damage as Extra Cold" and "… Fire" ended the same. */}
-            <span className="flex-1 min-w-0 break-words text-sm">{m.text}</span>
-            {isEssence && <span className="shrink-0 rounded bg-muted px-1 text-xs text-muted-foreground">ess</span>}
-            {isPerfect && <span className="shrink-0 rounded bg-fuchsia-500/15 px-1 text-xs text-fuchsia-600 dark:text-fuchsia-300">perf</span>}
-            {isAlloy && <span className="shrink-0 rounded bg-muted px-1 text-xs text-muted-foreground">alloy</span>}
-            {m.source === 'desecrated' && <span className="shrink-0 rounded bg-bad/15 px-1 text-xs text-bad">desec</span>}
-            {reasonId && <span id={reasonId} className="sr-only">{reason}</span>}
-            <select
-              className={`${selectCls} h-7 py-0 pr-1 text-xs shrink-0`}
-              value={tier}
-              disabled={disabled}
-              onChange={(e) => onPickTier(m.id, Number(e.target.value))}
-              // "T1 · 165–179" means nothing without knowing which mod it belongs to.
-              aria-label={`${isEssence ? 'Essence level' : 'Target tier'} for ${m.text}`}
-              {...(reasonId ? { 'aria-describedby': reasonId } : {})}
-            >
-              {m.tiers.map((ti) => <option key={ti.display} value={ti.display}>{tierOption(m, ti)}</option>)}
-            </select>
+          <div key={m.id} className="px-2">
             <button
-              onClick={() => onAdd(m, tier)}
-              disabled={disabled}
-              className="shrink-0 grid h-7 w-7 place-items-center rounded-md border border-border text-lg leading-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed"
-              aria-label={`Add ${m.text} at ${tierOption(m, m.tiers.find((x) => x.display === tier) ?? m.tiers[0]!)}`}
-              {...(reasonId ? { 'aria-describedby': reasonId } : {})}
+              type="button"
+              onClick={() => onAdd(m)}
+              disabled={reason !== null}
+              aria-label={spoken ? `Add ${m.text}, ${spoken}` : `Add ${m.text}`}
+              {...(describedBy ? { 'aria-describedby': describedBy } : {})}
+              className={`${FOCUS_RING} flex min-h-10 w-full items-center gap-2 py-1 text-left hover:bg-accent/50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent sm:min-h-8`}
             >
-              <span aria-hidden="true">+</span>
+              {/* Wrapped, never cut: on a phone "Gain #% of Damage as Extra Cold" and "… Fire" ended the same. */}
+              <span className="min-w-0 flex-1 break-words text-sm">{m.text}</span>
+              <SourceTag source={m.source} />
+              {EXTRA_SOURCE[m.source] && (
+                <span className="shrink-0 rounded bg-muted px-1.5 py-px text-xs text-muted-foreground">{EXTRA_SOURCE[m.source]}</span>
+              )}
+              <span aria-hidden="true" className="shrink-0 text-muted-foreground">+</span>
             </button>
+            {own && <p id={describedBy} className="pb-1 text-xs text-muted-foreground">{reason}</p>}
           </div>
         );
       })}
+      {spare && <AnyModRow side={side} block={spare.block} onAdd={spare.onAdd} />}
     </div>
-  </div>
-);
+  );
+};
 
 export default ModColumn;

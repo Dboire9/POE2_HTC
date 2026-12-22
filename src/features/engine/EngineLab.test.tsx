@@ -59,18 +59,15 @@ vi.mock('../../lib/engine', async (importOriginal) => {
 });
 
 import { LabWithTabs as EngineLab } from '../../test/shells';
+import { addButton, fractureBox, openChoices, openOptions, openPicker, slotsOn } from '../../test/lab';
 import { AUTO_SPREAD_MS, spreadsItself } from './useLabCraft';
 import { DEFAULT_EFFORT, EFFORT_PRESETS, getEffort, limitsFor, nextEffort, setEffort } from '../../lib/searchEffort';
 import { EXAMPLE_CATEGORIES, EXAMPLE_CRAFTS, type ExampleCategory } from '../../lib/exampleCrafts';
 
-/** The picker row for a mod's text (the row div holding its "+"), from within the mod-picker card. */
-const pickerRow = (text: string): HTMLElement => screen.getByText(text).closest('div') as HTMLElement;
-const addButton = (text: string): HTMLElement => within(pickerRow(text)).getByRole('button');
-
 async function loaded() {
   render(<EngineLab />);
   // Wait for loadEngine().then to resolve and the picker to appear.
-  await screen.findByPlaceholderText(/Search modifiers to add as targets/i);
+  await screen.findByRole('heading', { name: 'Modifiers you want' });
 }
 
 /** A true-cost answer for a lab craft: two steps from a white base to the target. */
@@ -108,8 +105,8 @@ beforeEach(() => {
 describe('EngineLab — loads and lists', () => {
   it('renders the base and its mods once the engine resolves', async () => {
     await loaded();
-    expect(screen.getByText('Normal Prefix')).toBeInTheDocument();
-    expect(screen.getByText('Desecrated Suffix')).toBeInTheDocument();
+    expect(addButton('Normal Prefix')).toBeInTheDocument();
+    expect(addButton('Desecrated Suffix')).toBeInTheDocument();
   });
 });
 
@@ -118,7 +115,8 @@ describe('EngineLab — target picker rules', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    expect(screen.getByText(/Target item \(1 mod\)/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Normal Prefix from the target' })).toBeInTheDocument();
+    expect(slotsOn('prefix')).toBe('1 of 3');
   });
 
   it('family exclusion: adding a mod disables its same-family sibling in the picker', async () => {
@@ -146,9 +144,11 @@ describe('EngineLab — target picker rules', () => {
     await loaded();
     await user.click(addButton('Essence Prefix'));
     expect(addButton('Essence Prefix Two')).toBeDisabled();
+    openOptions();
     await user.click(screen.getByRole('checkbox', { name: /Astrid/i }));
     expect(addButton('Essence Prefix Two')).toBeEnabled();
     // Untick and it closes again — the rule is the rune's, not a one-way door.
+    openOptions();
     await user.click(screen.getByRole('checkbox', { name: /Astrid/i }));
     expect(addButton('Essence Prefix Two')).toBeDisabled();
   });
@@ -166,9 +166,8 @@ describe('EngineLab — fracture toggle', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    // The target row now has a 🔓 toggle; click it to fracture.
-    const targetRow = screen.getByText('Normal Prefix').closest('div') as HTMLElement;
-    await user.click(within(targetRow).getByTitle(/Mark as already fractured/i));
+    // The row's ⋯ holds the box.
+    await user.click(fractureBox('Normal Prefix'));
     expect(screen.getByText('fractured')).toBeInTheDocument();
   });
 });
@@ -178,8 +177,7 @@ describe('EngineLab — essence ↔ fracture are mutually exclusive', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    const targetRow = screen.getByText('Normal Prefix').closest('div') as HTMLElement;
-    await user.click(within(targetRow).getByTitle(/Mark as already fractured/i));
+    await user.click(fractureBox('Normal Prefix'));
     // Now fractured ⇒ essence mods can't be added.
     expect(addButton('Essence Prefix')).toBeDisabled();
   });
@@ -189,9 +187,9 @@ describe('EngineLab — essence ↔ fracture are mutually exclusive', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(addButton('Essence Prefix'));
-    const targetRow = screen.getByText('Normal Prefix').closest('div') as HTMLElement;
-    // The lock is disabled (can't fracture while an essence is in the craft).
-    expect(within(targetRow).getByTitle(/Can’t fracture with an essence/i)).toBeDisabled();
+    // The box is disabled, and the row says why.
+    expect(fractureBox('Normal Prefix')).toBeDisabled();
+    expect(screen.getByText(/Can’t fracture with an essence/i)).toBeInTheDocument();
   });
 });
 
@@ -320,9 +318,10 @@ describe('EngineLab — reset and compute routing', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    expect(screen.getByText(/Target item/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Reset/i }));
-    expect(screen.queryByText(/Target item/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Remove / })).toBeInTheDocument();
+    openOptions();
+    await user.click(screen.getByRole('button', { name: /^Reset$/ }));
+    expect(screen.queryByRole('button', { name: /^Remove / })).not.toBeInTheDocument();
   });
 
   // Reset cleared the step routes and left the true-cost card standing: a number, a route and — once
@@ -338,7 +337,8 @@ describe('EngineLab — reset and compute routing', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/Average cost/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Reset/i }));
+    openOptions();
+    await user.click(screen.getByRole('button', { name: /^Reset$/ }));
     expect(screen.queryByText(/Average cost/i)).not.toBeInTheDocument();
   });
 
@@ -387,8 +387,7 @@ describe('EngineLab — reset and compute routing', () => {
     expect(mocks.optimizeItem).not.toHaveBeenCalled();
 
     // Fracture it and recompute → optimizeItem (from the carved Rare).
-    const targetRow = screen.getByText('Normal Prefix').closest('div') as HTMLElement;
-    await user.click(within(targetRow).getByTitle(/Mark as already fractured/i));
+    await user.click(fractureBox('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(mocks.optimizeItem).toHaveBeenCalledTimes(1));
   });
@@ -501,6 +500,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     // that did not exist. Derived from the list, so renaming or adding a rung cannot re-break it.
     expect(warning.textContent).toContain(EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label);
     // …and the control's own ⓘ stops saying it too, or the advice just moves.
+    openOptions();
     await user.click(screen.getByRole('button', { name: 'About search effort' }));
     const about = screen.getByRole('note', { name: 'About search effort' });
     expect(about).not.toHaveTextContent(/Raise it if a result says/i);
@@ -596,12 +596,15 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
  * only one ever lands on the item, which is exactly what makes them interchangeable.
  */
 describe('EngineLab — a slot with alternatives', () => {
-  const orButton = (): HTMLElement => screen.getAllByRole('button', { name: /or…/i })[0]!;
+  const orButton = (): HTMLElement => {
+    openChoices('Normal Prefix');
+    return screen.getByRole('button', { name: 'Or another modifier…' });
+  };
 
   it('offers "or" on an ordinary target, so the feature can be found at all', async () => {
     const user = userEvent.setup();
     await loaded();
-    expect(screen.queryByRole('button', { name: /or…/i })).toBeNull(); // nothing to group yet
+    expect(screen.queryByRole('button', { name: /More choices/ })).toBeNull(); // nothing to group yet
     await user.click(addButton('Normal Prefix'));
     expect(orButton()).toBeInTheDocument();
   });
@@ -618,22 +621,22 @@ describe('EngineLab — a slot with alternatives', () => {
     expect(addButton('Sibling Prefix')).toBeDisabled();
 
     await user.click(orButton());
-    expect(screen.getByText(/Pick a mod above to add as an/i)).toBeInTheDocument();
+    expect(screen.getByText(/Pick one that would do as well as Normal Prefix/)).toBeInTheDocument();
     expect(addButton('Sibling Prefix')).not.toBeDisabled();
 
     await user.click(addButton('Sibling Prefix'));
     expect(screen.getByText(/Any one of/i)).toBeInTheDocument();
-    // One position on the item, two mods that can fill it — and the heading has to say both.
-    expect(screen.getByText(/Target item \(1 slot, 2 mods\)/i)).toBeInTheDocument();
+    // One position on the item, two mods that can fill it — and the screen has to say both.
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(2);
+    expect(slotsOn('prefix')).toBe('1 of 3');
   });
 
-  // Vocabulary only changes for someone who has just made a slot mean something; everyone else keeps
-  // the words they had.
-  it('keeps the old wording when nothing is grouped', async () => {
+  // Only someone who has made a slot mean something meets the grouping words.
+  it('groups nothing until asked', async () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    expect(screen.getByText(/Target item \(1 mod\)/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Any one of/i)).toBeNull();
   });
 
   it('takes one pick per invitation, then returns to adding ordinary targets', async () => {
@@ -642,7 +645,7 @@ describe('EngineLab — a slot with alternatives', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(orButton());
     await user.click(addButton('Sibling Prefix'));
-    expect(screen.queryByText(/Pick a mod above to add as an/i)).toBeNull();
+    expect(screen.queryByText(/Pick one that would do as well as Normal Prefix/)).toBeNull();
   });
 
   it('can be cancelled without adding anything', async () => {
@@ -650,8 +653,8 @@ describe('EngineLab — a slot with alternatives', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(orButton());
-    await user.click(screen.getByRole('button', { name: /^Cancel$/i }));
-    expect(screen.queryByText(/Pick a mod above to add as an/i)).toBeNull();
+    await user.click(screen.getByRole('button', { name: /^Close$/i }));
+    expect(screen.queryByText(/Pick one that would do as well as Normal Prefix/)).toBeNull();
     expect(addButton('Sibling Prefix')).toBeDisabled(); // the family lock is back
   });
 
@@ -670,7 +673,7 @@ describe('EngineLab — a slot with alternatives', () => {
 
     await user.click(screen.getByRole('button', { name: /Remove Sibling Prefix from the target/i }));
     expect(screen.queryByText(/Any one of/i)).toBeNull();
-    expect(screen.getByText(/Target item \(1 mod\)/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(1);
   });
 
   // The saving depends on how many slots the target has, and that is worth saying before someone
@@ -691,7 +694,7 @@ describe('EngineLab — a slot with alternatives', () => {
 // A Fracturing Orb locks one, a Forgemark reveal fractures every mark at once: the picker takes as many as
 // the base really has. A second mark cleared the first until 2026-12-22.
 describe('EngineLab — a base can hold several fractured mods', () => {
-  const lock = (name: RegExp) => screen.getByLabelText(new RegExp(`Fractured on the base: ${name.source}`));
+  const lock = (name: RegExp) => fractureBox(name.source);
 
   it('marking a second keeps the first', async () => {
     const user = userEvent.setup();
@@ -699,11 +702,11 @@ describe('EngineLab — a base can hold several fractured mods', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(addButton('Normal Suffix'));
     await user.click(lock(/Normal Prefix/));
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'true');
+    expect(lock(/Normal Prefix/)).toBeChecked();
 
     await user.click(lock(/Normal Suffix/));
-    expect(lock(/Normal Suffix/)).toHaveAttribute('aria-pressed', 'true');
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'true');
+    expect(lock(/Normal Suffix/)).toBeChecked();
+    expect(lock(/Normal Prefix/)).toBeChecked();
   });
 
   it('still releases the one you have', async () => {
@@ -712,7 +715,7 @@ describe('EngineLab — a base can hold several fractured mods', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(lock(/Normal Prefix/));
     await user.click(lock(/Normal Prefix/));
-    expect(lock(/Normal Prefix/)).toHaveAttribute('aria-pressed', 'false');
+    expect(lock(/Normal Prefix/)).not.toBeChecked();
   });
 });
 
@@ -724,8 +727,10 @@ describe('EngineLab — a base can hold several fractured mods', () => {
  * tier, no family, just a count per side — and these pin the places where that difference shows.
  */
 describe('EngineLab — a free slot', () => {
-  const anyRow = (side: 'prefix' | 'suffix'): HTMLElement =>
-    screen.getByRole('button', { name: new RegExp(`Leave one ${side} free`, 'i') });
+  const anyRow = (side: 'prefix' | 'suffix'): HTMLElement => {
+    openPicker(side);
+    return screen.getByRole('button', { name: `Any ${side} will do` });
+  };
   const dropRow = (side: 'prefix' | 'suffix'): HTMLElement =>
     screen.getByRole('button', { name: new RegExp(`Stop leaving a ${side} free`, 'i') });
 
@@ -734,9 +739,9 @@ describe('EngineLab — a free slot', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(anyRow('suffix'));
-    // Counted as a SLOT, and the mods are counted separately — "2 mods" would be a claim that the free
-    // one is a modifier you asked for.
-    expect(screen.getByText(/Target item \(2 slots, 1 mod named\)/i)).toBeInTheDocument();
+    // It takes a SLOT, and is not one of the modifiers asked for.
+    expect(slotsOn('suffix')).toBe('1 of 3');
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(1);
     expect(dropRow('suffix')).toBeInTheDocument();
   });
 
@@ -746,8 +751,8 @@ describe('EngineLab — a free slot', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(anyRow('prefix'));
     await user.click(dropRow('prefix'));
-    // Back to the words a craft without free slots has always had.
-    expect(screen.getByText(/Target item \(1 mod\)/i)).toBeInTheDocument();
+    // The position is given back.
+    expect(slotsOn('prefix')).toBe('1 of 3');
   });
 
   /** It fills a position, so the side runs out one mod sooner — and the picker says so, rather than
@@ -758,10 +763,10 @@ describe('EngineLab — a free slot', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(addButton('Essence Prefix'));
     expect(addButton('Essence Prefix Two')).toBeDisabled(); // one essence per item, not the cap
-    expect(screen.getByText('2/3')).toBeInTheDocument();
+    expect(slotsOn('prefix')).toBe('2 of 3');
     await user.click(anyRow('prefix'));
-    // The column's own tally counts it too, or the side would read as having room it no longer has.
-    expect(screen.getByText('3/3')).toBeInTheDocument();
+    // The side's own tally counts it too, or the side would read as having room it no longer has.
+    expect(slotsOn('prefix')).toBe('3 of 3');
     expect(anyRow('prefix')).toBeDisabled(); // 2 named + 1 free = the whole prefix side
   });
 
@@ -799,8 +804,9 @@ describe('EngineLab — a free slot', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     expect(anyRow('prefix')).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: /or…/i })[0]!);
-    expect(screen.queryByRole('button', { name: /Leave one prefix free/i })).toBeNull();
+    openChoices('Normal Prefix');
+    await user.click(screen.getByRole('button', { name: 'Or another modifier…' }));
+    expect(screen.queryByRole('button', { name: 'Any prefix will do' })).toBeNull();
   });
 
   /** …nor while a search is on, where it would be the one result that ignored what you typed. */
@@ -808,8 +814,8 @@ describe('EngineLab — a free slot', () => {
     const user = userEvent.setup();
     await loaded();
     expect(anyRow('suffix')).toBeInTheDocument();
-    await user.type(screen.getByPlaceholderText(/Search modifiers to add as targets/i), 'suffix');
-    expect(screen.queryByRole('button', { name: /Leave one suffix free/i })).toBeNull();
+    await user.type(screen.getByRole('textbox', { name: 'Search modifiers' }), 'suffix');
+    expect(screen.queryByRole('button', { name: 'Any suffix will do' })).toBeNull();
   });
 });
 
@@ -854,6 +860,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
+    openOptions();
     const box = screen.getByRole('textbox', { name: /Budget/ });
     await user.type(box, '5 div');
     expect(box).toHaveAttribute('aria-invalid', 'true');
@@ -868,6 +875,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     mocks.optimizeItemMarkov.mockReturnValue(played);
     const user = userEvent.setup();
     await loaded();
+    openOptions();
     await user.type(screen.getByRole('textbox', { name: /Budget/ }), '501');
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
@@ -943,10 +951,10 @@ describe('EngineLab — crafts to try on an empty Plan tab', () => {
   it('sits above the base picker and the modifiers, on a first visit', async () => {
     await loaded();
     const card = screen.getByRole('heading', { name: 'New here? Start with a ready craft' });
-    const search = screen.getByPlaceholderText(/Search modifiers to add as targets/i);
+    const wanted = screen.getByRole('heading', { name: 'Modifiers you want' });
     const base = screen.getByText(/^Base$/i);
-    for (const below of [search, base]) {
-      expect(card.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING, below.textContent ?? 'search').toBeTruthy();
+    for (const below of [wanted, base]) {
+      expect(card.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING, below.textContent ?? '').toBeTruthy();
     }
   });
 

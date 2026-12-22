@@ -21,7 +21,7 @@ export const AddWatch: React.FC<{
       aria-label={label}
       value={value}
       onChange={(e) => set(e.target.value)}
-      className={cn('max-w-[18rem] rounded border border-border bg-background px-1.5 py-1 text-xs', FOCUS)}
+      className={cn('min-h-10 w-full max-w-[18rem] rounded border border-input bg-background px-2 text-sm sm:min-h-8', FOCUS)}
     >
       <option value="">{none}</option>
       {(['prefix', 'suffix'] as const).map((side) => (
@@ -32,7 +32,7 @@ export const AddWatch: React.FC<{
     </select>
   );
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
+    <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-muted-foreground">Add your own:</span>
       {select(first, setFirst, 'A modifier to watch for', '— a modifier —')}
       {first && select(second, setSecond, 'And a second one, on the tablet with it', '— and, with it (optional) —')}
@@ -44,7 +44,7 @@ export const AddWatch: React.FC<{
           setFirst('');
           setSecond('');
         }}
-        className={cn('rounded border border-border px-2 py-1 hover:border-primary/60 hover:text-foreground disabled:opacity-40', FOCUS)}
+        className={cn('min-h-10 rounded border border-border px-2 sm:min-h-8 hover:border-primary/60 hover:text-foreground disabled:opacity-40', FOCUS)}
       >
         Add to the list
       </button>

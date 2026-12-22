@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import type { EngineBase } from '../../lib/engine';
 import notices from '../../../data/notice.json';
-import { InfoTip } from '../../components/ui/info-tip';
+import { Chip } from '../../components/ui/chip';
 
 // Two-level base picker: a CATEGORY menu (Helmets, Body Armours, Wands, …) plus a VARIANT menu that
 // appears only when the category has attribute variants (the armour/shield Str/Dex/Int splits). Weapons
@@ -10,7 +10,7 @@ import { InfoTip } from '../../components/ui/info-tip';
 
 const selectCls =
   'h-9 rounded-md border border-input bg-background px-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring';
-const labelCls = 'text-xs font-semibold uppercase tracking-wider text-muted-foreground';
+const labelCls = 'text-xs font-medium text-muted-foreground';
 
 /**
  * The categories a game-data update added, marked "new" in the menu while its notice is on. They come from
@@ -60,6 +60,23 @@ function shortNames(name: string): string {
   const all = name.split(', ').filter(Boolean);
   if (all.length <= 2) return all.join(', ');
   return `${all.slice(0, 2).join(', ')} +${all.length - 2}`;
+}
+
+/** One of the category's items: "Wands" -> "Wand". Boots and gloves stay as they are. */
+const SINGULAR: Record<string, string> = { Boots: 'Boots', Gloves: 'Gloves', Foci: 'Focus', Staves: 'Staff', Quarterstaves: 'Quarterstaff' };
+const oneOf = (category: string): string => categoryLabel(SINGULAR[category] ?? category.replace(/s$/, ''));
+
+/** The base in a few words, for the closed line: "Wand, any element" or "Helmets, Str/Int". */
+export function baseWords(bases: readonly EngineBase[], value: string): string {
+  const base = bases.find((b) => b.id === value);
+  if (!base) return '';
+  const variants = bases.filter((b) => b.category === base.category);
+  const suffix = variantSuffix(base);
+  const elementSplit = variants.some((b) => ELEMENT[variantSuffix(b)] !== undefined);
+  const variant = variants.length < 2 ? ''
+    : elementSplit ? (suffix === '' ? 'any element' : `${(ELEMENT[suffix] ?? suffix).toLowerCase()} only`)
+      : suffix.split('_').filter(Boolean).map((p) => ATTR[p] ?? p).join('/');
+  return variant ? `${oneOf(base.category)}, ${variant}` : oneOf(base.category);
 }
 
 // "str_int" -> "Str/Int · Armour + ES" (defence hint helps players who think in defence type).
@@ -117,7 +134,7 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
     <>
       <label className="flex flex-col gap-1">
         <span className={labelCls}>Base</span>
-        <select className={`${selectCls} min-w-44`} value={category} onChange={(e) => selectCategory(e.target.value)}>
+        <select className={`${selectCls} min-w-36`} value={category} onChange={(e) => selectCategory(e.target.value)}>
           {categories.map((c) => (
             <option key={c} value={c}>{categoryLabel(c)}{NEW_CATEGORIES.has(c) ? ' — new' : ''}</option>
           ))}
@@ -126,10 +143,10 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
       {variants.length > 1 && (
         // Capped at the row's width: unconstrained, a select is as wide as its longest option, and
         // "Any element · Acrid Wand, Attuned Wand +7" stuck 11px past its card on a phone (2026-11-10).
-        <label className="flex flex-col gap-1 min-w-0 max-w-full">
+        <label className="flex min-w-0 max-w-full flex-1 basis-40 flex-col gap-1">
           <span className={labelCls}>Variant</span>
           <select
-            className={`${selectCls} min-w-44 max-w-full`} value={value}
+            className={`${selectCls} w-full`} value={value}
             onChange={(e) => onChange(e.target.value)}
             title={current && current.name !== current.id ? current.name : undefined}
           >
@@ -155,16 +172,18 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
  * A chip with the sentence in its ⓘ (the text rule in CLAUDE.md, 2026-12-15): a disclosure shrinks, it is
  * never dropped.
  */
-export const BaseOddsHint: React.FC<{ readonly bases: readonly EngineBase[]; readonly value: string }> = ({ bases, value }) =>
+export const BaseOddsHint: React.FC<{
+  readonly bases: readonly EngineBase[];
+  readonly value: string;
+  /** Beside the base's line rather than a line of its own. */
+  readonly inline?: boolean;
+}> = ({ bases, value, inline = false }) =>
   bases.find((b) => b.id === value)?.oddsEstimated ? (
-    <p data-note="base-estimated" className="basis-full -my-2 flex text-xs">
-      <span className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-info">
-        <span>odds estimated</span>
-        <InfoTip label="Why the odds are estimated" className="-my-[5px]">
-          Odds on this base are estimated: poe2db has not published all of its modifier weights for this game
-          patch yet.
-        </InfoTip>
-      </span>
+    <p data-note="base-estimated" className={inline ? 'flex text-xs' : 'basis-full -my-2 flex text-xs'}>
+      <Chip text="odds estimated" tone="info" tip="Why the odds are estimated">
+        Odds on this base are estimated: poe2db has not published all of its modifier weights for this game
+        patch yet.
+      </Chip>
     </p>
   ) : null;
 

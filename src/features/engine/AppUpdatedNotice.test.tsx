@@ -33,6 +33,7 @@ import AppUpdatedNotice from './AppUpdatedNotice';
 import EngineLab from './EngineLab';
 import { ItemActions } from '../../test/shells';
 import { AppUpdated } from '../../lib/engineClient';
+import { addButton } from '../../test/lab';
 
 afterEach(() => { vi.unstubAllGlobals(); mocks.solve.mockReset(); });
 
@@ -61,8 +62,8 @@ describe('EngineLab — a solve that fails because the site moved on', () => {
     mocks.solve.mockImplementation(() => ({ promise: Promise.reject(new AppUpdated()), cancel: () => undefined }));
     const user = userEvent.setup();
     render(<EngineLab />);
-    await screen.findByPlaceholderText(/Search modifiers to add as targets/i);
-    await user.click(screen.getByRole('button', { name: /Add Normal Prefix/i }));
+    await screen.findByRole('heading', { name: 'Modifiers you want' });
+    await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/updated since you opened this tab/i)).toBeInTheDocument();
     expect(screen.queryByText(/can’t build this target/i)).toBeNull();
@@ -73,8 +74,8 @@ describe('EngineLab — a solve that fails because the site moved on', () => {
     mocks.solve.mockImplementation(() => ({ promise: Promise.reject(new Error('boom')), cancel: () => undefined }));
     const user = userEvent.setup();
     render(<EngineLab />);
-    await screen.findByPlaceholderText(/Search modifiers to add as targets/i);
-    await user.click(screen.getByRole('button', { name: /Add Normal Prefix/i }));
+    await screen.findByRole('heading', { name: 'Modifiers you want' });
+    await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/can’t build this target/i)).toBeInTheDocument();
     expect(screen.queryByText(/updated since you opened this tab/i)).toBeNull();

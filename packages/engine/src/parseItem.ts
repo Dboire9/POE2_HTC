@@ -52,6 +52,8 @@ export interface ParsedMod {
   readonly fractured: boolean;
   /** Placed by a Desecration. Gates the Well of Souls and the Omen of Light. */
   readonly desecrated: boolean;
+  /** An Essence, Perfect Essence or Alloy gave it: the game marks it `(crafted)`. Absent on every other. */
+  readonly crafted?: true;
   /** Advanced paste only — the side the game says this modifier is on. */
   readonly side?: 'prefix' | 'suffix';
   /** Advanced paste only — the tier's name, as `Tier.name` spells it. */
@@ -71,6 +73,8 @@ export interface ParsedItem {
   readonly itemLevel?: number;
   readonly quality?: number;
   readonly corrupted: boolean;
+  /** Every line of the flag sections, as printed: "Corrupted", "Mirrored", "Sanctified"… (`FLAGS`). */
+  readonly flags: readonly string[];
   readonly mods: readonly ParsedMod[];
   /** True when the paste carried `{ … Modifier … }` headers, so sides and tiers are known. */
   readonly advanced: boolean;
@@ -84,39 +88,46 @@ const PROPERTY = /^[^:]+: /;
 
 /** Trailing flags that occupy a section of their own. */
 const FLAGS = new Set([
-  'Corrupted', 'Fractured Item', 'Mirrored', 'Unmodifiable', 'Split', 'Desecrated',
-  'Unidentified', 'Note', 'Can only be equipped by a Mercenary',
+  'Corrupted', 'Twice Corrupted', 'Fractured Item', 'Mirrored', 'Unmodifiable', 'Split', 'Desecrated',
+  'Sanctified', 'Unidentified', 'Note', 'Can only be equipped by a Mercenary',
 ]);
 
-/** `{ Prefix Modifier "Razor-sharp" (Tier: 3) — Damage, Physical }` and its plainer variants. */
-const GROUP = /^\{\s*(\w+)\s+Modifier(?:\s+"([^"]*)")?(?:\s+\(Tier:\s*(\d+)\))?/;
+/**
+ * `{ Prefix Modifier "Razor-sharp" (Tier: 3) — Damage, Physical }` and its variants. The word before the side
+ * says where the modifier came from: `{ Desecrated Suffix Modifier … }`, `Fractured`, `Crafted`, as Exiled
+ * Exchange 2 reads them. Lengths are bounded so a pasted wall of text costs nothing to refuse.
+ */
+const GROUP = /^\{\s{0,4}([A-Za-z]{1,20}(?: [A-Za-z]{1,20}){0,3}) Modifier(?:\s+"([^"]*)")?(?:\s+\(Tier:\s*(\d+)\))?/;
+
+/** Any other `{ … }` line: a header this file does not know. It still ends the modifier above it. */
+const BRACES = /^\{.*\}$/;
 
 /** An annotation the game appends to a modifier line. */
-const ANNOTATION = /\s*\((implicit|rune|enchant|fractured|desecrated|crafted|scourge)\)\s*$/i;
+const ANNOTATION = /\((implicit|rune|enchant|fractured|desecrated|crafted|scourge)\)$/i;
 
 /** `109(100-119)%` — an advanced paste shows the roll, then the tier's range. Keep the roll. */
 const stripRangeHint = (line: string): string =>
-  line.replace(/(\d+(?:\.\d+)?)\((?:\d+(?:\.\d+)?)(?:-(?:\d+(?:\.\d+)?))?\)/g, '$1');
+  line.replace(/(\d)\(-?\d{1,9}(?:\.\d{1,9})?(?:--?\d{1,9}(?:\.\d{1,9})?)?\)/g, '$1');
 
 const RARITIES: Record<string, ParsedItem['rarity']> = {
   normal: 'normal', magic: 'magic', rare: 'rare', unique: 'unique',
 };
 
-interface Annotated { readonly text: string; readonly kind?: ModKind; readonly flag?: 'fractured' | 'desecrated' }
+type Flag = 'fractured' | 'desecrated' | 'crafted';
+interface Annotated { readonly text: string; readonly kind?: ModKind; readonly flags: readonly Flag[] }
 
-/** Split a modifier line from the annotation the game appended to it. */
+/** Split a modifier line from the annotations the game appended to it — a line can carry two. */
 function annotation(line: string): Annotated {
-  const m = ANNOTATION.exec(line);
-  if (!m) return { text: line };
-  const text = line.slice(0, m.index).trimEnd();
-  switch (m[1]!.toLowerCase()) {
-    case 'implicit': return { text, kind: 'implicit' };
-    case 'rune': return { text, kind: 'rune' };
-    case 'enchant': return { text, kind: 'enchant' };
-    case 'fractured': return { text, flag: 'fractured' };
-    case 'desecrated': return { text, flag: 'desecrated' };
-    default: return { text };   // `crafted`, `scourge` — an explicit mod either way
+  let text = line.trimEnd();
+  let kind: ModKind | undefined;
+  const flags: Flag[] = [];
+  for (let m = ANNOTATION.exec(text); m; m = ANNOTATION.exec(text)) {
+    text = text.slice(0, m.index).trimEnd();
+    const word = m[1]!.toLowerCase();
+    if (word === 'implicit' || word === 'rune' || word === 'enchant') kind = word;
+    else if (word !== 'scourge') flags.push(word as Flag);
   }
+  return { text, flags, ...(kind ? { kind } : {}) };
 }
 
 /**
@@ -128,16 +139,18 @@ function annotation(line: string): Annotated {
  */
 function readMods(section: readonly string[]): ParsedMod[] {
   const mods: ParsedMod[] = [];
-  let open: { side?: 'prefix' | 'suffix'; tierName?: string; kind?: ModKind; lines: string[] } | undefined;
+  let open: { side?: 'prefix' | 'suffix'; tierName?: string; kind?: ModKind; flags: string[]; lines: string[] } | undefined;
 
   const close = () => {
-    if (!open || open.lines.length === 0) return;
-    const flags = open.lines.map(annotation);
+    if (!open || open.lines.length === 0) { open = undefined; return; }
+    const read = open.lines.map(annotation);
+    const said = new Set<string>([...open.flags, ...read.flatMap((r) => r.flags)]);
     mods.push({
-      lines: flags.map((f) => stripRangeHint(f.text)),
-      kind: open.kind ?? flags.find((f) => f.kind)?.kind ?? 'explicit',
-      fractured: flags.some((f) => f.flag === 'fractured'),
-      desecrated: flags.some((f) => f.flag === 'desecrated'),
+      lines: read.map((r) => stripRangeHint(r.text)),
+      kind: open.kind ?? read.find((r) => r.kind)?.kind ?? 'explicit',
+      fractured: said.has('fractured'),
+      desecrated: said.has('desecrated'),
+      ...(said.has('crafted') ? { crafted: true as const } : {}),
       ...(open.side ? { side: open.side } : {}),
       ...(open.tierName ? { tierName: open.tierName } : {}),
     });
@@ -146,20 +159,23 @@ function readMods(section: readonly string[]): ParsedMod[] {
 
   for (const line of section) {
     const g = GROUP.exec(line);
-    if (g) {
+    if (g || BRACES.test(line)) {
       close();
-      const word = g[1]!.toLowerCase();
+      const words = (g?.[1] ?? '').toLowerCase().split(' ');
+      const side = words.find((w): w is 'prefix' | 'suffix' => w === 'prefix' || w === 'suffix');
+      const kind = words.find((w): w is ModKind => w === 'implicit' || w === 'rune' || w === 'enchant');
       open = {
         lines: [],
-        ...(word === 'prefix' || word === 'suffix' ? { side: word } : {}),
-        ...(g[2] ? { tierName: g[2] } : {}),
-        ...(word === 'implicit' ? { kind: 'implicit' as const } : {}),
+        flags: words,
+        ...(side ? { side } : {}),
+        ...(g?.[2] ? { tierName: g[2] } : {}),
+        ...(kind ? { kind } : {}),
       };
       continue;
     }
     if (open) { open.lines.push(line); continue; }
     // No header: one line, one modifier.
-    open = { lines: [line] };
+    open = { lines: [line], flags: [] };
     close();
   }
   close();
@@ -197,13 +213,13 @@ export function parseItemText(text: string): ParsedItem | null {
 
   let itemLevel: number | undefined;
   let quality: number | undefined;
-  let corrupted = false;
+  const flags: string[] = [];
   const mods: ParsedMod[] = [];
   let advanced = false;
 
   for (const section of sections.slice(1)) {
     if (section.every((l) => FLAGS.has(l.trim()) || /^Note:/.test(l))) {
-      if (section.some((l) => l.trim() === 'Corrupted')) corrupted = true;
+      flags.push(...section.map((l) => l.trim()));
       continue;
     }
     if (section.every((l) => PROPERTY.test(l))) {
@@ -225,7 +241,8 @@ export function parseItemText(text: string): ParsedItem | null {
     nameLines,
     ...(itemLevel === undefined ? {} : { itemLevel }),
     ...(quality === undefined ? {} : { quality }),
-    corrupted,
+    corrupted: flags.some((f) => f === 'Corrupted' || f === 'Twice Corrupted'),
+    flags,
     mods,
     advanced,
   };

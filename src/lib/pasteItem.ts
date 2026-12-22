@@ -88,6 +88,14 @@ export interface PasteReading {
   readonly problems: readonly string[];
 }
 
+/** The other flags that end a craft. A Mirrored or Sanctified item takes no more currency (poe2wiki, read 2026-12-22). */
+const LOCKED: readonly (readonly [flag: string, why: string])[] = [
+  ['Mirrored', 'This item is Mirrored, so no currency can modify it.'],
+  ['Sanctified', 'This item is Sanctified, so no currency can modify it further.'],
+  ['Unmodifiable', 'This item is Unmodifiable.'],
+  ['Unidentified', 'This item is Unidentified, so its modifiers are not in the text. Identify it, then paste it again.'],
+];
+
 const keyOf = (lines: readonly string[]): string => lines.join('\n');
 
 /** Engine tiers run worst-first; every picker in the app runs best-first from 1. One copy of that
@@ -162,6 +170,7 @@ export function readPastedItem(
       : `“${baseName}” is not a base in the ${data.patch} data. It may be from a newer patch.`);
   }
   if (parsed.corrupted) problems.push('This item is Corrupted, so no currency can modify it further.');
+  for (const [flag, why] of LOCKED) if (parsed.flags.includes(flag)) problems.push(why);
 
   const explicit = parsed.mods.filter((m) => m.kind === 'explicit');
   const skipped = (['implicit', 'rune', 'enchant'] as const)
@@ -171,12 +180,13 @@ export function readPastedItem(
   const rows: PasteRow[] = [];
   const unresolved: string[] = [];
   if (base) {
-    const opts = parsed.itemLevel === undefined ? {} : { level: parsed.itemLevel };
+    const crafted = new Set(explicit.filter((m) => m.crafted).flatMap((m) => m.lines));
+    const opts = { crafted, ...(parsed.itemLevel === undefined ? {} : { level: parsed.itemLevel }) };
     if (parsed.advanced) {
       // The braces already say which lines belong together, so each modifier is its own question and
       // the grouping never is.
       for (const mod of explicit) {
-        const r = resolveMods(data, base, mod.lines, opts);
+        const r = resolveMods(data, base, mod.lines, { ...opts, ...(mod.side ? { side: mod.side } : {}) });
         for (const line of r.resolved) rows.push(toRow(data, line, [mod], choices));
         for (const u of r.unresolved) unresolved.push(u.line);
       }

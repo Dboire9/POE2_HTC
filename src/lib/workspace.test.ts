@@ -691,3 +691,39 @@ describe('URL codec — free slots', () => {
     expect(out.workspace.item.spare).toEqual({ prefixes: 0, suffixes: 0 });
   });
 });
+
+describe('what an older build saved', () => {
+  it('drops and reports a modifier that is gone from a base that stayed', () => {
+    const ws = filled();
+    const old: Workspace = { ...ws, lab: { ...ws.lab, targets: [...ws.lab.targets, { modId: 'Wands/Removed', tierDisplay: 1 }] } };
+    const out = migrateWorkspace(old, data)!;
+    expect(out.workspace.lab.targets.map((t) => t.modId)).toEqual([P[0], S[0]]);
+    expect(out.dropped).toContain('Wands/Removed');
+    expect(migrateWorkspace(ws, data)).toBeNull();
+  });
+
+  /** One field of the wrong shape used to end every load in "Something went wrong". */
+  it('starts whatever shape is saved, keeping what reads', async () => {
+    const saved = {
+      mode: 'constructor',
+      lab: { baseId: 'Wands', level: '82', targets: null, fractured: 5, pinned: {}, budget: 5, spare: null, runes: null },
+      item: { baseId: 'Wands', prefixes: null, suffixes: [{ modId: S[0], tierDisplay: 2 }, { modId: 3 }, null], target: 'abc' },
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    vi.resetModules();
+    const fresh = (await import('./workspace')).getWorkspace();
+    expect(fresh.mode).toBe('plan');
+    expect(fresh.lab).toEqual({ ...defaultWorkspace().lab, baseId: 'Wands' });
+    expect(fresh.item).toEqual({ ...defaultWorkspace().item, baseId: 'Wands', suffixes: [{ modId: S[0], tierDisplay: 2 }] });
+    localStorage.clear();
+  });
+
+  it('reads a link’s unknown tab and broken tier as the defaults', () => {
+    const wire = JSON.parse(atob(encodeWorkspace(filled()).replace(/-/g, '+').replace(/_/g, '/'))) as { m: string; l: { t: unknown[][] } };
+    wire.m = 'constructor';
+    wire.l.t[0]![1] = 1.5;
+    const out = decodeWorkspace(btoa(JSON.stringify(wire)), data)!;
+    expect(out.workspace.mode).toBe('plan');
+    expect(out.workspace.lab.targets[0]!.tierDisplay).toBe(1);
+  });
+});

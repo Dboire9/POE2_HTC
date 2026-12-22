@@ -1,3 +1,4 @@
+import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import React, { useMemo, useState } from 'react';
 import {
   listBases, listMods, listDesecrated, listPerfectEssences, bossOmenAllowed, isRollable,
@@ -421,22 +422,21 @@ export function useLabCraft(engine: Engine | null) {
    */
   const jobFor = (c: CraftFields, effortId: string, on: LabBasis = basis): LabRun => {
     const fromItem = c.fractured.size > 0;
-    const b = Number(budget);
+    const b = parsePrice(budget) ?? 0;
     // Budget and Base cost are typed in exalts, which mean nothing on the found sheet: neither reaches
     // a found solve (which would ignore a budget anyway, and read a base cost as a weight).
-    const hasBudget = !on.found && budget.trim() !== '' && Number.isFinite(b) && b > 0;
+    const hasBudget = !on.found && b > 0;
     const want: AltTargetInput[] = c.targets.map((t) => (c.pinned.has(t.modId) ? { ...t, pinned: true } : t));
     // A blank field means "no opinion", which is NOT the same as zero — it defers to the app's default.
     // 0 typed explicitly is a real answer (bases are free) and must reach the solver as one, so the
-    // test is on the string being non-empty, not on the number being truthy.
-    const bc = Number(baseCost);
-    const hasBaseCost = !on.found && baseCost.trim() !== '' && Number.isFinite(bc) && bc >= 0;
+    // test is on what was read, not on the number being truthy.
+    const bc = parsePrice(baseCost);
     const req: SolveRequest = {
       kind: 'lab',
       from: fromItem ? { item: carvedItem(c) } : { baseId: c.baseId, level: c.level },
       targets: c.targets,
       ...(hasBudget ? { budget: b, want } : {}),
-      ...(hasBaseCost ? { baseCost: bc } : {}),
+      ...(!on.found && bc !== undefined ? { baseCost: bc } : {}),
       effort: limitsFor(effortId),
       ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
       ...(c.runes.length > 0 ? { runes: c.runes } : {}),
@@ -501,7 +501,9 @@ export function useLabCraft(engine: Engine | null) {
     run(jobFor(solved.craft, solved.effortId, on));
   };
 
-  const canCompute = targets.length > 0 && !runner.computing && !essenceFractureConflict;
+  // A Budget or Base cost that does not read as a price would be dropped in silence, so it holds the button.
+  const canCompute = targets.length > 0 && !runner.computing && !essenceFractureConflict
+    && (basis.found || (!unreadPrice(budget) && !(fractured.size === 0 && unreadPrice(baseCost))));
   // The same test as the Item tab's: a true cost on screen to read instead of the routes.
   const trueCostAnswered = markov !== null && markov.applicable && markov.feasible;
   const onPickTier = (modId: string, t: number) => setPickTier((p) => ({ ...p, [modId]: t }));

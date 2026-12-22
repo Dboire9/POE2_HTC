@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { lazy, useState } from 'react';
 import { Toaster } from './components/ui/toaster';
 import EngineLab from './features/engine/EngineLab';
 import ReportProblem, { DISCORD_URL, PANEL_ID } from './features/engine/ReportProblem';
@@ -12,6 +12,7 @@ import WhatNext, { WHAT_NEXT_PANEL_ID } from './features/engine/WhatNext';
 import { version } from '../package.json';
 import { useIsGuide } from './lib/guideRoute';
 import LeagueNotice from './features/engine/LeagueNotice';
+import LazyPart from './features/engine/LazyPart';
 import notices from '../data/notice.json';
 
 // The guide is ~30 kB of prose that most visits never open, and the entry chunk is the thing
@@ -132,9 +133,9 @@ export default function App() {
         <LeagueNotice />
         <LeagueNotice notice={notices.update} />
         {showGuide && (
-          <Suspense fallback={<p className="text-xs text-muted-foreground">Loading the guide…</p>}>
+          <LazyPart name="the guide" loading={<p className="text-xs text-muted-foreground">Loading the guide…</p>}>
             <GuidePage />
-          </Suspense>
+          </LazyPart>
         )}
         {/* HIDDEN, never unmounted. A computed plan and an in-flight Web Worker solve live in
             EngineLab's state, so unmounting it to show the guide would throw away a solve that may

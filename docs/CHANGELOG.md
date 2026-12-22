@@ -80,6 +80,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   free suffix, and Dexterity (its alternative) at a low tier read as 569 ex away from finished; it is finished.
 - **Adding an Essence as an alternative no longer raises the cost.** It stopped the plan from using the cheaper
   Essence that gives the slot's other modifier: a Bow's Physical Damage went from 32 to 39 ex.
+- **An advanced paste (Ctrl+Alt+C) with a desecrated, fractured or crafted modifier is read right.** Its header was
+  not recognised, so that modifier joined the one above it and both were marked desecrated and fractured.
+- **A paste uses everything the text says.** A line marked (crafted) is read as the Essence's modifier, and a header
+  that names the side is no longer asked about.
+- **A Mirrored, Sanctified, Unmodifiable or Unidentified item is refused with its reason** instead of being loaded.
+- **A saved craft holding a modifier the game removed opens again**, without it and with a note. It used to answer
+  every solve with "unknown mod id" until Reset.
+- **Budget and Base cost read "0,5" as a half.** A value that is not a price is marked, and Find plans waits.
+- **"1.250,5" is read as 1,250.5** in every price box. It was read as 1.2505.
+- **An open tab survives a site update.** Opening the guide or the Tablets tab after one replaced the whole app with
+  "Something went wrong"; it now says to reload, and everything else stays.
+- **The site opens with browser storage blocked or full.** The page stayed blank.
 
 ### Removed
 

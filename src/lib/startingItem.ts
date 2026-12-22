@@ -168,11 +168,19 @@ export function bestStart(rows: readonly StartOption[]): PricedStart | undefined
  *
  * A comma is a decimal point too: a French or German keyboard types "0,5" for half a divine, and the
  * browser's number box silently dropped the comma and read "05", ten times the price (reported
- * 2026-09-11). When the text also has a dot, its commas are thousands separators ("1,250.5"). Spaces go,
+ * 2026-09-11). When the text has both, the LAST one is the decimal point and the other must group thousands:
+ * "1,250.5" and the German "1.250,5" are one number (the second read as 1.2505 until 2026-12-22). Spaces go,
  * French thousands included ("1 250"). Anything else is left unread for the panel to mark, never guessed.
  */
 export function parsePrice(text: string): number | undefined {
   const s = text.replace(/\s/g, '');
-  const plain = s.includes('.') ? s.replace(/,/g, '') : s.replace(',', '.');
-  return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : undefined;
+  const plain = /^\d{1,3}(,\d{3})+\.\d*$/.test(s) ? s.replace(/,/g, '')
+    : /^\d{1,3}(\.\d{3})+,\d*$/.test(s) ? s.replace(/\./g, '').replace(',', '.')
+    : s.includes('.') ? s : s.replace(',', '.');
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(plain)) return undefined;
+  const n = Number(plain);
+  return Number.isFinite(n) ? n : undefined;
 }
+
+/** Whether a price box holds text that is not a price. Blank is not: it means "no opinion". */
+export const unreadPrice = (text: string): boolean => text.trim() !== '' && parsePrice(text) === undefined;

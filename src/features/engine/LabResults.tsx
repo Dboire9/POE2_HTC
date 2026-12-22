@@ -2,6 +2,7 @@ import React from 'react';
 import { Card } from '../../components/ui/card';
 import { priceBasis } from '../../lib/engine';
 import { EFFORT_PRESETS, isTopEffort, useEffort } from '../../lib/searchEffort';
+import { parsePrice } from '../../lib/startingItem';
 import AppUpdatedNotice from './AppUpdatedNotice';
 import FrontierView from './FrontierView';
 import RoutesToggle from './RoutesToggle';
@@ -81,7 +82,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     ? { data: engine.data, baseId: solvedFor.baseId, modIds: solvedFor.targets.map((t) => t.modId) }
     : undefined;
   // The Budget as typed, read against the spread of what a craft costs — blank or unreadable is none.
-  const budgetEx = budget.trim() !== '' && Number(budget) > 0 ? Number(budget) : undefined;
+  const budgetEx = parsePrice(budget) || undefined;
   return (
     <>
       {/* "Cannot craft this target" asserted about the GAME over a message that may only describe a

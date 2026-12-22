@@ -248,7 +248,7 @@ describe('a starter recipe, loaded', () => {
     expect(sw().getByRole('button', { name: 'Counted in what drops' })).toHaveAttribute('aria-pressed', 'true');
 
     // Budget and Base cost are in exalts, which a craft counted in what drops does not read: not shown.
-    const exaltFields = () => [/^Budget/, /^Base cost/].map((name) => screen.queryByRole('spinbutton', { name }));
+    const exaltFields = () => [/^Budget/, /^Base cost/].map((name) => screen.queryByRole('textbox', { name }));
     expect(exaltFields()).toEqual([null, null]);
 
     await user.click(sw().getByRole('button', { name: 'Priced on the trade market' }));

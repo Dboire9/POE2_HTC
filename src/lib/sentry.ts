@@ -55,7 +55,9 @@ export function initSentry(): void {
 
       integrations: [
         Sentry.browserTracingIntegration(),
-        Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false }),
+        // No compression: the SDK does it in a worker made from a `blob:` URL, which the site's CSP
+        // (`worker-src 'self'`, vercel.json) does not allow. A slightly bigger upload keeps the policy tight.
+        Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false, useCompression: false }),
       ],
     });
 

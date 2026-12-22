@@ -9,7 +9,11 @@ import CurrencyExclusions from './CurrencyExclusions';
 import BaseSelect, { BaseOddsHint } from './BaseSelect';
 import ModColumn from './ModColumn';
 import { selectCls } from './ui';
+import { unreadPrice } from '../../lib/startingItem';
 import type { LabCraft } from './useLabCraft';
+
+/** A price box whose text is not a price: marked, and Find plans waits (`canCompute`). */
+const UNREAD = 'border-amber-500';
 
 /** The Plan tab's first card: the base, what the craft may spend, the Compute button, and the mod picker. */
 const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
@@ -44,9 +48,9 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               </InfoTip>
             </span>
             <input
-              id="lab-budget" type="number" min={0} step="any" value={budget} placeholder="ex"
-              onChange={(e) => setBudget(e.target.value)}
-              className={`${selectCls} w-28`}
+              id="lab-budget" type="text" inputMode="decimal" value={budget} placeholder="ex"
+              onChange={(e) => setBudget(e.target.value)} aria-invalid={unreadPrice(budget)}
+              className={`${selectCls} w-28 ${unreadPrice(budget) ? UNREAD : ''}`}
             />
           </div>
         )}
@@ -63,9 +67,9 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               </InfoTip>
             </span>
             <input
-              id="lab-base-cost" type="number" min={0} step="any" value={baseCost} placeholder="0"
-              onChange={(e) => setBaseCost(e.target.value)}
-              className={`${selectCls} w-28`}
+              id="lab-base-cost" type="text" inputMode="decimal" value={baseCost} placeholder="0"
+              onChange={(e) => setBaseCost(e.target.value)} aria-invalid={unreadPrice(baseCost)}
+              className={`${selectCls} w-28 ${unreadPrice(baseCost) ? UNREAD : ''}`}
             />
           </div>
         )}

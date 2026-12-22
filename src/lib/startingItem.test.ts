@@ -159,9 +159,11 @@ describe('parsePrice', () => {
     expect(parsePrice(' 1 250 ')).toBe(1250);
     expect(parsePrice('1 250')).toBe(1250);
     expect(parsePrice('1,250.5')).toBe(1250.5);
+    expect(parsePrice('1.250,5')).toBe(1250.5); // German: read as 1.2505 before
+    expect(parsePrice('1.250.000,5')).toBe(1250000.5);
   });
 
   it('reads nothing it would have to guess at', () => {
-    for (const t of ['', '  ', 'abc', '-3', '1,2,3', '1.2.3', '5 div', '1e3']) expect(parsePrice(t)).toBeUndefined();
+    for (const t of ['', '  ', 'abc', '-3', '1,2,3', '1.2.3', '5 div', '1e3', '1,25.5', '1.25,5', '9'.repeat(400)]) expect(parsePrice(t)).toBeUndefined();
   });
 });

@@ -105,6 +105,10 @@ describe('what it will not let you craft', () => {
     expect(r.problems.join(' ')).toMatch(/Corrupted/);
   });
 
+  it.each(['Mirrored', 'Sanctified', 'Unmodifiable', 'Unidentified'])('refuses an item that is %s', (flag) => {
+    expect(read(`${item('+219 to Armour')}\n--------\n${flag}`)!.problems.join(' ')).toMatch(new RegExp(flag));
+  });
+
   /** A base the shipped data has no row for. Saying so beats planning against whichever row happened
    *  to match. (This used to be a real Obliterator Bow — a Karui bow the data had all along, unread until
    *  the pipeline named base-type twins — so the base is invented now.) */
@@ -197,5 +201,29 @@ describe('a Sanctified modifier', () => {
       'Item Class: Rings\nRarity: Rare\nX Y\nGold Ring'))!;
     expect(r.rows[0]!.sanctified).toBe(false);
     expect(r.rows[0]!.tierDisplay).toBe(1);
+  });
+});
+
+describe('what the text says outright', () => {
+  const ring = 'Item Class: Rings\nRarity: Rare\nX\nGold Ring';
+
+  it('reads a (crafted) line as the Essence’s modifier, not its rolled twin', () => {
+    expect(read(item('+33% to Fire Resistance', ring))!.rows[0]!.modId).toBe('Rings/FireResistance');
+    expect(read(item('+33% to Fire Resistance (crafted)', ring))!.rows[0]!.modId).toBe('Rings/Essence_FireResistance');
+  });
+
+  it('takes the side an advanced header states, and asks nothing it already answers', () => {
+    const rarity = (side: string) =>
+      read(item(`{ ${side} Modifier "x" (Tier: 1) }\n16% increased Rarity of Items found`))!.rows[0]!;
+    expect(rarity('Prefix').modIds).toEqual(['Helmets_str/ItemFoundRarityIncreasePrefix']);
+    expect(rarity('Suffix').modIds.every((id) => data.mods.get(id)!.type === 'suffix')).toBe(true);
+  });
+
+  it('keeps a desecrated modifier apart from the one above it', () => {
+    const r = read(item([
+      '{ Prefix Modifier "x" (Tier: 3) }', '+40 to maximum Mana',
+      '{ Desecrated Suffix Modifier "y" (Tier: 3) }', '+33% to Fire Resistance (desecrated)',
+    ].join('\n'), ring))!;
+    expect(r.rows.map((x) => [x.modId, x.desecrated])).toEqual([['Rings/IncreasedMana', false], ['Rings/FireResistance', true]]);
   });
 });

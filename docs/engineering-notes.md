@@ -888,6 +888,14 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   the label — but it also means a test written against a single-tier mod exercises none of this, which
   is how two of these tests were vacuous until mutation testing said so.
 
+- **An advanced header names more than the side** (2026-12-22): `{ Desecrated Suffix Modifier … }`, `Fractured`,
+  `Crafted`. The parser wanted exactly one word before "Modifier", so such a header fell into the group above and
+  its flags spread over the whole of it. Any `{ … }` line now ends the group, known or not. The format is Exiled
+  Exchange 2's reading, not a live paste of ours: **if a real one differs, fix `GROUP`, not the caller**.
+- **`(crafted)` is evidence** (2026-12-22): 361 Essence modifiers print exactly as their rolled twin, and
+  `resolveMods` prefers the rolled one. The mark, and the side an advanced header states, narrow the candidates
+  first; when nothing agrees with them the plain reading stands.
+
 ## The MDP solver (true expected cost)
 
 `packages/optimizer/src/markov*.ts`. The model first, then what makes it fast, then how its answers are read.

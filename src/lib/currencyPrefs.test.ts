@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
@@ -191,5 +191,15 @@ describe('persistence', () => {
   // key lives under a prefix that wipe preserves.
   it('is stored under the preserved prefs prefix', () => {
     expect(STORAGE_KEY.startsWith('poe2htc.')).toBe(true);
+  });
+});
+
+describe('exclusions saved in another shape', () => {
+  it('leave out what does not read, instead of failing every load', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ omens: null, chaos: {}, annul: { only: [3] }, exalt: { only: ['perfect'] } }));
+    vi.resetModules();
+    const fresh = await import('./currencyPrefs');
+    expect(fresh.getExclusions()).toEqual({ exalt: { only: ['perfect'] } });
+    localStorage.clear();
   });
 });

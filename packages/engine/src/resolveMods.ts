@@ -1,5 +1,6 @@
 import type { ItemBase, Mod, PatchData } from './types.ts';
 import { resolveMod } from './pool.ts';
+import { isEssenceMod } from './probability.ts';
 // The tier half is shared with `statLookup`, which finds the same mods a different way. One copy, so
 // the two can never disagree about which tier a roll came from.
 import { tierFit, type TierFit } from './tierFit.ts';
@@ -110,6 +111,13 @@ export interface ResolveOptions {
    * tiers of one mod share a value it is the only thing that can. Omit and every tier is allowed.
    */
   readonly level?: number;
+  /** The side the text states (an advanced paste). A mod of the other side is only read when nothing else fits. */
+  readonly side?: 'prefix' | 'suffix';
+  /**
+   * The printed lines marked `(crafted)`, as in `lines`: an Essence, Perfect Essence or Alloy gave them. The mark
+   * is what tells an Essence's modifier from its rolled twin, which prints the same words and numbers.
+   */
+  readonly crafted?: ReadonlySet<string>;
 }
 
 /**
@@ -273,6 +281,11 @@ export function resolveMods(
   });
   const rows = lines.map((l) => l.trim()).filter((l) => l.length > 0);
 
+  /** Whether `mod` agrees with what the text says outright: its side, and the `(crafted)` mark. */
+  const said = (mod: Mod, window: readonly string[]): boolean =>
+    (opts.side === undefined || mod.type === opts.side)
+    && (!window.every((l) => opts.crafted?.has(l)) || isEssenceMod(mod));
+
   const resolved: ResolvedLine[] = [];
   const unresolved: UnresolvedLine[] = [];
   for (let i = 0; i < rows.length;) {
@@ -280,11 +293,13 @@ export function resolveMods(
     // Longest window first, so a hybrid roll is read as the one mod it is rather than as its first
     // line plus a stray.
     for (let n = Math.min(MAX_WINDOW, rows.length - i); n >= 1 && taken === 0; n--) {
-      const row = one(cands, rows.slice(i, i + n), opts.level, byId);
+      const window = rows.slice(i, i + n);
+      const row = one(cands.filter((c) => said(c.mod, window)), window, opts.level, byId) ?? one(cands, window, opts.level, byId);
       if (!row) continue;
       // Does the split reading work too? Only then is the grouping a real question, and the caller
       // has to be told rather than handed the longer match as though it were the only one.
-      const split = n > 1 ? row.lines.map((l) => one(cands, [l], opts.level, byId)) : [];
+      const split = n > 1 ? row.lines.map((l) => one(cands.filter((c) => said(c.mod, [l])), [l], opts.level, byId)
+        ?? one(cands, [l], opts.level, byId)) : [];
       const alternative = split.length > 1 && split.every((x) => x !== undefined) ? split : undefined;
       resolved.push(alternative ? { ...row, alternative } : row);
       taken = n;

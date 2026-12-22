@@ -206,7 +206,10 @@ function read(): Exclusions {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_EXCLUSIONS;
     const parsed: unknown = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as Exclusions) : {};
+    if (!parsed || typeof parsed !== 'object') return {};
+    // An entry of another shape would throw in `toExcludedKeys` on every load: leave it out.
+    return Object.fromEntries(Object.entries(parsed as Record<string, { only?: unknown } | null>)
+      .filter(([, v]) => Array.isArray(v?.only) && v.only.every((x) => typeof x === 'string'))) as Exclusions;
   } catch {
     return {}; // unreadable or unavailable storage must not stop the app from planning
   }

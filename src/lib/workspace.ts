@@ -146,7 +146,7 @@ const MODE_OF: Readonly<Record<WireMode, Mode>> = { p: 'plan', i: 'item', t: 'ta
 
 /** A stranger's `m`. Anything unrecognised opens the tab a first-time visitor gets, never throws. */
 const modeOf = (m: unknown): Mode =>
-  (typeof m === 'string' && m in MODE_OF ? MODE_OF[m as WireMode] : 'plan');
+  (typeof m === 'string' && Object.keys(MODE_OF).includes(m) ? MODE_OF[m as WireMode] : 'plan');
 
 /** `[modId, tierDisplay, slot?]`. The third element is present only on a target that has alternatives,
  *  which is what keeps a slot-free workspace byte-identical to what version 1 always wrote. */
@@ -246,7 +246,7 @@ const clampText = (v: unknown): string => (typeof v === 'string' ? v : '');
  * Math.min/Math.max that clamp it, so the craft plans against a garbage tier index instead of
  * failing. 1 is the tier `addTarget` defaults to, i.e. "best", the same as adding the mod by hand.
  */
-const clampTier = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 1);
+const clampTier = (v: unknown): number => (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v < 100 ? v : 1);
 
 /** A slot id is an opaque grouping key — only equality matters — so any non-integer is simply "no
  *  slot", which degrades a shared alternative into an ordinary target rather than into a crash. */
@@ -553,13 +553,29 @@ export function renamedNote(renamed: readonly (readonly [string, string])[], dat
  * workspace through the same door a share link uses (`encodeWorkspace` then `decodeWorkspace`, which is what
  * "one encoding serves both" is for), so a renamed base is carried to its successor, a base with none is
  * cleared, and every modifier the new data lacks is dropped and reported rather than quietly kept.
- * A workspace whose bases all exist is left exactly as it was.
+ * The same holds for a modifier that is gone from a base that stayed (100 of them, 0.5.0 -> 1.0.0): it drew no
+ * row, and every solve ended in "unknown mod id" until Reset. A workspace whose bases and modifiers all exist
+ * is left exactly as it was.
  */
 export function migrateWorkspace(ws: Workspace, data: PatchData): DecodeResult | null {
   // Data with no bases at all is a failed load, and nothing to validate against: leave the work alone.
   if (data.bases.size === 0) return null;
   const stale = [ws.lab.baseId, ws.item.baseId].some((id) => id !== '' && !data.bases.has(id));
-  return stale ? decodeWorkspace(encodeWorkspace(ws), data) : null;
+  if (stale) return decodeWorkspace(encodeWorkspace(ws), data);
+  // Every base stands: take out what is gone and touch nothing else (a link carries less than the browser keeps:
+  // not which held modifier a Desecration placed).
+  const dropped = new Set<string>();
+  const known = (id: string): boolean => data.mods.has(id) || (dropped.add(id), false);
+  const still = <M extends { readonly modId: string }>(list: readonly M[]): M[] => list.filter((m) => known(m.modId));
+  const { lab, item } = ws;
+  const workspace: Workspace = {
+    ...ws,
+    lab: {
+      ...lab, targets: still(lab.targets), fractured: new Set([...lab.fractured].filter(known)), pinned: new Set([...lab.pinned].filter(known)),
+    },
+    item: { ...item, prefixes: still(item.prefixes), suffixes: still(item.suffixes), target: still(item.target) },
+  };
+  return dropped.size > 0 ? { workspace, dropped: [...dropped], renamed: [] } : null;
 }
 
 // ── Store ─────────────────────────────────────────────────────────────────────
@@ -580,18 +596,49 @@ function persist(ws: Workspace): void {
   }
 }
 
+/**
+ * `saved` over `base`, field by field, keeping only what has the default's shape: a list stays a list, a number a
+ * number. One wrong field used to take the whole app down on every load, with nothing on screen to clear it.
+ */
+function shaped<T extends object>(base: T, saved: unknown): T {
+  if (typeof saved !== 'object' || saved === null) return base;
+  const from = saved as Record<string, unknown>;
+  const out = { ...base } as Record<string, unknown>;
+  for (const [k, d] of Object.entries(base)) {
+    const v = from[k];
+    if (Array.isArray(d)) { if (Array.isArray(v)) out[k] = v; }
+    else if (d !== null && typeof d === 'object') out[k] = shaped(d as object, v);
+    else if (typeof v === typeof d && (typeof v !== 'number' || Number.isFinite(v))) out[k] = v;
+  }
+  return out as T;
+}
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+/** The entries of a saved list of modifiers that are modifiers: an id, and a tier. */
+const mods = <M extends { readonly modId: string }>(list: readonly M[]): M[] => (list as readonly unknown[]).filter((m): m is M =>
+  typeof m === 'object' && m !== null && typeof (m as TargetInput).modId === 'string' && Number.isInteger((m as TargetInput).tierDisplay));
+
 function load(): Workspace {
   const d = defaultWorkspace();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return d;
-    const p = JSON.parse(raw) as Workspace & { lab: { fractured: string[]; pinned: string[] } };
+    const p = JSON.parse(raw) as { mode?: unknown; lab?: { fractured?: unknown; pinned?: unknown }; item?: unknown } | null;
+    // The two Sets are saved as lists, so they are read apart from the rest.
+    const { fractured: _f, pinned: _p, ...labBase } = d.lab;
+    const lab = shaped(labBase, p?.lab);
+    const item = shaped(d.item, p?.item);
     return {
-      ...d, ...p,
       // A tab this build no longer has (Streamer gear's `gear`, removed 2026-12-21) opens the default one.
-      mode: typeof p.mode === 'string' && Object.values(WIRE_MODE).includes(WIRE_MODE[p.mode]) ? p.mode : d.mode,
-      lab: { ...d.lab, ...p.lab, fractured: new Set(p.lab?.fractured ?? []), pinned: new Set(p.lab?.pinned ?? []) },
-      item: { ...d.item, ...p.item },
+      mode: typeof p?.mode === 'string' && Object.keys(WIRE_MODE).includes(p.mode) ? p.mode as Mode : d.mode,
+      lab: {
+        ...lab, targets: mods(lab.targets), runes: strings(lab.runes),
+        fractured: new Set(strings(p?.lab?.fractured)), pinned: new Set(strings(p?.lab?.pinned)),
+      },
+      item: {
+        ...item, prefixes: mods(item.prefixes), suffixes: mods(item.suffixes), target: mods(item.target), runes: strings(item.runes),
+        rarity: item.rarity === 'magic' ? 'magic' : 'rare', subMode: item.subMode === 'plan' ? 'plan' : 'check',
+      },
     };
   } catch {
     return d; // a corrupt or half-written entry must not stop the app from starting

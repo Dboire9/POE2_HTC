@@ -846,11 +846,26 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     expect(screen.queryByRole('button', { name: 'Play it out' })).toBeNull();
   });
 
+  it('reads “0,5” as a half, and holds Find plans on a Budget that is not a price', async () => {
+    mocks.optimizeItemMarkov.mockReturnValue(played);
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(addButton('Normal Prefix'));
+    const box = screen.getByRole('textbox', { name: /Budget/ });
+    await user.type(box, '5 div');
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('button', { name: /Find plans/i })).toBeDisabled();
+    await user.clear(box);
+    await user.type(box, '0,5');
+    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    expect(await screen.findByText(/Your budget of/)).toHaveTextContent('Your budget of 0.5 ex');
+  });
+
   it('reads the Budget against the spread, and a price typed for the item against all of it', async () => {
     mocks.optimizeItemMarkov.mockReturnValue(played);
     const user = userEvent.setup();
     await loaded();
-    await user.type(screen.getByRole('spinbutton', { name: /Budget/ }), '501');
+    await user.type(screen.getByRole('textbox', { name: /Budget/ }), '501');
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find plans/i }));
     // 501 ex covers the crafts up to the 50th percentile, the base included.

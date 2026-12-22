@@ -262,3 +262,44 @@ describe('clipboard text through to mod ids', () => {
     }
   });
 });
+
+describe('headers that say where a modifier came from', () => {
+  const ADV = [
+    'Item Class: Rings', 'Rarity: Rare', 'X', 'Gold Ring', '--------', 'Item Level: 82', '--------',
+    '{ Prefix Modifier "Fine" (Tier: 3) — Mana }', '+40(35-44) to maximum Mana',
+    '{ Desecrated Suffix Modifier "of Kurgal" (Tier: 1) }', '+20% to Fire Resistance (desecrated)',
+    '{ Fractured Prefix Modifier "Hale" (Tier: 5) }', '+30 to maximum Life (fractured)',
+    '{ Crafted Suffix Modifier "of X" (Tier: 2) }', '-14(-17--10)% to Cold Resistance (crafted)',
+    '{ Something New }', 'A line of its own',
+  ].join('\n');
+
+  it('reads the side, and gives each modifier its own flags', () => {
+    const { mods } = parseItemText(ADV)!;
+    expect(mods.map((m) => [m.lines.join(), m.side, m.desecrated, m.fractured, m.crafted === true])).toEqual([
+      ['+40 to maximum Mana', 'prefix', false, false, false],
+      ['+20% to Fire Resistance', 'suffix', true, false, false],
+      ['+30 to maximum Life', 'prefix', false, true, false],
+      ['-14% to Cold Resistance', 'suffix', false, false, true],
+      ['A line of its own', undefined, false, false, false],
+    ]);
+  });
+
+  it('takes the flag from the header alone, and two annotations on one line', () => {
+    expect(parseItemText(ADV.replace(' (desecrated)', ''))!.mods[1]!.desecrated).toBe(true);
+    const both = parseItemText('Rarity: Rare\nX\nGold Ring\n--------\n+30 to maximum Life (desecrated) (fractured)')!.mods[0]!;
+    expect([both.lines[0], both.desecrated, both.fractured]).toEqual(['+30 to maximum Life', true, true]);
+  });
+
+  it('reads the flag section, twice corrupted included', () => {
+    const flagged = (f: string) => parseItemText(`Rarity: Rare\nX\nGold Ring\n--------\n+30 to maximum Life\n--------\n${f}`)!;
+    expect(flagged('Twice Corrupted').corrupted).toBe(true);
+    expect(flagged('Mirrored').flags).toEqual(['Mirrored']);
+    expect(flagged('Sanctified').mods).toHaveLength(1);
+  });
+
+  it('refuses a wall of text at once', () => {
+    const t0 = performance.now();
+    for (const c of [' ', '1', '{ a ']) parseItemText(`Rarity: Rare\nX\n--------\n${c.repeat(60_000)}x`);
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+});

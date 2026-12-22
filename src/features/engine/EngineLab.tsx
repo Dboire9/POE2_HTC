@@ -1,9 +1,10 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { lazy, useEffect } from 'react';
 import { Card } from '../../components/ui/card';
 import { Spinner } from '../../components/ui/spinner';
 import { decodeWorkspace, getWorkspace, renamedNote, setWorkspace, useMode } from '../../lib/workspace';
 import { toast } from 'sonner';
 import ItemActions from './ItemActions';
+import LazyPart from './LazyPart';
 import WorkerBlockedNotice from './WorkerBlockedNotice';
 // Lazy, like the guide: the Tablets tab brings its own data (weights, trade ids, the curated list) and
 // a player who never opens it should not download them.
@@ -130,7 +131,7 @@ const EngineLab: React.FC = () => {
       </div>
 
       {mode === 'item' ? <ItemActions />
-        : mode === 'tablets' ? <Suspense fallback={<Spinner />}><TabletsTab /></Suspense>
+        : mode === 'tablets' ? <LazyPart name="the Tablets tab" loading={<Spinner />}><TabletsTab /></LazyPart>
         : (<>
           {/* The ready crafts first: a first visit should get an answer in one click before it meets the
               base picker and the modifiers (ExampleCrafts.tsx). Gone once the craft has a target. */}

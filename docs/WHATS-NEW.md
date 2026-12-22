@@ -4,8 +4,7 @@
 which order, what each attempt costs, and what your actual odds are.
 
 If you used it before, the short version is that **it used to be a server that guessed and it is now
-a calculator that knows.** Everything below runs in your browser — nothing to download, no account, and
-nothing you type is sent anywhere unless you choose to share it. The page keeps working if your
+a calculator that knows.** Your crafts are worked out in your browser: nothing to download, no account. The page keeps working if your
 connection drops.
 
 New here? The **[User Guide](USER_GUIDE.md)** walks through a first craft end to end. This page is
@@ -16,13 +15,20 @@ the tour.
 ## New since 1.0
 
 The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
-1.0 tour, and still holds.
+1.0 tour.
 
-- **Forgemarks.** The league's reforging currency is in every planner: the true cost plays a
-  mark-and-reveal where it is cheaper, routes for an item you hold can include one, and the Quick check
-  quotes the odds per grade. See [Forgemarks](USER_GUIDE.md#forgemarks).
+- **A new screen.** Your choices are on the left and the answer on the right; on a phone a bar at the bottom
+  shows the cost, the first orb and "See the plan". The answer starts with the average cost, then how far one
+  craft can run past it, the next move and the steps, with what to do on a miss. The rest is folded under
+  "More about this craft". See [Reading the answer](USER_GUIDE.md#reading-the-answer).
+- **Plain words and bigger text.** One name for one thing, nothing under 14 px, and "⋯" on a modifier holds
+  "Already fractured on my base", "Must have (for the budget)" and "Or another modifier…".
+- **A craft that fits on a Magic item can end there.** Tick "Must end as a Rare" if you need a Rare.
+- **Forgemarks.** The league's reforging currency is in every planner: the average cost plays a
+  mark-and-reveal where it is cheaper, step lists for an item you hold can include one, and Odds of one orb
+  quotes them per grade. See [Forgemarks](USER_GUIDE.md#forgemarks).
 - **The essence cycle.** Two fractured modifiers on a side, then bone, Alloy, bone again until the third one
-  lands: the true cost now plays it where it is cheapest. See [The essence cycle](USER_GUIDE.md#the-essence-cycle).
+  lands: the average cost now plays it where it is cheapest. See [The essence cycle](USER_GUIDE.md#the-essence-cycle).
 - **PoE2 1.0.0.** One Hand Swords, Two Hand Swords and Daggers can be planned, and Shields are now Tower
   Shields, Targes and Crest Shields. Some odds on those bases are estimated until poe2db publishes the
   1.0.0 weights, and the site says so.
@@ -43,10 +49,9 @@ The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the r
 - **A Tablets tab.** Plan a Ritual, Overseer or Temple Precursor Tablet: what rolling it costs, whether
   it is worth crafting at the price you read on trade, and which other valuable tablets land on the way.
   See [Tablets](USER_GUIDE.md#tablets).
-- **What a craft can cost, and Craft to sell.** *Play it out* shows what half the crafts cost less than
-  and what the unluckiest 1 in 10 costs more than. Type what the finished item sells for and the Plan tab
-  says whether crafting it pays.
-- **Search on trade.** Every item the planner shows opens the official trade site on that item.
+- **The spread, and Sell it.** Under the cost: half the crafts finish under one figure, 1 in 10 goes over
+  another. Type what the finished item sells for and the Plan tab says whether crafting it pays.
+- **Search on trade.** Every item the app shows opens the official trade site on that item.
 - **"Any prefix / any suffix".** A slot you do not care about: the craft finishes with anything in it.
 - **Cheaper and faster answers.** A rolled modifier can come from its Essence when that is cheaper, and
   big crafts from a white base solve several times faster.
@@ -57,66 +62,58 @@ The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the r
 
 ### Plan a craft from a white base
 
-Pick a base, an item level, and the mods you want — with a tier on each, or "any tier" if you'll take
-what you get. Under the true expected cost you get a list of step-by-step routes:
+Pick a base, an item level and the modifiers you want, with a tier on each. Press **Find the cheapest craft**.
+You get:
 
-- every step named, in order, with the orb to buy and the odds that step lands
-- the chance one attempt lands the whole item, likeliest route first
-- what one run costs
-
-The routes are a genuine trade, not a ranking of one answer. The cheapest per run is usually a grind; the
-likeliest costs more per run but takes fewer of them. Pick the row that matches how much of your evening
-you want to spend.
+- the **average cost** of the craft when you play it well;
+- the **next move**, and the steps after it: each orb, how often it does what you use it for, and what to do on
+  a miss;
+- **fixed step lists** too: each one a set sequence with the chance it lands in one run and what one run costs.
 
 ### Work out the best move on an item you already hold
 
-Describe what's on the item — including fractured mods and anything a Desecration put there — and ask
-two different questions:
+Paste the item from the game, or describe it, including fractured modifiers and anything a Desecration put
+there. Then ask one of two questions:
 
-- **Quick currency check:** "if I slam this right now, what happens?" Name a mod to add and/or one
-  you'd sacrifice, and get the exact odds a *single* orb does what you asked, with what it costs.
-  Covers the orbs at every strength, bones, Essences, Perfect Essences, Alloys, Forgemarks and
-  Annulment with an Omen of Light. The guide has [the whole list](USER_GUIDE.md#quick-currency-check).
-- **Full plan to a target:** the same route list as above, but costed from *your* item rather than
-  from a blank base, so it never proposes throwing away the good mods you already have.
+- **Finish this item:** the same answer as above, worked out from *your* item rather than a blank base.
+- **Odds of one orb:** "if I use this right now, what happens?" Say what you want added, removed or both, and
+  get the exact odds that a *single* orb does it, and its price. It covers the orbs at every strength, bones,
+  Essences, Perfect Essences, Alloys, Forgemarks and Annulment with an Omen of Light. The guide has
+  [the whole list](USER_GUIDE.md#odds-of-one-orb).
 
-### Get the true cost, and the strategy that achieves it
+### The average cost, and the plan behind it
 
-This is the part no other PoE2 tool does, and it's worth understanding because it's the honest number.
+This is the part no other PoE2 tool does, and it is the honest number.
 
-A route is a fixed recipe: it commits to an order in advance and, when a step misses, it has nothing
-to say. Real crafting isn't like that — you look at what landed and decide what to do next. So the
-site also solves the craft as a **decision problem**: for every state your item could be in, what is
-the best move, and what does playing well actually cost?
+A fixed list commits to an order in advance and, when a step misses, has nothing to say. Real crafting isn't
+like that: you look at what landed and decide what to do next. So the app works out, for every item you could
+be holding, the best move and what finishing costs from there.
 
-That answer is usually **far** cheaper than the cheapest recipe, and it comes with a map of the
-strategy — the states you'll pass through, the move to make in each, and how often each step throws
-you backwards. Click a state to highlight the route through it.
+That answer is usually **far** cheaper than the cheapest fixed list, and you can follow it: **Craft along**
+names the next orb, and **Every situation** draws the whole plan.
 
-When it has proved the answer optimal it says so. When it ran out of time it prints a bound with the
-inequality pointing the right way — `≥` when the truth is higher, `≤` when it's lower — instead of a
-precise-looking number it can't stand behind.
+When the app has proved the answer it says so. When it ran out of time it marks the number **at most** or
+**at least**, instead of a precise-looking number it can't stand behind.
 
 ### Ask what a budget actually buys
 
-Put in how much you have. Instead of an expected cost that busts about half the time, you get the
-closest items to your target that you can realistically **finish** for the money, each with the
-probability of finishing inside it. Pin the mods you refuse to compromise on and it will relax the
-others instead.
+Put in how much you have. Instead of an average that busts about half the time, you get the closest items to
+your target that you can realistically **finish** for the money, each with the chance of finishing inside it.
+Mark the modifiers you refuse to give up as **Must have** and the search changes the others instead.
 
 ### Plan around the currency you don't own
 
-Tick what you don't have — by family, by strength ("no Perfect orbs, of anything"), or omen by omen —
-and those routes disappear from the search entirely rather than being shown and then withdrawn.
+Tick what you don't have (by family, by strength such as "no Perfect orbs, of anything", or omen by omen)
+and plans never use it.
 
 ### Choose how hard it should look
 
 Quick, Standard or Exhaustive. Quick answers most crafts exactly; Exhaustive is for the hard ones.
-The setting is on every tab that obeys it.
+It is under **Options** on the two gear tabs.
 
 ### Share a craft
 
-The whole workspace lives in the URL. Send the link and the other person sees exactly your setup.
+**Copy link** puts your whole setup in a link. Send it and the other person sees your base, modifiers and tiers.
 
 ---
 
@@ -125,15 +122,15 @@ The whole workspace lives in the URL. Send the link and the other person sees ex
 ### Two new omens
 
 - **Omen of Whittling** — makes a Chaos Orb remove your *lowest-level* modifier instead of a random
-  one. It shows up as its own row beside the plain Chaos route, so you can see what the omen buys you
+  one. It shows up as its own step list beside the plain Chaos one, so you can see what the omen buys you
   before you spend it.
 - **Omen of Greater Exaltation** — one Exalted Orb landing *two* modifiers. It earns its place more
-  than it looks like it should: a route has to commit to an order, but one omened orb gets both mods
-  in either order. On a hard six-mod craft it took the cheapest route down by **42%**. It pays best on
+  than it looks like it should: a step list has to commit to an order, but one omened orb gets both
+  modifiers in either order. On a hard six-modifier craft it took the cheapest list down by **42%**. It pays best on
   expensive orbs, because the omen is a flat surcharge — one omened Greater Exalt costs less than two
   Greater Exalts.
 
-The true-cost panel deliberately doesn't use Greater Exaltation. That's not a gap: that model
+The average cost deliberately doesn't use Greater Exaltation. That's not a gap: that model
 re-decides after every single orb, and this omen is a promise not to. Both behaviours were measured.
 
 ### Belts — so every equipment slot is now supported
@@ -147,7 +144,7 @@ The sheet comes from poe.ninja and refreshes every hour on its own (daily until 
 too thin to mean anything — a currency nobody has traded lately isn't a currency you can buy today —
 and the app tells you when it was last updated and which numbers are still estimates.
 
-This matters more than it sounds. The site ranks routes **by cost**, so a wrong relative price doesn't
+This matters more than it sounds. The app ranks plans **by cost**, so a wrong relative price doesn't
 just misreport a total, it recommends the wrong craft. Buying the cheapest essence that satisfies a
 target rather than the exact one named cut the quoted price of essence crafts by about **13x**.
 
@@ -187,7 +184,7 @@ The full inventory of what the app claims and what enforces each claim is in
 
 ## Where to go next
 
-- **[User Guide](USER_GUIDE.md)** — every panel, every number, and what to do when a result looks odd.
+- **[User Guide](USER_GUIDE.md)** — every screen, every number, and what to do when a result looks odd.
 - **[How it works](ALGORITHM.md)** — the maths, if you want it.
 - **[Changelog](CHANGELOG.md)** — the developer-facing list.
 - **[Discord](https://discord.gg/RvxCWyFF3D)** — bugs, questions, and disagreements about crafting.

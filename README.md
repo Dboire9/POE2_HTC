@@ -47,7 +47,7 @@ and the surest way. The crafting runs entirely in your browser, and there is not
 
 ## ✨ Features
 
-- 🧠 **True expected cost, from an optimal policy** — the headline feature, and the one thing no other
+- 🧠 **Average cost, played optimally** — the headline feature, and the one thing no other
   PoE2 crafting tool does. Most calculators price a *fixed* recipe: do these five steps, and if step
   three misses, start over. Real crafting isn't like that — after a bad roll you look at what you're
   holding and pick the best move from *there*. The engine solves that as a Markov decision process, so
@@ -56,9 +56,9 @@ and the surest way. The crafting runs entirely in your browser, and there is not
   exact per-step odds, cross-checked against Craft of Exile and a Monte-Carlo simulator
 - 💰 **Cost ↔ success trade-off** — a Pareto frontier of plans, cheapest through surest, each priced in
   Exalted-Orb equivalents from [poe.ninja](https://poe.ninja)
-- 🛒 **Start from an item you buy instead** — every craft from scratch also lists the items already
+- 🛒 **Buy a head start** — every craft from scratch also lists the items already
   carrying some of your targets, what finishing from each one costs, and what it is worth paying for.
-  Type the trade prices you find and it tags the best buy, and draws the route from any of them.
+  Type the trade prices you find and it tags the best buy, and draws the steps from any of them.
 - 🎒 **"I already have this item"** — enter what's actually on your item, mid-craft, and get the best
   move from where you are, not from a white base
 - 🦴 **The currency that matters** — Basic, Greater and Perfect orbs, Essences and Perfect Essences,
@@ -127,7 +127,7 @@ Three ways in, depending on where you're starting from.
 1. **Select** your base item type, item level, and the modifiers and tiers you want
 2. **Compute** — the engine evaluates candidate plans with exact weight-pool probability math
 3. **Review** a Pareto frontier, cheapest through likeliest, each with step-by-step instructions and
-   per-step odds — plus the true expected cost of playing optimally rather than following one fixed
+   per-step odds — above them, the average cost of playing optimally rather than following one fixed
    script, and the items worth buying instead of a white base
 4. **Craft** in-game following the currency sequence
 
@@ -287,8 +287,8 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
       pull request when the market data passes a liquidity check
 - [x] **Share links** — a craft travels as a URL, and the workspace survives a reload
 - [x] **Ancient bones and the Omen of Abyssal Echoes** — weighed on every Desecration, and Desecration
-      offered in the Quick currency check
-- [x] **Start from an item you buy instead** — which item to buy as a head start, with typed trade prices
+      offered under Odds of one orb
+- [x] **Buy a head start** — which item to buy as a head start, with typed trade prices
       and the route from it
 - [x] **Rate the app** — feedback with no email and no account, protected by an invisible bot check
 

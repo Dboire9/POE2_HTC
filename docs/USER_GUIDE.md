@@ -10,27 +10,27 @@ that one are meant to agree; if they ever don't, ALGORITHM.md is the one that's 
 
 - [Getting started](#getting-started)
 - [Your first weapon](#your-first-weapon)
-- [The tabs](#the-tabs)
+- [The screen](#the-screen)
 - [Plan from scratch](#plan-from-scratch)
-  - [1. Pick a base and item level](#1-pick-a-base-and-item-level)
-  - [2. Choose the mods you want](#2-choose-the-mods-you-want)
-  - [3. Tiers, alternatives, free slots and pins](#3-tiers-alternatives-free-slots-and-pins)
+  - [1. The base and the item level](#1-the-base-and-the-item-level)
+  - [2. The modifiers you want](#2-the-modifiers-you-want)
+  - [3. Options](#3-options)
   - [4. Find the cheapest craft](#4-find-the-cheapest-craft)
-- [Reading the results](#reading-the-results)
-  - [Your options — the plan cards](#your-options--the-plan-cards)
-  - [Average cost — and why it's lower](#average-cost--and-why-its-lower)
-  - [The bound markers: "≥ x" and "≤ x"](#the-bound-markers--x-and--x)
-  - [The policy graph](#the-policy-graph)
+- [Reading the answer](#reading-the-answer)
+  - [Average cost](#average-cost)
+  - [The spread](#the-spread)
   - [Craft along](#craft-along)
-  - [What a craft can cost](#what-a-craft-can-cost)
-  - [Craft to sell](#craft-to-sell)
+  - [The steps](#the-steps)
+  - [Closest crafts for your budget](#closest-crafts-for-your-budget)
+- [More about this craft](#more-about-this-craft)
+  - [Buy a head start](#buy-a-head-start)
+  - [Sell it](#sell-it)
   - [Check my method](#check-my-method)
-  - [Start from an item you buy instead](#start-from-an-item-you-buy-instead)
+  - [Every situation](#every-situation)
+  - [Fixed step lists](#fixed-step-lists)
 - [I have an item](#i-have-an-item)
-  - [Odds of one orb](#odds-of-one-orb)
   - [Finish this item](#finish-this-item)
-  - [Why the cards carry no total](#why-the-cards-carry-no-total)
-- [Budget mode](#budget-mode)
+  - [Odds of one orb](#odds-of-one-orb)
 - [Search effort](#search-effort)
 - [Currency I don't have](#currency-i-dont-have)
 - [Sharing a workspace](#sharing-a-workspace)
@@ -46,41 +46,43 @@ that one are meant to agree; if they ever don't, ALGORITHM.md is the one that's 
 
 ## Getting started
 
-Open **[poe2htc.com](https://poe2htc.com)**. That's it — there is nothing to download and no account.
-The whole engine is JavaScript running in your browser; nothing you type leaves your machine, except a
-rating or a "What next?" message you choose to send (see [Getting help](#getting-help)).
+Open **[poe2htc.com](https://poe2htc.com)**. There is nothing to download and no account. Your crafts are
+worked out in your browser; what you type leaves your machine only if you send a rating or a "What next?"
+message (see [Getting help](#getting-help)).
 
-Not sure where to start? The **Plan from scratch** tab opens with **New here? Start with a ready craft**
-at the top, above the base and modifier pickers. It opens on **Starter**: a first weapon made from currency you find, with no trading — see
-[Your first weapon](#your-first-weapon). The other chips hold 15 ready crafts, filed by build type —
-**Caster**, **Attack**, **Minion**, **Defence**. Each is cut from an item a real build wore (gear read
-on 2026-09-16) and says which class: "From an Invoker build". One click loads a
-craft and solves it, so you see what the app answers before you pick your own modifiers. Already know
-the planner? **Hide** folds the card to one line, **Crafts to try**, and it stays folded on your next
-visit in this browser; click that line to open it again. The card also steps aside by itself once your
-craft has a modifier.
+Four things to do:
 
-The first load pulls the modifier data for patch 1.0.0 — about 1.7 MB, and about 130 kB over the wire
-once compressed (measured 2026-12-13). After that the page works offline.
+1. Pick your base.
+2. Add the modifiers you want.
+3. Press **Find the cheapest craft**.
+4. Use the orb under **Next move**.
 
-Running it yourself instead? `npm run dev` serves it at `http://localhost:5173` — see
-[DEVELOPMENT.md](DEVELOPMENT.md).
+Not sure what to ask for? An empty **Plan from scratch** tab shows **New here? Start with a ready craft**
+beside your choices (first, on a phone). It opens on **Starter**, a first weapon made from currency you find
+(see [Your first weapon](#your-first-weapon)). The other chips hold 15 ready crafts by build type:
+**Caster**, **Attack**, **Minion**, **Defence**. Each is cut from an item a real build wore (gear read on
+2026-09-16) and says which class. One click loads a craft and works it out. **Hide** folds the card to one
+line, **Crafts to try**, and it stays folded on your next visit in this browser.
+
+The first load fetches the modifier data for patch 1.0.0: about 1.7 MB, about 130 kB once compressed
+(measured 2026-12-13). After that the page works offline.
+
+Running it yourself? `npm run dev` serves it at `http://localhost:5173`; see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ---
 
 ## Your first weapon
 
-New to crafting? The **Starter** chip on the ready-crafts card at the top of the Plan tab makes a first weapon from what you pick
-up while you play. You buy nothing.
+The **Starter** chip makes a first weapon from what you pick up while you play. You buy nothing.
 
 1. Find a white (Normal) base of the weapon you use.
 2. Type its item level in **Item level of your base**.
 3. Pick your weapon under **Your weapon**. Its recipes show below.
 4. Pick a recipe. The app loads it and works out the plan.
 
-**A recipe is two modifiers.** The weapon is done when it has them — the others can be anything. Each is
-asked at the best tier your base's item level can roll, or up to two tiers below it, so the same recipe
-works on a level 8 base and a level 60 one.
+**A recipe is two modifiers.** The weapon is done when it has them; the others can be anything. Each is asked
+at the best tier your base's item level can roll, or up to two tiers below it, so the same recipe works on a
+level 8 base and a level 60 one.
 
 | Weapon | Recipe | It is done with | Item levels | Bases it uses, on average |
 |---|---|---|---|---|
@@ -95,300 +97,265 @@ Start with the **Easy** recipe if you have few bases. The **Better** one makes a
 more of them. A recipe outside its item levels is greyed out, with the reason. Above item level 65 no
 starter recipe is offered: pick a build type instead.
 
-**What you'll use.** A starter recipe has no cost in Exalted Orbs. The result lists each orb and Essence
-with how many the plan uses on average, and how many bases. A hard-hitting Bow on a level 16 base reads:
-Orb of Transmutation about 1, Lesser Essence of Abrasion about 1, Orb of Augmentation about 1 for every 2
-crafts, Lesser Essence of Flames about 1 for every 5 crafts, bases about 1. These are averages: one weapon
-can take more, or fewer.
+**What you'll use.** A starter recipe has no cost in Exalted Orbs. The result is headed **What you'll use**
+and lists each orb and Essence with how many the plan uses on average, and how many bases. A hard-hitting Bow
+on a level 16 base reads: Orb of Transmutation about 1, Lesser Essence of Abrasion about 1, Orb of
+Augmentation about 1 for every 2 crafts, Lesser Essence of Flames about 1 for every 5 crafts, bases about 1.
+These are averages: one weapon can take more, or fewer.
 
-**How the plan goes.** Every recipe works the same way. Use an Orb of Transmutation on the base. If it
-shows one of the two modifiers, an Essence adds the other and the weapon is done. If it shows something
-else, an Orb of Augmentation gets another try at a recipe modifier. If that misses too, the plan starts
-over on a new base. Open **Craft along** under the list and it walks you through it: it names the next
-orb, you pick what happened.
+**How the plan goes.** Use an Orb of Transmutation on the base. If it shows one of the two modifiers, an
+Essence adds the other and the weapon is done. If it shows something else, an Orb of Augmentation gets another
+try. If that misses too, the plan starts over on a new base. **Craft along** walks you through it: it names
+the next orb, you say what happened.
 
-**Why no prices.** Late in a league nobody trades low-level Essences, so trade prices make a first weapon
-look expensive: a level 12 Quarterstaff with two modifiers read 80–108 Exalted Orbs on 2026-11-10. So a
-starter recipe is planned on what a new player finds instead — the app's own estimate of how common each
-orb and Essence is, not trade data. Only what you find is used: Orbs of Transmutation, Augmentation and
-Alchemy, Regal, Exalted and Chaos Orbs, and Lesser and plain Essences. Nothing Greater or Perfect, no
-omens, no bones, no Orb of Annulment. The switch above the result, **Counted in what drops** / **Priced on
-the trade market**, shows the same craft both ways.
+**Why no prices.** Late in a league nobody trades low-level Essences, so trade prices make a first weapon look
+expensive: a level 12 Quarterstaff with two modifiers read 80–108 Exalted Orbs on 2026-11-10. So a starter
+recipe is planned on what a new player finds, using the app's own estimate of how common each orb and Essence
+is, not trade data. Only what you find is used: Orbs of Transmutation, Augmentation and Alchemy, Regal,
+Exalted and Chaos Orbs, and Lesser and plain Essences. Nothing Greater or Perfect, no omens, no bones, no Orb
+of Annulment. The switch above the result, **Counted in what drops** / **Priced on the trade market**, shows
+the same craft both ways.
 
 ---
 
-## The tabs
+## The screen
 
-At the top of the page:
+The tabs are at the top:
 
 | Tab | Use it when |
 |---|---|
-| **Plan from scratch** | You have (or can buy) a white base and want to know how to craft it up |
-| **I have an item** | You're mid-craft, holding something with mods already on it, and want the best move from *here* |
-| **Tablets** | You're rolling a Ritual, Overseer or Temple Precursor Tablet — see [Tablets](#tablets) |
+| **Plan from scratch** | You have (or can buy) a white base and want to craft it up |
+| **I have an item** | You hold an item with modifiers on it and want the best move from *here* |
+| **Tablets** | You're rolling a Ritual, Overseer or Temple Precursor Tablet (see [Tablets](#tablets)) |
 
-The first two are genuinely different questions and the app answers them differently. Most of the confusion
-people report comes from reading a "Plan from scratch" number as though it applied to the Rare in their
-stash — see [Why the cards carry no total](#why-the-cards-carry-no-total).
+Beside them are **Guide**, **Discord** and **Feedback and links** (rating, ideas, problem reports).
+
+On a wide screen, what you want is on the left and the answer on the right. On a phone it is one column, with
+a bar at the bottom holding the main button, then the progress with **Cancel**, then the cost, the first orb
+and **See the plan**.
+
+If you change anything after an answer, the old answer stays, dimmed, marked **for your previous choices**,
+with an **Update** button.
 
 ---
 
 ## Plan from scratch
 
-### 1. Pick a base and item level
+### 1. The base and the item level
 
-- **Base** — the item type, e.g. *Attuned Wand*. Available mods change completely with the base.
-- **Variant** — appears next to **Base** only when a category splits, and it splits on one of two
-  axes. Armour splits by attribute (*Str/Int · Armour + ES*), because the Str/Dex/Int bases genuinely
-  roll different pools. Wands and staves split by **spell element** (*Cold only · Frigid Wand*): a
-  Frigid Wand cannot roll fire spell modifiers at all, so picking the wrong variant hides mods you
-  were looking for — and picking the right one stops the planner offering a craft your base can't do.
-  Categories with one shared pool show no Variant menu, which is why every belt is a single entry.
-- **Item level** — the ilvl of the white base you'll start from. This is a hard gate: a tier that
-  requires ilvl 82 simply cannot roll on an ilvl 75 base, and the planner will tell you so rather than
-  pretending otherwise.
-- **Base cost** *(optional)* — what another white base costs you. Leave it blank for the default. Type
-  `0` and you're telling the planner bases are free, so it will happily bin a nearly-finished item and
-  start over; that's the right answer if you're farming your own bases and the wrong one if you're
-  buying them. A typed `0` is a real answer and a blank field is "no opinion" — they aren't the same.
+The top line says the base and item level, for example "Wand, any element, item level 82". Press **Change** to
+pick another.
 
-### 2. Choose the mods you want
+- **Base**: the item type. The modifiers on offer change completely with the base.
+- **Variant**: shown only when a base splits. Armour splits by attribute (the Str/Dex/Int bases roll
+  different modifiers). Wands and staves split by spell element: a Frigid Wand cannot roll fire spell
+  modifiers, so picking the wrong variant hides what you were looking for.
+- **Item level**: of the white base you start from. A tier that needs item level 82 cannot roll on an
+  item level 75 base.
 
-Mods are listed in two columns, **Prefixes** and **Suffixes**. A Rare can hold at most 3 of each. Click
-a mod to add it to your target.
+A base whose odds are partly estimated says **odds estimated** on that line.
 
-The list shows what can roll on the chosen base; if a mod you expect isn't there, the base is why. A tier your
-item level is too low for can still be picked: the plan then says it can't be made.
+### 2. The modifiers you want
 
-**Sources.** Most mods roll from the normal pool and need no special currency. The rest are labelled in
-the picker, because what places them changes the whole route:
+Press **+ Prefix** or **+ Suffix**. A list opens with a search box that looks on both sides. A Rare holds at
+most 3 of each, and the buttons count them ("2 of 3"). Pick a modifier and it is added at the best tier your
+item level can roll.
 
-| Label | What places it |
+A modifier that cannot be added says why: **Needs item level N**, or **Can’t be on one item with** another
+one you already chose. PoE2 allows one modifier per family on an item.
+
+Modifiers that no plain orb rolls carry a tag, because what places them changes the whole route:
+
+| Tag | What places it |
 |---|---|
-| *(none)* | The normal pool — any orb that adds a mod |
-| **· Essence only** | A regular Essence. Needs a **Magic** item; forces its mod and turns the item Rare |
-| **· Perfect Essence** | A Perfect Essence, on a **Rare**. Forces its mod on and removes one existing mod at random |
-| **· Alloy** | An Alloy — same mechanic as a Perfect Essence, different currency ([see below](#alloys)) |
-| **· Desecrated** | A Bone offering (a Desecration) |
+| **Essence** | A regular Essence. Needs a **Magic** item; forces its modifier and turns the item Rare |
+| **Perfect Essence** | A Perfect Essence, on a **Rare**. Forces its modifier on and removes one at random |
+| **Alloy** | An Alloy: works like a Perfect Essence, a different currency (see [Alloys](#alloys)) |
+| **Desecrated** | A bone (a Desecration) |
 
-The app routes accordingly, and tells you when a mod is out of reach rather than quietly dropping it.
+Each row then has:
 
-### 3. Tiers, alternatives, free slots and pins
+- **A tier list.** It means *this tier **or better***, so "tier 3 or better" accepts tiers 3, 2 and 1. A tier
+  your item level cannot roll is not offered; one you had already chosen stays, marked **needs item level N**.
+  Asking for the best tier on six modifiers is what makes a craft cost billions.
+- **✕** removes it.
+- **⋯** opens three choices:
 
-- **Target tier** — every target mod carries a tier selector. It means *"this tier **or better**"*, not
-  "exactly this tier". Tier 1 is the best roll. Asking for T1 on six mods at once is what makes a craft
-  cost billions; asking for "T3 or better" is usually the same item for a tiny fraction of the money.
-- **Or / alternatives** — the `or` button on a target row adds an alternative to that slot. The slot
-  counts as filled by *whichever one lands*. Use this when you'd be happy with any of several mods —
-  it can cut the cost by orders of magnitude and costs you nothing.
-- **Any prefix / Any suffix** — at the top of each mod list. This is a position on the finished item
-  whose contents you don't care about: the craft is finished with *anything* in it, and equally with
-  *nothing* in it — you can Exalt or Desecrate the last slot afterwards and whatever lands counts.
-  It is the opposite of an alternative. An alternative lists what would satisfy you; a free slot says
-  nothing has to. Reach for it whenever a mod or two short of a full item is already the item you want.
-  Two things to know:
-  - It **uses up a position**, so three named suffixes plus a free one is four suffixes and the picker
-    will refuse it.
-  - The **plan cards don't use it**, and say so where you'd otherwise wonder. Every step in a route
-    names the mod it aims at, so a route cannot decide after a roll which one was the spare. The
-    **average cost** underneath can, and is where the saving shows. On the **I have an item** tab
-    the step plan *does* use it — there the choice (leave that junk mod alone, or annul it) is made
-    before any orb is spent, so a fixed sequence can express it.
-  - No plan uses an **Essence just to fill it**. Where a cheap Essence gives any modifier on that side, naming
-    that modifier as a target can come out cheaper than leaving the position free.
-- **Fractured** — mark a mod as fractured if it's already locked on your base. A fractured mod can't be
-  removed or rerolled, so this changes the whole route; the planner starts from a Rare rather than white.
-  Mark every one the base has: a Fracturing Orb locks one modifier, a [Forgemark](#forgemarks) reveal can lock
-  several.
-- **Pin** — pin a target as non-negotiable so budget mode may not relax it. Only relevant with a budget.
+| Choice | What it does |
+|---|---|
+| **Already fractured on my base** | The base has this modifier locked on. It is never removed or rerolled, and the plan starts from a Rare. Tick every one your base has: a Fracturing Orb locks one modifier, a [Forgemark](#forgemarks) reveal can lock several |
+| **Must have (for the budget)** | Shown once you type a Budget. The budget search never swaps or drops it |
+| **Or another modifier…** | Adds an alternative: the place counts as filled by whichever one lands. It can cut the cost by a lot |
+
+**Any prefix will do / Any suffix will do** is the last line of each list. It is a place on the finished item
+whose content you do not care about: the craft is done with *anything* in it, and equally with *nothing* in it
+(you can Exalt or Desecrate it afterwards). Two things to know:
+
+- It takes up a place, so three named suffixes plus a free one is four, and the list refuses it.
+- The fixed step lists cannot use it, because every step names the modifier it aims for. The average cost can.
+  On **I have an item**, the step lists do use it: there the choice is made before any orb is spent.
+- No plan uses an **Essence just to fill it**. Where a cheap Essence gives any modifier on that side, naming
+  that modifier can come out cheaper than leaving the place free.
+
+### 3. Options
+
+The **Options** line lists what is set. Inside:
+
+- **Budget** (ex, optional): adds [Closest crafts for your budget](#closest-crafts-for-your-budget).
+- **Base cost** (ex, optional): what another white base costs you. At 0 (or blank) the plan throws a
+  nearly-finished item away rather than pay to fix it. That is right if you farm your bases and wrong if you
+  buy them.
+- **Search effort**: see [Search effort](#search-effort).
+- **Must end as a Rare**: shown only when everything you want fits on a Magic item (one prefix and one suffix
+  at most). Without it, the plan may stop on a Magic item.
+- **Runes** you have socketed (see [Runes](#runes)).
+- **Currency I don't have** (see [below](#currency-i-dont-have)).
+- **Copy link** and **Reset**.
+
+A price can be typed with a dot or a comma. A value that is not a price turns red and holds the button.
 
 ### 4. Find the cheapest craft
 
-Press **Find the cheapest craft**. The solve runs in a Web Worker, so the page stays responsive; you get a progress
-bar and a **Cancel** button. Long solves are normal — see [Search effort](#search-effort).
+Press **Find the cheapest craft**. The page stays usable while it works; you get a progress bar and a
+**Cancel** button. If the button is greyed, the line under it says why. Long solves are normal (see
+[Search effort](#search-effort)).
 
 ---
 
-## Reading the results
+## Reading the answer
 
-### Your options — the plan cards
+From the top: the average cost, how far one craft can run past it, the next move, the steps, then **More about
+this craft**.
 
-When the average cost has answered, these cards are folded under it behind a **Step-by-step
-routes** button with their count — open it to see them, and **Hide fixed step lists** to fold them
-again. They stay open when there is no true cost to read instead, or when there is no route at all (the
-note there says why). Open, the heading reads **"Fixed step lists (per-plan view)"**; with no true
-cost it reads **"Your options — likeliest first"**. Each card is one plan: a fixed sequence of
-currencies, with per-step odds. The set of cards is a **Pareto frontier** — every plan on it is either
-cheaper per run or likelier than every other, so none of them is strictly worse than another. There is
-no single "best"; there's a trade: cheap runs that rarely land, or dear runs that often do.
+### Average cost
 
-On each card:
+The **Average cost** is what the craft costs on average if you follow the best plan. The plan does what a
+careful crafter does: after a miss it looks at what you are holding and picks the best move *from there*
+(annul it, chaos it, carry on, or bin the item and start again when that is cheapest). It weighs orb strengths
+and omens too. It is solved exactly, not simulated.
 
-| Figure | What it means |
+The tags beside it say what to be careful about. Each has an ⓘ:
+
+| Tag | Meaning |
 |---|---|
-| **chance per attempt** | Probability that one run of this exact sequence produces the item. Long shots are written as odds — "1 in 5.3 million" — because a percentage that small is read by counting zeros |
-| **what one run costs** | What a single run costs you, whether or not it works |
+| **odds estimated** | Some weights behind the odds are estimates (see [Where the numbers come from](#where-the-numbers-come-from)) |
+| **at most** / **at least** | The solver stopped before the number settled: the real cost is at most (≤), or at least (≥), this |
+| **base free**, or **+ X base** | The first white base is not in this figure. "+ X base" counts it in the spread |
+| **some prices estimated** / **prices** *date* | What the price sheet rests on, and its date |
+| **ends as a Magic item** / **can end as a Magic item** | Everything you asked for fits on a Magic item, so the plan stops there. Tick **Must end as a Rare** if you need a Rare |
 
-**There is no expected-cost total here, by design.** It divided one run's price by the chance it lands,
-which prices binning your item and buying a fresh base after every miss — something nobody does six
-steps into a craft. [Average cost](#average-cost--and-why-its-lower) answers the same
-question properly, and it is allowed to start over when starting over really is cheapest.
+A figure never looks more certain than it is. With no tag saying "at most" or "at least", it is settled; raise
+**Search effort** and run again to turn a bound into a settled figure.
 
-There is no attempt count either: it was `1 ÷ chance per attempt`, the same number twice.
+**"At most" without Desecration.** With a bone priced, a craft from a white base may also Desecrate, which
+makes the problem several times bigger. So such a craft is solved **without Desecration first**. If the solve
+with bones then runs out of time, you get the plan without them: its cost is "at most", because bones can only
+make the craft cheaper (by 40 to 70% on the big crafts measured). Raise Search effort to find out how much
+they save.
 
-Cards are listed **likeliest first**, and every card is one you could reasonably pick — a route beaten
-on *both* numbers by another route in the same list is not shown at all.
+### The spread
 
-One badge: **likeliest** — the top card, the route with the best chance of landing in one clean run.
+Under the cost: **Half finish under X; 1 in 10 goes over Y.** One craft is a draw: most cost less than the
+average, a few cost several times it. **Show the spread** adds the luckiest 1 in 10 and a curve of how often a
+craft finishes within a budget. With a **Budget** typed, it says what share of crafts it covers.
 
-A **very** low chance per attempt (say 1 in 100 million) is the app telling you this craft is not
-realistic as a fixed recipe. That's information, not a bug — and it's exactly the case where the
-**Average cost** panel will show something far more manageable, because a real crafter repairs
-the item instead of restarting from white every time.
-
-### Average cost — and why it's lower
-
-Below the plan cards sits a single figure: **Average cost**.
-
-The plan cards price a *script*: do these steps, and if any step misses, throw the item away and start
-again. That's a fair model of crafting from a white base you can rebuy, and it's how nearly every
-crafting calculator works.
-
-It's also not how anyone actually crafts. If you Exalt onto a Rare and get the wrong mod, you don't bin
-it — you look at what you're holding and pick the best move *from there*: annul it off, chaos it, or
-accept it and carry on.
-
-The **Average cost** is the cost of doing that optimally. The engine builds the full set of item
-states you can reach, works out every legal move from each one, and solves for the policy that minimises
-expected cost — a Markov decision process, solved by policy iteration. The number it produces is the
-real one, and it is the only cost total the app shows, because recovering in place beats restarting —
-and where it does not, the policy simply restarts, so it is never the worse answer.
-
-**Which should you follow?** The policy, when it's available — it's a better strategy. The plan cards
-are the readable version: a sequence you can follow without consulting the app after every orb. Use the
-cards to understand the route, the true cost to understand the price.
-
-Under the average cost sit the tools that read it: [Craft along](#craft-along) follows the plan move by
-move, [What a craft can cost](#what-a-craft-can-cost) shows the spread, [Craft to sell](#craft-to-sell) says
-whether crafting pays, and — on the Plan tab — [Check my method](#check-my-method) costs your own way of
-crafting against the plan.
-
-### The bound markers: "≥ x" and "≤ x"
-
-Sometimes the cost is printed as **"≥ 480 ex"** or **"≤ 480 ex"** rather than a bare number. This is
-deliberate and it matters.
-
-The policy solver iterates until the answer stops moving. If it hits its time or sweep limit first, it
-stops with a value that hasn't settled — and the app knows *which side of the truth* that value is on:
-
-- **≥ x** — the true cost is at least this. The solve was still finding improvements.
-- **≤ x** — the true cost is at most this. The solver had a working policy but hadn't proved it optimal.
-- **no marker** — the solve converged. This is the exact answer.
-
-Raise **Search effort** and run it again to turn a bound into an exact figure. The app will never print
-a confident number it hasn't earned.
-
-**"≤ x" without Desecration.** With a bone priced, every craft from a white base may also Desecrate, which
-makes the model several times bigger. So the Plan tab solves such a craft **without Desecration first**,
-and starts the solve with bones from that plan — which is what lets big crafts settle in time. If even so
-the solve with bones runs out, you get the plan without Desecration's exact cost as a ceiling: bones can
-only make the craft cheaper — by 40 to 70% on the big crafts measured. The route shown is that plan, with
-no bones in it, and it is one you can follow. Raise Search effort to find out how much the bones save.
-
-### The policy graph
-
-**Full graph** draws the whole policy. Each node is an item state; each
-edge is a move. Click a state to highlight its route and dim the rest; the ⓘ beside the legend says how
-to read the arrows.
-
-**The route** lists one line through it: the way most crafts that finish go. Each step says what it
-usually changes — *adds a junk suffix (51%) or a junk prefix (49%)* — and, beside the chance it moves you
-on, the chance it **finishes the item** outright, the chance **nothing changes** and you play it again,
-and the chance it sets you **back**. On a craft that starts over (a white base, a tablet) the line
-follows the rolls the finishing crafts actually come through, so a plan that Chaos-rerolls a stuck
-Rare shows the Chaos; on an item you hold, it follows the likeliest roll that moves you closer.
-
-A state shows:
-
-| Field | Meaning |
-|---|---|
-| **Target mods held** | Which of your targets this item already has |
-| **Blocked** | Target mods whose family another roll already holds — the mod itself rolled too low, or a different mod of the same family (Cold spell damage where you want Fire). Annul it before rolling again |
-| **In the way** | A modifier you didn't ask for that still blocks a target — from the other side of the item, or blocking two targets at once. Rare on gear; common on tablets |
-| **Junk to clear** | Non-target mods occupying slots you need |
-| **Placed by a Desecration** | Desecrated mods, which behave differently under Annulment |
-| **Cost to finish** | Expected cost from *this* state onward |
-| **Best move** | What the optimal policy does here |
-
-If it says *"No route to show yet"*, the solve stopped before the policy settled — same fix as above,
-raise Search effort.
+It appears by itself after a quick answer. After a slow one, press **Play it out**. From a white base, every
+craft counts the base it starts from. A long craft fits only a few hundred tries, and the panel says it is *a
+rough read*. A bound ("at most", "at least") has no spread.
 
 ### Craft along
 
-**Craft along** follows the plan with the game open, one move at a time. Open it under the true expected
-cost: it shows your item as the plan sees it and the **next move**. Use that orb in game, then pick
-**what happened** from the list — each outcome with its chance — and the next move comes up, with no new
-solve. It keeps count of what you have spent, each move at the plan's average price for it, beside what
-finishing still costs on average.
+**Next move** names the orb to use now, the omens to have active, and what it **aims for**. No orb lets you
+pick the result.
 
-- **A Desecration** offers three modifiers and you keep one, so there it lists what to keep, best first:
-  keep the first one on the list that is on offer. When the plan uses an **Omen of Abyssal Echoes**, a
-  line marks where to reroll — if all three offered are below it, throw them back once and keep the best
-  of the new three.
+**Craft along** follows the plan with the game open. It shows your item as the plan sees it and the next move.
+Use that orb, then pick **what happened** from the list (each with its chance), and the next move comes up. It
+keeps count of what you have spent, at the plan's average price per move, beside what finishing still costs on
+average.
+
+- **A Desecration** offers three modifiers and you keep one, so it lists what to keep, best first. When the
+  plan uses an **Omen of Abyssal Echoes**, a line marks where to reroll: if all three are below it, throw them
+  back once and keep the best of the new three.
 - **Start over** means the plan bins the item: finishing it would cost more than a new base.
-- **Undo** takes back a mis-click, and **Start again** goes back to the start. Your place is kept in this
-  browser: solve the same craft again and Craft along picks up where you left off.
-- **Lost your place?** After a mis-click, a break, or a few orbs used without clicking, copy the item in
-  game (Ctrl+C) and paste it under **Paste your item** in the panel, then **This is my item now**: Craft
-  along moves to that item and shows its next move. Every line has to be read first — answer any question
-  the panel asks — because a modifier left off would put the item in the wrong place. What happened since
-  your last click is not added to what you have spent. It refuses, and says why, an item of another kind
-  of base, one with a fractured modifier the plan was not worked out with, or one the plan never holds (a
-  Magic item in a plan that only works on Rares, or more modifiers than it has room for).
+- **Undo** takes back a mis-click; **Start again** goes back to the start. Your place is kept in this browser.
+- **Lost your place?** Copy the item in game (Ctrl+C), paste it in the panel, press **This is my item now**.
+  Every line has to be read first. It refuses, and says why, an item the plan never holds (another kind of
+  base, a fractured modifier it was not worked out with, a Magic item in a Rare-only plan).
 
-On a result shown as **"≤ x"** — the solver stopped before it settled — Craft along still follows the plan
-it reached, once that plan is checked to finish: it says the plan is not proven cheapest, and every cost to
-finish reads "≤". Raise Search effort for the cheapest plan. A result shown as **"≥ x"** (a held item whose
-solve stopped early) has no plan known to finish, so there is no Craft along there. The Item tab has it
-too, starting from the item you hold.
+On a cost shown as "at most", Craft along still follows a plan that finishes, and every cost to finish reads
+"at most". A cost shown as "at least" has no plan known to finish, so there is no Craft along.
 
-### What a craft can cost
+### The steps
 
-The average cost is an average, and one craft is a draw: most crafts cost less than the average, and
-a few cost several times it. **Play it out**, under the average cost, plays the plan on real items
-for a few seconds and shows the spread:
+The way most crafts that finish go, one row per orb. Each row says:
 
-- **Half the crafts cost less than** a figure — the middle craft.
-- **The luckiest 1 in 10** costs under one figure, **the unluckiest 1 in 10** more than another.
-- A curve of **how often a craft finishes within a budget**, for any budget. With a **Budget** typed on
-  the Plan tab, it also says what share of crafts that budget covers.
+- the orb, with its omens;
+- how often it does what it is played for ("about 1 in 12");
+- what it **aims for**, or what it usually changes (for example "adds an unwanted suffix");
+- **can finish the item outright**, where it can;
+- **On a miss**: what to do next. Play it again, start over on a new base, or use another orb. "usually" means
+  other misses lead elsewhere.
 
-From a white base, every craft counts the base it starts from (your **Base cost**). A long craft fits only
-a few hundred crafts into those seconds, and the panel says so — *a rough read*. A result shown as "≥ x"
-or "≤ x" is not played out: its plan has not settled, so it is not one to follow yet. The Item tab has it
-too, for finishing the item you hold.
+The first five rows show; **Show all N steps** opens the rest. No row carries a cost, and there is no total:
+the average cost above is the total.
 
-### Craft to sell
+### Closest crafts for your budget
 
-On the Plan tab, beside the finished item's **Search on trade**, type what it sells for, and the tab says
-whether crafting it pays:
+With a **Budget** typed, this shows above **More about this craft**: *"what is the best item this money can
+actually finish?"*. Each row is a real item with your chance of **finishing it for ≤ your budget** following
+one route, closest to what you asked for first, so the odds rise as you read down. Every miss buys another
+base, at your Base cost. A base with a fractured modifier can't be bought again, so there each row is the
+chance of a single run (**one run**).
 
-- **Profit per item** or **Loss per item** — the price, less the white base and the average cost.
-- Once the plan is played out: **how often one craft pays for itself** (how often a craft costs less than
-  the price), and **Plan a run** — how many items to craft to come out ahead 9 times in 10, what that run
-  makes, and what to have on hand before its sales pay you back.
-- **How is this worked out?** takes the verdict apart: every move the crafts played — Greater and Perfect
-  orbs and omens named — how often, at what price, against the sale.
+Row 0 is always your exact target, however hopeless. **Must have** (under ⋯) stops the search from swapping or
+dropping a modifier. "No craftable alternative found" is **not** about your budget: nothing near the target
+could be planned at all, usually a tier above your item level or a modifier that cannot roll on the base.
 
-The price is kept in this browser for that item, so solving the same craft again finds it. On a carved
-base, what the base cost you is not counted: add it yourself. A cost shown as "≥ x" or "≤ x" gets no
-verdict — a bound is not a cost to subtract — so raise Search effort first.
+---
+
+## More about this craft
+
+Each line opens. Its right side answers on its own (for example "pay at most 317 ex").
+
+### Buy a head start
+
+Every item you could **buy** that already carries some of your modifiers, and what finishing from it costs.
+
+- **Pay at most** is crafting from scratch (a white base plus the craft) minus the cost to finish from that
+  item. Pay less and you come out ahead. *not worth buying* means finishing from it costs as much as starting
+  over.
+- **Cost to finish** follows the same plan. It still drops the item for a white base when that is cheaper than
+  repairing it: what you paid is spent either way.
+- You choose how many of your modifiers the bought item carries (2 to start with). Magic and Rare items are
+  both listed. A Magic row only carries modifiers an orb rolls, because the plan has no other way to put one
+  on a Magic item.
+- **Search on trade** opens the official trade site on that item. A **≈** means the search is looser than the
+  item, so look at the listings. The app only builds the link; your browser opens it.
+- Type the price you find (ex, chaos or div). The **best buy** is marked, and a line says whether it beats
+  crafting from scratch. The rows stay where they are while you type.
+
+Each row assumes the **rest of the item is empty**: a listing with other modifiers costs more to finish. The
+list needs a settled cost; when the solve stopped early it offers **Compute again** at the next Search effort.
+It is not available from a fractured base, which has no white base for a bought item to replace.
+
+### Sell it
+
+Type what the finished item sells for and the line says whether crafting it pays.
+
+- **Profit** or **loss per item**: the price, less the white base and the average cost.
+- Once the spread is known: **how often one craft pays for itself**, and **Plan a run**: how many items to
+  craft to come out ahead 9 times in 10, what that run makes, and what to have on hand before sales pay you
+  back.
+- **How is this worked out?** lists every move the played crafts used, how often and at what price.
+
+The price is kept in this browser. On a fractured base, what the base cost you is not counted. A bound gets no
+verdict: raise Search effort first.
 
 ### Check my method
 
-You already craft a certain way — "Transmute, Regal, Exalt; annul a bad suffix; bin it on two junk mods".
-**Check my method**, under the average cost on the Plan tab, prices that way exactly and shows where
-it loses money against the best plan.
+You already craft a certain way — "Transmute, Regal, Exalt; annul a bad suffix; bin it on two unwanted modifiers".
+**Check my method**, a line under **More about this craft** on the Plan tab, prices that way exactly and
+shows where it loses money against the best plan.
 
 Open it and write your method as **rules**, read top to bottom. Each rule is one or more tests on the item
 and a move: *if* the tests all hold, play that move. The first rule whose tests all hold wins; the
@@ -400,7 +367,7 @@ and a move: *if* the tests all hold, play that move. The first rule whose tests 
 - the **rarity**; and, on a craft with Desecration, whether a **Desecrated modifier** is on the item and
   whether it is one you asked for.
 
-A move is any orb the true cost plays — Transmutation, Augmentation, Regal and Exalted Orbs at each strength,
+A move is any orb the average cost plays — Transmutation, Augmentation, Regal and Exalted Orbs at each strength,
 Exalts and Annulments with their side omens or the Omen of Light, Chaos, an Essence or Perfect Essence for a
 modifier you want, a Desecration with its omens — or **Start over with a new base**. Only what you have is
 offered: anything ticked in [Currency I don't have](#currency-i-dont-have) is left out. Add rules, move them
@@ -419,9 +386,9 @@ craft. Add your own rules from there, then press **Check my method**.
 
 Press **Check my method**:
 
-- **Your method: X · Best plan: Y · +Z (N%) per finished item.** When the best plan is only a bound, it is
-  marked **bound · no gap**: the gap cannot be measured until a higher Search effort settles it.
-- **What a craft can cost with your method** — the spread, as in [What a craft can cost](#what-a-craft-can-cost).
+- **Your method's cost, the best plan's and the difference**, per finished item. When the best plan is only
+  known as "at most", the gap cannot be measured until a higher Search effort settles it.
+- **What a craft can cost with your method**: the spread, as in [The spread](#the-spread).
 - **Where it costs you** — up to five items your method reaches where its move is not the best plan's, each
   with your move, the best move, and what that costs you per finished item. Each figure is how often your
   method reaches that item times what your move there costs over the best move, both played on from there
@@ -434,123 +401,113 @@ your method reaches — the one the best plan could finish most cheaply — and 
 whose move never gets any closer. Either way it says so in one sentence, with the rule marked. It never
 fills in a move for you: fix the rule and check again.
 
-**What it cannot do (yet).** A test reads a modifier you want as a whole slot — any of its alternatives —
-and junk only as a count: the true cost cannot tell those apart, so neither can a rule. Where your method
+**What it cannot do (yet).** A test reads a modifier you want as a whole slot (any of its alternatives)
+and unwanted modifiers only as a count: the average cost cannot tell them apart, so neither can a rule. Where your method
 Desecrates, it keeps the offered modifier the best plan would keep. It is on the Plan tab only, and on
 trade-market prices only — not on a starter recipe counted in what drops. When the best plan is shown as
-"≤ x", your method's cost is shown alone: the gap cannot be measured against a bound.
+"at most", your method's cost is shown alone: the gap cannot be measured against a bound.
 
-### Start from an item you buy instead
+### Every situation
 
-Every craft planned from scratch has its own section, under the average cost, listing every item
-you could **buy** that already carries some of your targets, and what finishing from it costs. It is
-the answer to *"which item should I start from?"* It is open by default; **Hide** folds it away, and it stays folded on later
-crafts until you click **Show**.
+The whole plan as a graph: every item state you can reach, and each move. Click a box to see its **Best move**
+and its **cost to finish**, and to highlight its route. It can name:
 
-- **Targets already on it** — how many of your targets the item carries (2 to start with).
-  Magic and Rare items are both listed, each tagged. A Magic item holds at most one prefix and one
-  suffix, and its rows only ever carry modifiers an orb rolls — the planner has no other way to put a
-  modifier on a Magic item.
-- **Cost to finish** — the average cost from that item, playing the same optimal plan. That plan
-  still drops the item and starts over from a white base when that is cheaper than repairing it: what
-  you paid for it is spent either way.
-- **Pay at most** — crafting from scratch (a white base plus the craft) minus the cost to finish. Pay
-  less than this for the item and you come out ahead. *not worth buying* means finishing from it costs
-  as much as starting over.
-- **Search on trade** — under each price box: the official trade site, opened on that item — its
-  class, Magic or Rare, each modifier it carries at the tier your craft asks or better — instant buyout,
-  cheapest first. The finished item has one too, beside the average cost: **Or buy it already
-  made** — and so does the target itself, beside the target list on both tabs, before you compute. A **≈** means the search is looser than the item — a modifier the trade site has no stat for,
-  or one whose local and global versions share a search — so glance at the listings. The app only
-  builds the link; your browser opens it.
-- **Trade price** — the price sheet has no prices for items with specific modifiers, so type what you
-  find on trade, in ex, chaos or div (pick the unit above the table). A dot or a comma both work: 0.5
-  or 0,5. A box turns red when it cannot read what you typed.
-- **Total** — the price plus the cost to finish, and under it what that saves against crafting from
-  scratch, or how much more it costs. The rows stay where they are while you type; the cheapest item
-  you priced is tagged **best buy**, and a line under the table says whether it beats crafting from
-  scratch.
-- **From scratch** — the figure every row is held against, with a chip saying what it includes:
-  **incl. base** and its price, or **base free** when the Base cost field is empty. The longer notes on
-  this section — what each row assumes, and how a bought item can still be dropped — are behind its ⓘ.
+| In the box detail | Meaning |
+|---|---|
+| **Target modifiers held** | Which of your modifiers the item already has |
+| **Blocked** | A modifier of yours whose family another roll holds. The roll came too low, or it is another modifier of the family. Annul it first |
+| **In the way** | A modifier you didn't ask for that blocks one of yours |
+| **Unwanted to clear** | Modifiers you didn't ask for that take room you need |
+| **Placed by a Desecration** | Desecrated modifiers, which behave differently under Annulment |
 
-Click **Route** on an item to see the route from it: the same graph, starting at *the item you buy* and ending,
-where a roll goes wrong badly enough, at **↺ start over**. Nothing is solved again — switching the
-number of modifiers, typing prices and drawing routes all read the one solve you already ran.
+A dashed red line is a miss. "No route to show yet" means the solve stopped before the plan settled: raise
+Search effort.
 
-Each row assumes the **rest of the item is empty**; a listing that also carries modifiers you do not
-want costs more to finish, because they have to come off first.
+### Fixed step lists
 
-The list needs the solve's costs to have settled. When the solve stopped before they did — common on
-five- and six-mod crafts at Standard — the section says so and offers **Compute again at …**: the next
-Search effort up, in one click. At Exhaustive, the top, it says the craft is beyond what the solver can
-settle. It is not available on a craft that starts from fractured modifiers, which has no white base
-for a bought item to replace. The *I have an item* tab's **What to look for when you buy one** answers
-a different question: there you keep the item, so it never starts over. Its rows, and its finished item, have the
-same **Search on trade**.
+A fixed step list is a sequence of orbs you follow without checking back, each step aimed at a named modifier.
+It shows the **chance per attempt** and **what one run costs**, and never a total (see below). The lists
+shown are the ones nothing else beats on both cost and chance, the likeliest first. They read higher than the
+average cost because a step must hit a named modifier, where the best plan takes whatever lands.
+
+When there is no average cost to show, these lists are on screen by themselves.
+
+**Why no total.** A total for a fixed list would assume that every miss costs only a new white base. You only
+have one of the Rare in your stash, and nobody bins an item holding five of six wanted modifiers: they annul
+the bad one and carry on. That is what **Average cost** works out, and it may still start again when that
+really is cheapest.
 
 ---
 
 ## I have an item
 
-Enter the base, the item level, the rarity, and the mods currently on it, or let **Paste your item** read them:
-in game, hover the item, press Ctrl+Alt+C and paste. Then pick one of two sub-modes.
+For an item you already hold. Paste it, or build it by hand.
 
-**Give each mod the tier it is actually rolled at.** Every mod you add to your item carries a tier
-selector, and it defaults to T1 — so an item entered without touching them is described as better than
-it is. The tiers matter twice over: a mod already at or above the tier you are targeting is **kept**,
-where one below it has to come off and be re-rolled, and that is often the difference between a cheap
-finish and starting the slot again.
+1. **Your item.** In game, hover the item and press **Ctrl+Alt+C** (it includes tiers), then paste it. Or
+   enter the base, item level, rarity and modifiers yourself. Check each modifier's tier: the list shows what
+   your item is actually rolled at, and a modifier at or above the tier you ask for is **kept**, where one
+   below it has to come off and be rerolled.
+2. **Fractured** and **Desecrated** marks on a modifier change what your orbs may touch, so set them:
+   - **Fractured**: locked on the item. Never removed or rerolled, and left out of what an Annulment, Chaos or
+     Essence can take at random, which *raises* the odds those orbs hit something you did want gone. Mark every
+     one your item has.
+   - **Desecrated**: a Desecration placed it. The mark follows the **modifier, not the pool**: a bone that
+     happened to place an ordinary one marks it just the same. While an item carries a marked modifier another
+     bone won't touch it, so removing that modifier is what buys you a second Desecration.
+3. **Rarity** is the item you hold, not the one you want. A **Magic** item (1 prefix, 1 suffix) is a good
+   start: it is opened with a Regal or an Augmentation.
 
-**Rarity describes the item you hold**, not the one you want. A **Magic (1 + 1)** item is a perfectly
-good starting point — it is opened with a Regal (which converts to Rare while adding a mod) or an
-Augmentation (which fills the second slot and leaves it Magic), and the planner covers both.
+Then pick **Finish this item** (the default) or **Odds of one orb**.
 
-**Flag the mods that aren't ordinary.** Two toggles sit on each mod you add, and both change what your
-orbs are allowed to touch — so leaving them off doesn't just lose detail, it gets the plan wrong.
+### Finish this item
 
-| | What it means |
-|---|---|
-| **🔒 Fractured** | Locked on the item. Never removed, never re-rolled, and excluded from what an Annulment, Chaos or Essence can take at random — which *raises* the odds those orbs hit something you did want gone. Mark every one your item has: a Fracturing Orb locks one modifier, a [Forgemark](#forgemarks) reveal can lock several |
-| **💀 Desecrated** | A Desecration placed this mod. The flag follows the **mod, not the pool** — a bone that happened to place an ordinary mod flags it just the same. While an item carries a flagged mod the Well of Souls won't touch it again, so removing that mod is what buys you a second Desecration |
+Say what the item should end up as. The modifiers already on your item can be kept with one click; add others
+with **+ Prefix** and **+ Suffix**. Anything on your item that is not wanted is treated as unwanted and
+removed, unless a free place may keep it. Each row says whether it is **on your item** or needs a better tier.
 
-Neither is guesswork you should skip. A fractured mod you didn't mark will be planned as though it
-could be annulled away, and a desecrated flag you didn't set will have the planner offering a bone the
-game would refuse.
+Then press **Find the cheapest craft**. The answer reads as on the Plan tab: average cost, spread, next move,
+Craft along, the steps, then **More about this craft**.
+
+**Your item has done N% of this craft** is measured in **currency, not in modifier count**. Holding four of six
+modifiers is not 67% of the work, because the last is by far the hardest: on one measured Wand craft, four of
+six came to **4.4%**, and the last one was 53% of the cost. The panel also says when your item is *behind* a
+clean start, when unwanted modifiers take places and families you need: a Wand with three of them measured
+489 ex worse than a bare base.
+
+**What to look for when you buy one** asks a different question from **Buy a head start**: you keep the item,
+so the plan never starts over.
 
 ### Odds of one orb
 
-*"I'm holding this. What does one orb do?"*
-
-Choose a **Mod to add** and/or a **Mod to sacrifice (Chaos / Annul / Forgemark)**, and the **Currency options** list
-shows the chance a **single orb** does exactly what you asked, and what that orb costs.
+*"I'm holding this. What does one orb do?"* Pick what you want **added**, what you want **removed**, or both,
+and each currency shows the chance **one orb** does exactly that, and its price.
 
 **Which currencies it checks**, exactly — this list is the whole list:
 
 | | when |
 |---|---|
-| **Exalted Orb** | Rare, you named a mod to add |
+| **Exalted Orb** | Rare, you named a modifier to add |
 | **Chaos Orb** | Rare, you named both an add and a sacrifice |
-| **Desecration** | Rare, you named a mod to add |
+| **Desecration** | Rare, you named a modifier to add |
 | **Desecration (Ancient bone)** | …where the price sheet prices one |
-| **Desecration + a boss omen** | …and that mod is a desecrated one |
+| **Desecration + a boss omen** | …and that modifier is a desecrated one |
 | **Desecration, replacing your sacrifice** (alone, + a Necromancy omen, + a boss omen) | …you also named a sacrifice, and the side (or the whole item) is full |
 | **…+ Omen of Abyssal Echoes** | each Desecration row that adds, again, where the sheet prices the omen |
-| **Perfect Essence** | Rare, and the mod you want is a Perfect-Essence one |
+| **Perfect Essence** | Rare, and the modifier you want is a Perfect-Essence one |
 | **Perfect Essence + a Crystallisation omen** | …and you named a sacrifice, on the side that omen can reach |
-| **Orb of Augmentation** | Magic, you named a mod to add |
-| **Regal Orb** | Magic, you named a mod to add |
-| **Essence** | Magic, and the mod you want is an Essence-only one |
+| **Orb of Augmentation** | Magic, you named a modifier to add |
+| **Regal Orb** | Magic, you named a modifier to add |
+| **Essence** | Magic, and the modifier you want is an Essence-only one |
 | **Forgemark** (each grade the sheet prices) | Rare, you named both: it marks the sacrifice, and the odds are that the reveal lands your add |
-| **Orb of Annulment** | you named a mod to sacrifice |
-| **Annulment + Omen of Light** | …and a bone placed that mod |
+| **Orb of Annulment** | you named a modifier to sacrifice |
+| **Annulment + Omen of Light** | …and a bone placed that modifier |
 
-Every orb that adds a mod also appears at **Greater** and **Perfect** strength, when the price sheet
-lists one and it can actually land the mod you asked for.
+Every orb that adds a modifier also appears at **Greater** and **Perfect** strength, when the price sheet
+lists one and it can actually land the modifier you asked for.
 
 **A stronger orb is not automatically a better one**, and this is the main thing the strength rows are
 for. A Greater or Perfect orb rolls only the *better* tiers — which raises your odds when you want a
-top-tier mod, and *lowers* them when any tier would have done, because the low tiers that also counted
+top-tier modifier, and *lowers* them when any tier would have done, because the low tiers that also counted
 have been cut out of the pool. On a Wand wanting `#% increased chance to Shock` at any tier:
 
 | | chance | cost |
@@ -559,15 +516,15 @@ have been cut out of the pool. On a Wand wanting `#% increased chance to Shock` 
 | **Greater** Exalted Orb | **4.91%** | 8.79 ex |
 | **Perfect** Exalted Orb | 4.03% | 1023 ex |
 
-The Perfect orb is worse *and* a thousand times the price. A strength that cannot land the mod at all
+The Perfect orb is worse *and* a thousand times the price. A strength that cannot land the modifier at all
 is not listed rather than shown crossed out — the plain row above it already explains anything that
-rules the mod out entirely.
+rules the modifier out entirely.
 
-**About the Essence rows.** A Perfect Essence adds its mod **for certain** and takes one of your
-existing mods at random in exchange, so the only thing worth quoting is *which* mod it eats — name a
+**About the Essence rows.** A Perfect Essence adds its modifier **for certain** and takes one of your
+existing modifiers at random in exchange, so the only thing worth quoting is *which* modifier it eats — name a
 sacrifice and the row gives you the odds it takes that one. The Sinistral and Dextral Crystallisation
 omens restrict it to prefixes or to suffixes, and only the omen that can actually reach your sacrifice
-is offered. A regular Essence is a Magic-item move: it forces its mod and turns the item Rare, at 100%.
+is offered. A regular Essence is a Magic-item move: it forces its modifier and turns the item Rare, at 100%.
 **Essence of the Infinite** is the one exception: it gives a random attribute among those the base can roll, so it
 is certain on a pure base, one in two on a two-attribute armour and one in three on an Amulet.
 
@@ -584,108 +541,36 @@ levels under *Currency I don't have* and the planner leaves them out.
 **About the Desecration rows.** A bone **offers three modifiers and you keep one**, so the number
 shown is the chance one of the three is what you asked for — roughly three times the chance of a
 single draw, and the same number the planner uses. A plain bone draws from the normal **and**
-desecrated pools together, so it can land an ordinary mod too. The row is priced by the bone your item
+desecrated pools together, so it can land an ordinary modifier too. The row is priced by the bone your item
 actually consumes (jawbone for a weapon or quiver, rib for armour, collarbone for jewellery and belts).
 
 An **Ancient bone** reads *"Minimum Modifier Level: 40"*: its three offers skip every ordinary tier
 below modifier level 40, which is better odds for a high tier at a much dearer bone. The **Omen of
 Abyssal Echoes** lets you throw all three offers back once for a fresh three, which can repeat the first.
-Wanting one mod, you do that exactly when none of the three is it, so its row shows the chance the mod
+Wanting one modifier, you do that exactly when none of the three is it, so its row shows the chance the modifier
 turns up in either set — six draws. The omen is spent only when you reroll, so the row's price is the
 bone plus the omen times the chance you'll need it.
 
 **A bone on a full side replaces a modifier.** With an *Omen of Sinistral Necromancy* (prefixes) or *Dextral
 Necromancy* (suffixes) and that side full, the bone first removes one modifier of that side at random, never a
 fractured one, then offers its three. With no omen it does this only when the whole item is full, and can take
-from either side. Name a **Mod to sacrifice** and the row counts both halves: the chance it takes that one, and
-the chance your mod is among the three. poe2db says a full item loses a random modifier; that the omen keeps the
+from either side. Say which modifier you want removed and the row counts both halves: the chance it takes that one, and
+the chance your modifier is among the three. poe2db says a full item loses a random modifier; that the omen keeps the
 removal on its own side is the maintainer's reading.
 
-Two rules it will tell you about rather than hide: an item holds **at most one desecrated mod**, so
-the row is refused while a carved mod is still on the item; and the boss omens read *"your next
+Two rules it will tell you about rather than hide: an item holds **at most one desecrated modifier**, so
+the row is refused while a carved modifier is still on the item; and the boss omens read *"your next
 **Weapon or Jewellery** Desecration attempt"*, so on armour there is no way to target a boss's pool at
 all — the row says that instead of disappearing.
 
-This is a per-orb number, not a plan. How many orbs it takes overall depends on what you do after a
-miss — that's the other sub-mode.
-
-Where a currency can't apply, the row says why rather than hiding.
-
-### Finish this item
-
-*"I'm holding this. Get me to that."*
-
-Set **What should the item end up as?** — the **final** mods you want. **Copy my current mods** seeds it
-from what you have, at the tiers those mods are rolled at. Anything on your item that isn't in the
-target list is treated as junk and will be removed.
-
-**Every target row says where it stands against the item you hold**, which is the fastest way to see
-what a craft actually costs you from here:
-
-| Row reads | Meaning |
-|---|---|
-| **✓ on your item** *(with its tier)* | Already there, at the tier you asked for or better. Kept, not re-rolled |
-| **↻ yours is T…  — must re-roll** | The mod is there but rolled too low. The slot has to be cleared and rolled again |
-| **+ to add** | Not on the item yet |
-
-A tally above the rows counts the three — *"5 slots: 2 already on your item · 1 to re-roll · 2 to add"* —
-so a target you thought was nearly done shows itself before you spend anything on it.
-
-**Your item has done N% of this craft.** Above the plan sits a progress figure, and it is measured in
-**currency, not in mod count**. Those are wildly different numbers and the mod count is the flattering
-one: holding four of six target mods is not 67% of the work, because the last mod is by far the hardest.
-On one measured Wand craft, four of six came to **4.4%** — the final mod alone was 53% of the cost. The
-panel will also tell you when your item is *behind* a clean start, which happens when junk mods are
-occupying slots and families you need: a Wand with three junk mods measured 489 ex worse than a bare base.
-
-Then **Find the cheapest craft**. You get the same two views as the Lab: plan cards, and the average cost with
-its policy.
-
-### Why the cards carry no total
-
-The plan cards on both tabs show **chance per attempt** and **what one run costs**, and no
-expected-cost total. That is honest bookkeeping rather than a missing feature.
-
-An expected-cost total assumes a failure costs you nothing but a restart — you buy another white base.
-It is plainly **fiction** for the Rare in your stash: you only have one of it. Under that fiction the
-ranking inverts and produces nonsense. An Orb of Annulment costs about 159 ex against an Exalt's 1 ex,
-so a plan that hides its Annulments behind a 0.1% gate you rarely reach "saves" roughly 65× on paper —
-and the "cheapest" plan becomes one no player would ever run.
-
-It was barely better from a white base. Nobody bins an item six steps in holding five of their six
-target mods; they annul the bad one and carry on. That is the model **Average cost** uses — and
-it is *allowed* to bin the item and start again when starting again really is the cheapest move, so
-wherever the restart assumption was right, it already agrees. It can only ever come out the same or
-lower, which is why the total added nothing worth the confusion.
-
-The **Average cost** panel is the number to trust.
-
----
-
-## Budget mode
-
-Type a number into **Budget (ex, optional)** and a new panel appears: **Closest crafts for N ex**.
-
-This answers *"what is the best item this money can actually finish?"* — not *"what's the average cost
-of my dream item"*, which busts about half the time by definition.
-
-Each row is a real, craftable item, ranked **closest to what you asked for first**, with the probability
-you **finish it for ≤ your budget** following one route. Every miss buys another base, at your Base cost. A base
-with a fractured modifier can't be bought again, so there each row is the chance of a single run (**one run**). Because the rows get easier as you read down, the odds rise down the
-list, and the last row is the surest thing you can afford.
-
-Row 0 is always your exact target, however hopeless — that's the point of the panel. Use **pin** on a
-target mod to forbid the search from relaxing it.
-
-If the panel says *"No craftable alternative found"*, that is **not** about your budget: the closest item
-is always listed, whatever the odds. It means nothing in the target's neighbourhood could be planned at
-all — usually a tier gated above your item level, or a mod that can't roll on that base.
+This is a per-orb number, not a plan. How many orbs it takes depends on what you do after a miss: that is
+**Finish this item**. A currency that can't apply stays listed, last, with the reason.
 
 ---
 
 ## Search effort
 
-A dropdown next to the compute button, with three settings:
+Under **Options**, with three settings:
 
 | Setting | Time | Use |
 |---|---|---|
@@ -693,16 +578,15 @@ A dropdown next to the compute button, with three settings:
 | **Standard** | ~25 s on a big budgeted craft; a minute or two on the biggest crafts with Desecration | The default |
 | **Exhaustive** | minutes | For crafts nothing shorter can finish — every one measured settled inside five |
 
-Effort is not about accuracy of the maths — every probability shown is exact at every setting. It's about
-whether the search finishes. A higher setting turns "≥ x" bounds into exact answers and finds routes a
-shorter search missed. If a result says it stopped early, this is the control to reach for. When you're
-already on Exhaustive the app says so instead of pointing you at a setting with nothing above it.
+Effort is not about accuracy of the maths: every probability shown is exact at every setting. It is about
+whether the search finishes. A higher setting turns "at most" and "at least" into settled figures and finds
+routes a shorter search missed. On **Exhaustive** the app says there is nothing higher to try.
 
 ---
 
 ## Currency I don't have
 
-Don't own Perfect Exalts? Refuse to buy Omens? Expand **Currency I don't have** and mark them. The
+Don't own Perfect Exalts? Refuse to buy Omens? Open **Options**, then **Currency I don't have**, and mark them. The
 planner then routes around them entirely, rather than quoting you a plan you can't run.
 
 The rule has two levels, and it's worth reading once:
@@ -720,21 +604,19 @@ Groups available: *Chaos Orbs*, *Exalted Orbs*, *Orbs of Annulment*, *Orbs of Al
 *Desecration (bones)* (Preserved / Ancient), *Forgemarks* (Basic / Greater / Perfect), *Greater and Perfect orbs and essences* (every strength in one row), and *Omens*
 — all of which are listed individually by name.
 
-Excluding something removes it from both solvers, so the average cost respects your exclusions too.
+Excluding something removes it from every planner, so the average cost respects your exclusions too.
 
 ---
 
 ## Sharing a workspace
 
-**Copy link**, on the Plan tab, puts a URL on your clipboard that reproduces your current setup: the base, item
-level, targets and their tiers, alternatives, fractured marks, pins, budget and base cost. It also carries the
-item you entered on the *I have an item* tab, though it opens on the Plan tab. Paste it in Discord to ask someone about a
-craft, or keep it as a bookmark. Nothing is uploaded; the whole workspace is encoded in the link itself.
+**Copy link**, under **Options**, puts a link on your clipboard that reproduces your setup: the base, item
+level, modifiers and tiers, alternatives, fractured marks, must-haves, budget and base cost. It also carries
+the item you entered on **I have an item**. Paste it in Discord to ask about a craft, or keep it as a bookmark.
+Nothing is uploaded: the whole setup is in the link.
 
-Two settings are deliberately **not** in the link: **Search effort** and **Currency I don't have**. Those
-describe *your* machine and *your* stash, not the craft — a link that silently imposed the sender's
-patience or the sender's missing currency on the recipient would answer a different question than the one
-they thought they were opening.
+**Search effort** and **Currency I don't have** are not in the link. They describe *your* machine and *your*
+stash, not the craft.
 
 ---
 
@@ -743,27 +625,33 @@ they thought they were opening.
 Precursor Tablets are crafted with the same orbs as gear, so the same solver prices them — but almost
 nothing else on the gear tabs applies, and the market works the other way round. They get their own tab.
 
-**Pick a tablet and add up to four modifiers**: click a modifier to add it — it stays where it is,
-highlighted with a tick — and click it again to take it off (or use its **✕** in *Your tablet* at the
-top). The search box narrows both lists. Two
-prefixes and two suffixes is what a Rare tablet holds. Each modifier shows how often it lands: *1 in 7 rolls on this side*. Modifiers that can't share a
-tablet grey out with the reason; on a tablet that can cross sides, because "Map contains an additional
+**Pick a tablet type, then up to four modifiers**: two prefixes and two suffixes is what a Rare tablet holds.
+Click a modifier to add it and again to take it off (or use its **✕** in the list above). The search box
+narrows both lists. Each modifier shows how often it lands: *1 in 7 rolls on this side*. Modifiers that can't
+share a tablet grey out with the reason; on a tablet that can cross sides, "Map contains an additional
 Essence" (a prefix) and "increased chance to contain Essences" (a suffix) are one family.
 
-**Say what a plain tablet costs you** and the tab gives the average cost of crafting yours, with
-the same policy graph the other tabs use. A tablet is always run with all four modifiers, so the cost is
-for a full one: whatever lands beside the modifiers you picked is fine and never annulled, and any slot
-still empty at the end is filled with an Exalt, which the cost includes. Plans never use an Annulment
-Orb on a tablet — at roughly seven Chaos Orbs apiece it only pays on the rarest pairs, which lose far
-more than it saves — as it does the plain tablet you
-start from. (Two picked modifiers on a Ritual tablet: ~95 ex this way, against ~257 ex when the other
-two slots had to stay empty.) Nobody lists plain tablets on poe.ninja, so that price is yours to type —
-**Find a plain one on trade**, beside the box, opens the cheapest Normal tablets of the kind you picked
-(10 uses left, instant buyout).
-The tab shows every number in **chaos** unless you switch it — **ex / chaos / div**, top right of the
-result — and remembers your pick. Every price box on the tab — this one and each **Search on trade** row — has a unit menu: type the price
-in **ex**, **chaos** or **div**, as the listing shows it, and the tab converts at the price sheet's rates.
-A price you typed reads back in the unit you typed it in.
+**Say what a plain tablet costs you**, then press **Find the cheapest craft**. Nobody lists plain tablets on
+poe.ninja, so that price is yours to type; **Find a plain one on trade**, beside the box, opens the cheapest
+Normal tablets of that kind (10 uses left, instant buyout). Until you type one, 1 is filled in and marked
+**assumed**.
+
+The answer is the **average cost** of crafting yours. A tablet is always run with all four modifiers, so the
+cost is for a full one: whatever lands beside the modifiers you picked is fine and never annulled, and any slot
+still empty at the end is filled with an Exalt, which the cost includes. Plans never use an Annulment Orb on a
+tablet (at roughly seven Chaos Orbs apiece it only pays on the rarest pairs, which lose far more than it
+saves). (Two picked modifiers on a Ritual tablet: ~95 ex this way, against ~257 ex when the other two slots had
+to stay empty.) Under it: **Half the crafts cost less than X; 1 in 10 more than Y**, and how many crafts were
+played out.
+
+Under the cost, **What to do with each tablet** gives the plan's next move for every tablet a roll can leave
+you holding, the ones that went wrong included: what you hold, the orb, and why (what it aims for and what is
+still to spend). *Stop, start a new plain tablet* means the plan counts the one you hold at nothing; you can
+still run or sell it. The first six show; **Show all** opens the rest.
+
+Prices are shown in **chaos** unless you switch it (**Options**, **Show prices in**: ex, chaos or div), and the
+tab remembers your pick. Every price box has a unit menu: type the price as the listing shows it and the tab
+converts at the price sheet's rates. A price you typed reads back in the unit you typed it in.
 
 **Then the market half, which you drive.** No price feed lists tablets — poe.ninja doesn't carry them and
 the trade site can't be read from a web page — so every price on this tab is one you typed. Each row has
@@ -771,60 +659,55 @@ a **Search on trade** button that opens the official site with the search alread
 buyout listings of unused tablets (all 10 uses left), cheapest first, so the price you see is one you can actually buy at; you read the
 listings and type the price back in. It's kept in your browser, with the day you typed it.
 
-**Why this plan.** Under the cost, the tab says in a sentence or two how the plan gets there and why that
-way: starting a fresh tablet whenever a roll misses, rerolling one tablet with Chaos Orbs, or a mix —
+**Where the money goes**, one line further down, holds **Why this plan**: how the plan gets there and why that
+way, whether that is starting a fresh tablet whenever a roll misses, rerolling one tablet with Chaos Orbs, or a mix —
 whichever is cheaper at these prices — and what an average craft uses (*72 plain tablets · 72
 Transmutations · …*). It is read off the plan played out, not a rule of thumb.
 
-**Price what can land, and sell it.** Type what one of the watch-list sets sells for and the craft is
+**Price what can land, and sell it** (**What else can land**). Type what one of the watch-list sets sells for and the craft is
 recounted straight away with you selling it whenever that beats carrying on — the price against what
 starting a fresh tablet puts back on the bill. A tablet is always filled to four modifiers before it is
 sold (a Regal if it is Magic, then Exalts), since a third or fourth good modifier can only raise its
-price; it sells at the best set it then holds. A box then says what that brings back per craft and what
+price; it sells at the best set it then holds. A box under **What it sells for** then says what that brings back per craft and what
 the craft costs net, and each priced row says how often you'd sell one. Hunting an extra reroll plus two
 extra modifiers on Ritual with plain tablets at 100 ex, selling at typical prices brings back ~62 div a
 craft — still far short of the ~1,000 div it costs, but it counts.
 
 **Is it worth crafting?** Type what the tablet sells for and the tab answers as an investment — two
-bars set what you spend against what you get, in amber and green, with the profit or loss above them,
+bars set what you spend against what you get, in red and green, with the profit or loss above them,
 and a chart shows how often a craft finishes within any budget, shaded green up to the sale price:
 
 - **Profit (or loss) per tablet, on average** — the sale price minus what crafting costs, net of what
   you sell on the way (below).
-- **How risky it is** — the average hides a wide spread, so the tab also says what half the crafts cost
-  less than, what 1 craft in 10 costs more than, and how often you finish if you spend no more than the
-  tablet sells for. These come from playing the plan out thousands of times; a very long craft fits fewer
-  in, and the tab says so.
+- **The spread** (its own line) — a curve of how often a craft finishes within any budget, and how often you
+  finish if you spend no more than the tablet sells for. It comes from playing the plan out thousands of times;
+  a very long craft fits fewer in, and the tab says so.
 - **Your own watch list** — under *What else can land*, **Add your own**: one modifier,
   or two that have to land together, joins the list as **Yours**, with its own search and price box, and
   **Remove** takes it off. **Hide** takes a built-in row off the list; *N hidden — show them again* brings
   them back. Both are kept in your browser, per tablet, and every change recounts the craft — its odds, and
   what it sells on the way.
-- **What to do with each tablet** — the plan's next move for every tablet a roll can leave you holding,
-  the ones that went wrong included: *Magic · one prefix → Regal*, *Rare · one prefix + one suffix →
-  Exalt*, *Rare · two junk suffixes → Stop*. Stop means the plan starts a fresh tablet instead; the one
-  you hold can still be run or sold — the plan just counts it at nothing.
-- **Start from** — plan from a **plain tablet**, or from a **Magic** one off the market holding one
+- **Start from** (under **Options**) — plan from a **plain tablet**, or from a **Magic** one off the market holding one
   prefix, or one suffix, you don't want; each start over then buys another of the same, at the price you
   type beside it (each choice keeps its own price), and **Find one on trade** searches for it. The whole
   result — cost, profit, the run plan, where it stops paying — is then for that plan. The Magic tablet is
   planned as holding the commonest modifier on its side that you did not ask for and that blocks nothing
   you did.
-- **Tip · buy a Magic one instead** — a Magic tablet with one modifier you don't want can stand in for a
+- **Buy a Magic one instead** (its own line) — a Magic tablet with one modifier you don't want can stand in for a
   plain one. Both kinds are listed — one prefix and no suffix, one suffix and no prefix — with the most to
   pay for each, priced from the same solve, and a **Search on trade** for it (10 uses; at most one empty
   slot on the other side, which is how the trade site lists Magic tablets holding only that side). Fishing a Ritual reroll (a suffix), the prefix one is worth about a plain
   tablet — buy it only if it is cheaper — and the suffix one about half.
-- **Where it stops paying** — the dearest plain tablet the craft still pays at, and the cheapest the
+- **Where it stops paying** (under **What it sells for**) — the dearest plain tablet the craft still pays at, and the cheapest the
   tablet can sell for, each beside what you typed. The plain-tablet line holds the plan fixed, so it is a
   floor: at a different price the plan adapts and can only do better. On the Ritual reroll it is
   ~154 ex (2.44 chaos), and solving again at exactly that price comes out even.
-- **How is this worked out?** — opens the verdict's arithmetic: every orb and plain tablet one craft uses on
+- **How is this worked out?** (under **Where the money goes**) — opens the verdict's arithmetic: every orb and plain tablet one craft uses on
   average, how many and at what price; what it gets — the tablet at your price, and each set sold on the
   way, times how often it sold; the difference; and how sure the average is from the crafts played out,
   saying so when a thin profit sits inside that margin. On the Ritual reroll at 130 ex a plain tablet,
   the plain tablets themselves are ~120 of the ~152 chaos a craft spends.
-- **Plan a run** — how many tablets to craft to come out ahead **9 times in 10**, what that run should make,
+- **A run of tablets** (its own line) — how many tablets to craft to come out ahead **9 times in 10**, what that run should make,
   and how much to **have on hand**: the deepest a run that long goes before its sales pay you back. One
   craft is a gamble; several even it out. The shortest run that is safe leads, beside 1, 10 and 100 for
   scale. On Ritual tablets at 130 ex a plain one, fishing for the extra Favour reroll: one tablet is ahead
@@ -850,7 +733,7 @@ set is and today's price is yours to read. When one you priced beats
 your own craft, the tab says so: that's the tablet to stop on and sell. Pairs turn up rarely — a cheap
 plan still bins plenty of tablets early — so the singles are the ones to watch for before you bin.
 
-A cost shown as a bound (**≤**) has no settled plan behind it, so there is nothing to play out and the
+A cost shown as a bound (**at most**) has no settled plan behind it, so there is nothing to play out and the
 rows say so. Any tablet you pick gets a settled number, whatever the Search effort — even the four rarest
 modifiers on one tablet, in well under a second. It can read up to 3% high: the plan counts the modifiers you did
 not want, not which ones they are. At that rarity (hundreds of millions of exalts) a
@@ -873,9 +756,9 @@ Craft of Exile, and independently validated by a Monte-Carlo simulator. There is
 because there is no sampling.
 
 **The costs are those odds multiplied by a price sheet.** Currency and omen prices come from
-[poe.ninja](https://poe.ninja) for the live league; the date is printed under every cost figure. Some
+[poe.ninja](https://poe.ninja) for the live league; the tag beside each cost says what the prices are, and its ⓘ gives the date. Some
 prices — desecration and essences — are still hand-authored estimates, and where that's true the app
-says so in amber rather than quietly.
+says **some prices estimated** beside the cost.
 
 This matters more than it looks: because the optimizer *ranks plans by cost*, a stale **relative** price
 changes which route it recommends, not just the total on it. Use costs to compare plans; don't budget to
@@ -886,7 +769,7 @@ Swords and Daggers and split Shields into Tower Shields, Targes and Crest Shield
 published every weight for them (or for some rewritten modifiers on other bases) when the data was taken.
 Where the data does not have a weight, the app takes the same modifier's weight from 0.5.0 or from other
 weapons, or — if there is nothing to take — counts it at 1. A craft on a base that has any of these says
-an amber chip **odds estimated** beside the cost and above the routes; its ⓘ says **"Odds on this base are
+**odds estimated** beside the cost and above the step lists; its ⓘ says **"Odds on this base are
 estimated"** and where the estimates come from. If the modifier you are aiming at is one whose weight could
 not be estimated, the chip reads **cost not meaningful** and its ⓘ says **"The weight of … is unknown … so
 the cost of this craft is not meaningful yet"**: that cost should not be believed. The notes disappear by themselves
@@ -894,7 +777,7 @@ when the data is refreshed with weights poe2db has published.
 
 **One probability is not exact, and the app flags it.** A Desecration used **without** a boss omen draws
 by weight from the combined normal and desecrated pool, and no data source publishes weights for
-desecrated mods. The shipped value is measured in game (40 bone offerings on one base) rather than
+desecrated modifiers. The shipped value is measured in game (40 bone offerings on one base) rather than
 guessed, but one base can't rule out per-category variation. Plans that use an unomened Desecration carry
 a warning; a boss-omened one is count-uniform, ignores weights entirely, and stays exact.
 
@@ -902,26 +785,25 @@ a warning; a boss-omened one is count-uniform, ignores weights entirely, and sta
 
 ## Troubleshooting
 
-### "No plans found" / empty results
+### No average cost, or an empty step list
 
 In rough order of likelihood:
 
-1. **A tier is gated above your item level.** T1 mods commonly need ilvl 80+. Lower the tier or raise
+1. **A tier is gated above your item level.** T1 modifiers commonly need ilvl 80+. Lower the tier or raise
    the level.
-2. **A mod can't roll on that base.** Check the mod list — if it isn't offered, it can't roll.
-3. **Two targets are in the same family.** PoE2 allows only one mod per family; two targets from the
+2. **A modifier can't roll on that base.** Check the list: if it isn't offered, it can't roll.
+3. **Two targets are in the same family.** PoE2 allows only one modifier per family; two targets from the
    same family are mutually exclusive.
 4. **You asked for more than 3 prefixes or 3 suffixes.**
-5. **An exclusion closed the only route.** Clear **Currency I don't have** and retry to check.
+5. **An exclusion closed the only route.** Clear **Currency I don't have** (under Options) and retry.
 6. **The planner genuinely doesn't model that route.** It has no concept of "roll filler and annul it
-   off", so a few real routes are outside its search. The policy solver may still find one.
+   off", so a few real routes are outside its search. The average cost may still find one.
 
-### A cost is shown as "≥ x" or "≤ x"
+### A cost says "at most" or "at least"
 
-The solve didn't converge. Raise **Search effort**. See
-[The bound markers](#the-bound-markers--x-and--x) — the marker tells you which side of the truth you're
-on, so a "≤" figure is still a usable ceiling. If it says the ceiling is the plan **without Desecration**,
-the solve with bones ran out even starting from that plan — see the same section.
+The solve stopped before it settled. Raise **Search effort**. The tag says which side of the truth you're
+on, so an "at most" figure is still a usable upper limit. If it is the plan **without Desecration**, the solve
+with bones ran out even starting from that plan. See [Average cost](#average-cost).
 
 ### It says "stopped early"
 
@@ -930,19 +812,20 @@ for a complete list.
 
 ### It's taking a long time
 
-Big targets are genuinely expensive to solve — six T1 mods is an enormous state space. The solve runs off
+Big targets are genuinely expensive to solve — six T1 modifiers is an enormous state space. The solve runs off
 the main thread, so you can keep using the page, and **Cancel** always works. Lower Search effort, or
-relax a tier, or add alternatives with `or`.
+relax a tier, or add **Or another modifier…** (under ⋯).
 
 ### The numbers changed since last time
 
-Prices are refreshed from poe.ninja periodically and the engine itself improves. The date under every
-cost figure tells you which sheet you're looking at.
+Prices are refreshed from poe.ninja about every hour, and the app itself improves. The price tag beside each
+cost gives the date of the sheet. A price that jumps more than tenfold in an hour waits for the next refresh
+to agree before it is used.
 
-### The plan cards don't show a total cost
+### The step lists don't show a total cost
 
-Deliberate — see [Why the cards carry no total](#why-the-cards-carry-no-total). The only total is
-**Average cost**, which is the one worth budgeting against.
+Deliberate: see [Fixed step lists](#fixed-step-lists). The only total is **Average cost**, the one worth
+budgeting against.
 
 ---
 
@@ -952,42 +835,42 @@ Enough to read the app; not a crafting guide.
 
 ### Rarity
 
-| Rarity | Mods |
+| Rarity | Modifiers |
 |---|---|
 | **Normal** (white) | none |
 | **Magic** (blue) | up to 1 prefix + 1 suffix |
 | **Rare** (yellow) | up to 3 prefixes + 3 suffixes |
 
 Rarity goes up, not down — a Transmutation makes white into Magic, a Regal makes Magic into Rare. An
-Orb of Annulment removes a mod but does **not** downgrade rarity, which is what makes several recovery
+Orb of Annulment removes a modifier but does **not** downgrade rarity, which is what makes several recovery
 routes possible.
 
 ### Currencies the engine models
 
 | Currency | What it does |
 |---|---|
-| **Orb of Transmutation** | White → Magic, with one random mod |
-| **Orb of Augmentation** | Adds the second mod to a Magic item |
-| **Regal Orb** | Magic → Rare, adding one mod |
-| **Exalted Orb** | Adds a mod to a Rare with a free slot |
-| **Chaos Orb** | Removes a random mod and adds a new one |
-| **Orb of Annulment** | Removes a random mod |
-| **Orb of Alchemy** | White → Rare with a full set of mods |
-| **Essences** | Guarantee a specific mod. Lesser / Normal / Greater / Perfect |
-| **Alloys** | Guarantee a specific mod on a Rare, like a Perfect Essence ([below](#alloys)) |
-| **Bone offerings (Desecration)** | Place a desecrated mod |
-| **Forgemarks (reforging)** | Mark mods, then reveal them all as new **fractured** mods ([below](#forgemarks)) |
+| **Orb of Transmutation** | White → Magic, with one random modifier |
+| **Orb of Augmentation** | Adds the second modifier to a Magic item |
+| **Regal Orb** | Magic → Rare, adding one modifier |
+| **Exalted Orb** | Adds a modifier to a Rare with a free slot |
+| **Chaos Orb** | Removes a random modifier and adds a new one |
+| **Orb of Annulment** | Removes a random modifier |
+| **Orb of Alchemy** | White → Rare with a full set of modifiers |
+| **Essences** | Guarantee a specific modifier. Lesser / Normal / Greater / Perfect |
+| **Alloys** | Guarantee a specific modifier on a Rare, like a Perfect Essence ([below](#alloys)) |
+| **Bone offerings (Desecration)** | Place a desecrated modifier |
+| **Forgemarks (reforging)** | Mark modifiers, then reveal them all as new **fractured** modifiers ([below](#forgemarks)) |
 
 **Strengths.** Transmutation, Augmentation, Regal, Exalted and Chaos all come in **Basic**, **Greater**
 and **Perfect**. A stronger orb raises the *minimum modifier level* the roll draws from: 35 for a Greater
 orb and 50 for a Perfect one — except Transmutation and Augmentation, whose Greater and Perfect orbs roll
 at **55** and **70**. That is not always an improvement: raising the floor also deletes low tiers from the pool, so a Perfect orb can be
-*worse* for a mod whose good tiers sit low. The engine searches all three and picks per step.
+*worse* for a modifier whose good tiers sit low. The engine searches all three and picks per step.
 
 **Omens** modify the currency used with them — the ones the engine models are Sinistral (prefix side),
 Dextral (suffix side), Light, Crystallisation, Necromancy, the Blackblooded, the Liege, the Sovereign,
-**Abyssal Echoes** (reroll a Desecration's three offered mods once — spent only if you do), **Whittling** (a Chaos Orb removes your lowest-level mod instead of a random one) and **Greater
-Exaltation** (one Exalted Orb adds two mods).
+**Abyssal Echoes** (reroll a Desecration's three offered modifiers once — spent only if you do), **Whittling** (a Chaos Orb removes your lowest-level modifier instead of a random one) and **Greater
+Exaltation** (one Exalted Orb adds two modifiers).
 A *Dextral Exaltation* constrains an Exalt to add a **suffix**; a *Dextral Annulment* constrains an
 Annulment to remove one; a *Dextral Crystallisation* constrains a Perfect Essence's removal. They are
 different omens for different currencies — check what the plan step actually names before buying.
@@ -995,7 +878,7 @@ different omens for different currencies — check what the plan step actually n
 ### Alloys
 
 Alloys are Runes of Aldur currency, and there are thirteen of them — *Runic Alloy*, *Sovereign Alloy*,
-*Celestial Alloy* and so on. They carry their own names, and the picker labels their mods **· Alloy**
+*Celestial Alloy* and so on. They carry their own names, and the picker tags their modifiers **Alloy**
 rather than folding them in with essences.
 
 **Mechanically they behave as a Perfect Essence does**: used on a **Rare**, an Alloy forces its modifier
@@ -1013,7 +896,7 @@ twice before you buy: two plans that look alike can differ by three orders of ma
 room, it can remove any modifier on the item. If that side is full, it removes one from there. Fractured
 modifiers are never taken, so on a side with two of them there is only one it can remove.
 
-On some bases they are the majority of what is on offer — on a Wand, most of the guaranteed-mod targets
+On some bases they are the majority of what is on offer — on a Wand, most of the guaranteed-modifier targets
 are Alloys rather than Perfect Essences.
 
 > **One crafted modifier per item, Alloys included — and this is now the game's rule, not the app's
@@ -1051,7 +934,7 @@ reading, not yet confirmed in game:
 - **Average cost.** A Forgemark is offered where it is cheaper. Marking and revealing count as one
   move, so the app never crafts between them. It marks one modifier at a time, or two on one side to set up
   [the essence cycle](#the-essence-cycle).
-- **Bricks.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
+- **A bad reveal.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
   remove it. From a white base the plan simply starts over. On an item you hold, the app never offers a
   reveal that risks it.
 - **Step routes for an item you hold.** A route can include one Forgemark step that marks one or two
@@ -1072,7 +955,7 @@ slot:
 
 You don't have to ask for it: the average cost plays it wherever it is cheapest. It can also set it up:
 one [Forgemark](#forgemarks) that marks two unwanted modifiers on that side leaves the two fractured ones. For
-that, add **Any prefix** (or **Any suffix**) twice to your target, so the junk may stay. [Craft along](#craft-along) follows it move by move. The loop's
+that, add **Any prefix will do** (or **Any suffix will do**) twice, so the unwanted ones may stay. [Craft along](#craft-along) follows it move by move. The loop's
 Alloy adds a crafted modifier and an item holds one, so the app doesn't play it when your target includes a
 crafted modifier (Essence, Perfect Essence or Alloy) or the item holds one on the other side, or a fractured one.
 
@@ -1086,7 +969,7 @@ Most runes simply add a modifier and change nothing about how an item is crafted
 | **Astrid's Creativity** | a **second crafted modifier** — a second Essence, Perfect Essence or Alloy |
 | **Serle's Triumph** | a **fourth suffix** |
 
-Tick the ones you have socketed in the **Runes** row, on either tab. Every planner sees them, so a
+Tick the ones you have socketed in the **Runes** row, under Options. Every planner sees them, so a
 craft that is otherwise refused outright becomes plannable — an item wanting four rolled modifiers and
 two Alloys is impossible without Astrid's Creativity and ordinary with it. Runes are saved in a shared
 workspace link too.
@@ -1121,9 +1004,9 @@ tick those.
 
 ### Families
 
-Mods belong to families and an item can hold only one mod per family. This is why "increased Physical
+Modifiers belong to families and an item can hold only one modifier per family. This is why "increased Physical
 Damage" and "increased Physical Damage and Accuracy" can't coexist. The engine enforces it everywhere,
-including in the policy solver's state space.
+the average cost included.
 
 ---
 
@@ -1142,15 +1025,14 @@ of what was on the page, and page-load timings from about one visit in ten (Sent
 see [Where the numbers come from](#where-the-numbers-come-from)). They're cross-checked against Craft of
 Exile and a Monte-Carlo simulator.
 
-**Are the costs accurate?** They're as accurate as the price sheet, whose date is printed under every
-figure. Currency and omens are live poe.ninja data; desecration and essence prices are estimates. Compare
+**Are the costs accurate?** They're as accurate as the price sheet, whose date is in the price tag's ⓘ. Currency and omens are live poe.ninja data; desecration and essence prices are estimates. Compare
 plans with them; don't budget to the exalt.
 
-**Why do the two cost figures disagree?** They answer different questions — a fixed recipe versus optimal
-play. See [Average cost](#average-cost--and-why-its-lower).
+**Why do the average cost and a step list disagree?** They answer different questions: the best play versus
+one fixed sequence. See [Fixed step lists](#fixed-step-lists).
 
 **Can it plan for belts?** Yes, since 2026-09-02 — every equipment slot is supported. Belts appear as
-a single base because all 20 of the game's belt bases share one identical craftable mod pool; they
+a single base because all 20 of the game's belt bases share one identical craftable modifier pool; they
 differ only in their implicit, which is fixed on the base and cannot be crafted.
 
 **What about charms and jewels?** No. Charms are flasks in the game's own data and jewels have their
@@ -1159,38 +1041,38 @@ own affix model, so neither is the 3-prefix/3-suffix rare this tool plans for.
 **Does it support Omen of Whittling / Greater Exaltation?** Yes, both.
 
 *Whittling* makes a Chaos Orb remove your **lowest-level** modifier rather than a random one, so it
-appears as its own row on the frontier beside the plain Chaos route — compare the two and pick.
+appears as its own step list beside the plain Chaos one: compare the two and pick.
 
-The fixed step lists play Whittling; the **true cost** panel does not, because it does not track each
+The fixed step lists play Whittling; the **average cost** does not, because it does not track each
 modifier's level and so cannot tell which one the omen would take. On most crafts that changes nothing —
 measured, no four-modifier craft gains from it. On the biggest crafts (five or six modifiers, mostly at
-the top tier or without Desecration) a player who uses Whittling can pay well below the true cost shown:
+the top tier or without Desecration) a player who uses Whittling can pay well below the average cost shown:
 a best-case estimate puts it at up to about half on several of them, and more on the very dearest. That
 is the most Whittling could save, not what it will — the estimate lets you pick which modifier goes,
 where the real omen always takes the lowest-level one.
 
 *Greater Exaltation* makes one Exalted Orb add **two** modifiers. The step routes reach for it when a
-craft needs two more mods: a single orb gets both in either order, where two separate Exalts have to
+craft needs two more modifiers: a single orb gets both in either order, where two separate Exalts have to
 land them in the order the plan wrote down. It shows up most on expensive orbs, because the omen is a
 flat surcharge — one omened Greater Exalt costs less than two of them.
 
-The **true cost** panel does not use Greater Exaltation, and that is deliberate rather than missing:
+The **average cost** does not use Greater Exaltation, and that is deliberate rather than missing:
 that model re-chooses after every single orb, so committing to two draws in advance costs it more
 flexibility than the omen saves. Both behaviours were measured; see `docs/validation.md`.
 
-**What's an Alloy, and why does the picker call some mods that?** It's Runes of Aldur currency that
-forces a mod onto a Rare exactly as a Perfect Essence does, but with its own name and its own price —
+**What's an Alloy, and why does the picker call some modifiers that?** It's Runes of Aldur currency that
+forces a modifier onto a Rare exactly as a Perfect Essence does, but with its own name and its own price —
 anywhere from a few exalts to a few thousand. See [Alloys](#alloys).
 
-**Why does my wand not offer fire mods?** Because it's a cold wand. Wand and staff bases lock to a spell
-element, and the **Variant** menu next to **Base** is where you say which one you're holding.
+**Why does my wand not offer fire modifiers?** Because it's a cold wand. Wand and staff bases lock to a spell
+element, and the **Variant** menu next to **Base** (under **Change**) is where you say which one you're holding.
 
 **Why does a step route say "any suffix — a throwaway for the next step to remove"?** A Perfect Essence
 or Alloy removes one of the item's modifiers, at random, as it adds its own. When nothing on the item is
 a modifier you don't want, the route rolls one on purpose — a *throwaway*, anything on that side — and
 the essence on the very next step removes it. Which modifier lands never matters, so the odds stay
 exact. Before, a route from scratch let the essence eat one of your *targets* and rolled it again, and a
-route from an item holding only mods you want had no route at all.
+route from an item holding only modifiers you want had no route at all.
 
 ---
 
@@ -1200,15 +1082,17 @@ route from an item holding only mods you want had no route at all.
 |---|---|
 | **Affix** | A prefix or suffix |
 | **Tier** | Quality band of a roll. T1 is best; higher tiers need higher item level |
-| **Family** | Group of mutually exclusive mods; one per item |
-| **Pareto frontier** | The set of plans where none is both cheaper per run and likelier than another |
-| **Average cost** | Expected cost under *optimal play*, recovering after bad rolls instead of restarting |
-| **Policy** | The rule "in this state, do this" — what the MDP solves for |
+| **Family** | Group of mutually exclusive modifiers; one per item |
+| **Fixed step list** | One set sequence of orbs, each step aimed at a named modifier |
+| **Average cost** | What the craft costs on average following the best plan, recovering after a miss |
+| **The plan** | For every item you can be holding, which move to make next |
+| **A miss** | A roll that did not give what the step aimed for |
+| **Unwanted modifier** | One you did not ask for |
 | **ex** | Exalted Orb, the unit costs are quoted in |
 | **ilvl** | Item level; gates which tiers can roll |
-| **Fractured** | A mod locked onto the item; can't be removed or rerolled |
-| **Desecrated** | A mod a bone placed: one from the desecrated pool, or an ordinary one |
-| **Alloy** | A Runes of Aldur currency that forces a mod onto a Rare, as a Perfect Essence does |
+| **Fractured** | A modifier locked onto the item; can't be removed or rerolled |
+| **Desecrated** | A modifier a bone placed: one from the desecrated pool, or an ordinary one |
+| **Alloy** | A Runes of Aldur currency that forces a modifier onto a Rare, as a Perfect Essence does |
 | **Variant** | The sub-choice within a base category — attribute for armour, spell element for wands and staves |
 
 ---
@@ -1220,16 +1104,16 @@ route from an item holding only mods you want had no route at all.
   the workspace that shows the problem
 - **[GitHub Discussions](https://github.com/Dboire9/POE2_HTC/discussions)** — feature ideas
 
-The app also has a **Report a problem** control. It builds a complete report — app version, patch,
+Under **Feedback and links**, **Report a problem** builds a complete report — app version, patch,
 price basis, and the craft you were running — as a block you copy and paste wherever you like: Discord,
 a GitHub issue, a message to a friend. It doesn't file anything for you.
 
-**Rate the app** (the 💛 button in the header) is the quickest way to say how it's going: pick 1–5
+**Rate the app** (under **Feedback and links**) is the quickest way to say how it's going: pick 1–5
 stars, say what's good and what isn't if you like, and send. No email, no name, no account — only the
 stars, your words and the app version are sent. An invisible check keeps bots out; you never see a
 puzzle.
 
-**What next?** (the 💡 button beside it) asks the other question: what should the app do next? Write it
+**What do you want next?** (same menu) asks the other question: what should the app do next? Write it
 in your own words — a feature, a tab, an item class it should plan — and send. It goes to the same place
 as ratings, kept apart from them, with the same privacy: only your words and the app version.
 

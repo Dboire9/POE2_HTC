@@ -19,6 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bigger text, stronger contrast, one gold accent.** Nothing you read is under 14 px.
 - **One name for one thing**: "Average cost" (was True expected cost), "Find the cheapest craft" (was Find plans,
   Compute plan and What does it cost?), "Finish this item", "Odds of one orb", "Fixed step lists".
+- **The answer reads from the top**: the average cost, its spread in one sentence, the next move, the steps with
+  what to do on a miss, then "More about this craft", one line each.
+- **The modifiers are easier to choose.** "+ Prefix" and "+ Suffix" open a searchable list, and "⋯" on a
+  modifier holds "Already fractured on my base", "Must have (for the budget)" and "Or another modifier…" (they
+  were 🔒, 📌 and "⊕ or…"). Tier lists offer only what your item level can roll.
+- **Tablets** show what to do with each tablet first, then what it sells for; the rest is folded. Your picks are
+  kept per tablet type.
+- **I have an item** works the same way: paste the item, say what it should become, and read the same answer.
+  "Finish this item" comes first.
+- **The extras are easier to read**: buying a head start, selling the item, checking your method and the fixed
+  step lists.
+- **Plain words throughout**: "unwanted modifier" (was junk), "at most" and "at least", "a miss".
 - **The tabs are in the header**, with the guide and Discord; everything else is under "Feedback and links".
 - **Try again** when the game data does not load.
 
@@ -32,19 +44,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A craft that fits on a Magic item can end there.** When everything you want is at most one prefix and one
+  suffix, the plan may stop on a Magic item and says so. Tick **Must end as a Rare** in Options to ask for a Rare.
 - **The essence cycle.** A player's video showed a cheap way to hunt one modifier: with two fractured modifiers
   on a side, Desecrate the third slot; on a miss, an Alloy or Perfect Essence that adds to that side has to
   remove the desecrated modifier; then a bone with that side's Necromancy omen replaces the Alloy's modifier,
-  and so on. The true expected cost now plays it wherever it is cheapest. On an Amulet holding two fractured
+  and so on. The average cost now plays it wherever it is cheapest. On an Amulet holding two fractured
   prefixes and three wanted resistances, aiming for Spirit at tier 2 or better: 21,315 → 5,340 ex on the
   2026-12-21 prices.
-- **A Forgemark that sets the essence cycle up.** The true cost can mark two unwanted modifiers on one side at
+- **A Forgemark that sets the essence cycle up.** The average cost can mark two unwanted modifiers on one side at
   once, which leaves the two fractured ones the cycle needs. On an Amulet with three unwanted prefixes and the
   same three resistances and Spirit: 19,460 → 6,525 ex, same prices.
 - **Step routes for an item you hold play it too.** Where a side has one slot that isn't fractured, a route can
-  aim a bone at the modifier you still need, replace the junk sitting there, or take off a desecrated one with
+  aim a bone at the modifier you still need, replace the unwanted modifier sitting there, or take off a desecrated one with
   an Alloy first. A route's bone now names the Necromancy omen it pays for.
-- **Quick currency check: a bone that replaces your sacrifice.** With that side (or the whole item) full, new rows
+- **Odds of one orb: a bone that replaces your sacrifice.** With that side (or the whole item) full, new rows
   show the odds a bone takes the modifier you named and offers the one you want.
 - **Craft along says what the bone and the Alloy did**: "The desecrated prefix is removed", "A desecrated prefix
   you did not ask for lands". It said "Nothing that helps" for both.
@@ -60,8 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A Forgemark reveal can bring back the family of the modifier it replaced.** The app used to rule it out.
 - **A step route never uses a bone on an item that still holds a desecrated modifier.** It could plan the bone
   first and remove the old modifier after, which the game refuses.
-- **The Omen of Light is offered on any modifier a bone placed**, ordinary ones included, in the Quick check and
-  in step routes. The true cost already did.
+- **The Omen of Light is offered on any modifier a bone placed**, ordinary ones included, in Odds of one orb and
+  in step routes. The average cost already did.
 
 ### Fixed
 
@@ -80,13 +94,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The FAQ says what the site sends.** It said nothing is sent. Visit counts, error reports and the feedback you
   send yourself are; your crafts are still worked out in your browser.
 - **A desecrated modifier needs item level 65, with a boss omen too.** Below that level, every tab priced a
-  boss-omened bone the game would never let land it. Quick currency check now says "it needs item level 65".
+  boss-omened bone the game would never let land it. Odds of one orb now says "it needs item level 65".
 - **One crafted modifier per item, checked at every step.** An Alloy or Perfect Essence could be planned on an
   item that keeps another crafted modifier. It is offered only where it takes that one, or with Astrid's
   Creativity socketed.
 - **A boss omen with a Necromancy omen counts only the modifiers that can land.** Its odds read slightly low
   when one of that boss's families was already on the item.
-- **Quick currency check gives the right reason with Serle's Triumph socketed.** Three suffixes read as a full
+- **Odds of one orb gives the right reason with Serle's Triumph socketed.** Three suffixes read as a full
   side.
 - **Modifiers with two rolls show both of their own numbers.** On 61 of them the text kept the lowest tier's
   number, so a bow's best lightning tier read "Adds 1 to 1–12" (it is 1–12 to 202–234) and the Light Radius and
@@ -108,9 +122,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bone finds a Rare item.
 - **Budget mode no longer says 100% for a craft that costs more than the budget.** It happened when two prices
   added up to a hair under a round figure.
-- **Quick currency check shows "no price" when a bone, orb or omen has none**, instead of 0 or the price of the
+- **Odds of one orb shows "no price" when a bone, orb or omen has none**, instead of 0 or the price of the
   other half.
-- **Quick currency check gives the real reason in five more cases**: a fractured sacrifice, a Chaos whose new
+- **Odds of one orb gives the real reason in five more cases**: a fractured sacrifice, a Chaos whose new
   modifier needs a higher item level, a Regal, a Perfect Essence, and an Ancient bone.
 - **An Essence-only target on a Magic item you hold** no longer reads as "needs a Magic item" in step routes.
 - **A low roll of an alternative you no longer need can stay in a free slot.** A Ring with Strength at tier 1, a
@@ -124,7 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A Mirrored, Sanctified, Unmodifiable or Unidentified item is refused with its reason** instead of being loaded.
 - **A saved craft holding a modifier the game removed opens again**, without it and with a note. It used to answer
   every solve with "unknown mod id" until Reset.
-- **Budget and Base cost read "0,5" as a half.** A value that is not a price is marked, and Find plans waits.
+- **Budget and Base cost read "0,5" as a half.** A value that is not a price is marked, and the button waits.
 - **"1.250,5" is read as 1,250.5** in every price box. It was read as 1.2505.
 - **An open tab survives a site update.** Opening the guide or the Tablets tab after one replaced the whole app with
   "Something went wrong"; it now says to reload, and everything else stays.

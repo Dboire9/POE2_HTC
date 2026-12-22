@@ -2,61 +2,67 @@ import React, { useState } from 'react';
 import { DISCORD_URL } from './ReportProblem.tsx';
 import { openGuide } from '../../lib/guideRoute.ts';
 import { useMode } from '../../lib/workspace';
+import { Fold } from '../../components/ui/fold';
 
 /**
- * The short orientation panel above the tabs — collapsed by default, and the app's only signpost to
- * the full guide.
+ * The short orientation panel on an empty gear tab: collapsed by default, and the app's in-place way to the
+ * full guide (the header's "Guide" opens the same page).
  *
- * WHY IT EXISTS. `docs/USER_GUIDE.md` has been thorough for months and nothing in the app linked to
- * it, so it was reachable only by finding the GitHub repo. This is the link, plus the shortest
- * walkthrough that gets someone from an empty page to a plan.
+ * WRITTEN TO BE READ IN TWO MINUTES, by somebody who has never used the app: the four things to do, then how
+ * to read the answer. Everything else is one fold a line.
  *
- * IT FOLLOWS THE TAB. The two tabs are different jobs with different controls, and showing both sets
- * of steps at once was a wall a beginner had to filter before starting. `useMode` is the same store
- * the tab bar writes to, so the steps are always the ones for the screen underneath. The other tab is
- * named at the end of the steps rather than hidden, or the panel would teach that it does not exist.
+ * IT FOLLOWS THE TAB. The two tabs are different jobs with different controls, and showing both sets of
+ * steps at once was a wall a beginner had to filter before starting. `useMode` is the same store the tab bar
+ * writes to, so the steps are always the ones for the screen underneath. The other tab is named at the end of
+ * the steps rather than hidden, or the panel would teach that it does not exist.
  *
- * IT COVERS THE 🔒/💀/📌 FLAGS, and it is the only thing that does before you use them. The in-place
- * explainers for those are rendered CONDITIONALLY — `fractured.size > 0` on the lab tab,
- * `fracturedIds.size > 0` and `desecratedIds.size > 0` on the item tab — so each one appears only
- * after you have already found the control it describes. That is fine as a reminder and useless as
- * discovery: a player who does not know they can say "this mod is fractured" is exactly the player
- * the condition hides the sentence from.
+ * IT NAMES THE CHOICES BEHIND ⋯ before they are used: they are not on screen until a row's menu is opened.
  *
- * DELIBERATELY SHORT. The app explains itself heavily inline elsewhere; this orients and gets out of
- * the way. Anything needing a paragraph belongs in the guide.
- *
- * IT QUOTES THE UI, so a rename can falsify it. `QUOTED_UI` is the list of strings it lifts verbatim
- * and `UserGuide.test.tsx` checks each against the component that renders it.
+ * IT QUOTES THE UI, so a rename can falsify it. `QUOTED_UI` is the list of strings it lifts verbatim and
+ * `UserGuide.test.tsx` checks each against the component that renders it.
  */
 
 /** Every user-visible string this panel quotes from elsewhere in the app. Pinned by a test. */
 export const QUOTED_UI = [
   'Plan from scratch',
   'I have an item',
+  'Change',
   'Variant',
   'Item level',
   'Rarity',
   'Find the cheapest craft',
-  'Odds of one orb',
-  'Finish this item',
-  'chance per attempt',
-  'what one run costs',
+  'Next move',
+  'Craft along',
   'Average cost',
+  'Show the spread',
+  'The steps',
+  'On a miss',
+  'Finish this item',
+  'Odds of one orb',
+  'Already fractured on my base',
+  'Must have (for the budget)',
+  'Or another modifier…',
+  'Options',
+  'Must end as a Rare',
+  'More about this craft',
+  'Buy a head start',
+  'Sell it',
+  'Check my method',
+  'Every situation',
+  'Fixed step lists',
   'Search effort',
   'Quick',
   'Standard',
   'Exhaustive',
+  'Feedback and links',
+  'Report a problem',
 ] as const;
 
-// `text-sm`, not the `text-xs` used for the one-line asides under controls. Those are captions
-// you glance at; this is a walkthrough somebody sits and reads, and it is the same job as the plan
-// cards and the policy route list, which are `text-sm` already. The uppercase section labels stay
-// small on purpose — raising those too would just make the panel shout.
 const P = 'text-sm leading-relaxed text-muted-foreground';
-const LABEL = 'text-xs font-semibold uppercase tracking-wider text-muted-foreground';
+const HEADING = 'text-base font-semibold';
 const LINK = 'underline underline-offset-2 hover:text-foreground';
-const OL = `${P} ml-4 list-decimal space-y-1 marker:text-muted-foreground`;
+const LIST = `${P} ml-5 space-y-1 marker:text-muted-foreground`;
+const RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /** A control named in the copy. Bold, so the words a reader hunts for on screen stand out. */
 const UI: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -64,50 +70,89 @@ const UI: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 const PlanSteps: React.FC = () => (
-  <ol className={OL}>
+  <ol className={`${LIST} list-decimal`}>
     <li>
-      Pick your <UI>Base</UI> and the <UI>Item level</UI> of the one you will buy — the level is a hard
-      gate on which tiers can roll at all. If a <UI>Variant</UI> menu appears, it matters: a cold wand
-      cannot roll fire mods.
+      Pick your base. The top line names it; <UI>Change</UI> picks another, with its <UI>Item level</UI> (and
+      a <UI>Variant</UI> where there is one: a cold wand cannot roll fire modifiers).
     </li>
     <li>
-      Click mods in the <UI>Prefixes</UI> and <UI>Suffixes</UI> lists to make them targets. Each gets a
-      tier selector, and it means <em>that tier or better</em>. Three of each side is the most a Rare
-      can hold.
+      Press <UI>+ Prefix</UI> or <UI>+ Suffix</UI> and pick the modifiers you want.
     </li>
     <li>
-      Say what is special about a row. <UI>🔒</UI> marks a mod already <em>fractured</em> onto your
-      base — it can never be removed or re-rolled, so the plan plays around it instead of starting from
-      white. <UI>⊕ or…</UI> lets any one of several mods fill the slot, which is usually the single
-      biggest saving available. <UI>📌</UI> protects a mod from being traded away when you set a budget.
+      Press <UI>Find the cheapest craft</UI>.
     </li>
     <li>
-      Press <UI>Find the cheapest craft</UI> and read what comes back.
+      Use the orb under <UI>Next move</UI>. <UI>Craft along</UI> then follows you: you say what happened,
+      it names the next orb.
     </li>
   </ol>
 );
 
 const ItemSteps: React.FC = () => (
-  <ol className={OL}>
+  <ol className={`${LIST} list-decimal`}>
     <li>
-      Set the <UI>Base</UI>, the <UI>Item level</UI> and the <UI>Rarity</UI> of the item in your stash.
+      Copy your item in game (Ctrl+Alt+C) and paste it, or build it by hand. Check its item level, its{' '}
+      <UI>Rarity</UI> and each modifier’s tier.
     </li>
     <li>
-      Add the mods it already has — and give each one <em>the tier it is actually rolled at</em>. The
-      selectors default to T1, so an item entered without checking them is described as better than it
-      is, and the plan you get back will be too cheap.
+      Choose <UI>Finish this item</UI>, or <UI>Odds of one orb</UI> for “what would one orb do?”.
     </li>
     <li>
-      Flag the mods that are not ordinary. <UI>🔒</UI> for a <em>fractured</em> mod, which nothing can
-      remove or re-roll. <UI>💀</UI> for one a <em>Desecration</em> placed — an item carries one such
-      mod at a time, and while it does, another bone will not touch the item. Both change what your
-      orbs can hit, so both change the route.
+      To finish it, say which modifiers it should end with, then press <UI>Find the cheapest craft</UI>.
     </li>
     <li>
-      Then <UI>Odds of one orb</UI> for “what would one orb do?”, or <UI>Finish this item</UI>{' '}
-      — say what the item should end up as and press <UI>Find the cheapest craft</UI>.
+      Use the orb under <UI>Next move</UI>. <UI>Craft along</UI> then follows you.
     </li>
   </ol>
+);
+
+const Reading: React.FC = () => (
+  <ul className={`${LIST} list-disc`}>
+    <li>
+      <UI>Average cost</UI>: what the craft costs on average if you follow the plan. A tag beside it, such as
+      “odds estimated” or “at most”, says what to be careful about.
+    </li>
+    <li>
+      The line under it gives the spread: one craft can cost far more than the average.{' '}
+      <UI>Show the spread</UI> draws it.
+    </li>
+    <li>
+      <UI>The steps</UI>: each orb, how often it does what you use it for, and what it aims for. No orb lets
+      you choose the result.
+    </li>
+    <li>
+      <UI>On a miss</UI>: what to do when the roll is not the one you wanted.
+    </li>
+  </ul>
+);
+
+const PlanChoices: React.FC = () => (
+  <ul className={`${LIST} list-disc`}>
+    <li>
+      <UI>Already fractured on my base</UI>: the base has it locked on. It is never removed or rerolled.
+    </li>
+    <li>
+      <UI>Must have (for the budget)</UI>: shown once you type a Budget. The search never swaps or drops it.
+    </li>
+    <li>
+      <UI>Or another modifier…</UI>: any one of them will do. This is often a big saving.
+    </li>
+    <li>
+      “Any prefix will do” (or suffix), at the end of the list: you do not care what takes that place.
+    </li>
+  </ul>
+);
+
+const ItemMarks: React.FC = () => (
+  <ul className={`${LIST} list-disc`}>
+    <li>
+      <UI>Fractured</UI>: locked on the item. Nothing removes or rerolls it.
+    </li>
+    <li>
+      <UI>Desecrated</UI>: a Desecration placed it. An item carries one such modifier at a time, and while it
+      does, another bone will not touch the item.
+    </li>
+  </ul>
 );
 
 const UserGuide: React.FC = () => {
@@ -120,78 +165,84 @@ const UserGuide: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+        className={`flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium ${RING}`}
         aria-expanded={open}
       >
-        <span className={LABEL}>
-          <span aria-hidden="true">📖</span> How to use this
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {open ? 'hide' : 'read the guide'}{' '}
-          <span aria-hidden="true">{open ? '▾' : '▸'}</span>
-        </span>
+        <span aria-hidden="true" className="text-muted-foreground">{open ? '▾' : '▸'}</span>
+        <span>How to use this</span>
       </button>
 
       {open && (
-        <div className="px-3 pb-3 space-y-3 border-t border-border pt-2">
-          <p className={P}>
-            Tell it what item you want. It works out how to craft it and what that will cost — exact
-            probability maths over the game’s real modifier pools, priced from a live poe.ninja sheet.
-          </p>
-
+        <div className="space-y-3 border-t border-border px-3 pb-3 pt-3">
           <div className="space-y-1">
-            <div className={LABEL}>
+            <h3 className={HEADING}>
               {onItem ? 'I have an item — start to finish' : 'Plan from scratch — start to finish'}
-            </div>
+            </h3>
             {onItem ? <ItemSteps /> : <PlanSteps />}
             <p className={`${P} pt-1`}>
               {onItem
-                ? <>Starting from a white base instead? Switch to <UI>Plan from scratch</UI> and these
-                  steps change with it.</>
-                : <>Already holding a part-crafted item? Switch to <UI>I have an item</UI> and these
-                  steps change with it.</>}
+                ? <><span>Starting from a white base instead? Switch to </span><UI>Plan from scratch</UI><span>.</span></>
+                : <><span>Already holding a part-crafted item? Switch to </span><UI>I have an item</UI><span>.</span></>}
             </p>
           </div>
 
           <div className="space-y-1">
-            <div className={LABEL}>Reading what comes back</div>
-            <p className={P}>
-              The plan cards are a <em>script</em> — a fixed sequence you can follow without checking
-              back. Each shows <UI>chance per attempt</UI> and <UI>what one run costs</UI> for one run
-              of it. <UI>Average cost</UI> answers a different question: what the craft costs when
-              you re-decide after every orb instead of following a script. It is usually far lower, and
-              both numbers are right.
-            </p>
+            <h3 className={HEADING}>Reading the answer</h3>
+            <Reading />
           </div>
 
-          <div className="space-y-1">
-            <div className={LABEL}>If the answer looks unfinished</div>
-            <p className={P}>
-              <UI>Search effort</UI> is how long the solver may look before it gives up —{' '}
-              <UI>Quick</UI> is seconds, <UI>Standard</UI> is the default, <UI>Exhaustive</UI> is
-              minutes. It does <em>not</em> change the maths: every probability is exact at every
-              setting. What it changes is whether the search <em>finishes</em>. So a cost that comes
-              back marked <UI>≥</UI> or <UI>≤</UI>, or a policy that says “No route to show yet”, is
-              the solver telling you it ran out of time rather than telling you about your craft —
-              raise the effort and run it again.
-            </p>
+          <div className="space-y-2">
+            {onItem ? (
+              <Fold title="Fractured and desecrated modifiers">
+                <ItemMarks />
+              </Fold>
+            ) : (
+              <Fold title="More choices for a modifier (⋯)">
+                <PlanChoices />
+              </Fold>
+            )}
+            <Fold title="Settings and extras">
+              <ul className={`${LIST} list-disc`}>
+                <li>
+                  <UI>Options</UI>:{' '}
+                  {onItem
+                    ? <span>currency you don’t have and </span>
+                    : <span>Budget, Base cost, runes, currency you don’t have and </span>}
+                  <UI>Search effort</UI>. <UI>Must end as a Rare</UI> appears there when everything you want
+                  fits on a Magic item.
+                </li>
+                <li>
+                  <UI>More about this craft</UI>, under the steps:{' '}
+                  {!onItem && <><UI>Buy a head start</UI>, <UI>Sell it</UI>, <UI>Check my method</UI>, </>}
+                  <UI>Every situation</UI> and <UI>Fixed step lists</UI>.
+                </li>
+                <li>Precursor Tablets have their own tab.</li>
+              </ul>
+            </Fold>
+            <Fold title="If the answer looks unfinished">
+              <p className={P}>
+                <UI>Search effort</UI> is how long the app may look: <UI>Quick</UI> is seconds,{' '}
+                <UI>Standard</UI> is the default, <UI>Exhaustive</UI> is minutes. It does <em>not</em> change
+                the maths: every probability is exact at every setting. It changes whether the search
+                finishes. A cost marked <UI>at most</UI> (≤) or <UI>at least</UI> (≥), or “No route to show
+                yet”, means it ran out of time: raise it and run again.
+              </p>
+            </Fold>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <button
+              type="button"
               onClick={openGuide}
-              className="text-xs font-medium text-primary underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+              className={`min-h-10 rounded-sm text-sm font-medium text-primary ${LINK} ${RING}`}
             >
               Read the full guide →
             </button>
-            <a
-              href={DISCORD_URL} target="_blank" rel="noopener noreferrer"
-              className={`text-xs text-muted-foreground ${LINK}`}
-            >
+            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={`text-sm text-muted-foreground ${LINK}`}>
               Ask on Discord
             </a>
-            <span className="text-xs text-muted-foreground">
-              — something wrong? Use <span aria-hidden="true">🐛</span> Report a problem, up top.
+            <span className="text-sm text-muted-foreground">
+              <span>Something wrong? </span><UI>Report a problem</UI><span> is under </span><UI>Feedback and links</UI><span>, up top.</span>
             </span>
           </div>
         </div>

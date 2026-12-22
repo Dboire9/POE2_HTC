@@ -31,7 +31,7 @@ what enforces it, in `docs/copy-audit.md`. The entries dated up to 2026-09-23 we
 
 The long form of CLAUDE.md's layout, commands and core rules.
 
-- `src/` — React 19 + Vite + Tailwind frontend. The only view is the Engine Lab (`src/features/engine/`), driven by the browser facade `src/lib/engine.ts`. Four tabs: **Plan from scratch** (craft from a white base), **I have an item** (craft from an item you already hold), **Tablets** and **Streamer gear**.
+- `src/` — React 19 + Vite + Tailwind frontend. The only view is the Engine Lab (`src/features/engine/`), driven by the browser facade `src/lib/engine.ts`. Three tabs: **Plan from scratch** (craft from a white base), **I have an item** (craft from an item you already hold) and **Tablets**.
 
 - `packages/engine` (pure TS, no I/O/DOM) + `packages/optimizer` — the crafting engine + optimizer the app runs on.
 
@@ -702,6 +702,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   are history and were left.
 
 ## Reading real items: pastes, profiles, streamer gear
+
+> **The Streamer gear tab and its job were removed on 2026-12-21** (end of "The streamer job" notes under Data
+> pipeline). Below, what is said about the tab, its panel, its file and `npm run update-streamers` is history,
+> kept for the reading rules (`profileItems.ts`, `gearReading.ts`) and the bugs behind them.
 
 - **CRAFTED TIERS CARRY THE GAME'S OWN MODIFIER IDS, as `tiers[].codes`** — a FILE field like
   `tiers[].stats`, stripped from the browser asset by `shipMods.ts` and read only by the periodic gear
@@ -1750,7 +1754,7 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   craft before it: the first orb 1,606 px down on a desktop and 2,660 on a phone, about 92 controls and 22
   numbers on screen, 71% of the text styles at 12 px or under, the main button's label at 2.91:1. The layout,
   words and colours are in `ui-design.md`. What it changed on purpose, all the maintainer's call:
-  - "Play it out" runs by itself (next bullet).
+  - "Play it out" runs by itself (below: "The play-out runs by itself").
   - "Start from an item you buy instead" folds, its best saving on the closed line. It had been open since
     2026-09-11, when it sat hidden behind the steps; the line now says what opening it is worth.
   - The header's links sit in a menu, Discord and the guide left out of it. They had been one row of chips.
@@ -1776,7 +1780,8 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   (three draws, the cheapest to finish kept, an Echoes reroll once above `rerollAbove` with the omen
   charged only then), Essences, the Perfect Essence and the Omen of Light — but a play-out spends its whole
   4 s clock on any craft past two modifiers and fits a few hundred crafts into it (validation.md), so it
-  runs when asked rather than on every solve. It solves the stored request again (`LabRun` / `ItemRun`:
+  runs when asked rather than on every solve (since 2026-12-22 it starts by itself after an answer of 5 s or
+  less, above; the button is for slower ones). It solves the stored request again (`LabRun` / `ItemRun`:
   the request and what its result describes, which replaced five separate pieces of state) rather than
   the fields as they stand, so the spread always sits beside the numbers it describes — and it does not
   re-key the start panel (`markovRun`), being the same craft. The per-move bill (`spendByMove`) is
@@ -1800,8 +1805,8 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   build shipped a card whose sentence the solve contradicted. The one case left to wording is a Magic
   weapon holding both modifiers — not the solve's goal, which is a Rare — and Craft along's
   `holdsEverySlot` exists for exactly that. The basis of the craft on screen is Lab state (`basis`,
-  useLabCraft.ts), never saved and never in a share link; Reset, a build-type example, a share link and
-  a Streamer gear craft all put it back on trade.
+  useLabCraft.ts), never saved and never in a share link; Reset, a build-type example and a share link all
+  put it back on trade.
 
 - **"Check my method" costs a player's rules over the solve's own states (2026-11-26,
   `packages/optimizer/src/markovMethod.ts`, `CheckMyMethod.tsx`).** A method is rules read top to bottom —
@@ -2067,12 +2072,6 @@ is under Data pipeline and what ships.
   `captureException`'s SECOND ARGUMENT** — hanging them off the Error type-checks, runs, reports, and
   silently drops them; `sentry.test.ts` mutation-pins that, the queue's copy of it, and the queue cap.
 
-- **Streamer gear is refreshed by a weekly bot that merges itself** (2026-09-24,
-  `refresh-streamers.yml`) — the price bot's pattern: the whole suite as the guard, a held PR that says
-  why, a refused merge that fails the job. Its own two rules: the sheet stamps its date on every run, so a
-  diff of that line alone is NO change (else a PR every Monday); and a streamer the last sheet had and this
-  run could not read holds the PR (`STREAMERS-VERDICT`), since a private profile and a failed fetch look
-  alike. A run that reads nobody refuses to write at all — an empty list passes every test.
 - **`api/feedback.ts` is the site's ONE server function ("Rate the app" and, since 2026-09-24, "What do
   you want next?" — `topic: 'next'`, words only, tagged apart; the two panels share `feedbackForm.tsx`
   for the route, bot check, honeypot and refusals), and its order is the

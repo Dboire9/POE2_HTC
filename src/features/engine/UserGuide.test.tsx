@@ -8,11 +8,12 @@ import { getWorkspace, setWorkspace } from '../../lib/workspace';
 
 const onTab = (mode: 'plan' | 'item') => { setWorkspace({ ...getWorkspace(), mode }); };
 
-/** Open the panel and hand back everything it says, as one string. */
+/** Open the panel and every fold in it, and hand back everything it says, as one string. */
 async function openPanel(): Promise<string> {
   const user = userEvent.setup();
   const { container } = render(<UserGuide />);
   await user.click(screen.getByRole('button', { name: /How to use this/i }));
+  for (const fold of screen.getAllByRole('button', { expanded: false })) await user.click(fold);
   return container.textContent ?? '';
 }
 
@@ -67,19 +68,36 @@ describe('every string the panel quotes is still on screen somewhere', () => {
   const RENDERED_IN: Record<(typeof QUOTED_UI)[number], { file: string; find?: string }> = {
     'Plan from scratch': { file: 'features/engine/ModeTabs.tsx' },
     'I have an item': { file: 'features/engine/ModeTabs.tsx' },
+    'Change': { file: 'features/engine/LabSetup.tsx', find: '>\n            Change\n' },
     'Variant': { file: 'features/engine/BaseSelect.tsx' },
     'Item level': { file: 'features/engine/LevelInput.tsx' },
     'Rarity': { file: 'features/engine/YourItemCard.tsx' },
     'Find the cheapest craft': { file: 'features/engine/LabSetup.tsx' },
-    'Odds of one orb': { file: 'features/engine/ItemActions.tsx' },
-    'Finish this item': { file: 'features/engine/ItemActions.tsx' },
-    'chance per attempt': { file: 'features/engine/FrontierView.tsx' },
-    'what one run costs': { file: 'features/engine/FrontierView.tsx' },
+    'Next move': { file: 'features/engine/RouteSteps.tsx', find: 'aria-label="Next move"' },
+    'Craft along': { file: 'features/engine/CraftAlong.tsx', find: '>Craft along</Button>' },
     'Average cost': { file: 'features/engine/TrueCostCard.tsx' },
+    'Show the spread': { file: 'features/engine/CostSpread.tsx' },
+    'The steps': { file: 'features/engine/RouteSteps.tsx', find: '>The steps</h4>' },
+    'On a miss': { file: 'features/engine/RouteSteps.tsx', find: '`On a miss: ' },
+    'Finish this item': { file: 'features/engine/ItemActions.tsx' },
+    'Odds of one orb': { file: 'features/engine/ItemActions.tsx' },
+    'Already fractured on my base': { file: 'features/engine/LabTargets.tsx', find: '<span>Already fractured on my base</span>' },
+    'Must have (for the budget)': { file: 'features/engine/LabTargets.tsx', find: '<span>Must have (for the budget)</span>' },
+    'Or another modifier…': { file: 'features/engine/LabTargets.tsx' },
+    'Options': { file: 'features/engine/LabOptions.tsx', find: 'title="Options"' },
+    'Must end as a Rare': { file: 'features/engine/RareOnlyBox.tsx', find: '>Must end as a Rare</label>' },
+    'More about this craft': { file: 'features/engine/TrueCostCard.tsx', find: '>More about this craft</h4>' },
+    'Buy a head start': { file: 'features/engine/LabResults.tsx', find: 'title="Buy a head start"' },
+    'Sell it': { file: 'features/engine/LabResults.tsx', find: 'title="Sell it"' },
+    'Check my method': { file: 'features/engine/LabResults.tsx', find: 'title="Check my method"' },
+    'Every situation': { file: 'features/engine/TrueCostCard.tsx', find: 'title="Every situation"' },
+    'Fixed step lists': { file: 'features/engine/RoutesToggle.tsx', find: 'title="Fixed step lists"' },
     'Search effort': { file: 'features/engine/SearchEffort.tsx' },
     'Quick': { file: 'lib/searchEffort.ts', find: "label: 'Quick'" },
     'Standard': { file: 'lib/searchEffort.ts', find: "label: 'Standard'" },
     'Exhaustive': { file: 'lib/searchEffort.ts', find: "label: 'Exhaustive'" },
+    'Feedback and links': { file: 'components/HeaderMenu.tsx', find: 'aria-label="Feedback and links"' },
+    'Report a problem': { file: 'App.tsx', find: "text: 'Report a problem'" },
   };
 
   it.each(QUOTED_UI)('"%s" still appears in the component that renders it', (label) => {
@@ -129,7 +147,8 @@ describe('the steps follow the tab underneath', () => {
     expect(text).toContain('I have an item — start to finish');
     expect(text).toContain('Odds of one orb');
     expect(text).toContain('Finish this item');
-    expect(text).not.toContain('⊕ or…');
+    // The other tab's choices are not mixed in.
+    expect(text).not.toContain('Must have (for the budget)');
   });
 
   it('names the other tab either way, so the panel cannot teach that it does not exist', async () => {
@@ -141,28 +160,34 @@ describe('the steps follow the tab underneath', () => {
 });
 
 /**
- * The in-place explainers for these are rendered only once the flag is already set — `fractured.size
- * > 0`, `desecratedIds.size > 0`. So the app describes each control exclusively to people who have
- * already found it, and this panel is where someone who has not can read about it.
+ * These choices are off screen until a row's ⋯ is opened (or, on the Item tab, until a modifier is marked),
+ * so this panel is where somebody who has not found them can read about them.
  */
-describe('the mod flags are explained before you have used them', () => {
+describe('the modifier choices are explained before you have used them', () => {
   beforeEach(() => { onTab('plan'); });
   afterEach(() => { cleanup(); onTab('plan'); });
 
-  it('covers fractured, alternatives and pinning on the lab tab', async () => {
+  it('covers fractured, alternatives and must-have on the plan tab, by the words the menu uses', async () => {
     const text = await openPanel();
-    expect(text).toContain('🔒');
-    expect(text).toContain('fractured');
-    expect(text).toContain('⊕ or…');
-    expect(text).toContain('📌');
+    expect(text).toContain('Already fractured on my base');
+    expect(text).toContain('Or another modifier…');
+    expect(text).toContain('Must have (for the budget)');
   });
 
   it('covers fractured and desecrated on the item tab', async () => {
     onTab('item');
     const text = await openPanel();
-    expect(text).toContain('🔒');
-    expect(text).toContain('💀');
+    expect(text).toContain('Fractured');
+    expect(text).toContain('Desecrated');
     expect(text).toContain('Desecration');
+  });
+
+  it('names no symbol the screens no longer draw, on either tab', async () => {
+    const plan = await openPanel();
+    cleanup();
+    onTab('item');
+    const item = await openPanel();
+    for (const gone of ['🔒', '💀', '📌', '⊕']) expect(plan + item).not.toContain(gone);
   });
 });
 
@@ -181,6 +206,9 @@ describe('the Search effort block', () => {
   it('names the signal that means "raise it"', async () => {
     const text = await openPanel();
     expect(text).toContain('≥');
+    expect(text).toContain('≤');
+    expect(text).toContain('at most');
+    expect(text).toContain('at least');
     expect(text).toContain('No route to show yet');
   });
 

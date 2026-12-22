@@ -8,12 +8,12 @@ import {
 import { cn } from '../../lib/utils';
 import { FOCUS_RING, selectCls } from './ui';
 
-// One row of a method: its tests ("if … and …") and its move ("then play …"), as native selects — the
+// One row of a method: its tests ("When … and …") and its move ("use …"), as native selects — the
 // Plan tab's own controls (LabTargets.tsx). Every select is named for screen readers by the words beside
-// it, with the rule's number, so "Rule 2, then play" is reachable by voice as it reads.
+// it, with the rule's number, so "Rule 2, use" is reachable by voice as it reads.
 
 const sel = cn(selectCls, 'max-w-full');
-const iconBtn = cn('px-1 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed', FOCUS_RING);
+const iconBtn = cn('inline-flex min-h-10 min-w-10 items-center justify-center px-1 sm:min-h-8 sm:min-w-8 text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed', FOCUS_RING);
 /** Counts a test compares with: a side holds at most a few modifiers, both sides together a few more. */
 const COUNTS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -145,9 +145,9 @@ const MethodRuleRow: React.FC<{
   const n = index + 1;
   const setTest = (j: number, c: Condition): void => onChange({ ...rule, when: rule.when.map((x, k) => (k === j ? c : x)) });
   return (
-    <li className={cn('space-y-1.5 rounded-md border border-border p-2', flagged && 'border-destructive ring-1 ring-destructive')}>
+    <li className={cn('space-y-1.5 rounded-md border border-border p-2 [&_select]:[field-sizing:content]', flagged && 'border-destructive ring-1 ring-destructive')}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold">Rule {n}</span>
+        <span className="text-sm font-semibold">Rule {n}</span>
         {flagged && <span className="text-xs font-medium text-destructive">check stopped here</span>}
         <span className="ml-auto flex items-center gap-0.5">
           <button type="button" className={iconBtn} onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move rule ${n} up`} title="Move up">
@@ -164,10 +164,10 @@ const MethodRuleRow: React.FC<{
       <div className="flex flex-wrap items-center gap-1.5 text-sm">
         {rule.when.length === 0 && <span className="text-muted-foreground">Always</span>}
         {rule.when.map((c, j) => {
-          const word = j === 0 ? 'If' : 'and';
+          const word = j === 0 ? 'When' : 'and';
           return (
             <span key={j} className="flex max-w-full flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">{word}</span>
+              <span className="text-sm text-muted-foreground">{word}</span>
               <ConditionEditor c={c} info={info} name={`Rule ${n}, ${word} test ${j + 1}`} onChange={(x) => setTest(j, x)} />
               <button
                 type="button" className={cn(iconBtn, 'hover:text-destructive')}
@@ -181,7 +181,7 @@ const MethodRuleRow: React.FC<{
         })}
         <button
           type="button"
-          className={cn('rounded border border-dashed border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground', FOCUS_RING)}
+          className={cn('min-h-10 rounded border border-dashed border-border px-2 py-0.5 text-sm sm:min-h-8 text-muted-foreground hover:text-foreground', FOCUS_RING)}
           onClick={() => onChange({ ...rule, when: [...rule.when, defaultCondition('rarity')] })}
           aria-label={`Add a test to rule ${n}`}
         >
@@ -189,8 +189,8 @@ const MethodRuleRow: React.FC<{
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-sm">
-        <span className="text-xs text-muted-foreground">then play</span>
-        <MoveEditor m={rule.move} info={info} name={`Rule ${n}, then play`} onChange={(move) => onChange({ ...rule, move })} />
+        <span className="text-sm text-muted-foreground">use</span>
+        <MoveEditor m={rule.move} info={info} name={`Rule ${n}, use`} onChange={(move) => onChange({ ...rule, move })} />
       </div>
     </li>
   );

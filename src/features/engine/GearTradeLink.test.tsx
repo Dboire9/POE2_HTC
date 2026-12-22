@@ -67,10 +67,10 @@ describe('the items to buy instead', () => {
         recompute={() => {}} solvedFor={{ baseId: 'Wands', targets }}
       />,
     );
-    const magic = searchOf(await screen.findByRole('link', { name: /Search on trade for Magic · #% increased Spell Damage/ }));
+    const magic = searchOf(await screen.findByRole('link', { name: /Search on trade for Magic · increased Spell Damage/ }));
     expect(magic.filters.type_filters.filters['rarity']).toEqual({ option: 'magic' });
     expect(magic.stats[1]!.filters[0]).toEqual({ id: 'explicit.stat_274716455', value: { min: 35 }, disabled: false });
-    const rare = searchOf(screen.getByRole('link', { name: /Search on trade for Rare · \+# to maximum Mana/ }));
+    const rare = searchOf(screen.getByRole('link', { name: /Search on trade for Rare · maximum Mana/ }));
     expect(rare.filters.type_filters.filters['rarity']).toEqual({ option: 'rare' });
     expect(screen.getAllByRole('link', { name: /Search on trade for/ })).toHaveLength(3);
   });

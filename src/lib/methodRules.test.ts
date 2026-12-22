@@ -1,3 +1,4 @@
+import { modWords } from './modWords';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
@@ -32,7 +33,7 @@ beforeEach(() => localStorage.clear());
 describe('what a rule can name on a craft', () => {
   it('names each slot by its targets, in the order the solve numbers them, and reads the craft off the solve', () => {
     const info = methodCraftInfo(data, req, lab.markov.routes);
-    expect(info.slots.map((s) => s.name)).toEqual(targets.map((t) => textOf(t.modId)));
+    expect(info.slots.map((s) => s.name)).toEqual(targets.map((t) => modWords(textOf(t.modId))));
     expect(info.canRestart).toBe(true);
     expect(info.policy).toBeUndefined();
     // Spell Damage's Essence twin is a position of its slot in the solve, so an Essence is a move for it.
@@ -47,7 +48,7 @@ describe('what a rule can name on a craft', () => {
     const two = [any('Wands/IncreasedMana', 7), any('Wands/WeaponSpellDamage'), any('Wands/WeaponSpellDamageAndMana', 7)];
     const info = methodCraftInfo(data, { ...req, targets: two }, undefined);
     expect(info.slots.map((s) => s.name)).toEqual([
-      `${textOf('Wands/IncreasedMana')} or ${textOf('Wands/WeaponSpellDamageAndMana')}`, textOf('Wands/WeaponSpellDamage'),
+      `${modWords(textOf('Wands/IncreasedMana'))} or ${modWords(textOf('Wands/WeaponSpellDamageAndMana'))}`, modWords(textOf('Wands/WeaponSpellDamage')),
     ]);
   });
 

@@ -62,8 +62,18 @@ export function desecratedWords(node: EnginePolicyNode, to: EnginePolicyNode): s
   return c.kind === 'removed' ? `clears the desecrated ${c.side}` : `replaces an unwanted ${c.side} with a desecrated one`;
 }
 
-const stepWords = (s: MainLineStep): string =>
-  describeStep(s.changes) || desecratedWords(s.node, s.next) || 'moves the item on';
+/**
+ * A step that lands nothing asked for usually moves the item up a rarity, which is what it is there for:
+ * said first, read from the two states' own rarity.
+ */
+const stepWords = (s: MainLineStep): string => {
+  const up = s.changes.gained.length === 0 && s.node.rarity !== s.next.rarity && s.next.rarity !== 'normal'
+    ? `makes the item ${s.next.rarity === 'magic' ? 'Magic' : 'Rare'}` : '';
+  // An Essence played to fill a place left free says so beside its name (`actionLabel`): not "unwanted" then.
+  const rest = up && s.action.includes('fills the free') ? ''
+    : describeStep(s.changes) || desecratedWords(s.node, s.next);
+  return [up, rest].filter(Boolean).join(' · ') || 'moves the item on';
+};
 
 /**
  * What to do when a step does not land what it aims for: the likeliest thing the plan plays next, with

@@ -63,8 +63,9 @@ const ok: EngineMethodResult = {
 };
 
 const props = { engine, markov, req, run: 1, busy: false, rates: undefined };
-const open = async (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole('button', { name: /^Check my method your own rules/ }));
+/** The comparison as read: each term with its figure. */
+const compared = (): string => [...document.querySelectorAll('[data-compare] dt')]
+  .map((dt) => `${dt.textContent} ${dt.nextElementSibling!.textContent}`).join(' | ');
 const rules = (): HTMLElement[] => screen.queryAllByText(/^Rule \d+$/);
 
 beforeEach(() => {
@@ -73,15 +74,14 @@ beforeEach(() => {
 });
 
 describe('Check my method', () => {
-  it('is folded until asked for, and opens onto an Otherwise that starts over', async () => {
+  // Folding is the answer card's (`TrueCostCard`): the panel itself has no heading button of its own.
+  it('opens onto an Otherwise that starts over, and says how rules are read', async () => {
     const user = userEvent.setup();
     render(<CheckMyMethod {...props} />);
-    expect(screen.queryByRole('combobox', { name: 'Otherwise, play' })).toBeNull();
-    await open(user);
-    expect(screen.getByRole('combobox', { name: 'Otherwise, play' })).toHaveValue('restart');
+    expect(screen.getByRole('combobox', { name: 'Otherwise, use' })).toHaveValue('restart');
     expect(rules()).toHaveLength(0);
     // How rules are read is one line, the rest one tap away.
-    expect(screen.getByText('Rules read top to bottom; the first that holds plays.')).toBeInTheDocument();
+    expect(screen.getByText('Write how you craft. The first rule that fits the item is used.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'How rules are read' }));
     expect(screen.getByRole('note', { name: 'How rules are read' })).toHaveTextContent(
       /the first rule whose tests all hold says the move, and Otherwise plays where none does.*A test reads a modifier you want as a whole slot.*The check costs your rules exactly on this craft, at the prices above/);
@@ -91,7 +91,6 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const check = nextCheck();
     render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
 
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(1));
@@ -114,15 +113,14 @@ describe('Check my method', () => {
       .toHaveTextContent(/These rules play a move as good as the best plan’s at every item they reach/);
     expect(screen.queryByText(/Rules changed since this check/)).toBeNull();
 
-    expect(await screen.findByText(/^Your method:/)).toHaveTextContent(
-      'Your method: 120 ex · Best plan: 100 ex · +20 ex (20%) per finished item');
+    await waitFor(() => expect(compared()).toBe('Your rules 120 ex | The plan 100 ex | Difference 20 ex more (20%)'));
     const where = screen.getByRole('region', { name: 'Where it costs you' });
-    expect(within(where).getByText(/^Rule 2:/)).toHaveTextContent('Rule 2: your move Chaos · the best move Regal');
+    expect(within(where).getByText(/^Rule 2:/)).toHaveTextContent('Rule 2: you use Chaos Orb, the plan uses Regal Orb');
     expect(within(where).getByText(/^Costs you/)).toHaveTextContent(
-      'Costs you 15 ex per finished item · here 0.042 times a craft, on average');
+      'Costs you 15 ex per finished item · you get here 0.042 times a craft, on average');
     await user.click(within(where).getByRole('button', { name: 'How these rows add up' }));
     expect(screen.getByRole('note', { name: 'How these rows add up' })).toHaveTextContent(/Together they make up the whole gap\./);
-    expect(within(where).getByText(/^Elsewhere/)).toHaveTextContent('Elsewhere: 3 more item states cost you 5 ex together.');
+    expect(within(where).getByText(/^Elsewhere/)).toHaveTextContent('Elsewhere: 3 more situations cost you 5 ex together.');
     // The spread counts the white base each craft starts from, as Play it out does: the median play-out
     // cost 100 ex, and the 1 ex base makes it 101.
     expect(screen.getByText(/^Half the crafts cost less than/)).toHaveTextContent(/^Half the crafts cost less than 101 ex\./);
@@ -137,10 +135,9 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const before = nextCheck();
     render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     before.answer(ok);
-    await screen.findByText(/^Your method:/);
+    await screen.findByText('Your rules');
 
     const filled = nextCheck();
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
@@ -154,7 +151,7 @@ describe('Check my method', () => {
     expect(screen.getByRole('note', { name: 'Why only its first moves' })).toHaveTextContent(FIRST_MOVES_SAID.long);
     expect(FIRST_MOVES_SAID.long).toBe('The best plan for this craft is too intricate to write as a short list of rules.');
     expect(FIRST_MOVES_NEXT).toBe('Its first moves only: add your own rules, then press Check my method.');
-    expect(screen.queryByText(/^Your method:/)).toBeNull();
+    expect(screen.queryByText('Your rules')).toBeNull();
     expect(screen.queryByText('Your method could not be costed')).toBeNull();
     expect(screen.queryByText('as good as the best plan')).toBeNull();
     expect(readMethod(methodSig(req))).toEqual(pre.method);
@@ -167,7 +164,7 @@ describe('Check my method', () => {
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(3));
     expect((sent() as Extract<SolveRequest, { kind: 'method' }>).method).toEqual(pre.method);
     check.answer(ok);
-    expect(await screen.findByText(/^Your method:/)).toBeInTheDocument();
+    expect(await screen.findByText('Your rules')).toBeInTheDocument();
     expect(screen.queryByText(/Rules changed since this check/)).toBeNull();
   });
 
@@ -175,16 +172,14 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const check = nextCheck();
     render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     const { gap: _g, ...rest } = ok;
     check.answer({ ...rest, best: { cost: 100, bound: 'upper' }, where: [] });
-    expect(await screen.findByText(/^Your method:/)).toHaveTextContent('Your method: 120 ex per finished item.');
-    expect(screen.getByText('bound · no gap')).toBeInTheDocument();
+    await waitFor(() => expect(compared()).toBe('Your rules 120 ex | The plan ≤ 100 ex | Difference bound · no difference'));
     expect(screen.queryByText(/only a bound/)).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Why no gap' }));
-    expect(screen.getByRole('note', { name: 'Why no gap' })).toHaveTextContent(
-      'The best plan here is only a bound (≤ 100 ex), so the gap between the two cannot be measured.');
+    await user.click(screen.getByRole('button', { name: 'Why no difference' }));
+    expect(screen.getByRole('note', { name: 'Why no difference' })).toHaveTextContent(
+      'The plan here is only a bound (≤ 100 ex), so the difference between the two cannot be measured.');
     expect(screen.queryByRole('region', { name: 'Where it costs you' })).toBeNull();
   });
 
@@ -192,7 +187,6 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const check = nextCheck();
     render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: '+ Add a rule' }));
     await user.click(screen.getByRole('button', { name: '+ Add a rule' }));
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
@@ -201,11 +195,11 @@ describe('Check my method', () => {
 
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByText('Your method could not be costed')).toBeInTheDocument();
-    expect(screen.queryByText(/^Your method:/)).toBeNull();
+    expect(screen.queryByText('Your rules')).toBeNull();
     const flagged = screen.getByText('check stopped here');
     expect(flagged.closest('li')).toHaveTextContent(/^Rule 2/);
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 2, then play' }), 'exalt');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 2, use' }), 'exalt');
     await waitFor(() => expect(screen.queryByText('check stopped here')).toBeNull());
     expect(screen.getByText('Rules changed since this check — check again.')).toBeInTheDocument();
   });
@@ -215,7 +209,6 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const filled = nextCheck();
     render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
     const pre = fromBest.prefilled!;
     filled.raw(fromBest);
@@ -228,7 +221,7 @@ describe('Check my method', () => {
 
     const r = pre.method.rules.findIndex((x) => x.move.currency === 'essence');
     expect(r).toBeGreaterThan(0);
-    await user.selectOptions(screen.getByRole('combobox', { name: `Rule ${r + 1}, then play` }), 'annul');
+    await user.selectOptions(screen.getByRole('combobox', { name: `Rule ${r + 1}, use` }), 'annul');
     const check = nextCheck();
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(2));
@@ -243,10 +236,8 @@ describe('Check my method', () => {
     expect(screen.getAllByText('check stopped here')).toHaveLength(1);
   });
 
-  it('waits while the Plan tab’s own solve runs, so it never cuts that solve short', async () => {
-    const user = userEvent.setup();
+  it('waits while the Plan tab’s own solve runs, so it never cuts that solve short', () => {
     render(<CheckMyMethod {...props} busy />);
-    await open(user);
     expect(screen.getByRole('button', { name: 'Check my method' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Start from the best plan' })).toBeDisabled();
     expect(screen.getByText('Waits for the plan above to finish.')).toBeInTheDocument();
@@ -257,7 +248,6 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const first = nextCheck();
     const { rerender } = render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(1));
     // The Plan tab computes again: the worker drops the check.
@@ -268,17 +258,16 @@ describe('Check my method', () => {
     const second = nextCheck();
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     second.answer(ok);
-    expect(await screen.findByText(/^Your method:/)).toBeInTheDocument();
+    expect(await screen.findByText('Your rules')).toBeInTheDocument();
     // A new solve on screen: the check was of the old one.
     rerender(<CheckMyMethod {...props} run={2} />);
-    await waitFor(() => expect(screen.queryByText(/^Your method:/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Your rules')).toBeNull());
   });
 
   it('leaving mid-check stops that check — and once it has answered, stops nothing', async () => {
     const user = userEvent.setup();
     const check = nextCheck();
     const { unmount } = render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(1));
     unmount();
@@ -286,10 +275,9 @@ describe('Check my method', () => {
 
     const done = nextCheck();
     const again = render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     done.answer(ok);
-    await screen.findByText(/^Your method:/);
+    await screen.findByText('Your rules');
     again.unmount();
     // The worker may be running the Plan tab's next solve by now; a stale cancel would stop it.
     expect(done.cancel).not.toHaveBeenCalled();
@@ -299,7 +287,6 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const check = nextCheck();
     render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(1));
     const report = mocks.solve.mock.calls[0]![1] as (p: SolveProgress) => void;
@@ -322,7 +309,6 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const check = nextCheck();
     render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
     const pre = fromBest.prefilled!;
     check.answer(ok, { kind: 'whole', method: pre.method, complete: false });
@@ -336,37 +322,34 @@ describe('Check my method', () => {
   it('adds, moves and removes rules, and keeps them for this craft only', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<CheckMyMethod {...props} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: '+ Add a rule' }));
     await user.click(screen.getByRole('button', { name: '+ Add a rule' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, then play' }), 'annul');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, use' }), 'annul');
     await user.click(screen.getByRole('button', { name: 'Move rule 1 down' }));
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Rule 2, then play' })).toHaveValue('annul'));
-    expect(screen.getByRole('combobox', { name: 'Rule 1, then play' })).toHaveValue('chaos');
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Rule 2, use' })).toHaveValue('annul'));
+    expect(screen.getByRole('combobox', { name: 'Rule 1, use' })).toHaveValue('chaos');
     expect(screen.getByRole('button', { name: 'Move rule 1 up' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Move rule 2 down' })).toBeDisabled();
 
     // A test on a slot, named by its target; then a second test, then the first removed.
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 2, If test 1: what it reads' }), 'slot:1');
-    expect(screen.getByRole('combobox', { name: 'Rule 2, If test 1: what it reads' })).toHaveDisplayValue('#% increased Spell Damage');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 2, If test 1: is it on the item' }), 'missing');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 2, When test 1: what it reads' }), 'slot:1');
+    expect(screen.getByRole('combobox', { name: 'Rule 2, When test 1: what it reads' })).toHaveDisplayValue('increased Spell Damage');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 2, When test 1: is it on the item' }), 'missing');
     await user.click(screen.getByRole('button', { name: 'Add a test to rule 2' }));
     expect(screen.getByRole('combobox', { name: 'Rule 2, and test 2: what it reads' })).toHaveValue('rarity');
     await user.click(screen.getByRole('button', { name: 'Remove test 1 from rule 2' }));
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Rule 2, If test 1: what it reads' })).toHaveValue('rarity'));
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Rule 2, When test 1: what it reads' })).toHaveValue('rarity'));
 
     await user.click(screen.getByRole('button', { name: 'Remove rule 1' }));
     await waitFor(() => expect(rules()).toHaveLength(1));
-    expect(screen.getByRole('combobox', { name: 'Rule 1, then play' })).toHaveValue('annul');
+    expect(screen.getByRole('combobox', { name: 'Rule 1, use' })).toHaveValue('annul');
 
     // The same craft again — another visit — finds its rules; another craft starts empty.
     unmount();
     const back = render(<CheckMyMethod {...props} />);
-    await open(user);
-    expect(screen.getByRole('combobox', { name: 'Rule 1, then play' })).toHaveValue('annul');
+    expect(screen.getByRole('combobox', { name: 'Rule 1, use' })).toHaveValue('annul');
     back.unmount();
     render(<CheckMyMethod {...props} req={{ ...req, targets: targets.slice(0, 2) }} />);
-    await open(user);
     expect(rules()).toHaveLength(0);
   });
 
@@ -374,17 +357,16 @@ describe('Check my method', () => {
     const user = userEvent.setup();
     const excluded = ['regal', 'regal_greater', 'regal_perfect', 'exalt_perfect', 'OmenofSinistralExaltation'];
     render(<CheckMyMethod {...props} req={{ ...req, excluded }} />);
-    await open(user);
     await user.click(screen.getByRole('button', { name: '+ Add a rule' }));
-    const move = screen.getByRole('combobox', { name: 'Rule 1, then play' });
+    const move = screen.getByRole('combobox', { name: 'Rule 1, use' });
     const offered = within(move).getAllByRole('option').map((o) => o.textContent);
     expect(offered).toContain('Exalted Orb');
-    expect(offered).toContain('Essence for #% increased Spell Damage');
+    expect(offered).toContain('Essence for increased Spell Damage');
     expect(offered).not.toContain('Regal Orb');
     await user.selectOptions(move, 'exalt');
-    const strengths = within(screen.getByRole('combobox', { name: 'Rule 1, then play: strength' })).getAllByRole('option');
+    const strengths = within(screen.getByRole('combobox', { name: 'Rule 1, use: strength' })).getAllByRole('option');
     expect(strengths.map((o) => o.textContent)).toEqual(['Basic', 'Greater']);
-    const omens = within(screen.getByRole('combobox', { name: 'Rule 1, then play: omen' })).getAllByRole('option');
+    const omens = within(screen.getByRole('combobox', { name: 'Rule 1, use: omen' })).getAllByRole('option');
     expect(omens.map((o) => o.textContent)).toEqual(['no side omen', 'with Omen of Dextral Exaltation']);
   });
 });

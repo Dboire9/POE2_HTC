@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import AlternativesView from './AlternativesView';
+import { modWords } from '../../lib/modWords';
 import { alternatives } from '../../lib/engine';
 import { loadPatch } from '../../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../../packages/optimizer/src/loadPrices.ts';
@@ -15,12 +16,18 @@ const hard = [
   { modId: 'Wands/WeaponSpellDamage', tierDisplay: 1 },
 ];
 const alts = alternatives(eng, 'Wands', 82, hard, 30);
+/** Past the first few rows, the rest wait behind "Show all N". */
+const showAll = (): void => { fireEvent.click(screen.getByRole('button', { name: `Show all ${alts.rows.length}` })); };
 
 describe('AlternativesView', () => {
   it('renders a row per alternative, headed by the budget', () => {
     render(<AlternativesView alts={alts} budget={30} />);
     expect(screen.getByText(/Closest crafts for 30 ex/i)).toBeInTheDocument();
-    expect(screen.getAllByTitle(/Show the cheapest way to reach this item/i)).toHaveLength(alts.rows.length);
+    // The first three and the best fit (the last) until asked for.
+    expect(screen.getAllByRole('button', { name: 'Show the steps' })).toHaveLength(4);
+    expect(screen.getByText('best fit')).toBeInTheDocument();
+    showAll();
+    expect(screen.getAllByRole('button', { name: 'Show the steps' })).toHaveLength(alts.rows.length);
   });
 
   it('says the odds are one run\'s on an item that can\'t be bought again, and only there', () => {
@@ -32,43 +39,58 @@ describe('AlternativesView', () => {
 
   it('marks the exact target and the best fit, and shows the odds of each', () => {
     render(<AlternativesView alts={alts} budget={30} />);
+    showAll();
     expect(screen.getByText('your target')).toBeInTheDocument();
     expect(screen.getByText('best fit')).toBeInTheDocument();
-    // Every row states an "in budget" chance.
-    expect(screen.getAllByText('in budget')).toHaveLength(alts.rows.length);
+    // Every row states its chance inside the budget.
+    expect(screen.getAllByText('chance within 30 ex')).toHaveLength(alts.rows.length);
   });
 
   it('shows the mods you keep, with their tier and roll range', () => {
     render(<AlternativesView alts={alts} budget={30} />);
+    showAll();
     // Row 0 is the exact target: all three mods at T1, each labelled with its range.
-    expect(screen.getAllByText('+# to maximum Mana').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/^T1 · 150–164$/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('maximum Mana, best tier (150–164)').length).toBeGreaterThan(0);
   });
 
-  it('renders a dropped mod struck through, naming what you give up', () => {
+  it('says in words what a row gives up, a dropped modifier by name', () => {
     const dropped = alts.rows.find((r) => r.dropped > 0);
     expect(dropped, 'a 30ex budget forces a drop somewhere on this frontier').toBeDefined();
     render(<AlternativesView alts={alts} budget={30} />);
-    const chip = screen.getAllByTitle(/^Dropped: you give up/)[0]!;
-    expect(chip).toHaveTextContent('✗');
-    expect(within(chip).getByText(dropped!.slots.find((s) => s.kind === 'dropped')!.text)).toHaveClass('line-through');
+    showAll();
+    const name = modWords(dropped!.slots.find((s) => s.kind === 'dropped')!.text);
+    expect(screen.getAllByText(/^You give up: /).some((e) => e.textContent.includes(`no ${name}`))).toBe(true);
+    // …and the dropped one is not listed among what is on the item.
+    const card = screen.getAllByRole('listitem').find((li) => li.textContent.includes(`no ${name}`))!;
+    expect(within(card).getByRole('list', { name: 'What is on it' }).textContent).not.toContain(name);
   });
 
-  it('explains a swap as from → to in its tooltip', () => {
-    const swapped = alts.rows.find((r) => r.swapped > 0);
-    if (!swapped) return; // the swap classes can be dominated at some budgets; the drop test carries the load
-    render(<AlternativesView alts={alts} budget={30} />);
-    const chip = screen.getAllByTitle(/^Swapped: /)[0]!;
-    expect(chip).toHaveTextContent('⇄');
-    expect(chip.getAttribute('title')).toMatch(/→/);
+  it('says a swap, a lower tier, and what one run saves against your target', () => {
+    const target = {
+      ...alts.rows[0]!, isTarget: true, dropped: 0, swapped: 0, plan: { ...alts.rows[0]!.plan, perAttempt: 100 },
+      slots: [
+        { kind: 'kept' as const, text: '+# to maximum Mana', tierDisplay: 1, tierLabel: 'T1 · 150–164' },
+        { kind: 'kept' as const, text: '+# to Intelligence', tierDisplay: 1, tierLabel: 'T1 · 1–2' },
+      ],
+    };
+    const near = {
+      ...target, isTarget: false, swapped: 1, plan: { ...target.plan, perAttempt: 60 },
+      slots: [
+        { kind: 'kept' as const, text: '+# to maximum Mana', tierDisplay: 3, tierLabel: 'T3 · 100–114' },
+        { kind: 'swapped' as const, text: '+# to Dexterity', fromText: '+# to Intelligence', tierDisplay: 1, tierLabel: 'T1 · 1–2' },
+      ],
+    };
+    render(<AlternativesView alts={{ ...alts, rows: [target, near] }} budget={30} />);
+    expect(screen.getByText('You give up: maximum Mana at tier 3 or better, not best tier; Dexterity instead of Intelligence')).toBeInTheDocument();
+    expect(screen.getByText(/40 ex less than your target/)).toBeInTheDocument();
   });
 
   it('reveals the plan steps on demand', async () => {
     const user = userEvent.setup();
     render(<AlternativesView alts={alts} budget={30} />);
     expect(screen.queryByText(/Transmut/)).not.toBeInTheDocument();
-    await user.click(screen.getAllByTitle(/Show the cheapest way to reach this item/i)[0]!);
-    expect(screen.getByText(/chance of getting there for ≤ 30 ex/)).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Show the steps' })[0]!);
+    expect(screen.getByText(/One clean run lands/)).toBeInTheDocument();
     expect(screen.getAllByText(/Transmut|Exalted|Chaos|Alchemy|Regal|Augment/).length).toBeGreaterThan(0);
   });
 
@@ -88,7 +110,7 @@ describe('AlternativesView', () => {
   it('shows a bracket, not a point, when the odds are not exact', () => {
     const row = { ...alts.rows[0]!, exact: false, inBudget: 0.2, inBudgetMax: 0.5 };
     render(<AlternativesView alts={{ ...alts, rows: [row] }} budget={30} />);
-    expect(screen.getByText('20%–50%')).toBeInTheDocument();
+    expect(screen.getByText('about 1 in 5 to about 5 in 10')).toBeInTheDocument();
   });
 
   // (The old test here asserted `toBeEmptyDOMElement()` — it pinned the silent-disappearance bug as if
@@ -149,7 +171,7 @@ describe('AlternativesView — what an expanded plan may claim', () => {
   it('says what one clean run does, and no free-restart total', async () => {
     const user = userEvent.setup();
     render(<AlternativesView alts={alts} budget={30} />);
-    await user.click(screen.getAllByTitle(/Show the cheapest way to reach this item/i)[0]!);
+    await user.click(screen.getAllByRole('button', { name: 'Show the steps' })[0]!);
     expect(screen.getByText(/One clean run lands/)).toBeInTheDocument();
     expect(screen.queryByText(/expected/)).toBeNull();
     expect(screen.queryByText(/attempts/)).toBeNull();

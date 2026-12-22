@@ -123,8 +123,9 @@ describe('crafting to sell', () => {
     ]);
     expect(lines.reduce((a, l) => a + l.total, 0)).toBe(1 + replay.meanCost);
     sell({ ...settled, restartCost: 1, replay });
+    fireEvent.click(screen.getByRole('button', { name: /^Will one craft pay\?/ }));
     const bill = screen.getByText('How is this worked out?').closest('details')!.textContent;
     // Played less than once in 200 crafts, and still a real share of the bill.
-    expect(bill).toMatch(/Exalt \(Perfect\)< 0\.0120K ex80 ex/);
+    expect(bill).toMatch(/Perfect Exalted Orb< 0\.0120K ex80 ex/);
   });
 });

@@ -73,7 +73,7 @@ describe('FrontierView — the empty state does not overclaim', () => {
 
   // Regression from the same sweep: "1 plans evaluated".
   // textContent has NO separators between elements, so this phrase is flanked by word characters on
-  // both sides ("…orb strengthchecked 1 planNo achievable plan…"). Neither a leading nor a trailing
+  // both sides ("…orb strengthchecked 1 planNo step list found…"). Neither a leading nor a trailing
   // \b can match; the plural is ruled out by the negative assertion instead.
   it('counts plans in grammatical English', () => {
     const { container } = render(<FrontierView result={empty} />);
@@ -194,7 +194,7 @@ describe('FrontierView — numbers a player can read', () => {
 
   it('says a long-shot chance as odds rather than a run of zeros', () => {
     render(<FrontierView result={longShot} priceBasis={basis} />);
-    expect(screen.getByText('1 in 256.4 billion')).toBeInTheDocument();
+    expect(screen.getByText('about 1 in 256.4 billion')).toBeInTheDocument();
   });
 
   // The deletion. Not "an attempt count is unwelcome" — it is the SAME NUMBER as the chance above it
@@ -219,5 +219,25 @@ describe('FrontierView — a search that stopped early', () => {
   it('shows no such chip on a search that finished', () => {
     render(<FrontierView result={empty} />);
     expect(screen.queryByText('stopped early')).toBeNull();
+  });
+});
+
+describe('FrontierView — more lists than a first look needs', () => {
+  const step = { n: 1, currency: 'exalt' as const, label: 'Exalted (Greater)', target: '+# to Intelligence', prob: 0.1 };
+  const five: EngineResult = {
+    frontier: [1, 2, 3, 4, 5].map((i) => ({ probability: i / 100, expected: 1, perAttempt: i, expectedAttempts: 1, steps: [step] })),
+    plansEvaluated: 5, assumedOdds: false,
+  };
+
+  it('shows three, then all of them on demand, orbs by their full names', () => {
+    render(<FrontierView result={five} />);
+    expect(screen.getAllByText('Greater Exalted Orb')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 5 lists' }));
+    expect(screen.getAllByText('Greater Exalted Orb')).toHaveLength(5);
+  });
+
+  it('says once what a miss means in a fixed list', () => {
+    render(<FrontierView result={five} />);
+    expect(screen.getByText('One miss on any step and the attempt is over.')).toBeInTheDocument();
   });
 });

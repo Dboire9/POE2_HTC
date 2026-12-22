@@ -1,129 +1,93 @@
 import React, { useState } from 'react';
 import { Card } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
+import ListSteps from './ListSteps';
+import { tierWords } from '../../components/ui/tags';
+import { chanceWords } from '../../lib/orbNames';
+import { modWords } from '../../lib/modWords';
+import { cn } from '../../lib/utils';
 import type { EngineAlternative, EngineAlternatives, EngineSlot } from '../../lib/engine';
 import { InfoTip } from '../../components/ui/info-tip';
 import { Chip } from '../../components/ui/chip';
-import { exactExalts, formatChance, formatIn, formatOdds, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
+import { exactExalts, formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 
-/**
- * Odds of FINISHING inside the budget. Small values still matter here (row 0 is often ~0.1%).
- *
- * Deliberately coarser than the shared `formatChance`, and this is the one place that difference is
- * design rather than drift: these are BRACKETS, rendered as "45%-52%" when the CDF is inexact, and a
- * second decimal on each end doubles the width of the range while claiming a precision the bracket
- * itself denies. Only the tail is shared — below a hundredth of a percent no rounding saves the
- * percentage form, so it hands over to the same "1 in N" the rest of the app uses.
- */
-function fmtPct(p: number): string {
-  const pct = p * 100;
-  if (pct >= 10) return `${pct.toFixed(0)}%`;
-  if (pct >= 1) return `${pct.toFixed(1)}%`;
-  if (pct >= 0.01) return `${pct.toFixed(2)}%`;
-  if (p <= 0) return '0%';
-  return formatOdds(p);
+/** How a kept or swapped slot reads: "maximum Mana, best tier (150–164)". */
+function slotWords(s: EngineSlot): string {
+  const tier = s.tierDisplay === undefined ? '' : s.tierLabel?.includes('any') ? 'any tier' : tierWords(s.tierDisplay);
+  const range = s.tierLabel?.split(' · ').find((part) => part.includes('–'));
+  return [modWords(s.text), tier && `${tier}${range ? ` (${range})` : ''}`].filter(Boolean).join(', ');
 }
 
-/** One slot of the alternative item: kept as asked, swapped for a sibling, or dropped. */
-const Slot: React.FC<{ slot: EngineSlot }> = ({ slot }) => {
-  if (slot.kind === 'dropped') {
-    return (
-      <span
-        className="inline-flex items-center gap-1 rounded border border-destructive/40 bg-destructive/10 px-1.5 py-0.5 text-xs"
-        title={`Dropped: you give up “${slot.text}” entirely`}
-      >
-        <span className="text-destructive">✗</span>
-        <span className="line-through text-muted-foreground">{slot.text}</span>
-      </span>
-    );
-  }
-  if (slot.kind === 'swapped') {
-    return (
-      <span
-        className="inline-flex items-center gap-1 rounded border border-info/50 bg-info/10 px-1.5 py-0.5 text-xs"
-        title={`Swapped: “${slot.fromText}” → “${slot.text}” (same family — a far commoner roll)`}
-      >
-        <span className="text-info">⇄</span>
-        <span>{slot.text}</span>
-        <span className="font-mono text-xs text-muted-foreground">{slot.tierLabel}</span>
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 rounded border border-border/60 px-1.5 py-0.5 text-xs">
-      <span>{slot.text}</span>
-      <span className="font-mono text-xs text-muted-foreground">{slot.tierLabel}</span>
-    </span>
-  );
-};
+/** What this item gives up against the one you asked for: dropped, swapped, or a lower tier of the same. */
+function givenUp(alt: EngineAlternative, asked: EngineAlternative | undefined): string[] {
+  return alt.slots.flatMap((s) => {
+    if (s.kind === 'dropped') return [`no ${modWords(s.text)}`];
+    if (s.kind === 'swapped') return [`${modWords(s.text)} instead of ${modWords(s.fromText ?? '')}`];
+    const was = asked?.slots.find((a) => a.text === s.text)?.tierDisplay;
+    return was !== undefined && s.tierDisplay !== undefined && s.tierDisplay > was
+      ? [`${modWords(s.text)} at ${s.tierLabel?.includes('any') ? 'any tier' : tierWords(s.tierDisplay)}, not ${tierWords(was)}`]
+      : [];
+  });
+}
 
-const Row: React.FC<{ alt: EngineAlternative; budget: number; best: boolean; unit: CostUnit }> = ({ alt, budget, best, unit }) => {
+const Row: React.FC<{
+  alt: EngineAlternative; asked: EngineAlternative | undefined; budget: number; best: boolean; unit: CostUnit;
+}> = ({ alt, asked, budget, best, unit }) => {
   const [open, setOpen] = useState(false);
-  const changed = alt.dropped + alt.swapped;
+  const lost = givenUp(alt, asked);
+  // Incommensurable prices leave a bracket rather than a point: say both ends instead of picking one.
+  // Both ends can round to the same words, and are then said once.
+  const [low, high] = [chanceWords(alt.inBudget), chanceWords(alt.exact ? alt.inBudget : alt.inBudgetMax)];
+  const odds = low === high ? low : `${low} to ${high}`;
+  const run = alt.plan.perAttempt;
+  const saved = asked && !alt.isTarget ? asked.plan.perAttempt - run : 0;
   return (
-    <Card className={`p-3 space-y-2 ${alt.isTarget ? 'ring-2 ring-primary/40' : best ? 'ring-2 ring-good/50' : ''}`}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <div className="w-24 shrink-0">
-          <div className="text-xl font-bold tabular-nums text-primary">
-            {/* Incommensurable prices leave a bracket rather than a point — say so instead of picking one. */}
-            {alt.exact ? fmtPct(alt.inBudget) : `${fmtPct(alt.inBudget)}–${fmtPct(alt.inBudgetMax)}`}
-          </div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">in budget</div>
-        </div>
-        {/* Bar is the odds, so the eye can scan for where the craft becomes realistic. */}
-        <div className="hidden sm:block w-24 shrink-0">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(1, alt.inBudget * 100)}%` }} />
-          </div>
-          <div className="mt-1 text-xs text-muted-foreground tabular-nums">
-            {(alt.valueRetained * 100).toFixed(0)}% of the value
-          </div>
-        </div>
-        <div className="flex flex-1 flex-wrap items-center gap-1 min-w-0">
-          {alt.slots.map((s, i) => <Slot key={i} slot={s} />)}
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {alt.isTarget && <Badge variant="outline">your target</Badge>}
-          {best && !alt.isTarget && <Badge>best fit</Badge>}
-          {!alt.isTarget && changed === 0 && <Badge variant="secondary">lower tiers</Badge>}
-          <button
-            onClick={() => setOpen((o) => !o)}
-            className="rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-expanded={open}
-            title="Show the cheapest way to reach this item"
-          >
-            {open ? 'hide plan' : 'plan'}
-          </button>
-        </div>
+    <li className={cn('space-y-2 rounded-md border p-3', alt.isTarget ? 'border-primary/60' : best ? 'border-good/60' : 'border-border')}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <p>
+          <span className="text-sm text-muted-foreground">{`chance within ${formatIn(unit, budget)} `}</span>
+          <strong className="text-lg tabular-nums">{odds}</strong>
+        </p>
+        {alt.isTarget && <Chip text="your target" />}
+        {best && !alt.isTarget && <Chip text="best fit" tone="good" />}
       </div>
-
+      <ul aria-label="What is on it" className="space-y-0.5 text-sm">
+        {alt.slots.filter((s) => s.kind !== 'dropped').map((s, i) => <li key={i}>{slotWords(s)}</li>)}
+      </ul>
+      {lost.length > 0 && <p className="text-sm text-bad">{`You give up: ${lost.join('; ')}`}</p>}
+      <p className="text-sm text-muted-foreground">
+        <span>{`One run costs ${formatIn(unit, run)}`}</span>
+        {Math.abs(saved) > 1e-9 && (
+          <span className={saved > 0 ? 'text-good' : undefined}>
+            {` · ${formatIn(unit, Math.abs(saved))} ${saved > 0 ? 'less' : 'more'} than your target’s`}
+          </span>
+        )}
+      </p>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="min-h-10 rounded-md border border-border px-3 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
+      >
+        {open ? 'Hide the steps' : 'Show the steps'}
+      </button>
       {open && (
-        <ol className="space-y-1 border-t border-border/50 pt-2">
-          {alt.plan.steps.map((s) => (
-            <li key={s.n} className="flex items-center gap-2 text-sm">
-              <span className="w-5 text-right font-mono text-muted-foreground">{s.n}.</span>
-              <span className="min-w-40 font-medium">{s.label}</span>
-              <span className="flex-1 text-muted-foreground">{s.target}</span>
-              <span className="tabular-nums text-xs text-muted-foreground">{Math.min(s.prob * 100, 100).toFixed(1)}%</span>
-            </li>
-          ))}
-          {/* The same two figures the plan cards keep, for the same reason: this line used to carry
-              `expected` — one run's price divided by the chance it lands, which prices binning the item
-              and buying a fresh base after every miss — and an attempt count that was exactly `1/p`,
-              the chance restated. Neither is a number to act on. What is left says what one clean run
-              of this sequence does, next to the in-budget odds that are this panel's whole point. */}
-          <li className="pt-1 text-xs text-muted-foreground">
-            {alt.plan.probability > 0 && (
-              <>One clean run lands {formatChance(alt.plan.probability)} and costs{' '}
-                <span title={exactExalts(alt.plan.perAttempt)}>{formatIn(unit, alt.plan.perAttempt)}</span>
-                {' '}— that’s a {fmtPct(alt.inBudget)} chance of getting there for ≤ {formatIn(unit, budget)}.</>
-            )}
-          </li>
-        </ol>
+        <div className="space-y-2">
+          <ListSteps steps={alt.plan.steps} />
+          {/* No total and no attempt count, for the reason the step lists carry none (FrontierView). */}
+          {alt.plan.probability > 0 && (
+            <p className="text-sm text-muted-foreground">
+              One clean run lands {chanceWords(alt.plan.probability)} and costs{' '}
+              <span title={exactExalts(run)}>{formatIn(unit, run)}</span>.
+            </p>
+          )}
+        </div>
       )}
-    </Card>
+    </li>
   );
 };
+
+/** How many rows show before "Show all N", besides the best fit. */
+const SHOWN = 3;
 
 /**
  * The (closeness ↔ P-in-budget) frontier: near-miss items ranked closest-first, each with the odds you
@@ -134,14 +98,17 @@ const AlternativesView: React.FC<{
   alts: EngineAlternatives; budget: number; rates?: Rates;
   /** The craft starts from an item that can't be bought again: the odds are one run's (`alternativesFromItem`). */
   held?: boolean;
-}> = ({ alts, budget, rates, held = false }) => {
+  /** The screen's unit, when a figure above already chose one. */
+  unit?: CostUnit | undefined;
+}> = ({ alts, budget, rates, held = false, unit: given }) => {
   // The budget joins the max: a row and the budget it is measured against must never disagree on units.
   //
   // It used to take the max over each row's `expected` too, which is the "one unit per QUANTITY" bug
   // FrontierView already had — a single long-shot row at 1e12 ex chose divine for the whole panel, and
   // then a budget the user had typed as "500" read back at them as "1.2 div". `expected` no longer
   // renders here, so the max is over the two costs that do: the budget, and what one run costs.
-  const unit = pickUnit(
+  const [all, setAll] = useState(false);
+  const unit = given ?? pickUnit(
     Math.max(budget, ...alts.rows.map((a) => a.plan.perAttempt).filter(Number.isFinite)),
     rates,
   );
@@ -169,14 +136,17 @@ const AlternativesView: React.FC<{
   }
   // The frontier's odds strictly rise, so the last row is the surest thing you can afford.
   const bestIdx = alts.rows.length - 1;
+  const asked = alts.rows.find((a) => a.isTarget);
+  // The first few (the closest to what was asked) and the best fit, which is last; the rest on demand.
+  const folds = alts.rows.length > SHOWN + 1;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 aria-label={`Closest crafts for ${formatIn(unit, budget)}`} className="flex items-center gap-1.5 text-lg font-bold">
           <span>Closest crafts for {formatIn(unit, budget)}</span>
           <InfoTip label="About the closest crafts">
-            Each row is a real item and your chance of <strong>finishing it</strong> for ≤ {formatIn(unit, budget)} — not
-            an average cost, which busts about half the time. Ranked closest to what you asked for first, so the
+            Each is an item and your chance of <strong>finishing it</strong> within {formatIn(unit, budget)}. That is not
+            an average cost, which runs over about half the time. Ranked closest to what you asked for first, so the
             odds rise as you read down.{held ? '' : ' Each miss buys another base, at your Base cost.'}
           </InfoTip>
         </h2>
@@ -193,12 +163,24 @@ const AlternativesView: React.FC<{
               solid; the middle is sampled.
             </Chip>
           )}
-          <span>checked {alts.nodesEvaluated.toLocaleString('en')} items</span>
+          <span>{`checked ${alts.nodesEvaluated.toLocaleString('en')} items`}</span>
         </div>
       </div>
-      <div className="space-y-2">
-        {alts.rows.map((a, i) => <Row key={i} alt={a} budget={budget} best={i === bestIdx} unit={unit} />)}
-      </div>
+      <ol className="space-y-2">
+        {alts.rows.map((a, i) => (!folds || all || i < SHOWN || i === bestIdx
+          ? <Row key={i} alt={a} asked={asked} budget={budget} best={i === bestIdx} unit={unit} />
+          : null))}
+      </ol>
+      {folds && (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll((v) => !v)}
+          className="min-h-10 rounded-sm text-sm underline underline-offset-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {all ? 'Show fewer' : `Show all ${alts.rows.length}`}
+        </button>
+      )}
     </div>
   );
 };

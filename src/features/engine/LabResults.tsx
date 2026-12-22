@@ -10,7 +10,7 @@ import AppUpdatedNotice from './AppUpdatedNotice';
 import FrontierView from './FrontierView';
 import RoutesToggle from './RoutesToggle';
 import AlternativesView from './AlternativesView';
-import StartFromItem from './StartFromItem';
+import StartFromItem, { ComputeAgain } from './StartFromItem';
 import TrueCostCard from './TrueCostCard';
 import CraftToSell from './CraftToSell';
 import CheckMyMethod from './CheckMyMethod';
@@ -65,7 +65,7 @@ function sellLine(markov: EngineMarkovResult, rates: Rates | undefined, sale: nu
   if (sale === undefined || markov.bound !== 'exact') return 'what would it pay?';
   const spend = (markov.restartCost ?? 0) + markov.expectedCost;
   const profit = sale - spend;
-  return `about ${formatIn(pickUnit(Math.max(spend, sale), rates), Math.abs(profit))} ${profit >= 0 ? 'profit' : 'loss'}`;
+  return `about ${formatIn(pickUnit(spend, rates), Math.abs(profit))} ${profit >= 0 ? 'profit' : 'loss'}`;
 }
 
 /** The Plan tab's answers: the true cost and its steps, the items to start from instead, the step routes. */
@@ -113,22 +113,22 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const budgetEx = parsePrice(budget) || undefined;
   // The average cost card, when there is one. What belongs under it goes inside; otherwise it follows.
   const carded = Boolean(markov && !runErr && markov.applicable && markov.feasible && market);
+  // The figure's unit (`TrueCostCard` picks it the same way), so the lists under it read in it too.
+  const unit = carded && markov ? pickUnit(markov.expectedCost, rates) : undefined;
   const headLine = markov ? headStartLine(markov, rates, fractured.size > 0) : undefined;
-  const headStart = markov && !runErr && engine && market && (
+  const headStart = carded && markov && engine && (
     <StartFromItem
       key={markovRun} markov={markov} engine={engine} rates={priceBasis(engine).rates}
       {...(solvedFor ? { solvedFor } : {})}
-      carved={fractured.size > 0} ranAt={markovEffort} computing={computing} recompute={compute} bare={carded}
+      carved={fractured.size > 0} ranAt={markovEffort} computing={computing} recompute={compute}
     />
   );
   const frontier = result && !runErr && market && (
     <FrontierView
-      result={result} odds={odds}
+      result={result} odds={odds} unit={unit}
       // The true-cost card above carries the same note; once is enough.
       oddsNoteAbove={Boolean(markov && !runErr && markov.applicable && markov.feasible)}
       priceBasis={engine ? priceBasis(engine) : undefined}
-      // Behind the fold it is named as the button names it, as on the Item tab.
-      {...(foldRoutes ? { title: 'Fixed step lists (per-plan view)' } : {})}
       // Ordered most specific first: a wrong-but-plausible reason is worse than none, and the
       // generic tier-gate message was being shown for a craft that simply never reaches Rare.
       emptyHint={desecrationNeedsRare ? (
@@ -175,7 +175,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     />
   );
   const closest = alts && !runErr && market && (
-    <AlternativesView alts={alts} budget={altBudget} rates={rates} held={solvedReq?.kind === 'lab' && 'item' in solvedReq.from} />
+    <AlternativesView alts={alts} budget={altBudget} rates={rates} unit={unit} held={solvedReq?.kind === 'lab' && 'item' in solvedReq.from} />
   );
   const lists = result && foldRoutes && frontier && (
     <RoutesToggle open={showRoutes} count={result.frontier.length} onToggle={setShowRoutes}>{frontier}</RoutesToggle>
@@ -201,9 +201,18 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
 
       {markov && !runErr && result && !(markov.applicable && markov.feasible) && markov.reason && (
-        <Card className="p-4">
-          <p className="text-sm font-medium">{foundResult ? 'No plan from what drops for this craft' : 'No average cost for this craft'}</p>
-          <p className="text-sm text-muted-foreground mt-1">{markov.reason}</p>
+        <Card className="space-y-2 p-4">
+          <h3 className="text-base font-bold">{foundResult ? 'No plan from what drops for this craft' : 'No average cost for this craft'}</h3>
+          <p className="text-sm first-letter:uppercase">{markov.reason}</p>
+          {/* What is left to do: the lists below, when the planner found any, or a longer solve. */}
+          {market && result.frontier.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              The step lists below still give the chance and what one run costs.
+            </p>
+          )}
+          {market && markov.applicable && markov.stoppedEarly === true && (
+            <ComputeAgain ranAt={markovEffort} computing={computing} recompute={compute} />
+          )}
         </Card>
       )}
 
@@ -269,7 +278,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           method={engine && solvedReq?.kind === 'lab' && solvedReq.priceBasis !== 'found' && (
             <Fold title="Check my method" line="your own rules vs the best plan">
               <CheckMyMethod
-                bare key={methodSig(solvedReq)} engine={engine} markov={markov} req={solvedReq} run={markovRun}
+                key={methodSig(solvedReq)} engine={engine} markov={markov} req={solvedReq} run={markovRun}
                 busy={computing} rates={rates} budget={budgetEx} sale={sale?.ex}
               />
             </Fold>
@@ -285,7 +294,6 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         </TrueCostCard>
       )}
 
-      {!carded && headStart}
       {!(carded && foldRoutes) && frontier}
       {!carded && closest}
     </>

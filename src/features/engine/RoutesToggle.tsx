@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { createContext } from 'react';
 import { Fold } from '../../components/ui/fold';
+
+/** True inside the fold, whose own title already names the lists: `FrontierView` draws no heading there. */
+export const InFold = createContext(false);
 
 /**
  * The fold over the step routes, once the average cost has answered — on both gear tabs.
@@ -20,7 +23,7 @@ const RoutesToggle: React.FC<{
           <p className="text-sm text-muted-foreground">
             Higher: each step must hit a <em>named</em> modifier; the plan above takes whatever lands.
           </p>
-          {children}
+          <InFold.Provider value>{children}</InFold.Provider>
         </>
       )}
     </div>

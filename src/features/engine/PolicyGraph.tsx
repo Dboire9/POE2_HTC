@@ -20,14 +20,11 @@ import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
 // label, and all rounding to the same cost because they sit within a fraction of a percent of each other.
 // Honest, complete, and unreadable; it earns its place as the detail view, not the answer.
 
-// 176, not the 148 this was: measured in Chromium on a 2-target policy (17 boxes), the narrower box
-// cut 8 of 17 ACTION names — `Annul (Om…`, `Desecrate…` — where the omen is the instruction. 176 is
-// the knee: it shows every action on that craft in full and nearly halves total truncation (20 → 11
-// clipped labels); 190 buys one more label and 204 buys nothing. Longer actions exist
-// (`Desecrate (Omen of the Sovereign, Dextral)`), so the ellipsis is still the safety net — this only
-// moves where it starts.
+// 176, not the 148 this was: the narrower box cut most move names (measured in Chromium). The names are
+// the game's full ones now, on two lines, because the omen in them is the instruction.
 const W = 176; // node width
-const H = 54; // node height
+// Two lines for the state, one for its cost, two for the orb's full name: nothing is cut to "+2 unwa…".
+const H = 90; // node height
 const COL_GAP = 84; // horizontal gap between depth columns (room for arrows)
 const ROW_GAP = 22;
 const PAD = 16;
@@ -616,7 +613,7 @@ const FullGraph: React.FC<{
           // representative and differ across the group, so they are only listed when it IS one state.
           const tip = count > 1
             ? `${count} situations that look identical here — same remaining work, same best move `
-              + `(${node.action ?? '—'}), same cost to finish (${fmtCost(node.expectedCost)}). They differ `
+              + `(${node.action ? orbText(node.action) : '—'}), same cost to finish (${fmtCost(node.expectedCost)}). They differ `
               + 'in WHICH mods are present.'
             : `${node.present.length > 0 ? positionsText(node.present) : 'no target mods yet'}`
               + `${node.blocked.length > 0 ? ` · blocked: ${positionsText(node.blocked)}` : ''}`
@@ -624,7 +621,7 @@ const FullGraph: React.FC<{
               + `${node.junkPrefixes + node.junkSuffixes > 0 ? ` · ${node.junkPrefixes + node.junkSuffixes} unwanted` : ''}`
               + `${node.desecratedJunk ? ` · an unwanted ${node.desecratedJunk} was placed by a Desecration` : ''}`
               + `${node.desecratedTarget ? ` · ${node.desecratedTarget} was placed by a Desecration` : ''}`
-              + ` · cost to finish ${fmtCost(node.expectedCost)}${node.action ? ` · ${node.action}` : ''}`;
+              + ` · cost to finish ${fmtCost(node.expectedCost)}${node.action ? ` · ${orbText(node.action)}` : ''}`;
           const gk = groupKeyOf(node, fmtCost);
           const isSelected = gk === selected;
           const boxClass = node.isGoal ? 'fill-good/15 stroke-good'
@@ -638,7 +635,7 @@ const FullGraph: React.FC<{
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`${stateLabel(node)}${count > 1 ? `, ${count} situations` : ''}, ${node.action ?? 'target'}`
+              aria-label={`${stateLabel(node)}${count > 1 ? `, ${count} situations` : ''}, ${node.action ? orbText(node.action) : 'target'}`
                 + `. Highlight the route through this situation.`}
               className="cursor-pointer focus:outline-none"
               opacity={onRoute(gk) ? 1 : DIM}
@@ -664,34 +661,19 @@ const FullGraph: React.FC<{
                   ↺ start over · {fmtCost(node.expectedCost)}
                 </text>
               ) : (
-                // HTML in a <foreignObject>, not SVG <text>. SVG text neither wraps nor truncates, so
-                // each row's left string ran straight under the number pinned to the box's right edge
-                // and the two drew on top of each other — `5 mods · 1 blocked · desecrated` over `×3`,
-                // `Desecrate (Omen of the Sovereign)` over `2,934 chaos`. Widening the box only moves
-                // the threshold: both strings are open-ended (a state label carries up to five clauses,
-                // an action names an orb plus two omens). A flex row is the arrangement that fits any
-                // input — the number keeps its width, the label gives up its own and ends in a real
-                // ellipsis, measured by the browser in the actual font instead of guessed from a
-                // character count. Nothing is lost to the truncation: the <title> above carries the
-                // full state, and clicking the box opens the detail panel.
+                // HTML in a <foreignObject>, not SVG <text>: SVG text neither wraps nor truncates, and both
+                // strings are open-ended (a state carries up to five clauses, a move an orb and two omens).
+                // Two lines each, cut with an ellipsis only past that; the <title> above has it all.
                 <foreignObject x={x + 1} y={y + 1} width={W - 2} height={H - 2}>
-                  <div className="flex h-full flex-col justify-center gap-1 px-2 leading-tight">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="min-w-0 truncate text-[11px] font-medium text-foreground">{stateLabel(node)}</span>
-                      {count > 1 && (
-                        <span className="ml-auto shrink-0 text-[10px] tabular-nums text-muted-foreground">×{count}</span>
-                      )}
-                      {/* The cost sits with the STATE, not with the action, and that is a reading fix as
-                          much as a layout one: it is what finishing from here costs, never the price of
-                          the orb named below — which is exactly how a number pinned beside `Annul` gets
-                          read. Moving it also hands the action row the box's full width, and the action
-                          is the half a player acts on: `Annul (Om…` and `Desecrate…` were the two
-                          strings being cut, out of a vocabulary where the omen IS the instruction. */}
-                      <span className="ml-auto shrink-0 text-[10px] tabular-nums text-muted-foreground">{fmtCost(node.expectedCost)}</span>
-                    </div>
-                    <div className="flex items-baseline">
-                      <span className="min-w-0 truncate text-[11px] font-semibold text-primary">{node.action}</span>
-                    </div>
+                  <div className="flex h-full flex-col justify-center px-2 leading-tight">
+                    <span className="line-clamp-2 text-[11px] font-medium text-foreground">{stateLabel(node)}</span>
+                    {/* The cost sits with the STATE, not with the move: it is what finishing from here
+                        costs, never the price of the orb named below. */}
+                    <span className="flex justify-between gap-1.5 text-[10px] tabular-nums text-muted-foreground">
+                      <span>{fmtCost(node.expectedCost)}</span>
+                      {count > 1 && <span>{`×${count}`}</span>}
+                    </span>
+                    <span className="line-clamp-2 text-[11px] font-semibold text-primary">{node.action && orbText(node.action)}</span>
                     {node.isStart && <span className="text-[9px] uppercase tracking-wider text-primary">start</span>}
                   </div>
                 </foreignObject>

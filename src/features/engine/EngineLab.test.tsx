@@ -228,7 +228,8 @@ describe('EngineLab — step routes fold under the true cost', () => {
     expect(screen.queryByText(/success \/ attempt|chance per attempt/i)).toBeNull();
     await user.click(fold);
     expect(screen.getByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
-    expect(screen.getByText(/Fixed step lists \(per-plan view\)/)).toBeInTheDocument();
+    // The fold names the lists: no second heading inside it, and the orbs by their full names.
+    expect(screen.queryByRole('heading', { name: /step lists/i })).toBeNull();
     await user.click(fold);
     expect(fold).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/success \/ attempt|chance per attempt/i)).toBeNull();
@@ -363,7 +364,7 @@ describe('EngineLab — reset and compute routing', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await user.click(await screen.findByRole('button', { name: /^Buy a head start/ }));
-    expect(screen.getByText(/Start from an item you buy instead/i)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Items to buy' })).toBeInTheDocument();
     const price = () => screen.getByRole('textbox', { name: /Trade price for Rare · Normal Prefix,/ });
     await user.type(price(), '12');
     expect(price()).toHaveValue('12');
@@ -897,6 +898,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     expect(screen.getByRole('button', { name: /^Sell it/ })).toHaveTextContent('about 300 ex profit');
     // The white base and the solver's 499: 800 − 500.
     expect(await screen.findByText(/Profit per item/)).toHaveTextContent('Profit per item: about 300 ex on average');
+    await user.click(screen.getByRole('button', { name: /^Will one craft pay\?/ }));
     expect(screen.getByText(/pays for itself/)).toHaveTextContent('One craft pays for itself 79% of the time');
     await user.click(screen.getByRole('button', { name: 'How often one craft pays' }));
     expect(screen.getByRole('note', { name: 'How often one craft pays' })).toHaveTextContent(
@@ -905,7 +907,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     expect(screen.getByText(/and you come out ahead/)).toBeInTheDocument();
     await user.click(screen.getByText('How is this worked out?'));
     const bill = screen.getByText('How is this worked out?').closest('details')!.textContent;
-    expect(bill).toMatch(/Transmute \(Greater\)30/);
+    expect(bill).toMatch(/Greater Orb of Transmutation30/);
     expect(bill).toMatch(/Start over with a new base20/);
     expect(bill).toMatch(/The white base you start from1/);
     // The moves and the first base: 501, against the solver's exact 500.

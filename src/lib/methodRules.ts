@@ -7,6 +7,7 @@
 // numbered as the solve numbers them: the slot groups in the order their first target appears
 // (`slotIndexGroups`), which is the Plan tab's own row order.
 
+import { modWords } from './modWords';
 import type { PatchData } from '../../packages/engine/src/types.ts';
 import { allowsAction, type McAction } from '../../packages/optimizer/src/markovActions.ts';
 import type { CurrencyPolicy } from '../../packages/optimizer/src/cost.ts';
@@ -65,7 +66,7 @@ export function methodCraftInfo(data: PatchData, req: LabRequest, given: RouteTa
   const category = (data.bases as PatchData['bases'] | undefined)?.get(baseId)?.category ?? '';
   const sourceOf = (id: string): string | undefined => (data.mods as PatchData['mods'] | undefined)?.get(id)?.source;
   const slots = groups.map((g, s): MethodSlot => {
-    const names = [...new Set(g.map((i) => modText(data, targets[i]!.modId)))];
+    const names = [...new Set(g.map((i) => modWords(modText(data, targets[i]!.modId))))];
     const ids = routes
       ? routes.positions.flatMap((pos, p) => ((routes.slotMasks[s] ?? 0) & (1 << p) ? pos : []))
       : g.map((i) => targets[i]!.modId);
@@ -320,7 +321,7 @@ export const SLOT_STATES: readonly Option[] = [
   { value: 'blocked', label: 'is blocked (below your tier, or its family taken)' },
 ];
 export const COMPARES: readonly Option[] = [
-  { value: '=', label: '=' }, { value: '>=', label: '≥' }, { value: '<=', label: '≤' },
+  { value: '=', label: 'exactly' }, { value: '>=', label: 'at least' }, { value: '<=', label: 'at most' },
 ];
 export const RARITIES: readonly Option[] = [
   { value: 'normal', label: 'Normal' }, { value: 'magic', label: 'Magic' }, { value: 'rare', label: 'Rare' },

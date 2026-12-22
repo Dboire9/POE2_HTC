@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import CraftToSell, { spendLines } from './CraftToSell';
 import type { Engine, EngineMarkovResult } from '../../lib/engine';
 
@@ -42,9 +42,23 @@ describe('CraftToSell', () => {
     const m = markov({ replay });
     expect(spendLines(m)!.reduce((a, l) => a + l.total, 0)).toBe(100);
     const c = view(m, 110);
-    // costs are 10 + 2p, so 110 covers percentiles 0..50.
+    // costs are 10 + 2p, so 110 covers percentiles 0..50. The share is the fold's line; the rest is inside.
+    const fold = screen.getByRole('button', { name: /^Will one craft pay\?/ });
+    expect(fold).toHaveTextContent('50% of the time');
+    expect(c.textContent).not.toMatch(/pays for itself/);
+    fireEvent.click(fold);
     expect(c.textContent).toMatch(/pays for itself 50% of the time/);
     expect(c.textContent).toMatch(/Profit per item: about 10 ex/);
     clean(c);
+  });
+});
+
+describe('CraftToSell — one unit', () => {
+  it('reads a dear sale in the cost’s own unit, not one the price picks', () => {
+    const c = render(
+      <CraftToSell engine={engine} markov={markov()} solvedFor={{ baseId: 'x', targets: [] }} rates={{ chaos: 10, divine: 500 }}
+        sale={{ ex: 90_000, on: '2026-12-22' }} saleKey="k" onSale={() => {}} />,
+    ).container;
+    expect(c.textContent).toContain('You spend 100 ex a craft, it sells for 90K ex');
   });
 });

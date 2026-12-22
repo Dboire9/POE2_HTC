@@ -42,7 +42,7 @@ const rowOf = (rule: string | undefined): number | 'otherwise' | undefined => {
 /**
  * "Check my method" — the player's own way of crafting, written as rules, costed exactly against the
  * best plan above it (packages/optimizer/src/markovMethod.ts, through the `kind: 'method'` request).
- * Folded until asked for. The Plan tab only, on the trade market's prices: a check prices moves, and the
+ * The answer card's fold names it and opens it. The Plan tab only, on the trade market's prices: a check prices moves, and the
  * found sheet's numbers are no price.
  *
  * ONE SOLVE AT A TIME. The worker runs one solve and a new one terminates the one in flight
@@ -65,12 +65,9 @@ const CheckMyMethod: React.FC<{
   rates: Rates | undefined;
   budget?: number | undefined;
   sale?: number | undefined;
-  /** Inside a fold that already names it: no heading button of its own, always open. */
-  bare?: boolean;
-}> = ({ engine, markov, req, run, busy, rates, budget, sale, bare = false }) => {
+}> = ({ engine, markov, req, run, busy, rates, budget, sale }) => {
   const info = useMemo(() => methodCraftInfo(engine.data, req, markov.routes), [engine, req, markov.routes]);
   const sig = methodSig(req);
-  const [open, setOpen] = useState(false);
   const [method, setMethodState] = useState<Method>(() => readMethod(sig) ?? emptyMethod(info));
   const [prefilled, setPrefilled] = useState<Prefilled | null>(null);
   const [checked, setChecked] = useState<Checked | null>(null);
@@ -137,23 +134,9 @@ const CheckMyMethod: React.FC<{
   };
 
   return (
-    <section aria-label="Check my method" className={bare ? undefined : 'rounded-md border border-border'}>
-      {!bare && <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Check my method</span>{' '}
-        <span className="text-xs text-muted-foreground">
-          your own rules vs the best plan <span aria-hidden="true">{open ? '▾' : '▸'}</span>
-        </span>
-      </button>}
-
-      {(bare || open) && (
-        <div className={bare ? 'space-y-3 text-sm' : 'space-y-3 border-t border-border px-3 pb-3 pt-2 text-sm'}>
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span>Rules read top to bottom; the first that holds plays.</span>
+    <section aria-label="Check my method" className="space-y-3 text-sm">
+          <p className="flex items-center gap-1.5 text-base">
+            <span>Write how you craft. The first rule that fits the item is used.</span>
             <InfoTip label="How rules are read">
               <p>
                 Write how you craft as rules, read top to bottom: at each item the first rule whose tests all hold
@@ -179,15 +162,15 @@ const CheckMyMethod: React.FC<{
               ))}
             </ol>
           )}
-          <div className={cn('space-y-1.5 rounded-md border border-dashed border-border p-2', stopAt === 'otherwise' && 'border-solid border-destructive ring-1 ring-destructive')}>
+          <div className={cn('space-y-1.5 rounded-md border border-dashed border-border p-2 [&_select]:[field-sizing:content]', stopAt === 'otherwise' && 'border-solid border-destructive ring-1 ring-destructive')}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold">Otherwise</span>
+              <span className="text-sm font-semibold">Otherwise</span>
               {stopAt === 'otherwise' && <span className="text-xs font-medium text-destructive">check stopped here</span>}
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">play</span>
+              <span className="text-sm text-muted-foreground">use</span>
               <MoveEditor
-                m={method.otherwise} info={info} name="Otherwise, play"
+                m={method.otherwise} info={info} name="Otherwise, use"
                 onChange={(otherwise: MoveSpec) => { setMethod({ ...method, otherwise }); setPrefilled(null); }}
               />
             </div>
@@ -240,8 +223,6 @@ const CheckMyMethod: React.FC<{
               />
             )}
           </div>
-        </div>
-      )}
     </section>
   );
 };

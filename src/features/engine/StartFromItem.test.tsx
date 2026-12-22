@@ -12,9 +12,6 @@ vi.mock('../../lib/engine', async (importOriginal) => ({
 
 import StartFromItem from './StartFromItem';
 
-/** Where "hidden" is remembered — under the prefs prefix, so an app update keeps it. */
-const HIDDEN_KEY = 'poe2htc.startFromItem.hidden.v1';
-
 const h = (present: string[], cost: number, rarity: 'magic' | 'rare' = 'rare'): EngineHolding =>
   ({ present, positions: present.map((p) => [p]), cost, rarity, key: `${present.join('+')}/${rarity}` });
 
@@ -46,11 +43,14 @@ const show = (markov: EngineMarkovResult = lab(), over: { carved?: boolean; ranA
     />,
   );
 
-/** The table's rows, top to bottom, named as each row's Route button names its item. */
-const order = (): string[] => screen.getAllByRole('row').slice(1)
-  .map((r) => within(r).getByRole('button').getAttribute('aria-label')!.replace(/^Route from /, ''));
+/** The items' cards, top to bottom, each named as its route button names it. */
+const cards = (): HTMLElement[] => [...screen.getByRole('list', { name: 'Items to buy' }).children] as HTMLElement[];
+const routeButton = (name: string): HTMLElement => screen.getByRole('button', { name: `Show the steps from ${name}` });
+const order = (): string[] => cards()
+  .map((c) => within(c).getByRole('button', { name: /the steps from/ }).getAttribute('aria-label')!.replace(/^(Show|Hide) the steps from /, ''));
 const row = (name: string): HTMLElement =>
-  screen.getAllByRole('row').find((r) => within(r).queryByRole('button', { name: `Route from ${name}` }))!;
+  cards().find((c) => within(c).queryByRole('button', { name: new RegExp(`the steps from ${name.replace(/[+]/g, '\\+')}$`) }))!;
+const textOf = (e: HTMLElement): string => e.textContent.replace(/\s+/g, ' ');
 /** A row's price box, by the start of its name — compared as text, so no character in a name is syntax. */
 const priceBox = (name: string): HTMLElement =>
   screen.getByRole('textbox', { name: (accessible) => accessible.startsWith(`Trade price for ${name},`) });
@@ -74,7 +74,6 @@ const route: EngineMarkovResult = {
 beforeEach(() => {
   mocks.routeFor.mockReset().mockReturnValue(route);
   mocks.recompute.mockReset();
-  localStorage.removeItem(HIDDEN_KEY);
   // The one-click recompute moves the shared effort setting; put it back for the next test.
   setEffort(DEFAULT_EFFORT);
 });
@@ -88,9 +87,8 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
   /** Pay at most = a fresh base plus the craft from scratch, less finishing: 100 − 20 here. */
   it('says what each is worth paying for, against crafting from scratch', () => {
     show();
-    const first = screen.getAllByRole('row')[1]!;
-    expect(within(first).getByText('20 ex')).toBeInTheDocument();
-    expect(within(first).getByText('80 ex')).toBeInTheDocument();
+    expect(textOf(cards()[0]!)).toContain('Pay at most 80 ex');
+    expect(textOf(cards()[0]!)).toContain('then finishing it costs 20 ex');
     expect(screen.getByText('100 ex')).toBeInTheDocument();
     expect(screen.getByText('incl. base 10 ex')).toBeInTheDocument();
   });
@@ -111,7 +109,7 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     expect(screen.getByText('base free')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'What from scratch includes' }));
     expect(screen.getByRole('note', { name: 'What from scratch includes' }))
-      .toHaveTextContent('The white base is counted as free. Set Base cost above if it is not.');
+      .toHaveTextContent('The white base is counted as free. Set Base cost in Options if it is not.');
   });
 
   /** Every size is already in the result, so switching it re-reads the rows and asks for nothing. */
@@ -126,8 +124,20 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
   /** A hybrid modifier is one modifier printed over two lines; joining them with " + " read as two. */
   it('keeps a two-line modifier in one piece', () => {
     show(lab({ holdings: [h([], 95), h(['Spell\nMana'], 40), h(['Spell\nMana', 'Fire'], 0)] }));
-    expect(order()).toEqual(['Rare · Spell / Mana']);
-    expect(screen.getByText('Spell / Mana')).toBeInTheDocument();
+    expect(order()).toEqual(['Rare · Spell and Mana']);
+    // One line of the card's list, not two.
+    expect(within(cards()[0]!).getAllByRole('listitem').map((l) => l.textContent)).toEqual(['Spell and Mana']);
+  });
+
+  it('says the tier the costs assume beside each modifier, when the craft is known', () => {
+    render(
+      <StartFromItem
+        markov={lab({ holdings: [h([], 95), h(['Fire'], 40), h(['Fire', 'Int'], 0)] })} engine={engine} rates={rates}
+        carved={false} ranAt={DEFAULT_EFFORT} computing={false} recompute={mocks.recompute}
+        solvedFor={{ baseId: 'Wands', targets: [{ modId: 'Fire', tierDisplay: 2 }] }}
+      />,
+    );
+    expect(textOf(cards()[0]!)).toContain('Fire, tier 2 or better');
   });
 
   it('marks an item that saves nothing', async () => {
@@ -149,19 +159,17 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     await user.type(priceBox('Rare · Fire + Int'), '5');
     await user.type(priceBox('Magic · Fire + Int'), '0,4');
     expect(order()).toEqual(['Rare · Fire + Int', 'Magic · Fire + Int', 'Rare · Fire + Cast']);
-    expect(within(row('Magic · Fire + Int')).getByText('50 ex')).toBeInTheDocument();
-    expect(within(row('Magic · Fire + Int')).getByText('saves 50 ex')).toBeInTheDocument();
+    expect(textOf(row('Magic · Fire + Int'))).toContain('50 ex all in · saves 50 ex');
     expect(within(row('Magic · Fire + Int')).getByText('best buy')).toBeInTheDocument();
-    expect(within(row('Rare · Fire + Int')).getByText('270 ex')).toBeInTheDocument();
-    expect(within(row('Rare · Fire + Int')).getByText('170 ex more')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Best buy: Magic · Fire + Int — 50 ex, saves 50 ex');
+    expect(textOf(row('Rare · Fire + Int'))).toContain('270 ex all in · 170 ex more');
+    expect(screen.getByRole('status')).toHaveTextContent('Best buy: Magic · Fire + Int: 50 ex all in, saves 50 ex');
   });
 
   it('says so when no priced item beats crafting from scratch', async () => {
     const user = userEvent.setup();
     show();
     await user.type(priceBox('Rare · Fire + Cast'), '60');
-    expect(screen.getByRole('status')).toHaveTextContent('Nothing priced beats scratch — cheapest: Rare · Fire + Cast, 110 ex (+10 ex)');
+    expect(screen.getByRole('status')).toHaveTextContent('Nothing priced beats from scratch. Cheapest: Rare · Fire + Cast, 110 ex (10 ex more)');
     expect(screen.queryByText('best buy')).not.toBeInTheDocument();
   });
 
@@ -179,10 +187,10 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     const user = userEvent.setup();
     const markov = lab();
     show(markov);
-    await user.click(screen.getByRole('button', { name: 'Route from Rare · Fire + Int' }));
+    await user.click(routeButton('Rare · Fire + Int'));
     expect(mocks.routeFor).toHaveBeenCalledWith(engine, markov, 'Fire+Int/rare');
     expect(await screen.findByText(/crafts that finish go, from the item you buy to the target/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Hide this route/ }));
+    await user.click(screen.getByRole('button', { name: 'Hide the steps from Rare · Fire + Int' }));
     expect(screen.queryByText(/crafts that finish go, from the item you buy to the target/)).not.toBeInTheDocument();
   });
 
@@ -190,7 +198,7 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
   it('keeps the drawn route while prices are typed', async () => {
     const user = userEvent.setup();
     show();
-    await user.click(screen.getByRole('button', { name: 'Route from Rare · Fire + Int' }));
+    await user.click(routeButton('Rare · Fire + Int'));
     await screen.findByText(/crafts that finish go, from the item you buy to the target/);
     await user.type(priceBox('Rare · Fire + Cast'), '12');
     expect(mocks.routeFor).toHaveBeenCalledTimes(1);
@@ -202,35 +210,14 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     const user = userEvent.setup();
     show();
     await user.click(screen.getByRole('button', { name: '1' }));
-    await user.click(screen.getByRole('button', { name: 'Route from Rare · Cast' }));
+    await user.click(routeButton('Rare · Cast'));
     expect(screen.getByText('Cheapest move from here: start over from a white base.')).toBeInTheDocument();
     expect(screen.queryByText(/crafts that finish go, from the item you buy to the target/)).not.toBeInTheDocument();
   });
 });
 
-/** Its own section on every craft from scratch, open by default, and hideable (the player's choice, 2026-09-11). */
-describe('StartFromItem — shown on every craft, and hideable', () => {
-  it('is open by default', () => {
-    show();
-    expect(screen.getByRole('table')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hide' })).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  it('stays hidden on the next craft once hidden, until shown again', async () => {
-    const user = userEvent.setup();
-    const first = show();
-    await user.click(screen.getByRole('button', { name: 'Hide' }));
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    first.unmount();
-
-    show(); // the next solve's result
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Show' })).toHaveAttribute('aria-expanded', 'false');
-    await user.click(screen.getByRole('button', { name: 'Show' }));
-    expect(screen.getByRole('table')).toBeInTheDocument();
-    expect(localStorage.getItem(HIDDEN_KEY)).toBeNull();
-  });
-
+/** It sits in the answer card's "Buy a head start" fold, which opens and closes it. */
+describe('StartFromItem — when there is no list', () => {
   /**
    * A bound is not an answer, and a table of bounds compared with each other is worse than one — so no
    * rows. But the section stays, and offers the one thing that settles it.
@@ -238,7 +225,7 @@ describe('StartFromItem — shown on every craft, and hideable', () => {
   it('says the costs have not settled, and computes again one effort up in one click', async () => {
     const user = userEvent.setup();
     show(unsettled());
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Items to buy' })).not.toBeInTheDocument();
     expect(screen.getByText(/stopped before its costs settled/)).toBeInTheDocument();
     const next = nextEffort(DEFAULT_EFFORT)!;
     await user.click(screen.getByRole('button', { name: `Compute again at ${next.label}` }));
@@ -272,12 +259,12 @@ describe('StartFromItem — shown on every craft, and hideable', () => {
 
   it('says why it is not available on a craft that starts from fractured modifiers', () => {
     show(lab({ restartCost: undefined }), { carved: true });
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Items to buy' })).not.toBeInTheDocument();
     expect(screen.getByText(/starts from fractured modifiers/)).toBeInTheDocument();
   });
 
   it('explains the empty list on a one-target craft', () => {
     show(lab({ holdings: [h([], 95), h(['Fire'], 0)] }));
-    expect(screen.getByText('Needs two or more targets.')).toBeInTheDocument();
+    expect(screen.getByText('Needs two or more modifiers.')).toBeInTheDocument();
   });
 });

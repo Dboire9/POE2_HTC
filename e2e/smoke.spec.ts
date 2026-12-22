@@ -151,7 +151,7 @@ test('2g — check my method: the best plan as rules is checked in the Worker an
   const panel = page.getByRole('region', { name: 'Check my method' });
   await panel.getByRole('button', { name: 'Start from the best plan' }).click();
   // A cost appears — never its value, which moves with the price sheet.
-  await expect(panel.getByText(/^Your method:/)).toBeVisible({ timeout: 60_000 });
+  await expect(panel.getByText('Your rules', { exact: true })).toBeVisible({ timeout: 60_000 });
   await expect(panel.getByText(/^Rule 1$/)).toBeVisible();
   await expect(panel.getByText('Your method could not be costed')).toHaveCount(0);
 

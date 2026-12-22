@@ -260,6 +260,17 @@ describe('PolicyGraph — the route names the mods', () => {
 });
 
 describe('a step into the goal', () => {
+  it('an Essence played to fill a place left free says so, and never calls its modifier unwanted', () => {
+    const wand = optimizeItemMarkov(eng, { baseId: 'Wands', level: 82, rarity: 'normal', prefixes: [], suffixes: [] },
+      [{ modId: 'Wands/GlobalIncreaseSpellSkillGemLevelWeapon', tierDisplay: 1 }],
+      { restartCost: 0, solver: 'policy', spare: { prefixes: 1, suffixes: 0 } });
+    render(<RouteSteps result={wand} />);
+    const steps = within(screen.getByRole('list', { name: 'The steps' })).getAllByRole('listitem');
+    const filler = steps.find((li) => li.textContent!.includes('fills the free prefix'))!;
+    expect(filler).toHaveTextContent(/Essence of .+fills the free prefix.*makes the item Rare/);
+    expect(filler).not.toHaveTextContent(/unwanted/);
+  });
+
   it('names the side a finishing Regal puts its modifier on, and ends in Done', () => {
     const r = result_({
       nodes: [
@@ -272,6 +283,8 @@ describe('a step into the goal', () => {
     render(<PolicyGraph result={r} />);
     expect(screen.getAllByText(/adds an unwanted suffix \(about 5 in 10\) or an unwanted prefix \(about 5 in 10\)/).length).toBeGreaterThan(0);
     expect(within(screen.getByRole('list', { name: 'The steps' })).getByText('always')).toBeInTheDocument();
+    // What a Regal that lands nothing asked for is there to do, read from the two states' rarity.
+    expect(within(screen.getByRole('list', { name: 'The steps' })).getByText(/^makes the item Rare · adds an unwanted suffix/)).toBeInTheDocument();
   });
 });
 
@@ -434,7 +447,7 @@ describe('PolicyGraph — the full description of a clicked state', () => {
     render(<PolicyGraph result={detailed} />);
     await expand(); // the route walk succeeds on this fixture, so the graph is behind the toggle
     const boxes = screen.getAllByRole('button', { name: /Highlight the route through this situation/i });
-    const start = boxes.find((b) => /Exalt \(Dextral, Perfect\)/.test(b.getAttribute('aria-label') ?? ''));
+    const start = boxes.find((b) => /Perfect Exalted Orb with Omen of Dextral Exaltation/.test(b.getAttribute('aria-label') ?? ''));
     await userEvent.setup().click(start ?? boxes[0]!);
   };
 
@@ -657,7 +670,7 @@ describe('PolicyGraph — a state that only knows how to start over is still dra
   it('leaves the state it lands on lit rather than dimmed out of the picture', async () => {
     await selectOrphan();
     const boxes = screen.getAllByRole('button', { name: /Highlight the route through this situation/i });
-    const startBox = boxes.find((b) => /Transmute/.test(b.getAttribute('aria-label') ?? ''))!;
+    const startBox = boxes.find((b) => /Orb of Transmutation/.test(b.getAttribute('aria-label') ?? ''))!;
     expect(startBox.getAttribute('opacity')).toBe('1');
   });
 });
@@ -888,7 +901,7 @@ describe('PolicyGraph — a desecrated mod the junk counts do not show', () => {
     const open = (action: string) => fireEvent.click(container.querySelector(`svg g[role="button"][aria-label*=", ${action}"]`)!);
     open('Runic Alloy');
     expect(screen.getByText('clears the desecrated prefix')).toBeInTheDocument();
-    open('Desecrate.');
+    open('Preserved bone.');
     expect(screen.getByText('replaces an unwanted prefix with a desecrated one')).toBeInTheDocument();
     expect(screen.queryByText('no change')).toBeNull();
   });

@@ -71,7 +71,7 @@ function expectNoMarket() {
   expect(document.body.innerHTML).not.toMatch(/exalt-equivalents/);
   for (const gone of [
     'Average cost', 'Play it out', 'What a craft can cost', 'Buy it ready-made',
-    'Start from an item you buy instead', 'Fixed step lists', 'Your options — likeliest first',
+    'Buy an item that already has some', 'Fixed step lists', 'Step lists, likeliest first',
     'The plan, as text', 'Search on trade', 'Buy a head start', 'More about this craft', 'Half finish under',
   ]) expect(screen.queryByText(new RegExp(gone, 'i')), gone).toBeNull();
   expect(screen.queryByRole('img', { name: 'Every situation of the plan, as a graph' })).toBeNull();

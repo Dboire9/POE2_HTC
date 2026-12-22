@@ -473,7 +473,7 @@ export const TabletResult: React.FC<{
       )}
 
       {markov.feasible && (
-        <Fold title="The route" {...(steps > 0 ? { line: `${steps} step${steps === 1 ? '' : 's'}` } : {})}>
+        <Fold title="The steps" {...(steps > 0 ? { line: `${steps} step${steps === 1 ? '' : 's'}` } : {})}>
           <PolicyGraph result={markov} rates={rates} unit={unit} />
         </Fold>
       )}

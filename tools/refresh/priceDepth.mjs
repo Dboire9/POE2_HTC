@@ -152,6 +152,40 @@ export function keepPreviousIfThin(fresh, prev, thin) {
   return { prices, kept, unbacked };
 }
 
+/** A price that moves by more than this factor between two refreshes waits for the next one to say the same. */
+export const JUMP_FACTOR = 10;
+
+/**
+ * Hold a price that jumped over ×10 (or under ÷10) since the last sheet, until a second refresh confirms it.
+ *
+ * One bad quote reaches every player within the hour and stays until the next run; a real move of that size
+ * within an hour is rare and costs one hour's delay. `sections` and `prev` are the sheet's price maps by name
+ * (`prices`, `bones`, `forgemarks`, `omens`); `pending` is the last sheet's `pendingJumps`, where a held price
+ * waits as `section.key`. Confirmed means the new quote is still over the factor, the same way: how far is
+ * not compared, since a real jump keeps moving. A key with no previous price has nothing to jump from.
+ */
+export function holdJumps(sections, prev, pending = {}, factor = JUMP_FACTOR) {
+  const out = {};
+  const waiting = {};
+  const held = [];
+  const confirmed = [];
+  for (const [name, now] of Object.entries(sections)) {
+    out[name] = { ...now };
+    for (const [key, value] of Object.entries(now)) {
+      const before = prev[name]?.[key];
+      if (!(before > 0) || !(value > 0)) continue;
+      const jumped = (x) => (x / before > factor ? 1 : x / before < 1 / factor ? -1 : 0);
+      if (jumped(value) === 0) continue;
+      const id = `${name}.${key}`;
+      if (pending[id] !== undefined && jumped(pending[id]) === jumped(value)) { confirmed.push(id); continue; }
+      out[name][key] = before;
+      waiting[id] = value;
+      held.push(id);
+    }
+  }
+  return { sections: out, pending: waiting, held, confirmed };
+}
+
 /**
  * Why this refresh must be read by a human before it merges — empty means the bot merges it.
  *

@@ -28,7 +28,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { omenPageUrl, priceProvenance } from './priceProvenance.mjs';
-import { DEPTH, challengeLeague, depthBlockers, depthIndex, keepPreviousIfThin, leagueAgeHours, leagueSinceFor, newLeaguePrevious, suspectsIn } from './priceDepth.mjs';
+import {
+  DEPTH, JUMP_FACTOR, challengeLeague, depthBlockers, depthIndex, holdJumps, keepPreviousIfThin, leagueAgeHours, leagueSinceFor,
+  newLeaguePrevious, suspectsIn,
+} from './priceDepth.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const API = 'https://poe.ninja/poe2/api/economy';
@@ -558,6 +561,18 @@ async function main() {
     thinTotal: Object.keys(CURRENCY).length + Object.keys(BONES).length,
     essShare,
   });
+  // A jump over ×10 waits one refresh for a second quote that agrees (holdJumps). Not on a new league, whose
+  // every price is a jump from the old economy's.
+  const jumps = newLeague
+    ? { sections: { prices, bones, forgemarks, omens }, pending: {}, held: [], confirmed: [] }
+    : holdJumps({ prices, bones, forgemarks, omens }, prev, prev.pendingJumps);
+  Object.assign(prices, jumps.sections.prices);
+  Object.assign(bones, jumps.sections.bones);
+  Object.assign(forgemarks, jumps.sections.forgemarks);
+  Object.assign(omens, jumps.sections.omens);
+  if (jumps.held.length) console.warn(`  WARNING moved over x${JUMP_FACTOR} since the last sheet, kept the previous price until the next refresh agrees: ${jumps.held.slice(0, 8).join(', ')}${jumps.held.length > 8 ? `, … (${jumps.held.length})` : ''}`);
+  if (jumps.confirmed.length) console.log(`  a second refresh confirmed ${jumps.confirmed.length} jump(s) over x${JUMP_FACTOR}: ${jumps.confirmed.slice(0, 8).join(', ')}`);
+
   // The headline count, over the WHOLE sheet rather than the CURRENCY map. `changed` counts only the
   // orb loop, and the essence keys are deleted and rebuilt wholesale — so a run that rewrote 1,311
   // keys, 561 of them by more than 2x, was reporting "18 price(s) changed". That number is the first
@@ -590,6 +605,7 @@ async function main() {
     bones,
     forgemarks,
     omens,
+    pendingJumps: jumps.held.length > 0 ? jumps.pending : undefined,
     // Provenance drives the UI's honesty label (see PriceBasisNote): `estimated` stays TRUE because
     // the desecration and essence entries are still hand-authored guesses, even though currency and
     // omens are now observed. `caveat` says which is which, so the label can't overclaim in EITHER

@@ -3,7 +3,8 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  DEPTH, challengeLeague, depthBlockers, depthIndex, isPermanentLeague, keepPreviousIfThin, leagueAgeHours, newLeaguePrevious,
+  DEPTH, challengeLeague, depthBlockers, depthIndex, holdJumps, isPermanentLeague, keepPreviousIfThin, leagueAgeHours,
+  newLeaguePrevious,
   leagueSinceFor, suspectsIn,
 } from './priceDepth.mjs';
 
@@ -185,5 +186,36 @@ describe('newLeaguePrevious', () => {
     const r = keepPreviousIfThin(fresh, newLeaguePrevious(prev, true), thin);
     expect(r.prices).toEqual({ chaos: 357.2, regal: 2.767 });
     expect(r.unbacked).toEqual(['chaos']);
+  });
+});
+
+// One bad quote used to reach every player within the hour (found by the test campaign of 2026-12-22).
+describe('holdJumps', () => {
+  const prev = { prices: { chaos: 30, regal: 2 }, bones: { rib: 5 } };
+
+  it('keeps the previous price on a tenfold jump, either way, and lets everything else through', () => {
+    const r = holdJumps({ prices: { chaos: 3000, regal: 2.6, new: 7 }, bones: { rib: 0.1 } }, prev);
+    expect(r.sections).toEqual({ prices: { chaos: 30, regal: 2.6, new: 7 }, bones: { rib: 5 } });
+    expect(r.pending).toEqual({ 'prices.chaos': 3000, 'bones.rib': 0.1 });
+    expect(r.held).toEqual(['prices.chaos', 'bones.rib']);
+  });
+
+  it('takes the jump once the next refresh still says it, however far it went on', () => {
+    const r = holdJumps({ prices: { chaos: 420, regal: 2 }, bones: { rib: 5 } }, prev, { 'prices.chaos': 3000 });
+    expect(r.sections.prices.chaos).toBe(420);
+    expect(r.confirmed).toEqual(['prices.chaos']);
+    expect(r.pending).toEqual({});
+  });
+
+  it('forgets a jump the next refresh takes back, and does not read a crash as its confirmation', () => {
+    expect(holdJumps({ prices: { chaos: 31, regal: 2 } }, prev, { 'prices.chaos': 3000 })).toMatchObject({ pending: {}, held: [], confirmed: [] });
+    const down = holdJumps({ prices: { chaos: 1, regal: 2 } }, prev, { 'prices.chaos': 3000 });
+    expect(down.sections.prices.chaos).toBe(30);
+    expect(down.pending).toEqual({ 'prices.chaos': 1 });
+  });
+
+  it('exactly ×10 is not over it, and an unpriced key has nothing to jump from', () => {
+    expect(holdJumps({ prices: { chaos: 300 } }, prev).held).toEqual([]);
+    expect(holdJumps({ prices: { x: 9000 } }, { prices: { x: 0 } }).held).toEqual([]);
   });
 });

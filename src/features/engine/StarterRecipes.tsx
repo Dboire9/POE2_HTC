@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { cn } from '../../lib/utils';
-import { STARTER_RECIPES, modWords, targetsAt, type StarterRecipe } from '../../lib/starterRecipes';
+import { modWords } from '../../lib/modWords';
+import { STARTER_RECIPES, targetsAt, type StarterRecipe } from '../../lib/starterRecipes';
 import { STOP_LINE } from '../../lib/foundUses';
 import { FOCUS_RING, selectCls } from './ui';
 import { InfoTip } from '../../components/ui/info-tip';

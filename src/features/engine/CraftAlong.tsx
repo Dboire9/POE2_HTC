@@ -4,12 +4,14 @@ import { cn } from '../../lib/utils';
 import { locateItem, stepFor, type Engine, type EngineMarkovResult } from '../../lib/engine';
 import type { ImportedItem } from '../../lib/engineTypes';
 import type { EnginePolicyEdge, EnginePolicyNode } from '../../lib/engineTypes';
-import { formatBoundedCost, formatChance, formatIn, pickUnit, type Rates } from '../../lib/currency';
+import { formatBoundedCost, formatIn, pickUnit, type Rates } from '../../lib/currency';
 import { advance, holdsEverySlot, jump, movesMade, readSession, startSession, undo, writeSession, type CraftSession, type CraftTab } from '../../lib/craftAlong';
 import { START_OVER, describeItem, outcomeWords } from '../../lib/stateWords';
 import { FOCUS_RING } from './ui';
 import { InfoTip } from '../../components/ui/info-tip';
 import PasteItem from './PasteItem';
+import { NextMove } from './RouteSteps';
+import { chanceWords, orbText } from '../../lib/orbNames';
 
 /** One outcome as a button: what it did, and how often it happens. */
 const Outcome: React.FC<{
@@ -23,7 +25,7 @@ const Outcome: React.FC<{
     type="button"
     onClick={onPick}
     className={cn(
-      'flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm hover:bg-accent',
+      'flex min-h-10 w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm hover:bg-accent',
       // A brick — an outcome that leaves the item further from done — reads apart at a glance.
       edge.regress ? 'border-bad/50' : next?.isGoal ? 'border-good/60' : 'border-border',
       FOCUS_RING,
@@ -77,7 +79,7 @@ const CraftAlong: React.FC<{
   const unit = found ? null : pickUnit(markov.expectedCost, rates);
   const fmt = (ex: number): string => (unit === null ? '' : formatIn(unit, ex));
   // What finishing costs, read from the plan's values. On a solve that stopped early those values are a
-  // CEILING's (markovFromItem attaches such a plan only once it is checked to finish), so they say "≤".
+  // ceiling's (markovFromItem attaches such a plan only once it is checked to finish), so they say "≤".
   const bounded = markov.bound !== 'exact';
   const toFinish = (ex: number): string => (bounded ? formatBoundedCost(markov.bound, ex, rates) : fmt(ex));
   const save = (s: CraftSession): void => { setSession(s); writeSession(tab, s); };
@@ -90,15 +92,11 @@ const CraftAlong: React.FC<{
   };
 
   if (!session || !step) {
+    // Closed, it is the next move's box with the button under it; opened, the panel takes the box's place.
     return (
-      <button
-        type="button"
-        onClick={open}
-        className={cn('w-full rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-left hover:bg-primary/10', FOCUS_RING)}
-      >
-        <span className="text-sm font-medium text-primary">Craft along</span>
-        <span className="block text-xs text-muted-foreground">Follow this plan move by move, in game.</span>
-      </button>
+      <NextMove result={markov}>
+        <Button variant="outline" className="h-10 border-primary/60 text-primary" onClick={open}>Craft along</Button>
+      </NextMove>
     );
   }
 
@@ -159,7 +157,7 @@ const CraftAlong: React.FC<{
     body = (
       <>
         <p>
-          Next: <strong>{node.action}</strong>{price(cost)}
+          Next: <strong>{orbText(node.action!)}</strong>{price(cost)}
         </p>
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span>Keep the <strong>first of these on offer</strong>, then pick it:</span>
@@ -177,7 +175,7 @@ const CraftAlong: React.FC<{
                   the best new one.
                 </p>
               )}
-              <Outcome node={node} next={nextOf(e)} edge={e} odds={`kept ${formatChance(e.prob)}`} onPick={pick(e)} />
+              <Outcome node={node} next={nextOf(e)} edge={e} odds={`kept ${chanceWords(e.prob)}`} onPick={pick(e)} />
             </React.Fragment>
           ))}
         </div>
@@ -188,12 +186,12 @@ const CraftAlong: React.FC<{
     body = (
       <>
         <p>
-          Next: <strong>{node.action}</strong>{price(cost)}
+          Next: <strong>{orbText(node.action!)}</strong>{price(cost)}
         </p>
         <p className="text-xs text-muted-foreground">Pick what happened:</p>
         <div className="flex flex-col gap-1.5">
           {likeliest.map((e) => (
-            <Outcome key={e.to} node={node} next={nextOf(e)} edge={e} odds={formatChance(e.prob)} onPick={pick(e)} />
+            <Outcome key={e.to} node={node} next={nextOf(e)} edge={e} odds={chanceWords(e.prob)} onPick={pick(e)} />
           ))}
         </div>
       </>
@@ -230,15 +228,15 @@ const CraftAlong: React.FC<{
             data-chip="bound"
             className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-info"
           >
-            <span>{found ? 'not proven best' : markov.withoutBones ? 'without Desecration · costs are ceilings' : 'not proven cheapest · costs are ceilings'}</span>
+            <span>{found ? 'not proven best' : markov.withoutBones ? 'without Desecration · costs: at most' : 'not proven cheapest · costs: at most'}</span>
             <InfoTip label="About this plan" className="-my-[5px]">
               {found
                 ? <>The app stopped before it was sure this is the best plan. It is a plan that finishes.</>
                 : markov.withoutBones
                 ? <>This is the plan <strong>without Desecration</strong>: the solver ran out of time before the craft
-                  settled with bones, which could only make it cheaper. Every cost to finish here is a ceiling.</>
+                  settled with bones, which could only make it cheaper. The real cost to finish is at most what is shown here.</>
                 : <>The solver stopped before proving this plan the cheapest. It is a plan that finishes, and every
-                  cost to finish here is a ceiling.</>}
+                  cost to finish here is at most what is shown.</>}
             </InfoTip>
           </span>
         </p>

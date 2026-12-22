@@ -141,11 +141,6 @@ export function targetsAt(
   return { targets, dropped, spare };
 }
 
-/** A modifier's in-game text without its numbers: "Adds # to # Physical Damage" → "Adds Physical Damage". */
-export const modWords = (text: string): string => text.split('\n')
-  .map((l) => l.replace(/\+#%? to /g, '+').replace(/(#|\d+) to # /g, '').replace(/#%? /g, '').trim())
-  .join(' and ');
-
 /** An inclusive range of whole numbers. */
 type Range = { readonly from: number; readonly to: number };
 
@@ -160,11 +155,11 @@ const SPEED = ['LocalIncreasedAttackSpeed', 'increased Attack Speed'] as const;
 // built from the weapon's own name for that reason.
 const spell = (weapon: string): readonly [string, string] => [`${weapon}MoreSpellDamage`, 'more Spell Damage'];
 const spellMana = (weapon: string): readonly [string, string] =>
-  [`${weapon}MoreSpellDamageManaHybrid`, 'more Spell Damage and +maximum Mana'];
+  [`${weapon}MoreSpellDamageManaHybrid`, 'more Spell Damage and maximum Mana'];
 const CAST = ['IncreasedCastSpeed', 'increased Cast Speed'] as const;
 const DAMAGE = [
   ['LocalPhysicalDamagePercent', 'increased Physical Damage'],
-  ['LocalIncreasedPhysicalDamagePercentAndAccuracyRating', 'increased Physical Damage and +Accuracy Rating'],
+  ['LocalIncreasedPhysicalDamagePercentAndAccuracyRating', 'increased Physical Damage and Accuracy Rating'],
   ['LocalFireDamage', 'Adds Fire Damage'],
   ['LocalColdDamage', 'Adds Cold Damage'],
   ['LocalLightningDamage', 'Adds Lightning Damage'],
@@ -258,7 +253,7 @@ export const STARTER_RECIPES: readonly StarterRecipe[] = [
     grade: CASTER_GRADE,
     baseId: 'Sceptres',
     slots: [
-      slot('Sceptres', ['LocalIncreasedSpiritPercent', 'increased Spirit'], ['LocalIncreasedSpiritAndMana', 'increased Spirit and +maximum Mana']),
+      slot('Sceptres', ['LocalIncreasedSpiritPercent', 'increased Spirit'], ['LocalIncreasedSpiritAndMana', 'increased Spirit and maximum Mana']),
       slot('Sceptres', ['AlliesInPresenceAllDamage', 'Allies in your Presence deal increased Damage']),
     ],
     levels: { from: 8, to: 65 },

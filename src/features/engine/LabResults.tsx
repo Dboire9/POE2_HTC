@@ -2,7 +2,10 @@ import React from 'react';
 import { Card } from '../../components/ui/card';
 import { priceBasis } from '../../lib/engine';
 import { EFFORT_PRESETS, isTopEffort, useEffort } from '../../lib/searchEffort';
-import { parsePrice } from '../../lib/startingItem';
+import { formatIn, pickUnit, type Rates } from '../../lib/currency';
+import { parsePrice, startOptions, startSizes } from '../../lib/startingItem';
+import type { EngineMarkovResult } from '../../lib/engine';
+import { Fold } from '../../components/ui/fold';
 import AppUpdatedNotice from './AppUpdatedNotice';
 import FrontierView from './FrontierView';
 import RoutesToggle from './RoutesToggle';
@@ -40,12 +43,37 @@ const BasisSwitch: React.FC<{ found: boolean; busy: boolean; onPick: (found: boo
   </div>
 );
 
-/** The Plan tab's answers: the true cost and its route, the items to start from instead, the step routes. */
+/**
+ * The line on the "Buy a head start" fold: the most an item with some of the modifiers is worth paying for
+ * (crafting from scratch minus finishing from it — the panel's own "Pay at most"), or why there is no list.
+ * Undefined where the panel itself would draw nothing.
+ */
+function headStartLine(markov: EngineMarkovResult, rates: Rates | undefined, carved: boolean): string | undefined {
+  if (carved) return 'not from a fractured base';
+  if (markov.stoppedEarly === true || markov.bound !== 'exact') return 'needs a settled cost';
+  if (markov.restartCost === undefined) return undefined;
+  const sizes = startSizes(markov.holdings);
+  if (sizes.length === 0) return 'needs two modifiers';
+  const scratch = markov.restartCost + markov.expectedCost;
+  const rows = startOptions(markov.holdings!, scratch, sizes.includes(2) ? 2 : sizes[0]!, new Map());
+  const most = Math.max(0, ...rows.map((r) => r.worthUpTo));
+  return most > 0 ? `pay at most ${formatIn(pickUnit(scratch, rates), most)}` : 'not worth it';
+}
+
+/** The line on the "Sell it" fold: the profit once a price is typed against a settled cost. */
+function sellLine(markov: EngineMarkovResult, rates: Rates | undefined, sale: number | undefined): string {
+  if (sale === undefined || markov.bound !== 'exact') return 'what would it pay?';
+  const spend = (markov.restartCost ?? 0) + markov.expectedCost;
+  const profit = sale - spend;
+  return `about ${formatIn(pickUnit(Math.max(spend, sale), rates), Math.abs(profit))} ${profit >= 0 ? 'profit' : 'loss'}`;
+}
+
+/** The Plan tab's answers: the true cost and its steps, the items to start from instead, the step routes. */
 const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
     stale, runErr, markov, result, engine, solvedFor, alongSig, markovSpare, markovRun, fractured, markovEffort,
     computing, compute, playOut, desecrationNeedsRare, normalTargets, excludedKeys, freeSlots, alts, altBudget,
-    budget, sale, setSale, saleKey, trueCostAnswered, showRoutes, setShowRoutes,
+    budget, sale, setSale, saleKey, trueCostAnswered, spreading, showRoutes, setShowRoutes,
     foundResult, starterResult, shownBasis, solveOn, solvedReq,
   } = lab;
   // On the found sheet every cost is a weight, not an amount of any currency: whatever only means
@@ -73,8 +101,8 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const finishAdvice = topped
     ? <>This is <strong>{topLabel}</strong> already — the craft is beyond what the solver can settle.</>
     : <>Raise <strong>Search effort</strong> to let it finish.</>;
-  // A bound is a chip beside the advice that settles it; what the bound means is behind its ⓘ.
-  const boundLine = 'flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-info';
+  // The card's chip says "at most" / "at least"; this is the one line on what to do about it.
+  const boundLine = 'text-sm text-info';
   const rates = engine ? priceBasis(engine).rates : undefined;
   // What the answers on screen were solved for — not what the pickers hold now — so the note about
   // estimated weights is about the craft it sits under.
@@ -83,6 +111,75 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     : undefined;
   // The Budget as typed, read against the spread of what a craft costs — blank or unreadable is none.
   const budgetEx = parsePrice(budget) || undefined;
+  // The average cost card, when there is one. What belongs under it goes inside; otherwise it follows.
+  const carded = Boolean(markov && !runErr && markov.applicable && markov.feasible && market);
+  const headLine = markov ? headStartLine(markov, rates, fractured.size > 0) : undefined;
+  const headStart = markov && !runErr && engine && market && (
+    <StartFromItem
+      key={markovRun} markov={markov} engine={engine} rates={priceBasis(engine).rates}
+      {...(solvedFor ? { solvedFor } : {})}
+      carved={fractured.size > 0} ranAt={markovEffort} computing={computing} recompute={compute} bare={carded}
+    />
+  );
+  const frontier = result && !runErr && market && (
+    <FrontierView
+      result={result} odds={odds}
+      // The true-cost card above carries the same note; once is enough.
+      oddsNoteAbove={Boolean(markov && !runErr && markov.applicable && markov.feasible)}
+      priceBasis={engine ? priceBasis(engine) : undefined}
+      // Behind the fold it is named as the button names it, as on the Item tab.
+      {...(foldRoutes ? { title: 'Fixed step lists (per-plan view)' } : {})}
+      // Ordered most specific first: a wrong-but-plausible reason is worse than none, and the
+      // generic tier-gate message was being shown for a craft that simply never reaches Rare.
+      emptyHint={desecrationNeedsRare ? (
+            <p>
+              <span>A Desecration needs a <strong>Rare</strong>: add rollable mods until there are three, or
+                start from a Rare you hold. </span>
+              <Chip text="possible in game" tip="Why a Rare">
+                <p>
+                  From scratch the item only becomes Rare after three mods (Transmutation → Augmentation →
+                  Regal). This target has {normalTargets} rollable mod{normalTargets === 1 ? '' : 's'}, so the
+                  planner has nothing to spend those three on.
+                </p>
+                <p>
+                  <strong>In game you can still do this</strong>: roll three throwaway mods, annul them off (the
+                  item stays Rare), then Desecrate. The planner doesn’t search that yet — every step it builds
+                  adds a mod you asked for, so it can’t propose filler.
+                </p>
+              </Chip>
+            </p>
+          ) : excludedKeys.length > 0 ? (
+            <p>
+              <span>No plan avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
+                excluded — untick some under “Currency I don’t have”. </span>
+              <InfoTip label="Why no plan">
+                Or the target may be out of reach anyway, which this can’t tell you without re-running it
+                unrestricted.
+              </InfoTip>
+            </p>
+          ) : freeSlots > 0 ? (
+            /* Not a claim that the free slot CAUSED this — a short target can come back empty
+               without one, for the same underlying reason. It is a claim about where the answer
+               is: every step these routes build names the mod it adds, so none of them can be
+               spent on a position you left open, and the generic "try a lower tier" below would
+               send the reader off adjusting something that was never the problem. */
+            <p>
+              <span>These routes can’t use the slot you left free. </span>
+              <InfoTip label="Why no route">
+                Every step in a route names the mod it adds, so none of them can be spent on “anything”. The
+                {' '}<strong>average cost</strong> above is not restricted that way: if it came back with a
+                number, the craft is reachable even though no route here is.
+              </InfoTip>
+            </p>
+          ) : undefined}
+    />
+  );
+  const closest = alts && !runErr && market && (
+    <AlternativesView alts={alts} budget={altBudget} rates={rates} held={solvedReq?.kind === 'lab' && 'item' in solvedReq.from} />
+  );
+  const lists = result && foldRoutes && frontier && (
+    <RoutesToggle open={showRoutes} count={result.frontier.length} onToggle={setShowRoutes}>{frontier}</RoutesToggle>
+  );
   return (
     <>
       {/* "Cannot craft this target" asserted about the GAME over a message that may only describe a
@@ -119,138 +216,78 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           along={engine && alongSig ? { engine, tab: 'lab', sig: alongSig, plain: 'A white base' } : undefined}
         />
       )}
-      {markov && !runErr && markov.applicable && markov.feasible && market && (
+      {carded && markov && (
         <TrueCostCard
           markov={markov} rates={rates} spare={markovSpare} odds={odds}
+          {...(engine ? { prices: priceBasis(engine) } : {})}
           along={engine && alongSig ? { engine, tab: 'lab', sig: alongSig, plain: 'A white base' } : undefined}
-          playOut={{ run: playOut, busy: computing }} budget={budgetEx} sale={sale?.ex}
+          playOut={{ run: playOut, busy: computing, quiet: spreading }} budget={budgetEx} sale={sale?.ex}
           about={<>
             <p>
-              The average spend to reach this target playing the optimal policy — it weighs orb strengths and
+              The average spend to reach this target following the best plan — it weighs orb strengths and
               side omens, recovers in place after a bad roll, and, when another base costs less than the
               repair, may also decide the cheapest move is to <strong>bin what you have and start again</strong>.
             </p>
-            <p>The step routes below are the simpler per-plan view: one fixed sequence, every slam hitting a named mod.</p>
+            <p>The fixed step lists, below, are the simpler view: one set sequence, every step hitting a named modifier.</p>
           </>}
+          // Which way an unfinished solve leans depends on how it was started, so the copy follows `bound`.
+          // From a white base the solver seeds from a plan that never restarts — a real, if expensive, way to
+          // finish — and works DOWN from it, so stopping early leaves "at most". From an item it starts at
+          // zero and works up, leaving "at least".
+          boundAbout={markov.withoutBones ? (
+            // The solve with bones ran out even seeded from the plan without them, and this is that plan
+            // (markovBoneFree.ts): one the player can follow, so a real upper limit — but a different plan.
+            <>
+              Even starting from the best plan <strong>without Desecration</strong>, the solver ran out of
+              time before this craft settled with it. This is that plan’s exact cost, so the real cost is
+              {' '}<strong>at most</strong> this: bones can only make the craft cheaper. The steps below use none.
+            </>
+          ) : markov.bound === 'upper' ? (
+            <>
+              The solver stopped before this number settled: the real cost is <strong>at most</strong> this, and
+              usually well under it. The steps below are already the right shape.
+            </>
+          ) : (
+            <>
+              The solver stopped before this number settled: the real cost is <strong>at least</strong> this and
+              may be higher.
+            </>
+          )}
+          aboveFolds={closest}
+          headStart={headStart && (headLine !== undefined) && (
+            <Fold title="Buy a head start" line={headLine}>{headStart}</Fold>
+          )}
           sell={engine && solvedFor && saleKey !== null && (
-            <CraftToSell
-              engine={engine} markov={markov} solvedFor={solvedFor} rates={rates}
-              sale={sale} saleKey={saleKey} onSale={setSale}
-            />
+            <Fold title="Sell it" line={sellLine(markov, rates, sale?.ex)}>
+              <CraftToSell
+                engine={engine} markov={markov} solvedFor={solvedFor} rates={rates}
+                sale={sale} saleKey={saleKey} onSale={setSale}
+              />
+            </Fold>
           )}
           // Keyed by the craft: another craft starts from its own saved rules (CheckMyMethod.tsx).
           method={engine && solvedReq?.kind === 'lab' && solvedReq.priceBasis !== 'found' && (
-            <CheckMyMethod
-              key={methodSig(solvedReq)} engine={engine} markov={markov} req={solvedReq} run={markovRun}
-              busy={computing} rates={rates} budget={budgetEx} sale={sale?.ex}
-            />
+            <Fold title="Check my method" line="your own rules vs the best plan">
+              <CheckMyMethod
+                bare key={methodSig(solvedReq)} engine={engine} markov={markov} req={solvedReq} run={markovRun}
+                busy={computing} rates={rates} budget={budgetEx} sale={sale?.ex}
+              />
+            </Fold>
           )}
+          lists={lists}
         >
-          {/* Which way an unfinished solve leans depends on how it was started, so the copy follows
-              `bound` rather than guessing. From a white base the solver seeds from a policy that never
-              restarts — a real, if expensive, way to finish — and works DOWN from it, so stopping early
-              leaves a ceiling. From an item it starts at zero and works up, leaving a floor. */}
           {markov.withoutBones ? (
-            // The solve with bones ran out even seeded from the plan without them, and this is that plan
-            // (markovBoneFree.ts): one the player can follow, so a real ceiling — but a different plan,
-            // which the note has to say.
-            <p className={boundLine}>
-              <Chip text="ceiling" tip="About this ceiling" tone="info">
-                Even starting from the best plan <strong>without Desecration</strong>, the solver ran out of
-                time before this craft settled with it. This is that plan’s exact cost, and a
-                {' '}<strong>ceiling</strong>: bones can only make the craft cheaper. The route below uses none.
-              </Chip>
-              <span>Plan without Desecration — {boneAdvice}</span>
-            </p>
+            <p className={boundLine}><span>Plan without Desecration — {boneAdvice}</span></p>
           ) : markov.bound === 'upper' && (
-            <p className={boundLine}>
-              <Chip text="ceiling" tip="About this ceiling" tone="info">
-                The solver stopped before this number settled, so it is a <strong>ceiling</strong> — the real
-                cost is at most this, and usually well under it. The route below is already the right shape.
-              </Chip>
-              <span>{tightenAdvice}</span>
-            </p>
+            <p className={boundLine}>{tightenAdvice}</p>
           )}
-          {markov.bound === 'lower' && (
-            <p className={boundLine}>
-              <Chip text="floor" tip="About this floor" tone="info">
-                The solver stopped before this number settled, so it is a <strong>floor</strong> — the real
-                cost is at least this and may be higher.
-              </Chip>
-              <span>{finishAdvice}</span>
-            </p>
-          )}
+          {markov.bound === 'lower' && <p className={boundLine}>{finishAdvice}</p>}
         </TrueCostCard>
       )}
 
-      {/* Its own section on every craft from scratch, open unless the player hid it (their choice,
-          2026-09-11). It reads the solve above, which may bin a bought item and start over; the Item
-          tab's `WhatToBuy` asks the keep-the-item question from its own solve. See StartFromItem. */}
-      {markov && !runErr && engine && market && (
-        <StartFromItem
-          key={markovRun} markov={markov} engine={engine} rates={priceBasis(engine).rates}
-          {...(solvedFor ? { solvedFor } : {})}
-          carved={fractured.size > 0} ranAt={markovEffort} computing={computing} recompute={compute}
-        />
-      )}
-
-      {result && !runErr && market && foldRoutes && (
-        <RoutesToggle open={showRoutes} count={result.frontier.length} onToggle={setShowRoutes} />
-      )}
-      {result && !runErr && market && (!foldRoutes || showRoutes) && (
-        <FrontierView
-          result={result} odds={odds}
-          // The true-cost card above carries the same note; once is enough.
-          oddsNoteAbove={Boolean(markov && !runErr && markov.applicable && markov.feasible)}
-          priceBasis={engine ? priceBasis(engine) : undefined}
-          // Behind the fold it is named as the button names it, as on the Item tab.
-          {...(foldRoutes ? { title: 'Fixed step lists (per-plan view)' } : {})}
-          // Ordered most specific first: a wrong-but-plausible reason is worse than none, and the
-          // generic tier-gate message was being shown for a craft that simply never reaches Rare.
-          emptyHint={desecrationNeedsRare ? (
-                <p>
-                  <span>A Desecration needs a <strong>Rare</strong>: add rollable mods until there are three, or
-                    start from a Rare you hold. </span>
-                  <Chip text="possible in game" tip="Why a Rare">
-                    <p>
-                      From scratch the item only becomes Rare after three mods (Transmutation → Augmentation →
-                      Regal). This target has {normalTargets} rollable mod{normalTargets === 1 ? '' : 's'}, so the
-                      planner has nothing to spend those three on.
-                    </p>
-                    <p>
-                      <strong>In game you can still do this</strong>: roll three throwaway mods, annul them off (the
-                      item stays Rare), then Desecrate. The planner doesn’t search that yet — every step it builds
-                      adds a mod you asked for, so it can’t propose filler.
-                    </p>
-                  </Chip>
-                </p>
-              ) : excludedKeys.length > 0 ? (
-                <p>
-                  <span>No plan avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
-                    excluded — untick some under “Currency I don’t have”. </span>
-                  <InfoTip label="Why no plan">
-                    Or the target may be out of reach anyway, which this can’t tell you without re-running it
-                    unrestricted.
-                  </InfoTip>
-                </p>
-              ) : freeSlots > 0 ? (
-                /* Not a claim that the free slot CAUSED this — a short target can come back empty
-                   without one, for the same underlying reason. It is a claim about where the answer
-                   is: every step these routes build names the mod it adds, so none of them can be
-                   spent on a position you left open, and the generic "try a lower tier" below would
-                   send the reader off adjusting something that was never the problem. */
-                <p>
-                  <span>These routes can’t use the slot you left free. </span>
-                  <InfoTip label="Why no route">
-                    Every step in a route names the mod it adds, so none of them can be spent on “anything”. The
-                    {' '}<strong>average cost</strong> above is not restricted that way: if it came back with a
-                    number, the craft is reachable even though no route here is.
-                  </InfoTip>
-                </p>
-              ) : undefined}
-        />
-      )}
-      {alts && !runErr && market && <AlternativesView alts={alts} budget={altBudget} rates={rates} held={solvedReq?.kind === 'lab' && 'item' in solvedReq.from} />}
+      {!carded && headStart}
+      {!(carded && foldRoutes) && frontier}
+      {!carded && closest}
     </>
   );
 };

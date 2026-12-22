@@ -1,43 +1,30 @@
 import React from 'react';
+import { Fold } from '../../components/ui/fold';
 
 /**
  * The fold over the step routes, once the average cost has answered — on both gear tabs.
  *
- * Closed, it is a full-width button carrying the route count and why the routes are secondary; open, a
- * small "Hide" link above them. Shared so the two tabs cannot drift: the Plan tab showed its routes open
- * under the true cost until 2026-11-10, where a "1 in 54,612 · 295 ex" card sat beneath "151 chaos" with
- * nothing saying they answer different questions.
+ * The count is the line; why the lists read higher than the cost above is the first thing inside. Shared so
+ * the two tabs cannot drift: the Plan tab showed its routes open under the true cost until 2026-11-10, where
+ * a "1 in 54,612 · 295 ex" card sat beneath "151 chaos" with nothing saying they answer different questions.
  */
-const RoutesToggle: React.FC<{ open: boolean; count: number; onToggle: (open: boolean) => void }> = ({ open, count, onToggle }) => (
-  open ? (
-    <button
-      type="button"
-      onClick={() => onToggle(false)}
-      aria-expanded
-      className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-    >
-      Hide fixed step lists
-    </button>
-  ) : (
-    <button
-      type="button"
-      onClick={() => onToggle(true)}
-      aria-expanded={false}
-      className="w-full rounded-md border border-border bg-muted/20 px-3 py-2 text-left text-xs text-muted-foreground hover:bg-muted/40"
-    >
-      <span className="font-medium text-foreground">Fixed step lists</span>
-      {/* NOT the cheapest expected cost. That figure is the free-restart total — billions of divine on a
-          long-shot craft — and putting it on the button meant you met the number without ever opening
-          the section. The route count is the honest summary. */}
-      {count > 0 && <span className="tabular-nums"> ({count})</span>}
-      {/* Deliberately NOT a restatement of the two-cost-models paragraph above — that one explains the
-          models; this one says why the number behind this button is safe to ignore. Saying it twice
-          reads as the panel arguing with itself. */}
-      <span className="block mt-0.5">
-        Higher: each slam must hit a <em>named</em> mod; the policy above takes whatever lands.
-      </span>
-    </button>
-  )
+const RoutesToggle: React.FC<{
+  open: boolean; count: number; onToggle: (open: boolean) => void; children: React.ReactNode;
+}> = ({ open, count, onToggle, children }) => (
+  // NOT the cheapest expected cost on the line. That figure is the free-restart total — billions of divine on
+  // a long-shot craft — and putting it there meant you met the number without ever opening the section.
+  <Fold title="Fixed step lists" line={count} open={open} onToggle={onToggle}>
+    <div className="space-y-3">
+      {open && (
+        <>
+          <p className="text-sm text-muted-foreground">
+            Higher: each step must hit a <em>named</em> modifier; the plan above takes whatever lands.
+          </p>
+          {children}
+        </>
+      )}
+    </div>
+  </Fold>
 );
 
 export default RoutesToggle;

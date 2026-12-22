@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
-import { MIN_SLOTS, STARTER_RECIPES, TIER_SLACK, modWords, targetsAt, type StarterRecipe } from './starterRecipes';
+import { modWords } from './modWords.ts';
+import { MIN_SLOTS, STARTER_RECIPES, TIER_SLACK, targetsAt, type StarterRecipe } from './starterRecipes';
 import { runSolve } from './solve';
 import { limitsFor } from './searchEffort';
 import { EXAMPLE_CRAFTS } from './exampleCrafts';

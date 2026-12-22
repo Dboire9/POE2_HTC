@@ -6,8 +6,6 @@ import { slotsOfTargets } from '../../lib/gearTrade';
 import AppUpdatedNotice from './AppUpdatedNotice';
 import FrontierView from './FrontierView';
 import RoutesToggle from './RoutesToggle';
-import PriceBasisNote from './PriceBasisNote';
-import { oddsEstimated } from './EstimatedOddsNote';
 import { GearTradeLink } from './GearTradeLink';
 import WhatToBuy from './WhatToBuy';
 import { ItemWorth } from './ItemWorth';
@@ -19,7 +17,7 @@ import type { ItemCraft } from './useItemCraft';
 const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
     engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, showRoutes,
-    setShowRoutes, excludedKeys, playOut, computing,
+    setShowRoutes, excludedKeys, playOut, computing, spreading,
   } = it;
   const effort = useEffort();
   /**
@@ -35,6 +33,28 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const odds = engine && solvedFor
     ? { data: engine.data, baseId: solvedFor.baseId, modIds: solvedFor.targets.map((t) => t.modId) }
     : undefined;
+  const carded = Boolean(plan && !planErr && markov?.applicable && markov.feasible);
+  const frontier = plan && !planErr && (
+    <FrontierView
+      odds={odds}
+      // The true-cost card above carries the same note; once is enough.
+      oddsNoteAbove={Boolean(markov?.applicable && markov.feasible)}
+      priceBasis={engine ? priceBasis(engine) : undefined}
+      result={plan}
+      title="Fixed step lists (per-plan view)"
+      emptyHint={excludedKeys.length > 0 ? (
+        <p>No route avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
+          excluded. Untick some under “Currency I don’t have”.</p>
+      ) : (
+        <p className="flex items-center gap-1.5">
+          <span>No route reaches this target from your item.</span>
+          <InfoTip label="Why no route">
+            Usually the target needs more mods than fit, or a tier gated above the item level.
+          </InfoTip>
+        </p>
+      )}
+    />
+  );
   return (
     <>
       {stale && <AppUpdatedNotice />}
@@ -61,94 +81,62 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           <p className="text-sm text-muted-foreground mt-1">{markov.reason}</p>
         </Card>
       )}
-      {plan && !planErr && markov?.applicable && markov.feasible && (
+      {carded && markov && (
         <TrueCostCard
           markov={markov} rates={rates} spare={markovSpare} odds={odds}
+          {...(engine ? { prices: priceBasis(engine) } : {})}
           along={engine && alongSig ? { engine, tab: 'item', sig: alongSig, plain: 'Your item' } : undefined}
-          playOut={{ run: playOut, busy: computing }}
+          playOut={{ run: playOut, busy: computing, quiet: spreading }}
+          about={<>
+            <p>
+              <strong>Average cost</strong> is the whole answer: the average spend to reach this target,
+              following the best plan. It weighs Greater/Perfect Exalts and side omens, and{' '}
+              <strong>recovers in place</strong> after a bad roll, taking whatever lands, rather than restarting.
+            </p>
+            <p>
+              The fixed step lists are the simpler view: each is one <em>set</em> sequence where
+              every step must hit a named modifier, priced as though a miss handed you a free replacement item. They
+              give the odds of a clean run and what it costs, but that cost is neither an upper nor a lower bound
+              on this one, and on a long-shot target they look far harder, because the plan adapts and they do not.
+            </p>
+            <p>
+              The figure is exact for the model, not for the money: the price sheet it is multiplied by is
+              still an estimate.
+            </p>
+          </>}
+          // An unsettled "at least" is not an estimate. Measured on a four-target Wand craft with three
+          // prefixes, Standard's was 5.08e6 against a settled 2.33e7: out by 4.6x, and it settles at ~2.3M
+          // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.
+          boundAbout="The solver stopped before this number settled, so the real cost is at least this and can be several times it."
+          aboveFolds={<>
+            {engine && solvedFor && (
+              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span>Or buy it already made (your tiers or better):</span>
+                <GearTradeLink
+                  data={engine.data} league={priceBasis(engine).league} baseId={solvedFor.baseId}
+                  slots={slotsOfTargets(solvedFor.targets)} rarity="nonunique" label="the finished item"
+                />
+              </p>
+            )}
+            <ItemWorth markov={markov} rates={rates} />
+            <WhatToBuy
+              markov={markov} rates={rates}
+              {...(engine && solvedFor ? { trade: { data: engine.data, league: priceBasis(engine).league, ...solvedFor } } : {})}
+            />
+          </>}
+          lists={plan && trueCostAnswered && (
+            <RoutesToggle open={showRoutes} count={plan.frontier.length} onToggle={setShowRoutes}>{frontier}</RoutesToggle>
+          )}
         >
           {markov.bound === 'lower' && (
-            <p data-note="floor" className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-info/50 bg-info/10 px-2 py-1.5 text-xs text-info">
-              {/* This used to end "which is itself the answer: on this target, it isn't close" — an
-                  unsettled floor presented as informative. Measured on a four-target Wand craft with
-                  three prefixes, Standard's floor is 5.08e6 against a settled 2.33e7: out by 4.6x,
-                  and it settles at ~2.3M sweeps in ~262s, which Exhaustive allows and Standard does
-                  not. So the floor is not the answer, and there IS something to do about it. */}
-              <span>⚠ A <strong>floor</strong>, not an estimate: the cost can be several times this.</span>
+            <p data-note="floor" className="text-sm text-info">
+              <span>The cost can be several times this. </span>
               <span>{finishAdvice}</span>
-              <InfoTip label="Why a floor">
-                The solver stopped before this number settled, so the real cost is at least this and can be
-                several times it.
-              </InfoTip>
             </p>
-          )}
-          {engine && solvedFor && (
-            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span>Or buy it already made (your tiers or better):</span>
-              <GearTradeLink
-                data={engine.data} league={priceBasis(engine).league} baseId={solvedFor.baseId}
-                slots={slotsOfTargets(solvedFor.targets)} rarity="nonunique" label="the finished item"
-              />
-            </p>
-          )}
-          <ItemWorth markov={markov} rates={rates} />
-          <WhatToBuy
-            markov={markov} rates={rates}
-            {...(engine && solvedFor ? { trade: { data: engine.data, league: priceBasis(engine).league, ...solvedFor } } : {})}
-          />
-          {/* Two paragraphs said this — one above the card, one in it. One ⓘ now, the repetition cut. */}
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span>True cost vs the step routes</span>
-            <InfoTip label="About the true cost">
-              <p>
-                <strong>Average cost</strong> is the whole answer: the average spend to reach this target,
-                playing the optimal policy. It weighs Greater/Perfect Exalts and side omens, and{' '}
-                <strong>recovers in place</strong> after a bad roll, taking whatever lands, rather than restarting.
-              </p>
-              <p>
-                The step routes below are the simpler per-plan view: each is one <em>fixed</em> sequence where
-                every slam must hit a named mod, priced as though a miss handed you a free replacement item. They
-                give the odds of a clean run and what it costs, but that cost is neither an upper nor a lower bound
-                on this one, and on a long-shot target they look far harder, because the policy adapts and they do not.
-              </p>
-              <p>
-                <strong>“True” describes the model, not the money</strong>: the price sheet it is multiplied by is
-                still an estimate.
-              </p>
-            </InfoTip>
-          </p>
-          {engine && (
-            <PriceBasisNote
-              basis={priceBasis(engine)} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom}
-              oddsEstimated={oddsEstimated(odds)}
-            />
           )}
         </TrueCostCard>
       )}
-      {plan && !planErr && trueCostAnswered && (
-        <RoutesToggle open={showRoutes} count={plan.frontier.length} onToggle={setShowRoutes} />
-      )}
-      {plan && !planErr && (!trueCostAnswered || showRoutes) && (
-        <FrontierView
-          odds={odds}
-          // The true-cost card above carries the same note; once is enough.
-          oddsNoteAbove={Boolean(markov?.applicable && markov.feasible)}
-          priceBasis={engine ? priceBasis(engine) : undefined}
-          result={plan}
-          title="Fixed step lists (per-plan view)"
-          emptyHint={excludedKeys.length > 0 ? (
-            <p>No route avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
-              excluded. Untick some under “Currency I don’t have”.</p>
-          ) : (
-            <p className="flex items-center gap-1.5">
-              <span>No route reaches this target from your item.</span>
-              <InfoTip label="Why no route">
-                Usually the target needs more mods than fit, or a tier gated above the item level.
-              </InfoTip>
-            </p>
-          )}
-        />
-      )}
+      {!(carded && trueCostAnswered) && frontier}
     </>
   );
 };

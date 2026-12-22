@@ -43,9 +43,11 @@ const listOf = (items: readonly string[]): string =>
  * voice — and the sentences are in its ⓘ ("About these odds"). The wording follows `sources`, so it never
  * names a source the base does not use. Drawn nowhere a cost or odds is not.
  */
-const EstimatedOddsNote: React.FC<{ odds: OddsSubject; className?: string; what?: 'cost' | 'odds' }> = ({
-  odds, className, what = 'cost',
-}) => {
+const EstimatedOddsNote: React.FC<{
+  odds: OddsSubject; className?: string; what?: 'cost' | 'odds';
+  /** An assumed weight the plan also leans on (`alsoAssumedLine`), when the prices chip leaves it to this one. */
+  also?: string | undefined;
+}> = ({ odds, className, what = 'cost', also }) => {
   const { data, baseId, modIds } = odds;
   const w = assumedWeightsFor(data, baseId, modIds);
   const attributes = attributePickFor(data, baseId, modIds);
@@ -80,6 +82,7 @@ const EstimatedOddsNote: React.FC<{ odds: OddsSubject; className?: string; what?
       {attributes > 0 && (
         <p>An Essence of the Infinite gives one of {attributes} attributes here, at random. The app counts each as equally likely.</p>
       )}
+      {also && <p>{also}</p>}
     </Chip>
   );
 };

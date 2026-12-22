@@ -82,9 +82,11 @@ interface Props {
   readonly recompute: (effortId: string) => void;
   /** The base and targets `markov` was solved for — each row's trade search asks for its modifiers at their tiers. */
   readonly solvedFor?: { readonly baseId: string; readonly targets: readonly TargetInput[] };
+  /** Inside a fold that already closes it: no card and no Hide of its own. */
+  readonly bare?: boolean;
 }
 
-const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, computing, recompute, solvedFor }) => {
+const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, computing, recompute, solvedFor, bare = false }) => {
   const [hidden, setHidden] = useHidden();
   const bodyId = React.useId();
   const sizes = startSizes(markov.holdings);
@@ -111,8 +113,9 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
     [route, rates],
   );
 
+  const Frame = bare ? 'div' : Card;
   const section = (body: React.ReactNode): React.ReactElement => (
-    <Card className="p-4 space-y-3">
+    <Frame className={bare ? 'space-y-3' : 'p-4 space-y-3'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 aria-label="Start from an item you buy instead" className="flex items-center gap-1.5 text-sm font-bold">
           Start from an item you buy instead
@@ -131,7 +134,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
             </p>
           </InfoTip>
         </h3>
-        <button
+        {!bare && <button
           type="button"
           aria-expanded={!hidden}
           aria-controls={bodyId}
@@ -139,10 +142,10 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
           className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
         >
           {hidden ? 'Show' : 'Hide'}
-        </button>
+        </button>}
       </div>
-      {!hidden && <div id={bodyId} className="space-y-3">{body}</div>}
-    </Card>
+      {(bare || !hidden) && <div id={bodyId} className="space-y-3">{body}</div>}
+    </Frame>
   );
 
   if (carved) {

@@ -76,9 +76,9 @@ const labMarkov = {
   nodes: [
     { key: 'w', present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'normal' as const,
       isStart: true, isGoal: false, depth: 4, expectedCost: 43.2, visitRate: 1, action: 'Transmute (Greater)' },
-    { key: 'm', present: ['Normal Prefix'], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'magic' as const,
+    { key: 'm', present: [{ text: 'Normal Prefix', type: 'prefix' as const }], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'magic' as const,
       isStart: false, isGoal: false, depth: 3, expectedCost: 40, visitRate: 1, action: 'Regal' },
-    { key: 'g', present: ['Normal Prefix', 'Normal Suffix'], blocked: [], junkPrefixes: 0, junkSuffixes: 0,
+    { key: 'g', present: [{ text: 'Normal Prefix', type: 'prefix' as const }, { text: 'Normal Suffix', type: 'suffix' as const }], blocked: [], junkPrefixes: 0, junkSuffixes: 0,
       rarity: 'rare' as const, isStart: false, isGoal: true, depth: 0, expectedCost: 0 },
   ],
   edges: [
@@ -229,7 +229,8 @@ describe('EngineLab — step routes fold under the true cost', () => {
     await user.click(fold);
     expect(screen.getByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
     expect(screen.getByText(/Fixed step lists \(per-plan view\)/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Hide fixed step lists/i }));
+    await user.click(fold);
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/success \/ attempt|chance per attempt/i)).toBeNull();
   });
 
@@ -361,7 +362,8 @@ describe('EngineLab — reset and compute routing', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    expect(await screen.findByText(/Start from an item you buy instead/i)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /^Buy a head start/ }));
+    expect(screen.getByText(/Start from an item you buy instead/i)).toBeInTheDocument();
     const price = () => screen.getByRole('textbox', { name: /Trade price for Rare · Normal Prefix,/ });
     await user.type(price(), '12');
     expect(price()).toHaveValue('12');
@@ -404,7 +406,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     expect(await screen.findByText(/Average cost/i)).toBeInTheDocument();
     // The route names the add-chain, which is what a from-scratch craft actually is. (It appears in
     // both the visible route and the screen-reader copy of it, hence getAllBy.)
-    expect((await screen.findAllByText(/Transmute \(Greater\)/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Greater Orb of Transmutation')).length).toBeGreaterThan(0);
   });
 
   /**
@@ -414,37 +416,37 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
    * the sign has to come from `bound`; inferring it from `converged` prints the wrong inequality on
    * one of the two screens, which is the most precise-looking wrong figure the app can show.
    */
-  it('renders an unfinished from-white solve as a ceiling, not a floor', async () => {
+  it('renders an unfinished from-white solve as “at most”, not “at least”', async () => {
     mocks.optimizeItemMarkov.mockReturnValue({ ...labMarkov, converged: false, bound: 'upper' });
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/^≤\s/)).toBeInTheDocument();
-    expect(screen.getByText(/ceiling/i)).toBeInTheDocument();
-    expect(screen.queryByText(/floor/i)).toBeNull();
+    expect(screen.getByText('at most')).toBeInTheDocument();
+    expect(screen.queryByText('at least')).toBeNull();
   });
 
   /**
    * With bones in play the solve ran out, and the answer is the plan WITHOUT them (markovBoneFree.ts): a
    * ceiling too, but a different plan — the note has to say both.
    */
-  it('says when the ceiling is the plan without Desecration', async () => {
+  it('says when “at most” is the plan without Desecration', async () => {
     mocks.optimizeItemMarkov.mockReturnValue({ ...labMarkov, converged: false, bound: 'upper', withoutBones: true });
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/^≤\s/)).toBeInTheDocument();
-    // A "ceiling" chip, what to do beside it, and the whole sentence behind its ⓘ.
-    expect(screen.getByText('ceiling')).toBeInTheDocument();
+    // An "at most" chip, what to do under it, and the whole sentence behind its ⓘ.
+    expect(screen.getByText('at most')).toBeInTheDocument();
     expect(screen.getByText(/^Plan without Desecration/)).toHaveTextContent(
       'Plan without Desecration — raise Search effort to find out how much cheaper.');
-    await user.click(screen.getByRole('button', { name: 'About this ceiling' }));
-    expect(screen.getByRole('note', { name: 'About this ceiling' })).toHaveTextContent(
+    await user.click(screen.getByRole('button', { name: 'Why at most' }));
+    expect(screen.getByRole('note', { name: 'Why at most' })).toHaveTextContent(
       'Even starting from the best plan without Desecration, the solver ran out of time before this craft '
-      + 'settled with it. This is that plan’s exact cost, and a ceiling: bones can only make the craft cheaper. '
-      + 'The route below uses none.');
+      + 'settled with it. This is that plan’s exact cost, so the real cost is at most this: bones can only make the craft cheaper. '
+      + 'The steps below use none.');
     expect(screen.queryByText(/stopped before this number settled/)).toBeNull();
     // The solve was asked to go without bones first, on a clock of its own.
     expect(mocks.optimizeItemMarkov.mock.calls.at(-1)![4]).toMatchObject({ maxMillis: expect.any(Number) });
@@ -457,8 +459,8 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/^≥\s/)).toBeInTheDocument();
-    expect(screen.getByText(/floor/i)).toBeInTheDocument();
-    expect(screen.queryByText(/ceiling/i)).toBeNull();
+    expect(screen.getByText('at least')).toBeInTheDocument();
+    expect(screen.queryByText('at most')).toBeNull();
   });
 
   /** The start panel answers a solve that stopped early with the next Search effort, in one click. */
@@ -469,6 +471,9 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const next = nextEffort(DEFAULT_EFFORT)!;
+    const head = await screen.findByRole('button', { name: /^Buy a head start/ });
+    expect(head).toHaveTextContent('needs a settled cost');
+    await user.click(head);
     await user.click(await screen.findByRole('button', { name: `Compute again at ${next.label}` }));
     await waitFor(() => expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2));
     expect(getEffort()).toBe(next.id);
@@ -491,8 +496,8 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    // `ceiling` is inside a <strong>; the advice is its sibling text, so assert on the paragraph.
-    const warning = (await screen.findByText(/ceiling/i)).closest('p')!;
+    // The preset's name is inside a <strong>, so assert on the whole paragraph.
+    const warning = (await screen.findByText(/as tight as the solver gets/i)).closest('p')!;
     expect(warning.textContent).not.toMatch(/raise/i);
     expect(warning.textContent).toMatch(/as tight as the solver gets/i);
     // It must NAME the top preset, not a word. This said "Maximum", which matched no rung on the
@@ -850,8 +855,9 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     expect(again![2]).toEqual(first![2]);
     expect((first![3] as { replay?: unknown }).replay).toBeUndefined();
     expect((again![3] as { replay?: unknown }).replay).toMatchObject({ watch: [], maxMillis: 4_000 });
-    expect(await screen.findByText(/Half the crafts cost less than/)).toHaveTextContent(
-      'Half the crafts cost less than 501 ex. The luckiest 1 in 10 costs under 101 ex; the unluckiest 1 in 10 more than 901 ex.');
+    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under 501 ex; 1 in 10 goes over 901 ex.');
+    await user.click(screen.getByRole('button', { name: 'Show the spread' }));
+    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 101 ex.');
     expect(screen.queryByRole('button', { name: 'Play it out' })).toBeNull();
   });
 
@@ -868,7 +874,8 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await user.clear(box);
     await user.type(box, '0,5');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    expect(await screen.findByText(/Your budget of/)).toHaveTextContent('Your budget of 0.5 ex');
+    await user.click(await screen.findByRole('button', { name: 'Show the spread' }));
+    expect(screen.getByText(/Your budget of/)).toHaveTextContent('Your budget of 0.5 ex');
   });
 
   it('reads the Budget against the spread, and a price typed for the item against all of it', async () => {
@@ -880,10 +887,14 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     // 501 ex covers the crafts up to the 50th percentile, the base included.
-    expect(await screen.findByText(/Your budget of/)).toHaveTextContent('Your budget of 501 ex covers 50% of crafts.');
+    await user.click(await screen.findByRole('button', { name: 'Show the spread' }));
+    expect(screen.getByText(/Your budget of/)).toHaveTextContent('Your budget of 501 ex covers 50% of crafts.');
+    await user.click(screen.getByRole('button', { name: /^Sell it/ }));
 
     await user.type(screen.getByRole('textbox', { name: 'What the finished item sells for' }), '800');
     await user.tab();
+    // The closed line says the profit too.
+    expect(screen.getByRole('button', { name: /^Sell it/ })).toHaveTextContent('about 300 ex profit');
     // The white base and the solver's 499: 800 − 500.
     expect(await screen.findByText(/Profit per item/)).toHaveTextContent('Profit per item: about 300 ex on average');
     expect(screen.getByText(/pays for itself/)).toHaveTextContent('One craft pays for itself 79% of the time');
@@ -922,10 +933,11 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     const price = () => screen.getByRole('textbox', { name: /Trade price for Rare · Normal Prefix,/ });
     // `find`, not `get`: the solve answers across the Worker boundary, and on a slow runner the panel is
     // not there yet the instant the button is clicked (CI, 2026-09-26).
+    await user.click(await screen.findByRole('button', { name: /^Buy a head start/ }));
     await user.type(await screen.findByRole('textbox', { name: /Trade price for Rare · Normal Prefix,/ }), '12');
     mocks.optimizeItemMarkov.mockReturnValue({ ...withStarts, replay: played.replay });
     await user.click(screen.getByRole('button', { name: 'Play it out' }));
-    expect(await screen.findByText(/Half the crafts cost less than/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Half finish under/)).toBeInTheDocument();
     expect(price()).toHaveValue('12');
   });
 });
@@ -1089,7 +1101,7 @@ describe('EngineLab — the answer against the choices that made it', () => {
     real();
     const user = userEvent.setup();
     await solveOne(user);
-    expect(await screen.findByText(/Half the crafts cost less than/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Half finish under/)).toBeInTheDocument();
     expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2);
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
     expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2);

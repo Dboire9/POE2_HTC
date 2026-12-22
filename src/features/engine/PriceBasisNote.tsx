@@ -2,6 +2,12 @@ import React from 'react';
 import type { EnginePriceBasis } from '../../lib/engine';
 import { Chip } from '../../components/ui/chip';
 
+/** The assumed weight a plan leans on, said beside estimated odds. */
+export const alsoAssumedLine = (from: 'desecration' | 'rune-pool' | 'both' = 'desecration'): string =>
+  (from === 'rune-pool' ? 'A socketed rune’s modifier pool also carries an assumed weight.'
+    : from === 'both' ? 'The spawn weight of desecrated modifiers and the one for the socketed rune’s pool are assumed too.'
+    : 'A Desecration without a boss omen also rests on an assumed spawn weight for desecrated mods.');
+
 /**
  * The honesty label for every cost figure in the app.
  *
@@ -48,7 +54,8 @@ const PriceBasisNote: React.FC<{
   /**
    * The `EstimatedOddsNote` chip ("odds estimated") is drawn right beside this one, for the same craft. Then
    * a second "odds estimated" chip would only repeat it, so none is drawn for that alone; the sentence moves
-   * into the prices ⓘ, and an assumed weight still gets its own chip.
+   * into the prices ⓘ. An assumed weight is then said in that chip's own ⓘ (`also`), not as a second chip: "odds
+   * estimated" beside "odds assumed" read as two different warnings.
    */
   estimatedBeside?: boolean;
 }> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', oddsEstimated = false, estimatedBeside = false }) => {
@@ -56,13 +63,7 @@ const PriceBasisNote: React.FC<{
   // too. An unomened Desecration qualifies its own steps and leaves every other probability exact; a
   // socketed pool rune changes the denominator of every weighted draw, so nothing in the craft is
   // left exact and saying otherwise would be the more comfortable lie.
-  const alsoAssumed = exactOdds ? null : assumedFrom === 'rune-pool' ? (
-    <> A socketed rune’s modifier pool also carries an assumed weight.</>
-  ) : assumedFrom === 'both' ? (
-    <> The spawn weight of desecrated modifiers and the one for the socketed rune’s pool are assumed too.</>
-  ) : (
-    <> A Desecration without a boss omen also rests on an assumed spawn weight for desecrated mods.</>
-  );
+  const alsoAssumed = exactOdds ? null : <> {alsoAssumedLine(assumedFrom)}</>;
   const oddsLine = oddsEstimated ? (
     <>The <strong>odds are estimates</strong>, not exact — see the note on this base.{alsoAssumed}</>
   ) : exactOdds ? (
@@ -98,7 +99,7 @@ const PriceBasisNote: React.FC<{
   }
   // What the odds rest on, when it is not "exact": its own chip, unless the only thing to say is the
   // estimated base and that chip is already beside this one (`estimatedBeside`).
-  const oddsChip = !exactOdds || (oddsEstimated && !estimatedBeside);
+  const oddsChip = oddsEstimated ? !estimatedBeside : !exactOdds;
   const oddsWord = oddsEstimated && !estimatedBeside ? 'odds estimated' : 'odds assumed';
   const oddsSaid = !basis.estimated ? !exactOdds || oddsEstimated : true;
   const odds = oddsChip && (

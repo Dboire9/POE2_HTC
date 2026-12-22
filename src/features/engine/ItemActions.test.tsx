@@ -377,10 +377,10 @@ describe('ItemActions — when there is no average cost', () => {
    * iteration starts at 0 and CLIMBS, and stopping early leaves a floor. The Lab's from-white solve
    * leans the other way, so this side reads `bound` too rather than assuming its own direction.
    */
-  it('renders an unfinished solve as a floor', async () => {
+  it('renders an unfinished solve as “at least”', async () => {
     await computeWith({ ...okMarkov, converged: false, bound: 'lower' });
     expect(await screen.findByText(/^≥\s/)).toBeInTheDocument();
-    expect(screen.getByText(/floor/i)).toBeInTheDocument();
+    expect(screen.getByText('at least')).toBeInTheDocument();
   });
 });
 
@@ -411,14 +411,15 @@ describe('ItemActions — step routes defer to the true cost', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /Fixed step lists/i })).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /Fixed step lists/i }));
     expect(screen.getByText(/chance per attempt/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Hide fixed step lists/i }));
+    await user.click(screen.getByRole('button', { name: /Fixed step lists/i }));
     expect(screen.queryByText(/chance per attempt/i)).toBeNull();
   });
 
   it('says why they read so much higher, rather than just hiding them', async () => {
-    await computeWith(okMarkov);
+    const user = await computeWith(okMarkov);
     await waitFor(() => expect(screen.getByRole('button', { name: /Fixed step lists/i })).toBeInTheDocument());
-    const summary = screen.getByRole('button', { name: /Fixed step lists/i }).textContent ?? '';
+    await user.click(screen.getByRole('button', { name: /Fixed step lists/i }));
+    const summary = screen.getByText(/takes whatever lands/).textContent ?? '';
     expect(summary).toMatch(/named/);
     expect(summary).toMatch(/takes whatever lands/);
     // …and it must not simply restate the paragraph above it.
@@ -882,14 +883,15 @@ describe('a true cost that did not settle', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
     await user.click(screen.getByRole('button', { name: 'Find the cheapest craft' }));
 
-    await screen.findByRole('button', { name: 'Why a floor' });
+    await screen.findByRole('button', { name: 'Why at least' });
     const warn = document.querySelector('[data-note="floor"]')!;
-    expect(warn.textContent).toMatch(/A floor, not an estimate: the cost can be several times this/);
+    expect(screen.getByText('at least')).toBeInTheDocument();
+    expect(warn.textContent).toMatch(/The cost can be several times this/);
     expect(warn.textContent).toMatch(/Raise Search effort/);
     // The claim that was removed: an unsettled number presented as the answer.
     expect(warn.textContent).not.toMatch(/itself the answer/);
-    await user.click(screen.getByRole('button', { name: 'Why a floor' }));
-    expect(screen.getByRole('note', { name: 'Why a floor' }))
+    await user.click(screen.getByRole('button', { name: 'Why at least' }));
+    expect(screen.getByRole('note', { name: 'Why at least' }))
       .toHaveTextContent('The solver stopped before this number settled, so the real cost is at least this and can be several times it.');
   });
 });
@@ -916,8 +918,9 @@ describe('ItemActions — playing the plan out', () => {
     expect(opts).toMatchObject({ replay: { watch: [], maxMillis: 4_000 } });
     expect(mocks.optimizeItemMarkov.mock.calls[before - 1]!.slice(1, 3)).toEqual([heldItem, wanted]);
     // Your item never starts over, so no base is added: the spread is finishing it alone.
-    expect(await screen.findByText(/Half the crafts cost less than/)).toHaveTextContent(
-      'Half the crafts cost less than 5 ex. The luckiest 1 in 10 costs under 1 ex; the unluckiest 1 in 10 more than 9 ex.');
+    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under 5 ex; 1 in 10 goes over 9 ex.');
+    await user.click(screen.getByRole('button', { name: 'Show the spread' }));
+    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 1 ex.');
     mocks.optimizeItemMarkov.mockReturnValue(okMarkov);
   });
 });

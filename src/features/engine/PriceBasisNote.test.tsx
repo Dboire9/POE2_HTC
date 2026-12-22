@@ -206,9 +206,9 @@ describe('PriceBasisNote — the chips on screen', () => {
     expect(tip(PRICES)).toMatch(/odds are estimates, not exact/);
   });
 
-  it('still gives an assumed weight its own chip beside the estimated-odds chip', () => {
+  it('says an assumed weight in its ⓘ, not as a second odds chip beside the estimated one', () => {
     render(<PriceBasisNote basis={basis} oddsEstimated estimatedBeside exactOdds={false} />);
-    expect(screen.getByText('odds assumed')).toBeInTheDocument();
-    expect(tip(ODDS)).toMatch(/also rests on an assumed spawn weight/);
+    expect(screen.queryByText('odds assumed')).toBeNull();
+    expect(tip(PRICES)).toMatch(/also rests on an assumed spawn weight/);
   });
 });

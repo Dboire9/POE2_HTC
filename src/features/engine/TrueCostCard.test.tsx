@@ -1,0 +1,53 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import TrueCostCard from './TrueCostCard';
+import type { EngineMarkovResult } from '../../lib/engine';
+
+afterEach(cleanup);
+
+/** A settled craft of 7,340 ex whose unluckiest play-outs run past the point where a unit steps up. */
+const markov = (over: Partial<EngineMarkovResult> = {}): EngineMarkovResult => ({
+  applicable: true, feasible: true, expectedCost: 7_340, converged: true, bound: 'exact', assumedOdds: false,
+  nodes: [], edges: [],
+  replay: {
+    runs: 2_000, seen: [], meanCost: 7_340, stdErr: 1, movesPerCraft: {}, spendByMove: [],
+    costPercentiles: Array.from({ length: 101 }, (_, p) => p * 200),
+  },
+  ...over,
+});
+const card = (m: EngineMarkovResult) => render(<TrueCostCard markov={m} rates={{ chaos: 15, divine: 400 }} spare={{ prefixes: 0, suffixes: 0 }} />);
+
+describe('the average cost card', () => {
+  it('writes the spread in the unit of the figure above it', () => {
+    card(markov());
+    expect(screen.getByText('Average cost').nextElementSibling).toHaveTextContent('7,340 ex');
+    expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under 10K ex; 1 in 10 goes over 18K ex.');
+  });
+
+  it('says beside the figure whether a white base is counted in it', () => {
+    card(markov({ restartCost: 0 }));
+    expect(screen.getByText('base free')).toBeInTheDocument();
+    cleanup();
+    card(markov({ restartCost: 5 }));
+    expect(screen.getByText('+ 5 ex base')).toBeInTheDocument();
+    cleanup();
+    // An item you hold has no base to count.
+    card(markov());
+    expect(screen.queryByText(/base/)).toBeNull();
+  });
+
+  it('says when the plan stops on a Magic item, and whether it always does', () => {
+    const goal = (rarity: 'magic' | 'rare') => ({
+      key: rarity, present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity, isStart: false, isGoal: true,
+      depth: 0, expectedCost: 0, visitRate: 1,
+    }) as EngineMarkovResult['nodes'][number];
+    card(markov({ nodes: [goal('magic')] }));
+    expect(screen.getByText('ends as a Magic item')).toBeInTheDocument();
+    cleanup();
+    card(markov({ nodes: [goal('magic'), goal('rare')] }));
+    expect(screen.getByText('can end as a Magic item')).toBeInTheDocument();
+    cleanup();
+    card(markov({ nodes: [goal('rare')] }));
+    expect(screen.queryByText(/Magic item/)).toBeNull();
+  });
+});

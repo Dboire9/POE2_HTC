@@ -34,7 +34,8 @@ import { limitsFor } from '../src/lib/searchEffort.ts';
 import { mainLine } from '../src/lib/policyPath.ts';
 import type { EngineMarkovResult, TargetInput } from '../src/lib/engineTypes.ts';
 import type { Engine } from '../src/lib/engine.ts';
-import { STARTER_RECIPES, TIER_SLACK, modWords, targetsAt, type StarterRecipe } from '../src/lib/starterRecipes.ts';
+import { modWords } from '../src/lib/modWords.ts';
+import { STARTER_RECIPES, TIER_SLACK, targetsAt, type StarterRecipe } from '../src/lib/starterRecipes.ts';
 
 const patch = SHIPPED_PATCH_DIR;
 const data = loadShippedPatch(patch);

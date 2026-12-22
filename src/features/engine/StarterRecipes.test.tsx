@@ -72,9 +72,9 @@ function expectNoMarket() {
   for (const gone of [
     'Average cost', 'Play it out', 'What a craft can cost', 'Buy it ready-made',
     'Start from an item you buy instead', 'Fixed step lists', 'Your options — likeliest first',
-    'Optimal policy, as text', 'Search on trade',
+    'The plan, as text', 'Search on trade', 'Buy a head start', 'More about this craft', 'Half finish under',
   ]) expect(screen.queryByText(new RegExp(gone, 'i')), gone).toBeNull();
-  expect(screen.queryByRole('img', { name: 'Optimal crafting policy graph' })).toBeNull();
+  expect(screen.queryByRole('img', { name: 'Every situation of the plan, as a graph' })).toBeNull();
 }
 
 describe('the Starter chip', () => {

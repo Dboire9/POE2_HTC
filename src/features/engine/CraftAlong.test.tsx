@@ -111,11 +111,11 @@ describe('Craft along on a ceiling', () => {
     const user = userEvent.setup();
     render(<CraftAlong engine={engine} markov={mapMarkov(data, ceiling)} tab="lab" sig="ceiling" rates={undefined} plain="A white base" />);
     await user.click(screen.getByRole('button', { name: /Craft along/ }));
-    expect(screen.getByText('not proven cheapest · costs are ceilings')).toBeInTheDocument();
+    expect(screen.getByText('not proven cheapest · costs: at most')).toBeInTheDocument();
     expect(screen.queryByText(/stopped before proving this plan the cheapest/)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'About this plan' }));
     expect(screen.getByRole('note', { name: 'About this plan' })).toHaveTextContent(
-      'The solver stopped before proving this plan the cheapest. It is a plan that finishes, and every cost to finish here is a ceiling.');
+      'The solver stopped before proving this plan the cheapest. It is a plan that finishes, and every cost to finish here is at most what is shown.');
     expect(screen.getByRole('status').textContent).toMatch(/still to spend ≤ /);
   });
 
@@ -123,7 +123,7 @@ describe('Craft along on a ceiling', () => {
     const user = userEvent.setup();
     render(<CraftAlong engine={engine} markov={{ ...mapMarkov(data, ceiling), withoutBones: true }} tab="lab" sig="ceiling" rates={undefined} plain="A white base" />);
     await user.click(screen.getByRole('button', { name: /Craft along/ }));
-    expect(screen.getByText('without Desecration · costs are ceilings')).toBeInTheDocument();
+    expect(screen.getByText('without Desecration · costs: at most')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'About this plan' }));
     expect(screen.getByRole('note', { name: 'About this plan' })).toHaveTextContent(/ran out of time before the craft settled with bones/);
   });
@@ -276,11 +276,15 @@ describe('Craft along on a plan counted in what drops', () => {
 
   it('counts moves, prices none, and says why it starts over in words', () => {
     render(<CraftAlong engine={engine} markov={fm} tab="lab" sig="found" rates={undefined} plain="A white base" found />);
-    expect(screen.getByRole('button', { name: /Craft along/ })).toHaveTextContent('Follow this plan move by move, in game.');
+    // Closed, it is the next move's box: the orb by its full name, and no cost.
+    const box = screen.getByRole('group', { name: 'Next move' });
+    expect(box).toHaveTextContent('Next move, on a white base');
+    expect(box).toHaveTextContent('Orb of Transmutation');
+    expect(box.textContent).not.toMatch(/\d\s?(ex|chaos|div)\b/);
     fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
     const panel = () => screen.getByRole('region', { name: 'Craft along' });
     expect(panel()).toHaveTextContent('0 moves so far.');
-    expect(panel()).toHaveTextContent('Next: Transmute');
+    expect(panel()).toHaveTextContent('Next: Orb of Transmutation');
     const noCost = /\(about|Spent so far|still to spend|\d\s?(ex|chaos|div)\b/;
     expect(panel().textContent).not.toMatch(noCost);
     // A prefix nobody asked for (both recipe modifiers are prefixes), and the plan starts over.

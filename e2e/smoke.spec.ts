@@ -104,7 +104,7 @@ test('2 — lab compute: a craft solves in the Worker and renders a cost', async
   // The frontier renders a cost, and the plan count is a real number. Both are assertions that the
   // Worker ran at all: under a CSP that forbids it, this is where the app dies silently.
   await openRoutes(page);
-  await expect(page.getByText('expected cost').first()).toBeVisible();
+  await expect(page.getByText('what one run costs').first()).toBeVisible();
 
   const checked = await page.getByText(/checked [\d,]+ plans?/).first().innerText();
   expect(Number(checked.replace(/\D/g, ''))).toBeGreaterThan(0);

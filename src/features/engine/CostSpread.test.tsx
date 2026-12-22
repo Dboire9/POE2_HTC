@@ -54,9 +54,27 @@ describe('what a craft can cost', () => {
 
   it('calls a spread from a few hundred crafts a rough read, and names the base each one counts', () => {
     render(<CostSpread markov={{ ...settled, restartCost: 1, replay }} rates={undefined} playOut={undefined} />);
+    // The sentence is on screen; the curve and the sample size are one tap away.
+    expect(screen.queryByRole('figure')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the spread' }));
     expect(screen.getByText(/crafts played out/)).toHaveTextContent(
       '300 crafts played out, following the plan below — a long craft, so a rough read; each counts the 1 ex base it starts from.');
     expect(screen.getByRole('figure')).toBeInTheDocument();
+  });
+
+  it('says the median and the unluckiest 1 in 10 in one sentence, and the rest once opened', () => {
+    render(<CostSpread markov={{ ...settled, replay }} rates={undefined} playOut={undefined} budget={500} />);
+    expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under 500 ex; 1 in 10 goes over 900 ex.');
+    expect(screen.queryByText(/Your budget of|luckiest/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show the spread' }));
+    expect(screen.getByText(/Your budget of/)).toHaveTextContent('Your budget of 500 ex covers 50% of crafts.');
+    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 100 ex.');
+  });
+
+  it('shows one muted line, and no button, while the spread is worked out by itself', () => {
+    render(<CostSpread markov={settled} rates={undefined} playOut={{ run: vi.fn(), busy: false, quiet: true }} />);
+    expect(screen.getByRole('status')).toHaveTextContent('working out the spread…');
+    expect(screen.queryByRole('button', { name: 'Play it out' })).toBeNull();
   });
 });
 

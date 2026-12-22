@@ -65,7 +65,9 @@ const CheckMyMethod: React.FC<{
   rates: Rates | undefined;
   budget?: number | undefined;
   sale?: number | undefined;
-}> = ({ engine, markov, req, run, busy, rates, budget, sale }) => {
+  /** Inside a fold that already names it: no heading button of its own, always open. */
+  bare?: boolean;
+}> = ({ engine, markov, req, run, busy, rates, budget, sale, bare = false }) => {
   const info = useMemo(() => methodCraftInfo(engine.data, req, markov.routes), [engine, req, markov.routes]);
   const sig = methodSig(req);
   const [open, setOpen] = useState(false);
@@ -135,8 +137,8 @@ const CheckMyMethod: React.FC<{
   };
 
   return (
-    <section aria-label="Check my method" className="rounded-md border border-border">
-      <button
+    <section aria-label="Check my method" className={bare ? undefined : 'rounded-md border border-border'}>
+      {!bare && <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -146,10 +148,10 @@ const CheckMyMethod: React.FC<{
         <span className="text-xs text-muted-foreground">
           your own rules vs the best plan <span aria-hidden="true">{open ? '▾' : '▸'}</span>
         </span>
-      </button>
+      </button>}
 
-      {open && (
-        <div className="space-y-3 border-t border-border px-3 pb-3 pt-2 text-sm">
+      {(bare || open) && (
+        <div className={bare ? 'space-y-3 text-sm' : 'space-y-3 border-t border-border px-3 pb-3 pt-2 text-sm'}>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>Rules read top to bottom; the first that holds plays.</span>
             <InfoTip label="How rules are read">

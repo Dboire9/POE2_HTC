@@ -159,9 +159,9 @@ const FrontierView: React.FC<{
             {plan.steps.length > 0 ? (
               <ol className="space-y-1 border-t border-border/50 pt-2">
                 {plan.steps.map((s) => (
-                  <li key={s.n} className="flex items-center gap-2 text-sm">
+                  <li key={s.n} className="flex flex-wrap items-center gap-x-2 text-sm">
                     <span className="w-5 text-right font-mono text-muted-foreground">{s.n}.</span>
-                    <span className="font-medium min-w-40">{s.label}</span>
+                    <span className="font-medium sm:min-w-40">{s.label}</span>
                     <span className="flex-1 text-muted-foreground">{s.target}</span>
                     <span className="tabular-nums text-xs text-muted-foreground">
                       {Math.min(s.prob * 100, 100).toFixed(1)}%

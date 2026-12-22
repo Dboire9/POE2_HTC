@@ -93,7 +93,7 @@ test('phone: nothing scrolls sideways on a solved example, an item with a plan, 
   await page.goto('/');
   await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });
   await page.getByRole('button', { name: /A caster Wand/ }).click();
-  await expect(page.getByText('Start from an item you buy instead')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: /^Buy a head start/ })).toBeVisible({ timeout: 60_000 });
   expect(await sideways(page), 'the solved example').toBeLessThanOrEqual(0);
 
   await pasteRing(page);
@@ -172,3 +172,19 @@ for (const width of [390, 320]) {
     expect(await sideways(page), 'Tablets').toBeLessThanOrEqual(0);
   });
 }
+
+test('one prefix and one suffix: the plan stops on a Magic item, unless a Rare is asked for', async ({ page }) => {
+  await page.goto('/');
+  for (const [side, mod] of [['Prefix', 'Add #% more Spell Damage'], ['Suffix', 'Add +# to Intelligence']] as const) {
+    await page.getByRole('button', { name: new RegExp(`^\\+? ?${side}`) }).click({ timeout: 60_000 });
+    await page.getByRole('button', { name: mod, exact: true }).click();
+  }
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
+  await expect(page.getByText('ends as a Magic item')).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: /^Options/ }).click();
+  await page.getByLabel('Must end as a Rare').check();
+  await page.getByRole('button', { name: 'Update' }).first().click();
+  await expect(page.getByText('for your previous choices')).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.getByText('ends as a Magic item')).toHaveCount(0);
+  await expect(page.getByText('✓ Done', { exact: true })).toBeVisible();
+});

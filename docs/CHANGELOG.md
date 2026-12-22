@@ -42,6 +42,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Budget mode counts your Base cost.** "Closest crafts" bought a new base after every miss for nothing: with a
+  500 ex base and a 100 ex budget it still said 32%. With a fractured base it even assumed a free copy of your item
+  after each miss. It now shows the chance of one run there, and says so.
+- **The Item level box can be retyped.** Emptying it wrote a 1, and typing 75 after that gave 100.
+- **On a phone**, results and the "I have an item" tab no longer make the page scroll sideways,
+  and modifier names in the lists are shown whole.
+- **Error messages can be read.** Their dark red was almost the colour of the background, and a modifier your item
+  level is too low for was named by an internal id.
+- **Tablets: a rare set reads "under 1% of crafts"** instead of 0%.
 - **An item can hold several fractured modifiers.** A Forgemark reveal can lock two or more, but marking a second
   one 🔒 cleared the first, and a shared link kept only one, so an item ready for the essence cycle could only be
   pasted. Both pickers and links now keep every one you mark.
@@ -105,6 +114,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wanted one has its own row and its own move.
 - **Tablets: the breakdown bills an Exalt with its omen.** The omens were missing and their price showed as dozens of
   Exalts "filling the finished tablet".
+- **Tablets: "worth more than the tablet you asked for"** compared with what the craft costs, even when you had typed
+  what that tablet sells for. It now uses your price.
 - **Tablets: sales worth more than the craft** read as a negative cost. They now read as paying for it.
 - **A price typed in exalts reads back in exalts**, and small prices no longer show as "0 div".
 

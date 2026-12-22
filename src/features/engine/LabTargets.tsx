@@ -94,7 +94,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                 {isFractured && <span className="ml-1.5 rounded bg-amber-500/20 px-1 text-[10px] text-amber-700 dark:text-amber-300">fractured</span>}
               </span>
               <select
-                className={selectCls}
+                className={`${selectCls} max-w-full`}
                 value={t.tierDisplay}
                 disabled={isFractured}
                 onChange={(e) => patchTarget(t.modId, { tierDisplay: Number(e.target.value) })}

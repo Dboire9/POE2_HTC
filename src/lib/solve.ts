@@ -647,7 +647,7 @@ export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveP
     try {
       return 'item' in from
         ? alternativesForItem(eng, runed(from.item), want, budget, altOpts)
-        : alternatives(eng, from.baseId, from.level, want, budget, runed(altOpts));
+        : alternatives(eng, from.baseId, from.level, want, budget, runed({ ...altOpts, baseCost: req.baseCost ?? WHITE_BASE_COST }));
     } catch { return null; }
   })();
   // The search can stop just short of its node cap (196 of 200 is typical), which would leave the bar

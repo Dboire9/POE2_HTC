@@ -85,6 +85,8 @@ export interface AlternativesOptions {
   maxNodes?: number;
   /** `maxCells` handed to each P(in budget) evaluation. */
   costCells?: number;
+  /** What another white base costs, paid on every run of a from-white craft. Default 0; unread from an item. */
+  baseCost?: number;
   /**
    * Called as nodes are evaluated, so a UI can show progress through a search that is genuinely slow:
    * every node is a full Pareto run, and at 6 targets with a budget this takes ~7.3s.
@@ -263,17 +265,20 @@ export function bestByBudget(
 function searchAlternatives(
   data: PatchData, base: ItemBase, prices: Prices,
   planFor: (targets: readonly TierTarget[]) => ParetoResult,
-  desired: readonly AlternativeTarget[], budget: number, opts: AlternativesOptions,
+  desired: readonly AlternativeTarget[], budget: number,
+  opts: AlternativesOptions & { readonly oneRun?: boolean },
 ): AlternativesResult {
   if (desired.length === 0) throw new Error('no desired mods');
   const maxNodes = Math.max(1, opts.maxNodes ?? DEFAULT_MAX_NODES);
-  const cdfOpts = opts.costCells !== undefined ? { maxCells: opts.costCells } : {};
+  const cdfOpts = {
+    ...(opts.costCells !== undefined ? { maxCells: opts.costCells } : {}), runCost: opts.baseCost ?? 0, oneRun: opts.oneRun ?? false,
+  };
   // The screening grid. A tenth of the settling one is ~10x cheaper per plan and still brackets a real
   // craft's answer to a few parts in ten thousand — measured on live 0.5.0 plans, widths of 5e-5 to
   // 4e-4 against probabilities near 1e-2 — which is far tighter than the gaps between rival plans, so
   // it prunes nearly all of them. It is only ever a screen: every reported number still comes from a
   // full-precision sweep.
-  const screenOpts = { maxCells: Math.max(1, Math.floor((opts.costCells ?? DEFAULT_COST_CELLS) / 10)) };
+  const screenOpts = { ...cdfOpts, maxCells: Math.max(1, Math.floor((opts.costCells ?? DEFAULT_COST_CELLS) / 10)) };
 
   /** Best P(in budget) reachable for one relaxed target — the best way to spend the budget on it. */
   const evaluate = (slots: readonly SlotChange[], closeness: Closeness): Alternative | undefined => {
@@ -511,8 +516,10 @@ export function alternativesFromWhite(
 }
 
 /**
- * Budget-constrained alternatives for transforming an item you already HOLD — same lattice, but each
- * node is costed with optimizeFromItem's reset-to-your-item model rather than from-white.
+ * Budget-constrained alternatives for transforming an item you already HOLD — same lattice, over routes
+ * from that item. Its odds are ONE run's (`oneRun`): a held item can't be bought again, so a miss has no
+ * free copy to start over from. The real chance is higher, because a miss can often be repaired; the panel
+ * says so. Until 2026-12-22 it reset for free, and read 49% on a craft that finishes in budget 6% of the time.
  */
 export function alternativesFromItem(
   data: PatchData, rawPrices: Prices, start: ItemState, desired: readonly AlternativeTarget[],
@@ -530,7 +537,7 @@ export function alternativesFromItem(
     data, start.base, prices,
     (targets) => optimizeFromItem(data, prices, start, targets,
       { ...(policy ? { policy } : {}), ...(opts.spare ? { spare: opts.spare } : {}) }),
-    d, budget, { ...opts, maxNodes },
+    d, budget, { ...opts, baseCost: 0, maxNodes, oneRun: true },
   );
   if (combos.length > 1) return mergeAlternativeRuns(combos, run, opts.maxNodes ?? DEFAULT_MAX_NODES);
   return run(pinned, opts.maxNodes ?? DEFAULT_MAX_NODES);

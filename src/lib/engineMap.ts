@@ -650,6 +650,10 @@ const leansOnAssumedOdds = (actions: Iterable<McAction>): boolean =>
 const assumedFromOf = (pool: boolean, desecrate: boolean): EngineResult['assumedFrom'] =>
   pool && desecrate ? 'both' : pool ? 'rune-pool' : desecrate ? 'desecration' : undefined;
 
+/** A planner's reason with every modifier id in it replaced by the modifier's own words. */
+export const inModWords = (data: PatchData, reason: string): string =>
+  reason.replace(/\w+\/\w+/g, (id) => { const m = data.mods.get(id); return m ? `“${m.text}”` : id; });
+
 /** Map the from-item MDP result into UI shapes: mod-text node labels, human action names, layout depth. */
 export function mapMarkov(
   data: PatchData, res: MarkovResult, poolAssumed = false,
@@ -713,7 +717,7 @@ export function mapMarkov(
     // costs. A declined replay carries its reason instead, so a panel can say why a column is empty.
     ...(res.replay?.ok ? { replay: mapReplay(data, res.replay) } : {}),
     ...(res.replay && !res.replay.ok ? { replayReason: res.replay.reason } : {}),
-    ...(res.reason ? { reason: res.reason } : {}),
+    ...(res.reason ? { reason: inModWords(data, res.reason) } : {}),
     ...(res.stoppedEarly ? { stoppedEarly: true as const } : {}),
     ...(res.withoutBones ? { withoutBones: true as const } : {}),
   };

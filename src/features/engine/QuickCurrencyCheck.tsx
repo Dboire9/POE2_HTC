@@ -85,9 +85,9 @@ const QuickCurrencyCheck: React.FC<{
           </InfoTip>
         </h3>
         <div className="flex flex-wrap gap-4">
-          <label className="flex flex-col gap-1">
+          <label className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mod to add</span>
-            <select className={`${selectCls} min-w-72`} value={addModId ?? ''} onChange={(e) => setAddPick(e.target.value || null)}>
+            <select className={`${selectCls} w-full sm:w-auto sm:min-w-72`} value={addModId ?? ''} onChange={(e) => setAddPick(e.target.value || null)}>
               <option value="">— none —</option>
               {addable.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -96,9 +96,9 @@ const QuickCurrencyCheck: React.FC<{
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mod to sacrifice (Chaos / Annul / Forgemark)</span>
-            <select className={`${selectCls} min-w-72`} value={removeModId ?? ''} onChange={(e) => setRemovePick(e.target.value || null)}>
+            <select className={`${selectCls} w-full sm:w-auto sm:min-w-72`} value={removeModId ?? ''} onChange={(e) => setRemovePick(e.target.value || null)}>
               <option value="">— none —</option>
               {itemMods.map((m) => <option key={m.id} value={m.id}>{m.type === 'prefix' ? 'P' : 'S'} · {m.text}</option>)}
             </select>

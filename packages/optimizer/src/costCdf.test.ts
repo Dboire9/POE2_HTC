@@ -213,3 +213,21 @@ describe('planCostCdf — prices whose sum lands a hair under its quantum', () =
     exactly(planCostCdf(sheet, r, s, 2 * 683.7), 1 - 0.83 ** 2);
   });
 });
+
+describe('planCostCdf — what a run costs besides its steps, and one run only', () => {
+  // The coin flip above, on a base that costs 3: a run is then 4, so k runs fit in 4k.
+  const [s, r] = [steps('transmute'), result(1 / 2)];
+
+  it('pays for a base on every run, the first included', () => {
+    exactly(planCostCdf(prices, r, s, 3.9, { runCost: 3 }), 0);
+    exactly(planCostCdf(prices, r, s, 4, { runCost: 3 }), 1 / 2);
+    exactly(planCostCdf(prices, r, s, 11, { runCost: 3 }), 3 / 4);
+    exactly(planCostCdf(prices, r, s, 12, { runCost: 3 }), 7 / 8);
+  });
+
+  it('with one run, a bigger budget buys no second try', () => {
+    exactly(planCostCdf(prices, r, s, 0.5, { oneRun: true }), 0);
+    exactly(planCostCdf(prices, r, s, 1, { oneRun: true }), 1 / 2);
+    exactly(planCostCdf(prices, r, s, 1000, { oneRun: true }), 1 / 2);
+  });
+});

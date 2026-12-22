@@ -629,7 +629,40 @@ describe('the Tablets tab — what else you might roll', () => {
     const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
     await user.type(within(row).getByRole('textbox'), '5000');
     await user.tab();
-    expect(await screen.findByText(/worth more than the tablet you asked for/)).toBeInTheDocument();
+    expect(await screen.findByText('worth more than the craft costs')).toBeInTheDocument();
+  });
+
+  it('says nothing of a price under what the craft costs', async () => {
+    vi.mocked(watchList).mockReturnValue([{ mods: [{ id: 'Tablets/MapAdditionalModifier' }], tier: 'jackpot' }]);
+    solved(markov({ replay: { runs: 100, seen: [0.1], meanCost: 1600, stdErr: 20, costPercentiles: [], spendByMove: [], movesPerCraft: {} } }));
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
+    await user.click(screen.getByRole('button', { name: /What does it cost/ }));
+    const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
+    await user.type(within(row).getByRole('textbox'), '5');
+    await user.tab();
+    expect(await within(row).findByDisplayValue('5')).toBeInTheDocument();
+    expect(screen.queryByText(/worth more than/)).toBeNull();
+  });
+
+  it('compares with what the tablet you asked for sells for, once that is typed', async () => {
+    vi.mocked(watchList).mockReturnValue([{ mods: [{ id: 'Tablets/MapAdditionalModifier' }], tier: 'jackpot' }]);
+    solved(markov({ replay: { runs: 100, seen: [0.1], meanCost: 1600, stdErr: 20, costPercentiles: [], spendByMove: [], movesPerCraft: {} } }));
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
+    await user.click(screen.getByRole('button', { name: /What does it cost/ }));
+    const row = (await screen.findByText(/additional random Modifier/, { selector: 'li > span' })).closest('li')!;
+    await user.type(within(row).getByRole('textbox'), '5000');
+    await user.tab();
+    expect(await screen.findByText('worth more than the craft costs')).toBeInTheDocument();
+    const asked = screen.getByRole('textbox', { name: /^Price of a .*Gold found in Map/ });
+    await user.type(asked, '10000');
+    await user.tab();
+    await waitFor(() => expect(screen.queryByText(/worth more than/)).toBeNull());
+    await user.clear(asked);
+    await user.type(asked, '2000');
+    await user.tab();
+    expect(await screen.findByText('worth more than the tablet you asked for')).toBeInTheDocument();
   });
 
   it('says why there are no odds when the replay declined the route', async () => {

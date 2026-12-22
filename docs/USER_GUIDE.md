@@ -157,8 +157,8 @@ stash — see [Why the cards carry no total](#why-the-cards-carry-no-total).
 Mods are listed in two columns, **Prefixes** and **Suffixes**. A Rare can hold at most 3 of each. Click
 a mod to add it to your target.
 
-The list shows what can actually roll on the chosen base at the chosen item level. If a mod you expect
-isn't there, the base or the level is why.
+The list shows what can roll on the chosen base; if a mod you expect isn't there, the base is why. A tier your
+item level is too low for can still be picked: the plan then says it can't be made.
 
 **Sources.** Most mods roll from the normal pool and need no special currency. The rest are labelled in
 the picker, because what places them changes the whole route:
@@ -543,7 +543,7 @@ shows the chance a **single orb** does exactly what you asked, and what that orb
 | **Essence** | Magic, and the mod you want is an Essence-only one |
 | **Forgemark** (each grade the sheet prices) | Rare, you named both: it marks the sacrifice, and the odds are that the reveal lands your add |
 | **Orb of Annulment** | you named a mod to sacrifice |
-| **Annulment + Omen of Light** | …and that mod is a desecrated one on a desecrated item |
+| **Annulment + Omen of Light** | …and a bone placed that mod |
 
 Every orb that adds a mod also appears at **Greater** and **Perfect** strength, when the price sheet
 lists one and it can actually land the mod you asked for.
@@ -670,7 +670,8 @@ This answers *"what is the best item this money can actually finish?"* — not *
 of my dream item"*, which busts about half the time by definition.
 
 Each row is a real, craftable item, ranked **closest to what you asked for first**, with the probability
-you **finish it for ≤ your budget**. Because the rows get easier as you read down, the odds rise down the
+you **finish it for ≤ your budget** following one route. Every miss buys another base, at your Base cost. A base
+with a fractured modifier can't be bought again, so there each row is the chance of a single run (**one run**). Because the rows get easier as you read down, the odds rise down the
 list, and the last row is the surest thing you can afford.
 
 Row 0 is always your exact target, however hopeless — that's the point of the panel. Use **pin** on a
@@ -725,9 +726,9 @@ Excluding something removes it from both solvers, so the true expected cost resp
 
 ## Sharing a workspace
 
-**Copy link** puts a URL on your clipboard that reproduces your current setup — which tab you're on,
-the base, item level, targets and their tiers, alternatives, fractured marks, pins, budget, base cost,
-and on the item tab the rarity and the mods you entered. Paste it in Discord to ask someone about a
+**Copy link**, on the Plan tab, puts a URL on your clipboard that reproduces your current setup: the base, item
+level, targets and their tiers, alternatives, fractured marks, pins, budget and base cost. It also carries the
+item you entered on the *I have an item* tab, though it opens on the Plan tab. Paste it in Discord to ask someone about a
 craft, or keep it as a bookmark. Nothing is uploaded; the whole workspace is encoded in the link itself.
 
 Two settings are deliberately **not** in the link: **Search effort** and **Currency I don't have**. Those
@@ -1206,7 +1207,7 @@ route from an item holding only mods you want had no route at all.
 | **ex** | Exalted Orb, the unit costs are quoted in |
 | **ilvl** | Item level; gates which tiers can roll |
 | **Fractured** | A mod locked onto the item; can't be removed or rerolled |
-| **Desecrated** | A mod that only a Bone offering can place |
+| **Desecrated** | A mod a bone placed: one from the desecrated pool, or an ordinary one |
 | **Alloy** | A Runes of Aldur currency that forces a mod onto a Rare, as a Perfect Essence does |
 | **Variant** | The sub-choice within a base category — attribute for armour, spell element for wands and staves |
 

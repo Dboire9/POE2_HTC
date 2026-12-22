@@ -105,9 +105,11 @@ describe('suspectsIn', () => {
       { id: 'perfect-regal-orb', primaryValue: 0.05, volumePrimaryValue: 1, sparkline: { totalChange: 10 } },
       // Moving but deep.
       { id: 'chaos', primaryValue: 0.1, volumePrimaryValue: 900, sparkline: { totalChange: -60 } },
+      // Thin and crashing: a fall is as unreliable as a spike.
+      { id: 'greater-exalted', primaryValue: 0.01, volumePrimaryValue: 0.2, sparkline: { totalChange: -70 } },
     ]);
-    const ids = [['regal_greater', 'greater-regal-orb'], ['regal_perfect', 'perfect-regal-orb'], ['chaos', 'chaos'], ['vaal', 'vaal']];
-    expect(suspectsIn(index, ids, 'currency').map((x) => x.name)).toEqual(['regal_greater']);
+    const ids = [['regal_greater', 'greater-regal-orb'], ['regal_perfect', 'perfect-regal-orb'], ['chaos', 'chaos'], ['vaal', 'vaal'], ['exalt_greater', 'greater-exalted']];
+    expect(suspectsIn(index, ids, 'currency').map((x) => x.name)).toEqual(['regal_greater', 'exalt_greater']);
   });
 });
 

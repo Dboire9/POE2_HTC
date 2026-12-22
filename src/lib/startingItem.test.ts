@@ -53,6 +53,11 @@ describe('buyAdvice', () => {
     expect(a.worseThanNothing[0]!.saving).toBeLessThan(0);
   });
 
+  it('does not call a modifier that costs exactly an empty base a trap', () => {
+    const even = HOLDINGS.filter((x) => x.present.join() !== 'A').concat([h(['A'], HOLDINGS.find((x) => x.present.length === 0)!.cost)]);
+    expect(buyAdvice(even)!.worseThanNothing).toEqual([]);
+  });
+
   it('says nothing when no single modifier is a trap', () => {
     const clean = HOLDINGS.filter((x) => x.present.join() !== 'A').concat([h(['A'], 95)]);
     expect(buyAdvice(clean)!.worseThanNothing).toEqual([]);

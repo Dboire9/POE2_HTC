@@ -822,3 +822,11 @@ describe('smallLattice — a tablet solved the sure way', () => {
   });
 });
 
+describe('a craft the item level rules out', () => {
+  it('names the modifier in its own words, never by its id', () => {
+    const got = runSolve(eng, { kind: 'lab', from: { baseId: 'Wands', level: 1 }, targets: [{ modId: 'Wands/WeaponSpellDamage', tierDisplay: 1 }] });
+    if (got.kind !== 'lab') throw new Error('a lab request answers as one');
+    expect(got.markov.reason).toMatch(/Spell Damage” can't roll at item level 1/);
+    expect(got.markov.reason).not.toContain('Wands/');
+  });
+});

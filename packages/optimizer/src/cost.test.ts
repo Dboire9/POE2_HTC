@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Mod, PatchData, PlanResult, PlanStep } from '../../engine/src/index.ts';
 import { loadPatch } from '../../engine/src/index.ts';
-import { allowsStep, cheapestEssenceLevel, essenceLevelOf, planExpectedCost, pricesForBase, stepAvailable, stepCost, stepIsPriced, stepOmenIds } from './cost.ts';
+import { allowsStep, cheapestEssenceLevel, essenceLevelOf, planExpectedCost, pricesForBase, indexPrices, stepAvailable, stepCost, stepIsPriced, stepOmenIds } from './cost.ts';
 import type { Prices } from './cost.ts';
 import { loadPrices } from './loadPrices.ts';
 import { optimizeCost } from './optimize.ts';
@@ -317,5 +317,12 @@ describe('a Chaos Orb with an Erasure omen is priced and gated like any omen ste
     const policy = { excluded: new Set(['OmenofSinistralErasure']) };
     expect(stepAvailable(sheet, policy, { currency: 'chaos', omen: 'sinistral' })).toBe(false);
     expect(stepAvailable(sheet, policy, { currency: 'chaos', omen: 'dextral' })).toBe(true);
+  });
+});
+
+describe('indexPrices — a sheet must say it is observed, silence never claims it', () => {
+  it('reads a sheet with no `estimated` field as estimated', () => {
+    expect(indexPrices({ prices: { exalt: 1 } }).meta?.estimated).toBe(true);
+    expect(indexPrices({ prices: { exalt: 1 }, estimated: false }).meta?.estimated).toBe(false);
   });
 });

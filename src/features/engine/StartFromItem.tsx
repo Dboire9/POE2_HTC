@@ -264,7 +264,8 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
         </label>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* `relative`: the sr-only heading is absolute, and without it widened the whole page on a phone. */}
+      <div className="relative overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[11px] text-muted-foreground">

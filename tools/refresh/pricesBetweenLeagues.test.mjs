@@ -21,6 +21,8 @@ function stub(leagues, overviews = 'fail') {
       if (String(u).endsWith('/leagues')) return new Response(${JSON.stringify(JSON.stringify(leagues))});
       ${overviews === 'empty'
         ? "return new Response(JSON.stringify({ core: {}, lines: [], items: [] }));"
+        : overviews === 'zero'
+        ? "return new Response(JSON.stringify({ core: {}, lines: [{ id: 'exalted', primaryValue: 0 }], items: [] }));"
         : "throw new Error('unexpected request: ' + u);"}
     };`;
   return `data:text/javascript,${encodeURIComponent(body)}`;
@@ -42,6 +44,13 @@ describe('prices.mjs between leagues', () => {
 
   it('leaves the sheet alone for a league that is listed but has no market yet', () => {
     const { r, unchanged } = run([{ id: 'Next League', name: 'Next League' }, { id: 'Standard', name: 'Standard' }], 'empty');
+    expect(r.stdout).toContain('listed but its market is empty (not launched yet): sheet unchanged');
+    expect(r.status).toBe(0);
+    expect(unchanged).toBe(true);
+  });
+
+  it('reads a line priced 0 as not listed, so a market of them is an empty one', () => {
+    const { r, unchanged } = run([{ id: 'Next League', name: 'Next League' }, { id: 'Standard', name: 'Standard' }], 'zero');
     expect(r.stdout).toContain('listed but its market is empty (not launched yet): sheet unchanged');
     expect(r.status).toBe(0);
     expect(unchanged).toBe(true);

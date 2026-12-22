@@ -7,6 +7,7 @@ import RunePicker from './RunePicker';
 import SolveProgress from './SolveProgress';
 import CurrencyExclusions from './CurrencyExclusions';
 import BaseSelect, { BaseOddsHint } from './BaseSelect';
+import LevelInput from './LevelInput';
 import ModColumn from './ModColumn';
 import { selectCls } from './ui';
 import { unreadPrice } from '../../lib/startingItem';
@@ -27,14 +28,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     <Card className="p-4 space-y-4">
       <div className="flex flex-wrap items-end gap-4">
         <BaseSelect bases={bases} value={baseId} onChange={changeBase} />
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Item level</span>
-          <input
-            type="number" min={1} max={100} value={level}
-            onChange={(e) => setLevel(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
-            className={`${selectCls} w-24`}
-          />
-        </label>
+        <LevelInput level={level} onLevel={setLevel} />
         {/* Budget and Base cost are typed in exalts, and a craft counted in what drops reads neither
             (`jobFor`): a field that does nothing is not shown. They come back with the trade market. */}
         {!craftFound && (

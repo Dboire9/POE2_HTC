@@ -6,7 +6,7 @@ import { alternativesFromItem, alternativesFromWhite, bestByBudget, compareClose
 import type { CostCdfBounds, Prices } from './cost.ts';
 import type { ParetoPlan } from './optimize.ts';
 import { planCostCdf } from './cost.ts';
-import { optimizeFromItem } from './fromItem.ts';
+import { optimizePareto } from './optimize.ts';
 import { loadPrices } from './loadPrices.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 
@@ -222,6 +222,29 @@ describe('alternativesFromItem — fractured mods are inherently pinned', () => 
   });
 });
 
+describe('what a miss costs', () => {
+  const desired: AlternativeTarget[] = [{ modId: 'PSym1', minTierIndex: 2 }, { modId: 'SFill' }];
+
+  it('from white, another base: a base that costs more never makes the target likelier in budget', () => {
+    const [free, dear, unaffordable] = [0, 5, 21].map((baseCost) =>
+      alternativesFromWhite(data, prices, base, desired, 20, { baseCost }).frontier[0]!.inBudget);
+    expect(dear!).toBeLessThan(free!);
+    expect(dear!).toBeGreaterThan(0);
+    expect(unaffordable).toBe(0);
+  });
+
+  it('from a held item, there is no second copy: the odds are the plan\'s own, whatever the budget', () => {
+    const start: ItemState = {
+      base, level: 100, rarity: 'rare', prefixes: [{ modId: 'PSym1', tierName: 't2', fractured: true }], suffixes: [],
+    };
+    for (const budget of [100, 10_000]) {
+      const row = alternativesFromItem(data, prices, start, desired, budget).frontier[0]!;
+      expect(row.inBudget).toBeCloseTo(row.plan.result.total, 12);
+      expect(row.inBudget).toBeLessThan(1);
+    }
+  });
+});
+
 describe('alternatives — search accounting is reported, never silent', () => {
   const desired: AlternativeTarget[] = [{ modId: 'PAsymRare', minTierIndex: 2 }, { modId: 'SFill' }];
 
@@ -343,6 +366,14 @@ describe('alternativesFromWhite — a slot with alternatives', () => {
     expect(best(either)).toBeGreaterThan(best(rareOnly));
   });
 
+  // Two expansions of a slot tie on closeness: only the likelier of the two may be listed.
+  it('lists one row per closeness, the likeliest', () => {
+    for (const budget of [10, 20, 100]) {
+      const rows = alternativesFromWhite(data, prices, base, group, budget).frontier;
+      for (let k = 1; k < rows.length; k++) expect(compareCloseness(rows[k]!.closeness, rows[k - 1]!.closeness)).toBeGreaterThan(0);
+    }
+  });
+
 });
 
 /**
@@ -384,7 +415,8 @@ describe('alternativesFromWhite — a slot does not multiply the wall clock', ()
  *
  * Picking a node's best plan means the highest `P(finish in budget)` over its whole frontier, and
  * `planCostCdf` is expensive — it was 86% of a from-item alternatives run, almost all of it spent
- * proving that plans lose. So each plan is bracketed cheaply first, and one whose bracket tops out
+ * proving that plans lose. (From an item the odds are one run's since 2026-12-22 and need no sweep, so the
+ * screen is tested from white.) So each plan is bracketed cheaply first, and one whose bracket tops out
  * below a rival's confirmed floor never gets the full sweep.
  *
  * That is exact, not approximate: `planCostCdf` returns a bracket AROUND the true value at any cell
@@ -395,16 +427,12 @@ describe('alternativesFromWhite — a slot does not multiply the wall clock', ()
  * CDF at full precision and demand the search reported the best of them. A screen that pruned too
  * hard would report a lower number here, not a crash.
  */
-describe('alternativesFromItem — the cost-CDF screen never changes the answer', () => {
+describe('alternativesFromWhite — the cost-CDF screen never changes the answer', () => {
   const real = loadPatch('data/patches/0.5.0');
   const rp = loadPrices('data/patches/0.5.0');
   const wand = real.bases.get('Wands')!;
   const P = wand.pools.normal.prefixes;
   const S = wand.pools.normal.suffixes;
-  const held: ItemState = {
-    base: wand, level: 82, rarity: 'rare',
-    prefixes: [{ modId: P[0]!, tierName: real.mods.get(P[0]!)!.tiers[0]!.name }], suffixes: [],
-  };
   const want: AlternativeTarget[] = [P[1]!, S[0]!].map((modId) => {
     const n = real.mods.get(modId)!.tiers.length;
     return { modId, minTierIndex: Math.max(0, n - 3) };
@@ -412,12 +440,12 @@ describe('alternativesFromItem — the cost-CDF screen never changes the answer'
   const BUDGET = 2_000;
 
   it('reports the best plan on the winning node’s own frontier, not merely a good one', () => {
-    const r = alternativesFromItem(real, rp, held, want, BUDGET, { maxNodes: 40 });
+    const r = alternativesFromWhite(real, rp, wand, want, BUDGET, { level: 82, maxNodes: 40 });
     expect(r.frontier.length).toBeGreaterThan(0);
     const top = r.frontier[0]!;
     // Rebuild that node's craft and score EVERY plan at full precision — no screen involved.
     const targets = top.slots.flatMap((s) => (s.kind === 'dropped' ? [] : [{ modId: s.modId, minTierIndex: s.minTierIndex }]));
-    const res = optimizeFromItem(real, rp, held, targets);
+    const res = optimizePareto(real, rp, wand, targets, { level: 82 });
     const best = Math.max(...res.frontier.map((p) => planCostCdf(rp, p.result, p.steps, BUDGET).lower));
     expect(top.inBudget).toBeCloseTo(best, 12);
   });
@@ -428,10 +456,10 @@ describe('alternativesFromItem — the cost-CDF screen never changes the answer'
    * screen could have pruned — several plans, spanning a real range of in-budget chances.
    */
   it('has rivals to prune, so the guarantee is not vacuous', () => {
-    const r = alternativesFromItem(real, rp, held, want, BUDGET, { maxNodes: 40 });
+    const r = alternativesFromWhite(real, rp, wand, want, BUDGET, { level: 82, maxNodes: 40 });
     const top = r.frontier[0]!;
     const targets = top.slots.flatMap((s) => (s.kind === 'dropped' ? [] : [{ modId: s.modId, minTierIndex: s.minTierIndex }]));
-    const res = optimizeFromItem(real, rp, held, targets);
+    const res = optimizePareto(real, rp, wand, targets, { level: 82 });
     expect(res.frontier.length).toBeGreaterThan(1);
     const scores = res.frontier.map((p) => planCostCdf(rp, p.result, p.steps, BUDGET).lower);
     expect(Math.max(...scores)).toBeGreaterThan(Math.min(...scores));

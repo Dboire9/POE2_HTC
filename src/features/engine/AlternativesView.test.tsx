@@ -23,6 +23,13 @@ describe('AlternativesView', () => {
     expect(screen.getAllByTitle(/Show the cheapest way to reach this item/i)).toHaveLength(alts.rows.length);
   });
 
+  it('says the odds are one run\'s on an item that can\'t be bought again, and only there', () => {
+    const { rerender } = render(<AlternativesView alts={alts} budget={30} />);
+    expect(screen.queryByText('one run')).toBeNull();
+    rerender(<AlternativesView alts={alts} budget={30} held />);
+    expect(screen.getByText('one run')).toBeInTheDocument();
+  });
+
   it('marks the exact target and the best fit, and shows the odds of each', () => {
     render(<AlternativesView alts={alts} budget={30} />);
     expect(screen.getByText('your target')).toBeInTheDocument();

@@ -6,6 +6,7 @@ import { InfoTip } from '../../components/ui/info-tip';
 import { modTextAtTier } from '../../lib/engineMap';
 import { importToItem } from '../../lib/importItem';
 import BaseSelect, { BaseOddsHint } from './BaseSelect';
+import LevelInput from './LevelInput';
 import RunePicker from './RunePicker';
 import PasteItem from './PasteItem';
 import BuilderColumn from './BuilderColumn';
@@ -28,14 +29,7 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
       {engine && <PasteItem data={engine.data} onApply={importToItem} />}
       <div className="flex flex-wrap items-end gap-4">
         <BaseSelect bases={bases} value={baseId} onChange={changeBase} />
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Item level</span>
-          <input
-            type="number" min={1} max={100} value={level}
-            onChange={(e) => setLevel(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
-            className={`${selectCls} w-24`}
-          />
-        </label>
+        <LevelInput level={level} onLevel={setLevel} />
         <label className="flex flex-col gap-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Rarity</span>
           <select className={selectCls} value={rarity} onChange={(e) => setRarity(e.target.value as 'magic' | 'rare')}>

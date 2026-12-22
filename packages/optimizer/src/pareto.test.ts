@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { loadPatch, alchemyProbability } from '../../engine/src/index.ts';
 import type { PatchData } from '../../engine/src/index.ts';
-import { optimizePareto } from './optimize.ts';
+import { optimizePareto, paretoFrontier } from './optimize.ts';
+import type { ParetoPlan } from './optimize.ts';
 import type { Prices } from './cost.ts';
 
 const data: PatchData = loadPatch('data/patches/0.5');
@@ -312,5 +313,14 @@ describe('optimizePareto — desecrated targets (from white)', () => {
     // desecration can never fire — an honest empty frontier rather than a bogus plan.
     const r = optimizePareto(sdata, sprices, sbase, [{ modId: 'NP1' }, { modId: 'DS1' }]);
     expect(r.frontier.length).toBe(0);
+  });
+});
+
+describe('paretoFrontier — two plans at one price', () => {
+  const plan = (expected: number, probability: number): ParetoPlan =>
+    ({ probability, cost: { expected, perAttempt: 1, expectedAttempts: 1 / probability } }) as unknown as ParetoPlan;
+
+  it('keeps only the likelier one', () => {
+    expect(paretoFrontier([plan(10, 0.2), plan(10, 0.5)]).map((p) => p.probability)).toEqual([0.5]);
   });
 });

@@ -68,7 +68,7 @@ describe('every string the panel quotes is still on screen somewhere', () => {
     'Plan from scratch': { file: 'features/engine/EngineLab.tsx' },
     'I have an item': { file: 'features/engine/EngineLab.tsx' },
     'Variant': { file: 'features/engine/BaseSelect.tsx' },
-    'Item level': { file: 'features/engine/LabSetup.tsx' },
+    'Item level': { file: 'features/engine/LevelInput.tsx' },
     'Rarity': { file: 'features/engine/YourItemCard.tsx' },
     'Find plans': { file: 'features/engine/LabSetup.tsx' },
     'Compute plan': { file: 'features/engine/ItemFullPlan.tsx' },

@@ -105,6 +105,7 @@ export const TabletResult: React.FC<{
   const asMods = (ids: readonly string[]): WatchMod[] => ids.map((id) => ({ id }));
   const label = (mods: readonly WatchMod[]): string[] => mods.map((m) => watchText(modText(m.id), m));
   const keyOf = (mods: readonly WatchMod[]): string => setPriceKey(tablet.id, mods);
+  const targetPrice = prices[keyOf(asMods(chosen))];
 
   /**
    * The trade search and price box for a tablet holding `mods`. Keyed by that set, so a box never keeps
@@ -144,7 +145,7 @@ export const TabletResult: React.FC<{
         )}
         <span className="text-xs text-muted-foreground">
           {seen !== undefined
-            ? `turns up in ${Math.round(seen * 100)}% of crafts`
+            ? `turns up in ${seen < 0.005 ? 'under 1' : Math.round(seen * 100)}% of crafts`
             // Only a settled plan is played out: a bound's policy is not one anybody should follow. When the
             // replay declined, the reason is said once, under the cost.
             : markov.bound === 'exact' ? 'odds not played out' : 'no odds while the cost is only a bound'}
@@ -157,8 +158,11 @@ export const TabletResult: React.FC<{
           </span>
         )}
         {tradePrice(entry.mods)}
-        {price && cost !== undefined && price.ex > cost && (
-          <span className="text-emerald-400">worth more than the tablet you asked for</span>
+        {/* Against what the asked-for tablet sells for once that is typed; until then, against the craft's cost. */}
+        {price && cost !== undefined && price.ex > (targetPrice?.ex ?? cost) && (
+          <span className="text-emerald-400">
+            {targetPrice ? 'worth more than the tablet you asked for' : 'worth more than the craft costs'}
+          </span>
         )}
         {entry.note && <span className="text-xs text-muted-foreground">{entry.note}</span>}
         <button
@@ -173,7 +177,6 @@ export const TabletResult: React.FC<{
     );
   };
 
-  const targetPrice = prices[keyOf(asMods(chosen))];
   // The replay's spread is for rolling alone; the first plain tablet is added to every craft of it.
   const spread = markov.replay?.costPercentiles.length ? markov.replay.costPercentiles.map((c) => c + plainCost) : undefined;
   // Selling what lands on the way, at the prices typed below: what it brings back, and — played out,

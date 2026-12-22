@@ -78,3 +78,26 @@ test('essence cycle: a Ring with two fractured prefixes is priced exactly, and C
   await expect(page.getByRole('region', { name: 'Craft along' }).getByText(/over 0 moves/)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** How far the page is wider than the screen: jsdom has no layout, so only a browser can measure it. */
+const sideways = (page: Page): Promise<number> =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test('phone: nothing scrolls sideways on a solved example, an item with a plan, or the quick check', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });
+  await page.getByRole('button', { name: /A caster Wand/ }).click();
+  await expect(page.getByText('Start from an item you buy instead')).toBeVisible({ timeout: 60_000 });
+  expect(await sideways(page), 'the solved example').toBeLessThanOrEqual(0);
+
+  await pasteRing(page);
+  await page.getByRole('button', { name: 'Quick currency check' }).click();
+  await page.getByLabel('Mod to add').selectOption('Rings/ColdDamage');
+  await expect(page.getByRole('heading', { name: 'Currency options' })).toBeVisible();
+  expect(await sideways(page), 'the quick check').toBeLessThanOrEqual(0);
+
+  await page.getByRole('button', { name: 'Full plan to a target' }).click();
+  await page.getByRole('button', { name: 'Copy my current mods' }).click();
+  expect(await sideways(page), 'the plan form').toBeLessThanOrEqual(0);
+});

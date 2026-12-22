@@ -521,6 +521,13 @@ export interface CostCdfOptions {
    * to a uniform grid, and then `exact: false` flags that the answer is a bracket. Default 200000.
    */
   readonly maxCells?: number;
+  /** What starting a run costs besides its steps, first run included: another white base. Default 0. */
+  readonly runCost?: number;
+  /**
+   * One run only: a miss is not followed by another. For an item that cannot be bought again, where
+   * "start over" would hand the player a free copy of it after every miss.
+   */
+  readonly oneRun?: boolean;
 }
 
 /** P(total cost ≤ budget). `exact` ⇒ lower === upper; otherwise the true value lies in [lower, upper]. */
@@ -588,7 +595,7 @@ function exactQuantum(costs: readonly number[]): number | undefined {
  *
  * Analytic, not Monte Carlo. Condition on the FIRST attempt and recurse on the remaining budget:
  *
- *     g(x) = S_n·1[C ≤ x]  +  Σ_k S_{k-1}(1−p_k)·g(x − A_k)
+ *     g(x) = S_n·1[C ≤ x]  +  Σ_k S_{k-1}(1−p_k)·g(x − A_k)     (`runCost` in C and every A_k; `oneRun`: no Σ)
  *
  * with S_k = Π_{j≤k} p_j, A_k = Σ_{j≤k} c_j, C = A_n. Every restart count is folded in implicitly by
  * the recursion — we never iterate the geometric tail (at S_n ≈ 1e-4 that would need ~276k
@@ -608,7 +615,15 @@ function exactQuantum(costs: readonly number[]): number | undefined {
 export function planCostCdf(
   prices: Prices, plan: PlanResult, steps: readonly PlanStep[], budget: number, opts: CostCdfOptions = {},
 ): CostCdfBounds {
-  const { fails, success, total } = attemptBranches(prices, plan, steps);
+  const run = attemptBranches(prices, plan, steps);
+  const runCost = opts.runCost ?? 0;
+  const { success } = run;
+  const total = run.total + runCost;
+  if (opts.oneRun) {
+    const p = total <= budget + 1e-9 ? success : 0;
+    return { lower: p, upper: p, exact: true };
+  }
+  const fails = run.fails.map((f) => ({ ...f, cost: f.cost + runCost }));
   // A plan that can never complete never completes within any budget.
   if (success <= 0 || budget < 0) return { lower: 0, upper: 0, exact: true };
   // Degenerate: with a zero budget (or a wholly free plan) the answer needs no sweep.

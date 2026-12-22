@@ -51,10 +51,10 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1">
+        <label className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Add a target mod</span>
           <select
-            className={`${selectCls} min-w-72`} value=""
+            className={`${selectCls} w-full sm:w-auto sm:min-w-72`} value=""
             onChange={(e) => {
               const side = ANY[e.target.value];
               if (side) { addSpare(side); return; }

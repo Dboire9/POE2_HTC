@@ -266,3 +266,12 @@ describe('held targets: the order they are locked in is a free choice', () => {
     expect(r.expectedCost).toBeGreaterThanOrEqual(mdpOf(c, start, targets).expectedCost * (1 - 1e-9));
   });
 });
+
+describe('a ladder solve cut off early', () => {
+  it('says its cost is a lower bound, never exact', () => {
+    const c = workedExample(2);
+    const r = ladderOf(c, c.held(), AB, { maxIters: 1 });
+    expect(r.converged).toBe(false);
+    expect(r.bound).toBe('lower');
+  });
+});

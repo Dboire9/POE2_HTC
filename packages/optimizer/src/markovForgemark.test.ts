@@ -171,3 +171,16 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
     }
   });
 });
+
+describe('a Forgemark needs a Rare with at least four modifiers', () => {
+  it('is never offered on an item holding fewer', () => {
+    const three: ItemState = { ...held, suffixes: [held.suffixes[0]!] };
+    const { l } = latticeOf(three, any, { spare, tolerance: 1e-9, restartCost: 1 });
+    for (const { i } of forgemarkMoves(l)) {
+      const s = decodeState(l.allStates[i]!);
+      const held4 = (s.present | s.blocked).toString(2).split('1').length - 1 + s.jp + s.js;
+      expect(held4).toBeGreaterThanOrEqual(4);
+    }
+    expect(forgemarkMoves(l).length).toBeGreaterThan(0); // some state with four is reached and offers it
+  });
+});

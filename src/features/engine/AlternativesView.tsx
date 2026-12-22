@@ -130,7 +130,11 @@ const Row: React.FC<{ alt: EngineAlternative; budget: number; best: boolean; uni
  * actually FINISH it inside the budget. Row 0 is exactly what you asked for — usually hopeless, which is
  * the whole point of the panel.
  */
-const AlternativesView: React.FC<{ alts: EngineAlternatives; budget: number; rates?: Rates }> = ({ alts, budget, rates }) => {
+const AlternativesView: React.FC<{
+  alts: EngineAlternatives; budget: number; rates?: Rates;
+  /** The craft starts from an item that can't be bought again: the odds are one run's (`alternativesFromItem`). */
+  held?: boolean;
+}> = ({ alts, budget, rates, held = false }) => {
   // The budget joins the max: a row and the budget it is measured against must never disagree on units.
   //
   // It used to take the max over each row's `expected` too, which is the "one unit per QUANTITY" bug
@@ -173,10 +177,16 @@ const AlternativesView: React.FC<{ alts: EngineAlternatives; budget: number; rat
           <InfoTip label="About the closest crafts">
             Each row is a real item and your chance of <strong>finishing it</strong> for ≤ {formatIn(unit, budget)} — not
             an average cost, which busts about half the time. Ranked closest to what you asked for first, so the
-            odds rise as you read down.
+            odds rise as you read down.{held ? '' : ' Each miss buys another base, at your Base cost.'}
           </InfoTip>
         </h2>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          {held && (
+            <NoteChip text="one run" tip="Why one run">
+              Your fractured base can’t be bought again, so each row is the chance that a single run of its plan
+              lands. A miss can often be repaired, which makes the real chance higher.
+            </NoteChip>
+          )}
           {alts.truncated && (
             <NoteChip text="stopped early" tip="Why the search stopped early" tone="warn">
               The node cap stopped the search early — farther alternatives may exist. The ends of this list are

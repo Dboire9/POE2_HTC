@@ -250,7 +250,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               ) : undefined}
         />
       )}
-      {alts && !runErr && market && <AlternativesView alts={alts} budget={altBudget} rates={rates} />}
+      {alts && !runErr && market && <AlternativesView alts={alts} budget={altBudget} rates={rates} held={solvedReq?.kind === 'lab' && 'item' in solvedReq.from} />}
     </>
   );
 };

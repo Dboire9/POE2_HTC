@@ -48,7 +48,7 @@ export const AnyModRow: React.FC<{
       className={`flex items-center gap-1.5 border-b border-border/50 bg-sky-500/5 px-2 py-1 ${block ? 'opacity-40' : ''}`}
       title={block ?? `Finish the craft whatever lands in one ${SIDE_WORD[side]}, or leave it empty.`}
     >
-      <span className="flex-1 min-w-0 truncate text-sm">
+      <span className="flex-1 min-w-0 break-words text-sm">
         <span className="font-medium">Any {SIDE_WORD[side]}</span>
         <span className="text-muted-foreground"> — anything goes</span>
       </span>

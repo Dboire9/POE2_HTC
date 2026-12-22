@@ -84,7 +84,7 @@ export function markovIdentityCrafts(data: PatchData, prices: Prices): NamedMark
   // not, a question the later junk-family correction (TODO 23, which moves every craft with junk on
   // purpose) has no part in. Re-recording would lose what they were recorded to show.
   const solve = (start: ItemState, targets: TierTarget[], opts: MarkovOptions = {}) =>
-    (extra: MarkovOptions = {}): MarkovResult => markovFromItem(data, prices, start, targets, { junkFamilies: false, fullSideRules: false, ...opts, ...extra });
+    (extra: MarkovOptions = {}): MarkovResult => markovFromItem(data, prices, start, targets, { junkFamilies: false, fullSideRules: false, essenceFillers: false, ...opts, ...extra });
 
   return [
     { name: 'wands, white, free base, two targets', run: solve(whiteItem(wands, LEVEL), [any(wp0!), any(ws0!)], { restartCost: 0 }) },

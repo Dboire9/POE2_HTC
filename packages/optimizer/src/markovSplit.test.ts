@@ -75,8 +75,8 @@ const solve = (start: ItemState, targets: TierTarget[], opts: MarkovOptions): Ru
 function crafts(): { name: string; run: Run }[] {
   const seed = markovFromItem(data, prices, white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, fullSideRules: false }).routes!;
   return [
-    ...markovIdentityCrafts(data, prices).map((c) => ({ name: `identity: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, essenceFillers: false, ...e }) })),
-    ...markovSiblingCrafts(data, prices).map((c) => ({ name: `sibling: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, essenceFillers: false, ...e }) })),
+    ...markovIdentityCrafts(data, prices).map((c) => ({ name: `identity: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),
+    ...markovSiblingCrafts(data, prices).map((c) => ({ name: `sibling: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),
     { name: 'caster, policy, routes', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true }) },
     { name: 'two mods, value iteration, paid base', run: solve(white, TWO, { restartCost: 3, solver: 'value', keepRoutes: true }) },
     { name: 'caster, ceiling (one round)', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, maxRounds: 1 }) },

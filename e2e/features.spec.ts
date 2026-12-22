@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * The three features the smoke tests never opened: the Tablets tab, the Quick currency check and the
- * essence cycle. Same rule as smoke.spec.ts — a cost or a chance APPEARS, never its value, and never which
+ * What the smoke tests never opened: the Tablets tab, the Quick currency check, and a plan for an item
+ * holding two fractured modifiers. Same rule as smoke.spec.ts — a cost or a chance APPEARS, never its value, and never which
  * plan was chosen: both move with the hourly price sheet.
  */
 
@@ -14,26 +14,29 @@ function watchForErrors(page: Page): string[] {
   return errors;
 }
 
-/** A Ring one prefix short, its other two prefixes fractured: the item the essence cycle is played on. */
-const RING = [
+/** A Ring one prefix short, its other two prefixes fractured. */
+const LIGHT_RING = [
   'Item Class: Rings', 'Rarity: Rare', 'Storm Loop', 'Sapphire Ring', '--------', 'Item Level: 82', '--------',
   '+129 to maximum Life (fractured)', '+170 to maximum Mana (fractured)',
-  '+43% to Fire Resistance', '+43% to Cold Resistance', '+43% to Lightning Resistance',
+].join('\n');
+/** The same Ring with its suffixes full. */
+const RING = [
+  LIGHT_RING, '+43% to Fire Resistance', '+43% to Cold Resistance', '+43% to Lightning Resistance',
 ].join('\n');
 
-/** Open the Item tab and load the Ring from its pasted text. */
-async function pasteRing(page: Page): Promise<void> {
+/** Open the Item tab and load a Ring from its pasted text. */
+async function pasteRing(page: Page, ring: string = RING): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'I have an item' }).click();
   await page.getByRole('button', { name: /Paste your item/ }).click({ timeout: 60_000 });
-  await page.getByLabel('Paste your item’s text from the game').fill(RING);
+  await page.getByLabel('Paste your item’s text from the game').fill(ring);
   await page.getByRole('button', { name: 'Use this item' }).click();
 }
 
 test('tablets: a craft is priced, and an unreadable tablet price holds the button', async ({ page }) => {
   const errors = watchForErrors(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Tablets', exact: true }).click();
+  await page.getByRole('button', { name: /^Tablets/ }).click();
 
   const go = page.getByRole('button', { name: 'What does it cost?' });
   await expect(go).toBeDisabled();
@@ -60,9 +63,11 @@ test('quick check: each orb that could add a modifier shows its chance', async (
   expect(errors).toEqual([]);
 });
 
-test('essence cycle: a Ring with two fractured prefixes is priced exactly, and Craft along starts on it', async ({ page }) => {
+// Craft along needs an exact cost. With its suffixes full this craft can hit the Standard effort's clock and
+// answer "≥", so the light Ring is used: it settles in a second or two. The essence cycle has its own unit tests.
+test('two fractured prefixes: the Ring is priced exactly, and Craft along starts on it', async ({ page }) => {
   const errors = watchForErrors(page);
-  await pasteRing(page);
+  await pasteRing(page, LIGHT_RING);
 
   await page.getByRole('button', { name: 'Full plan to a target' }).click();
   await page.getByRole('button', { name: 'Copy my current mods' }).click();

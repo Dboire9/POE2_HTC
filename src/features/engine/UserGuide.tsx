@@ -37,20 +37,19 @@ export const QUOTED_UI = [
   'Variant',
   'Item level',
   'Rarity',
-  'Find plans',
-  'Compute plan',
-  'Quick currency check',
-  'Full plan to a target',
+  'Find the cheapest craft',
+  'Odds of one orb',
+  'Finish this item',
   'chance per attempt',
   'what one run costs',
-  'True expected cost',
+  'Average cost',
   'Search effort',
   'Quick',
   'Standard',
   'Exhaustive',
 ] as const;
 
-// `text-sm`, not the `text-[11px]` used for the one-line asides under controls. Those are captions
+// `text-sm`, not the `text-xs` used for the one-line asides under controls. Those are captions
 // you glance at; this is a walkthrough somebody sits and reads, and it is the same job as the plan
 // cards and the policy route list, which are `text-sm` already. The uppercase section labels stay
 // small on purpose — raising those too would just make the panel shout.
@@ -83,7 +82,7 @@ const PlanSteps: React.FC = () => (
       biggest saving available. <UI>📌</UI> protects a mod from being traded away when you set a budget.
     </li>
     <li>
-      Press <UI>Find plans</UI> and read what comes back.
+      Press <UI>Find the cheapest craft</UI> and read what comes back.
     </li>
   </ol>
 );
@@ -105,8 +104,8 @@ const ItemSteps: React.FC = () => (
       orbs can hit, so both change the route.
     </li>
     <li>
-      Then <UI>Quick currency check</UI> for “what would one orb do?”, or <UI>Full plan to a target</UI>{' '}
-      — say what the item should end up as and press <UI>Compute plan</UI>.
+      Then <UI>Odds of one orb</UI> for “what would one orb do?”, or <UI>Finish this item</UI>{' '}
+      — say what the item should end up as and press <UI>Find the cheapest craft</UI>.
     </li>
   </ol>
 );
@@ -159,7 +158,7 @@ const UserGuide: React.FC = () => {
             <p className={P}>
               The plan cards are a <em>script</em> — a fixed sequence you can follow without checking
               back. Each shows <UI>chance per attempt</UI> and <UI>what one run costs</UI> for one run
-              of it. <UI>True expected cost</UI> answers a different question: what the craft costs when
+              of it. <UI>Average cost</UI> answers a different question: what the craft costs when
               you re-decide after every orb instead of following a script. It is usually far lower, and
               both numbers are right.
             </p>

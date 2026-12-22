@@ -27,13 +27,19 @@ const PHASE_LABEL: Record<Progress['phase'], string> = {
   playMethod: 'Playing your method out…',
 };
 
-const SolveProgress: React.FC<{ progress: Progress | null; onCancel: () => void }> = ({ progress, onCancel }) => {
-  const [elapsed, setElapsed] = useState(0);
+const SolveProgress: React.FC<{
+  progress: Progress | null; onCancel: () => void;
+  /** When the solve began (`SolveRunner.startedAt`). Without it the timer counts from when the bar was drawn,
+   *  which restarted it on every tab switch. */
+  startedAt?: number | null;
+}> = ({ progress, onCancel, startedAt }) => {
+  const [now, setNow] = useState(() => Date.now());
+  const [drawnAt] = useState(now);
   useEffect(() => {
-    const t0 = Date.now();
-    const h = setInterval(() => setElapsed((Date.now() - t0) / 1000), 100);
+    const h = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(h);
   }, []);
+  const elapsed = Math.max(0, now - (startedAt ?? drawnAt)) / 1000;
 
   // Until the first report arrives there is no position to show — so show motion instead of a zero.
   // A bar sitting at 0% reads as hung, and some phases are genuinely silent (the from-item planner

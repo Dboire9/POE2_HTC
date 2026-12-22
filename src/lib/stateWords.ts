@@ -6,11 +6,10 @@
 import type { EnginePolicyEdge, EnginePolicyNode } from './engineTypes';
 import { changesBetween } from './policyPath';
 
+export { START_OVER } from './policyPath';
+
 const WORDS = ['no', 'one', 'two', 'three'];
 const count = (n: number, one: string): string => `${WORDS[n] ?? n} ${one}${n > 1 ? 'es' : ''}`;
-
-/** The label of the move that bins the item for a fresh base (engineMap's `actionLabel`). */
-export const START_OVER = 'Start over with a new base';
 
 /**
  * The item a state stands for: "Rare · Spell Damage + Cast Speed, and one prefix you did not ask for".

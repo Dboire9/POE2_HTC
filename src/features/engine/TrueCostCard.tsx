@@ -14,7 +14,7 @@ import EstimatedOddsNote, { type OddsSubject } from './EstimatedOddsNote';
 import { InfoTip } from '../../components/ui/info-tip';
 
 /**
- * The true expected cost of a craft and its policy route — the card both gear tabs draw.
+ * The average cost of a craft and its policy route — the card both gear tabs draw.
  *
  * Each tab puts its own lines under the figure (`children`): what it says about a bound and, on the
  * Item tab, the trade search for the finished item and what the held item is worth. Then what every
@@ -82,9 +82,9 @@ const TrueCostCard: React.FC<{
   return (
     <Card className="p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 aria-label="True expected cost" className="mr-auto flex items-center gap-1.5 text-sm font-bold">
-          True expected cost
-          {about && <InfoTip label="About the true expected cost">{about}</InfoTip>}
+        <h3 aria-label="Average cost" className="mr-auto flex items-center gap-1.5 text-sm font-bold">
+          Average cost
+          {about && <InfoTip label="About the average cost">{about}</InfoTip>}
         </h3>
         {/* The estimated-odds chip sits beside the figure it qualifies. In a <div>, so the figure stays the
             heading's first following <span> (e2e reads it that way). */}

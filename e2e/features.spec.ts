@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * What the smoke tests never opened: the Tablets tab, the Quick currency check, and a plan for an item
+ * What the smoke tests never opened: the Tablets tab, the Odds of one orb, and a plan for an item
  * holding two fractured modifiers. Same rule as smoke.spec.ts — a cost or a chance APPEARS, never its value, and never which
  * plan was chosen: both move with the hourly price sheet.
  */
@@ -38,7 +38,7 @@ test('tablets: a craft is priced, and an unreadable tablet price holds the butto
   await page.goto('/');
   await page.getByRole('button', { name: /^Tablets/ }).click();
 
-  const go = page.getByRole('button', { name: 'What does it cost?' });
+  const go = page.getByRole('button', { name: 'Find the cheapest craft' });
   await expect(go).toBeDisabled();
   await page.getByRole('button', { name: /^Add / }).first().click();
   const price = page.getByRole('textbox', { name: /plain tablet/i });
@@ -55,7 +55,7 @@ test('quick check: each orb that could add a modifier shows its chance', async (
   const errors = watchForErrors(page);
   await pasteRing(page);
 
-  await page.getByRole('button', { name: 'Quick currency check' }).click();
+  await page.getByRole('button', { name: 'Odds of one orb' }).click();
   await page.getByLabel('Mod to add').selectOption('Rings/ColdDamage');
   await expect(page.getByRole('heading', { name: 'Currency options' })).toBeVisible();
   // The Ring has a free prefix, so an Exalted Orb can land it: neither certain nor impossible.
@@ -69,12 +69,12 @@ test('two fractured prefixes: the Ring is priced exactly, and Craft along starts
   const errors = watchForErrors(page);
   await pasteRing(page, LIGHT_RING);
 
-  await page.getByRole('button', { name: 'Full plan to a target' }).click();
+  await page.getByRole('button', { name: 'Finish this item' }).click();
   await page.getByRole('button', { name: 'Copy my current mods' }).click();
   await page.getByRole('combobox', { name: /add a target mod/i }).selectOption('Rings/ColdDamage');
-  await page.getByRole('button', { name: 'Compute plan' }).click();
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).click();
 
-  const cost = page.getByText('True expected cost').locator('xpath=following-sibling::span');
+  const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
   await expect(cost).toBeVisible({ timeout: 60_000 });
   await expect(cost).toHaveText(/\d/);
   await expect(cost).not.toHaveText(/[≤≥]/);
@@ -97,12 +97,78 @@ test('phone: nothing scrolls sideways on a solved example, an item with a plan, 
   expect(await sideways(page), 'the solved example').toBeLessThanOrEqual(0);
 
   await pasteRing(page);
-  await page.getByRole('button', { name: 'Quick currency check' }).click();
+  await page.getByRole('button', { name: 'Odds of one orb' }).click();
   await page.getByLabel('Mod to add').selectOption('Rings/ColdDamage');
   await expect(page.getByRole('heading', { name: 'Currency options' })).toBeVisible();
   expect(await sideways(page), 'the quick check').toBeLessThanOrEqual(0);
 
-  await page.getByRole('button', { name: 'Full plan to a target' }).click();
+  await page.getByRole('button', { name: 'Finish this item' }).click();
   await page.getByRole('button', { name: 'Copy my current mods' }).click();
   expect(await sideways(page), 'the plan form').toBeLessThanOrEqual(0);
 });
+
+// The rework's promise (docs/ui-design.md): one click on a ready craft, and the answer is there to read.
+test('a solved craft shows its cost in the first screen, and nothing has to be scrolled to see it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });
+  await page.getByRole('button', { name: /A caster Wand/ }).click();
+  const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
+  await expect(cost).toBeInViewport({ timeout: 60_000 });
+  // Beside the choices that made it, not under them.
+  await expect(page.getByRole('combobox', { name: /^Base/ }).first()).toBeInViewport();
+});
+
+test('phone: the bottom bar holds the cost and the first orb until the plan is on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });
+  await page.getByRole('button', { name: /A caster Wand/ }).click();
+  const see = page.getByRole('button', { name: 'See the plan' });
+  await expect(see).toBeInViewport({ timeout: 60_000 });
+  const bar = page.locator('[data-bar]');
+  await expect(bar).toContainText(/\d/);
+  await expect(bar).toContainText(/First: .+(Orb|bone|Essence)/);
+  await see.click();
+  await expect(page.getByText('Average cost')).toBeInViewport();
+  await expect(bar).toHaveCount(0);
+});
+
+test('an answer is marked once the choices change, and Update replaces it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });
+  await page.getByRole('button', { name: /A caster Wand/ }).click();
+  await expect(page.getByText('Average cost')).toBeVisible({ timeout: 60_000 });
+  const mark = page.getByText('for your previous choices');
+  await expect(mark).toHaveCount(0);
+  await page.getByRole('button', { name: /^Remove / }).first().click();
+  await expect(mark).toBeVisible();
+  await expect(page.getByText('Average cost')).toBeVisible();
+  await page.getByRole('button', { name: 'Update' }).first().click();
+  await expect(mark).toHaveCount(0, { timeout: 60_000 });
+});
+
+for (const width of [390, 320]) {
+  test(`phone ${width}: no tab scrolls sideways, solved`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });
+    await page.getByRole('button', { name: /A caster Wand/ }).click();
+    await expect(page.getByText('Average cost')).toBeVisible({ timeout: 60_000 });
+    expect(await sideways(page), 'Plan').toBeLessThanOrEqual(0);
+
+    await pasteRing(page, LIGHT_RING);
+    await page.getByRole('button', { name: 'Copy my current mods' }).click();
+    await page.getByRole('combobox', { name: /Add a target mod/i }).selectOption('Rings/ColdDamage');
+    await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
+    await expect(page.getByText('Average cost')).toBeVisible({ timeout: 60_000 });
+    expect(await sideways(page), 'I have an item').toBeLessThanOrEqual(0);
+
+    await page.getByRole('button', { name: 'Tablets' }).click();
+    await page.getByRole('button', { name: /^Add / }).first().click();
+    await page.getByRole('textbox', { name: /plain tablet/i }).fill('1');
+    await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
+    await expect(page.getByText(/Crafting it costs [≤≥]?\s*[\d.,]+/)).toBeVisible({ timeout: 60_000 });
+    expect(await sideways(page), 'Tablets').toBeLessThanOrEqual(0);
+  });
+}

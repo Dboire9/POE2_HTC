@@ -1718,13 +1718,38 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   `YourItemCard` / `ItemFullPlan` / `ItemResults`. **Where the Lab's hook is CALLED is load-bearing**:
   `EngineLab` never unmounts, so `useLabCraft` runs there and the Plan tab keeps its result while another
   tab is open — state moved into a component drawn only on the Plan tab would be dropped on every switch
-  (the Item tab has always lost its result that way). `useSolveRunner` replaced three copies of the
+  (the Item tab lost its result that way until 2026-12-22, when `useItemCraft` moved up beside it). `useSolveRunner` replaced three copies of the
   run-id guard (Lab, Item, Tablets): without a stamp per run, a superseded solve's `finally` clears
   `computing` while its replacement is still running. `useEngine` replaced three copies of the load.
   Two tests read component SOURCE by file name (`UserGuide.test.tsx`, `responsive.test.tsx`), so moving
   markup between files means updating them.
 
-- **"Play it out" is a button, and it replays the request on screen** (2026-09-24, `CostSpread.tsx`,
+- **The rework of 2026-12-22, and the three earlier choices it changed.** Measured on a solved three-modifier
+  craft before it: the first orb 1,606 px down on a desktop and 2,660 on a phone, about 92 controls and 22
+  numbers on screen, 71% of the text styles at 12 px or under, the main button's label at 2.91:1. The layout,
+  words and colours are in `ui-design.md`. What it changed on purpose, all the maintainer's call:
+  - "Play it out" runs by itself (next bullet).
+  - "Start from an item you buy instead" folds, its best saving on the closed line. It had been open since
+    2026-09-11, when it sat hidden behind the steps; the line now says what opening it is worth.
+  - The header's links sit in a menu, Discord and the guide left out of it. They had been one row of chips.
+
+- **An outdated answer is a comparison of requests, not a set of flags** (`outdated` in both craft hooks). The
+  fields are turned into the request they would send and compared with the one that was solved, so whatever
+  changes an answer marks it and nothing else does. Before, most edits on the Item tab dropped the answer and the
+  rest (item level, a target's tier) left it standing unmarked. Search effort is left out: a longer search of the
+  same craft is not another craft.
+
+- **The phone bar needs `IntersectionObserver` and stays away without it** (`workbench.tsx`), so a test in jsdom
+  never meets a second copy of the main button. `answerFirst` swaps two KEYED boxes: React moves them and keeps
+  the setup half in place, so a field being typed in keeps its focus when the first target lands.
+
+- **The play-out runs by itself after a quick exact answer** (2026-12-22, `spreadsItself` in `useLabCraft.ts`,
+  `runQuietly` in `useSolveRunner.ts`). It re-solves the craft first, so it starts only when the solve took 5 s or
+  less, only on an exact cost, and any solve the player starts replaces it. Only `replay` is taken from its answer:
+  the plan on screen stays the same object, so nothing typed or opened beside it is reset. Past 5 s the button
+  below stays.
+
+- **"Play it out" is a button there, and it replays the request on screen** (2026-09-24, `CostSpread.tsx`,
   `CraftToSell.tsx`). Every exact gear plan can be played now — the replay learned a Desecration's offer
   (three draws, the cheapest to finish kept, an Echoes reroll once above `rerollAbove` with the omen
   charged only then), Essences, the Perfect Essence and the Omen of Light — but a play-out spends its whole

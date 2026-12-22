@@ -11,22 +11,26 @@ import { getWorkspace, migrateWorkspace, renamedNote, setWorkspace, useField } f
  *
  * `blocked` is the sentence to show when the browser would not start the worker (see `WorkerBlockedNotice`).
  *
+ * `retry` loads again after a failure (`loadEngine` forgets a failed load, so it really asks again).
+ *
  * `onLoad` runs once the engine is there (the gear tabs default their base from it). Pass a STABLE
  * function: the load re-runs when it changes.
  */
-export function useEngine(onLoad?: (eng: Engine) => void): { readonly engine: Engine | null; readonly loadErr: string | null; readonly blocked: string | null } {
+export function useEngine(onLoad?: (eng: Engine) => void): { readonly engine: Engine | null; readonly loadErr: string | null; readonly blocked: string | null; readonly retry: () => void } {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   // Started here, once, rather than in the effect: the browser may refuse the worker outright (Google
   // Translate's proxy), and the first render can then say so up front instead of at Compute. `prewarm` is
   // idempotent, so a double-invoked initializer is harmless.
   const [blocked] = useState<string | null>(() => { prewarm(); return workerBlocked()?.message ?? null; });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => { setLoadErr(null); setAttempt((n) => n + 1); }, []);
   useEffect(() => {
     loadEngine()
       .then((eng) => { setEngine(eng); onLoad?.(eng); })
       .catch((e: unknown) => setLoadErr(e instanceof Error ? e.message : String(e)));
-  }, [onLoad]);
-  return { engine, loadErr, blocked };
+  }, [onLoad, attempt]);
+  return { engine, loadErr, blocked, retry };
 }
 
 /**

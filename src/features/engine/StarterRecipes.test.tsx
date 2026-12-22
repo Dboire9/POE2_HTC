@@ -31,7 +31,8 @@ import { holdsEverySlot } from '../../lib/craftAlong';
 
 const solveSpy = vi.mocked(runSolve);
 /** The Lab requests sent so far, oldest first. */
-const labRequests = () => solveSpy.mock.calls.map((c) => c[1]).filter((r) => r.kind === 'lab');
+// The solves the player asked for: not the play-out that follows an answer by itself.
+const labRequests = () => solveSpy.mock.calls.map((c) => c[1]).filter((r) => r.kind === 'lab').filter((r) => !r.playOut);
 const engine = (): Engine => shipped.eng as Engine;
 
 beforeEach(() => { solveSpy.mockClear(); });
@@ -68,8 +69,8 @@ function expectNoMarket() {
   expect(text).not.toMatch(/\d\s?(ex|chaos|div)\b/);
   expect(document.body.innerHTML).not.toMatch(/exalt-equivalents/);
   for (const gone of [
-    'True expected cost', 'Play it out', 'What a craft can cost', 'Buy it ready-made',
-    'Start from an item you buy instead', 'Step-by-step routes', 'Your options — likeliest first',
+    'Average cost', 'Play it out', 'What a craft can cost', 'Buy it ready-made',
+    'Start from an item you buy instead', 'Fixed step lists', 'Your options — likeliest first',
     'Optimal policy, as text', 'Search on trade',
   ]) expect(screen.queryByText(new RegExp(gone, 'i')), gone).toBeNull();
   expect(screen.queryByRole('img', { name: 'Optimal crafting policy graph' })).toBeNull();
@@ -252,7 +253,7 @@ describe('a starter recipe, loaded', () => {
     expect(exaltFields()).toEqual([null, null]);
 
     await user.click(sw().getByRole('button', { name: 'Priced on the trade market' }));
-    expect(await screen.findByText('True expected cost')).toBeInTheDocument();
+    expect(await screen.findByText('Average cost')).toBeInTheDocument();
     for (const f of exaltFields()) expect(f).toBeInTheDocument();
     const [found, trade] = labRequests();
     if (found?.kind !== 'lab' || trade?.kind !== 'lab') throw new Error('not lab requests');
@@ -286,7 +287,7 @@ describe('a starter recipe, loaded', () => {
     expect(screen.getByText('What you’ll use').closest('.bg-card')!.contains(note())).toBe(true);
 
     await user.click(within(screen.getByRole('group', { name: 'How this craft is planned' })).getByRole('button', { name: 'Priced on the trade market' }));
-    const card = (await screen.findByText('True expected cost')).closest('.bg-card')!;
+    const card = (await screen.findByText('Average cost')).closest('.bg-card')!;
     expect(card.querySelector('[data-note="estimated-odds"]')).toHaveTextContent('odds estimated');
   });
 
@@ -296,7 +297,7 @@ describe('a starter recipe, loaded', () => {
     await typeLevel(user, 16);
     await user.click(recipeButton(easyBow));
     await screen.findByRole('list', { name: 'What you’ll use' });
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(labRequests()).toHaveLength(2));
     expect(labRequests()[1]!.kind === 'lab' && labRequests()[1]!.priceBasis).toBe('found');
     const [first, again] = labRequests();
@@ -321,7 +322,7 @@ describe('a starter recipe, loaded', () => {
     await screen.findByRole('list', { name: 'What you’ll use' });
     await user.click(screen.getByRole('button', { name: /^Reset$/ }));
     await user.click(screen.getAllByRole('button', { name: /^Add / })[0]!);
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(labRequests()).toHaveLength(2));
     const byHand = labRequests()[1]!;
     expect(byHand.kind === 'lab' && byHand.priceBasis).toBeUndefined();

@@ -34,9 +34,9 @@ export const RunPlanView: React.FC<{
       <p className="text-sm">
         {best ? (
           <>
-            Craft <strong className="text-emerald-400">{tablets(best.crafts)}</strong> and you come out ahead{' '}
+            Craft <strong className="text-good">{tablets(best.crafts)}</strong> and you come out ahead{' '}
             <strong>{pct(best.ahead)}</strong> of the time — about{' '}
-            <strong className="tabular-nums text-emerald-400">{fmt(best.profit)}</strong> over the run. Have about{' '}
+            <strong className="tabular-nums text-good">{fmt(best.profit)}</strong> over the run. Have about{' '}
             <strong className="tabular-nums">{fmt(best.bankroll)}</strong> on hand{' '}
             <InfoTip label="Why that much on hand">
               The deepest a run that long goes before its sales pay you back, 9 times in 10.
@@ -45,7 +45,7 @@ export const RunPlanView: React.FC<{
         ) : perCraft > 0 ? (
           <>Pays on average, but no run up to 500 {many} comes out ahead 9 times in 10: a gamble at any size.</>
         ) : (
-          <>No number of crafts turns this into a profit: each loses about <strong className="tabular-nums text-amber-400">{fmt(-perCraft)}</strong> on average.</>
+          <>No number of crafts turns this into a profit: each loses about <strong className="tabular-nums text-bad">{fmt(-perCraft)}</strong> on average.</>
         )}
       </p>
       <div className="overflow-x-auto">
@@ -60,10 +60,10 @@ export const RunPlanView: React.FC<{
           </thead>
           <tbody>
             {plan.rows.map((r) => (
-              <tr key={r.crafts} className={cn('border-t border-border/60', r === best && 'bg-emerald-500/10 font-semibold')}>
-                <td className="py-1">{r.crafts.toLocaleString('en')}{r === best && <span className="ml-1 text-[10px] font-semibold text-emerald-400">best</span>}</td>
+              <tr key={r.crafts} className={cn('border-t border-border/60', r === best && 'bg-good/10 font-semibold')}>
+                <td className="py-1">{r.crafts.toLocaleString('en')}{r === best && <span className="ml-1 text-xs font-semibold text-good">best</span>}</td>
                 <td className="py-1 text-right">{pct(r.ahead)}</td>
-                <td className={cn('py-1 text-right', r.profit >= 0 ? 'text-emerald-400' : 'text-amber-400')}>
+                <td className={cn('py-1 text-right', r.profit >= 0 ? 'text-good' : 'text-bad')}>
                   {r.profit >= 0 ? '+' : '−'}{fmt(Math.abs(r.profit))}
                 </td>
                 <td className="py-1 text-right">{fmt(r.bankroll)}</td>

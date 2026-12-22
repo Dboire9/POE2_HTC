@@ -25,7 +25,7 @@ import { InfoTip } from '../../components/ui/info-tip';
  *  - **State the obvious.** A bare start IS the baseline, so there is nothing to compare and the row
  *    does not appear — which is also what silences it on the Lab tab, where every craft starts bare.
  *
- * Its figure is written in the unit of the True expected cost it sits under. Formatted on its own it
+ * Its figure is written in the unit of the Average cost it sits under. Formatted on its own it
  * took whichever unit suited the smaller number, so a player read "saves 3,321 chaos" one line below
  * "1,733 div" — the side-by-side conversion `pickUnit` exists to spare them.
  */
@@ -42,7 +42,7 @@ export const ItemWorth: React.FC<{ markov: EngineMarkovResult; rates?: Rates }> 
   const unit = pickUnit(markov.expectedCost, rates); // the headline's own choice, via formatBoundedCost
   return (
     // One line: the share and the saving on screen, the why behind the ⓘ (2026-12-15).
-    <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+    <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
       {worth > 0 ? (
         <>
           <strong className="text-foreground">

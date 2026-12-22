@@ -31,7 +31,7 @@ const MethodResult: React.FC<{
   stale: boolean;
 }> = ({ result, first, rates, budget, sale, stale }) => {
   const staleLine = stale && (
-    <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
+    <p className="text-xs font-medium text-bad">
       Rules changed since this check — check again.
     </p>
   );
@@ -77,7 +77,7 @@ const MethodResult: React.FC<{
           <span className="text-muted-foreground">
             Best plan <span className="tabular-nums">{formatBoundedCost(r.best.bound, r.best.cost, rates)}</span>
           </span>
-          <span data-chip="bound" className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-[11px] text-amber-700 dark:text-amber-300">
+          <span data-chip="bound" className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-xs text-info">
             <span>bound · no gap</span>
             <InfoTip label="Why no gap" className="-my-[5px]">
               The best plan here is only a bound ({formatBoundedCost(r.best.bound, r.best.cost, rates)}), so the gap
@@ -134,7 +134,7 @@ const MethodResult: React.FC<{
         </section>
       )}
       {r.notes.length > 0 && (
-        <ul className="space-y-1 text-[11px] text-muted-foreground">
+        <ul className="space-y-1 text-xs text-muted-foreground">
           {r.notes.map((n) => <li key={n}>{n}</li>)}
         </ul>
       )}

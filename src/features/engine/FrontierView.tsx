@@ -1,6 +1,7 @@
 import React from 'react';
 import PriceBasisNote from './PriceBasisNote';
-import EstimatedOddsNote, { NoteChip, oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
+import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
+import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import type { EnginePriceBasis } from '../../lib/engine';
 import { Card } from '../../components/ui/card';
@@ -35,10 +36,10 @@ const FrontierView: React.FC<{
       <h2 className="text-lg font-bold">{heading}</h2>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {result.truncated && (
-          <NoteChip text="stopped early" tip="Why the search stopped early" tone="warn">
+          <Chip text="stopped early" tip="Why the search stopped early" tone="info">
             A search cap stopped it before it tried every plan, so there may be more. Raise <strong>Search
             effort</strong> for more.
-          </NoteChip>
+          </Chip>
         )}
         {/* The orb-strength claim used to be a Badge of its own, chosen from a four-way `currencyDepth`
             that said which strengths the search had settled for. Every craft searches all of them now,
@@ -75,18 +76,18 @@ const FrontierView: React.FC<{
             search that RAN and found nothing — the Item tab passes one on every render, so while the
             hint came first, its "needs more mods than fit, or a tier gated above the item level" was
             shown over the planner's own sentence and a declined craft could never say why. A player
-            reported exactly that: two Alloys on a Magic Sceptre, 1,733 div of true expected cost
+            reported exactly that: two Alloys on a Magic Sceptre, 1,733 div of average cost
             above, and below it a heading claiming every path had scored 0% when none had been scored.
 
-            So the declined state gets its own heading, and points at the true expected cost — which
+            So the declined state gets its own heading, and points at the average cost — which
             is solved a different way, is not limited to fixed routes, and on that craft had already
             answered. "If it shows a number" keeps the pointer true on a craft the model refused too. */}
         {result.reason ? (
           <>
-            <p className="font-medium text-foreground">No step-by-step route for this craft.</p>
+            <p className="font-medium text-foreground">No fixed step list for this craft.</p>
             <p>{result.reason}</p>
             <p>
-              <span>If the <strong>true expected cost</strong> above shows a number, the craft is reachable. </span>
+              <span>If the <strong>average cost</strong> above shows a number, the craft is reachable. </span>
               <InfoTip label="Why the true cost differs">
                 It is worked out a different way and isn’t limited to fixed routes.
               </InfoTip>
@@ -126,7 +127,7 @@ const FrontierView: React.FC<{
                   policy forbidden to repair, and one no player follows: nobody bins an item six steps
                   in holding five of their six mods, they annul the bad one. On a 6-mod T1 Wand that
                   division produced 6.1 billion divine, 99.3% of it one Perfect Transmutation Orb
-                  charged 260 billion times. `True expected cost` answers the same question under
+                  charged 260 billion times. `Average cost` answers the same question under
                   optimal play, and it already has "bin it and start again" among its actions
                   (`restartCost`), so wherever restarting really is best it agrees — and where it is
                   not, it comes back orders of magnitude lower. There is nothing the total could add.
@@ -138,7 +139,7 @@ const FrontierView: React.FC<{
                   written as "1 in 260 billion". */}
               <div>
                 <div className="text-2xl font-bold tabular-nums text-primary">{formatChance(plan.probability)}</div>
-                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">chance per attempt</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">chance per attempt</div>
               </div>
               {/* Real money either way, and with the total gone this is the frontier's cost axis: a
                   plan reaching for Perfect orbs costs more per run and lands more often. */}
@@ -146,7 +147,7 @@ const FrontierView: React.FC<{
                 <div className="text-2xl font-bold tabular-nums" title={exactExalts(plan.perAttempt)}>
                   {formatIn(unitPerAttempt, plan.perAttempt)}
                 </div>
-                <div className="text-[11px] uppercase tracking-wider text-muted-foreground">what one run costs</div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">what one run costs</div>
               </div>
               <div className="flex-1" />
               {/* The only claim left that a reader can check against the numbers beside it. "cheapest"

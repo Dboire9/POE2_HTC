@@ -14,6 +14,9 @@
 
 import type { EngineMarkovResult, EnginePolicyEdge, EnginePolicyNode, PolicyMod } from './engineTypes.ts';
 
+/** The label of the move that bins the item for a fresh base (engineMap's `actionLabel`). */
+export const START_OVER = 'Start over with a new base';
+
 export interface MainLineStep {
   /** The state you are in when you take this action. */
   readonly node: EnginePolicyNode;
@@ -270,4 +273,53 @@ function toGoal(
     if (delta < 1e-12) break;
   }
   return g;
+}
+
+/**
+ * What the plan does after an outcome this step was not played for.
+ *
+ * `again`: the item is as good as before, or the plan plays the same orb on it. `restart`: it goes in the
+ * bin for a new base. `then`: another move first, named by its `actionLabel`. `done`: the item is finished
+ * outright, sooner than the line.
+ */
+export interface Miss {
+  readonly kind: 'again' | 'restart' | 'then' | 'done';
+  readonly action?: string;
+  readonly prob: number;
+}
+
+/**
+ * Where every other outcome of a step leads, by what the player does next, likeliest first.
+ *
+ * Read off the plan's own edges, so it says what the plan plays and nothing else. Outcomes that lead to the
+ * same next move are one miss: which junk landed is not something the player has to tell apart.
+ */
+export function missesOf(result: EngineMarkovResult, steps: readonly MainLineStep[]): readonly (readonly Miss[])[] {
+  const byKey = new Map(result.nodes.map((n) => [n.key, n]));
+  const start = result.nodes.find((n) => n.isStart);
+  const out = new Map<string, EnginePolicyEdge[]>();
+  for (const e of result.edges) {
+    const list = out.get(e.from);
+    if (list) list.push(e); else out.set(e.from, [e]);
+  }
+  return steps.map((s) => {
+    const grouped = new Map<string, { kind: Miss['kind']; action?: string; prob: number }>();
+    for (const e of out.get(s.node.key) ?? []) {
+      const to = byKey.get(e.to);
+      if (!to || to.key === s.next.key) continue;
+      const miss = missOf(s, to, start);
+      const id = `${miss.kind}|${miss.action ?? ''}`;
+      const seen = grouped.get(id);
+      if (seen) seen.prob += e.prob; else grouped.set(id, { ...miss, prob: e.prob });
+    }
+    return [...grouped.values()].sort((a, b) => b.prob - a.prob);
+  });
+}
+
+function missOf(s: MainLineStep, to: EnginePolicyNode, start: EnginePolicyNode | undefined): Omit<Miss, 'prob'> {
+  if (to.isGoal) return { kind: 'done' };
+  if (to.key === s.node.key) return { kind: 'again' };
+  if ((start && isRestart(to, start)) || to.action === START_OVER) return { kind: 'restart' };
+  if (to.action === undefined) return { kind: 'again' };
+  return to.action === s.action ? { kind: 'again' } : { kind: 'then', action: to.action };
 }

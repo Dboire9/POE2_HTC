@@ -65,9 +65,9 @@ describe('the header actions survive a narrow screen', () => {
     for (const label of [
       'Rate the app', 'What do you want next?', 'Report a problem', 'Join the Discord community', 'Support the project',
     ]) {
-      expect(app).toContain(`aria-label="${label}"`);
+      expect(app).toMatch(new RegExp(`(?:aria-label="|label: ')${label.replace('?', '\\?')}`));
     }
-    expect(app).toContain('aria-hidden="true"');
+    expect(readFileSync('src/components/HeaderMenu.tsx', 'utf8')).toContain('aria-hidden="true"');
   });
 });
 

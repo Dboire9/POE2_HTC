@@ -41,7 +41,7 @@ const Row: React.FC<{ mod: TabletMod; picked: boolean; reason: string | undefine
       <span
         aria-hidden="true"
         className={cn(
-          'mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border text-[10px] leading-none',
+          'mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border text-xs leading-none',
           picked ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
         )}
       >
@@ -122,7 +122,7 @@ export const TabletModPicker: React.FC<{
             if (!m) return null;
             return (
               <span key={id} className="inline-flex max-w-full items-center gap-1 rounded-full border border-primary/40 bg-primary/10 py-0.5 pl-1.5 pr-1">
-                <Badge variant={m.side === 'prefix' ? 'default' : 'secondary'} className="px-1 text-[10px]">
+                <Badge variant={m.side === 'prefix' ? 'default' : 'secondary'} className="px-1 text-xs">
                   {m.side === 'prefix' ? 'P' : 'S'}
                 </Badge>
                 <span className="truncate">{m.text}</span>

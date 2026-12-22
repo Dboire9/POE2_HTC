@@ -3,7 +3,7 @@ import { Card } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import type { EngineAlternative, EngineAlternatives, EngineSlot } from '../../lib/engine';
 import { InfoTip } from '../../components/ui/info-tip';
-import { NoteChip } from './EstimatedOddsNote';
+import { Chip } from '../../components/ui/chip';
 import { exactExalts, formatChance, formatIn, formatOdds, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 
 /**
@@ -40,19 +40,19 @@ const Slot: React.FC<{ slot: EngineSlot }> = ({ slot }) => {
   if (slot.kind === 'swapped') {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-xs"
+        className="inline-flex items-center gap-1 rounded border border-info/50 bg-info/10 px-1.5 py-0.5 text-xs"
         title={`Swapped: “${slot.fromText}” → “${slot.text}” (same family — a far commoner roll)`}
       >
-        <span className="text-amber-600 dark:text-amber-400">⇄</span>
+        <span className="text-info">⇄</span>
         <span>{slot.text}</span>
-        <span className="font-mono text-[10px] text-muted-foreground">{slot.tierLabel}</span>
+        <span className="font-mono text-xs text-muted-foreground">{slot.tierLabel}</span>
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded border border-border/60 px-1.5 py-0.5 text-xs">
       <span>{slot.text}</span>
-      <span className="font-mono text-[10px] text-muted-foreground">{slot.tierLabel}</span>
+      <span className="font-mono text-xs text-muted-foreground">{slot.tierLabel}</span>
     </span>
   );
 };
@@ -61,21 +61,21 @@ const Row: React.FC<{ alt: EngineAlternative; budget: number; best: boolean; uni
   const [open, setOpen] = useState(false);
   const changed = alt.dropped + alt.swapped;
   return (
-    <Card className={`p-3 space-y-2 ${alt.isTarget ? 'ring-2 ring-primary/40' : best ? 'ring-2 ring-emerald-500/50' : ''}`}>
+    <Card className={`p-3 space-y-2 ${alt.isTarget ? 'ring-2 ring-primary/40' : best ? 'ring-2 ring-good/50' : ''}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="w-24 shrink-0">
           <div className="text-xl font-bold tabular-nums text-primary">
             {/* Incommensurable prices leave a bracket rather than a point — say so instead of picking one. */}
             {alt.exact ? fmtPct(alt.inBudget) : `${fmtPct(alt.inBudget)}–${fmtPct(alt.inBudgetMax)}`}
           </div>
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">in budget</div>
+          <div className="text-xs uppercase tracking-wider text-muted-foreground">in budget</div>
         </div>
         {/* Bar is the odds, so the eye can scan for where the craft becomes realistic. */}
         <div className="hidden sm:block w-24 shrink-0">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
             <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(1, alt.inBudget * 100)}%` }} />
           </div>
-          <div className="mt-1 text-[10px] text-muted-foreground tabular-nums">
+          <div className="mt-1 text-xs text-muted-foreground tabular-nums">
             {(alt.valueRetained * 100).toFixed(0)}% of the value
           </div>
         </div>
@@ -88,7 +88,7 @@ const Row: React.FC<{ alt: EngineAlternative; budget: number; best: boolean; uni
           {!alt.isTarget && changed === 0 && <Badge variant="secondary">lower tiers</Badge>}
           <button
             onClick={() => setOpen((o) => !o)}
-            className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-expanded={open}
             title="Show the cheapest way to reach this item"
           >
@@ -112,7 +112,7 @@ const Row: React.FC<{ alt: EngineAlternative; budget: number; best: boolean; uni
               and buying a fresh base after every miss — and an attempt count that was exactly `1/p`,
               the chance restated. Neither is a number to act on. What is left says what one clean run
               of this sequence does, next to the in-budget odds that are this panel's whole point. */}
-          <li className="pt-1 text-[11px] text-muted-foreground">
+          <li className="pt-1 text-xs text-muted-foreground">
             {alt.plan.probability > 0 && (
               <>One clean run lands {formatChance(alt.plan.probability)} and costs{' '}
                 <span title={exactExalts(alt.plan.perAttempt)}>{formatIn(unit, alt.plan.perAttempt)}</span>
@@ -182,16 +182,16 @@ const AlternativesView: React.FC<{
         </h2>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {held && (
-            <NoteChip text="one run" tip="Why one run">
+            <Chip text="one run" tip="Why one run">
               Your fractured base can’t be bought again, so each row is the chance that a single run of its plan
               lands. A miss can often be repaired, which makes the real chance higher.
-            </NoteChip>
+            </Chip>
           )}
           {alts.truncated && (
-            <NoteChip text="stopped early" tip="Why the search stopped early" tone="warn">
+            <Chip text="stopped early" tip="Why the search stopped early" tone="info">
               The node cap stopped the search early — farther alternatives may exist. The ends of this list are
               solid; the middle is sampled.
-            </NoteChip>
+            </Chip>
           )}
           <span>checked {alts.nodesEvaluated.toLocaleString('en')} items</span>
         </div>

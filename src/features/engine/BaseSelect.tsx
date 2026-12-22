@@ -149,7 +149,7 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
  * Says so, before anything is computed, when the picked base's odds rest on estimated weights: a player
  * choosing a base should know. Each tab draws it inside the picker's row as a line of its own (`basis-full`)
  * right before the runes, so it sits under the base's fields: that row also holds the runes, the effort and
- * the buttons, and placed last in it the line ended up below "Find plans", off the first screen.
+ * the buttons, and placed last in it the line ended up below "Find the cheapest craft", off the first screen.
  * The flag is the same tag EstimatedOddsNote reads under every cost (`listBases`, `oddsEstimated`).
  *
  * A chip with the sentence in its ⓘ (the text rule in CLAUDE.md, 2026-12-15): a disclosure shrinks, it is
@@ -157,8 +157,8 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
  */
 export const BaseOddsHint: React.FC<{ readonly bases: readonly EngineBase[]; readonly value: string }> = ({ bases, value }) =>
   bases.find((b) => b.id === value)?.oddsEstimated ? (
-    <p data-note="base-estimated" className="basis-full -my-2 flex text-[11px]">
-      <span className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-amber-700 dark:text-amber-300">
+    <p data-note="base-estimated" className="basis-full -my-2 flex text-xs">
+      <span className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-info">
         <span>odds estimated</span>
         <InfoTip label="Why the odds are estimated" className="-my-[5px]">
           Odds on this base are estimated: poe2db has not published all of its modifier weights for this game

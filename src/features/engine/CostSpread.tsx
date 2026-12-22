@@ -48,7 +48,7 @@ export const SpreadLines: React.FC<{
       </p>
     )}
     <RiskChart percentiles={spread} mean={mean} salePrice={sale} fmt={fmt} />
-    <p className="text-[11px] text-muted-foreground">
+    <p className="text-xs text-muted-foreground">
       {runs.toLocaleString('en')} crafts played out, following {following}
       {runs < 500 ? ' — a long craft, so a rough read' : ''}
       {first > 0 ? `; each counts the ${fmt(first)} base it starts from` : ''}.

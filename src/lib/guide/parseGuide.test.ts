@@ -67,7 +67,7 @@ describe('anchors match what the guide already links to', () => {
   it.each([
     ['Getting started', 'getting-started'],
     ['Your options — the plan cards', 'your-options--the-plan-cards'],
-    ["True expected cost — and why it's lower", 'true-expected-cost--and-why-its-lower'],
+    ["Average cost — and why it's lower", 'average-cost--and-why-its-lower'],
     ['1. Pick a base and item level', '1-pick-a-base-and-item-level'],
   ])('slugs %s', (text, expected) => {
     expect(slug(text)).toBe(expected);

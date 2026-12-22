@@ -31,7 +31,7 @@ vi.mock('../../lib/engine', async (orig) => ({
 
 import AppUpdatedNotice from './AppUpdatedNotice';
 import EngineLab from './EngineLab';
-import ItemActions from './ItemActions';
+import { ItemActions } from '../../test/shells';
 import { AppUpdated } from '../../lib/engineClient';
 
 afterEach(() => { vi.unstubAllGlobals(); mocks.solve.mockReset(); });
@@ -63,7 +63,7 @@ describe('EngineLab — a solve that fails because the site moved on', () => {
     render(<EngineLab />);
     await screen.findByPlaceholderText(/Search modifiers to add as targets/i);
     await user.click(screen.getByRole('button', { name: /Add Normal Prefix/i }));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/updated since you opened this tab/i)).toBeInTheDocument();
     expect(screen.queryByText(/can’t build this target/i)).toBeNull();
   });
@@ -75,7 +75,7 @@ describe('EngineLab — a solve that fails because the site moved on', () => {
     render(<EngineLab />);
     await screen.findByPlaceholderText(/Search modifiers to add as targets/i);
     await user.click(screen.getByRole('button', { name: /Add Normal Prefix/i }));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/can’t build this target/i)).toBeInTheDocument();
     expect(screen.queryByText(/updated since you opened this tab/i)).toBeNull();
   });
@@ -88,9 +88,9 @@ describe('ItemActions — a solve that fails because the site moved on', () => {
     const user = userEvent.setup();
     render(<ItemActions />);
     await screen.findByPlaceholderText(/Search modifiers to add to your item/i);
-    await user.click(screen.getByRole('button', { name: /Full plan to a target/i }));
+    await user.click(screen.getByRole('button', { name: /Finish this item/i }));
     await user.selectOptions(screen.getByRole('combobox', { name: /Add a target mod/i }), 'np');
-    await user.click(screen.getByRole('button', { name: /Compute plan/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/updated since you opened this tab/i)).toBeInTheDocument();
   });
 });

@@ -141,7 +141,7 @@ describe('AlternativesView — the empty frontier', () => {
 // ── The rows carry the same two figures as the plan cards ────────────────────
 // This footer used to read "≈ N attempts · X expected". Both were retired from the cards for reasons
 // that apply here unchanged: `expected` prices binning the item and buying a fresh base after every
-// miss (a policy True expected cost already beats), and the attempt count was exactly `1/p` — the
+// miss (a policy Average cost already beats), and the attempt count was exactly `1/p` — the
 // chance beside it, restated.
 describe('AlternativesView — what an expanded plan may claim', () => {
   const rates = { chaos: 33.39, divine: 364.2 };

@@ -49,10 +49,10 @@ const LeagueNotice: React.FC<{ readonly notice?: LeagueNoticeData }> = ({ notice
     setHidden(true);
   };
   return (
-    <div role="status" className="flex items-start justify-between gap-3 rounded-md border border-sky-500/40 bg-sky-500/5 px-3 py-2 text-sm">
+    <div role="status" className="flex items-start justify-between gap-3 rounded-md border border-info/40 bg-info/5 px-3 py-2 text-sm">
       <p>
         {notice.badge && (
-          <span className="mr-2 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+          <span className="mr-2 rounded bg-good/15 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-good">
             {notice.badge}
           </span>
         )}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { InfoTip } from '../../components/ui/info-tip';
+import { Chip } from '../../components/ui/chip';
 import { cn } from '../../lib/utils';
 import { assumedWeightsFor, attributePickFor } from '../../../packages/engine/src/assumedWeights.ts';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
@@ -25,33 +25,6 @@ const oneLine = (data: PatchData, id: string): string => (data.mods.get(id)?.tex
 /** "A", "A and B", "A, B and C". */
 const listOf = (items: readonly string[]): string =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-
-/**
- * A disclosure as a chip of one to three words beside the number it qualifies, with the full sentence in
- * its ⓘ (CLAUDE.md, the text rule of 2026-12-15: a disclosure shrinks, never disappears). `warn` is amber,
- * for a number that is not exact; `strong` is the same, bold, for one that means nothing yet.
- */
-export const NoteChip: React.FC<{
-  text: string;
-  /** The ⓘ's accessible name: tests and screen readers find the sentence by it. */
-  tip: string;
-  tone?: 'muted' | 'warn' | 'strong';
-  className?: string;
-  children: React.ReactNode;
-} & React.HTMLAttributes<HTMLSpanElement>> = ({ text, tip, tone = 'muted', className, children, ...rest }) => (
-  <span
-    {...rest}
-    className={cn(
-      'inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] font-normal normal-case tracking-normal tabular-nums whitespace-nowrap',
-      tone === 'muted' ? 'border-border text-muted-foreground' : 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300',
-      tone === 'strong' && 'font-semibold',
-      className,
-    )}
-  >
-    <span>{text}</span>
-    <InfoTip label={tip} className="-my-[5px]">{children}</InfoTip>
-  </span>
-);
 
 /**
  * Says so when the odds of a craft rest on weights poe2db had not published for this patch.
@@ -95,19 +68,19 @@ const EstimatedOddsNote: React.FC<{ odds: OddsSubject; className?: string; what?
   const meaningless = w.unknownTargets.length > 0;
 
   return (
-    <NoteChip
+    <Chip
       data-note="estimated-odds"
       text={meaningless ? `${what === 'cost' ? 'cost' : 'odds'} not meaningful` : 'odds estimated'}
       tip="About these odds"
-      tone={meaningless ? 'strong' : 'warn'}
-      {...(className ? { className } : {})}
+      tone={meaningless ? 'bad' : 'info'}
+      className={cn(meaningless && 'font-semibold', className)}
     >
       {meaningless && <p><strong>{unknownLine}</strong></p>}
       {w.poolAssumed && <p>{poolLine}</p>}
       {attributes > 0 && (
         <p>An Essence of the Infinite gives one of {attributes} attributes here, at random. The app counts each as equally likely.</p>
       )}
-    </NoteChip>
+    </Chip>
   );
 };
 

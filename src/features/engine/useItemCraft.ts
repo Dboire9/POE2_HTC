@@ -16,6 +16,7 @@ import { useDefaultBase, useEngine } from './useEngine';
 import { useSolveRunner } from './useSolveRunner';
 import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
+import { spreadsItself } from './useLabCraft';
 
 /** Rarity → per-side slot cap (magic = 1 prefix + 1 suffix, rare = 3 + 3). */
 export const CAP: Record<'magic' | 'rare', number> = { magic: 1, rare: 3 };
@@ -36,15 +37,13 @@ interface ItemRun {
 /**
  * Everything the Item tab knows and does: the item you hold, the target, the solve and its result.
  *
- * Called by `ItemActions`, which unmounts whenever another tab is picked, so a result here does not
- * survive a tab switch — the item and target do, because they live in the workspace store.
+ * Called by `EngineLab`, which never unmounts, so a solve and its result survive a look at another tab
+ * (it was called by the tab itself until 2026-12-22, and a switch killed both).
  */
 export function useItemCraft() {
-  const { engine, loadErr } = useEngine(useDefaultBase('item'));
+  const { engine, loadErr, retry } = useEngine(useDefaultBase('item'));
 
-  // In the shared workspace store, not local state: this component is UNMOUNTED whenever the user
-  // switches to the plan tab (EngineLab renders it conditionally), which used to throw away the whole
-  // item they had built. `useField` keeps useState's signature, so nothing below changes.
+  // In the shared workspace store, not local state, so the item is saved and travels in a share link.
   const [baseId, setBaseId] = useField('item', 'baseId');
   const [level, setLevel] = useField('item', 'level');
   const [rarity, setRarity] = useField('item', 'rarity');
@@ -156,8 +155,6 @@ export function useItemCraft() {
   useEffect(() => {
     setPrefixes((p) => p.slice(0, CAP[rarity]));
     setSuffixes((s) => s.slice(0, CAP[rarity]));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPlan(null); setPlanErr(null);
   }, [rarity, setPrefixes, setSuffixes]);
 
   const onItem = useMemo(() => new Set([...prefixes, ...suffixes].map((m) => m.modId)), [prefixes, suffixes]);
@@ -180,7 +177,6 @@ export function useItemCraft() {
     const set = (l: readonly ItemModInput[]) => l.map((x) => (x.modId === modId ? { ...x, fractured: on } : x));
     setPrefixes(set);
     setSuffixes(set);
-    setPlan(null);
   };
   const desecratedIds = useMemo(
     () => new Set([...prefixes, ...suffixes].filter((m) => m.desecrated).map((m) => m.modId)),
@@ -200,7 +196,6 @@ export function useItemCraft() {
       x.modId === modId ? { ...x, desecrated: on } : { ...x, desecrated: false }));
     setPrefixes(set);
     setSuffixes(set);
-    setPlan(null);
   };
   const occupiedFamilies = useMemo(() => {
     const s = new Set<string>();
@@ -248,7 +243,6 @@ export function useItemCraft() {
     const set = (l: readonly ItemModInput[]) => l.map((x) => (x.modId === modId ? { ...x, tierDisplay } : x));
     setPrefixes(set);
     setSuffixes(set);
-    setPlan(null);
   };
 
   const filtered = useMemo(() => {
@@ -301,7 +295,7 @@ export function useItemCraft() {
 
   const item: ExistingItem = { baseId, level, rarity, prefixes, suffixes, ...(runes.length ? { runes } : {}) };
   /**
-   * Why "Compute plan" is unavailable, or null when it isn't. Two conditions disabled the button and
+   * Why "Find the cheapest craft" is unavailable, or null when it isn't. Two conditions disabled the button and
    * only one of them said anything — with a Rare item and no targets picked it simply greyed out and
    * offered no reason at all. A disabled control that doesn't say what it wants is indistinguishable
    * from a broken one.
@@ -311,7 +305,7 @@ export function useItemCraft() {
     : null;
   /**
    * Did the true-cost model actually answer? ONE predicate, because two things hang off it and they
-   * must never disagree: the "No true expected cost" card renders when this is false, and the step
+   * must never disagree: the "No average cost" card renders when this is false, and the step
    * routes collapse behind a disclosure when it is true.
    *
    * When it answered, the step routes are a strictly worse model of the same craft — measured on the
@@ -343,14 +337,12 @@ export function useItemCraft() {
     if (spareBlock(side) !== null) return;
     setSpare(withSpare(spare, side, 1));
     setAddingTo(null);
-    setPlan(null);
   };
   const addTarget = (mod: EngineMod) => {
     if (blockFor(mod) !== null) return;
     const slot = addingTo;
     setTarget((t) => [...t, slot === null ? { modId: mod.id, tierDisplay: 1 } : { modId: mod.id, tierDisplay: 1, slot }]);
     setAddingTo(null);
-    setPlan(null);
   };
   /** Stamp a slot id on a lone target so a second candidate has something to join. */
   const startAlternative = (index: number) => {
@@ -369,7 +361,6 @@ export function useItemCraft() {
       return next.map((x) => (x.slot !== undefined && alone.get(x.slot) === 1
         ? { modId: x.modId, tierDisplay: x.tierDisplay } : x));
     });
-    setPlan(null);
   };
   /**
    * "Copy my current mods" — the target becomes what the item already is.
@@ -382,7 +373,6 @@ export function useItemCraft() {
    */
   const copyItemToTarget = () => {
     setTarget([...prefixes, ...suffixes].map((m) => ({ modId: m.modId, tierDisplay: m.tierDisplay })));
-    setPlan(null);
   };
   /**
    * Which of three things a target is, relative to the item you hold.
@@ -400,14 +390,12 @@ export function useItemCraft() {
 
   const patchTarget = (modId: string, tierDisplay: number) =>
     setTarget((t) => t.map((x) => (x.modId === modId ? { ...x, tierDisplay } : x)));
-  // A change to the target's free slots outdates the answer on screen, like every other target edit.
-  const clearPlan = () => setPlan(null);
-
   // Runs in a Web Worker: this is the multi-second solve (a 3-target craft takes ~3.9s), and running it
   // here would lock the page for its whole duration. The old `setTimeout(…, 0)` tried to let a spinner
   // paint first, but that is a race against the frame deadline and lost about half the time.
   const run = (job: ItemRun, playOut = false) => {
     setPlanErr(null); setStale(false); setTookMs(null);
+    let answer: EngineMarkovResult | null = null;
     runner.run(
       playOut ? { ...job.req, playOut: true } : job.req,
       {
@@ -417,6 +405,7 @@ export function useItemCraft() {
           // The honest expected cost + optimal-policy graph (push-forward MDP). Falls back silently to the
           // frontier alone when the target isn't MDP-modellable (perfect-essence / desecrate).
           setMarkov(res.markov);
+          answer = res.markov;
           setSolved(job);
         },
         onError: (e, appUpdated) => {
@@ -425,37 +414,50 @@ export function useItemCraft() {
           if (appUpdated) { setStale(true); return; }
           setPlanErr(e instanceof Error ? e.message : String(e));
         },
-        onSettled: (ms) => setTookMs(ms),
+        onSettled: (ms) => {
+          setTookMs(ms);
+          // The spread by itself, in the background — see `useLabCraft`, which does the same.
+          if (playOut || !spreadsItself(answer, ms)) return;
+          runner.runQuietly({ ...job.req, playOut: true }, (res) => {
+            if (res.kind !== 'item' || !res.markov) return;
+            const { replay, replayReason } = res.markov;
+            setMarkov((m) => (m === answer && m ? { ...m, ...(replay ? { replay } : {}), ...(replayReason ? { replayReason } : {}) } : m));
+          });
+        },
       },
     );
   };
 
+  const requestNow = (): SolveRequest => ({
+    kind: 'item', item, targets: target, effort: limitsFor(effort),
+    ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
+    ...(freeSlots > 0 ? { spare } : {}),
+  });
   const compute = () => {
     if (!engine || target.length === 0) return;
-    run({
-      req: {
-        kind: 'item', item, targets: target, effort: limitsFor(effort),
-        ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
-        ...(freeSlots > 0 ? { spare } : {}),
-      },
-      spare,
-      solvedFor: { baseId, targets: target },
-    });
+    run({ req: requestNow(), spare, solvedFor: { baseId, targets: target } });
   };
+  /**
+   * The answer on screen is for another item or target than the fields now hold — see `useLabCraft`. Until
+   * 2026-12-22 most edits dropped the answer and the rest (item level, a target's tier) left it unmarked.
+   */
+  const craftOf = (req: SolveRequest): string => JSON.stringify({ ...req, effort: undefined });
+  const outdated = solved !== null && plan !== null && craftOf(requestNow()) !== craftOf(solved.req);
 
   /** "Play it out": the craft on screen solved again and played out on real items — see `useLabCraft`. */
   const playOut = () => { if (solved) run(solved, true); };
 
   return {
-    engine, loadErr, rates, bases, baseId, changeBase, level, setLevel, rarity, setRarity, runes, setRunes,
+    engine, loadErr, retry, rates, bases, baseId, changeBase, level, setLevel, rarity, setRarity, runes, setRunes,
     category, prefixes, suffixes, search, setSearch, filtered, capOf, occupiedFamilies, addItemMod,
     itemMods, clearItem, fracturedIds, desecratedIds, heldTier, patchItemMod, toggleFractured,
     toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable,
     target, spare, setSpare, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
-    copyItemToTarget, targetState, patchTarget, clearPlan, targetSlots, excludedKeys, blockedBy,
+    copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, alongSig, planErr, stale, trueCostAnswered, showRoutes, setShowRoutes,
-    tookMs, computing: runner.computing, progress: runner.progress, cancel: runner.cancel, compute, playOut,
+    tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
+    compute, playOut, outdated, spreading: runner.quiet,
   };
 }
 

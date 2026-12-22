@@ -68,7 +68,7 @@ const RunePicker: React.FC<{
               type="checkbox"
               checked={value.includes(r.id)}
               onChange={() => toggle(r.id)}
-              className="h-4 w-4 accent-amber-500"
+              className="h-4 w-4 accent-primary"
             />
             <span>{r.name}</span>
             <span className="text-xs text-muted-foreground">— {shortEffectOf(r)}</span>

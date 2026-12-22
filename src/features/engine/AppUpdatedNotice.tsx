@@ -15,7 +15,7 @@ import { InfoTip } from '../../components/ui/info-tip';
  * Deliberately NOT styled as an error. Nothing broke; a newer version is waiting.
  */
 const AppUpdatedNotice: React.FC = () => (
-  <Card className="p-4 space-y-2 border-sky-500/50 bg-sky-500/5" role="alert">
+  <Card className="p-4 space-y-2 border-info/50 bg-info/5" role="alert">
     <p className="flex items-center gap-1.5 text-sm font-medium">
       <span>poe2htc was updated since you opened this tab</span>
       <InfoTip label="Why reload">

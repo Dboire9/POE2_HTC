@@ -105,7 +105,7 @@ const ReportProblem: React.FC<{ version: string; open: boolean; onClose: () => v
           Close
         </button>
       </div>
-      <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <span>Fill in the two lines, copy, paste. Nothing is sent from here.</span>
         <InfoTip label="Why the workspace link">
           The <strong>Workspace</strong> link reproduces the exact base, mods and tiers you are looking at, which is
@@ -117,7 +117,7 @@ const ReportProblem: React.FC<{ version: string; open: boolean; onClose: () => v
         value={body}
         rows={9}
         aria-label="Problem report — copy this and paste it into Discord or GitHub"
-        className="w-full rounded-md border border-input bg-background p-2 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-ring"
+        className="w-full rounded-md border border-input bg-background p-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
       />
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => void copy()} size="sm">Copy report</Button>
@@ -133,7 +133,7 @@ const ReportProblem: React.FC<{ version: string; open: boolean; onClose: () => v
         >
           Open a GitHub issue
         </a>
-        <span className="text-[11px] text-muted-foreground">— Discord needs no account.</span>
+        <span className="text-xs text-muted-foreground">— Discord needs no account.</span>
       </div>
     </Card>
   );

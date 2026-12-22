@@ -15,7 +15,7 @@ import { methodSig } from '../../lib/methodRules';
 import { FOCUS_RING } from './ui';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
-import { NoteChip } from './EstimatedOddsNote';
+import { Chip } from '../../components/ui/chip';
 import type { LabCraft } from './useLabCraft';
 
 /**
@@ -74,7 +74,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     ? <>This is <strong>{topLabel}</strong> already — the craft is beyond what the solver can settle.</>
     : <>Raise <strong>Search effort</strong> to let it finish.</>;
   // A bound is a chip beside the advice that settles it; what the bound means is behind its ⓘ.
-  const boundLine = 'flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-amber-700 dark:text-amber-300';
+  const boundLine = 'flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-info';
   const rates = engine ? priceBasis(engine).rates : undefined;
   // What the answers on screen were solved for — not what the pickers hold now — so the note about
   // estimated weights is about the craft it sits under.
@@ -105,12 +105,12 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
 
       {markov && !runErr && result && !(markov.applicable && markov.feasible) && markov.reason && (
         <Card className="p-4">
-          <p className="text-sm font-medium">{foundResult ? 'No plan from what drops for this craft' : 'No true expected cost for this craft'}</p>
+          <p className="text-sm font-medium">{foundResult ? 'No plan from what drops for this craft' : 'No average cost for this craft'}</p>
           <p className="text-sm text-muted-foreground mt-1">{markov.reason}</p>
         </Card>
       )}
 
-      {/* The true expected cost + policy route, the same model the Item tab uses. From a white base the
+      {/* The average cost + policy route, the same model the Item tab uses. From a white base the
           policy may also simply start over, which is why its number is believable here (see
           WHITE_BASE_COST in solve.ts). */}
       {markov && !runErr && markov.applicable && markov.feasible && !market && (
@@ -155,28 +155,28 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             // (markovBoneFree.ts): one the player can follow, so a real ceiling — but a different plan,
             // which the note has to say.
             <p className={boundLine}>
-              <NoteChip text="ceiling" tip="About this ceiling" tone="warn">
+              <Chip text="ceiling" tip="About this ceiling" tone="info">
                 Even starting from the best plan <strong>without Desecration</strong>, the solver ran out of
                 time before this craft settled with it. This is that plan’s exact cost, and a
                 {' '}<strong>ceiling</strong>: bones can only make the craft cheaper. The route below uses none.
-              </NoteChip>
+              </Chip>
               <span>Plan without Desecration — {boneAdvice}</span>
             </p>
           ) : markov.bound === 'upper' && (
             <p className={boundLine}>
-              <NoteChip text="ceiling" tip="About this ceiling" tone="warn">
+              <Chip text="ceiling" tip="About this ceiling" tone="info">
                 The solver stopped before this number settled, so it is a <strong>ceiling</strong> — the real
                 cost is at most this, and usually well under it. The route below is already the right shape.
-              </NoteChip>
+              </Chip>
               <span>{tightenAdvice}</span>
             </p>
           )}
           {markov.bound === 'lower' && (
             <p className={boundLine}>
-              <NoteChip text="floor" tip="About this floor" tone="warn">
+              <Chip text="floor" tip="About this floor" tone="info">
                 The solver stopped before this number settled, so it is a <strong>floor</strong> — the real
                 cost is at least this and may be higher.
-              </NoteChip>
+              </Chip>
               <span>{finishAdvice}</span>
             </p>
           )}
@@ -204,14 +204,14 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           oddsNoteAbove={Boolean(markov && !runErr && markov.applicable && markov.feasible)}
           priceBasis={engine ? priceBasis(engine) : undefined}
           // Behind the fold it is named as the button names it, as on the Item tab.
-          {...(foldRoutes ? { title: 'Step-by-step routes (per-plan view)' } : {})}
+          {...(foldRoutes ? { title: 'Fixed step lists (per-plan view)' } : {})}
           // Ordered most specific first: a wrong-but-plausible reason is worse than none, and the
           // generic tier-gate message was being shown for a craft that simply never reaches Rare.
           emptyHint={desecrationNeedsRare ? (
                 <p>
                   <span>A Desecration needs a <strong>Rare</strong>: add rollable mods until there are three, or
                     start from a Rare you hold. </span>
-                  <NoteChip text="possible in game" tip="Why a Rare">
+                  <Chip text="possible in game" tip="Why a Rare">
                     <p>
                       From scratch the item only becomes Rare after three mods (Transmutation → Augmentation →
                       Regal). This target has {normalTargets} rollable mod{normalTargets === 1 ? '' : 's'}, so the
@@ -222,7 +222,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                       item stays Rare), then Desecrate. The planner doesn’t search that yet — every step it builds
                       adds a mod you asked for, so it can’t propose filler.
                     </p>
-                  </NoteChip>
+                  </Chip>
                 </p>
               ) : excludedKeys.length > 0 ? (
                 <p>
@@ -243,7 +243,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                   <span>These routes can’t use the slot you left free. </span>
                   <InfoTip label="Why no route">
                     Every step in a route names the mod it adds, so none of them can be spent on “anything”. The
-                    {' '}<strong>true expected cost</strong> above is not restricted that way: if it came back with a
+                    {' '}<strong>average cost</strong> above is not restricted that way: if it came back with a
                     number, the craft is reachable even though no route here is.
                   </InfoTip>
                 </p>

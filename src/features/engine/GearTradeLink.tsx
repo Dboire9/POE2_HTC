@@ -49,7 +49,7 @@ export const GearTradeLink: React.FC<{
         : 'Opens the trade site: this class of item, every modifier at the tier asked of it or better, instant buyout, cheapest first'}
       className={cn('inline-flex items-center rounded border border-border px-1.5 py-0.5 text-xs whitespace-nowrap hover:border-primary/60 hover:text-foreground', FOCUS, className)}
     >
-      Search on trade{loose && <span aria-hidden="true" className="ml-1 text-amber-400">≈</span>}
+      Search on trade{loose && <span aria-hidden="true" className="ml-1 text-info">≈</span>}
     </a>
   );
   if (!loose) return link;

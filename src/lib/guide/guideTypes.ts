@@ -60,7 +60,7 @@ export class GuideParseError extends Error {
 
 /** GitHub's heading-slug rules, which is what the guide's own table of contents already links to:
  *  lowercase, drop everything that is not a word character/space/hyphen, then spaces to hyphens.
- *  Note `\s` and not `\s+` — the em dash in "True expected cost — and why it's lower" is dropped and
+ *  Note `\s` and not `\s+` — the em dash in "Average cost — and why it's lower" is dropped and
  *  its two flanking spaces each become a hyphen, which is the doubled hyphen GitHub produces. */
 export function slug(text: string): string {
   return text.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s/g, '-');

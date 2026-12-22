@@ -243,7 +243,7 @@ describe('StartFromItem — shown on every craft, and hideable', () => {
     const next = nextEffort(DEFAULT_EFFORT)!;
     await user.click(screen.getByRole('button', { name: `Compute again at ${next.label}` }));
     expect(mocks.recompute).toHaveBeenCalledWith(next.id);
-    expect(getEffort()).toBe(next.id); // the dropdown follows, so the next Find plans keeps it
+    expect(getEffort()).toBe(next.id); // the dropdown follows, so the next Find the cheapest craft keeps it
   });
 
   it('offers the same when the solve ran out before it had any number', () => {

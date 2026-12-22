@@ -34,7 +34,7 @@ describe('the unit ladder', () => {
   });
 
   // The top of the ladder: past 10,000 divine no unit brings the figure back under the ceiling, and
-  // that is where True expected cost lives on a long-shot craft. It read "6.8B div" — a suffix the
+  // that is where Average cost lives on a long-shot craft. It read "6.8B div" — a suffix the
   // reader has to decode — before words started at a million.
   it('says a figure past the end of the ladder in words', () => {
     expect(formatCost(2.46e12, rates)).toMatch(/^[\d.,]+ billion div$/);

@@ -13,12 +13,15 @@ code is one function, `api/feedback.ts`.
 
 ## Layout
 
-- `src/` — React 19 + Vite + Tailwind. One view, `EngineLab` (`src/features/engine/`), with three tabs:
-  **Plan from scratch** (from a white base), **I have an item** and **Tablets** (`src/features/tablets/`). `src/lib/engine.ts` is the browser facade over the engine. `EngineLab` is the
-  shell and holds the Plan tab's state through `useLabCraft` (it never unmounts, so the Lab keeps its
-  result across tab switches); the Item tab is `ItemActions` + `useItemCraft`. Every tab loads the engine
+- `src/` — React 19 + Vite + Tailwind. One view, `EngineLab` (`src/features/engine/`), with three tabs
+  (`ModeTabs`, in the header): **Plan from scratch** (from a white base), **I have an item** and **Tablets**
+  (`src/features/tablets/`). Each is a `Workbench`: choices left, answer right, a bottom bar on a phone.
+  **`docs/ui-design.md` holds the layout, the words, the colours and the shared pieces of `src/components/ui/`:
+  read it before touching a screen.** `src/lib/engine.ts` is the browser facade over the engine. `EngineLab` is
+  the shell and holds both gear tabs' state (`useLabCraft`, `useItemCraft`): it never unmounts, so a solve and
+  its answer survive a tab switch; the Tablets tab stays mounted, hidden, once opened. Every tab loads the engine
   with `useEngine` and runs solves with `useSolveRunner`; both gear tabs draw a true cost in `TrueCostCard`,
-  which also hosts what a craft can cost (`CostSpread.tsx`, "Play it out"), the Plan tab's Craft to sell
+  which also hosts what a craft can cost (`CostSpread.tsx`; it plays itself out after a quick exact solve), the Plan tab's Craft to sell
   and Craft along (`CraftAlong.tsx`: the solved plan read one move at a time). The profit tools — verdict,
   run plan, breakdown, risk chart, price box — live in `src/features/profit/`, shared with the Tablets tab.
 - `packages/engine` — the game rules: pools, weights, probabilities, item state. Pure TS, no I/O, no DOM.
@@ -145,6 +148,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   a new lazy fetch or chunk routes its failure through `failureOf` / `servesNewerBuild`.
 - **Solvers report progress only when the displayed value changes** — a `postMessage` per sweep once
   turned a 24 s solve into a ten-minute wait.
+- **An answer the choices have moved on from stays, dimmed and marked** (`outdated`, compared as the request the
+  fields would send). Never drop it on an edit, never leave it unmarked.
 - **Reset where the user acts, not in an effect**: `changeBase` on the picker, never
   `useOnChange(baseId)` — imports and share links move the base too, and were wiped by it.
 - Price boxes are `type="text"` read by `parsePrice` (Chrome's number box turns "0,5" into 5). Every

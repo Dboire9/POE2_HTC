@@ -150,7 +150,7 @@ const CheckMyMethod: React.FC<{
 
       {open && (
         <div className="space-y-3 border-t border-border px-3 pb-3 pt-2 text-sm">
-          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>Rules read top to bottom; the first that holds plays.</span>
             <InfoTip label="How rules are read">
               <p>
@@ -202,8 +202,8 @@ const CheckMyMethod: React.FC<{
             <Button size="sm" onClick={() => check(method)} disabled={waiting}>Check my method</Button>
           </div>
           {prefilled?.kind === 'whole' && (
-            <p className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span data-chip="as-best" className="inline-flex items-center gap-1 rounded border border-emerald-500/50 px-1.5 py-px text-emerald-700 dark:text-emerald-300">
+            <p className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span data-chip="as-best" className="inline-flex items-center gap-1 rounded border border-good/50 px-1.5 py-px text-good">
                 <span>as good as the best plan</span>
                 <InfoTip label="About these rules" className="-my-[5px]">
                   These rules play a move as good as the best plan’s at every item they reach, so they cost what it
@@ -211,7 +211,7 @@ const CheckMyMethod: React.FC<{
                 </InfoTip>
               </span>
               {!prefilled.complete && (
-                <span data-chip="not-shortened" className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-amber-700 dark:text-amber-300">
+                <span data-chip="not-shortened" className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-info">
                   <span>not fully shortened</span>
                   <InfoTip label="Why not fully shortened" className="-my-[5px]">
                     Shortening them took too long and stopped early, so some rules may keep tests they could do without.
@@ -227,9 +227,9 @@ const CheckMyMethod: React.FC<{
             </p>
           )}
           {busy && !runner.computing && (
-            <p className="text-[11px] text-muted-foreground">Waits for the plan above to finish.</p>
+            <p className="text-xs text-muted-foreground">Waits for the plan above to finish.</p>
           )}
-          {runner.computing && <SolveProgress progress={runner.progress} onCancel={runner.cancel} />}
+          {runner.computing && <SolveProgress progress={runner.progress} startedAt={runner.startedAt} onCancel={runner.cancel} />}
           {error && <p className="text-xs text-destructive">{error}</p>}
           <div aria-live="polite">
             {shown && (

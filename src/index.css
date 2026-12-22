@@ -4,25 +4,31 @@
 
 @layer base {
   :root {
-    --background: 220 10% 18%;
-    --foreground: 240 10% 92%;
-    --card: 220 10% 20%;
-    --card-foreground: 240 10% 92%;
-    --popover: 220 10% 20%;
-    --popover-foreground: 240 10% 92%;
-    --primary: 295 10% 56%;
-    --primary-foreground: 167 10% 92%;
-    --secondary: 220 10% 24%;
-    --secondary-foreground: 240 10% 92%;
-    --muted: 220 10% 24%;
-    --muted-foreground: 240 5% 71%;
-    --accent: 220 10% 26%;
-    --accent-foreground: 240 10% 92%;
-    --destructive: 0 80% 75%;
+    --background: 220 14% 10%;
+    --foreground: 230 20% 95%;
+    --card: 220 12% 14%;
+    --card-foreground: 230 20% 95%;
+    --popover: 220 12% 17%;
+    --popover-foreground: 230 20% 95%;
+    --primary: 40 74% 67%;
+    --primary-foreground: 38 70% 9%;
+    --secondary: 220 11% 22%;
+    --secondary-foreground: 230 20% 95%;
+    --muted: 220 11% 20%;
+    --muted-foreground: 225 13% 77%;
+    --accent: 220 12% 25%;
+    --accent-foreground: 230 20% 95%;
+    --destructive: 2 90% 78%;
     --destructive-foreground: 0 60% 10%;
-    --border: 220 10% 28%;
-    --input: 220 10% 26%;
-    --ring: 295 10% 56%;
+    --border: 220 10% 33%;
+    --input: 220 9% 48%;
+    --ring: 40 90% 72%;
+    /* What a colour MEANS, one each and always beside a word (docs/ui-design.md): good or already on your item,
+       a miss or a problem, information and estimates. Gold (--primary) is actions, the selected thing and the
+       main cost, and nothing else. Every pair is held to WCAG contrast by src/test/design.test.ts. */
+    --good: 150 60% 68%;
+    --bad: 2 90% 78%;
+    --info: 205 85% 78%;
     --radius: 0.5rem;
   }
 }
@@ -34,12 +40,16 @@
   
   body {
     @apply bg-background text-foreground;
+    font-size: 1rem;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
@@ -50,15 +60,15 @@ body::before {
   inset: 0;
   z-index: -1;
   background: 
-    radial-gradient(1200px 600px at 10% -10%, hsl(220 10% 24%) 0%, transparent 60%),
-    radial-gradient(1200px 600px at 110% 10%, hsl(220 10% 28%) 0%, transparent 60%);
+    radial-gradient(1200px 600px at 10% -10%, hsl(220 14% 15%) 0%, transparent 60%),
+    radial-gradient(1200px 600px at 110% 10%, hsl(220 14% 14%) 0%, transparent 60%);
   pointer-events: none;
 }
 
 /* Selection color */
 ::selection {
   background: hsl(var(--primary) / 0.3);
-  color: hsl(var(--primary-foreground));
+  color: hsl(var(--foreground));
 }
 
 /* Nice minimal scrollbar */
@@ -72,14 +82,14 @@ body::before {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: hsl(220 10% 30%);
+  background: hsl(220 10% 40%);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: hsl(220 10% 36%);
+  background: hsl(220 10% 50%);
 }
 
 /* Custom scrollbar for results history */
@@ -93,12 +103,12 @@ body::before {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: hsl(295 10% 56% / 0.5);
+  background: hsl(var(--primary) / 0.5);
   border-radius: 4px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: hsl(295 10% 56% / 0.8);
+  background: hsl(var(--primary) / 0.8);
 }

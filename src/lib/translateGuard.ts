@@ -7,7 +7,7 @@
  * ("Failed to execute 'removeChild' on 'Node'…"), and the error boundary takes the whole page down.
  *
  * Seen in production twice: 2026-09-04 (Edge, zh-CN, the loading placeholder; fixed there alone, see
- * translateSafety.test.tsx) and 2026-11-25 (Chrome translating to Chinese, opening the step-by-step routes
+ * translateSafety.test.tsx) and 2026-11-25 (Chrome translating to Chinese, opening the fixed step lists
  * on the Plan tab). Fixing components one by one does not hold — any conditional text can do it — so this
  * guards the two DOM calls React makes: a removal of a node that is not a child, or an insertion before
  * one, is skipped with a warning instead of thrown. The workaround the React issue settled on

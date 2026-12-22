@@ -7,7 +7,7 @@
     "enabled": true,
     "id": "patch-1.0.0",
     "badge": "New",
-    "text": "The game data is now patch 1.0.0: every item's modifiers, tiers and ranges are updated, One Hand Swords, Two Hand Swords and Daggers are in, and Shields are split into Tower Shields, Targes and Crest Shields. poe2db has not published every 1.0.0 modifier weight yet, so on the bases concerned the odds are estimated, not exact — those bases say so when you pick them and under every cost.",
+    "text": "Patch 1.0.0 is in, with One Hand Swords, Two Hand Swords, Daggers, Tower Shields, Targes and Crest Shields.",
     "newCategories": ["OneHand_Swords", "TwoHand_Swords", "Daggers", "Tower_Shields", "Targes", "Crest_Shields"]
   }
 }

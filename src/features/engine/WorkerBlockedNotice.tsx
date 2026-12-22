@@ -9,7 +9,7 @@ import { directUrl, isHome } from '../../lib/workerBlocked';
  * `_x_tr_*` parameters dropped; none when the page already is poe2htc.com.
  */
 const WorkerBlockedNotice: React.FC<{ readonly message: string }> = ({ message }) => (
-  <Card className="p-4 space-y-2 border-amber-500/50 bg-amber-500/5" role="alert">
+  <Card className="p-4 space-y-2 border-bad/50 bg-bad/5" role="alert">
     <p className="text-sm">{message}</p>
     {!isHome(window.location.hostname) && (
       <p className="text-sm">

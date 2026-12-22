@@ -8,7 +8,7 @@ import { slotsOfTargets } from '../../lib/gearTrade';
 import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import RuneHint from './RuneHint';
-import { NoteChip } from './EstimatedOddsNote';
+import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import { FOCUS_RING, selectCls } from './ui';
 import type { LabCraft } from './useLabCraft';
@@ -54,7 +54,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         />
       )}
       {addingTo !== null && (
-        <p className="flex flex-wrap items-center gap-2 rounded-md border border-sky-500/50 bg-sky-500/10 px-2 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
+        <p className="flex flex-wrap items-center gap-2 rounded-md border border-info/50 bg-info/10 px-2 py-1.5 text-xs text-info">
           <span>Pick a mod above to add as an <strong>alternative</strong>.</span>
           <button
             onClick={() => setAddingTo(null)}
@@ -76,8 +76,8 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           const canFracture = mod.source === 'normal'; // only a rollable mod can be pre-carved on the base
           const isPinned = pinned.has(t.modId) || isFractured; // a carved mod is pinned by definition
           return (
-            <div key={t.modId} className={`flex flex-wrap items-center gap-2 rounded-md border px-2 py-1.5 ${isFractured ? 'border-amber-500/60 bg-amber-500/10' : 'border-border/60'}`}>
-              <Badge variant={mod.type === 'prefix' ? 'default' : 'secondary'} className="text-[10px]">
+            <div key={t.modId} className={`flex flex-wrap items-center gap-2 rounded-md border px-2 py-1.5 ${isFractured ? 'border-info/60 bg-info/10' : 'border-border/60'}`}>
+              <Badge variant={mod.type === 'prefix' ? 'default' : 'secondary'} className="text-xs">
                 {mod.type === 'prefix' ? 'P' : 'S'}
               </Badge>
               <span className="flex-1 min-w-40 text-sm">
@@ -86,12 +86,12 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                     so a number would be a claim about a roll the reader has not asked for. */}
                 {modTextAtTier(mod, t.tierDisplay)}
                 {mod.source === 'essence' && (
-                  <span className="ml-1.5 rounded bg-purple-500/15 px-1 text-[10px] text-purple-600 dark:text-purple-300">essence-only</span>
+                  <span className="ml-1.5 rounded bg-muted px-1 text-xs text-muted-foreground">essence-only</span>
                 )}
                 {mod.source === 'desecrated' && (
-                  <span className="ml-1.5 rounded bg-rose-500/15 px-1 text-[10px] text-rose-600 dark:text-rose-300">desecrated</span>
+                  <span className="ml-1.5 rounded bg-bad/15 px-1 text-xs text-bad">desecrated</span>
                 )}
-                {isFractured && <span className="ml-1.5 rounded bg-amber-500/20 px-1 text-[10px] text-amber-700 dark:text-amber-300">fractured</span>}
+                {isFractured && <span className="ml-1.5 rounded bg-info/20 px-1 text-xs text-info">fractured</span>}
               </span>
               <select
                 className={`${selectCls} max-w-full`}
@@ -124,7 +124,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                       aria-pressed={isFractured}
                       aria-label={`Fractured on the base: ${mod.text}`}
                       {...(whyId ? { 'aria-describedby': whyId } : {})}
-                      className={`px-0.5 ${FOCUS_RING} ${isFractured ? 'text-amber-500' : 'text-muted-foreground hover:text-amber-500'} ${lockBlocked ? 'opacity-30 cursor-not-allowed' : ''}`}
+                      className={`px-0.5 ${FOCUS_RING} ${isFractured ? 'text-info' : 'text-muted-foreground hover:text-info'} ${lockBlocked ? 'opacity-30 cursor-not-allowed' : ''}`}
                       title={why}
                     >
                       <span aria-hidden="true">{isFractured ? '🔒' : '🔓'}</span>
@@ -173,7 +173,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           const orButton = (
             <button
               onClick={() => startAlternative(slot.members[0]!)}
-              className={`shrink-0 rounded border border-dashed border-border px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground hover:border-foreground/50 ${FOCUS_RING}`}
+              className={`shrink-0 rounded border border-dashed border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/50 ${FOCUS_RING}`}
               title={`Add an alternative: this slot is filled by whichever of its mods lands, so you don’t have to pick one`}
             >
               <span aria-hidden="true">⊕ </span>or…
@@ -188,9 +188,9 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             );
           }
           return (
-            <div key={key} className="rounded-md border border-sky-500/40 bg-sky-500/5 p-1.5 space-y-1.5">
+            <div key={key} className="rounded-md border border-info/40 bg-info/5 p-1.5 space-y-1.5">
               <div className="flex items-center justify-between gap-2 px-0.5">
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-info">
                   Any one of
                   {/* Answered honestly rather than left to be discovered: an alternative eases ONE slot, so a
                       target with six of them gains far less than a small one. Measured on Wands from white —
@@ -210,7 +210,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                    ones can only be folded together while they are indistinguishable, and a
                    different tier is the one difference the player controls. */
                 <p className="px-0.5">
-                  <NoteChip text="mixed tiers: slower" tip="About mixed tiers">{MIXED_TIER_NOTE}</NoteChip>
+                  <Chip text="mixed tiers: slower" tip="About mixed tiers">{MIXED_TIER_NOTE}</Chip>
                 </p>
               )}
             </div>
@@ -220,11 +220,11 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             first and "and one more, whatever" after is the order the player thinks in. */}
         <FreeSlotRows spare={spare} onRemove={(side) => setSpare(withSpare(spare, side, -1))} />
       </div>
-      {/* Its second half compares the step-by-step plans with the true expected cost: neither is drawn
+      {/* Its second half compares the step-by-step plans with the average cost: neither is drawn
           for a craft counted in what drops, so it says only what a free slot is. */}
       <FreeSlotNote spare={spare} fromWhite={fractured.size === 0 && !craftFound} />
       {essenceFractureConflict && (
-        <p className="rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+        <p className="rounded-md border border-bad/50 bg-bad/10 px-2 py-1.5 text-xs text-bad">
           <span>
             ⚠ Can’t be planned: a regular <strong>essence</strong> needs a <strong>Magic</strong> item, a
             {' '}<strong>fractured</strong> mod makes it start <strong>Rare</strong>. Unlock the fractured mod (🔒→🔓)
@@ -238,7 +238,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
       {desecratedUsed && normalTargets < 3 && fractured.size === 0 && (
         // Said on screen because the search comes back empty without it: the player acts on it now.
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           <span>
             Include <strong>3 rollable mods</strong> (or start from an item): from scratch, a Desecration needs a
             Rare first.{' '}
@@ -255,7 +255,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           the mechanic, because the obvious-looking default (pin everything) is the one setting that breaks the
           panel: all three relaxation moves skip a pinned slot, so a fully pinned target collapses the
           frontier to the exact item alone. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span>📌 non-negotiable</span>
           <InfoTip label="About pins">
@@ -276,7 +276,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         )}
         {regularEssenceUsed && (
           <span className="inline-flex items-center gap-1.5">
-            <span className="text-purple-600 dark:text-purple-300">essence-only</span>
+            <span className="text-muted-foreground">essence-only</span>
             <InfoTip label="About essence-only mods">
               Essence-only mods can only be applied by an essence (on a Magic item, turning it Rare). The level you
               pick fixes the value, its item-level gate, and the essence’s price — so the target must also include
@@ -286,7 +286,7 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         )}
         {desecratedUsed && (
           <span className="inline-flex items-center gap-1.5">
-            <span className="text-rose-600 dark:text-rose-300">desecrated</span>
+            <span className="text-bad">desecrated</span>
             <InfoTip label="About desecrated mods">
               <p>
                 Desecrated mods are added by a Desecration. A bone offers <strong>three</strong> modifiers and you
@@ -305,10 +305,10 @@ const LabTargets: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             </InfoTip>
             {/* The omen's odds are an approximation: a disclosure, so a chip, not only the ⓘ. */}
             {bossTargetable && (
-              <NoteChip text="approximate" tip="Why approximate" tone="warn">
+              <Chip text="approximate" tip="Why approximate" tone="info">
                 The boss omen narrows each offer to a count-uniform 1-in-N over that boss’s pool; the weights are
                 unknown, so this is an approximation.
-              </NoteChip>
+              </Chip>
             )}
           </span>
         )}

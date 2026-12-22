@@ -41,8 +41,8 @@ const nameOf = (r: StartOption): string => `${r.rarity === 'magic' ? 'Magic' : '
 
 /** The game's colours for the two rarities, so a row's kind of item reads before its modifiers do. */
 const RARITY_CLS: Record<StartOption['rarity'], string> = {
-  magic: 'border-sky-500/50 text-sky-700 dark:text-sky-300',
-  rare: 'border-yellow-500/60 text-yellow-700 dark:text-yellow-300',
+  magic: 'border-info/50 text-info',
+  rare: 'border-border text-foreground',
 };
 
 const TOP_EFFORT = EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!;
@@ -222,8 +222,8 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
         <strong className="text-sm tabular-nums" title={exactExalts(scratch)}>{fmt(scratch)}</strong>
         <span
           data-chip="base"
-          className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] tabular-nums',
-            base > 0 ? 'border-border text-muted-foreground' : 'border-amber-500/50 text-amber-700 dark:text-amber-300')}
+          className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-xs tabular-nums',
+            base > 0 ? 'border-border text-muted-foreground' : 'border-info/50 text-info')}
         >
           <span>{base > 0 ? `incl. base ${fmt(base)}` : 'base free'}</span>
           <InfoTip label="What from scratch includes" className="-my-[5px]">
@@ -268,7 +268,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
       <div className="relative overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-[11px] text-muted-foreground">
+            <tr className="text-left text-xs text-muted-foreground">
               <th className={th}>
                 <span className="inline-flex items-center gap-1.5">
                   Item to buy
@@ -278,7 +278,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
                   </InfoTip>
                 </span>
               </th>
-              <th className={cn(th, 'text-right')} title="The true expected cost of finishing the craft from this item">Cost to finish</th>
+              <th className={cn(th, 'text-right')} title="The average cost of finishing the craft from this item">Cost to finish</th>
               <th className={cn(th, 'text-right')} title="Crafting from scratch minus the cost to finish: pay less than this and you come out ahead">Pay at most</th>
               <th className={cn(th, 'text-right')}>Trade price</th>
               <th className={cn(th, 'text-right')} title="Trade price plus the cost to finish">Total</th>
@@ -291,16 +291,16 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
               const unreadable = text.trim() !== '' && parsePrice(text) === undefined;
               const isBest = wins && best.key === r.key;
               return (
-                <tr key={r.key} className={cn('border-t border-border/60', chosen === r.key ? 'bg-primary/10' : isBest && 'bg-emerald-500/10')}>
+                <tr key={r.key} className={cn('border-t border-border/60', chosen === r.key ? 'bg-primary/10' : isBest && 'bg-good/10')}>
                   <td className="min-w-[14rem] py-1.5 pr-3">
                     <div className="flex items-start gap-1.5">
-                      <span className={cn('mt-px shrink-0 rounded border px-1 text-[10px] font-semibold uppercase', RARITY_CLS[r.rarity])}>
+                      <span className={cn('mt-px shrink-0 rounded border px-1 text-xs font-semibold uppercase', RARITY_CLS[r.rarity])}>
                         {r.rarity === 'magic' ? 'Magic' : 'Rare'}
                       </span>
                       <div>
                         {r.present.map((m) => <span key={m} className="block">{modText(m)}</span>)}
                         {isBest && (
-                          <span className="mt-0.5 inline-block rounded bg-emerald-500/20 px-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          <span className="mt-0.5 inline-block rounded bg-good/20 px-1 text-xs font-semibold text-good">
                             best buy
                           </span>
                         )}
@@ -308,7 +308,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
                     </div>
                   </td>
                   <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums" title={exactExalts(r.finish)}>{fmt(r.finish)}</td>
-                  <td className={cn('whitespace-nowrap py-1.5 pr-3 text-right tabular-nums', worthNothing(r, scratch) && 'text-amber-600 dark:text-amber-300')}>
+                  <td className={cn('whitespace-nowrap py-1.5 pr-3 text-right tabular-nums', worthNothing(r, scratch) && 'text-bad')}>
                     {worthNothing(r, scratch) ? 'not worth buying' : fmt(r.worthUpTo)}
                   </td>
                   <td className="py-1.5 pr-3 text-right">
@@ -323,7 +323,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
                         title={unreadable ? 'Not a price — type a number, like 12 or 0.5' : undefined}
                         className={cn(
                           'w-16 rounded border bg-background px-1.5 py-0.5 text-right tabular-nums',
-                          unreadable ? 'border-red-500' : 'border-border',
+                          unreadable ? 'border-bad' : 'border-border',
                         )}
                       />
                       <span className="w-8 text-left text-muted-foreground">{priceUnit.label}</span>
@@ -341,8 +341,8 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
                     {r.total === undefined ? <span className="text-muted-foreground">—</span> : (
                       <>
                         <span className="block">{fmt(r.total)}</span>
-                        <span className={cn('block text-[10px]', r.total < scratch
-                          ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300')}>
+                        <span className={cn('block text-xs', r.total < scratch
+                          ? 'text-good' : 'text-bad')}>
                           {r.total < scratch ? `saves ${fmt(scratch - r.total)}` : `${fmt(r.total - scratch)} more`}
                         </span>
                       </>
@@ -354,7 +354,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
                       aria-pressed={chosen === r.key}
                       aria-label={`Route from ${nameOf(r)}`}
                       onClick={() => setChosen(chosen === r.key ? null : r.key)}
-                      className="whitespace-nowrap rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+                      className="whitespace-nowrap rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
                     >
                       {chosen === r.key ? 'Hide route' : 'Route ▸'}
                     </button>
@@ -370,7 +370,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
         <p
           role="status"
           className={cn('rounded-md border px-3 py-2 text-xs', wins
-            ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-amber-500/50 bg-amber-500/10')}
+            ? 'border-good/50 bg-good/10' : 'border-bad/50 bg-bad/10')}
         >
           {wins ? (
             <span>
@@ -400,11 +400,11 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
             </button>
           </div>
           {worthNothing(picked, scratch) ? (
-            <p className="text-[11px] text-amber-700 dark:text-amber-300">
+            <p className="text-xs text-info">
               Cheapest move from here: start over from a white base.
             </p>
           ) : graph === null || drawn !== chosen ? (
-            <p className="text-[11px] text-muted-foreground">Drawing the route…</p>
+            <p className="text-xs text-muted-foreground">Drawing the route…</p>
           ) : graph}
         </div>
       )}

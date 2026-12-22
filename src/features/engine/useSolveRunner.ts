@@ -21,6 +21,15 @@ export interface SolveRunner {
   /** Start a solve in the worker. One already running is superseded (engineClient cancels it). */
   readonly run: (req: SolveRequest, handlers: SolveHandlers) => void;
   readonly cancel: () => void;
+  /** When the running solve started, so its timer survives the progress bar leaving the screen. */
+  readonly startedAt: number | null;
+  /**
+   * Start a solve the player did not ask for: no progress bar and no busy buttons, and a failure is silent.
+   * Any other solve replaces it, on this tab or another (engineClient runs one at a time). Never call it
+   * while a solve is running: it would cancel that one.
+   */
+  readonly runQuietly: (req: SolveRequest, onResult: (res: SolveResult) => void) => void;
+  readonly quiet: boolean;
 }
 
 /**
@@ -34,6 +43,8 @@ export interface SolveRunner {
 export function useSolveRunner(): SolveRunner {
   const [computing, setComputing] = useState(false);
   const [progress, setProgress] = useState<SolveProgress | null>(null);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [quiet, setQuiet] = useState(false);
   // Refs, not state: changing them must not re-render.
   const cancelRef = useRef<(() => void) | null>(null);
   const runIdRef = useRef(0);
@@ -41,8 +52,10 @@ export function useSolveRunner(): SolveRunner {
   const run = (req: SolveRequest, handlers: SolveHandlers): void => {
     const runId = ++runIdRef.current;
     const current = (): boolean => runIdRef.current === runId;
-    const startedAt = Date.now();
+    const began = Date.now();
     setComputing(true);
+    setStartedAt(began);
+    setQuiet(false);
     setProgress(null);
     const handle = solve(req, (p) => { if (current()) setProgress(p); });
     cancelRef.current = handle.cancel;
@@ -57,13 +70,25 @@ export function useSolveRunner(): SolveRunner {
         cancelRef.current = null;
         setComputing(false);
         setProgress(null);
-        handlers.onSettled?.(Date.now() - startedAt);
+        setStartedAt(null);
+        handlers.onSettled?.(Date.now() - began);
       });
+  };
+
+  const runQuietly = (req: SolveRequest, onResult: (res: SolveResult) => void): void => {
+    const runId = ++runIdRef.current;
+    const current = (): boolean => runIdRef.current === runId;
+    setQuiet(true);
+    solve(req).promise
+      .then((res) => { if (current()) onResult(res); })
+      // Nobody asked for this run, so nobody is told it failed: the button that asks for it is still there.
+      .catch(() => {})
+      .finally(() => { if (current()) setQuiet(false); });
   };
 
   // Cancelling leaves the run current, so its rejection still reaches the `finally` above and resets
   // the page — nothing to unwind here.
   const cancel = (): void => { cancelRef.current?.(); };
 
-  return { computing, progress, run, cancel };
+  return { computing, progress, startedAt, run, cancel, runQuietly, quiet };
 }

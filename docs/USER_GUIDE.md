@@ -15,10 +15,10 @@ that one are meant to agree; if they ever don't, ALGORITHM.md is the one that's 
   - [1. Pick a base and item level](#1-pick-a-base-and-item-level)
   - [2. Choose the mods you want](#2-choose-the-mods-you-want)
   - [3. Tiers, alternatives, free slots and pins](#3-tiers-alternatives-free-slots-and-pins)
-  - [4. Find plans](#4-find-plans)
+  - [4. Find the cheapest craft](#4-find-the-cheapest-craft)
 - [Reading the results](#reading-the-results)
   - [Your options — the plan cards](#your-options--the-plan-cards)
-  - [True expected cost — and why it's lower](#true-expected-cost--and-why-its-lower)
+  - [Average cost — and why it's lower](#average-cost--and-why-its-lower)
   - [The bound markers: "≥ x" and "≤ x"](#the-bound-markers--x-and--x)
   - [The policy graph](#the-policy-graph)
   - [Craft along](#craft-along)
@@ -27,8 +27,8 @@ that one are meant to agree; if they ever don't, ALGORITHM.md is the one that's 
   - [Check my method](#check-my-method)
   - [Start from an item you buy instead](#start-from-an-item-you-buy-instead)
 - [I have an item](#i-have-an-item)
-  - [Quick currency check](#quick-currency-check)
-  - [Full plan to a target](#full-plan-to-a-target)
+  - [Odds of one orb](#odds-of-one-orb)
+  - [Finish this item](#finish-this-item)
   - [Why the cards carry no total](#why-the-cards-carry-no-total)
 - [Budget mode](#budget-mode)
 - [Search effort](#search-effort)
@@ -191,7 +191,7 @@ The app routes accordingly, and tells you when a mod is out of reach rather than
     will refuse it.
   - The **plan cards don't use it**, and say so where you'd otherwise wonder. Every step in a route
     names the mod it aims at, so a route cannot decide after a roll which one was the spare. The
-    **true expected cost** underneath can, and is where the saving shows. On the **I have an item** tab
+    **average cost** underneath can, and is where the saving shows. On the **I have an item** tab
     the step plan *does* use it — there the choice (leave that junk mod alone, or annul it) is made
     before any orb is spent, so a fixed sequence can express it.
   - No plan uses an **Essence just to fill it**. Where a cheap Essence gives any modifier on that side, naming
@@ -202,9 +202,9 @@ The app routes accordingly, and tells you when a mod is out of reach rather than
   several.
 - **Pin** — pin a target as non-negotiable so budget mode may not relax it. Only relevant with a budget.
 
-### 4. Find plans
+### 4. Find the cheapest craft
 
-Press **Find plans**. The solve runs in a Web Worker, so the page stays responsive; you get a progress
+Press **Find the cheapest craft**. The solve runs in a Web Worker, so the page stays responsive; you get a progress
 bar and a **Cancel** button. Long solves are normal — see [Search effort](#search-effort).
 
 ---
@@ -213,10 +213,10 @@ bar and a **Cancel** button. Long solves are normal — see [Search effort](#sea
 
 ### Your options — the plan cards
 
-When the true expected cost has answered, these cards are folded under it behind a **Step-by-step
-routes** button with their count — open it to see them, and **Hide step-by-step routes** to fold them
+When the average cost has answered, these cards are folded under it behind a **Step-by-step
+routes** button with their count — open it to see them, and **Hide fixed step lists** to fold them
 again. They stay open when there is no true cost to read instead, or when there is no route at all (the
-note there says why). Open, the heading reads **"Step-by-step routes (per-plan view)"**; with no true
+note there says why). Open, the heading reads **"Fixed step lists (per-plan view)"**; with no true
 cost it reads **"Your options — likeliest first"**. Each card is one plan: a fixed sequence of
 currencies, with per-step odds. The set of cards is a **Pareto frontier** — every plan on it is either
 cheaper per run or likelier than every other, so none of them is strictly worse than another. There is
@@ -231,7 +231,7 @@ On each card:
 
 **There is no expected-cost total here, by design.** It divided one run's price by the chance it lands,
 which prices binning your item and buying a fresh base after every miss — something nobody does six
-steps into a craft. [True expected cost](#true-expected-cost--and-why-its-lower) answers the same
+steps into a craft. [Average cost](#average-cost--and-why-its-lower) answers the same
 question properly, and it is allowed to start over when starting over really is cheapest.
 
 There is no attempt count either: it was `1 ÷ chance per attempt`, the same number twice.
@@ -243,12 +243,12 @@ One badge: **likeliest** — the top card, the route with the best chance of lan
 
 A **very** low chance per attempt (say 1 in 100 million) is the app telling you this craft is not
 realistic as a fixed recipe. That's information, not a bug — and it's exactly the case where the
-**True expected cost** panel will show something far more manageable, because a real crafter repairs
+**Average cost** panel will show something far more manageable, because a real crafter repairs
 the item instead of restarting from white every time.
 
-### True expected cost — and why it's lower
+### Average cost — and why it's lower
 
-Below the plan cards sits a single figure: **True expected cost**.
+Below the plan cards sits a single figure: **Average cost**.
 
 The plan cards price a *script*: do these steps, and if any step misses, throw the item away and start
 again. That's a fair model of crafting from a white base you can rebuy, and it's how nearly every
@@ -258,7 +258,7 @@ It's also not how anyone actually crafts. If you Exalt onto a Rare and get the w
 it — you look at what you're holding and pick the best move *from there*: annul it off, chaos it, or
 accept it and carry on.
 
-The **True expected cost** is the cost of doing that optimally. The engine builds the full set of item
+The **Average cost** is the cost of doing that optimally. The engine builds the full set of item
 states you can reach, works out every legal move from each one, and solves for the policy that minimises
 expected cost — a Markov decision process, solved by policy iteration. The number it produces is the
 real one, and it is the only cost total the app shows, because recovering in place beats restarting —
@@ -268,7 +268,7 @@ and where it does not, the policy simply restarts, so it is never the worse answ
 are the readable version: a sequence you can follow without consulting the app after every orb. Use the
 cards to understand the route, the true cost to understand the price.
 
-Under the true expected cost sit the tools that read it: [Craft along](#craft-along) follows the plan move by
+Under the average cost sit the tools that read it: [Craft along](#craft-along) follows the plan move by
 move, [What a craft can cost](#what-a-craft-can-cost) shows the spread, [Craft to sell](#craft-to-sell) says
 whether crafting pays, and — on the Plan tab — [Check my method](#check-my-method) costs your own way of
 crafting against the plan.
@@ -354,8 +354,8 @@ too, starting from the item you hold.
 
 ### What a craft can cost
 
-The true expected cost is an average, and one craft is a draw: most crafts cost less than the average, and
-a few cost several times it. **Play it out**, under the true expected cost, plays the plan on real items
+The average cost is an average, and one craft is a draw: most crafts cost less than the average, and
+a few cost several times it. **Play it out**, under the average cost, plays the plan on real items
 for a few seconds and shows the spread:
 
 - **Half the crafts cost less than** a figure — the middle craft.
@@ -373,7 +373,7 @@ too, for finishing the item you hold.
 On the Plan tab, beside the finished item's **Search on trade**, type what it sells for, and the tab says
 whether crafting it pays:
 
-- **Profit per item** or **Loss per item** — the price, less the white base and the true expected cost.
+- **Profit per item** or **Loss per item** — the price, less the white base and the average cost.
 - Once the plan is played out: **how often one craft pays for itself** (how often a craft costs less than
   the price), and **Plan a run** — how many items to craft to come out ahead 9 times in 10, what that run
   makes, and what to have on hand before its sales pay you back.
@@ -387,7 +387,7 @@ verdict — a bound is not a cost to subtract — so raise Search effort first.
 ### Check my method
 
 You already craft a certain way — "Transmute, Regal, Exalt; annul a bad suffix; bin it on two junk mods".
-**Check my method**, under the true expected cost on the Plan tab, prices that way exactly and shows where
+**Check my method**, under the average cost on the Plan tab, prices that way exactly and shows where
 it loses money against the best plan.
 
 Open it and write your method as **rules**, read top to bottom. Each rule is one or more tests on the item
@@ -442,7 +442,7 @@ trade-market prices only — not on a starter recipe counted in what drops. When
 
 ### Start from an item you buy instead
 
-Every craft planned from scratch has its own section, under the true expected cost, listing every item
+Every craft planned from scratch has its own section, under the average cost, listing every item
 you could **buy** that already carries some of your targets, and what finishing from it costs. It is
 the answer to *"which item should I start from?"* It is open by default; **Hide** folds it away, and it stays folded on later
 crafts until you click **Show**.
@@ -451,7 +451,7 @@ crafts until you click **Show**.
   Magic and Rare items are both listed, each tagged. A Magic item holds at most one prefix and one
   suffix, and its rows only ever carry modifiers an orb rolls — the planner has no other way to put a
   modifier on a Magic item.
-- **Cost to finish** — the true expected cost from that item, playing the same optimal plan. That plan
+- **Cost to finish** — the average cost from that item, playing the same optimal plan. That plan
   still drops the item and starts over from a white base when that is cheaper than repairing it: what
   you paid for it is spent either way.
 - **Pay at most** — crafting from scratch (a white base plus the craft) minus the cost to finish. Pay
@@ -459,7 +459,7 @@ crafts until you click **Show**.
   as much as starting over.
 - **Search on trade** — under each price box: the official trade site, opened on that item — its
   class, Magic or Rare, each modifier it carries at the tier your craft asks or better — instant buyout,
-  cheapest first. The finished item has one too, beside the true expected cost: **Or buy it already
+  cheapest first. The finished item has one too, beside the average cost: **Or buy it already
   made** — and so does the target itself, beside the target list on both tabs, before you compute. A **≈** means the search is looser than the item — a modifier the trade site has no stat for,
   or one whose local and global versions share a search — so glance at the listings. The app only
   builds the link; your browser opens it.
@@ -518,7 +518,7 @@ Neither is guesswork you should skip. A fractured mod you didn't mark will be pl
 could be annulled away, and a desecrated flag you didn't set will have the planner offering a bone the
 game would refuse.
 
-### Quick currency check
+### Odds of one orb
 
 *"I'm holding this. What does one orb do?"*
 
@@ -611,7 +611,7 @@ miss — that's the other sub-mode.
 
 Where a currency can't apply, the row says why rather than hiding.
 
-### Full plan to a target
+### Finish this item
 
 *"I'm holding this. Get me to that."*
 
@@ -638,7 +638,7 @@ On one measured Wand craft, four of six came to **4.4%** — the final mod alone
 panel will also tell you when your item is *behind* a clean start, which happens when junk mods are
 occupying slots and families you need: a Wand with three junk mods measured 489 ex worse than a bare base.
 
-Then **Compute plan**. You get the same two views as the Lab: plan cards, and the true expected cost with
+Then **Find the cheapest craft**. You get the same two views as the Lab: plan cards, and the average cost with
 its policy.
 
 ### Why the cards carry no total
@@ -653,12 +653,12 @@ so a plan that hides its Annulments behind a 0.1% gate you rarely reach "saves" 
 and the "cheapest" plan becomes one no player would ever run.
 
 It was barely better from a white base. Nobody bins an item six steps in holding five of their six
-target mods; they annul the bad one and carry on. That is the model **True expected cost** uses — and
+target mods; they annul the bad one and carry on. That is the model **Average cost** uses — and
 it is *allowed* to bin the item and start again when starting again really is the cheapest move, so
 wherever the restart assumption was right, it already agrees. It can only ever come out the same or
 lower, which is why the total added nothing worth the confusion.
 
-The **True expected cost** panel is the number to trust.
+The **Average cost** panel is the number to trust.
 
 ---
 
@@ -720,7 +720,7 @@ Groups available: *Chaos Orbs*, *Exalted Orbs*, *Orbs of Annulment*, *Orbs of Al
 *Desecration (bones)* (Preserved / Ancient), *Forgemarks* (Basic / Greater / Perfect), *Greater and Perfect orbs and essences* (every strength in one row), and *Omens*
 — all of which are listed individually by name.
 
-Excluding something removes it from both solvers, so the true expected cost respects your exclusions too.
+Excluding something removes it from both solvers, so the average cost respects your exclusions too.
 
 ---
 
@@ -750,7 +750,7 @@ prefixes and two suffixes is what a Rare tablet holds. Each modifier shows how o
 tablet grey out with the reason; on a tablet that can cross sides, because "Map contains an additional
 Essence" (a prefix) and "increased chance to contain Essences" (a suffix) are one family.
 
-**Say what a plain tablet costs you** and the tab gives the true expected cost of crafting yours, with
+**Say what a plain tablet costs you** and the tab gives the average cost of crafting yours, with
 the same policy graph the other tabs use. A tablet is always run with all four modifiers, so the cost is
 for a full one: whatever lands beside the modifiers you picked is fine and never annulled, and any slot
 still empty at the end is filled with an Exalt, which the cost includes. Plans never use an Annulment
@@ -942,7 +942,7 @@ cost figure tells you which sheet you're looking at.
 ### The plan cards don't show a total cost
 
 Deliberate — see [Why the cards carry no total](#why-the-cards-carry-no-total). The only total is
-**True expected cost**, which is the one worth budgeting against.
+**Average cost**, which is the one worth budgeting against.
 
 ---
 
@@ -1048,7 +1048,7 @@ reading, not yet confirmed in game:
 - it never repeats a family still on the item, but it can bring back the family of the modifier it replaced.
 
 **How the planners use it.**
-- **True expected cost.** A Forgemark is offered where it is cheaper. Marking and revealing count as one
+- **Average cost.** A Forgemark is offered where it is cheaper. Marking and revealing count as one
   move, so the app never crafts between them. It marks one modifier at a time, or two on one side to set up
   [the essence cycle](#the-essence-cycle).
 - **Bricks.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
@@ -1070,7 +1070,7 @@ slot:
 3. Desecrate again with that side's Necromancy omen: the bone replaces the Alloy's modifier.
 4. Repeat 2 and 3 until it lands.
 
-You don't have to ask for it: the true expected cost plays it wherever it is cheapest. It can also set it up:
+You don't have to ask for it: the average cost plays it wherever it is cheapest. It can also set it up:
 one [Forgemark](#forgemarks) that marks two unwanted modifiers on that side leaves the two fractured ones. For
 that, add **Any prefix** (or **Any suffix**) twice to your target, so the junk may stay. [Craft along](#craft-along) follows it move by move. The loop's
 Alloy adds a crafted modifier and an item holds one, so the app doesn't play it when your target includes a
@@ -1147,7 +1147,7 @@ figure. Currency and omens are live poe.ninja data; desecration and essence pric
 plans with them; don't budget to the exalt.
 
 **Why do the two cost figures disagree?** They answer different questions — a fixed recipe versus optimal
-play. See [True expected cost](#true-expected-cost--and-why-its-lower).
+play. See [Average cost](#average-cost--and-why-its-lower).
 
 **Can it plan for belts?** Yes, since 2026-09-02 — every equipment slot is supported. Belts appear as
 a single base because all 20 of the game's belt bases share one identical craftable mod pool; they
@@ -1161,7 +1161,7 @@ own affix model, so neither is the 3-prefix/3-suffix rare this tool plans for.
 *Whittling* makes a Chaos Orb remove your **lowest-level** modifier rather than a random one, so it
 appears as its own row on the frontier beside the plain Chaos route — compare the two and pick.
 
-The step-by-step routes play Whittling; the **true cost** panel does not, because it does not track each
+The fixed step lists play Whittling; the **true cost** panel does not, because it does not track each
 modifier's level and so cannot tell which one the omen would take. On most crafts that changes nothing —
 measured, no four-modifier craft gains from it. On the biggest crafts (five or six modifiers, mostly at
 the top tier or without Desecration) a player who uses Whittling can pay well below the true cost shown:
@@ -1202,7 +1202,7 @@ route from an item holding only mods you want had no route at all.
 | **Tier** | Quality band of a roll. T1 is best; higher tiers need higher item level |
 | **Family** | Group of mutually exclusive mods; one per item |
 | **Pareto frontier** | The set of plans where none is both cheaper per run and likelier than another |
-| **True expected cost** | Expected cost under *optimal play*, recovering after bad rolls instead of restarting |
+| **Average cost** | Expected cost under *optimal play*, recovering after bad rolls instead of restarting |
 | **Policy** | The rule "in this state, do this" — what the MDP solves for |
 | **ex** | Exalted Orb, the unit costs are quoted in |
 | **ilvl** | Item level; gates which tiers can roll |

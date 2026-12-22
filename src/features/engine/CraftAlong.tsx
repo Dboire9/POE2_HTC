@@ -25,7 +25,7 @@ const Outcome: React.FC<{
     className={cn(
       'flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm hover:bg-accent',
       // A brick — an outcome that leaves the item further from done — reads apart at a glance.
-      edge.regress ? 'border-amber-500/50' : next?.isGoal ? 'border-emerald-500/60' : 'border-border',
+      edge.regress ? 'border-bad/50' : next?.isGoal ? 'border-good/60' : 'border-border',
       FOCUS_RING,
     )}
   >
@@ -97,7 +97,7 @@ const CraftAlong: React.FC<{
         className={cn('w-full rounded-md border border-primary/40 bg-primary/5 px-3 py-2 text-left hover:bg-primary/10', FOCUS_RING)}
       >
         <span className="text-sm font-medium text-primary">Craft along</span>
-        <span className="block text-[11px] text-muted-foreground">Follow this plan move by move, in game.</span>
+        <span className="block text-xs text-muted-foreground">Follow this plan move by move, in game.</span>
       </button>
     );
   }
@@ -125,13 +125,13 @@ const CraftAlong: React.FC<{
   let body: React.ReactNode;
   if (found && (node.isGoal || holdsEverySlot(t, node.key))) {
     body = (
-      <p className="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+      <p className="rounded-md border border-good/50 bg-good/10 px-3 py-2 text-sm text-good">
         ✓ <strong>Your weapon is done.</strong> It has the modifiers you asked for; the others can be anything.
       </p>
     );
   } else if (node.isGoal) {
     body = (
-      <p className="rounded-md border border-emerald-500/50 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+      <p className="rounded-md border border-good/50 bg-good/10 px-3 py-2 text-sm text-good">
         ✓ <strong>Finished</strong> · spent about {fmt(session.spent)} · plan average {toFinish(markov.expectedCost)}
       </p>
     );
@@ -172,7 +172,7 @@ const CraftAlong: React.FC<{
           {ranked.map((e, i) => (
             <React.Fragment key={e.to}>
               {i === firstBelow && (
-                <p className="rounded-md border border-dashed border-sky-500/60 px-3 py-1.5 text-[11px] text-sky-700 dark:text-sky-300">
+                <p className="rounded-md border border-dashed border-info/60 px-3 py-1.5 text-xs text-info">
                   ↻ All three below this line? Throw them back with the <strong>Omen of Abyssal Echoes</strong>, keep
                   the best new one.
                 </p>
@@ -225,10 +225,10 @@ const CraftAlong: React.FC<{
       </div>
       {/* A plan from a solve that stopped early: a chip says what it is, the sentence is in its ⓘ. */}
       {bounded && (
-        <p className="text-[11px]">
+        <p className="text-xs">
           <span
             data-chip="bound"
-            className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-amber-700 dark:text-amber-300"
+            className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-info"
           >
             <span>{found ? 'not proven best' : markov.withoutBones ? 'without Desecration · costs are ceilings' : 'not proven cheapest · costs are ceilings'}</span>
             <InfoTip label="About this plan" className="-my-[5px]">
@@ -256,7 +256,7 @@ const CraftAlong: React.FC<{
           <span> over {moves} move{moves === 1 ? '' : 's'}</span>
           {!node.isGoal && <span> · still to spend <strong className="tabular-nums text-foreground">{toFinish(node.expectedCost)}</strong></span>}
         </p>
-        <span data-chip="average" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-[11px]">
+        <span data-chip="average" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-xs">
           <span>averages</span>
           <InfoTip label="How spend is counted" className="-my-[5px]">
             Each move is counted at the plan’s average price for it, and what is still to spend is the plan’s
@@ -271,7 +271,7 @@ const CraftAlong: React.FC<{
       {!(found && node.isGoal) && <p>Your item: <strong>{describeItem(node, plain)}</strong></p>}
       {pasted && (
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs">
-          <p className={pasted.ok ? 'text-muted-foreground' : 'text-amber-600 dark:text-amber-300'} role="status">
+          <p className={pasted.ok ? 'text-muted-foreground' : 'text-bad'} role="status">
             {pasted.text}
           </p>
           {pasted.ok && !found && (
@@ -280,7 +280,7 @@ const CraftAlong: React.FC<{
             </InfoTip>
           )}
           {pasted.ok && pasted.level !== undefined && (
-            <span data-chip="level" className="inline-flex items-center gap-1 rounded border border-amber-500/50 px-1.5 py-px text-[11px] text-amber-700 dark:text-amber-300">
+            <span data-chip="level" className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-xs text-info">
               <span>item level {pasted.level}: odds may differ</span>
               <InfoTip label="About the item level" className="-my-[5px]">
                 It is item level {pasted.level}; this plan was worked out for another, so its odds may differ.

@@ -78,15 +78,15 @@ export const ProfitBreakdown: React.FC<{
             {about ?? 'starting from a plain tablet and ending on the tablet you asked for, filled to four modifiers.'}
           </InfoTip>
         </p>
-        <div className="overflow-x-auto">{table('You spend', spend, spent, 'text-amber-300')}</div>
+        <div className="overflow-x-auto">{table('You spend', spend, spent, 'text-bad')}</div>
         {exactSpend !== undefined && (
           <p className="text-xs text-muted-foreground">
             The crafts played out spent {fmt(spent)} on average; the verdict uses the solver’s exact figure,{' '}
             {fmt(exactSpend)} — the same plan, without the dice.
           </p>
         )}
-        <div className="overflow-x-auto">{table('You get', get, got, 'text-emerald-300')}</div>
-        <p className={cn('font-semibold', profit >= 0 ? 'text-emerald-400' : 'text-amber-400')}>
+        <div className="overflow-x-auto">{table('You get', get, got, 'text-good')}</div>
+        <p className={cn('font-semibold', profit >= 0 ? 'text-good' : 'text-bad')}>
           {fmt(got)} − {fmt(verdictSpend)} = {profit >= 0 ? '' : '−'}{fmt(Math.abs(profit))} {profit >= 0 ? 'profit' : 'loss'} {noun}
         </p>
         {/* How sure, then whether the result clears that margin — a chip, its sentence in the ⓘ. */}
@@ -94,8 +94,8 @@ export const ProfitBreakdown: React.FC<{
           <span>How sure: {runs.toLocaleString('en')} crafts pin the average spend to within ±{fmt(margin)}, 19 times in 20.</span>
           <span
             data-chip="noise"
-            className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px]',
-              noisy ? 'border-amber-500/50 text-amber-700 dark:text-amber-300' : 'border-border text-muted-foreground')}
+            className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-px text-xs',
+              noisy ? 'border-info/50 text-info' : 'border-border text-muted-foreground')}
           >
             <span>{noisy ? 'could be noise' : 'beyond the noise'}</span>
             <InfoTip label="Is it the dice" className="-my-[5px]">

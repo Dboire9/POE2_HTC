@@ -36,7 +36,7 @@ export const ProfitVerdict: React.FC<{
         key={`verdict-${key}`}
         className={cn(
           'text-base font-semibold tabular-nums motion-safe:animate-fade-up',
-          profit === undefined ? 'text-muted-foreground' : profit >= 0 ? 'text-emerald-400' : 'text-amber-400',
+          profit === undefined ? 'text-muted-foreground' : profit >= 0 ? 'text-good' : 'text-bad',
         )}
       >
         {profit === undefined
@@ -50,25 +50,25 @@ export const ProfitVerdict: React.FC<{
       </p>
 
       <Bar label="You spend" value={fmt(spend)} tone="spend">
-        <Fill key={`s-${key}`} width={pct(spend)} className="bg-gradient-to-r from-amber-600 to-amber-400" />
+        <Fill key={`s-${key}`} width={pct(spend)} className="bg-gradient-to-r from-bad to-bad" />
       </Bar>
       <Bar label="You get" value={profit === undefined && salesOnWay === 0 ? '—' : fmt(get)} tone="get">
         {salePrice !== undefined && (
-          <Fill key={`p-${key}`} width={pct(salePrice)} className="bg-gradient-to-r from-emerald-600 to-emerald-400" />
+          <Fill key={`p-${key}`} width={pct(salePrice)} className="bg-gradient-to-r from-good to-good" />
         )}
         {salesOnWay > 0 && (
           <Fill
             key={`w-${key}`}
             width={pct(salesOnWay)}
-            className="bg-emerald-300/60 [background-image:repeating-linear-gradient(45deg,transparent_0_4px,rgb(255_255_255/0.18)_4px_8px)]"
+            className="bg-good/60 [background-image:repeating-linear-gradient(45deg,transparent_0_4px,rgb(255_255_255/0.18)_4px_8px)]"
             title="What you sell on the way"
           />
         )}
       </Bar>
       {salesOnWay > 0 && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="inline-block h-2 w-4 rounded-sm bg-emerald-500" /> the {noun} you asked for
-          <span className="inline-block h-2 w-4 rounded-sm bg-emerald-300/60" /> what you sell on the way
+          <span className="inline-block h-2 w-4 rounded-sm bg-good" /> the {noun} you asked for
+          <span className="inline-block h-2 w-4 rounded-sm bg-good/60" /> what you sell on the way
         </p>
       )}
     </div>
@@ -81,7 +81,7 @@ const Bar: React.FC<{ label: string; value: string; tone: 'spend' | 'get'; child
   <div className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-2 text-xs">
     <span className="text-muted-foreground">{label}</span>
     <span className="flex h-3 overflow-hidden rounded-full bg-muted">{children}</span>
-    <span className={cn('tabular-nums', tone === 'spend' ? 'text-amber-300' : 'text-emerald-300')}>{value}</span>
+    <span className={cn('tabular-nums', tone === 'spend' ? 'text-bad' : 'text-good')}>{value}</span>
   </div>
 );
 

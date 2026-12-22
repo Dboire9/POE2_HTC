@@ -64,7 +64,7 @@ describe('FrontierView — the empty state does not overclaim', () => {
     expect(screen.getByText(/because of its shape/)).toBeInTheDocument();
     expect(screen.queryByText('Because of the thing.')).toBeNull();
     // It declined: it did not search and score everything at zero, and must not say it did.
-    expect(screen.getByText('No step-by-step route for this craft.')).toBeInTheDocument();
+    expect(screen.getByText('No fixed step list for this craft.')).toBeInTheDocument();
     expect(screen.queryByText(/every path scored/i)).toBeNull();
     // …and it sends the reader to the model, which is not limited to fixed routes.
     expect(screen.getByText(/above shows a number, the craft is reachable/i)).toBeInTheDocument();
@@ -130,8 +130,8 @@ describe('FrontierView — what a card is allowed to claim', () => {
 
   // Dividing a real per-run cost by a ~1e-13 chance gives billions of divine. It is arithmetically
   // right and it is not a budget — nobody runs a sequence 1e14 times, they abandon it. Reported first
-  // as "i do not like the Step-by-step routes, the costs are astronomical", then on the Lab tab as
-  // "the prices are so high, I'd rather just keep the true expected cost".
+  // as "i do not like the Fixed step lists, the costs are astronomical", then on the Lab tab as
+  // "the prices are so high, I'd rather just keep the average cost".
   it('shows no free-restart total at all', () => {
     render(<FrontierView result={twoPlans} />);
     expect(screen.queryByText(/expected cost/i)).toBeNull();

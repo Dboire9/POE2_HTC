@@ -1,6 +1,8 @@
-import React, { lazy, useEffect } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
 import { Card } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
 import { Spinner } from '../../components/ui/spinner';
+import { Workbench } from '../../components/ui/workbench';
 import { decodeWorkspace, getWorkspace, renamedNote, setWorkspace, useMode } from '../../lib/workspace';
 import { toast } from 'sonner';
 import ItemActions from './ItemActions';
@@ -14,21 +16,31 @@ import LabSetup from './LabSetup';
 import LabTargets from './LabTargets';
 import ExampleCrafts from './ExampleCrafts';
 import LabResults from './LabResults';
-import { FOCUS_RING } from './ui';
+import SolveProgress from './SolveProgress';
+import { answerSummary } from './answerSummary';
+import { useItemCraft } from './useItemCraft';
 import { useDefaultBase, useEngine } from './useEngine';
 import { useLabCraft } from './useLabCraft';
 
+/** The main button's words, the same on every tab that finds a craft. */
+export const RUN_LABEL = 'Find the cheapest craft';
+
 /**
- * The app's one view: the tab bar, and whichever tab is open.
+ * The app's one view: whichever tab is open (the tab bar is in the header, `ModeTabs`).
  *
- * It also owns the Plan tab's state (`useLabCraft`), because this component never unmounts — see there.
+ * It also owns the state of both gear tabs (`useLabCraft`, `useItemCraft`), because this component never
+ * unmounts: a solve, its timer and its answer survive a look at another tab. The Tablets tab keeps its own
+ * state, so it stays mounted and hidden once it has been opened.
  */
 const EngineLab: React.FC = () => {
-  const { engine, loadErr, blocked } = useEngine(useDefaultBase('lab'));
+  const { engine, loadErr, blocked, retry } = useEngine(useDefaultBase('lab'));
   const blockedNotice = blocked ? <WorkerBlockedNotice message={blocked} /> : null;
   const data = engine?.data ?? null;
   const lab = useLabCraft(engine);
-  const [mode, setMode] = useMode();
+  const item = useItemCraft();
+  const [mode] = useMode();
+  const [tabletsOpened, setTabletsOpened] = useState(mode === 'tablets');
+  if (mode === 'tablets' && !tabletsOpened) setTabletsOpened(true);
   const { forgetStarter } = lab;
 
   // A shared link wins over whatever was saved locally — you clicked it expecting to see that item —
@@ -66,8 +78,9 @@ const EngineLab: React.FC = () => {
       <>
         {blockedNotice}
         <Card className="p-6">
-          <p className="text-destructive font-medium">Failed to load engine data</p>
+          <p className="text-destructive font-medium">The game data did not load</p>
           <p className="text-sm text-muted-foreground mt-1">{loadErr}</p>
+          <Button className="mt-3" onClick={() => { retry(); item.retry(); }}>Try again</Button>
         </Card>
       </>
     );
@@ -91,55 +104,44 @@ const EngineLab: React.FC = () => {
     );
   }
 
-  const tabCls = (active: boolean) =>
-    `px-3 py-1.5 rounded ${active ? 'bg-background shadow-sm font-medium' : 'text-muted-foreground hover:text-foreground'}`;
-
+  const empty = !lab.result && !lab.markov && !lab.runErr && !lab.stale;
   return (
     <div className="space-y-4">
       {blockedNotice}
-      <UserGuide />
-
-      <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-sm">
-        <button
-          className={`${tabCls(mode === 'plan')} ${FOCUS_RING}`}
-          onClick={() => setMode('plan')}
-          aria-pressed={mode === 'plan'}
-        >
-          Plan from scratch
-        </button>
-        <button
-          className={`${tabCls(mode === 'item')} ${FOCUS_RING}`}
-          onClick={() => setMode('item')}
-          aria-pressed={mode === 'item'}
-        >
-          I have an item
-        </button>
-        {/* A tablet is crafted with the same orbs and nothing else on this screen applies to it — no
-            item level, no runes, no essences — so it gets its own tab rather than a fourth shape for
-            these controls to take. */}
-        <button
-          className={`${tabCls(mode === 'tablets')} ${FOCUS_RING}`}
-          onClick={() => setMode('tablets')}
-          aria-pressed={mode === 'tablets'}
-        >
-          Tablets{' '}
-          {/* Shipped 2026-09-23: new enough that a returning player should notice it is there. */}
-          <span className="ml-1 rounded-full bg-emerald-500/20 px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
-            New
-          </span>
-        </button>
-      </div>
-
-      {mode === 'item' ? <ItemActions />
-        : mode === 'tablets' ? <LazyPart name="the Tablets tab" loading={<Spinner />}><TabletsTab /></LazyPart>
-        : (<>
-          {/* The ready crafts first: a first visit should get an answer in one click before it meets the
-              base picker and the modifiers (ExampleCrafts.tsx). Gone once the craft has a target. */}
-          <ExampleCrafts lab={lab} />
-          <LabSetup lab={lab} />
-          <LabTargets lab={lab} />
-          <LabResults lab={lab} />
-        </>)}
+      {mode === 'item' && <ItemActions it={item} />}
+      {tabletsOpened && (
+        <div hidden={mode !== 'tablets'} className={mode === 'tablets' ? undefined : 'hidden'}>
+          <LazyPart name="the Tablets tab" loading={<Spinner />}><TabletsTab /></LazyPart>
+        </div>
+      )}
+      {mode === 'plan' && (
+        <Workbench
+          setup={<>
+            <LabSetup lab={lab} />
+            <LabTargets lab={lab} />
+          </>}
+          answer={<>
+            {/* The ready crafts first: a first visit should get an answer in one click before it meets the
+                base picker and the modifiers (ExampleCrafts.tsx). Gone once the craft has a target. */}
+            <ExampleCrafts lab={lab} />
+            {empty && <UserGuide />}
+            <LabResults lab={lab} />
+          </>}
+          answerFirst={lab.targets.length === 0 && lab.freeSlots === 0}
+          answerKey={lab.markovRun}
+          outdated={lab.outdated && !empty}
+          bar={{
+            runLabel: RUN_LABEL,
+            onRun: () => lab.compute(),
+            canRun: lab.canCompute,
+            idle: lab.targets.length === 0,
+            ...(lab.computing ? {
+              progress: <SolveProgress progress={lab.progress} startedAt={lab.startedAt} onCancel={lab.cancel} />,
+            } : {}),
+            summary: answerSummary(lab.markov, engine, lab.foundResult),
+          }}
+        />
+      )}
     </div>
   );
 };

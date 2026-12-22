@@ -44,7 +44,7 @@ vi.mock('../../lib/engine', async (importOriginal) => {
   };
 });
 
-import EngineLab from './EngineLab';
+import { LabWithTabs as EngineLab } from '../../test/shells';
 
 async function lab() {
   render(<EngineLab />);
@@ -171,7 +171,7 @@ describe('a finished solve is announced', () => {
     mocks.optimize.mockReturnValue(okFrontier);
     await lab();
     await addTarget(user, 'Normal Prefix');
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toMatch(/1 plan found/i);
@@ -183,7 +183,7 @@ describe('a finished solve is announced', () => {
     mocks.optimize.mockReturnValue({ ...okFrontier, frontier: [] });
     await lab();
     await addTarget(user, 'Normal Prefix');
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
 
     expect((await screen.findByRole('status')).textContent).toMatch(/no achievable plan/i);
   });
@@ -195,8 +195,12 @@ describe('a finished solve is announced', () => {
 describe('header actions are reachable by name', () => {
   it('every action has a real name, not an emoji', async () => {
     const App = (await import('../../App')).default;
+    const user = userEvent.setup();
     render(<App />);
-    for (const name of [/Rate the app/i, /What do you want next/i, /Report a problem/i, /Join the Discord community/i, /Support the project/i]) {
+    // Discord is always in sight; the rest is behind one button.
+    expect(screen.getByRole('button', { name: /Join the Discord community/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Feedback and links/ }));
+    for (const name of [/Rate the app/i, /What do you want next/i, /Report a problem/i, /Support the project/i]) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     // Nothing is named by an emoji alone.
@@ -208,6 +212,7 @@ describe('header actions are reachable by name', () => {
   it('the report trigger is a disclosure, and says which panel it controls', async () => {
     const App = (await import('../../App')).default;
     render(<App />);
+    await userEvent.click(screen.getByRole('button', { name: /Feedback and links/ }));
     const trigger = screen.getByRole('button', { name: /Report a problem/i });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveAttribute('aria-controls');
@@ -217,12 +222,17 @@ describe('header actions are reachable by name', () => {
     const App = (await import('../../App')).default;
     const user = userEvent.setup();
     render(<App />);
+    const menu = () => screen.getByRole('button', { name: /Feedback and links/ });
+    await user.click(menu());
     const trigger = screen.getByRole('button', { name: /Rate the app/i });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await user.click(trigger);
+    // A pick closes the menu; the button it was still says its panel is open.
+    expect(menu()).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(document.getElementById(trigger.getAttribute('aria-controls')!)).toHaveTextContent(/Your rating helps me a lot/);
 
+    await user.click(menu());
     const next = screen.getByRole('button', { name: /What do you want next/i });
     await user.click(next);
     expect(next).toHaveAttribute('aria-expanded', 'true');

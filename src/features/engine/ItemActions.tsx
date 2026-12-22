@@ -1,25 +1,31 @@
 import React from 'react';
 import { Card } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Segmented } from '../../components/ui/segmented';
 import { Spinner } from '../../components/ui/spinner';
+import { Workbench } from '../../components/ui/workbench';
 import QuickCurrencyCheck from './QuickCurrencyCheck';
 import YourItemCard from './YourItemCard';
 import ItemFullPlan from './ItemFullPlan';
 import ItemResults from './ItemResults';
-import { FOCUS_RING } from './ui';
-import { useItemCraft } from './useItemCraft';
+import UserGuide from './UserGuide';
+import SolveProgress from './SolveProgress';
+import { answerSummary } from './answerSummary';
+import type { ItemCraft } from './useItemCraft';
 
-export { ItemWorth } from './ItemWorth';
-
-/** The "I have an item" tab: the item you hold, then either the Quick currency check or a full plan. */
-const ItemActions: React.FC = () => {
-  const it = useItemCraft();
-  const { engine, loadErr, subMode, setSubMode, item, checkAddable, itemMods, rates } = it;
+/**
+ * The "I have an item" tab: the item you hold and what it should become, and the answer beside them — a plan
+ * to finish it, or the odds of one orb. Its state is `EngineLab`'s (`useItemCraft`), so it outlives the tab.
+ */
+const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
+  const { engine, loadErr, retry, subMode, setSubMode, item, checkAddable, itemMods, rates } = it;
 
   if (loadErr) {
     return (
       <Card className="p-6">
-        <p className="text-destructive font-medium">Failed to load engine data</p>
+        <p className="text-destructive font-medium">The game data did not load</p>
         <p className="text-sm text-muted-foreground mt-1">{loadErr}</p>
+        <Button className="mt-3" onClick={retry}>Try again</Button>
       </Card>
     );
   }
@@ -32,40 +38,38 @@ const ItemActions: React.FC = () => {
     );
   }
 
-  const subTabCls = (active: boolean) =>
-    `px-3 py-1.5 rounded ${active ? 'bg-background shadow-sm font-medium' : 'text-muted-foreground hover:text-foreground'}`;
-
+  const finish = subMode === 'plan';
+  const answered = it.plan !== null || it.planErr !== null || it.stale;
   return (
-    <div className="space-y-4">
-      <YourItemCard it={it} />
-
-      {/* Sub-mode toggle */}
-      <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-sm">
-        <button
-          className={`${subTabCls(subMode === 'check')} ${FOCUS_RING}`}
-          onClick={() => setSubMode('check')}
-          aria-pressed={subMode === 'check'}
-        >
-          Quick currency check
-        </button>
-        <button
-          className={`${subTabCls(subMode === 'plan')} ${FOCUS_RING}`}
-          onClick={() => setSubMode('plan')}
-          aria-pressed={subMode === 'plan'}
-        >
-          Full plan to a target
-        </button>
-      </div>
-
-      {subMode === 'check' ? (
-        <QuickCurrencyCheck engine={engine} item={item} addable={checkAddable} itemMods={itemMods} rates={rates} />
-      ) : (
-        <>
-          <ItemFullPlan it={it} />
-          <ItemResults it={it} />
-        </>
-      )}
-    </div>
+    <Workbench
+      setup={<>
+        <YourItemCard it={it} />
+        <Segmented
+          label="What to work out"
+          value={subMode}
+          options={[{ value: 'plan', label: 'Finish this item' }, { value: 'check', label: 'Odds of one orb' }]}
+          onChange={setSubMode}
+        />
+        {finish && <ItemFullPlan it={it} />}
+      </>}
+      answer={<>
+        {!finish && <QuickCurrencyCheck engine={engine} item={item} addable={checkAddable} itemMods={itemMods} rates={rates} />}
+        {(!finish || !answered) && <UserGuide />}
+        {finish && <ItemResults it={it} />}
+      </>}
+      answerKey={it.solvedFor}
+      outdated={finish && it.outdated}
+      bar={{
+        runLabel: 'Find the cheapest craft',
+        onRun: it.compute,
+        canRun: it.blockedBy === null && !it.computing,
+        idle: !finish || it.target.length === 0,
+        ...(it.computing ? {
+          progress: <SolveProgress progress={it.progress} startedAt={it.startedAt} onCancel={it.cancel} />,
+        } : {}),
+        summary: finish && it.plan ? answerSummary(it.markov, engine) : undefined,
+      }}
+    />
   );
 };
 

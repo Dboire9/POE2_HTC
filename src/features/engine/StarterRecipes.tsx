@@ -82,9 +82,9 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           fact it cannot point to is not one to state. */}
       <p className="text-xs font-medium">{STOP_LINE}</p>
       {level === null ? (
-        <p className="text-xs text-amber-700 dark:text-amber-300">Type the item level of your base, from 1 to 100.</p>
+        <p className="text-xs text-info">Type the item level of your base, from 1 to 100.</p>
       ) : level > LAST_LEVEL && (
-        <p className="text-xs text-amber-700 dark:text-amber-300">
+        <p className="text-xs text-info">
           Recipes stop at item level {LAST_LEVEL}: pick a build type above.
         </p>
       )}
@@ -123,7 +123,7 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
                 <span className="text-sm font-medium">{r.name}</span>
                 {recipes.length > 1 && ' '}
                 {recipes.length > 1 && (
-                  <span className={cn('rounded px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide', r.grade === 'easy' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300')}>
+                  <span className={cn('rounded px-1.5 py-px text-xs font-semibold uppercase tracking-wide', r.grade === 'easy' ? 'bg-good/15 text-good' : 'bg-info/15 text-info')}>
                     {GRADE_LABEL[r.grade]}
                   </span>
                 )}
@@ -131,19 +131,19 @@ const StarterRecipes: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               {r.slots.map((s, i) => (
                 <React.Fragment key={s.words}>
                   {' '}
-                  <span className="block text-[11px] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     {i > 0 && 'and '}
                     {s.modIds.length === 1 ? s.words : <>{i > 0 ? 'any' : 'Any'} one of: {s.modIds.map(words).join(' · ')}</>}
                   </span>
                 </React.Fragment>
               ))}
-              {' '}<span className="block text-[11px] text-muted-foreground">{basesLine(r.bases)}</span>
-              {reason !== null && <>{' '}<span className="block text-[11px] text-amber-700 dark:text-amber-300">{reason}</span></>}
+              {' '}<span className="block text-xs text-muted-foreground">{basesLine(r.bases)}</span>
+              {reason !== null && <>{' '}<span className="block text-xs text-info">{reason}</span></>}
               {/* Never inside a recipe's offered levels on the shipped data (measured 2026-11-15, item
                   levels 1–100), but `targetsAt` can drop one, and the player would be owed why. */}
               {reason === null && at !== null && at.dropped.length > 0 && (<>
                 {' '}
-                <span className="block text-[11px] text-amber-700 dark:text-amber-300">
+                <span className="block text-xs text-info">
                   Item level {level} can’t roll {at.dropped.map(words).join(' or ')} yet: left out.
                 </span>
               </>)}

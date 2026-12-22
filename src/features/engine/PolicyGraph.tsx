@@ -318,8 +318,8 @@ const PositionList: React.FC<{ readonly items: readonly PolicyMod[]; readonly to
           className={cn(
             'mt-px shrink-0 rounded px-1 text-[10px] font-semibold leading-4',
             m.type === 'prefix'
-              ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-              : 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+              ? 'bg-info/15 text-info'
+              : 'bg-muted text-muted-foreground',
           )}
           title={m.type}
         >
@@ -462,7 +462,7 @@ const StateDetail: React.FC<{
           <ul className="space-y-0.5">
             {outcomes.map(({ edge, to }) => (
               <li key={`${edge.from}->${edge.to}`} className="flex items-baseline gap-2 text-xs">
-                <span className={`tabular-nums w-12 shrink-0 text-right ${edge.regress ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                <span className={`tabular-nums w-12 shrink-0 text-right ${edge.regress ? 'text-bad' : 'text-good'}`}>
                   {pct(edge.prob)}
                 </span>
                 <span className="flex-1">
@@ -476,7 +476,7 @@ const StateDetail: React.FC<{
                     : to.isStart && to.rarity === 'normal' ? 'back to the base you started from, nothing on it'
                     : describeStep(changesBetween(node, to, edge)) || desecratedWords(node, to)
                       || (to.isGoal ? 'reaches the target' : 'no change')}
-                  {edge.regress && <span className="text-amber-600 dark:text-amber-400"> — a step backwards</span>}
+                  {edge.regress && <span className="text-bad"> — a step backwards</span>}
                 </span>
               </li>
             ))}
@@ -667,14 +667,14 @@ const FullGraph: React.FC<{
             <path d="M0,0 L6,3 L0,6 Z" className="fill-muted-foreground" />
           </marker>
           <marker id="pg-arrow-brick" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
-            <path d="M0,0 L6,3 L0,6 Z" className="fill-amber-500" />
+            <path d="M0,0 L6,3 L0,6 Z" className="fill-bad" />
           </marker>
         </defs>
 
         {edges.map((e) => (
           <path
             key={e.key} d={e.d} fill="none"
-            className={e.regress ? 'stroke-amber-500' : 'stroke-muted-foreground'}
+            className={e.regress ? 'stroke-bad' : 'stroke-muted-foreground'}
             strokeWidth={e.regress ? 1.25 : 1.5} strokeOpacity={e.opacity}
             strokeDasharray={e.regress ? '4 3' : undefined}
             markerEnd={`url(#${e.regress ? 'pg-arrow-brick' : 'pg-arrow'})`}
@@ -698,8 +698,8 @@ const FullGraph: React.FC<{
               + ` · E ${fmtCost(node.expectedCost)}${node.action ? ` · ${node.action}` : ''}`;
           const gk = groupKeyOf(node, fmtCost);
           const isSelected = gk === selected;
-          const boxClass = node.isGoal ? 'fill-emerald-500/15 stroke-emerald-500'
-            : node.isRestart ? 'fill-amber-500/10 stroke-amber-500'
+          const boxClass = node.isGoal ? 'fill-good/15 stroke-good'
+            : node.isRestart ? 'fill-bad/10 stroke-bad'
             : node.isStart ? 'fill-background stroke-primary' : 'fill-background stroke-border';
           return (
             <g
@@ -726,12 +726,12 @@ const FullGraph: React.FC<{
                 strokeWidth={isSelected ? 3 : node.isStart || node.isGoal ? 2 : 1}
               />
               {node.isGoal ? (
-                <text x={x + W / 2} y={y + H / 2 + 4} textAnchor="middle" className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-semibold">✓ target</text>
+                <text x={x + W / 2} y={y + H / 2 + 4} textAnchor="middle" className="fill-good text-[12px] font-semibold">✓ target</text>
               ) : node.isRestart ? (
                 // The end of a route from a bought item, not a state on it: the policy bins the item and
                 // what follows is the from-scratch plan, which the Lab already shows. Its cost is that
                 // plan's — what finishing from a fresh base costs.
-                <text x={x + W / 2} y={y + H / 2 + 4} textAnchor="middle" className="fill-amber-600 dark:fill-amber-400 text-[12px] font-semibold">
+                <text x={x + W / 2} y={y + H / 2 + 4} textAnchor="middle" className="fill-bad text-[12px] font-semibold">
                   ↺ start over · {fmtCost(node.expectedCost)}
                 </text>
               ) : (
@@ -861,7 +861,7 @@ const PolicyGraph: React.FC<{
       )}
 
       {!reachesTarget && (
-        <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
+        <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-bad/50 bg-bad/10 px-3 py-2 text-[11px] text-bad">
           <span><strong>No route to show yet.</strong> Raise <strong>Search effort</strong> and run it again.</span>
           <InfoTip label="Why no route">
             The solver stopped before its policy settled, and what it had worked out does not reach your target —
@@ -881,17 +881,17 @@ const PolicyGraph: React.FC<{
                 {describeStep(s.changes) || `${s.node.isStart ? startLabel.toLowerCase() : stateLabel(s.node)} → ${stateLabel(s.next)}`}
               </span>
               <span className="tabular-nums text-xs">
-                <span className="text-emerald-600 dark:text-emerald-400">{pct(s.advance)} onward</span>
-                {s.lands > 0 && <span className="text-emerald-600 dark:text-emerald-400"> · {pct(s.lands)} finishes it</span>}
+                <span className="text-good">{pct(s.advance)} onward</span>
+                {s.lands > 0 && <span className="text-good"> · {pct(s.lands)} finishes it</span>}
                 {s.repeats > 0 && <span className="text-muted-foreground"> · {pct(s.repeats)} no change, again</span>}
                 {s.brick > 0 && (
-                  <span className="text-amber-600 dark:text-amber-400"> · {pct(s.brick)} back</span>
+                  <span className="text-bad"> · {pct(s.brick)} back</span>
                 )}
               </span>
               <span className="tabular-nums text-xs text-muted-foreground w-20 text-right">{fmtCost(s.node.expectedCost)}</span>
             </li>
           ))}
-          <li className="px-3 py-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400">✓ target</li>
+          <li className="px-3 py-2 text-sm font-semibold text-good">✓ target</li>
         </ol>
       )}
 

@@ -77,7 +77,7 @@ const RateApp: React.FC<{ version: string; open: boolean; onClose: () => void }>
                       aria-hidden="true"
                       className={cn(
                         'block rounded px-0.5 text-2xl leading-none transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
-                        stars !== null && n <= stars ? 'text-yellow-400' : 'text-muted-foreground/40 hover:text-yellow-300',
+                        stars !== null && n <= stars ? 'text-primary' : 'text-muted-foreground/40 hover:text-primary',
                       )}
                     >
                       ★
@@ -111,7 +111,7 @@ const RateApp: React.FC<{ version: string; open: boolean; onClose: () => void }>
               {status.kind === 'sending' ? 'Sending…' : 'Send'}
             </Button>
             {/* A privacy promise, so it stays on screen: a chip by Send, the full sentence in its ⓘ. */}
-            <span data-chip="anonymous" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-[11px] text-muted-foreground">
+            <span data-chip="anonymous" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-xs text-muted-foreground">
               <span>anonymous</span>
               <InfoTip label="What is sent" className="-my-[5px]">
                 No email, no name, no account — only the stars, your words and the app version are sent.

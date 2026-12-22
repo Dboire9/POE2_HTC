@@ -39,8 +39,8 @@ const BuilderColumn: React.FC<BuilderColumnProps> = ({ title, list, count, cap, 
             title={reason || (m.source === 'desecrated' ? 'Add this desecrated mod to your item (occupies a slot; Omen of Light can target it)' : 'Add to your item')}
           >
             <span className="flex-1 min-w-0 break-words">{m.text}</span>
-            {m.source === 'desecrated' && <span className="shrink-0 rounded bg-rose-500/15 px-1 text-[10px] text-rose-600 dark:text-rose-300">desecrated</span>}
-            {famTaken && <span className="shrink-0 text-[10px] text-muted-foreground">family in use</span>}
+            {m.source === 'desecrated' && <span className="shrink-0 rounded bg-bad/15 px-1 text-xs text-bad">desecrated</span>}
+            {famTaken && <span className="shrink-0 text-xs text-muted-foreground">family in use</span>}
             {reasonId && <span id={reasonId} className="sr-only">{reason}</span>}
           </button>
         );

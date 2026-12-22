@@ -80,31 +80,31 @@ export const RiskChart: React.FC<{
         {[0, 0.5, 1].map((s) => (
           <g key={s}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(s)} y2={y(s)} className="stroke-border" strokeWidth={1} />
-            <text x={PAD.l - 6} y={y(s) + 4} textAnchor="end" className="fill-muted-foreground text-[11px]">{s * 100}%</text>
+            <text x={PAD.l - 6} y={y(s) + 4} textAnchor="end" className="fill-muted-foreground text-xs">{s * 100}%</text>
           </g>
         ))}
         {ticks.map((t, i) => (
           <text key={i} x={x(t)} y={H - 8} textAnchor={i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'}
-            className="fill-muted-foreground text-[11px]">{fmt(t)}</text>
+            className="fill-muted-foreground text-xs">{fmt(t)}</text>
         ))}
 
         <path d={area} fill="url(#risk-fill)" />
-        {salePrice !== undefined && <path d={area} clipPath="url(#risk-within)" className="fill-emerald-500/30" />}
+        {salePrice !== undefined && <path d={area} clipPath="url(#risk-within)" className="fill-good/30" />}
         <path d={line} pathLength={1} strokeDasharray="1" fill="none" strokeWidth={2.5} strokeLinejoin="round"
           className="stroke-primary motion-safe:animate-draw" />
 
         {/* the average */}
-        <line x1={x(mean)} x2={x(mean)} y1={PAD.t} y2={y(0)} strokeDasharray="4 4" className="stroke-amber-400/80" strokeWidth={1.5} />
-        <text x={x(mean) + 4} y={PAD.t + 10} className="fill-amber-300 text-[11px]">average {fmt(mean)}</text>
+        <line x1={x(mean)} x2={x(mean)} y1={PAD.t} y2={y(0)} strokeDasharray="4 4" className="stroke-info/80" strokeWidth={1.5} />
+        <text x={x(mean) + 4} y={PAD.t + 10} className="fill-info text-xs">average {fmt(mean)}</text>
 
         {/* what it sells for, and how often a craft comes in under it */}
         {salePrice !== undefined && share !== undefined && (
           <g key={Math.round(salePrice)} className="motion-safe:animate-fade-up">
-            <line x1={x(salePrice)} x2={x(salePrice)} y1={PAD.t} y2={y(0)} className="stroke-emerald-400" strokeWidth={2} />
-            <circle cx={x(salePrice)} cy={y(share)} r={5} className="fill-emerald-400 stroke-background" strokeWidth={2} />
+            <line x1={x(salePrice)} x2={x(salePrice)} y1={PAD.t} y2={y(0)} className="stroke-good" strokeWidth={2} />
+            <circle cx={x(salePrice)} cy={y(share)} r={5} className="fill-good stroke-background" strokeWidth={2} />
             {/* Below the dot when it sits high, above it otherwise — never on the line itself. */}
             <text x={x(salePrice) > W * 0.5 ? x(salePrice) - 10 : x(salePrice) + 10} y={share > 0.6 ? y(share) + 20 : y(share) - 10}
-              textAnchor={x(salePrice) > W * 0.5 ? 'end' : 'start'} className="fill-emerald-300 text-[12px] font-semibold">
+              textAnchor={x(salePrice) > W * 0.5 ? 'end' : 'start'} className="fill-good text-xs font-semibold">
               {Math.round(share * 100)}% finish within {fmt(salePrice)}
             </text>
           </g>

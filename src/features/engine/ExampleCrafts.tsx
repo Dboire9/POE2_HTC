@@ -101,8 +101,8 @@ const ExampleCrafts: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             className={cn('rounded-md border border-border px-3 py-2 text-left hover:border-primary/60 hover:bg-primary/5 disabled:opacity-50', FOCUS_RING)}
           >
             <span className="block text-sm font-medium">{e.name}</span>
-            <span className="block text-[11px] text-muted-foreground">{e.mods}</span>
-            <span className="block text-[11px] text-muted-foreground">From {withArticle(e.build)} build</span>
+            <span className="block text-xs text-muted-foreground">{e.mods}</span>
+            <span className="block text-xs text-muted-foreground">From {withArticle(e.build)} build</span>
           </button>
         ))}
       </div>

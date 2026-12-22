@@ -181,7 +181,7 @@ const MethodRuleRow: React.FC<{
         })}
         <button
           type="button"
-          className={cn('rounded border border-dashed border-border px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-foreground', FOCUS_RING)}
+          className={cn('rounded border border-dashed border-border px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground', FOCUS_RING)}
           onClick={() => onChange({ ...rule, when: [...rule.when, defaultCondition('rarity')] })}
           aria-label={`Add a test to rule ${n}`}
         >

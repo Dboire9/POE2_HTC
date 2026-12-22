@@ -167,7 +167,7 @@ const TabletsTab: React.FC = () => {
     });
   };
 
-  if (loadErr) return <p className="text-sm text-amber-400">The tablet data could not be loaded: {loadErr}</p>;
+  if (loadErr) return <p className="text-sm text-bad">The tablet data could not be loaded: {loadErr}</p>;
   if (!tablet) return <Spinner />;
 
   return (
@@ -241,7 +241,7 @@ const TabletsTab: React.FC = () => {
             </a>
           )}
           <Button onClick={() => compute()} disabled={computing || chosen.length === 0 || plainCost === undefined} size="lg">
-            {computing ? 'Working…' : 'What does it cost?'}
+            {computing ? 'Working…' : 'Find the cheapest craft'}
           </Button>
           {(chosen.length === 0 || plainCost === undefined) && (
             <span className="text-xs text-muted-foreground">
@@ -251,7 +251,7 @@ const TabletsTab: React.FC = () => {
         </div>
 
         {computing && <SolveProgressBar progress={progress} onCancel={runner.cancel} />}
-        {runErr && <p className="text-sm text-amber-400">{runErr}</p>}
+        {runErr && <p className="text-sm text-bad">{runErr}</p>}
       </Card>
 
       {solved && (

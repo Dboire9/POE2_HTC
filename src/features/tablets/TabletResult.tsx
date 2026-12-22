@@ -45,19 +45,19 @@ const TIER_TITLE: Record<WatchTier, string> = {
 
 /** Each tier's colour — its heading, its dot, and the bar of how often a row turns up. */
 const TIER_TONE: Record<WatchTier, { text: string; fill: string; dot: string }> = {
-  yours: { text: 'text-emerald-300', fill: 'bg-emerald-400', dot: 'bg-emerald-400' },
+  yours: { text: 'text-good', fill: 'bg-good', dot: 'bg-good' },
   superJackpot: { text: 'text-amber-300', fill: 'bg-gradient-to-r from-amber-400 to-yellow-200', dot: 'bg-amber-300 motion-safe:animate-soft-glow' },
   jackpot: { text: 'text-orange-300', fill: 'bg-orange-400', dot: 'bg-orange-400' },
   veryGood: { text: 'text-violet-300', fill: 'bg-violet-400', dot: 'bg-violet-400' },
-  good: { text: 'text-sky-300', fill: 'bg-sky-400', dot: 'bg-sky-400' },
+  good: { text: 'text-info', fill: 'bg-info', dot: 'bg-info' },
 };
 
 /** The plan's strategy as a coloured badge. */
 const STRATEGY: Record<'fresh' | 'chaos' | 'mixed' | 'direct', { label: string; tone: string }> = {
-  fresh: { label: 'Fresh tablets', tone: 'border-sky-400/50 bg-sky-400/15 text-sky-200' },
+  fresh: { label: 'Fresh tablets', tone: 'border-info/50 bg-info/15 text-info' },
   chaos: { label: 'Chaos rerolls', tone: 'border-violet-400/50 bg-violet-400/15 text-violet-200' },
   mixed: { label: 'Fresh tablets + Chaos', tone: 'border-amber-400/50 bg-amber-400/15 text-amber-200' },
-  direct: { label: 'Straight up', tone: 'border-emerald-400/50 bg-emerald-400/15 text-emerald-200' },
+  direct: { label: 'Straight up', tone: 'border-good/50 bg-good/15 text-good' },
 };
 
 /**
@@ -66,9 +66,9 @@ const STRATEGY: Record<'fresh' | 'chaos' | 'mixed' | 'direct', { label: string; 
  * odds, the searches and the prices on it always describe the same tablet.
  */
 /** A one-to-three-word chip beside a number, its sentence in the ⓘ inside it (CLAUDE.md, the text rule). */
-const CHIP = 'inline-flex items-center gap-1 rounded border px-1.5 py-px text-[11px] font-normal';
+const CHIP = 'inline-flex items-center gap-1 rounded border px-1.5 py-px text-xs font-normal';
 const CHIP_MUTED = 'border-border text-muted-foreground';
-const CHIP_WARN = 'border-amber-500/50 text-amber-700 dark:text-amber-300';
+const CHIP_WARN = 'border-info/50 text-info';
 
 /** How many of something a craft uses, readably: 72, 3.2, 0.4. */
 const howMany = (n: number): string => (n >= 10 ? Math.round(n).toLocaleString('en') : `${+n.toFixed(1)}`);
@@ -153,14 +153,14 @@ export const TabletResult: React.FC<{
         </span>
         {/* Once priced, what the plan does with it: sells it whenever that beats carrying on. */}
         {price && sold !== undefined && (
-          <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2 py-0.5 text-xs text-emerald-300 motion-safe:animate-fade-up">
+          <span className="rounded-full border border-good/40 bg-good/10 px-2 py-0.5 text-xs text-good motion-safe:animate-fade-up">
             {sold >= 1 ? `you'd sell about ${howMany(sold)} a craft` : `you'd sell one in ${Math.round(sold * 100)}% of crafts`}
           </span>
         )}
         {tradePrice(entry.mods)}
         {/* Against what the asked-for tablet sells for once that is typed; until then, against the craft's cost. */}
         {price && cost !== undefined && price.ex > (targetPrice?.ex ?? cost) && (
-          <span className="text-emerald-400">
+          <span className="text-good">
             {targetPrice ? 'worth more than the tablet you asked for' : 'worth more than the craft costs'}
           </span>
         )}
@@ -249,7 +249,7 @@ export const TabletResult: React.FC<{
           </div>
         </div>
         {cost === undefined ? (
-          <p className="text-sm text-amber-400">{markov.reason ?? 'No route reaches this tablet.'}</p>
+          <p className="text-sm text-bad">{markov.reason ?? 'No route reaches this tablet.'}</p>
         ) : (
           <>
             {/* The figure, then what it includes as a chip — the sentence is one tap away. */}
@@ -329,7 +329,7 @@ export const TabletResult: React.FC<{
                 : '')}
             />}
             {net !== undefined && (
-              <div className="space-y-1 rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-sm">
+              <div className="space-y-1 rounded-md border border-good/30 bg-good/5 p-3 text-sm">
                 <div className="flex items-center gap-1.5">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Selling what lands on the way</h4>
                   <InfoTip label="How selling on the way works">
@@ -377,9 +377,9 @@ export const TabletResult: React.FC<{
                       ? <>No plain-tablet price makes it pay: the orbs alone cost more than it brings back.</>
                       : <>
                           Pays while a {startOne} costs{' '}
-                          <strong className="tabular-nums text-emerald-400">{formatIn(unit, most)} or less</strong>
+                          <strong className="tabular-nums text-good">{formatIn(unit, most)} or less</strong>
                           {' '}— you typed{' '}
-                          <span className={cn('tabular-nums', plainCost <= most ? 'text-emerald-300' : 'text-amber-300')}>{formatIn(unit, plainCost)}</span>
+                          <span className={cn('tabular-nums', plainCost <= most ? 'text-good' : 'text-bad')}>{formatIn(unit, plainCost)}</span>
                           {' '}
                           {/* A floor, not the exact line: said as a chip, the reason in its ⓘ. */}
                           <span data-chip="floor" className={cn(CHIP, CHIP_WARN, 'align-middle')}>
@@ -393,9 +393,9 @@ export const TabletResult: React.FC<{
                   <p>
                     {least <= 0 ? 'Whatever it sells for: what you sell on the way already covers the craft.' : <>
                       {most === undefined ? 'It pays once it sells for' : 'Or while it sells for'}{' '}
-                      <strong className="tabular-nums text-emerald-400">{formatIn(unit, least)} or more</strong>
+                      <strong className="tabular-nums text-good">{formatIn(unit, least)} or more</strong>
                       {' '}— you typed{' '}
-                      <span className={cn('tabular-nums', sale >= least ? 'text-emerald-300' : 'text-amber-300')}>{formatIn(unit, sale)}</span>.
+                      <span className={cn('tabular-nums', sale >= least ? 'text-good' : 'text-bad')}>{formatIn(unit, sale)}</span>.
                     </>}
                   </p>
                 </div>

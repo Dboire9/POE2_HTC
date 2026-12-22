@@ -27,7 +27,7 @@ vi.mock('../../lib/engineClient', async (importOriginal) => ({
   solve: vi.fn(),
 }));
 
-const { default: ItemActions } = await import('./ItemActions');
+const { ItemActions } = await import('../../test/shells');
 
 afterEach(cleanup);
 

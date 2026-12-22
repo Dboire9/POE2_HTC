@@ -80,7 +80,7 @@ describe('the guide page', () => {
     // crafted), so the box states the game's rule and names the rune that lifts it. The phrase is a
     // canary for blockquotes surviving the render at all, so it stays short and central to the claim.
     expect(container.textContent).toContain('One crafted modifier per item');
-    expect(container.querySelectorAll('.border-sky-500\\/50').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.border-info\\/50').length).toBeGreaterThan(0);
   });
 
   it('offers a way back to the app', async () => {

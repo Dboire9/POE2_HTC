@@ -10,7 +10,7 @@ import { RunPlanView } from '../profit/RunPlan';
 import { ProfitBreakdown } from '../profit/ProfitBreakdown';
 import { GearTradeLink } from './GearTradeLink';
 import { spreadOf } from './CostSpread';
-import { NoteChip } from './EstimatedOddsNote';
+import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 
 /**
@@ -82,9 +82,9 @@ const CraftToSell: React.FC<{
         // A bound is not a cost to subtract: against a floor a loss can read as a profit, and against a
         // ceiling a profit as a loss.
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-          <NoteChip text="bound" tip="Why no verdict" tone="warn">
+          <Chip text="bound" tip="Why no verdict" tone="info">
             The cost above is only a bound, so this cannot say yet whether crafting it pays.
-          </NoteChip>
+          </Chip>
           <span>No verdict yet — raise Search effort to settle it.</span>
         </p>
       )}
@@ -92,7 +92,7 @@ const CraftToSell: React.FC<{
         <>
           <ProfitVerdict spend={spend} salePrice={saleEx} salesOnWay={0} fmt={fmt} noun="item" />
           {!fromWhite && (
-            <p className="text-[11px] text-muted-foreground">Carved base not counted — add what it cost you.</p>
+            <p className="text-xs text-muted-foreground">Carved base not counted — add what it cost you.</p>
           )}
           {replay && spread && lines ? (
             <>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { changesBetween, mainLine } from './policyPath.ts';
+import { changesBetween, mainLine, missesOf } from './policyPath.ts';
 import type { EngineMarkovResult, EnginePolicyEdge, EnginePolicyNode } from './engineTypes.ts';
 
 // `mainLine` is the answer to "what do I actually do", pulled out of a graph that answers "what states
@@ -316,5 +316,52 @@ describe('mainLine — routes that can actually finish', () => {
       [edge('s', 'trap', 1)], // trap never reaches the goal
     );
     expect(mainLine(r).steps).toEqual([]);
+  });
+});
+
+describe('missesOf — what the plan does when a step does not go its way', () => {
+  const white = { isStart: true, rarity: 'normal' as const, action: 'Transmute' };
+  it('groups the other outcomes by the next thing the player does', () => {
+    const r = result(
+      [
+        node('w', 4, white),
+        node('m', 3, { action: 'Regal' }),
+        node('x', 5, { action: 'Start over with a new base' }), node('y', 5, { action: 'Annul' }), node('z', 5, { action: 'Annul' }),
+        node('again', 4, { action: 'Regal' }),
+        node('g', 0, { isGoal: true, action: undefined }), node('b', 1, { action: 'Exalt' }),
+      ],
+      [
+        edge('w', 'm', 0.1), edge('w', 'x', 0.9),
+        edge('m', 'b', 0.3), edge('m', 'g', 0.05), edge('m', 'y', 0.2, true), edge('m', 'z', 0.15, true),
+        edge('m', 'w', 0.1, true), edge('m', 'again', 0.12), edge('m', 'm', 0.08),
+        edge('b', 'g', 1), edge('y', 'm', 1), edge('z', 'm', 1), edge('again', 'b', 1), edge('x', 'w', 1),
+      ],
+    );
+    const { steps } = mainLine(r);
+    expect(steps.map((s) => s.node.key)).toEqual(['w', 'm', 'b']);
+    const misses = missesOf(r, steps);
+    // The plan bins that roll, so the player reads "start over", not the name of a state.
+    expect(misses[0]).toEqual([{ kind: 'restart', prob: 0.9 }]);
+    const m = misses[1]!.map((x) => ({ ...x, prob: Number(x.prob.toFixed(6)) }));
+    expect(m).toEqual([
+      { kind: 'then', action: 'Annul', prob: 0.35 }, // two states, one next move
+      { kind: 'again', prob: 0.2 }, // the same state, and another that plays the same orb
+      { kind: 'restart', prob: 0.1 }, // back on the white base
+      { kind: 'done', prob: 0.05 },
+    ]);
+    expect(misses[2]).toEqual([]); // cannot miss
+    // Nothing is lost or counted twice.
+    for (const [i, s] of steps.entries()) {
+      expect(misses[i]!.reduce((a, x) => a + x.prob, s.advance)).toBeCloseTo(1);
+    }
+  });
+
+  it('never calls the item you hold a fresh base', () => {
+    const r = result(
+      [node('a', 2, { isStart: true, action: 'Exalt' }), node('b', 1, { action: 'Annul' }), node('g', 0, { isGoal: true, action: undefined })],
+      [edge('a', 'b', 1), edge('b', 'g', 0.4), edge('b', 'a', 0.6, true)],
+    );
+    const { steps } = mainLine(r);
+    expect(missesOf(r, steps)[1]).toEqual([{ kind: 'then', action: 'Exalt', prob: 0.6 }]);
   });
 });

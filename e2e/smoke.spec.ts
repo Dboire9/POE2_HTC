@@ -34,7 +34,7 @@ async function waitForReady(page: Page) {
  *
  * Scoped to a container because the Item tab shows TWO pickers — the item you hold and the target you
  * want — and both label their buttons "Add …". An unscoped `.first()` always hit the item builder, so
- * `Compute plan` stayed disabled on "Pick at least one target mod above" and the test failed on a
+ * `Find the cheapest craft` stayed disabled on "Pick at least one target mod above" and the test failed on a
  * precondition rather than on anything it meant to check.
  */
 async function addFirstMod(page: Page, within?: Locator) {
@@ -45,11 +45,11 @@ async function addFirstMod(page: Page, within?: Locator) {
 
 /**
  * Wait for a Plan-tab solve and show its step routes. Once the true cost answers they are folded behind
- * "Step-by-step routes" (RoutesToggle); they are open when it did not. Either way the plan count shows.
+ * "Fixed step lists" (RoutesToggle); they are open when it did not. Either way the plan count shows.
  */
 async function openRoutes(page: Page): Promise<void> {
-  await expect(page.getByText(/True expected cost|checked [\d,]+ plans?/).first()).toBeVisible({ timeout: 60_000 });
-  const fold = page.getByRole('button', { name: /^Step-by-step routes/ });
+  await expect(page.getByText(/Average cost|checked [\d,]+ plans?/).first()).toBeVisible({ timeout: 60_000 });
+  const fold = page.getByRole('button', { name: /^Fixed step lists/ });
   if (await fold.isVisible()) await fold.click();
   await expect(page.getByText(/checked [\d,]+ plans?/)).toBeVisible({ timeout: 60_000 });
 }
@@ -73,12 +73,12 @@ test('1b — a base with estimated odds says so under the picker, on both gear t
   const pick = async (cat: string) => page.getByRole('combobox', { name: /base/i }).first().selectOption(cat);
   await pick('TwoHand_Swords');
   await expect(hint).toBeVisible();
-  // Under the base's fields and above the runes and Find plans — not after the buttons, where it first
+  // Under the base's fields and above the runes and Find the cheapest craft — not after the buttons, where it first
   // landed, below the first screen.
   const hintBox = (await hint.boundingBox())!;
   expect(hintBox.y).toBeGreaterThan((await page.getByRole('combobox', { name: /base/i }).first().boundingBox())!.y);
   expect(hintBox.y).toBeLessThan((await page.getByText('Runes socketed').first().boundingBox())!.y);
-  expect(hintBox.y).toBeLessThan((await page.getByRole('button', { name: 'Find plans' }).boundingBox())!.y);
+  expect(hintBox.y).toBeLessThan((await page.getByRole('button', { name: 'Find the cheapest craft' }).boundingBox())!.y);
   await pick('Rings');
   await expect(hint).toHaveCount(0);
 
@@ -94,7 +94,7 @@ test('2 — lab compute: a craft solves in the Worker and renders a cost', async
   await waitForReady(page);
 
   await addFirstMod(page);
-  await page.getByRole('button', { name: 'Find plans' }).click();
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).click();
 
   // The frontier renders a cost, and the plan count is a real number. Both are assertions that the
   // Worker ran at all: under a CSP that forbids it, this is where the app dies silently.
@@ -113,7 +113,7 @@ test('2b — craft along: the plan is followed one move at a time from the resul
   await waitForReady(page);
 
   await addFirstMod(page);
-  await page.getByRole('button', { name: 'Find plans' }).click();
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).click();
 
   // A one-mod craft settles exactly, so the result carries the plan for every state.
   const along = page.getByRole('button', { name: /Craft along/ });
@@ -136,7 +136,7 @@ test('2g — check my method: the best plan as rules is checked in the Worker an
   await waitForReady(page);
 
   await addFirstMod(page);
-  await page.getByRole('button', { name: 'Find plans' }).click();
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).click();
 
   // Folded under the true cost until asked for; the Worker writes the best plan's rules and checks them,
   // and they fill in with the check.
@@ -163,7 +163,7 @@ test('2c — an example craft on the empty Plan tab loads and solves in one clic
   await page.getByRole('button', { name: /A caster Wand/ }).click();
   // Its targets fill the card, and the true cost answers — exactly, with no bound marker.
   await expect(page.getByText(/Target item \(3 mods\)/)).toBeVisible();
-  const cost = page.getByText('True expected cost').locator('xpath=following-sibling::span');
+  const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
   await expect(cost).toBeVisible({ timeout: 60_000 });
   await expect(cost).not.toHaveText(/[≤≥]/);
 
@@ -183,7 +183,7 @@ test('2d — a build-type chip swaps the example crafts, and one of its crafts s
 
   await page.getByRole('button', { name: /^Armour Boots/ }).click();
   await expect(page.getByText(/Target item \(3 mods\)/)).toBeVisible();
-  const cost = page.getByText('True expected cost').locator('xpath=following-sibling::span');
+  const cost = page.getByText('Average cost').locator('xpath=following-sibling::span');
   await expect(cost).toBeVisible({ timeout: 60_000 });
   await expect(cost).not.toHaveText(/[≤≥]/);
 
@@ -237,7 +237,7 @@ test('2e — a starter recipe loads at the typed item level and reads as what yo
   await expect(uses.getByText('Orb of Transmutation')).toBeVisible();
   await expect(uses.getByText('Bases, counting the one you start with')).toBeVisible();
   // Counted, never priced: no cost in a currency anywhere, and no true-cost card.
-  await expect(page.getByText('True expected cost')).toHaveCount(0);
+  await expect(page.getByText('Average cost')).toHaveCount(0);
   await expect(page.getByText(/\d\s?(ex|chaos|div)\b/)).toHaveCount(0);
 
   await page.getByRole('button', { name: /^Craft along/ }).click();
@@ -252,12 +252,12 @@ test('3 — item compute: the from-item planner answers on a held item', async (
   await waitForReady(page);
 
   await page.getByRole('button', { name: 'I have an item' }).click();
-  await expect(page.getByRole('button', { name: 'Full plan to a target' })).toBeVisible();
-  await page.getByRole('button', { name: 'Full plan to a target' }).click();
+  await expect(page.getByRole('button', { name: 'Finish this item' })).toBeVisible();
+  await page.getByRole('button', { name: 'Finish this item' }).click();
 
   // Target one mod. The Item tab picks a target from a <select>, not from the "Add …" buttons the Lab
   // uses — those buttons here build the item you HOLD, which is why an unscoped click left
-  // `Compute plan` disabled on "Pick at least one target mod above".
+  // `Find the cheapest craft` disabled on "Pick at least one target mod above".
   const picker = page.getByRole('combobox', { name: /add a target mod/i });
   await expect(picker).toBeVisible();
 
@@ -265,7 +265,7 @@ test('3 — item compute: the from-item planner answers on a held item', async (
   // the item rather than modifiers — so "the first enabled option" stopped meaning "a target mod" the
   // day they shipped, and this test failed on exactly that. Assert the distinction rather than route
   // around it: a craft of nothing but free slots has nothing to aim at, and Compute stays disabled.
-  const compute = page.getByRole('button', { name: 'Compute plan' });
+  const compute = page.getByRole('button', { name: 'Find the cheapest craft' });
   await picker.selectOption('any:suffix');
   await expect(page.getByRole('button', { name: /Stop leaving a suffix free/i })).toBeVisible();
   await expect(compute).toBeDisabled();
@@ -282,7 +282,7 @@ test('3 — item compute: the from-item planner answers on a held item', async (
   await compute.click();
 
   await expect(
-    page.getByText(/True expected cost|checked [\d,]+ plans?|Step-by-step routes/).first(),
+    page.getByText(/Average cost|checked [\d,]+ plans?|Fixed step lists/).first(),
   ).toBeVisible({ timeout: 60_000 });
 
   expect(errors.filter(cspish), 'CSP refusals').toEqual([]);
@@ -341,7 +341,8 @@ test('5 — mobile: the mod columns stack and nothing overflows sideways', async
   await page.goto('/');
   await waitForReady(page);
   await addFirstMod(page);
-  await page.getByRole('button', { name: 'Find plans' }).click();
+  // The page's own button: the phone bar holds a second one while that is off screen.
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
   // Opened, so the overflow check below covers the route cards too.
   await openRoutes(page);
 
@@ -390,7 +391,7 @@ test('6 — the user guide opens, renders, and fits a phone', async ({ page }) =
 
   // Back to the app, with the lab still there — it was hidden, not torn down.
   await page.getByRole('button', { name: /Back to the app/i }).click();
-  await expect(page.getByRole('button', { name: 'Find plans' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Find the cheapest craft' })).toBeVisible();
 
   expect(errors, 'console errors while reading the guide').toEqual([]);
 });
@@ -407,6 +408,6 @@ test('7 — the crawler fallback is served, then replaced by the app', async ({ 
   await waitForReady(page);
   await expect(page.getByText('not simulated')).toHaveCount(0);
   // …and what replaced it is the real app.
-  await expect(page.getByRole('button', { name: 'Find plans' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Find the cheapest craft' })).toBeVisible();
 });
 

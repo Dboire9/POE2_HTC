@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed: the screens, reworked (on beta)
+
+- **Your choices on the left, the answer on the right.** The cost no longer sits under a page of settings. On a
+  phone, a bar at the bottom shows the cost, the first orb and "See the plan".
+- **An answer you have moved on from says so.** Change anything after a craft is worked out and the old answer
+  stays, dimmed, "for your previous choices", with an Update button.
+- **What a craft can cost appears by itself** after a quick answer: half the crafts under this, the unluckiest 1 in
+  10 over that.
+- **Switching tabs no longer loses your work**: a running craft, its timer and its answer are there when you return.
+- **Bigger text, stronger contrast, one gold accent.** Nothing you read is under 14 px.
+- **One name for one thing**: "Average cost" (was True expected cost), "Find the cheapest craft" (was Find plans,
+  Compute plan and What does it cost?), "Finish this item", "Odds of one orb", "Fixed step lists".
+- **The tabs are in the header**, with the guide and Discord; everything else is under "Feedback and links".
+- **Try again** when the game data does not load.
+
 ### Added
 
 - **The essence cycle.** A player's video showed a cheap way to hunt one modifier: with two fractured modifiers

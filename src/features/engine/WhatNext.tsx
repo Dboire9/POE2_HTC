@@ -66,7 +66,7 @@ const WhatNext: React.FC<{ version: string; open: boolean; onClose: () => void }
               {status.kind === 'sending' ? 'Sending…' : 'Send'}
             </Button>
             {/* What is sent is a disclosure: a chip on screen, the sentence in its ⓘ (2026-12-15). */}
-            <span data-chip="sent" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-[11px] text-muted-foreground">
+            <span data-chip="sent" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-xs text-muted-foreground">
               <span>words + version only</span>
               <InfoTip label="What is sent" className="-my-[5px]">
                 No email, no name, no account — only your words and the app version are sent.

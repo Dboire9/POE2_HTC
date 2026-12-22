@@ -1,0 +1,72 @@
+// The full name of the orb a move plays, as the game spells it: "Transmute (Greater)" is what the solver's
+// labels say, and "Greater Orb of Transmutation" is what the player looks for in their stash.
+//
+// It reads the closed set of labels `actionLabel` (engineMap.ts) makes, and gives anything it does not know
+// back unchanged, so a new label can only look plain, never wrong. A player's own words for a move belong
+// here and nowhere else.
+
+export interface OrbName {
+  /** The orb, essence, bone or Forgemark: "Perfect Exalted Orb". */
+  readonly name: string;
+  /** The omens to have active when it is used, in the order the label gives them. */
+  readonly omens: readonly string[];
+  /** What the label adds after a dot: "mark any unwanted prefix, reveal", "replaces a suffix". */
+  readonly note?: string;
+}
+
+const ORB: Record<string, string> = {
+  Transmute: 'Orb of Transmutation',
+  Augment: 'Orb of Augmentation',
+  Regal: 'Regal Orb',
+  Exalt: 'Exalted Orb',
+  Annul: 'Orb of Annulment',
+  Chaos: 'Chaos Orb',
+  Desecrate: 'Preserved bone',
+  'Perfect Essence': 'Perfect Essence',
+};
+
+/** The omen that steers a move to one side; Sinistral takes prefixes and Dextral suffixes, on every orb. */
+const SIDE_OMEN: Record<string, string> = {
+  Exalt: 'Exaltation',
+  Annul: 'Annulment',
+  Desecrate: 'Necromancy',
+  'Perfect Essence': 'Crystallisation',
+};
+
+export function orbName(label: string): OrbName {
+  const [head = label, ...rest] = label.split(' · ');
+  const note = rest.length > 0 ? { note: rest.join(' · ') } : {};
+  if (head === 'Chaos + Omen of Whittling') return { name: ORB.Chaos!, omens: ['Omen of Whittling'], ...note };
+  const m = /^([^()]+?)(?: \(([^()]*)\))?$/.exec(head);
+  const verb = m?.[1] ?? '';
+  const plain = ORB[verb];
+  if (!plain) return { name: head, omens: [], ...note };
+  let name = plain;
+  const omens: string[] = [];
+  for (const part of m?.[2]?.split(', ') ?? []) {
+    if (part === 'Greater' || part === 'Perfect') name = `${part} ${name}`;
+    else if (part === 'Ancient') name = 'Ancient bone';
+    else if (part === 'Sinistral' || part === 'Dextral') omens.push(`Omen of ${part} ${SIDE_OMEN[verb] ?? ''}`.trim());
+    else omens.push(part);
+  }
+  return { name, omens, ...note };
+}
+
+/** The orb and its omens on one line: "Perfect Exalted Orb with Omen of Dextral Exaltation". */
+export function orbText(label: string): string {
+  const { name, omens, note } = orbName(label);
+  const withOmens = omens.length === 0 ? name : `${name} with ${omens.length === 1 ? omens[0] : `${omens.slice(0, -1).join(', ')} and ${omens[omens.length - 1]}`}`;
+  return note ? `${withOmens} · ${note}` : withOmens;
+}
+
+/**
+ * A chance in words a player can picture: "about 1 in 12", "about 7 in 10". From 95% it is "almost always",
+ * and exactly 1 is "always" — a rounded "10 in 10" would promise what the odds do not.
+ */
+export function chanceWords(p: number): string {
+  if (!(p > 0)) return 'never';
+  if (p >= 1 - 1e-9) return 'always';
+  if (p >= 0.95) return 'almost always';
+  if (p > 0.45) return `about ${Math.round(p * 10)} in 10`;
+  return `about 1 in ${Math.round(1 / p).toLocaleString('en-US')}`;
+}

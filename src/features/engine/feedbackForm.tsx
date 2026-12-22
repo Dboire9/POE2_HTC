@@ -63,7 +63,7 @@ export const BotTrap: React.FC<{ value: string; onChange: (v: string) => void }>
 
 /** A refusal, said, with Discord as the way round it. */
 export const SendFailed: React.FC<{ why: string }> = ({ why }) => (
-  <p role="alert" className="text-xs text-red-700 dark:text-red-300">
+  <p role="alert" className="text-xs text-bad">
     <span>{why}</span>{' '}
     <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="underline">
       Open Discord

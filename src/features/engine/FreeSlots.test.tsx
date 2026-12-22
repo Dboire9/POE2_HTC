@@ -29,7 +29,7 @@ describe('FreeSlotNote', () => {
     expect(document.querySelector('[data-chip="free-slot-routes"]')).toHaveTextContent(/^step plans don’t use it$/);
     await user.click(screen.getByRole('button', { name: 'Why the step plans don’t use it' }));
     expect(screen.getByRole('note', { name: 'Why the step plans don’t use it' }))
-      .toHaveTextContent(/every step in a route has to name the mod it’s aiming at.*The true expected cost can, and does\./);
+      .toHaveTextContent(/every step in a route has to name the mod it’s aiming at.*The average cost can, and does\./);
     rerender(<FreeSlotNote spare={{ prefixes: 1, suffixes: 0 }} fromWhite={false} />);
     expect(document.querySelector('[data-chip="free-slot-routes"]')).toBeNull();
   });

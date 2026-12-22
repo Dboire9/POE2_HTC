@@ -56,7 +56,7 @@ const Row: React.FC<{ row: BuyRow; unit: CostUnit; trade: TradeContext | undefin
     <td className="py-1 pr-3 text-right tabular-nums align-top" title={exactExalts(row.cost)}>
       {formatIn(unit, row.cost)}
     </td>
-    <td className={`py-1 pr-3 text-right tabular-nums align-top ${row.saving > 0 ? '' : 'text-amber-300'}`}>
+    <td className={`py-1 pr-3 text-right tabular-nums align-top ${row.saving > 0 ? '' : 'text-bad'}`}>
       {row.saving > 0 ? '−' : '+'}{pct(row.share)}
     </td>
     {trade && (
@@ -87,7 +87,7 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
    */
   if (markov.bound !== 'exact') {
     return (
-      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
         <strong className="text-foreground">What to look for when you buy one</strong>
         <span>· needs a settled cost: raise <strong>Search effort</strong> and compute again.</span>
         <InfoTip label="Why no table">
@@ -124,12 +124,13 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
             </p>
           </InfoTip>
         </span>
-        <span className="text-[11px] tabular-nums text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted-foreground">
           bare base <span title={exactExalts(advice.bare)}>{formatIn(unit, advice.bare)}</span>
         </span>
       </p>
 
-      <table className="w-full text-[11px]">
+      <div className="overflow-x-auto">
+      <table className="w-full text-xs">
         <thead>
           <tr className="text-muted-foreground text-left">
             <th className="font-normal pb-1">
@@ -150,9 +151,10 @@ const WhatToBuy: React.FC<{ markov: EngineMarkovResult; rates?: Rates; trade?: T
           {advice.best.map((r) => <Row key={r.present.join('|')} row={r} unit={unit} trade={trade} />)}
         </tbody>
       </table>
+      </div>
 
       {advice.worseThanNothing.length > 0 && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           <strong>Worth nothing on its own:</strong>{' '}
           {advice.worseThanNothing
             .map((r) => `${r.present.join(' + ')} (+${pct(r.share)})`)

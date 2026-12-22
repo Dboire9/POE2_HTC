@@ -38,6 +38,9 @@ export default {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
         },
+        good: "hsl(var(--good))",
+        bad: "hsl(var(--bad))",
+        info: "hsl(var(--info))",
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
@@ -50,6 +53,12 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+      },
+      // The scale is lifted one step: nothing a player reads is under 14px, and `text-base` (16px) is the
+      // reading size. No arbitrary `text-[11px]` either, outside the graph's boxes (src/test/design.test.ts).
+      fontSize: {
+        xs: ["0.875rem", { lineHeight: "1.25rem" }],
+        sm: ["0.9375rem", { lineHeight: "1.375rem" }],
       },
       borderRadius: {
         lg: "var(--radius)",

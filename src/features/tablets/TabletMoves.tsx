@@ -71,7 +71,7 @@ export const TabletMoves: React.FC<{
               return (
                 <tr key={n.key} className="border-t border-border/60">
                   <td className="py-1 pr-3">{tablet}</td>
-                  <td className={cn('py-1 pr-3 font-medium', stop ? 'text-amber-300' : 'text-primary')}>
+                  <td className={cn('py-1 pr-3 font-medium', stop ? 'text-bad' : 'text-primary')}>
                     {stop ? `Stop — run or sell it, start a new ${startName.toLowerCase()}` : n.action}
                   </td>
                   <td className="py-1 text-right tabular-nums text-muted-foreground">{stop ? '—' : fmt(n.expectedCost)}</td>

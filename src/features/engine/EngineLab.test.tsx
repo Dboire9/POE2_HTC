@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { EngineMod, EngineResult } from '../../lib/engine';
 
@@ -58,7 +58,8 @@ vi.mock('../../lib/engine', async (importOriginal) => {
   };
 });
 
-import EngineLab from './EngineLab';
+import { LabWithTabs as EngineLab } from '../../test/shells';
+import { AUTO_SPREAD_MS, spreadsItself } from './useLabCraft';
 import { DEFAULT_EFFORT, EFFORT_PRESETS, getEffort, limitsFor, nextEffort, setEffort } from '../../lib/searchEffort';
 import { EXAMPLE_CATEGORIES, EXAMPLE_CRAFTS, type ExampleCategory } from '../../lib/exampleCrafts';
 
@@ -218,19 +219,19 @@ describe('EngineLab — step routes fold under the true cost', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     return user;
   }
 
   it('folds them once the true cost answered, and opens and closes them on demand', async () => {
     const user = await solve();
-    const fold = await screen.findByRole('button', { name: /Step-by-step routes/i });
+    const fold = await screen.findByRole('button', { name: /Fixed step lists/i });
     expect(fold).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText(/success \/ attempt|chance per attempt/i)).toBeNull();
     await user.click(fold);
     expect(screen.getByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
-    expect(screen.getByText(/Step-by-step routes \(per-plan view\)/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Hide step-by-step routes/i }));
+    expect(screen.getByText(/Fixed step lists \(per-plan view\)/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Hide fixed step lists/i }));
     expect(screen.queryByText(/success \/ attempt|chance per attempt/i)).toBeNull();
   });
 
@@ -238,7 +239,7 @@ describe('EngineLab — step routes fold under the true cost', () => {
     mocks.optimizeItemMarkov.mockReturnValue({ ...labMarkov, feasible: false, expectedCost: Infinity, reason: 'no route' });
     await solve();
     expect(await screen.findByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Step-by-step routes/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Fixed step lists/i })).toBeNull();
   });
 });
 
@@ -248,7 +249,7 @@ describe('EngineLab — the empty state gives the real reason', () => {
     mocks.optimize.mockReturnValue({ ...okFrontier, frontier: [] });
     await loaded();
     await user.click(addButton('Desecrated Suffix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
 
     // A phrase unique to the empty state: "a Desecration needs a Rare" also appears in the picker's
     // line above, so matching that would pass before the solve had even finished.
@@ -272,8 +273,8 @@ describe('EngineLab — the empty state gives the real reason', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
-    const said = await screen.findByText('No step-by-step route for this craft.', { selector: '[role="status"]' });
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    const said = await screen.findByText('No fixed step list for this craft.', { selector: '[role="status"]' });
     expect(said).not.toHaveTextContent(/scored zero/);
     expect(screen.getByText(/because of its shape/)).toBeInTheDocument(); // the planner's sentence, on screen
   });
@@ -326,19 +327,19 @@ describe('EngineLab — reset and compute routing', () => {
 
   // Reset cleared the step routes and left the true-cost card standing: a number, a route and — once
   // the panel beside it existed — a table of items to buy, all for a craft no longer on the screen.
-  it('marks the Tablets tab as new', async () => {
+  it('has the Tablets tab beside the other two', async () => {
     await loaded();
-    expect(screen.getByRole('button', { name: 'Tablets New' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tablets' })).toBeInTheDocument();
   });
 
   it('reset clears the true cost of the craft it removed', async () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
-    expect(await screen.findByText(/True expected cost/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    expect(await screen.findByText(/Average cost/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Reset/i }));
-    expect(screen.queryByText(/True expected cost/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Average cost/i)).not.toBeInTheDocument();
   });
 
   /**
@@ -359,13 +360,16 @@ describe('EngineLab — reset and compute routing', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/Start from an item you buy instead/i)).toBeInTheDocument();
     const price = () => screen.getByRole('textbox', { name: /Trade price for Rare · Normal Prefix,/ });
     await user.type(price(), '12');
     expect(price()).toHaveValue('12');
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    // The play-out that follows an answer by itself is the same craft: it leaves what was typed alone.
     await waitFor(() => expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2));
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(price()).toHaveValue('12');
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(price()).toHaveValue(''));
   });
 
@@ -375,7 +379,7 @@ describe('EngineLab — reset and compute routing', () => {
 
     // Plain: add a normal mod and compute → optimize (from white).
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     // `waitFor`, because computing crosses a Worker boundary and is genuinely asynchronous. It used to
     // be a `setTimeout(…, 0)` that `user.click` happened to flush, so a bare assertion passed by luck —
     // then failed on CI once the extra hops didn't fit in the same tick.
@@ -385,7 +389,7 @@ describe('EngineLab — reset and compute routing', () => {
     // Fracture it and recompute → optimizeItem (from the carved Rare).
     const targetRow = screen.getByText('Normal Prefix').closest('div') as HTMLElement;
     await user.click(within(targetRow).getByTitle(/Mark as already fractured/i));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(mocks.optimizeItem).toHaveBeenCalledTimes(1));
   });
 });
@@ -393,12 +397,12 @@ describe('EngineLab — reset and compute routing', () => {
 // The Lab is the app's PRIMARY mode and had no true-cost model at all: `markovFromItem` required a
 // Rare start, and a white base is Normal with nothing on it.
 describe('EngineLab — the true cost of a craft from scratch', () => {
-  it('shows the true expected cost and the route, not just the step frontier', async () => {
+  it('shows the average cost and the route, not just the step frontier', async () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
-    expect(await screen.findByText(/True expected cost/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    expect(await screen.findByText(/Average cost/i)).toBeInTheDocument();
     // The route names the add-chain, which is what a from-scratch craft actually is. (It appears in
     // both the visible route and the screen-reader copy of it, hence getAllBy.)
     expect((await screen.findAllByText(/Transmute \(Greater\)/)).length).toBeGreaterThan(0);
@@ -416,7 +420,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/^≤\s/)).toBeInTheDocument();
     expect(screen.getByText(/ceiling/i)).toBeInTheDocument();
     expect(screen.queryByText(/floor/i)).toBeNull();
@@ -431,7 +435,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/^≤\s/)).toBeInTheDocument();
     // A "ceiling" chip, what to do beside it, and the whole sentence behind its ⓘ.
     expect(screen.getByText('ceiling')).toBeInTheDocument();
@@ -452,7 +456,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/^≥\s/)).toBeInTheDocument();
     expect(screen.getByText(/floor/i)).toBeInTheDocument();
     expect(screen.queryByText(/ceiling/i)).toBeNull();
@@ -464,7 +468,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const next = nextEffort(DEFAULT_EFFORT)!;
     await user.click(await screen.findByRole('button', { name: `Compute again at ${next.label}` }));
     await waitFor(() => expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2));
@@ -487,7 +491,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     // `ceiling` is inside a <strong>; the advice is its sibling text, so assert on the paragraph.
     const warning = (await screen.findByText(/ceiling/i)).closest('p')!;
     expect(warning.textContent).not.toMatch(/raise/i);
@@ -518,7 +522,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const said = await screen.findByText(/per attempt\./);
     // The exact string FrontierView puts on the card for this probability — same scale, same idiom.
     // It read "0.0000063%" until `formatChance` started reciprocating below a hundredth of a percent:
@@ -537,7 +541,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded(); // okFrontier is a 2-attempt plan
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/Likeliest: 50\.00% per attempt/)).toBeInTheDocument();
   });
 
@@ -545,9 +549,9 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
-    await user.click(await screen.findByRole('button', { name: 'About the true expected cost' }));
-    expect(screen.getByRole('note', { name: 'About the true expected cost' })).toHaveTextContent(/bin what you have and start again/i);
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    await user.click(await screen.findByRole('button', { name: 'About the average cost' }));
+    expect(screen.getByRole('note', { name: 'About the average cost' })).toHaveTextContent(/bin what you have and start again/i);
   });
 
   // The frontier is what the user asked for and is already computed by the time the model runs. A
@@ -564,8 +568,8 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
-    expect(await screen.findByText(/No true expected cost for this craft/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    expect(await screen.findByText(/No average cost for this craft/i)).toBeInTheDocument();
     expect(screen.getByText(/no Essence action yet/i)).toBeInTheDocument();
   });
 
@@ -574,11 +578,11 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
-    // Exact match: the DECLINE card reads "No true expected cost for this craft", which a loose
-    // /true expected cost/i would match and quietly invert this assertion.
-    expect(screen.queryByText('True expected cost')).toBeNull();
+    // Exact match: the DECLINE card reads "No average cost for this craft", which a loose
+    // /average cost/i would match and quietly invert this assertion.
+    expect(screen.queryByText('Average cost')).toBeNull();
     // …and the throw is reported rather than swallowed.
     expect(screen.getByText(/couldn’t handle this craft/i)).toBeInTheDocument();
   });
@@ -784,7 +788,7 @@ describe('EngineLab — a free slot', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(anyRow('suffix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/can’t use the slot you left free/i)).toBeInTheDocument();
     expect(screen.queryByText(/gated above the item level/i)).toBeNull();
   });
@@ -829,7 +833,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const play = await screen.findByRole('button', { name: 'Play it out' });
     // The fields move on; the answer on screen is still the one-prefix craft.
     await user.click(addButton('Normal Suffix'));
@@ -845,7 +849,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     expect(screen.queryByRole('button', { name: 'Play it out' })).toBeNull();
   });
 
-  it('reads “0,5” as a half, and holds Find plans on a Budget that is not a price', async () => {
+  it('reads “0,5” as a half, and holds Find the cheapest craft on a Budget that is not a price', async () => {
     mocks.optimizeItemMarkov.mockReturnValue(played);
     const user = userEvent.setup();
     await loaded();
@@ -853,10 +857,10 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     const box = screen.getByRole('textbox', { name: /Budget/ });
     await user.type(box, '5 div');
     expect(box).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByRole('button', { name: /Find plans/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Find the cheapest craft/i })).toBeDisabled();
     await user.clear(box);
     await user.type(box, '0,5');
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     expect(await screen.findByText(/Your budget of/)).toHaveTextContent('Your budget of 0.5 ex');
   });
 
@@ -866,7 +870,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await loaded();
     await user.type(screen.getByRole('textbox', { name: /Budget/ }), '501');
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     // 501 ex covers the crafts up to the 50th percentile, the base included.
     expect(await screen.findByText(/Your budget of/)).toHaveTextContent('Your budget of 501 ex covers 50% of crafts.');
 
@@ -906,7 +910,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(addButton('Normal Prefix'));
-    await user.click(screen.getByRole('button', { name: /Find plans/i }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const price = () => screen.getByRole('textbox', { name: /Trade price for Rare · Normal Prefix,/ });
     // `find`, not `get`: the solve answers across the Worker boundary, and on a slow runner the panel is
     // not there yet the instant the button is clicked (CI, 2026-09-26).
@@ -931,7 +935,7 @@ describe('EngineLab — crafts to try on an empty Plan tab', () => {
     await waitFor(() => expect(mocks.optimize).toHaveBeenCalledTimes(1));
     // From a white Wand at the example's level, with exactly its targets.
     expect(mocks.optimize.mock.calls[0]!.slice(1, 4)).toEqual(['Wands', wand.goal.level, wand.goal.targets]);
-    expect(await screen.findByText(/True expected cost/)).toBeInTheDocument();
+    expect(await screen.findByText(/Average cost/)).toBeInTheDocument();
     expect(screen.queryByText('New here? Start with a ready craft')).toBeNull();
   });
 
@@ -1018,5 +1022,96 @@ describe('EngineLab — crafts to try on an empty Plan tab', () => {
     const gemling = inCategory('defence').find((e) => e.build === 'Gemling Legionnaire')!;
     await user.click(chips().getByRole('button', { name: 'Defence' }));
     await waitFor(() => expect(exampleButton(gemling.name)).toHaveTextContent('From a Gemling Legionnaire build'));
+  });
+});
+
+describe('EngineLab — the answer against the choices that made it', () => {
+  const MARK = 'for your previous choices';
+  const solveOne = async (user: ReturnType<typeof userEvent.setup>) => {
+    await loaded();
+    await user.click(addButton('Normal Prefix'));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    await screen.findByText('Average cost');
+  };
+
+  it('marks an answer the fields have moved on from, takes the mark back when they return, and updates it', async () => {
+    const user = userEvent.setup();
+    await solveOne(user);
+    expect(screen.queryByText(MARK)).toBeNull();
+    await user.click(addButton('Normal Suffix'));
+    // Kept on screen, not dropped: the player may be comparing.
+    expect(screen.getByText('Average cost')).toBeInTheDocument();
+    expect(screen.getByText(MARK)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Remove Normal Suffix/i }));
+    expect(screen.queryByText(MARK)).toBeNull();
+    await user.click(addButton('Normal Suffix'));
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+    await waitFor(() => expect(screen.queryByText(MARK)).toBeNull());
+    expect((mocks.optimizeItemMarkov.mock.calls.at(-1) as unknown[])[2]).toHaveLength(2);
+  });
+
+  it('does not count Search effort as another craft', async () => {
+    const user = userEvent.setup();
+    await solveOne(user);
+    act(() => setEffort(nextEffort(getEffort())!.id));
+    expect(screen.queryByText(MARK)).toBeNull();
+  });
+
+  it('a ready craft, loaded and solved in one click, is up to date', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(within(screen.getByRole('group', { name: 'Crafts to try' })).getAllByRole('button')[1]!);
+    const first = EXAMPLE_CRAFTS.find((e) => e.category === EXAMPLE_CATEGORIES.find((c) => EXAMPLE_CRAFTS.some((x) => x.category === c.id))!.id)!;
+    await user.click(screen.getByRole('button', { name: new RegExp(first.name) }));
+    await screen.findByText('Average cost');
+    expect(screen.queryByText(MARK)).toBeNull();
+  });
+
+  const exact = { ...labMarkov, routes: {} };
+  const replay = {
+    runs: 1_000, seen: [], meanCost: 43, stdErr: 1, movesPerCraft: {}, spendByMove: [],
+    costPercentiles: Array.from({ length: 101 }, (_, p) => p),
+  };
+  /** Answers with a play-out exactly when the solve asked for one, as the real model does. */
+  const real = (over: object = {}) => mocks.optimizeItemMarkov.mockImplementation((...a: unknown[]) => ({
+    ...exact, ...over, ...((a[3] as { replay?: unknown }).replay ? { replay } : {}),
+  }));
+
+  it('plays an exact, quick answer out by itself, once, without looking busy', async () => {
+    real();
+    const user = userEvent.setup();
+    await solveOne(user);
+    expect(await screen.findByText(/Half the crafts cost less than/)).toBeInTheDocument();
+    expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2);
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a bound alone: its spread would describe a plan nobody should follow', async () => {
+    real({ bound: 'upper', converged: false });
+    const user = userEvent.setup();
+    await solveOne(user);
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(1);
+  });
+
+  it('spreadsItself: only past a quick solve', () => {
+    expect(spreadsItself(exact as never, AUTO_SPREAD_MS)).toBe(true);
+    expect(spreadsItself(exact as never, AUTO_SPREAD_MS + 1)).toBe(false);
+    expect(spreadsItself(labMarkov as never, 10)).toBe(false); // no table to play it on
+    expect(spreadsItself({ ...exact, replay } as never, 10)).toBe(false);
+  });
+
+  it('keeps the Item tab’s answer while another tab is open', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(screen.getByRole('button', { name: 'I have an item' }));
+    await user.selectOptions(await screen.findByRole('combobox', { name: /Add a target mod/i }), 'np');
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    await screen.findByText('Average cost');
+    await user.click(screen.getByRole('button', { name: 'Plan from scratch' }));
+    expect(screen.queryByText('Average cost')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'I have an item' }));
+    expect(screen.getByText('Average cost')).toBeInTheDocument();
   });
 });

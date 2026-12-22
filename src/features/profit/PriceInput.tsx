@@ -37,7 +37,7 @@ export const PriceInput: React.FC<{
         aria-invalid={invalid}
         className={cn(
           'rounded-l border bg-background tabular-nums', size === 'sm' ? 'w-16' : 'w-20', box,
-          invalid ? 'border-amber-500' : 'border-border', FOCUS,
+          invalid ? 'border-bad' : 'border-border', FOCUS,
         )}
       />
       <select

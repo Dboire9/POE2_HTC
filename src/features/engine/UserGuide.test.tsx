@@ -65,18 +65,17 @@ describe('every string the panel quotes is still on screen somewhere', () => {
   // that label would leave the comments matching and the test green, which is the failure this map
   // is supposed to catch.
   const RENDERED_IN: Record<(typeof QUOTED_UI)[number], { file: string; find?: string }> = {
-    'Plan from scratch': { file: 'features/engine/EngineLab.tsx' },
-    'I have an item': { file: 'features/engine/EngineLab.tsx' },
+    'Plan from scratch': { file: 'features/engine/ModeTabs.tsx' },
+    'I have an item': { file: 'features/engine/ModeTabs.tsx' },
     'Variant': { file: 'features/engine/BaseSelect.tsx' },
     'Item level': { file: 'features/engine/LevelInput.tsx' },
     'Rarity': { file: 'features/engine/YourItemCard.tsx' },
-    'Find plans': { file: 'features/engine/LabSetup.tsx' },
-    'Compute plan': { file: 'features/engine/ItemFullPlan.tsx' },
-    'Quick currency check': { file: 'features/engine/ItemActions.tsx' },
-    'Full plan to a target': { file: 'features/engine/ItemActions.tsx' },
+    'Find the cheapest craft': { file: 'features/engine/LabSetup.tsx' },
+    'Odds of one orb': { file: 'features/engine/ItemActions.tsx' },
+    'Finish this item': { file: 'features/engine/ItemActions.tsx' },
     'chance per attempt': { file: 'features/engine/FrontierView.tsx' },
     'what one run costs': { file: 'features/engine/FrontierView.tsx' },
-    'True expected cost': { file: 'features/engine/TrueCostCard.tsx' },
+    'Average cost': { file: 'features/engine/TrueCostCard.tsx' },
     'Search effort': { file: 'features/engine/SearchEffort.tsx' },
     'Quick': { file: 'lib/searchEffort.ts', find: "label: 'Quick'" },
     'Standard': { file: 'lib/searchEffort.ts', find: "label: 'Standard'" },
@@ -88,8 +87,8 @@ describe('every string the panel quotes is still on screen somewhere', () => {
     expect(readFileSync(join(SRC, file), 'utf8')).toContain(find ?? label);
   });
 
-  // ACROSS BOTH TABS, because the walkthrough follows the tab: `Find plans` is only ever on the lab
-  // side and `Compute plan` only on the item side. Asserting against one tab would quietly stop
+  // ACROSS BOTH TABS, because the walkthrough follows the tab: `Odds of one orb` is only ever on the item
+  // side and `Variant` only on the lab side. Asserting against one tab would quietly stop
   // covering half the list.
   it('quotes each of those labels somewhere in its own copy', async () => {
     onTab('plan');
@@ -118,19 +117,19 @@ describe('the steps follow the tab underneath', () => {
   it('walks through a white base on the Plan from scratch tab', async () => {
     const text = await openPanel();
     expect(text).toContain('Plan from scratch — start to finish');
-    expect(text).toContain('Find plans');
+    expect(text).toContain('Find the cheapest craft');
     // The other tab's controls are not on screen competing for attention.
-    expect(text).not.toContain('Compute plan');
-    expect(text).not.toContain('Quick currency check');
+    expect(text).not.toContain('Finish this item');
+    expect(text).not.toContain('Odds of one orb');
   });
 
   it('walks through a held item on the I have an item tab', async () => {
     onTab('item');
     const text = await openPanel();
     expect(text).toContain('I have an item — start to finish');
-    expect(text).toContain('Quick currency check');
-    expect(text).toContain('Compute plan');
-    expect(text).not.toContain('Find plans');
+    expect(text).toContain('Odds of one orb');
+    expect(text).toContain('Finish this item');
+    expect(text).not.toContain('⊕ or…');
   });
 
   it('names the other tab either way, so the panel cannot teach that it does not exist', async () => {

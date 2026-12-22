@@ -23,9 +23,9 @@ export const StandInTip: React.FC<{
 }> = ({ standIns, plainCost, fmt, urlFor }) => {
   if (!(plainCost > 0) || standIns.length === 0) return null;
   return (
-    <div className="space-y-2 rounded-md border border-sky-500/30 bg-sky-500/5 p-3 text-sm">
+    <div className="space-y-2 rounded-md border border-info/30 bg-info/5 p-3 text-sm">
       <div className="flex items-center gap-1.5">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-sky-300">Tip · buy a Magic one instead</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-info">Tip · buy a Magic one instead</h4>
         <InfoTip label="About buying a Magic one">
           A Magic tablet with one modifier you do not want can stand in for a plain one — worth more when the
           modifier sits on the side the craft does not need. Pay no more than its worth; a plain tablet is {fmt(plainCost)}.
@@ -39,7 +39,7 @@ export const StandInTip: React.FC<{
             <li key={s.side} className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="min-w-[14rem]">{standInName(s)}</span>
               <span className="tabular-nums">
-                worth up to <strong className={cn(ratio > 1.02 ? 'text-emerald-400' : ratio < 0.9 ? 'text-amber-300' : 'text-foreground')}>{fmt(s.worth)}</strong>
+                worth up to <strong className={cn(ratio > 1.02 ? 'text-good' : ratio < 0.9 ? 'text-bad' : 'text-foreground')}>{fmt(s.worth)}</strong>
                 <span className="text-xs text-muted-foreground">
                   {ratio > 1.02 ? ' · more than a plain one' : ratio < 0.9 ? ' · less than a plain one' : ' · about a plain one'}
                 </span>

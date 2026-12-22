@@ -330,7 +330,7 @@ export interface EngineAlternatives {
   readonly truncated: boolean;
 }
 
-// ── From-item MDP (true expected cost + optimal-policy graph) ──────────────────
+// ── From-item MDP (average cost + optimal-policy graph) ──────────────────
 
 /** One state (square) in the optimal-policy graph for a from-item craft. */
 /**
@@ -475,7 +475,7 @@ export interface EngineMarkovResult {
   /** The cost is the best plan WITHOUT Desecration's, given because the solve with it ran out: a ceiling
    *  (`bound: 'upper'`), since bones can only make the craft cheaper. See MarkovResult.withoutBones. */
   readonly withoutBones?: true;
-  /** True expected cost under the optimal policy. */
+  /** Average cost under the optimal policy. */
   readonly expectedCost: number;
   /** False when value iteration hit its sweep cap instead of converging — then `expectedCost` is a
    *  bound rather than an answer, and `bound` says which one. See MarkovResult.converged. */

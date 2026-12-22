@@ -129,7 +129,7 @@ const QuickCurrencyCheck: React.FC<{
                 <>
                   <div className="text-right">
                     <div className="text-xl font-bold tabular-nums text-primary">{formatChance(a.prob)}</div>
-                    <div className="text-[11px] text-muted-foreground">{oddsText(a.prob)}</div>
+                    <div className="text-xs text-muted-foreground">{oddsText(a.prob)}</div>
                   </div>
                   <div
                     className="text-xs text-muted-foreground w-24 text-right"

@@ -43,6 +43,14 @@ interface CraftFields {
  * craft from scratch or an example has only ever been priced on the trade market).
  */
 export interface LabBasis { readonly found: boolean; readonly starter: boolean }
+/** Past this, a second solve for the spread would keep the worker busy too long to start unasked. */
+export const AUTO_SPREAD_MS = 5_000;
+
+/** Whether an answer should play itself out unasked: an exact cost, quickly found, not played out yet. */
+export const spreadsItself = (m: EngineMarkovResult | null, tookMs: number): boolean =>
+  m !== null && m.applicable && m.feasible && m.bound === 'exact' && m.routes !== undefined
+  && m.replay === undefined && tookMs <= AUTO_SPREAD_MS;
+
 const TRADE: LabBasis = { found: false, starter: false };
 
 /**
@@ -351,7 +359,7 @@ export function useLabCraft(engine: Engine | null) {
   // A planner that declined scored nothing, so it must not be announced as one whose every route scored
   // zero — the same distinction FrontierView draws on screen, heard the same way.
   const outcome = !result ? '' : result.frontier.length === 0
-    ? (result.reason ? 'No step-by-step route for this craft.' : 'No achievable plan — every route scored zero.')
+    ? (result.reason ? 'No fixed step list for this craft.' : 'No achievable plan — every route scored zero.')
     : `${result.frontier.length} plan${result.frontier.length === 1 ? '' : 's'} found.`
       + (() => {
         // Whatever the top card says, said the same way. This is the one channel a screen-reader user
@@ -394,12 +402,14 @@ export function useLabCraft(engine: Engine | null) {
   const run = (job: LabRun, playOut = false) => {
     setRunErr(null);
     setStale(false);
+    let answer: EngineMarkovResult | null = null;
     runner.run(playOut ? { ...job.req, playOut: true } : job.req, {
       onResult: (res) => {
         if (res.kind !== 'lab') return;
         setResult(res.result);
         setAlts(res.alts);
         setMarkov(res.markov);
+        answer = res.markov;
         setShownBasis(res.basis);
         if (!playOut) setMarkovRun((n) => n + 1);
         setSolved(job);
@@ -409,6 +419,17 @@ export function useLabCraft(engine: Engine | null) {
         setAlts(null);
         if (appUpdated) { setMarkov(null); setStale(true); return; }
         setRunErr(e instanceof Error ? e.message : String(e));
+      },
+      // What one craft costs, not only the average: the same craft again with its plan played out, in the
+      // background. Not on the found sheet, whose costs are weights and whose spread is never drawn.
+      onSettled: (ms) => {
+        if (playOut || job.basis.found || !spreadsItself(answer, ms)) return;
+        runner.runQuietly({ ...job.req, playOut: true }, (res) => {
+          if (res.kind !== 'lab' || !res.markov) return;
+          const { replay, replayReason } = res.markov;
+          // Only the play-out is taken: the plan on screen stays the object the panels already read.
+          setMarkov((m) => (m === answer && m ? { ...m, ...(replay ? { replay } : {}), ...(replayReason ? { replayReason } : {}) } : m));
+        });
       },
     });
   };
@@ -446,10 +467,18 @@ export function useLabCraft(engine: Engine | null) {
     };
   };
 
+  const fields: CraftFields = { baseId, level, targets, fractured, pinned, runes, spare };
   const compute = (effortId: string = effort) => {
     if (!engine || targets.length === 0) return;
-    run(jobFor({ baseId, level, targets, fractured, pinned, runes, spare }, effortId));
+    run(jobFor(fields, effortId));
   };
+  /**
+   * The answer on screen is for other choices than the fields now hold. Compared as the request the fields
+   * would send, so whatever changes an answer counts and nothing else does; Search effort is left out (the
+   * same craft searched longer is not another craft).
+   */
+  const outdated = solved !== null && (result !== null || markov !== null)
+    && JSON.stringify(jobFor(fields, solved.effortId).req) !== JSON.stringify(solved.req);
 
   /**
    * "Play it out": the craft on screen solved again, and its plan played out on real items — the spread
@@ -519,7 +548,10 @@ export function useLabCraft(engine: Engine | null) {
     solvedReq: solved?.req ?? null,
     trueCostAnswered, showRoutes, setShowRoutes,
     sale, setSale, saleKey,
-    computing: runner.computing, progress: runner.progress, cancel: runner.cancel, compute, playOut, canCompute,
+    computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
+    compute, playOut, canCompute, outdated,
+    // The spread is being worked out by itself, in the background (`spreadsItself`).
+    spreading: runner.quiet,
     share, reset, outcome, tryExample,
     tryStarter, solveOn, forgetStarter, shownBasis,
     // The craft in the fields is a starter recipe counted in what drops (what its next solve runs on).

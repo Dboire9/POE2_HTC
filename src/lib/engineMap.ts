@@ -38,7 +38,7 @@ const NECROMANCY_LABEL = { prefix: ' + Omen of Sinistral Necromancy', suffix: ' 
 
 /**
  * A boss omen's in-game name on its own, for anything that has to NAME the omen rather than draw a
- * whole step (the Quick currency check's Desecration rows). Same table as `stepLabel` uses, exported
+ * whole step (the Odds of one orb's Desecration rows). Same table as `stepLabel` uses, exported
  * rather than copied — two spellings of one omen is how a player ends up reading two different names
  * for the same purchase.
  */

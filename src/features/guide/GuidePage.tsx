@@ -77,7 +77,7 @@ function renderNode(node: GuideNode, i: number): React.ReactNode {
     // A callout, styled like the app's own info boxes rather than as an indented quote — the guide
     // uses these to flag a caveat, and a caveat should read as one.
     case 'quote': return (
-      <div key={i} className="space-y-2 rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-2">
+      <div key={i} className="space-y-2 rounded-md border border-info/50 bg-info/10 px-3 py-2">
         {node.v.map(renderNode)}
       </div>
     );

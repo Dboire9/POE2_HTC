@@ -45,7 +45,7 @@ export const AnyModRow: React.FC<{
   const reasonId = block ? `why-any-${side}` : undefined;
   return (
     <div
-      className={`flex items-center gap-1.5 border-b border-border/50 bg-sky-500/5 px-2 py-1 ${block ? 'opacity-40' : ''}`}
+      className={`flex items-center gap-1.5 border-b border-border/50 bg-info/5 px-2 py-1 ${block ? 'opacity-40' : ''}`}
       title={block ?? `Finish the craft whatever lands in one ${SIDE_WORD[side]}, or leave it empty.`}
     >
       <span className="flex-1 min-w-0 break-words text-sm">
@@ -82,9 +82,9 @@ export const FreeSlotRows: React.FC<{
       Array.from({ length: spareOn(spare, side) }, (_, i) => (
         <div
           key={`free-${side}-${i}`}
-          className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-sky-500/50 bg-sky-500/5 px-2 py-1.5"
+          className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-info/50 bg-info/5 px-2 py-1.5"
         >
-          <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+          <span className="rounded bg-info/15 px-1.5 py-0.5 text-xs font-semibold text-info">
             {side === 'prefix' ? 'P' : 'S'}
           </span>
           <span className="flex-1 min-w-40 text-sm text-muted-foreground">
@@ -108,15 +108,15 @@ export const FreeSlotRows: React.FC<{
  *
  * Two things a reader would otherwise have to infer, and would infer wrongly. That the slot need not be
  * FILLED — "I don't care" includes not having one at all, so the craft can finish a mod short and the
- * player is told what to do about it. And that the step-by-step routes ignore it: a fixed sequence
- * names a mod at every step, so it cannot spend one on "anything", and only the true expected cost
+ * player is told what to do about it. And that the fixed step lists ignore it: a fixed sequence
+ * names a mod at every step, so it cannot spend one on "anything", and only the average cost
  * beside it takes the slot into account.
  */
 export const FreeSlotNote: React.FC<{ readonly spare: Spare; readonly fromWhite: boolean }> = ({ spare, fromWhite }) => {
   const n = spare.prefixes + spare.suffixes;
   if (n === 0) return null;
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1.5">
         <span>✦ A free slot may finish empty — <strong>Exalt</strong> to fill it after</span>
         <InfoTip label="About free slots">
@@ -132,7 +132,7 @@ export const FreeSlotNote: React.FC<{ readonly spare: Spare; readonly fromWhite:
           <InfoTip label="Why the step plans don’t use it" className="-my-[5px]">
             The <strong>step-by-step plans</strong> below don’t use it — every step in a route has to name the
             mod it’s aiming at, so a route can’t decide after the fact which roll was the spare. The{' '}
-            <strong>true expected cost</strong> can, and does.
+            <strong>average cost</strong> can, and does.
           </InfoTip>
         </span>
       )}

@@ -767,7 +767,7 @@ describe('engine facade — budget alternatives (0.5.0)', () => {
   });
 });
 
-// The from-item MDP (true expected cost + policy graph). Uses the 0.5.0 snapshot the app ships.
+// The from-item MDP (average cost + policy graph). Uses the 0.5.0 snapshot the app ships.
 describe('engine facade — optimizeItemMarkov (0.5.0)', () => {
   // FROZEN, not the shipped sheet. What this asserts is a property of the MODEL, but it is computed
   // from prices, so on the live sheet it is really an assertion about this week's economy. The
@@ -783,7 +783,7 @@ describe('engine facade — optimizeItemMarkov (0.5.0)', () => {
     prefixes: [{ modId: MANA, tierDisplay: 99 }], suffixes: [{ modId: INT, tierDisplay: 99 }],
   };
 
-  it('returns the true expected cost + a policy graph with start, goal, and a brick edge', () => {
+  it('returns the average cost + a policy graph with start, goal, and a brick edge', () => {
     const r = optimizeItemMarkov(eng050, start, [{ modId: MANA, tierDisplay: 99 }, { modId: SPELL, tierDisplay: 99 }]);
     expect(r.applicable).toBe(true);
     expect(r.feasible).toBe(true);
@@ -899,7 +899,7 @@ describe('engine facade — a slot with alternatives reaches the solver (0.5.0)'
 // ── The frontier is filtered on the axes the cards SHOW ──────────────────────
 // The optimizer prunes on `(expected cost, probability)`, which was right while a card led with the
 // expected-cost total. It no longer does: that total prices scrapping the item and buying a fresh base
-// after every miss, a policy no player follows and one True expected cost already beats. What the card
+// after every miss, a policy no player follows and one Average cost already beats. What the card
 // shows is `(what one run costs, chance per attempt)` — and a set non-dominated on one pair is not on
 // the other, because `expected` is `Σ c_k·S_{k-1} / S_n` and so charges a step only by how often you
 // REACH it. A plan saving its 1023ex Perfect Exalt for last, behind a chain it clears one time in ten

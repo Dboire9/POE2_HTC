@@ -314,7 +314,7 @@ export function optimizeItem(
 }
 
 /**
- * The TRUE expected cost + optimal-policy graph for a from-item craft, from the MDP model (push-forward,
+ * The average cost + optimal-policy graph for a from-item craft, from the MDP model (push-forward,
  * no restart — see markovFromItem). Rollable, desecrated and BOTH essence grades go through it.
  *
  * There used to be a blanket `applicable: false` here for any regular-essence target, on the reasoning

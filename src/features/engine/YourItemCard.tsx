@@ -84,15 +84,15 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
               return (
                 <span
                   key={m.id}
-                  className={`inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 text-sm ${isFractured ? 'border-amber-500/60 bg-amber-500/10' : 'border-border/60'}`}
+                  className={`inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-md border px-2 py-1 text-sm ${isFractured ? 'border-info/60 bg-info/10' : 'border-border/60'}`}
                 >
-                  <Badge variant={m.type === 'prefix' ? 'default' : 'secondary'} className="text-[10px]">{m.type === 'prefix' ? 'P' : 'S'}</Badge>
+                  <Badge variant={m.type === 'prefix' ? 'default' : 'secondary'} className="text-xs">{m.type === 'prefix' ? 'P' : 'S'}</Badge>
                   {modTextAtTier(m, heldTier.get(m.id) ?? 1)}
                   {/* The tier this mod is ROLLED AT, not a tier you are asking for. It decides
                       whether the planner keeps the mod or has to strip it, so it is the difference
                       between a craft that is nearly done and one that is not started. */}
                   <select
-                    className="h-6 max-w-full rounded border border-input bg-background px-1 text-[11px]"
+                    className="h-6 max-w-full rounded border border-input bg-background px-1 text-xs"
                     value={heldTier.get(m.id) ?? 1}
                     onChange={(e) => patchItemMod(m.id, Number(e.target.value))}
                     aria-label={`Tier this mod is rolled at: ${m.text}`}
@@ -100,13 +100,13 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
                   >
                     {m.tiers.map((ti) => <option key={ti.display} value={ti.display}>{ti.label}</option>)}
                   </select>
-                  {isDesecrated && <span className="rounded bg-rose-500/20 px-1 text-[10px] text-rose-700 dark:text-rose-300">desecrated</span>}
-                  {isFractured && <span className="rounded bg-amber-500/20 px-1 text-[10px] text-amber-700 dark:text-amber-300">fractured</span>}
+                  {isDesecrated && <span className="rounded bg-bad/20 px-1 text-xs text-bad">desecrated</span>}
+                  {isFractured && <span className="rounded bg-info/20 px-1 text-xs text-info">fractured</span>}
                   <button
                     onClick={() => toggleFractured(m.id)}
                     aria-pressed={isFractured}
                     aria-label={`Fractured (locked on the item): ${m.text}`}
-                    className={`px-0.5 ${FOCUS_RING} ${isFractured ? 'text-amber-500' : 'text-muted-foreground hover:text-amber-500'}`}
+                    className={`px-0.5 ${FOCUS_RING} ${isFractured ? 'text-info' : 'text-muted-foreground hover:text-info'}`}
                     title={isFractured ? 'Fractured (locked) — click to unlock' : 'Mark fractured: locked on the item, can’t be removed'}
                   >
                     <span aria-hidden="true">{isFractured ? '🔒' : '🔓'}</span>
@@ -116,7 +116,7 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
                       onClick={() => toggleDesecrated(m.id)}
                       aria-pressed={isDesecrated}
                       aria-label={`Placed by a Desecration: ${m.text}`}
-                      className={`px-0.5 ${FOCUS_RING} ${isDesecrated ? 'text-rose-500' : 'text-muted-foreground hover:text-rose-500'}`}
+                      className={`px-0.5 ${FOCUS_RING} ${isDesecrated ? 'text-bad' : 'text-muted-foreground hover:text-bad'}`}
                       title={isDesecrated
                         ? 'Placed by a Desecration — click to unmark'
                         : 'Mark as placed by a Desecration: blocks desecrating this item again until it’s removed'}
@@ -137,7 +137,7 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
             })}
           </div>
           {/* What each mark means, one short line each, with the rule behind an ⓘ (2026-12-15). */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             {(desecratedIds.size > 0 || itemMods.some((m) => m.source === 'desecrated')) && (
               <span className="inline-flex items-center gap-1.5">
                 <span>💀 blocks another Desecration until removed</span>
@@ -166,7 +166,7 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
             {itemMods.some((m) => m.source === 'desecrated') && (
               <span className="inline-flex items-center gap-1.5">
                 <span>
-                  <span className="text-rose-600 dark:text-rose-300">desecrated</span>: Annulment + Omen of Light removes it for certain
+                  <span className="text-bad">desecrated</span>: Annulment + Omen of Light removes it for certain
                 </span>
                 <InfoTip label="About desecrated mods">
                   Desecrated mods occupy a slot and a family like any other mod — that alone shifts your other

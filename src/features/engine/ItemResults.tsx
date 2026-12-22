@@ -57,7 +57,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           was written for — still showed nothing at all. */}
       {plan && !planErr && markov && !trueCostAnswered && markov.reason && (
         <Card className="p-4">
-          <p className="text-sm font-medium">No true expected cost for this craft</p>
+          <p className="text-sm font-medium">No average cost for this craft</p>
           <p className="text-sm text-muted-foreground mt-1">{markov.reason}</p>
         </Card>
       )}
@@ -68,7 +68,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           playOut={{ run: playOut, busy: computing }}
         >
           {markov.bound === 'lower' && (
-            <p data-note="floor" className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-amber-500/50 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+            <p data-note="floor" className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-info/50 bg-info/10 px-2 py-1.5 text-xs text-info">
               {/* This used to end "which is itself the answer: on this target, it isn't close" — an
                   unsettled floor presented as informative. Measured on a four-target Wand craft with
                   three prefixes, Standard's floor is 5.08e6 against a settled 2.33e7: out by 4.6x,
@@ -97,11 +97,11 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
             {...(engine && solvedFor ? { trade: { data: engine.data, league: priceBasis(engine).league, ...solvedFor } } : {})}
           />
           {/* Two paragraphs said this — one above the card, one in it. One ⓘ now, the repetition cut. */}
-          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>True cost vs the step routes</span>
             <InfoTip label="About the true cost">
               <p>
-                <strong>True expected cost</strong> is the whole answer: the average spend to reach this target,
+                <strong>Average cost</strong> is the whole answer: the average spend to reach this target,
                 playing the optimal policy. It weighs Greater/Perfect Exalts and side omens, and{' '}
                 <strong>recovers in place</strong> after a bad roll, taking whatever lands, rather than restarting.
               </p>
@@ -135,7 +135,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           oddsNoteAbove={Boolean(markov?.applicable && markov.feasible)}
           priceBasis={engine ? priceBasis(engine) : undefined}
           result={plan}
-          title="Step-by-step routes (per-plan view)"
+          title="Fixed step lists (per-plan view)"
           emptyHint={excludedKeys.length > 0 ? (
             <p>No route avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
               excluded. Untick some under “Currency I don’t have”.</p>

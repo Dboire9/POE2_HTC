@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
+import { RunSpot } from '../../components/ui/workbench';
 import { SearchEffort } from './SearchEffort';
 import { InfoTip } from '../../components/ui/info-tip';
 import RunePicker from './RunePicker';
@@ -13,14 +14,14 @@ import { selectCls } from './ui';
 import { unreadPrice } from '../../lib/startingItem';
 import type { LabCraft } from './useLabCraft';
 
-/** A price box whose text is not a price: marked, and Find plans waits (`canCompute`). */
-const UNREAD = 'border-amber-500';
+/** A price box whose text is not a price: marked, and the main button waits (`canCompute`). */
+const UNREAD = 'border-bad';
 
 /** The Plan tab's first card: the base, what the craft may spend, the Compute button, and the mod picker. */
 const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
     bases, baseId, changeBase, level, setLevel, budget, setBudget, fractured, baseCost, setBaseCost,
-    category, runes, setRunes, share, targets, reset, result, compute, canCompute, computing, progress,
+    category, runes, setRunes, share, targets, reset, result, compute, canCompute, computing, progress, startedAt,
     cancel, runErr, outcome, search, setSearch, filtered, counts, spare, limits, offerSpare, spareBlock,
     addSpare, blockFor, pickTier, onPickTier, addTarget, craftFound,
   } = lab;
@@ -78,14 +79,16 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         <Button variant="outline" onClick={reset} disabled={targets.length === 0 && !result} size="lg">
           Reset
         </Button>
-        <Button onClick={() => compute()} disabled={!canCompute} size="lg">
-          Find plans
-        </Button>
+        <RunSpot>
+          <Button onClick={() => compute()} disabled={!canCompute} size="lg">
+            Find the cheapest craft
+          </Button>
+        </RunSpot>
       </div>
 
       <CurrencyExclusions />
 
-      {computing && <SolveProgress progress={progress} onCancel={cancel} />}
+      {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
 
       {/* The one place a finished solve is announced. `polite` so it waits for a pause rather than
           interrupting, and it lives outside the conditional above so the region exists before the

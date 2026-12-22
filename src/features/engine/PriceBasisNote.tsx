@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EnginePriceBasis } from '../../lib/engine';
-import { NoteChip } from './EstimatedOddsNote';
+import { Chip } from '../../components/ui/chip';
 
 /**
  * The honesty label for every cost figure in the app.
@@ -89,10 +89,10 @@ const PriceBasisNote: React.FC<{
   if (basis.found) {
     return (
       <span className={group}>
-        <NoteChip text="counted, not priced" tip="About this plan">
+        <Chip text="counted, not priced" tip="About this plan">
           This plan is picked by how often a new player finds each orb and Essence — the app’s own estimate,
           not trade prices. It shows how many you use, not what they are worth.
-        </NoteChip>
+        </Chip>
       </span>
     );
   }
@@ -102,20 +102,20 @@ const PriceBasisNote: React.FC<{
   const oddsWord = oddsEstimated && !estimatedBeside ? 'odds estimated' : 'odds assumed';
   const oddsSaid = !basis.estimated ? !exactOdds || oddsEstimated : true;
   const odds = oddsChip && (
-    <NoteChip text={oddsWord} tip="About the odds" tone="warn">{oddsLine}</NoteChip>
+    <Chip text={oddsWord} tip="About the odds" tone="info">{oddsLine}</Chip>
   );
   // The odds sentence goes in the prices ⓘ when no chip of its own carries it.
   const oddsInPrices = oddsSaid && !oddsChip ? <p>{oddsLine}</p> : null;
   if (!basis.estimated) {
     return (
       <span className={group}>
-        <NoteChip text={basis.asOf ? `prices ${basis.asOf}` : 'live prices'} tip="About these prices">
+        <Chip text={basis.asOf ? `prices ${basis.asOf}` : 'live prices'} tip="About these prices">
           <p>
             Costs in {basis.unit ?? 'exalt-equivalents'}
             {basis.asOf ? `, prices as of ${basis.asOf}` : ''}.
           </p>
           {oddsInPrices}
-        </NoteChip>
+        </Chip>
         {odds}
       </span>
     );
@@ -129,14 +129,14 @@ const PriceBasisNote: React.FC<{
   const asOf = [basis.asOf, basis.patch ? `patch ${basis.patch}` : null].filter(Boolean).join(', ');
   return (
     <span className={group}>
-      <NoteChip text={basis.caveat ? 'some prices estimated' : 'prices estimated'} tip="About these prices" tone="warn">
+      <Chip text={basis.caveat ? 'some prices estimated' : 'prices estimated'} tip="About these prices" tone="info">
         <p>{caveat}{asOf ? ` (${asOf})` : ''}</p>
         {oddsInPrices}
         <p>
           Treat costs as ballpark. Plans are ranked by cost, so if your economy differs the recommended plan
           may differ too.
         </p>
-      </NoteChip>
+      </Chip>
       {odds}
     </span>
   );

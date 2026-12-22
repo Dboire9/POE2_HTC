@@ -43,15 +43,15 @@ const Row: React.FC<{
 }> = ({ row, data, onChoose }) => {
   const settled = isSettled(row);
   return (
-    <li className={`rounded border px-2 py-1.5 ${settled ? 'border-border/60' : 'border-amber-500/60 bg-amber-500/5'}`}>
+    <li className={`rounded border px-2 py-1.5 ${settled ? 'border-border/60' : 'border-info/60 bg-info/5'}`}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-mono text-[11px]">{row.lines.join(' / ')}</span>
-        {row.fractured && <span className="text-[10px] text-amber-300">🔒 fractured</span>}
-        {row.desecrated && <span className="text-[10px] text-purple-300">💀 desecrated</span>}
+        <span className="font-mono text-xs">{row.lines.join(' / ')}</span>
+        {row.fractured && <span className="text-xs text-info">🔒 fractured</span>}
+        {row.desecrated && <span className="text-xs text-muted-foreground">💀 desecrated</span>}
         {/* Above anything the mod can roll. Saying so is the difference between "your best mod" and
             a line the app appears not to understand. */}
         {row.sanctified && (
-          <span className="inline-flex items-center gap-1 text-[10px] text-sky-300">
+          <span className="inline-flex items-center gap-1 text-xs text-info">
             <span>✨ sanctified · best tier</span>
             <InfoTip label="About sanctified" className="-my-[5px]">
               Sanctified: this rolled higher than the modifier can normally reach, so it is read as the best tier.
@@ -62,7 +62,7 @@ const Row: React.FC<{
 
       <div className="mt-1 flex flex-wrap items-center gap-2">
         {row.modIds.length > 1 ? (
-          <label className="flex items-center gap-1 text-[11px] text-amber-200">
+          <label className="flex items-center gap-1 text-xs text-info">
             <span>Which mod?</span>
             <select
               className={selectCls}
@@ -78,13 +78,13 @@ const Row: React.FC<{
             </select>
           </label>
         ) : (
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {row.side ?? '—'} · {row.modId?.split('/').at(-1) ?? 'not in this base’s pools'}
           </span>
         )}
 
         {row.tiers.length > 1 ? (
-          <label className="flex items-center gap-1 text-[11px] text-amber-200">
+          <label className="flex items-center gap-1 text-xs text-info">
             <span>Which tier?</span>
             <select
               className={selectCls}
@@ -98,14 +98,14 @@ const Row: React.FC<{
             </select>
           </label>
         ) : row.tierDisplay !== undefined && (
-          <span className="text-[11px] text-muted-foreground">T{row.tierDisplay}</span>
+          <span className="text-xs text-muted-foreground">T{row.tierDisplay}</span>
         )}
 
         {row.canSplit && (
           <button
             type="button"
             onClick={() => onChoose((p) => withSplit(p, row.key))}
-            className="text-[11px] underline text-amber-200 hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            className="text-xs underline text-info hover:text-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
           >
             these are two separate mods
           </button>
@@ -176,7 +176,7 @@ const PasteItem: React.FC<{
 
       {open && (
         <div className="px-3 pb-3 space-y-2 border-t border-border pt-2">
-          <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
             <span>
               In game, hover the item and press <strong>Ctrl+Alt+C</strong> (or Ctrl+C), then paste it below.
             </span>
@@ -192,11 +192,11 @@ const PasteItem: React.FC<{
             onChange={(e) => { setText(e.target.value); setChoices(NO_CHOICES); }}
             rows={5}
             placeholder={'Item Class: Helmets\nRarity: Rare\n…'}
-            className="w-full rounded-md border border-input bg-background p-2 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-ring"
+            className="w-full rounded-md border border-input bg-background p-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-ring"
           />
 
           {text.trim() !== '' && reading === null && (
-            <p className="text-[11px] text-amber-300">
+            <p className="text-xs text-info">
               That doesn’t look like an item: copied from the game, it starts with “Item Class:”.
             </p>
           )}
@@ -208,11 +208,11 @@ const PasteItem: React.FC<{
                 {reading.baseId && <span className="text-muted-foreground"> · {reading.baseId}</span>}
                 {reading.level !== undefined && <span className="text-muted-foreground"> · ilvl {reading.level}</span>}
                 {reading.rarity && <span className="text-muted-foreground"> · {reading.rarity}</span>}
-                {reading.advanced && <span className="text-emerald-300"> · tiers included</span>}
+                {reading.advanced && <span className="text-good"> · tiers included</span>}
               </p>
 
               {reading.problems.map((p) => (
-                <p key={p} className="text-[11px] text-amber-300">{p}</p>
+                <p key={p} className="text-xs text-info">{p}</p>
               ))}
 
               {reading.rows.length > 0 && (
@@ -224,19 +224,19 @@ const PasteItem: React.FC<{
               )}
 
               {reading.unresolved.length > 0 && (
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Left off, not craftable on this base:{' '}
                   {reading.unresolved.map((u) => `“${u}”`).join(', ')}
                 </p>
               )}
               {reading.skipped.length > 0 && (
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Ignored, no currency makes them:{' '}
                   {reading.skipped.map((s) => `${s.lines.length} ${s.kind}`).join(', ')}.
                 </p>
               )}
               {mods && mods.dropped > 0 && (
-                <p className="text-[11px] text-amber-300">
+                <p className="text-xs text-info">
                   {mods.dropped} over what an item holds, left off — check the grouping above.
                 </p>
               )}
@@ -246,14 +246,14 @@ const PasteItem: React.FC<{
                   {applyLabel}
                 </Button>
                 {!canApply && requireSettled && reading.problems.length === 0 && unsettled > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                     <span>Answer the questions above first.</span>
                     <InfoTip label="Why answer first">
                       A line left off would put the item in the wrong place.
                     </InfoTip>
                   </span>
                 ) : (
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {!canApply ? 'Can’t use this one — see above.'
                       : applyNote !== undefined ? applyNote
                       : unsettled > 0

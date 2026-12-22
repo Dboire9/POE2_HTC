@@ -53,7 +53,7 @@ const CurrencyExclusions: React.FC = () => {
 
       {open && (
         <div className="px-3 pb-3 space-y-2 border-t border-border pt-2">
-          <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>Plans never use what you tick.</span>
             <InfoTip label="About excluded currency">
               If that makes a craft impossible, you’ll be told rather than shown a plan you can’t run.
@@ -68,13 +68,13 @@ const CurrencyExclusions: React.FC = () => {
                   <input type="checkbox" checked={on} onChange={() => toggleGroup(g)} />
                   <span>{g.label}</span>
                   {on && (
-                    <span className="text-[11px] text-amber-300">— {describeGroup(g, entry.only)}</span>
+                    <span className="text-xs text-bad">— {describeGroup(g, entry.only)}</span>
                   )}
                 </label>
                 {/* A row whose label cannot carry its own effect says it in a line underneath, always
                     visible — the strength shortcut spans currencies the reader can also see listed
                     separately below, and "what is this?" is the wrong thing to make them guess. */}
-                {g.hint && <p className="ml-6 text-[11px] text-muted-foreground">{g.hint}</p>}
+                {g.hint && <p className="ml-6 text-xs text-muted-foreground">{g.hint}</p>}
                 {/* Narrowing only appears once the group is marked, and only where there is something
                     to narrow: Alchemy and Annulment have exactly one version each. */}
                 {on && g.members.length > 0 && (

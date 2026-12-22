@@ -77,7 +77,7 @@ export function defaultWorkspace(): Workspace {
       runes: [], spare: NO_SPARE,
     },
     item: {
-      baseId: '', level: 82, rarity: 'rare', prefixes: [], suffixes: [], subMode: 'check', target: [],
+      baseId: '', level: 82, rarity: 'rare', prefixes: [], suffixes: [], subMode: 'plan', target: [],
       runes: [], spare: NO_SPARE,
     },
   };
@@ -614,7 +614,7 @@ function load(): Workspace {
       },
       item: {
         ...item, prefixes: mods(item.prefixes), suffixes: mods(item.suffixes), target: mods(item.target), runes: strings(item.runes),
-        rarity: item.rarity === 'magic' ? 'magic' : 'rare', subMode: item.subMode === 'plan' ? 'plan' : 'check',
+        rarity: item.rarity === 'magic' ? 'magic' : 'rare', subMode: item.subMode === 'check' ? 'check' : 'plan',
       },
     };
   } catch {

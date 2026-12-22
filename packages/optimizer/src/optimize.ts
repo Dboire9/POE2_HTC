@@ -44,9 +44,9 @@ export function currencyAtPosition(pos: number): AddCurrency {
  * and the step routes said "no achievable plan" under a true cost that had found one (2026-12-14). A
  * Regal draws from both sides and makes the item Rare, which is the route a player takes.
  */
-function nextAddCurrency(rarity: Rarity, modCount: number, sameSideAsMagicMod = false): AddCurrency {
+function nextAddCurrency(rarity: Rarity, modCount: number, mustRegal = false): AddCurrency {
   if (rarity === 'normal') return 'transmute';
-  if (rarity === 'magic') return modCount <= 1 && !sameSideAsMagicMod ? 'augment' : 'regal';
+  if (rarity === 'magic') return modCount <= 1 && !mustRegal ? 'augment' : 'regal';
   return 'exalt';
 }
 
@@ -270,8 +270,8 @@ function buildParetoSteps(
   bossOk: boolean,
 ): PlanStep[][] {
   // No `tier`: this builds a SKELETON, and the orb strength on it is `leverOptions`' to decide.
-  const addStep = (id: string, rarity: Rarity, modCount: number, placed: readonly string[]): PlanStep => ({
-    currency: nextAddCurrency(rarity, modCount, rarity === 'magic' && sameSideAsFirst(data, placed, id)),
+  const addStep = (id: string, rarity: Rarity, modCount: number, placed: readonly string[], boneNext: boolean): PlanStep => ({
+    currency: nextAddCurrency(rarity, modCount, rarity === 'magic' && (boneNext || sameSideAsFirst(data, placed, id))),
     add: id, minTierIndex: tierOf.get(id) ?? 0,
   });
 
@@ -354,7 +354,12 @@ function buildParetoSteps(
       const omen = bossOk ? desecrationOmenForMod(resolveMod(data, id)) : undefined;
       steps.push(omen ? { currency: 'desecrate', add: id, boss: omen } : { currency: 'desecrate', add: id });
     } else {
-      const step = addStep(id, rarity, modCount, placed);
+      // A bone needs a Rare item, and an Augmentation leaves a Magic one: with a desecrated target next and
+      // nothing left to roll, the Regal that adds this mod AND makes the item Rare is the only way on.
+      // Without it a prefix, a suffix and a desecrated mod had no route at all (2026-12-22).
+      const rest = order.slice(k + 1);
+      const boneNext = rest.length > 0 && desecrated.has(rest[0]!) && rest.every((x) => desecrated.has(x) || perfects.has(x));
+      const step = addStep(id, rarity, modCount, placed, boneNext);
       steps.push(step);
       if (step.currency === 'transmute') rarity = 'magic';
       else if (step.currency === 'regal') rarity = 'rare';
@@ -446,9 +451,19 @@ export function optimizePareto(
    */
   // …and the item's crafted cap: essence twins (essenceTwins.ts) offer an Essence in several slots, and
   // the combination taking two of them is no item.
-  const combos = itemLegalCombinations(expandSlots(targets),
+  const legal = itemLegalCombinations(expandSlots(targets),
     (id) => resolveMod(data, id).source === 'desecrated',
     { is: (id) => isEssenceMod(resolveMod(data, id)), cap: limitsOf(base).crafted });
+  // A combination whose regular Essence has no rolled mod beside it has no Magic item to start from, and
+  // `paretoForOneCraft` throws on it. Beside others it is one alternative that leads nowhere, so it is
+  // dropped: an Essence twin is offered on every rolled target that has one, and a craft of one such
+  // target lost its Transmutation route to its own twin's error (2026-12-22). Alone, it is what the
+  // player asked for, and keeps the message.
+  const opens = legal.filter((t) => {
+    const sources = t.map((x) => resolveMod(data, x.modId).source);
+    return !sources.includes('essence') || sources.includes('normal');
+  });
+  const combos = opens.length > 0 ? opens : legal;
   const one = (t: readonly TierTarget[], onProgress?: (d: number, n: number) => void): ParetoResult =>
     paretoForOneCraft(data, rawPrices, base, t, { ...opts, ...(onProgress ? { onProgress } : {}) });
   if (combos.length > 1) return mergeParetoRuns(combos, one, opts.onProgress);

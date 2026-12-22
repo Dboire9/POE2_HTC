@@ -199,3 +199,17 @@ describe('planCostCdf — degenerate inputs', () => {
     expect(b.lower).toBeLessThan(1);
   });
 });
+
+describe('planCostCdf — prices whose sum lands a hair under its quantum', () => {
+  // 3.242 + 680.454 is one float step under 683.696, so dividing by the quantum and rounding down put a
+  // whole run in the cell below, and a craft of 683.7 ex read "100% within 1 ex, exactly".
+  const sheet: Prices = { currency: { transmute: 3.242, exalt: 680.454 }, omens: {} };
+  const [s, r] = [steps('transmute', 'exalt'), result(1, 0.17)];
+
+  it('is 0 under one run and the chance of the first run at exactly one run', () => {
+    exactly(planCostCdf(sheet, r, s, 1), 0);
+    exactly(planCostCdf(sheet, r, s, 683.6), 0);
+    exactly(planCostCdf(sheet, r, s, 683.7), 0.17);
+    exactly(planCostCdf(sheet, r, s, 2 * 683.7), 1 - 0.83 ** 2);
+  });
+});

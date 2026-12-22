@@ -1394,6 +1394,17 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 
 `optimize.ts`, `fromItem.ts`, `alternatives.ts`, `leverDp.ts`.
 
+- **An alternative that cannot start is dropped, not thrown** (2026-12-22). `withEssenceTwins` offers a rolled
+  target's Essence in the same slot, and `optimizePareto` runs one search per combination. The one that takes the
+  Essence alone has no rolled mod to make the item Magic, so `paretoForOneCraft` throws, and the merge let that
+  throw take the good combination's routes with it: all 370 single targets with a twin showed no route. The
+  combinations are filtered first; the message stays for a player who asked for an Essence mod alone.
+- **With a bone next and nothing left to roll, the second mod is a Regal** (2026-12-22). The add chain always
+  Augmented the free side, so the item was still Magic at the bone and every ordering scored 0. Kept to that case:
+  elsewhere a cheaper Augment then Regal reaches the same item, and more skeletons only cost time.
+- **Exact budget odds round to the nearest cell** (2026-12-22). `planCostCdf` divides each cost by its quantum;
+  3.242 + 680.454 comes out one float step under 683.696, and rounding down made a whole run cost nothing. The
+  grid that is not exact still brackets with floor and ceil.
 - **BOTH step planners search orb strength by DECOMPOSING it, not by enumerating it** (2026-09-01).
   It used to set no `tier` on any add and report `currencyDepth: 'base-only'`, which was honest and was
   a real gap: the axis is worth up to **322x** the success chance per attempt on a 5-target craft.

@@ -61,6 +61,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skill levels (Kolr's Hunt), and Spirit and Mana (Medved's Tending).
 - **An omen few people trade today keeps its previous price.** It could fall back to a quote saved in the league
   before.
+- **Step routes are back for a single modifier that an Essence can also give.** Life on a body armour, a resistance
+  on a ring: the Plan tab showed no route and said the craft "needs a Magic item first".
+- **A prefix, a suffix and a desecrated modifier get their step routes.** The second modifier is now a Regal, so the
+  bone finds a Rare item.
+- **Budget mode no longer says 100% for a craft that costs more than the budget.** It happened when two prices
+  added up to a hair under a round figure.
+- **Quick currency check shows "no price" when a bone, orb or omen has none**, instead of 0 or the price of the
+  other half.
+- **Quick currency check gives the real reason in five more cases**: a fractured sacrifice, a Chaos whose new
+  modifier needs a higher item level, a Regal, a Perfect Essence, and an Ancient bone.
+- **An Essence-only target on a Magic item you hold** no longer reads as "needs a Magic item" in step routes.
 
 ### Removed
 

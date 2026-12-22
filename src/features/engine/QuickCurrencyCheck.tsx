@@ -131,8 +131,11 @@ const QuickCurrencyCheck: React.FC<{
                     <div className="text-xl font-bold tabular-nums text-primary">{formatChance(a.prob)}</div>
                     <div className="text-[11px] text-muted-foreground">{oddsText(a.prob)}</div>
                   </div>
-                  <div className="text-xs text-muted-foreground w-24 text-right" title={exactExalts(a.cost)}>
-                    {formatCost(a.cost, rates)} / orb
+                  <div
+                    className="text-xs text-muted-foreground w-24 text-right"
+                    title={a.cost === undefined ? undefined : exactExalts(a.cost)}
+                  >
+                    {a.cost === undefined ? 'no price' : `${formatCost(a.cost, rates)} / orb`}
                   </div>
                 </>
               ) : (

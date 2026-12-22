@@ -14,7 +14,7 @@
 // strength; tier targets are honoured and per-exalt /
 // per-perfect-essence side omens are explored.
 
-import type { AffixType, ForgemarkMaterial, ItemBase, ItemState, PatchData } from '../../engine/src/types.ts';
+import type { AffixType, ForgemarkMaterial, ItemState, PatchData } from '../../engine/src/types.ts';
 import type { PlanStep } from '../../engine/src/plan.ts';
 import { evaluatePlanFrom } from '../../engine/src/plan.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
@@ -39,7 +39,7 @@ import { removerSides } from './removerPick.ts';
  * with the boss omen matching its tag (so it must carry a boss tag).
  */
 function validateFromItemTarget(
-  data: PatchData, base: ItemBase, targetIds: readonly string[], present: ReadonlySet<string>,
+  data: PatchData, { base, rarity }: ItemState, targetIds: readonly string[], present: ReadonlySet<string>,
 ): void {
   if (targetIds.length === 0) throw new Error('no target mods');
   if (targetIds.length > 6) throw new Error(`target has ${targetIds.length} mods (max 6)`);
@@ -60,9 +60,12 @@ function validateFromItemTarget(
     const inDes = des.prefixes.includes(id) || des.suffixes.includes(id);
     const desecrated = mod.source === 'desecrated' && (present.has(id) || (inDes && desecrationOmenForMod(mod) !== undefined));
     if (!rollable && !perfect && !desecrated) {
-      // An essence-only mod is the common trip-up: a regular essence needs a MAGIC item, but the from-item
-      // planner starts from a Rare (which is exactly what a fractured base is), so it can never apply one.
-      const why = mod.source === 'essence'
+      // An essence-only mod is the common trip-up: a regular essence needs a MAGIC item, and a held item is
+      // usually a Rare (a fractured base always is). On a held Magic item the essence IS legal and the true
+      // cost uses it; these routes just have no Essence step, and say that instead of a false rule.
+      const why = mod.source === 'essence' && rarity === 'magic'
+        ? 'the step routes don’t plan an Essence on an item you hold — the true cost does'
+        : mod.source === 'essence'
         ? 'a regular essence needs a Magic item, so an essence-only mod can’t go on an item you already hold '
           + '(a fractured base is a Rare) — craft it from a white base instead, or drop the fractured mod'
         : mod.source === 'desecrated'
@@ -364,7 +367,7 @@ function fromItemForOneCraft(
   const targetIds = targets.map((t) => t.modId);
   const current = [...start.prefixes, ...start.suffixes].map((p) => p.modId);
   const currentSet = new Set(current);
-  validateFromItemTarget(data, start.base, targetIds, currentSet);
+  validateFromItemTarget(data, start, targetIds, currentSet);
   const tierOf = new Map(targets.map((t) => [t.modId, t.minTierIndex ?? 0]));
   // Junk is what the target doesn't want and a currency could take off. A mod in `keep` is one the
   // player's free slot allows to stay, so it drops out of this list and is thereafter indistinguishable

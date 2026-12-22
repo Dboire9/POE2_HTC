@@ -652,8 +652,10 @@ export function planCostCdf(
     return Math.min(1, Math.max(0, g[cells]!));
   };
 
-  // With an exact quantum both roundings land on the same cell — one sweep IS the answer.
-  const upper = sweep(Math.floor);
+  // With an exact quantum every cost IS a whole number of cells, so one sweep is the answer — rounded to
+  // the NEAREST cell: a float sum a hair under its cell (3.242 + 680.454) floored to the cell below, where
+  // a one-cell cost is free, and a 683.7 ex craft read "100% within 1 ex" (2026-12-22).
+  const upper = sweep(exact ? Math.round : Math.floor);
   return exact ? { lower: upper, upper, exact: true } : { lower: sweep(Math.ceil), upper, exact: false };
 }
 

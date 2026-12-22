@@ -23,7 +23,7 @@ import {
 // because the UI has to DESCRIBE desecration differently on armour, not just cost it differently.
 export { bossOmenAllowed };
 import {
-  cheapestEssenceLevel, currencyKey, essenceLevelOf, indexPrices, pricesForBase, stepAvailable, stepCost,
+  cheapestEssenceLevel, currencyKey, essenceLevelOf, indexPrices, pricesForBase, stepAvailable, stepCost, stepIsPriced,
   type CurrencyPolicy, type PricedStep, type Prices, type PricesFile,
 } from '../../packages/optimizer/src/cost.ts';
 import { atStrength } from '../../packages/optimizer/src/levers.ts';
@@ -56,7 +56,7 @@ import type {
   EnginePriceBasis, RuneChoice, EngineMethodBest, EngineMethodResult, EngineWholePlan, EngineFirstMoves,
 } from './engineTypes.ts';
 import {
-  prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason,
+  prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason, removeBlockedReason, withoutMod,
   mapFrontier, mapAlternatives, mapMarkov, mapRoute, rollLabel,
 } from './engineMap.ts';
 
@@ -566,7 +566,9 @@ export function currencyActions(
     step: PricedStep, label: string, detail: string, prob: number, reason?: string, extraCost = 0,
   ): void => {
     const row = {
-      currency: step.currency, label, detail, prob, cost: stepCost(sheet, step) + extraCost, feasible: prob > 0,
+      currency: step.currency, label, detail, prob, feasible: prob > 0,
+      // A missing price is not 0: `stepCost` would read it so, and quote a bone-and-omen step at the bone.
+      ...(stepIsPriced(sheet, step) ? { cost: stepCost(sheet, step) + extraCost } : {}),
     };
     actions.push(reason === undefined ? row : { ...row, reason });
   };
@@ -599,7 +601,9 @@ export function currencyActions(
   if (addModId) {
     const add = resolveMod(data, addModId);
     const reason = (): string => addBlockedReason(data, state, add);
-    const onItem = (id: string): boolean => state.prefixes.concat(state.suffixes).some((m) => m.modId === id);
+    // Why a currency that takes `gone` off and then adds can't: the removal, else the add on what is left.
+    const swapReason = (gone: string): string =>
+      removeBlockedReason(data, state, gone) ?? addBlockedReason(data, withoutMod(state, gone), add);
     if (state.rarity === 'rare') {
       const p = exaltProbability(data, state, addModId);
       const exalt = `adds ${text(addModId)} to an open ${add.type}`;
@@ -609,7 +613,7 @@ export function currencyActions(
         const c = chaosProbability(data, state, removeModId, addModId);
         const swap = `removes ${text(removeModId)}, adds ${text(addModId)}`;
         push({ currency: 'chaos' }, 'Chaos Orb', swap, c,
-          c > 0 ? undefined : (!onItem(removeModId) ? `${text(removeModId)} isn’t on the item` : `can’t add ${text(addModId)} even after the swap`));
+          c > 0 ? undefined : swapReason(removeModId));
         pushStrengths({ currency: 'chaos', add: addModId, remove: removeModId }, 'Chaos Orb', swap);
         // A Forgemark marks the sacrifice and reveals in its place (forgemarkRows.ts) — one row per grade.
         for (const row of forgemarkRows(data, state, sheet, add, removeModId)) push(row.step, row.label, row.detail, row.prob, row.reason);
@@ -633,8 +637,9 @@ export function currencyActions(
             const step: PlanStep = { currency: 'perfect-essence', add: addModId, remove: removeModId, ...(omen ? { omen } : {}) };
             const prob = stepProbability(data, state, step);
             if (omen !== undefined && !(prob > 0)) continue; // an omen for the side the mod isn't on
+            const why = prob > 0 ? undefined : swapReason(removeModId);
             push(step, label, `${essence} — odds it’s ${text(removeModId)}, ${note}`, prob,
-              prob > 0 ? undefined : (!onItem(removeModId) ? `${text(removeModId)} isn’t on the item` : reason()));
+              why === `the ${add.type} side is full` ? `${why} — pick a ${add.type} to sacrifice` : why);
           }
         }
       }
@@ -646,7 +651,8 @@ export function currencyActions(
       pushStrengths({ currency: 'augment', add: addModId }, 'Orb of Augmentation', augment);
       const rg = regalProbability(data, state, addModId);
       const regal = `upgrades to Rare, adds ${text(addModId)}`;
-      push({ currency: 'regal' }, 'Regal Orb', regal, rg, rg > 0 ? undefined : reason());
+      push({ currency: 'regal' }, 'Regal Orb', regal, rg,
+        rg > 0 ? undefined : addBlockedReason(data, { ...state, rarity: 'rare' }, add));
       pushStrengths({ currency: 'regal', add: addModId }, 'Regal Orb', regal);
       // A regular Essence is the Magic-only branch: it forces its mod and turns the item Rare, P=1.
       // Which LEVEL to quote is a real choice — Abrasion runs Lesser 116ex against Greater 0.81ex, so
@@ -664,13 +670,12 @@ export function currencyActions(
   }
   if (removeModId) {
     const p = annulProbability(data, state, removeModId);
-    const onItem = state.prefixes.concat(state.suffixes).some((m) => m.modId === removeModId);
     push({ currency: 'annul' }, 'Orb of Annulment', `removes one random mod — odds it’s ${text(removeModId)}`, p,
-      p > 0 ? undefined : (onItem ? undefined : `${text(removeModId)} isn’t on the item`));
+      p > 0 ? undefined : removeBlockedReason(data, state, removeModId));
     // Omen of Light makes the Annulment remove the DESECRATED mod for certain (P=1) — the targeted-
     // removal lever. Only meaningful when the sacrifice is the mod a bone placed, ordinary ones included.
     const lp = annulProbability(data, state, removeModId, { omen: 'light' });
-    if (onItem && lp > 0) {
+    if (lp > 0) {
       push({ currency: 'annul', omen: 'light' }, 'Orb of Annulment + Omen of Light',
         `removes the desecrated ${text(removeModId)} for certain`, lp);
     }

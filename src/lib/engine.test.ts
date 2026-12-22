@@ -172,7 +172,7 @@ describe('engine facade — existing-item currency actions (Option 1)', () => {
   it('skips a strength the sheet does not price, rather than quoting it free', () => {
     const acts = currencyActions(eng, rare([MANA], ['Wands/INTELLIGENCE']), { addModId: SPELL, removeModId: 'Wands/INTELLIGENCE' });
     expect(acts.filter((a) => a.currency === 'chaos').map((a) => a.label)).toEqual(['Chaos Orb']);
-    expect(acts.every((a) => a.cost > 0 || !a.feasible)).toBe(true);
+    expect(acts.every((a) => (a.cost ?? 0) > 0 || !a.feasible)).toBe(true);
   });
 
   it('gives a magic item its Augmentation and Regal strengths too', () => {
@@ -322,7 +322,7 @@ describe('engine facade — the Quick check prices what the routes charge', () =
     const light = acts.find((a) => /Omen of Light/.test(a.label))!;
     // This sum used to be written out by hand here — a second copy of `stepCost`, which is the shape
     // the D8 mispricing hid in. Asserted relationally so the hourly price refresh can't break it.
-    expect(light.cost).toBeCloseTo(plain.cost + shipped.prices.omens['OmenofLight']!, 9);
+    expect(light.cost).toBeCloseTo(plain.cost! + shipped.prices.omens['OmenofLight']!, 9);
   });
 
   it('offers an Ancient bone, drawn at modifier level 40 and charged the Ancient jawbone', () => {
@@ -348,7 +348,7 @@ describe('engine facade — the Quick check prices what the routes charge', () =
     // either set of three.
     expect(echoed.prob).toBeCloseTo(1 - (1 - draw) ** 6, 12);
     // The omen is spent only when the first three miss, so the row carries its average spend.
-    expect(echoed.cost).toBeCloseTo(plain.cost + shipped.prices.omens['OmenofAbyssalEchoes']! * (1 - draw) ** 3, 9);
+    expect(echoed.cost).toBeCloseTo(plain.cost! + shipped.prices.omens['OmenofAbyssalEchoes']! * (1 - draw) ** 3, 9);
   });
 });
 
@@ -503,7 +503,7 @@ describe('engine facade — desecrated mods on an item (0.5.0)', () => {
     expect(plain.prob).toBeCloseTo(1 / 2, 9);          // 2 mods on the item → random annul is 1/2
     expect(light).toBeDefined();
     expect(light.prob).toBeCloseTo(1, 9);              // Omen of Light → the desecrated mod for certain
-    expect(light.cost).toBeGreaterThan(plain.cost);    // the omen carries a surcharge
+    expect(light.cost).toBeGreaterThan(plain.cost!);    // the omen carries a surcharge
     expect(light.detail).toMatch(/certain/i);
   });
 

@@ -124,14 +124,19 @@ export function desecrationRows(
   // The plain bone draws by weight from the COMBINED normal ∪ desecrated pool, so it can land an
   // ordinary mod as well as a carved one — which is why this row belongs on every add, not only on
   // desecrated ones.
-  offer({ currency: 'desecrate' }, 'Desecration', `offers 3 mods — the odds one of them is ${add.text}`,
-    carried ? 0 : desecrationProbability(data, state, add.id));
+  const plain = carried ? 0 : desecrationProbability(data, state, add.id);
+  offer({ currency: 'desecrate' }, 'Desecration', `offers 3 mods — the odds one of them is ${add.text}`, plain);
   // An Ancient bone reads "Minimum Modifier Level: 40": the same draw with every normal tier below ilvl
   // 40 taken out — better odds for a high tier, at a much dearer bone.
   if (sheet.currency.desecrate_ancient !== undefined) {
+    // The floor is on ordinary tiers only; a mod with none above it is this bone's own refusal, given once
+    // the item itself has room (a held desecrated mod or a full side is the reason to fix first).
+    const floored = add.source === 'normal' && !carried && plain > 0
+      && add.tiers.every((t) => t.ilvl < ANCIENT_BONE_FLOOR);
     offer({ currency: 'desecrate', ancient: true }, 'Desecration (Ancient bone)',
       `offers 3 mods of modifier level 40+ — the odds one of them is ${add.text}`,
-      carried ? 0 : desecrationProbability(data, state, add.id, { floor: ANCIENT_BONE_FLOOR }));
+      carried ? 0 : desecrationProbability(data, state, add.id, { floor: ANCIENT_BONE_FLOOR }),
+      floored ? `it has no tier at modifier level ${ANCIENT_BONE_FLOOR} or above` : undefined);
   }
 
   const boss = desecrationOmenForMod(add);

@@ -278,8 +278,9 @@ export interface CurrencyAction {
   readonly detail: string;
   /** Exact probability that ONE use produces this outcome (0 if the action can't apply here). */
   readonly prob: number;
-  /** Price of a single orb, in exalt-equivalents (informational — not a total budget). */
-  readonly cost: number;
+  /** Price of one use, in exalt-equivalents (informational — not a total budget). Absent when the sheet
+   *  does not price everything it spends: shown as no price, never as 0. */
+  readonly cost?: number;
   readonly feasible: boolean;
   /** Why the action can't apply (only when infeasible). */
   readonly reason?: string;

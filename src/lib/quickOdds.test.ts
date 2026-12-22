@@ -1,0 +1,110 @@
+import { describe, it, expect } from 'vitest';
+import { currencyActions, optimizeItem, type CurrencyAction, type ExistingItem } from './engine.ts';
+import type { ItemBase, Mod, PatchData } from '../../packages/engine/src/types.ts';
+import type { Prices } from '../../packages/optimizer/src/cost.ts';
+
+// Quick odds: a row with no price on the sheet shows none, and a blocked row gives the real reason.
+// A synthetic Amulet, so each rule is the only one in play.
+const mod = (id: string, type: 'prefix' | 'suffix', source: Mod['source'] = 'normal', ilvl = 1): Mod => ({
+  id, source, type, family: `fam_${id}`, tags: source === 'desecrated' ? ['amanamu_mod'] : [], text: id,
+  tiers: [{ name: source === 'essence' ? 'Greater Essence' : 't1', ilvl, weight: 1000, ranges: [] }],
+});
+const MODS = [
+  mod('P1', 'prefix'), mod('P2', 'prefix'), mod('P3', 'prefix'), mod('P4', 'prefix'),
+  mod('S1', 'suffix'), mod('S2', 'suffix'), mod('High', 'suffix', 'normal', 75),
+  mod('D', 'prefix', 'desecrated'), mod('PE', 'prefix', 'perfect_essence', 72), mod('E', 'suffix', 'essence'),
+];
+const amulet: ItemBase = {
+  id: 'Am', name: 'Am', category: 'Amulets',
+  pools: {
+    normal: { prefixes: ['P1', 'P2', 'P3', 'P4'], suffixes: ['S1', 'S2', 'High'] },
+    desecrated: { prefixes: ['D'], suffixes: [] },
+    essence: { prefixes: ['PE'], suffixes: ['E'] },
+  },
+};
+const data: PatchData = { patch: 't', mods: new Map(MODS.map((m) => [m.id, m])), bases: new Map([['Am', amulet]]) };
+const full: Prices = {
+  currency: {
+    exalt: 1, chaos: 1, annul: 1, augment: 1, regal: 1, desecrate: 10, desecrate_ancient: 50,
+    perfect_essence: 9, essence_greater: 3, essence: 9,
+  },
+  omens: {
+    OmenofLight: 4, OmenoftheLiege: 7, OmenofSinistralCrystallisation: 5, OmenofDextralCrystallisation: 5,
+  },
+};
+const without = (...keys: string[]): Prices => ({
+  currency: Object.fromEntries(Object.entries(full.currency).filter(([k]) => !keys.includes(k))),
+  omens: Object.fromEntries(Object.entries(full.omens).filter(([k]) => !keys.includes(k))),
+});
+const item = (prefixes: string[], suffixes: string[], x: Partial<ExistingItem> = {}, fractured?: string): ExistingItem => {
+  const at = (modId: string) => ({ modId, tierDisplay: 1, ...(modId === fractured ? { fractured: true } : {}) });
+  return { baseId: 'Am', level: 82, rarity: 'rare', prefixes: prefixes.map(at), suffixes: suffixes.map(at), ...x };
+};
+const row = (it_: ExistingItem, sel: Parameters<typeof currencyActions>[2], label: string, prices = full): CurrencyAction => {
+  const a = currencyActions({ data, prices }, it_, sel).find((r) => r.label === label);
+  if (!a) throw new Error(`no row "${label}"`);
+  return a;
+};
+
+describe('Quick odds — a step the sheet does not price', () => {
+  const rare = item(['P1'], ['S1']);
+  it.each([
+    ['Exalted Orb', { addModId: 'P2' }, 'exalt'],
+    ['Orb of Annulment', { removeModId: 'P1' }, 'annul'],
+    ['Desecration', { addModId: 'P2' }, 'desecrate'],
+    ['Desecration + Omen of the Liege', { addModId: 'D' }, 'OmenoftheLiege'],
+    ['Perfect Essence + Omen of Sinistral Crystallisation', { addModId: 'PE', removeModId: 'P1' }, 'OmenofSinistralCrystallisation'],
+  ] as const)('%s keeps its odds and has no price, never 0 or a part of one', (label, sel, key) => {
+    const priced = row(rare, sel, label);
+    expect(priced.cost).toBeGreaterThan(0);
+    const bare = row(rare, sel, label, without(key));
+    expect(bare.prob).toBe(priced.prob);
+    expect(bare.prob).toBeGreaterThan(0);
+    expect(bare.cost).toBeUndefined();
+  });
+});
+
+describe('Quick odds — why a currency can’t apply', () => {
+  it('a fractured sacrifice can’t be removed, by an Annulment or by a Chaos', () => {
+    const it_ = item(['P1', 'P2'], ['S1'], {}, 'P1');
+    expect(row(it_, { removeModId: 'P1' }, 'Orb of Annulment').reason).toBe('P1 is fractured — nothing removes it');
+    expect(row(it_, { addModId: 'P3', removeModId: 'P1' }, 'Chaos Orb').reason).toBe('P1 is fractured — nothing removes it');
+  });
+
+  it('a Chaos blocked by the add says what blocks the add, not the full side it would open', () => {
+    const it_ = item(['P1', 'P2', 'P3'], ['S1'], { level: 40 });
+    expect(row(it_, { addModId: 'High', removeModId: 'S1' }, 'Chaos Orb').reason).toBe('it needs item level 75');
+  });
+
+  it('a Regal on a Magic item with that side taken: the Rare has room, so only the Essence rule is left', () => {
+    const it_ = item([], ['S1'], { rarity: 'magic' });
+    expect(row(it_, { addModId: 'E' }, 'Regal Orb').reason).toBe('only an Essence can add it');
+    expect(row(it_, { addModId: 'E' }, 'Orb of Augmentation').reason).toBe('the suffix side is full');
+  });
+
+  it('a Perfect Essence on a full side below its item level names the level', () => {
+    const it_ = item(['P1', 'P2', 'P3'], ['S1'], { level: 60 });
+    expect(row(it_, { addModId: 'PE', removeModId: 'P1' }, 'Perfect Essence').reason).toBe('it needs item level 72');
+  });
+
+  it('…and one whose sacrifice sits on the other side asks for a mod of the full side', () => {
+    const it_ = item(['P1', 'P2', 'P3'], ['S1']);
+    expect(row(it_, { addModId: 'PE', removeModId: 'S1' }, 'Perfect Essence').reason)
+      .toBe('the prefix side is full — pick a prefix to sacrifice');
+  });
+
+  it('an Ancient bone says the mod has no tier it can offer', () => {
+    expect(row(item(['P1'], ['S1']), { addModId: 'P2' }, 'Desecration (Ancient bone)').reason)
+      .toBe('it has no tier at modifier level 40 or above');
+  });
+});
+
+describe('Step routes — an Essence-only mod on an item you hold', () => {
+  const plan = (rarity: 'magic' | 'rare') => () => optimizeItem({ data, prices: full },
+    item([], ['S1'], { rarity }), [{ modId: 'E', tierDisplay: 1 }]);
+  it('a Magic item is not told it needs a Magic item', () => {
+    expect(plan('magic')).toThrow(/step routes don’t plan an Essence on an item you hold/);
+    expect(plan('magic')).not.toThrow(/needs a Magic item/);
+  });
+  it('a Rare item still is', () => { expect(plan('rare')).toThrow(/a regular essence needs a Magic item/); });
+});

@@ -235,7 +235,24 @@ export function buildItemState(data: PatchData, item: ExistingItem): ItemState {
   return desecrated ? { ...state, desecrated: true } : state;
 }
 
-/** Why an add of `mod` onto `state` is impossible (side full / family taken / off-pool). */
+/** `state` once `modId` is off it — what an add is judged on when the currency removes first. */
+export function withoutMod(state: ItemState, modId: string): ItemState {
+  const keep = (m: { readonly modId: string }): boolean => m.modId !== modId;
+  return { ...state, prefixes: state.prefixes.filter(keep), suffixes: state.suffixes.filter(keep) };
+}
+
+/** Why `modId` can't come off the item, or undefined when it can. */
+export function removeBlockedReason(data: PatchData, state: ItemState, modId: string): string | undefined {
+  const text = data.mods.get(modId)?.text ?? modId;
+  const placed = [...state.prefixes, ...state.suffixes].find((m) => m.modId === modId);
+  if (placed === undefined) return `${text} isn’t on the item`;
+  return placed.fractured === true ? `${text} is fractured — nothing removes it` : undefined;
+}
+
+/**
+ * Why an add of `mod` onto `state` is impossible (side full / family taken / off-pool). A currency that
+ * removes first, or makes the item Rare, passes the state its add is made on (`withoutMod`, `rarity`).
+ */
 export function addBlockedReason(data: PatchData, state: ItemState, mod: Mod): string {
   const onSide = mod.type === 'prefix' ? state.prefixes.length : state.suffixes.length;
   const limits = limitsOf(state.base);

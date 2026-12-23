@@ -1,6 +1,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import type { EngineMarkovResult, EnginePolicyNode } from '../../lib/engine';
 import { mainLine, missesOf, type JunkChange, type MainLineStep, type Miss, type StepChanges } from '../../lib/policyPath';
+import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { chanceWords, orbName, orbText } from '../../lib/orbNames';
 import { modWords } from '../../lib/modWords';
 import { desecratedChange } from '../../lib/stateWords';
@@ -10,8 +11,8 @@ import { cn } from '../../lib/utils';
 
 // The plan's main line in words: the next move in its box, then the numbered steps. Both read the same
 // walk (`mainLine`) and the same miss grouping (`missesOf`), so they can only say what the plan plays.
-// No cost here: what finishing costs from a state is in the graph (`PolicyGraph`), and a step list never
-// carries a total.
+// Beside an orb is what playing it once costs. What finishing costs from a state is in the graph
+// (`PolicyGraph`), and a step list never carries a total.
 
 /** How many steps show before "Show all N steps". */
 const SHOWN = 5;
@@ -88,6 +89,14 @@ export function missLine(misses: readonly Miss[]): string | null {
   return `On a miss: ${real.length > 1 ? 'usually ' : ''}${words}`;
 }
 
+/** One unit for the price of every move on the plan's line, so the rows compare. */
+export const movesUnit = (result: EngineMarkovResult, rates: Rates | undefined): CostUnit =>
+  pickUnit(Math.max(0, ...mainLine(result).steps.map((s) => s.node.actionCost ?? 0).filter(Number.isFinite)), rates);
+
+/** What playing a move once costs, its omens included. Nothing for a free one: that is a new base, counted free. */
+const movePrice = (node: EnginePolicyNode, unit: CostUnit | undefined): string | null =>
+  (unit === undefined || !node.actionCost ? null : formatIn(unit, node.actionCost));
+
 /** The omens to have active, on their own line; "with X active". */
 const omenLine = (omens: readonly string[]): string => `with ${omens.join(' and ')} active`;
 
@@ -95,7 +104,7 @@ const omenLine = (omens: readonly string[]): string => `with ${omens.join(' and 
  * The next move, in its own box: the orb by the game's name, its omens, what it aims for. `children` is
  * the button under it (Craft along). Without a walkable plan there is no move to name — only the button.
  */
-export const NextMove: React.FC<{ result: EngineMarkovResult; children?: React.ReactNode }> = ({ result, children }) => {
+export const NextMove: React.FC<{ result: EngineMarkovResult; priceUnit?: CostUnit | undefined; children?: React.ReactNode }> = ({ result, priceUnit, children }) => {
   const step = useMemo(() => mainLine(result).steps[0], [result]);
   if (!step) return children ? <>{children}</> : null;
   const { name, omens, note } = orbName(step.action);
@@ -105,7 +114,10 @@ export const NextMove: React.FC<{ result: EngineMarkovResult; children?: React.R
   return (
     <div role="group" aria-label="Next move" className={cn('space-y-1 rounded-md border p-3', TONE_PANEL.gold)}>
       <p className="text-sm text-muted-foreground">{white ? 'Next move, on a white base' : 'Next move, on your item'}</p>
-      <p className="text-lg font-bold leading-snug">{name}</p>
+      <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <span className="text-lg font-bold leading-snug">{name}</span>
+        {movePrice(step.node, priceUnit) !== null && <span className="tabular-nums">{movePrice(step.node, priceUnit)}</span>}
+      </p>
       {omens.length > 0 && <p className="text-sm">{omenLine(omens)}</p>}
       {note !== undefined && <p className="text-sm">{note}</p>}
       <p className="text-base">{aims}</p>
@@ -122,7 +134,9 @@ const RouteSteps: React.FC<{
   result: EngineMarkovResult;
   /** What the steps start from: "Your item", or "The item you buy". */
   startLabel?: string;
-}> = ({ result, startLabel = 'Your item' }) => {
+  /** What a move costs is shown in this unit (`movesUnit`); without it no price is — the found sheet has none. */
+  priceUnit?: CostUnit | undefined;
+}> = ({ result, startLabel = 'Your item', priceUnit }) => {
   const [all, setAll] = useState(false);
   const list = useId();
   const { steps, goal, misses } = useMemo(() => {
@@ -166,7 +180,9 @@ const RouteSteps: React.FC<{
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <strong>{name}</strong>
-                  <span className="text-sm text-muted-foreground">{chanceWords(s.advance)}</span>
+                  <span className="text-sm tabular-nums text-muted-foreground">
+                    {[movePrice(s.node, priceUnit), chanceWords(s.advance)].filter((x) => x !== null).join(' · ')}
+                  </span>
                 </p>
                 {omens.length > 0 && <p className="text-sm">{omenLine(omens)}</p>}
                 {note !== undefined && <p className="text-sm">{note}</p>}

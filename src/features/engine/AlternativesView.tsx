@@ -30,8 +30,8 @@ function givenUp(alt: EngineAlternative, asked: EngineAlternative | undefined): 
 }
 
 const Row: React.FC<{
-  alt: EngineAlternative; asked: EngineAlternative | undefined; budget: number; best: boolean; unit: CostUnit;
-}> = ({ alt, asked, budget, best, unit }) => {
+  alt: EngineAlternative; asked: EngineAlternative | undefined; budget: number; best: boolean; unit: CostUnit; rates: Rates | undefined;
+}> = ({ alt, asked, budget, best, unit, rates }) => {
   const [open, setOpen] = useState(false);
   const lost = givenUp(alt, asked);
   // Incommensurable prices leave a bracket rather than a point: say both ends instead of picking one.
@@ -72,7 +72,7 @@ const Row: React.FC<{
       </button>
       {open && (
         <div className="space-y-2">
-          <ListSteps steps={alt.plan.steps} />
+          <ListSteps steps={alt.plan.steps} rates={rates} />
           {/* No total and no attempt count, for the reason the step lists carry none (FrontierView). */}
           {alt.plan.probability > 0 && (
             <p className="text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ const AlternativesView: React.FC<{
       </div>
       <ol className="space-y-2">
         {alts.rows.map((a, i) => (!folds || all || i < SHOWN || i === bestIdx
-          ? <Row key={i} alt={a} asked={asked} budget={budget} best={i === bestIdx} unit={unit} />
+          ? <Row key={i} alt={a} asked={asked} budget={budget} best={i === bestIdx} unit={unit} rates={rates} />
           : null))}
       </ol>
       {folds && (

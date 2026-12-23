@@ -19,7 +19,8 @@ export const PriceBox: React.FC<{
   onPrice: (price: PriceEntry | undefined) => void;
   /** Names the field for a screen reader: "Price of a Ritual Tablet with …". */
   label: string;
-}> = ({ unit: fallback, units, price, onPrice, label }) => {
+  placeholder?: string;
+}> = ({ unit: fallback, units, price, onPrice, label, placeholder = 'price' }) => {
   const [unit, setUnit] = React.useState(units.find((u) => u.key === (price ? price.unit ?? 'exalt' : undefined)) ?? fallback);
   const [text, setText] = React.useState(price === undefined ? '' : String(+(price.ex / unit.perExalt).toFixed(4)));
   const typed = parsePrice(text);
@@ -40,7 +41,7 @@ export const PriceBox: React.FC<{
         onBlur={() => commit()}
         label={label}
         invalid={unreadable}
-        placeholder="price"
+        placeholder={placeholder}
       />
       {unreadable && <span className="text-xs text-bad">not a number</span>}
       {!unreadable && price !== undefined && daysOld(price) > 0 && (

@@ -10,6 +10,7 @@ import AppUpdatedNotice from './AppUpdatedNotice';
 import FrontierView, { bestChance } from './FrontierView';
 import AlternativesView from './AlternativesView';
 import StartFromItem, { ComputeAgain } from './StartFromItem';
+import PlanPrices from './PlanPrices';
 import TrueCostCard from './TrueCostCard';
 import CraftToSell from './CraftToSell';
 import CheckMyMethod from './CheckMyMethod';
@@ -121,6 +122,10 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       {...(solvedFor ? { solvedFor } : {})}
       carved={fractured.size > 0} ranAt={markovEffort} computing={computing} recompute={compute}
     />
+  );
+  // Named once here: under the card's answers, or on its own when only the step lists have one.
+  const priceList = engine && solvedFor && market && !runErr && ((markov?.uses?.length ?? 0) > 0 || (result?.frontier.length ?? 0) > 0) && (
+    <PlanPrices engine={engine} baseId={solvedFor.baseId} markov={markov} lists={result} rates={rates} />
   );
   const frontier = result && !runErr && market && (
     <FrontierView
@@ -260,6 +265,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             </>
           )}
           aboveFolds={closest}
+          priceList={priceList} own={Object.keys(solvedReq?.ownPrices ?? {}).length}
           headStart={headStart && (headLine !== undefined) && (
             <Fold title="Buy a head start" line={headLine}>{headStart}</Fold>
           )}
@@ -293,6 +299,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
 
       {!(carded && tabbed) && frontier}
+      {!carded && priceList && <Card className="p-4">{priceList}</Card>}
       {!carded && closest}
     </>
   );

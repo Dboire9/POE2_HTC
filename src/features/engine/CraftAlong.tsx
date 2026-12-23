@@ -10,7 +10,7 @@ import { START_OVER, describeItem, outcomeWords } from '../../lib/stateWords';
 import { FOCUS_RING } from './ui';
 import { InfoTip } from '../../components/ui/info-tip';
 import PasteItem from './PasteItem';
-import { NextMove } from './RouteSteps';
+import { movesUnit, NextMove } from './RouteSteps';
 import { chanceWords, orbText } from '../../lib/orbNames';
 
 /** One outcome as a button: what it did, and how often it happens. */
@@ -104,7 +104,7 @@ const CraftAlong: React.FC<{
   if (!session || !step) {
     // Closed, it is the next move's box with the button under it; opened, the panel takes the box's place.
     return (
-      <NextMove result={markov}>
+      <NextMove result={markov} priceUnit={found ? undefined : movesUnit(markov, rates)}>
         <Button ref={opener} variant="outline" className="h-10 border-primary/60 text-primary" onClick={open}>Craft along</Button>
       </NextMove>
     );

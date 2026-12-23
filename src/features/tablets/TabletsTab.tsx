@@ -20,6 +20,8 @@ import { readPrices, readShownUnit, writePrice, writeShownUnit, type PriceEntry,
 import { formatIn, priceUnits, type CostUnit } from '../../lib/currency';
 import { FULL_USES, tradeUrl } from '../../lib/tradeLink';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
+import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
+import PlanPrices from '../engine/PlanPrices';
 import { limitsFor, useEffort } from '../../lib/searchEffort';
 import SolveProgressBar from '../engine/SolveProgress';
 import { useEngine } from '../engine/useEngine';
@@ -42,8 +44,8 @@ const START_LABELS: Record<StartKind, string> = { plain: 'Plain tablet', prefix:
  * (the same craft searched longer is not another craft), and so are the watch list and its prices, which
  * recount the answer by themselves.
  */
-const jobKey = (tabletId: string, chosen: readonly string[], start: StartKind, cost: number, excluded: readonly string[]): string =>
-  JSON.stringify([tabletId, [...chosen].sort(), start, cost, [...excluded].sort()]);
+const jobKey = (tabletId: string, chosen: readonly string[], start: StartKind, cost: number, excluded: readonly string[], own: object): string =>
+  JSON.stringify([tabletId, [...chosen].sort(), start, cost, [...excluded].sort(), own]);
 
 /**
  * Precursor Tablets: what a tablet costs to craft, what it sells for, and what ELSE you might roll on
@@ -87,6 +89,7 @@ const TabletsTab: React.FC = () => {
   const { computing, progress } = runner;
   const [runErr, setRunErr] = useState<string | null>(null);
   const excludedKeys = toExcludedKeys(useExclusions());
+  const ownPrices = ownPricesIn(useOwnPrices());
   // The Search effort the rest of the app uses. At the default a tablet's rarest pairs solve exactly in
   // a fraction of a second; without it they stopped at a bound.
   const effort = useEffort();
@@ -182,11 +185,11 @@ const TabletsTab: React.FC = () => {
       // What each of those sells for, as typed: the replay then sells one whenever that beats carrying on.
       sell: watch.map((e) => priceMap[setPriceKey(tablet.id, e.mods)]?.ex ?? 0),
       effort: limitsFor(effort),
-      excluded,
+      excluded, uses: true, ...ownPrices,
     }, {
       onResult: (res) => {
         if (res.kind !== 'lab') return;
-        setSolved({ tablet, chosen, watch, markov: res.markov, plainCost: cost, start, assumed, key: jobKey(tablet.id, chosen, start, cost, excluded) });
+        setSolved({ own: Object.keys(ownPrices.ownPrices ?? {}).length, tablet, chosen, watch, markov: res.markov, plainCost: cost, start, assumed, key: jobKey(tablet.id, chosen, start, cost, excluded, ownPrices) });
       },
       onError: (e, appUpdated) => {
         setSolved(null);
@@ -207,7 +210,7 @@ const TabletsTab: React.FC = () => {
   if (!tablet) return <Spinner />;
 
   const outdated = solved !== null && (plainCost === undefined
-    || jobKey(tablet.id, chosen, startKind, plainCost, excluded) !== solved.key);
+    || jobKey(tablet.id, chosen, startKind, plainCost, excluded, ownPrices) !== solved.key);
   const canRun = !computing && chosen.length > 0 && plainCost !== undefined;
   const run = (): void => { setListOpen(false); compute(); };
   const progressBar = computing
@@ -351,6 +354,7 @@ const TabletsTab: React.FC = () => {
           unit={shown}
           units={units}
           onWatch={onWatch}
+          priceList={engine && <PlanPrices engine={engine} baseId={solved.tablet.id} markov={solved.markov} rates={basis?.rates} />}
           hiddenCount={watchStore.hidden.filter((k) => k.startsWith(`${solved.tablet.id}|`)).length}
         />
       ) : (

@@ -12,6 +12,7 @@ import type { TierTarget, ParetoResult } from '../../packages/optimizer/src/opti
 import type { Alternative, AlternativeTarget, AlternativesResult, SlotChange } from '../../packages/optimizer/src/alternatives.ts';
 import type { MarkovResult, McAction, PolicyEdge, PolicyNode } from '../../packages/optimizer/src/markovFromItem.ts';
 import type { MarkovUses } from '../../packages/optimizer/src/markovUses.ts';
+import { stepPriceParts, type Prices } from '../../packages/optimizer/src/cost.ts';
 import type { ReplayResult } from '../../packages/optimizer/src/markovReplay.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
 import { stepFrom } from '../../packages/optimizer/src/markovRoute.ts';
@@ -278,7 +279,11 @@ export function addBlockedReason(data: PatchData, state: ItemState, mod: Mod): s
 // ── Frontier / alternatives mapping ───────────────────────────────────────────
 
 /** Map an optimizer ParetoResult into the UI-shaped EngineResult (shared by from-white and from-item). */
-export function mapFrontier(data: PatchData, res: ParetoResult, poolAssumed = false): EngineResult {
+export function mapFrontier(
+  data: PatchData, res: ParetoResult, poolAssumed = false,
+  /** The sheet the routes were priced on, resolved for the base; without it a step names no prices. */
+  prices?: Prices,
+): EngineResult {
   const text = (id: string): string => data.mods.get(id)?.text ?? id;
   const frontier: EnginePlan[] = res.frontier.map((plan) => {
     // A throwaway names no mod, so the step that removes it is labelled by the side it was rolled on.
@@ -350,7 +355,10 @@ export function mapFrontier(data: PatchData, res: ParetoResult, poolAssumed = fa
         : step.currency === 'annul' ? `removes ${text(step.remove)}`
         : step.currency === 'throwaway' ? `any ${step.throwaway.side} — a throwaway for the next step to remove`
         : text(sr.target);
-      return { n: i + 1, currency: step.currency, orb, label, target, prob: sr.prob };
+      return {
+        n: i + 1, currency: step.currency, orb, label, target, prob: sr.prob,
+        ...(prices ? { spends: stepPriceParts(prices, step) } : {}),
+      };
     }),
     };
   });
@@ -779,7 +787,7 @@ export function mapRoute(
   };
 }
 
-export function mapAlternatives(data: PatchData, res: AlternativesResult): EngineAlternatives {
+export function mapAlternatives(data: PatchData, res: AlternativesResult, prices?: Prices): EngineAlternatives {
   const rows = res.frontier.map((a: Alternative): EngineAlternative => {
     const { dropped, swapped, valueRetained } = a.closeness;
     return {
@@ -789,7 +797,7 @@ export function mapAlternatives(data: PatchData, res: AlternativesResult): Engin
       inBudget: a.inBudget,
       inBudgetMax: a.inBudgetMax,
       exact: a.inBudgetMax - a.inBudget < 1e-9,
-      plan: mapFrontier(data, { frontier: [a.plan], plansEvaluated: 1 }).frontier[0]!,
+      plan: mapFrontier(data, { frontier: [a.plan], plansEvaluated: 1 }, false, prices).frontier[0]!,
     };
   });
   return { rows, nodesEvaluated: res.nodesEvaluated, truncated: res.truncated };

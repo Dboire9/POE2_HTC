@@ -93,6 +93,8 @@ export interface PricesMeta {
   /** ISO date the sheet was authored. */
   readonly generated?: string;
   readonly updated?: string;
+  /** The moment the sheet was last rewritten, which the price bot does only when a price moved. */
+  readonly updatedAt?: string;
   /** Free text describing provenance (e.g. "Currency from poe.ninja's PoE2 economy API…"). */
   readonly source?: string;
   readonly unit?: string;
@@ -128,7 +130,7 @@ export interface PricesFile {
   patch?: string; prices: Record<string, number>; omens?: Record<string, number>;
   bones?: Record<string, number>;
   forgemarks?: Record<string, number>;
-  generated?: string; updated?: string; source?: string; unit?: string; estimated?: boolean; league?: string;
+  generated?: string; updated?: string; updatedAt?: string; source?: string; unit?: string; estimated?: boolean; league?: string;
   caveat?: string; basis?: 'found';
 }
 
@@ -143,6 +145,7 @@ export function indexPrices(file: PricesFile): Prices {
     ...(file.patch !== undefined ? { patch: file.patch } : {}),
     ...(file.generated !== undefined ? { generated: file.generated } : {}),
     ...(file.updated !== undefined ? { updated: file.updated } : {}),
+    ...(file.updatedAt !== undefined ? { updatedAt: file.updatedAt } : {}),
     ...(file.source !== undefined ? { source: file.source } : {}),
     ...(file.unit !== undefined ? { unit: file.unit } : {}),
     ...(file.league !== undefined ? { league: file.league } : {}),

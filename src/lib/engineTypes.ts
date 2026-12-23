@@ -1,6 +1,7 @@
 // UI-shaped types for the browser facade (src/lib/engine.ts). Kept in their own module so the facade
 // and its presentation/mapping helpers (engineMap.ts) share one vocabulary without a circular import.
 
+import type { PricePart } from '../../packages/optimizer/src/cost.ts';
 import type { CurrencyTier } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
@@ -75,6 +76,8 @@ export interface EnginePriceBasis {
   readonly estimated: boolean;
   /** ISO date the sheet was last touched, if known. */
   readonly asOf?: string;
+  /** The same to the minute, on a sheet that says it (ISO). */
+  readonly at?: string;
   readonly patch?: string;
   /** Exalt-equivalents, normally. */
   readonly unit?: string;
@@ -154,6 +157,8 @@ export interface EngineStep {
   readonly label: string;
   readonly target: string;
   readonly prob: number;
+  /** What the step spends, its orb first, each at the price it was planned at. They sum to the step's cost. */
+  readonly spends?: readonly PricePart[];
 }
 
 export interface EnginePlan {

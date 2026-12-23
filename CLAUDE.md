@@ -135,6 +135,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **A step has one price.** Every planner prices through `stepCost` / `currencyKey` /
   `cheapestEssenceLevel` (`cost.ts`). Pricing a step two ways is how the D8 desecration bug survived.
 - **A price that moves over x10 between two refreshes waits for the next to agree** (`holdJumps`, `pendingJumps`).
+- **A price the player typed is laid over the sheet** (`withOwnPrices`, keyed by `listingOf`), never passed to a planner
+  beside it; every request kind carries `ownPrices`, `method` included.
 - **A missing price means UNAVAILABLE.** `stepCost` still reads it as 0, so every planner offers a step
   only through `stepIsPriced` / `stepAvailable` (`cost.ts`); a new step kind goes through them too. Show an
   unpriced currency with no price, never "0 ex". A fixture that wants a free orb prices it at `0`.

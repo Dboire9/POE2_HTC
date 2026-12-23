@@ -21,6 +21,8 @@ The short list, as of 1.3. The [changelog](CHANGELOG.md) has every change; the r
   shows the cost, the first orb and "See the plan". The answer starts with the average cost, then how far one
   craft can run past it, the next move and the steps, with what to do on a miss. The rest is folded under
   "More about this craft". See [Reading the answer](USER_GUIDE.md#reading-the-answer).
+- **Prices, and your own.** Every orb shows its price, and you can type yours when the market has moved: the plan
+  is worked out again with it. See [Prices](USER_GUIDE.md#prices).
 - **Plain words and bigger text.** One name for one thing, nothing under 14 px, and "⋯" on a modifier holds
   "Already fractured on my base", "Must have (for the budget)" and "Or another modifier…".
 - **A craft that fits on a Magic item can end there.** Tick "Must end as a Rare" if you need a Rare.

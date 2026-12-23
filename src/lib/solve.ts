@@ -12,7 +12,7 @@
 
 import type { Engine, MethodPhase } from './engine.ts';
 import {
-  optimize, optimizeItem, optimizeItemMarkov, alternatives, alternativesForItem, priceBasis, checkItemMethod,
+  optimize, optimizeItem, optimizeItemMarkov, alternatives, alternativesForItem, priceBasis, pricedWith, checkItemMethod,
 } from './engine.ts';
 import type {
   AltTargetInput, EngineAlternatives, EngineMarkovResult, EngineMethodBest, EngineMethodResult, EnginePriceBasis,
@@ -21,6 +21,7 @@ import type {
 import { FOUND_BASE_WEIGHT, FOUND_PRICES } from '../../packages/optimizer/src/foundPrices.ts';
 import type { MarkovProgress, WatchMod } from '../../packages/optimizer/src/markovFromItem.ts';
 import type { CurrencyPolicy } from '../../packages/optimizer/src/cost.ts';
+import type { OwnPrices } from '../../packages/optimizer/src/ownPrices.ts';
 import type { Spare } from '../../packages/optimizer/src/slots.ts';
 
 /**
@@ -44,6 +45,12 @@ interface ExcludingRequest {
    * `runSolve` rebuilds the Set once per solve.
    */
   readonly excluded?: readonly string[];
+  /**
+   * What the player pays where it is not what the sheet says, in exalts by listing
+   * (packages/optimizer/src/ownPrices.ts). Laid over the trade sheet for EVERY planner in the solve; the
+   * found sheet, whose numbers are no prices, ignores it.
+   */
+  readonly ownPrices?: OwnPrices;
   /**
    * Runes the player says are socketed, by id (`packages/engine/src/runes.ts`).
    *
@@ -148,6 +155,8 @@ export type SolveRequest =
       readonly kind: 'item';
       readonly item: ExistingItem;
       readonly targets: readonly TargetInput[];
+      /** Count what the solved plan uses, as on a `lab` request. */
+      readonly uses?: boolean;
     } & ExcludingRequest)
   /**
    * "Check my method" (markovMethod.ts): the player's rules costed against the best plan, on the craft a
@@ -397,7 +406,8 @@ export function runSolve(
   eng: Engine, req: Exclude<SolveRequest, MethodRequest>, onProgress?: (p: SolveProgress) => void,
 ): Exclude<SolveResult, { readonly kind: 'method' }>;
 export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveProgress) => void): SolveResult;
-export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveProgress) => void): SolveResult {
+export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: SolveProgress) => void): SolveResult {
+  const eng = pricedWith(loaded, req.ownPrices);
   // Built once per solve, then shared by every planner below — they must all run under the same rules,
   // or the frontier and the MDP could recommend plans the other considers unbuildable.
   const policy: CurrencyPolicy | undefined = req.excluded?.length
@@ -488,7 +498,7 @@ export function runSolve(eng: Engine, req: SolveRequest, onProgress?: (p: SolveP
     const mdpOpts = spared(withSweepLimit(withPolicy({ ...mdpReport, ...playOut, keepRoutes: true })));
     const remaining = clockLeft();
     const markov = markovOrReason(() => optimizeItemMarkov(eng, runed(req.item), req.targets,
-      remaining === undefined ? mdpOpts : { ...mdpOpts, maxMillis: remaining }));
+      remaining === undefined ? mdpOpts : { ...mdpOpts, maxMillis: remaining }, undefined, req.uses === true));
     if (req.playOut) onProgress?.({ phase: 'playout', fraction: 1 });
     return { kind: 'item', plan, markov };
   }

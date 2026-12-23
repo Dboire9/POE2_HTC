@@ -358,6 +358,7 @@ export function methodRequest(req: LabRequest, method: Method | 'best', markov: 
     ...(req.fillOnFinish ? { fillOnFinish: true } : {}),
     ...(req.effort ? { effort: req.effort } : {}),
     ...(req.excluded && req.excluded.length > 0 ? { excluded: req.excluded } : {}),
+    ...(req.ownPrices ? { ownPrices: req.ownPrices } : {}),
     ...(req.runes && req.runes.length > 0 ? { runes: req.runes } : {}),
     ...(req.spare ? { spare: req.spare } : {}),
     ...(req.magicCounts ? { magicCounts: true } : {}),

@@ -3,7 +3,7 @@ import type { EngineMarkovResult, EnginePolicyNode, PolicyMod } from '../../lib/
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { changesBetween, mainLine } from '../../lib/policyPath';
 import { chanceWords, orbText } from '../../lib/orbNames';
-import RouteSteps, { describeStep, desecratedWords } from './RouteSteps';
+import RouteSteps, { movesUnit, describeStep, desecratedWords } from './RouteSteps';
 import { SideTag, tierWords } from '../../components/ui/tags';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
@@ -766,7 +766,7 @@ const PolicyGraph: React.FC<{
         </div>
       )}
 
-      {!graphOnly && (!showAll || !reachesTarget) && <RouteSteps result={result} startLabel={startLabel} />}
+      {!graphOnly && (!showAll || !reachesTarget) && <RouteSteps result={result} startLabel={startLabel} priceUnit={movesUnit(result, rates)} />}
 
       {showGraph && <FullGraph result={result} fmtCost={fmtCost} startLabel={startLabel} spare={spare} />}
 

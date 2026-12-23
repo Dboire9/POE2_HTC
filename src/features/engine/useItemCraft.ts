@@ -6,6 +6,7 @@ import {
   type EngineResult, type EngineMarkovResult,
 } from '../../lib/engine';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
+import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
 import { limitsFor, useEffort } from '../../lib/searchEffort';
 import { shareUrl, useField } from '../../lib/workspace';
 import { fitsOnMagic, nextSlotId, roomOnSide, slotsOf, whyNotAdd } from '../../lib/targetSlots';
@@ -69,6 +70,8 @@ export function useItemCraft() {
   const [solved, setSolved] = useState<ItemRun | null>(null);
   const markovSpare = solved?.spare ?? NO_SPARE;
   const solvedFor = solved?.solvedFor ?? null;
+  /** How many of the player's own prices the answer on screen was solved on. */
+  const ownCount = Object.keys(solved?.req.ownPrices ?? {}).length;
   // Which craft the result on screen is, for Craft along to pick up a saved place in (`craftSig`).
   const alongSig = solved ? craftSig('item', solved.req) : null;
   const [plan, setPlan] = useState<EngineResult | null>(null);
@@ -81,6 +84,7 @@ export function useItemCraft() {
   // so the one moment you want the number — after it finishes — was the one moment it wasn't there.
   const [tookMs, setTookMs] = useState<number | null>(null);
   const excludedKeys = toExcludedKeys(useExclusions());
+  const ownPrices = ownPricesIn(useOwnPrices());
   const effort = useEffort();
   // Exalts-per-chaos / per-divine, so a huge cost reads as a quantity rather than a wall of digits.
   const rates = engine ? priceBasis(engine).rates : undefined;
@@ -441,7 +445,7 @@ export function useItemCraft() {
   /** Whether the finished item can still be Magic: it is now, and every modifier fits on one. */
   const canEndMagic = rarity === 'magic' && target.length > 0 && engine !== null && fitsOnMagic(target, engine.data.mods);
   const requestNow = (): SolveRequest => ({
-    kind: 'item', item, targets: target, effort: limitsFor(effort),
+    kind: 'item', item, targets: target, effort: limitsFor(effort), uses: true, ...ownPrices,
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
     ...(freeSlots > 0 ? { spare } : {}),
     ...(canEndMagic && !rareOnly ? { magicCounts: true } : {}),
@@ -481,7 +485,7 @@ export function useItemCraft() {
     target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
-    plan, markov, markovSpare, solvedFor, alongSig, planErr, stale, trueCostAnswered,
+    plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, outdated, spreading: runner.quiet,
   };

@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { omenPageUrl, priceProvenance } from './priceProvenance.mjs';
 import {
   DEPTH, JUMP_FACTOR, challengeLeague, depthBlockers, depthIndex, holdJumps, keepPreviousIfThin, leagueAgeHours, leagueSinceFor,
-  newLeaguePrevious, suspectsIn,
+  newLeaguePrevious, nothingMoved, suspectsIn,
 } from './priceDepth.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -612,6 +612,8 @@ async function main() {
     // direction — neither "all guesses" nor "all live".
     generated: prev.generated,
     updated: today,
+    // The app says how old the prices are to the hour, for a player whose market has moved since.
+    updatedAt: now.toISOString(),
     league,
     leagueSince,
     // Names every feed this sheet is built from, because `PriceBasisNote` shows it to players. It
@@ -635,9 +637,9 @@ async function main() {
     console.log(`\n--dry-run: ${summary}; not writing.`);
     return;
   }
-  // An hourly run that finds nothing moved must leave the file byte-identical, or the `updated` date
-  // alone would open a PR every midnight. The workflow's `git diff --quiet` is then the whole test.
-  if (JSON.stringify({ ...out, updated: prev.updated }) === JSON.stringify(prev)) {
+  // An hourly run that finds nothing moved must leave the file byte-identical, or the time of the run
+  // alone would open a PR every hour. The workflow's `git diff --quiet` is then the whole test.
+  if (nothingMoved(out, prev)) {
     console.log(`\nno price moved: ${summary}; sheet unchanged.`);
     return;
   }

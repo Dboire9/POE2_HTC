@@ -27,6 +27,7 @@ import {
   cheapestEssenceLevel, currencyKey, essenceLevelOf, indexPrices, pricesForBase, stepAvailable, stepCost, stepIsPriced,
   type CurrencyPolicy, type PricedStep, type Prices, type PricesFile,
 } from '../../packages/optimizer/src/cost.ts';
+import { withOwnPrices, type OwnPrices } from '../../packages/optimizer/src/ownPrices.ts';
 import { atStrength } from '../../packages/optimizer/src/levers.ts';
 import { forgemarkRows } from './forgemarkRows.ts';
 import { desecrationRows } from './desecrationRows.ts';
@@ -96,7 +97,19 @@ export type {
 
 // ── Data loading (memoized) ──────────────────────────────────────────────────
 
-export interface Engine { data: PatchData; prices: Prices; }
+export interface Engine {
+  data: PatchData; prices: Prices;
+  /** The sheet as the market has it, when `prices` holds some of the player's own (`pricedWith`). */
+  market?: Prices;
+}
+
+/** The engine on the player's own prices where they typed one, and the market's everywhere else. */
+export function pricedWith(eng: Engine, own: OwnPrices | undefined): Engine {
+  const market = eng.market ?? eng.prices;
+  const prices = withOwnPrices(market, own);
+  return prices === market ? (eng.market ? { data: eng.data, prices: market } : eng) : { ...eng, prices, market };
+}
+
 let cache: Promise<Engine> | null = null;
 
 /**
@@ -163,6 +176,7 @@ export function priceBasis(eng: { prices: Prices }): EnginePriceBasis {
   return {
     estimated: m?.estimated ?? true, // absent provenance ⇒ assume estimated; never overclaim
     ...(m?.updated ?? m?.generated ? { asOf: m?.updated ?? m?.generated } : {}),
+    ...(m?.updatedAt ? { at: m.updatedAt } : {}),
     ...(m?.patch ? { patch: m.patch } : {}),
     ...(m?.unit ? { unit: m.unit } : {}),
     ...(m?.caveat ? { caveat: m.caveat } : {}),
@@ -297,7 +311,7 @@ export function optimize(
   const res = optimizePareto(data, prices, base, tiers, { ...opts, level });
   // A pool rune's weights are assumed, and weight is in the denominator of every weighted draw — so
   // the whole result is qualified, not the steps that happen to land one of its modifiers.
-  return mapFrontier(data, res, usesAssumedPool(opts.runes ?? []));
+  return mapFrontier(data, res, usesAssumedPool(opts.runes ?? []), pricesForBase(prices, base));
 }
 
 /**
@@ -310,8 +324,9 @@ export function optimizeItem(
   eng: Engine, item: ExistingItem, targets: readonly TargetInput[], opts: OptimizeParetoOptions = {},
 ): EngineResult {
   const { data, prices } = eng;
-  const res = optimizeFromItem(data, prices, buildItemState(data, item), toTierTargets(data, targets), opts);
-  return mapFrontier(data, res, usesAssumedPool(item.runes ?? []));
+  const start = buildItemState(data, item);
+  const res = optimizeFromItem(data, prices, start, toTierTargets(data, targets), opts);
+  return mapFrontier(data, res, usesAssumedPool(item.runes ?? []), pricesForBase(prices, start.base));
 }
 
 /**
@@ -710,7 +725,7 @@ export function alternatives(
   const raw = data.bases.get(baseId);
   if (!raw) throw new Error(`Unknown base: ${baseId}`);
   const base = withRunes(raw, opts.runes ?? []);
-  return mapAlternatives(data, alternativesFromWhite(data, prices, base, toAltTargets(data, targets), budget, { ...opts, level }));
+  return mapAlternatives(data, alternativesFromWhite(data, prices, base, toAltTargets(data, targets), budget, { ...opts, level }), pricesForBase(prices, base));
 }
 
 /**
@@ -723,5 +738,5 @@ export function alternativesForItem(
 ): EngineAlternatives {
   const { data, prices } = eng;
   const start = buildItemState(data, item);
-  return mapAlternatives(data, alternativesFromItem(data, prices, start, toAltTargets(data, targets), budget, opts));
+  return mapAlternatives(data, alternativesFromItem(data, prices, start, toAltTargets(data, targets), budget, opts), pricesForBase(prices, start.base));
 }

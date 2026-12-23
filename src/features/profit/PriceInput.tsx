@@ -32,7 +32,7 @@ export const PriceInput: React.FC<{
         aria-label={label}
         value={text}
         onChange={(e) => onText(e.target.value)}
-        {...(onBlur ? { onBlur } : {})}
+        {...(onBlur ? { onBlur, onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') e.currentTarget.blur(); } } : {})}
         {...(placeholder ? { placeholder } : {})}
         aria-invalid={invalid}
         className={cn(

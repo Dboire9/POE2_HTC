@@ -143,7 +143,7 @@ const FrontierView: React.FC<{
                 <strong className="text-base tabular-nums" title={exactExalts(plan.perAttempt)}>{formatIn(unitPerAttempt, plan.perAttempt)}</strong>
               </p>
             </div>
-            {plan.steps.length > 0 ? <ListSteps steps={plan.steps} /> : (
+            {plan.steps.length > 0 ? <ListSteps steps={plan.steps} rates={rates} /> : (
               <p className="text-sm text-muted-foreground">Your item already matches the target: no currency needed.</p>
             )}
           </Card>

@@ -21,6 +21,7 @@ that one are meant to agree; if they ever don't, ALGORITHM.md is the one that's 
   - [The spread](#the-spread)
   - [Craft along](#craft-along)
   - [The steps](#the-steps)
+  - [Prices](#prices)
   - [Closest crafts for your budget](#closest-crafts-for-your-budget)
 - [More about this craft](#more-about-this-craft)
   - [Buy a head start](#buy-a-head-start)
@@ -303,6 +304,22 @@ The way most crafts that finish go, one row per orb. Each row says:
 
 The first five rows show; **Show all N steps** opens the rest. No row carries a cost, and there is no total:
 the average cost above is the total.
+
+### Prices
+
+Beside each orb is what using it once costs, its omens included. Under the answer, **Prices** lists every currency the
+craft uses: how many on average, and what one costs on poe.ninja. The chip beside the title says when a price last moved;
+the site looks every hour.
+
+If you see another price in game, type it in the box beside that currency, in ex, chaos or div, and press **Update**.
+The whole plan is worked out again, so the steps can change as well as the cost. The cost then says how many of your
+prices it counts.
+
+- **0** counts a currency as free: one you already have plenty of.
+- Your prices are kept in your browser and count on every tab, for every craft, until you clear the box or press **Use
+  market prices**. One this craft does not use still shows in the list, marked "not in this plan".
+- The Exalted Orb has no box: every price is counted in it.
+- A share link does not carry your prices. Starter recipes ignore them, since they count what drops.
 
 ### Closest crafts for your budget
 

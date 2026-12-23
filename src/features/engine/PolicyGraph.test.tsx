@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PolicyGraph, { groupNodes, groupKeyOf, progressEdges, routeThrough, pruneToCoverage, COVERAGE_STEPS } from './PolicyGraph';
-import RouteSteps, { NextMove, missLine } from './RouteSteps';
+import RouteSteps, { movesUnit, NextMove, missLine } from './RouteSteps';
+import { formatIn } from '../../lib/currency';
+import { mainLine } from '../../lib/policyPath';
 import { optimizeItemMarkov } from '../../lib/engine';
 import { loadPatch } from '../../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../../packages/optimizer/src/loadPrices.ts';
@@ -67,11 +69,18 @@ describe('PolicyGraph — the route', () => {
     expect(items[items.length - 1]!.textContent).toContain('✓ Done');
   });
 
-  it('states each step’s chance in words, and no cost', () => {
+  it('states each step’s chance in words, with what its orb costs and never what finishing costs', () => {
     render(<PolicyGraph result={result} />);
     const route = screen.getAllByRole('list')[0]!;
-    expect(within(route).getAllByText(/^(about \d+ in [\d,]+|almost always|always)$/).length).toBeGreaterThan(0);
-    expect(route.textContent).not.toMatch(/\d\s?(ex|chaos|div)\b/);
+    const { steps } = mainLine(result);
+    const said = within(route).getAllByText(/(about \d+ in [\d,]+|almost always|always)$/);
+    expect(said.length).toBeGreaterThan(0);
+    const unit = movesUnit(result, undefined);
+    said.forEach((el, i) => {
+      const node = steps[i]!.node;
+      expect(el.textContent).toMatch(new RegExp(`^${formatIn(unit, node.actionCost!).replace('.', '\\.')} · `));
+      expect(el.textContent).not.toContain(formatIn(unit, node.expectedCost));
+    });
   });
 
   it('the route is strictly shorter than the full state list', () => {

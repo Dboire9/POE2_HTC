@@ -240,3 +240,28 @@ test('the three answers are tabs on the first screen, and the one last used open
   await expect(page.getByText('chance per run').first()).toBeVisible({ timeout: 60_000 });
   expect(errors).toEqual([]);
 });
+
+test('a price typed under Prices changes the plan on Update, and clearing it brings the market back', async ({ page }) => {
+  const errors = watchForErrors(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Caster', exact: true }).click();
+  await page.getByRole('button', { name: /A caster Wand/ }).click();
+  const cost = page.getByText('Average cost').locator('xpath=following-sibling::span').first();
+  await expect(cost).toBeVisible({ timeout: 60_000 });
+  const market = (await cost.textContent())!;
+  // Every row names a price, and the first orb of the steps carries its own.
+  const prices = page.getByRole('region', { name: 'Prices' });
+  await expect(prices.getByRole('listitem').first()).toContainText(/\d ex/);
+  await expect(page.getByRole('list', { name: 'The steps' }).getByRole('listitem').first()).toContainText(/\d ex · /);
+  const box = prices.getByRole('textbox').first();
+  await box.fill('50');
+  await box.press('Enter');
+  await page.getByRole('button', { name: 'Update' }).first().click();
+  await expect(page.getByText('1 of your prices')).toBeVisible({ timeout: 60_000 });
+  await expect(cost).not.toHaveText(market);
+  await prices.getByRole('button', { name: 'Use market prices' }).click();
+  await page.getByRole('button', { name: 'Update' }).first().click();
+  await expect(page.getByText('1 of your prices')).toHaveCount(0, { timeout: 60_000 });
+  await expect(cost).toHaveText(market);
+  expect(errors).toEqual([]);
+});

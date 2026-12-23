@@ -8,6 +8,7 @@ import {
 import type { CraftGoal } from '../../lib/engineTypes';
 import { craftFromScratch } from '../../lib/importItem';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
+import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
 import { limitsFor, useEffort } from '../../lib/searchEffort';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
@@ -155,6 +156,7 @@ export function useLabCraft(engine: Engine | null) {
   const [stale, setStale] = useState(false);
   const runner = useSolveRunner();
   const excludedKeys = toExcludedKeys(useExclusions());
+  const ownPrices = ownPricesIn(useOwnPrices());
   const effort = useEffort();
 
   const bases: EngineBase[] = useMemo(() => (data ? listBases(data) : []), [data]);
@@ -451,7 +453,8 @@ export function useLabCraft(engine: Engine | null) {
       // A finished Magic item counts, unless the player asked for a Rare. Not for a starter recipe: its cards
       // were cut, and their base counts worked out, on a weapon that ends Rare.
       ...(!c.rareOnly && !fromItem && !on.starter && data !== null && fitsOnMagic(c.targets, data.mods) ? { magicCounts: true } : {}),
-      ...(on.found ? { priceBasis: 'found' as const } : {}),
+      // The found sheet counts what drops: no price of the market, or of the player's, means anything there.
+      ...(on.found ? { priceBasis: 'found' as const } : { uses: true, ...ownPrices }),
     };
     return {
       req, effortId, spare: c.spare, solvedFor: { baseId: c.baseId, targets: c.targets }, budget: b, craft: c, basis: on,

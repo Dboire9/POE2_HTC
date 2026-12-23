@@ -11,6 +11,7 @@ import FrontierView, { bestChance } from './FrontierView';
 import { GearTradeLink } from './GearTradeLink';
 import WhatToBuy from './WhatToBuy';
 import { ItemWorth, itemWorth, shareWords } from './ItemWorth';
+import PlanPrices from './PlanPrices';
 import TrueCostCard from './TrueCostCard';
 import { InfoTip } from '../../components/ui/info-tip';
 import type { ItemCraft } from './useItemCraft';
@@ -18,7 +19,7 @@ import type { ItemCraft } from './useItemCraft';
 /** The Item tab's answers: the average cost of finishing your item and the step lists, as tabs. */
 const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
-    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading,
+    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount,
   } = it;
   const effort = useEffort();
   /**
@@ -40,6 +41,9 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   // An item that costs more to finish than a clean base is the one thing here worth a line of its own.
   const behind = worth !== null && worth.worth <= 0;
   const advice = markov ? buyAdvice(markov.holdings) : null;
+  const priceList = engine && solvedFor && plan && !planErr && ((markov?.uses?.length ?? 0) > 0 || plan.frontier.length > 0) && (
+    <PlanPrices engine={engine} baseId={solvedFor.baseId} markov={markov} lists={plan} rates={rates} />
+  );
   const frontier = plan && !planErr && (
     <FrontierView
       odds={odds}
@@ -113,6 +117,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           // prefixes, Standard's was 5.08e6 against a settled 2.33e7: out by 4.6x, and it settles at ~2.3M
           // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.
           boundAbout="The solver stopped before this number settled, so the real cost is at least this and can be several times it."
+          priceList={priceList} own={ownCount}
           aboveFolds={behind && <ItemWorth markov={markov} rates={rates} />}
           headStart={<>
             {(advice || (engine && solvedFor)) && (

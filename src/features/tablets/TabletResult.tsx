@@ -22,6 +22,7 @@ import { AddWatch } from './AddWatch';
 import { ProfitBreakdown } from '../profit/ProfitBreakdown';
 import { planRuns } from '../../lib/profit';
 import { RiskChart } from '../profit/RiskChart';
+import { OwnPricesChip } from '../engine/PlanPrices';
 import { TradePrice } from './TradePrice';
 
 /** One solve and everything it was asked: the tablet, the modifiers wanted, the watch list replayed. */
@@ -37,6 +38,8 @@ export interface SolvedTablet {
   readonly start: StartKind;
   /** Its price is the filled-in one, not one the player typed. */
   readonly assumed: boolean;
+  /** How many of the player’s own orb prices it was solved on. */
+  readonly own?: number;
   /** What was asked, for the tab to tell whether its fields still say the same. */
   readonly key: string;
 }
@@ -94,7 +97,9 @@ export const TabletResult: React.FC<{
   onWatch: (change: { hide: WatchEntry } | { remove: WatchEntry } | { add: readonly WatchMod[] } | { showHidden: true }) => void;
   /** Curated sets hidden on this tablet. */
   hiddenCount: number;
-}> = ({ solved: { tablet, chosen, watch, markov, plainCost, start, assumed }, league, rates, orbPrices, prices, onPrice, recounting, unit, units, onWatch, hiddenCount }) => {
+  /** What each orb costs, and a box for the player's own price (`PlanPrices`). */
+  priceList?: React.ReactNode;
+}> = ({ solved: { tablet, chosen, watch, markov, plainCost, start, assumed, own = 0 }, league, rates, orbPrices, prices, onPrice, recounting, unit, units, onWatch, hiddenCount, priceList }) => {
   // What the whole craft costs: the plain tablet you start from, then rolling it — restarts, and the
   // Exalts that fill it to four modifiers, included.
   const cost = markov.feasible ? plainCost + markov.expectedCost : undefined;
@@ -257,6 +262,7 @@ export const TabletResult: React.FC<{
                   in its price box.
                 </Chip>
               )}
+              {own > 0 && <OwnPricesChip count={own} />}
               <Chip data-chip="estimated" tone="info" text="odds estimated" tip="About these odds">
                 The game publishes no odds for tablet modifiers. These are read from the rolls {ODDS_CREDIT.who} recorded.
               </Chip>
@@ -291,6 +297,8 @@ export const TabletResult: React.FC<{
       </section>
 
       {cost !== undefined && <TabletMoves markov={markov} startName={startOne} fmt={(ex) => formatIn(unit, ex)} />}
+
+      {cost !== undefined && priceList && <div className="rounded-lg border border-border bg-card p-4">{priceList}</div>}
 
       {cost !== undefined && (
         <section className="space-y-3 rounded-lg border border-border bg-card p-4">

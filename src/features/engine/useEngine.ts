@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { listBases, loadEngine, type Engine } from '../../lib/engine';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
+import { listBases, loadEngine, pricedWith, type Engine } from '../../lib/engine';
 import { prewarm, workerBlocked } from '../../lib/engineClient';
 import { toast } from 'sonner';
 import { getWorkspace, migrateWorkspace, renamedNote, setWorkspace, useField } from '../../lib/workspace';
@@ -30,7 +31,10 @@ export function useEngine(onLoad?: (eng: Engine) => void): { readonly engine: En
       .then((eng) => { setEngine(eng); onLoad?.(eng); })
       .catch((e: unknown) => setLoadErr(e instanceof Error ? e.message : String(e)));
   }, [onLoad, attempt]);
-  return { engine, loadErr, blocked, retry };
+  // On the player's own prices: what the page works out by itself must agree with what the worker solves.
+  const own = useOwnPrices();
+  const priced = useMemo(() => (engine ? pricedWith(engine, ownPricesIn(own).ownPrices) : null), [engine, own]);
+  return { engine: priced, loadErr, blocked, retry };
 }
 
 /**

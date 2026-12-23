@@ -26,7 +26,7 @@ export const currencyName = (u: Pick<EngineUse, 'key' | 'label'>): string =>
  */
 export function countWords(n: number): string {
   const every = Math.round(1 / n);
-  if (n >= 1 || every <= 1) return `about ${Math.max(1, Math.round(n))}`;
+  if (n >= 1 || every <= 1) return `about ${Math.max(1, Math.round(n)).toLocaleString('en')}`;
   return `about 1 for every ${every} crafts`;
 }
 

@@ -279,3 +279,7 @@ export function isPermanentLeague(id) {
 export function challengeLeague(leagues) {
   return leagues.find((l) => l?.id && !isPermanentLeague(l.id))?.id;
 }
+
+/** Whether a new sheet says what the last one did, the time it was made apart: then it must not be written. */
+export const nothingMoved = (out, prev) =>
+  JSON.stringify({ ...out, updated: prev.updated, updatedAt: prev.updatedAt }) === JSON.stringify(prev);

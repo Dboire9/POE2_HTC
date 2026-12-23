@@ -6,7 +6,8 @@ import { exactExalts, formatBoundedCost, formatIn, pickUnit, type Rates } from '
 import { STOP_LINE } from '../../lib/foundUses';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import PolicyGraph from './PolicyGraph';
-import RouteSteps, { NextMove } from './RouteSteps';
+import { OwnPricesChip } from './PlanPrices';
+import RouteSteps, { movesUnit, NextMove } from './RouteSteps';
 import CraftAlong from './CraftAlong';
 import CostSpread, { type PlayOut } from './CostSpread';
 import FoundUses from './FoundUses';
@@ -62,6 +63,10 @@ const TrueCostCard: React.FC<{
   /** What the "at most" / "at least" chip's ⓘ says, when the tab knows more than the card does. */
   boundAbout?: React.ReactNode;
   aboveFolds?: React.ReactNode;
+  /** What each currency costs (`PlanPrices`), under all three answers. */
+  priceList?: React.ReactNode;
+  /** How many prices this answer was solved on are the player's own. */
+  own?: number;
   headStart?: React.ReactNode;
   sell?: React.ReactNode;
   method?: React.ReactNode;
@@ -70,7 +75,7 @@ const TrueCostCard: React.FC<{
   children?: React.ReactNode;
 }> = ({
   markov, rates, spare, along, playOut, budget, sale, basis, prices, odds, about, boundAbout,
-  aboveFolds, headStart, sell, method, lists, children,
+  aboveFolds, priceList, own = 0, headStart, sell, method, lists, children,
 }) => {
   const picked = useAnswerView();
   const move = (found: boolean) => (along && markov.routes ? (
@@ -78,7 +83,7 @@ const TrueCostCard: React.FC<{
       key={along.sig} engine={along.engine} markov={markov} tab={along.tab} sig={along.sig} rates={rates}
       plain={along.plain} found={found}
     />
-  ) : <NextMove result={markov} />);
+  ) : <NextMove result={markov} priceUnit={found ? undefined : movesUnit(markov, rates)} />);
   if (basis?.found) {
     return (
       <Card className="p-4 space-y-4">
@@ -147,6 +152,7 @@ const TrueCostCard: React.FC<{
                   : 'The white base is counted as free. Set Base cost if it is not.'}
               </Chip>
             )}
+            {own > 0 && <OwnPricesChip count={own} />}
             {prices && (
               <PriceBasisNote
                 basis={prices} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom}
@@ -158,7 +164,7 @@ const TrueCostCard: React.FC<{
         {children}
         <CostSpread markov={markov} rates={rates} unit={unit} playOut={playOut} budget={budget} sale={sale} />
         {move(false)}
-        <RouteSteps result={markov} />
+        <RouteSteps result={markov} priceUnit={movesUnit(markov, rates)} />
         {aboveFolds}
       </div>
       {lists && view === 'lists' && (
@@ -171,6 +177,7 @@ const TrueCostCard: React.FC<{
       )}
       {/* Drawn only while on screen: it is thousands of boxes on a big craft. */}
       {view === 'situations' && <PolicyGraph graphOnly result={markov} rates={rates} unit={unit} spare={spare} />}
+      {priceList}
       {(headStart || sell || method) && (
         <div className="space-y-2">
           <h4 className="text-base font-semibold">More about this craft</h4>

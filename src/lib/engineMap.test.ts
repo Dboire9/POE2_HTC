@@ -1,3 +1,4 @@
+import { modWords } from './modWords';
 import { describe, it, expect } from 'vitest';
 import { mapMarkov, mapRoute } from './engineMap';
 import type { EngineMarkovResult } from './engineTypes';
@@ -235,6 +236,8 @@ describe('mapMarkov — a mod in the way of a target', () => {
 describe('mapMarkov — a permutation class names all its members', () => {
   const data = loadShippedPatch(SHIPPED_PATCH_DIR);
   const text = (id: string) => data.mods.get(id)!.text;
+  // Craft along reads names without their "#" (stateWords.ts).
+  const said = (id: string) => modWords(text(id)!);
 
   it('in Craft along’s outcomes and states, on a starter recipe counted in what drops', () => {
     const eng = { data, prices: loadFrozenPrices() };
@@ -250,8 +253,8 @@ describe('mapMarkov — a permutation class names all its members', () => {
 
     const step = stepFor(eng, m, t.keys[t.restartIdx]!)!;
     const words = step.edges.map((e) => outcomeWords(step.nodes[0]!, step.nodes.find((n) => n.key === e.to), e));
-    expect(words).toContain(`${fireOrCold} lands`);
-    expect(words).not.toContain(`${text('Bows/LocalFireDamage')} lands`);
+    expect(words).toContain(`${said('Bows/LocalFireDamage')} or ${said('Bows/LocalColdDamage')} lands`);
+    expect(words).not.toContain(`${said('Bows/LocalFireDamage')} lands`);
     // The craft's own graph names the state the same way.
     expect(m.nodes.some((n) => n.present.some((p) => p.text === fireOrCold))).toBe(true);
     expect(m.nodes.some((n) => n.present.some((p) => p.text === text('Bows/LocalFireDamage')))).toBe(false);
@@ -275,7 +278,7 @@ describe('mapMarkov — a permutation class names all its members', () => {
     const t = res.markov.routes!;
     const step = stepFor(eng, res.markov, t.keys[t.restartIdx]!)!;
     const words = step.edges.map((e) => outcomeWords(step.nodes[0]!, step.nodes.find((n) => n.key === e.to), e));
-    expect(words).toContain(`${either} lands`);
+    expect(words).toContain(`${said(wands('DamageGainedAsCold'))} or ${said(wands('DamageGainedAsLightning'))} lands`);
     const texts = res.markov.nodes.flatMap((n) => n.present.map((p) => p.text));
     expect(texts).toContain(either);
     expect(texts).not.toContain(text(wands('DamageGainedAsCold')));

@@ -201,7 +201,7 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
           <h3 className="text-base font-semibold">Modifiers you want</h3>
           {/* Only before the first pick: after it the player has used both words. */}
           {targets.length === 0 && (
-            <InfoTip label="Prefix or suffix?">
+            <InfoTip label="What prefix and suffix mean">
               Every modifier is one or the other, and an item has a set number of places for each. These two lists
               keep them apart.
             </InfoTip>

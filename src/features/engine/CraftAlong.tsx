@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/utils';
 import { locateItem, stepFor, type Engine, type EngineMarkovResult } from '../../lib/engine';
@@ -70,6 +70,16 @@ const CraftAlong: React.FC<{
   // What the last paste did: moved the session, or why it could not. Cleared by the next move.
   // `level`: the pasted item's level, when it differs from the one the plan was worked out for.
   const [pasted, setPasted] = useState<{ readonly ok: boolean; readonly text: string; readonly level?: number | undefined } | null>(null);
+  // The button just pressed is gone once the move changes, and the keyboard's place with it: put it on the
+  // move now shown (or back on the button that opened the panel), never on a first draw.
+  const place = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const drawn = useRef(session);
+  useEffect(() => {
+    if (drawn.current === session) return;
+    drawn.current = session;
+    (session ? place.current : opener.current)?.focus({ preventScroll: true });
+  }, [session]);
   const step = useMemo(() => (session ? stepFor(engine, markov, session.key) : null), [engine, markov, session]);
   if (!t) return null;
   // The craft's start — read only once the panel is open, which is when the table is first needed.
@@ -95,7 +105,7 @@ const CraftAlong: React.FC<{
     // Closed, it is the next move's box with the button under it; opened, the panel takes the box's place.
     return (
       <NextMove result={markov}>
-        <Button variant="outline" className="h-10 border-primary/60 text-primary" onClick={open}>Craft along</Button>
+        <Button ref={opener} variant="outline" className="h-10 border-primary/60 text-primary" onClick={open}>Craft along</Button>
       </NextMove>
     );
   }
@@ -118,7 +128,8 @@ const CraftAlong: React.FC<{
   const anything = session.history.length > 0;
   const startOver = node.action === START_OVER;
   // What a move costs, beside its name — never on the found sheet, whose numbers are weights.
-  const price = (ex: number): React.ReactNode => (found ? null : <span className="text-muted-foreground"> (about {fmt(ex)})</span>);
+  // Nothing for a free base either: the cost's own chip says it was counted free.
+  const price = (ex: number): React.ReactNode => (found || ex === 0 ? null : <span className="text-muted-foreground"> (about {fmt(ex)})</span>);
 
   let body: React.ReactNode;
   if (found && (node.isGoal || holdsEverySlot(t, node.key))) {
@@ -287,7 +298,7 @@ const CraftAlong: React.FC<{
           )}
         </div>
       )}
-      {body}
+      <div ref={place} tabIndex={-1} className="space-y-2 focus:outline-none">{body}</div>
       {/* Lost your place — a mis-click, a break, a few orbs used without clicking: paste the item. */}
       <PasteItem
         data={engine.data} onApply={fromPaste} inputId="paste-craft-along" applyLabel="This is my item now"

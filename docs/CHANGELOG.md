@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Plain words throughout**: "unwanted modifier" (was junk), "at most" and "at least", "a miss".
 - **The tabs are in the header**, with the guide and Discord; everything else is under "Feedback and links".
 - **Try again** when the game data does not load.
+- **The keyboard keeps its place**: after a craft is worked out and after each Craft along move, Tab carries on from
+  where you were.
 - The browser tests also pass in Firefox and in Safari’s engine.
 
 ### Fixed

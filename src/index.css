@@ -46,6 +46,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
   
+  /* The phone bar (workbench.tsx) lies over the bottom of the page: what Tab scrolls to stops above it. */
+  @media (max-width: 1023px) {
+    html {
+      scroll-padding-bottom: 6rem;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

@@ -203,3 +203,24 @@ test('one prefix and one suffix: the plan stops on a Magic item, unless a Rare i
   await expect(page.getByText(/ends? as a Magic item/)).toHaveCount(0);
   await expect(page.getByText('✓ Done', { exact: true })).toBeVisible();
 });
+
+/** A disabled or removed button drops the keyboard's focus, which only a real browser shows. */
+test('keyboard only: the focus stays on the button through a solve, then on each move', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Caster', exact: true }).click();
+  await page.getByRole('button', { name: /A caster Wand/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Average cost' })).toBeVisible({ timeout: 60_000 });
+  const go = page.getByRole('button', { name: 'Find the cheapest craft' });
+  await go.focus();
+  await page.keyboard.press('Enter');
+  await expect(go).not.toHaveAttribute('aria-disabled', 'true', { timeout: 60_000 }); // the solve is over
+  await expect(go).toBeFocused();
+
+  await page.getByRole('button', { name: 'Craft along' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(':focus')).toContainText('Next:');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.locator(':focus')).toContainText('Next:');
+});

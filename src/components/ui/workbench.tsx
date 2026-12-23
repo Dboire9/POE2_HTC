@@ -24,6 +24,22 @@ export const RunSpot: React.FC<{ className?: string; children: React.ReactNode }
   <div ref={useContext(RunContext)} className={className}>{children}</div>
 );
 
+/**
+ * The tab's main button. While a solve runs it only says it cannot be pressed: a truly disabled button drops
+ * the keyboard's focus, and the player who pressed Enter on it was sent back to the top of the page.
+ */
+export const RunButton: React.FC<{
+  onRun: () => void; blocked: boolean; running: boolean; children: React.ReactNode;
+}> = ({ onRun, blocked, running, children }) => (
+  <Button
+    size="lg" className={cn('w-full', running && 'cursor-default opacity-50')}
+    disabled={blocked && !running} aria-disabled={running || undefined}
+    onClick={() => { if (!running) onRun(); }}
+  >
+    {children}
+  </Button>
+);
+
 /** The height the cost needs under the answer's top edge before the bar may leave: less, and neither is on screen. */
 const COST_ROOM = 160;
 

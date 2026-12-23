@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Card } from '../../components/ui/card';
-import { Button } from '../../components/ui/button';
-import { RunSpot } from '../../components/ui/workbench';
+import { RunButton, RunSpot } from '../../components/ui/workbench';
 import { unreadPrice } from '../../lib/startingItem';
 import SolveProgress from './SolveProgress';
 import BaseSelect, { BaseOddsHint, baseWords } from './BaseSelect';
@@ -114,9 +113,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
 
       <div className="space-y-2">
         <RunSpot>
-          <Button onClick={() => compute()} disabled={!canCompute} size="lg" className="w-full">
-            Find the cheapest craft
-          </Button>
+          <RunButton onRun={() => compute()} blocked={!canCompute} running={computing}>Find the cheapest craft</RunButton>
         </RunSpot>
         {why !== null && <p className="text-center text-xs text-muted-foreground">{why}</p>}
         {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}

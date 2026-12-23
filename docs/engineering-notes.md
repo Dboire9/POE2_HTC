@@ -1768,6 +1768,10 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 - **The phone bar needs `IntersectionObserver` and stays away without it** (`workbench.tsx`), so a test in jsdom
   never meets a second copy of the main button. `answerFirst` swaps two KEYED boxes: React moves them and keeps
   the setup half in place, so a field being typed in keeps its focus when the first target lands.
+- **A button that goes disabled or away takes the keyboard's focus with it** (2026-12-23). A keyboard-only walk lost its
+  place after every solve and every Craft along move. `RunButton` (workbench.tsx) is `aria-disabled` while a solve
+  runs, never `disabled`, and `CraftAlong` puts the focus on the move it now shows. Only a real browser shows the
+  first one: `e2e/features.spec.ts`, "keyboard only".
 
 - **The play-out runs by itself after a quick exact answer** (2026-12-22, `spreadsItself` in `useLabCraft.ts`,
   `runQuietly` in `useSolveRunner.ts`). It re-solves the craft first, so it starts only when the solve took 5 s or

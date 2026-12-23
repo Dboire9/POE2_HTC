@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/button';
 import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import { SideTag, SourceTag, tierWords } from '../../components/ui/tags';
-import { RunSpot } from '../../components/ui/workbench';
+import { RunButton, RunSpot } from '../../components/ui/workbench';
 import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
 import { modTextAtTier } from '../../lib/engineMap';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
@@ -273,9 +273,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
 
       <div className="space-y-2">
         <RunSpot className="flex flex-col gap-1">
-          <Button onClick={compute} disabled={blockedBy !== null || computing} size="lg" className="w-full">
-            Find the cheapest craft
-          </Button>
+          <RunButton onRun={compute} blocked={blockedBy !== null} running={computing}>Find the cheapest craft</RunButton>
           {blockedBy && <span className="text-center text-xs text-muted-foreground">{blockedBy}</span>}
         </RunSpot>
         {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}

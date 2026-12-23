@@ -6,7 +6,7 @@ import { InfoTip } from '../../components/ui/info-tip';
 import { Chip } from '../../components/ui/chip';
 import { Fold } from '../../components/ui/fold';
 import { Segmented } from '../../components/ui/segmented';
-import { RunSpot, Workbench } from '../../components/ui/workbench';
+import { RunButton, RunSpot, Workbench } from '../../components/ui/workbench';
 import { cn } from '../../lib/utils';
 import { orbText } from '../../lib/orbNames';
 import { priceBasis } from '../../lib/engine';
@@ -308,9 +308,9 @@ const TabletsTab: React.FC = () => {
         </Fold>
 
         <RunSpot className="space-y-1">
-          <Button onClick={run} disabled={!canRun} size="lg" className="w-full">
+          <RunButton onRun={run} blocked={!canRun} running={computing}>
             {computing ? 'Working…' : 'Find the cheapest craft'}
-          </Button>
+          </RunButton>
           {(chosen.length === 0 || plainCost === undefined) && (
             <p className="text-sm text-muted-foreground">
               {chosen.length === 0 ? 'Pick at least one modifier.' : `Type what a ${START_NAMES[startKind][0]} costs.`}

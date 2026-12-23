@@ -285,11 +285,14 @@ describe('Craft along on a plan counted in what drops', () => {
     const panel = () => screen.getByRole('region', { name: 'Craft along' });
     expect(panel()).toHaveTextContent('0 moves so far.');
     expect(panel()).toHaveTextContent('Next: Orb of Transmutation');
+    expect(document.activeElement).toHaveTextContent(/^Next: Orb of Transmutation/);
     const noCost = /\(about|Spent so far|still to spend|\d\s?(ex|chaos|div)\b/;
     expect(panel().textContent).not.toMatch(noCost);
     // A prefix nobody asked for (both recipe modifiers are prefixes), and the plan starts over.
     fireEvent.click(button('A prefix you did not ask for lands'));
     expect(panel()).toHaveTextContent('Next: bin this item and start again on a new base');
+    // The button pressed is gone: the keyboard is on the move it led to, not back at the top of the page.
+    expect(document.activeElement).toHaveTextContent(/^Next: bin this item/);
     fireEvent.click(screen.getByRole('button', { name: 'Why start over' }));
     expect(screen.getByRole('note', { name: 'Why start over' }))
       .toHaveTextContent('With what drops, starting again is a better bet than finishing this one.');

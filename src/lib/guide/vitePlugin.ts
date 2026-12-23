@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { guideHtml } from './guideHtml.ts';
 import { parseGuide } from './parseGuide.ts';
 
 /**
@@ -36,6 +37,13 @@ export function userGuidePlugin(root: string): Plugin {
       // So `npm run dev` reloads the page when the guide is edited.
       this.addWatchFile(file);
       return `export default ${JSON.stringify(parseGuide(readFileSync(file, 'utf8')))}`;
+    },
+    // The same guide as a page of its own, at /guide (guideHtml.ts). Vercel serves a folder's index.html at its bare path.
+    generateBundle() {
+      this.emitFile({
+        type: 'asset', fileName: 'guide/index.html',
+        source: guideHtml(parseGuide(readFileSync(file, 'utf8')), readFileSync(resolve(root, 'src/index.css'), 'utf8')),
+      });
     },
   };
 }

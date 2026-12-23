@@ -59,6 +59,8 @@ const server = createServer((req, res) => {
   // No directory traversal: normalize, then require the result to still sit under ROOT.
   const rel = normalize(path === '/' ? '/index.html' : path).replace(/^(\.\.[/\\])+/, '');
   let file = join(ROOT, rel);
+  // A folder's index.html at its bare path, as Vercel does: /guide is guide/index.html.
+  if (existsSync(join(file, 'index.html'))) file = join(file, 'index.html');
   const missing = !existsSync(file) || statSync(file).isDirectory();
 
   // SPA fallback, but ONLY for extensionless paths — i.e. things that could be routes.

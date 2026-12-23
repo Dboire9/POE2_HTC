@@ -47,9 +47,18 @@ export default function App() {
               Everything else is one click away in the menu (the maintainer's call, 2026-12-22). Every action
               names itself in words a screen reader can say; the icons are decoration. */}
           <div className="ml-auto flex flex-wrap items-center justify-end">
-            <button type="button" onClick={openGuide} className={LINK} aria-current={showGuide ? 'page' : undefined}>
+            {/* A real link, so a search engine finds the guide's own page and a new tab opens it. A plain click stays
+                here: leaving would throw away a solve still running. */}
+            <a
+              href="/guide" className={LINK} aria-current={showGuide ? 'page' : undefined}
+              onClick={(e) => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                openGuide();
+              }}
+            >
               Guide
-            </button>
+            </a>
             <button type="button" onClick={() => openExternalLink(DISCORD_URL)} className={LINK} aria-label="Join the Discord community">
               Discord
             </button>

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The guide has its own address**, [poe2htc.com/guide](https://poe2htc.com/guide): send someone a link straight to it.
+
 ## [1.4.0] - 2026-12-23
 
 Everything since 1.3.0 (2026-12-21): the screens reworked, the price of every currency with room for your own, and the

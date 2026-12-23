@@ -419,3 +419,25 @@ test('7 — the crawler fallback is served, then replaced by the app', async ({ 
   await expect(page.getByRole('button', { name: 'Find the cheapest craft' })).toBeVisible();
 });
 
+
+test('8 — the guide is a page of its own, which a search engine can reach', async ({ page }) => {
+  // It lived behind `#guide`, which is no page to a search engine (2026-12-23). Read under the real CSP, on a phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = watchForErrors(page);
+  await page.goto('/');
+  await waitForReady(page);
+  const link = page.getByRole('link', { name: 'Guide', exact: true });
+  await expect(link).toHaveAttribute('href', '/guide');
+  // A plain click stays in the app, so a solve still running is not lost.
+  await link.click();
+  await expect(page).toHaveURL(/#guide$/);
+
+  await page.goto('/guide');
+  await expect(page).toHaveTitle(/PoE2 Crafting Calculator/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow, 'horizontal overflow in px on /guide').toBeLessThanOrEqual(0);
+  await page.getByRole('link', { name: 'Open the calculator' }).first().click();
+  await waitForReady(page);
+  expect(errors, 'console errors around the guide page').toEqual([]);
+});

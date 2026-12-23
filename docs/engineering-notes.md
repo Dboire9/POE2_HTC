@@ -2013,6 +2013,13 @@ is under Data pipeline and what ships.
 
 ## Deploy, monitoring and security
 
+- **`/guide` is a page of its own, written at build time** (2026-12-23, `src/lib/guide/guideHtml.ts`). In the app the
+  guide sits behind `#guide`, and nothing after a `#` is a page to a search engine. The build writes the same parsed
+  `USER_GUIDE.md` to `dist/guide/index.html` as plain HTML with no script, so there is one source, no router and
+  no rewrite: Vercel serves a folder's `index.html` at its bare path. The header's Guide is a real link to it, because a crawler
+  follows links and not buttons; a plain click is still kept in the app, where a running solve survives it. A new page
+  of this kind also needs its line in `public/sitemap.xml` and a link from a page that is already indexed.
+
 - **Work lands on `beta`, production is `main`, and the gap between them is the point** (2026-09-02,
   replacing `revival`). Vercel builds every branch, so `beta` has its own preview URL — which is the
   first deploy anything gets. Before 1.0 there was no such gap: `revival` and `main` were pushed in the

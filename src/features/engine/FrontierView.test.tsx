@@ -121,7 +121,7 @@ const twoPlans: EngineResult = {
 const costOf = (card: HTMLElement) => card.textContent ?? '';
 
 describe('FrontierView — what a card is allowed to claim', () => {
-  const cards = () => screen.getAllByText(/chance per attempt/i).map((el) => el.closest('div.rounded-lg') as HTMLElement);
+  const cards = () => screen.getAllByText(/chance per run/i).map((el) => el.closest('div.rounded-lg') as HTMLElement);
 
   it('leads with the likeliest route — the one a player reaches for', () => {
     render(<FrontierView result={twoPlans} />);
@@ -141,7 +141,7 @@ describe('FrontierView — what a card is allowed to claim', () => {
 
   it('keeps the two figures you can act on', () => {
     render(<FrontierView result={twoPlans} />);
-    expect(screen.getAllByText(/chance per attempt/i).length).toBe(2);
+    expect(screen.getAllByText(/chance per run/i).length).toBe(2);
     expect(screen.getAllByText(/what one run costs/i).length).toBe(2);
   });
 
@@ -201,7 +201,7 @@ describe('FrontierView — numbers a player can read', () => {
   // (1/p), and a reader given both spends the glance working out whether they differ.
   it('does not restate the chance as an attempt count', () => {
     render(<FrontierView result={longShot} priceBasis={basis} />);
-    const card = screen.getByText(/chance per attempt/i).closest('div.rounded-lg')!;
+    const card = screen.getByText(/chance per run/i).closest('div.rounded-lg')!;
     expect(card.textContent).not.toMatch(/attempts/);
     // …while the per-run price, which is genuinely a second fact, stays.
     expect(card.textContent).toMatch(/357 ex/);
@@ -238,6 +238,6 @@ describe('FrontierView — more lists than a first look needs', () => {
 
   it('says once what a miss means in a fixed list', () => {
     render(<FrontierView result={five} />);
-    expect(screen.getByText('One miss on any step and the attempt is over.')).toBeInTheDocument();
+    expect(screen.getByText('One miss on any step and the run is over.')).toBeInTheDocument();
   });
 });

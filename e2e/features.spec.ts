@@ -220,3 +220,25 @@ test('keyboard only: the focus stays on the button through a solve, then on each
   await page.keyboard.press('Enter');
   await expect(page.locator(':focus')).toContainText('Next:');
 });
+
+test('the three answers are tabs on the first screen, and the one last used opens next time', async ({ page }) => {
+  const errors = watchForErrors(page);
+  const solve = async () => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Caster', exact: true }).click();
+    await page.getByRole('button', { name: /A caster Wand/ }).click();
+    await expect(page.getByRole('group', { name: 'Answers' })).toBeVisible({ timeout: 60_000 });
+  };
+  await solve();
+  const tab = (name: RegExp) => page.getByRole('group', { name: 'Answers' }).getByRole('button', { name });
+  for (const name of [/^Best plan/, /^Fixed step lists/, /^Every situation/]) await expect(tab(name)).toBeInViewport();
+  await tab(/^Every situation/).click();
+  await expect(page.getByRole('img', { name: 'Every situation of the plan, as a graph' })).toBeVisible();
+  await tab(/^Fixed step lists/).click();
+  await expect(page.getByText('chance per run').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Average cost' })).toBeHidden();
+  await page.evaluate(() => { sessionStorage.clear(); });
+  await solve();
+  await expect(page.getByText('chance per run').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

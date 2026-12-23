@@ -7,8 +7,7 @@ import { buyAdvice } from '../../lib/startingItem';
 import { formatIn, pickUnit } from '../../lib/currency';
 import { Fold } from '../../components/ui/fold';
 import AppUpdatedNotice from './AppUpdatedNotice';
-import FrontierView from './FrontierView';
-import RoutesToggle from './RoutesToggle';
+import FrontierView, { bestChance } from './FrontierView';
 import { GearTradeLink } from './GearTradeLink';
 import WhatToBuy from './WhatToBuy';
 import { ItemWorth, itemWorth, shareWords } from './ItemWorth';
@@ -16,11 +15,10 @@ import TrueCostCard from './TrueCostCard';
 import { InfoTip } from '../../components/ui/info-tip';
 import type { ItemCraft } from './useItemCraft';
 
-/** The Item tab's answers: the true cost of finishing your item, and the step routes behind a disclosure. */
+/** The Item tab's answers: the average cost of finishing your item and the step lists, as tabs. */
 const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
-    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, showRoutes,
-    setShowRoutes, excludedKeys, playOut, computing, spreading,
+    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading,
   } = it;
   const effort = useEffort();
   /**
@@ -147,9 +145,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
               </Fold>
             )}
           </>}
-          lists={plan && trueCostAnswered && (
-            <RoutesToggle open={showRoutes} count={plan.frontier.length} onToggle={setShowRoutes}>{frontier}</RoutesToggle>
-          )}
+          lists={plan && trueCostAnswered ? { best: bestChance(plan.frontier), body: frontier } : undefined}
         >
           {markov.bound === 'lower' && (
             <p data-note="floor" className="text-sm text-info">

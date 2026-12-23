@@ -55,6 +55,7 @@ export const QUOTED_UI = [
   'Check my method',
   'Every situation',
   'Fixed step lists',
+  'Best plan',
   'Search effort',
   'Quick',
   'Standard',
@@ -218,11 +219,15 @@ const UserGuide: React.FC = () => {
                   fits on a Magic item{onItem ? ' and yours is Magic' : ''}.
                 </li>
                 <li>
-                  <UI>More about this craft</UI>, under the steps:{' '}
+                  The answer has three tabs. <UI>Best plan</UI>: the cheapest on average.{' '}
+                  <UI>Fixed step lists</UI>: set sequences, with the chance of a clean run.{' '}
+                  <UI>Every situation</UI>: the whole plan drawn.
+                </li>
+                <li>
+                  <UI>More about this craft</UI>, under them:{' '}
                   {onItem
-                    ? <><UI>What to buy instead</UI>, <UI>How far along your item is</UI>, </>
-                    : <><UI>Buy a head start</UI>, <UI>Sell it</UI>, <UI>Check my method</UI>, </>}
-                  <UI>Every situation</UI> and <UI>Fixed step lists</UI>.
+                    ? <><UI>What to buy instead</UI> and <UI>How far along your item is</UI>.</>
+                    : <><UI>Buy a head start</UI>, <UI>Sell it</UI> and <UI>Check my method</UI>.</>}
                 </li>
                 <li>Precursor Tablets have their own tab.</li>
               </ul>

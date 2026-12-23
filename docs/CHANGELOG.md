@@ -19,7 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bigger text, stronger contrast, one gold accent.** Nothing you read is under 14 px.
 - **One name for one thing**: "Average cost" (was True expected cost), "Find the cheapest craft" (was Find plans,
   Compute plan and What does it cost?), "Finish this item", "Odds of one orb", "Fixed step lists".
-- **The answer reads from the top**: the average cost, its spread in one sentence, the next move, the steps with
+- **Three answers, side by side**: Best plan, Fixed step lists and Every situation are tabs at the top, each with its
+  key number, on Plan from scratch and on I have an item. The site reopens on the one you last used.
+- **The best plan reads from the top**: the average cost, its spread in one sentence, the next move, the steps with
   what to do on a miss, then "More about this craft", one line each.
 - **The modifiers are easier to choose.** "+ Prefix" and "+ Suffix" open a searchable list, and "⋯" on a
   modifier holds "Already fractured on my base", "Must have (for the budget)" and "Or another modifier…" (they

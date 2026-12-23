@@ -1768,6 +1768,10 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 - **The phone bar needs `IntersectionObserver` and stays away without it** (`workbench.tsx`), so a test in jsdom
   never meets a second copy of the main button. `answerFirst` swaps two KEYED boxes: React moves them and keeps
   the setup half in place, so a field being typed in keeps its focus when the first target lands.
+- **The step lists and the graph are tabs beside the plan, not folds under it** (2026-12-23, the maintainer: they are
+  worth as much as the average cost). The Best plan view is hidden, never unmounted, so Craft along and the spread
+  keep their place; the graph is drawn only while it is on screen. The lists' tab shows a chance, never a price: "2.86 ex"
+  beside "3,908 ex average" would read as the cheaper craft, and it lands 1 run in 19,240.
 - **A button that goes disabled or away takes the keyboard's focus with it** (2026-12-23). A keyboard-only walk lost its
   place after every solve and every Craft along move. `RunButton` (workbench.tsx) is `aria-disabled` while a solve
   runs, never `disabled`, and `CraftAlong` puts the focus on the move it now shows. Only a real browser shows the

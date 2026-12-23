@@ -225,8 +225,11 @@ Press **Find the cheapest craft**. The page stays usable while it works; you get
 
 ## Reading the answer
 
-From the top: the average cost, how far one craft can run past it, the next move, the steps, then **More about
-this craft**.
+The answer has three tabs, each with its key number: **Best plan** (the average cost), **Fixed step lists** (the
+chance of a clean run) and **Every situation** (the whole plan drawn). The site reopens on the one you last used.
+**More about this craft** is under all three.
+
+**Best plan** reads from the top: the average cost, how far one craft can run past it, the next move, the steps.
 
 ### Average cost
 
@@ -413,7 +416,7 @@ trade-market prices only — not on a starter recipe counted in what drops. When
 
 ### Every situation
 
-The whole plan as a graph: every item state you can reach, and each move. Click a box to see its **Best move**
+The third tab of the answer. The whole plan as a graph: every item state you can reach, and each move. Click a box to see its **Best move**
 and its **cost to finish**, and to highlight its route. It can name:
 
 | In the box detail | Meaning |
@@ -429,9 +432,10 @@ Search effort.
 
 ### Fixed step lists
 
-A fixed step list is a sequence of orbs you follow without checking back, each step aimed at a named modifier.
-Each list shows its **chance per attempt** and **what one run costs**, never a total (see below), then its
-steps: the orb, the chance that step lands, and what it **aims for**. One miss on any step and the attempt is
+The second tab of the answer; its line is the likeliest list's chance. A fixed step list is a sequence of orbs you
+follow without checking back, each step aimed at a named modifier.
+Each list shows its **chance per run** and **what one run costs**, never a total (see below), then its
+steps: the orb, the chance that step lands, and what it **aims for**. One miss on any step and the run is
 over. The lists shown are the ones nothing else beats on both cost and chance, the likeliest first: three of
 them, then **Show all N lists**. They read higher than the
 average cost because a step must hit a named modifier, where the best plan takes whatever lands.
@@ -495,7 +499,8 @@ Craft along, the steps, then **More about this craft**, which here holds:
   measured Wand craft, four of six came to **4.4%**, and the last one was 53% of the cost. When your item is
   *behind* a clean start, unwanted modifiers taking places and families you need, the panel says so without
   opening anything: a Wand with three of them measured 489 ex worse than a bare base.
-- **Every situation** and **Fixed step lists**, as on the Plan tab.
+
+**Fixed step lists** and **Every situation** have their own tabs, as on the Plan tab.
 
 ### Odds of one orb
 

@@ -388,7 +388,7 @@ describe('ItemActions — when there is no average cost', () => {
    */
   it('renders an unfinished solve as “at least”', async () => {
     await computeWith({ ...okMarkov, converged: false, bound: 'lower' });
-    expect(await screen.findByText(/^≥\s/)).toBeInTheDocument();
+    expect(await screen.findByText(/^≥\s/, { selector: 'h3 ~ span' })).toBeInTheDocument();
     expect(screen.getByText('at least')).toBeInTheDocument();
   });
 });
@@ -408,20 +408,20 @@ describe('ItemActions — step routes defer to the true cost', () => {
     return user;
   }
 
-  it('collapses them when the policy answered', async () => {
+  it('puts them on their own tab when the policy answered', async () => {
     await computeWith(okMarkov);
     await waitFor(() => expect(screen.getByRole('button', { name: /Fixed step lists/i })).toBeInTheDocument());
-    // The frontier's own heading is not rendered while collapsed.
-    expect(screen.queryByText(/chance per attempt/i)).toBeNull();
+    // The best plan is on screen first.
+    expect(screen.queryByText(/chance per run/i)).toBeNull();
   });
 
-  it('opens them on demand, and closes again', async () => {
+  it('opens them on demand, and goes back to the plan', async () => {
     const user = await computeWith(okMarkov);
     await waitFor(() => expect(screen.getByRole('button', { name: /Fixed step lists/i })).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /Fixed step lists/i }));
-    expect(screen.getByText(/chance per attempt/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Fixed step lists/i }));
-    expect(screen.queryByText(/chance per attempt/i)).toBeNull();
+    expect(screen.getByText(/chance per run/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Best plan/ }));
+    expect(screen.queryByText(/chance per run/i)).toBeNull();
   });
 
   it('says why they read so much higher, rather than just hiding them', async () => {
@@ -438,7 +438,7 @@ describe('ItemActions — step routes defer to the true cost', () => {
   it('leaves them open when the policy did NOT answer — they are the only view then', async () => {
     // A Magic item or an essence target. Collapsing here would leave the panel with nothing in it.
     await computeWith(declinedMarkov);
-    await waitFor(() => expect(screen.getByText(/chance per attempt/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/chance per run/i)).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: /Fixed step lists/i })).toBeNull();
   });
 });

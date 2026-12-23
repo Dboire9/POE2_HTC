@@ -50,8 +50,8 @@ async function addFirstMod(page: Page, within?: Locator) {
 }
 
 /**
- * Wait for a Plan-tab solve and show its step routes. Once the true cost answers they are folded behind
- * "Fixed step lists" (RoutesToggle); they are open when it did not. Either way the plan count shows.
+ * Wait for a Plan-tab solve and show its step lists. Once the average cost answers they are on the tab
+ * "Fixed step lists" (AnswerTabs); they are on the page when it did not. Either way the plan count shows.
  */
 async function openRoutes(page: Page): Promise<void> {
   await expect(page.getByText(/Average cost|checked [\d,]+ plans?/).first()).toBeVisible({ timeout: 60_000 });

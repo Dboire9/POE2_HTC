@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import ListSteps from './ListSteps';
-import { InFold } from './RoutesToggle';
+import { UnderTabs } from './AnswerTabs';
 import PriceBasisNote from './PriceBasisNote';
 import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
 import { Chip } from '../../components/ui/chip';
@@ -13,6 +13,10 @@ import { chanceWords } from '../../lib/orbNames';
 
 /** How many lists show before "Show all N". */
 const SHOWN = 3;
+
+/** The likeliest list's chance, for the tab that opens them. */
+export const bestChance = (frontier: EngineResult['frontier']): number | undefined =>
+  (frontier.length > 0 ? Math.max(...frontier.map((p) => p.probability)) : undefined);
 
 /** The fixed step lists: one card per plan no other beats on both chance and cost, likeliest first. */
 const FrontierView: React.FC<{
@@ -27,7 +31,7 @@ const FrontierView: React.FC<{
   /** The screen's unit, when a figure above already chose one. */
   unit?: CostUnit | undefined;
 }> = ({ result, title, emptyHint, priceBasis, odds, oddsNoteAbove = false, unit }) => {
-  const inFold = useContext(InFold);
+  const underTabs = useContext(UnderTabs);
   const [all, setAll] = useState(false);
   // ONE unit down the column, so the cards can be read by comparing the same figure — which is what a
   // shared unit buys. It was once shared across DIFFERENT quantities too, and on a long-shot craft
@@ -42,9 +46,9 @@ const FrontierView: React.FC<{
 
   return (
   <div className="space-y-3">
-    {(!inFold || result.truncated) && (
+    {(!underTabs || result.truncated) && (
       <div className="flex flex-wrap items-center gap-2">
-        {!inFold && <h2 className="text-lg font-bold">{heading}</h2>}
+        {!underTabs && <h2 className="text-lg font-bold">{heading}</h2>}
         {result.truncated && (
           <Chip text="stopped early" tip="Why the search stopped early" tone="info">
             A search cap stopped it before it tried every plan, so there may be more. Raise <strong>Search
@@ -121,7 +125,7 @@ const FrontierView: React.FC<{
       </Card>
     ) : (
       <div className="space-y-3">
-        <p className="text-sm text-muted-foreground">One miss on any step and the attempt is over.</p>
+        <p className="text-sm text-muted-foreground">One miss on any step and the run is over.</p>
         {shown.map((plan, i) => (
           <Card key={i} className="space-y-3 p-3" data-list={i + 1}>
             {/* No total here, on purpose (decided): one run's price divided by its chance prices buying a
@@ -131,12 +135,12 @@ const FrontierView: React.FC<{
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
               {i === 0 && <Chip text="likeliest" />}
               <p>
-                <span className="text-sm text-muted-foreground">chance per attempt </span>
-                <strong className="text-lg tabular-nums">{chanceWords(plan.probability)}</strong>
+                <span className="text-sm text-muted-foreground">chance per run </span>
+                <strong className="text-2xl tabular-nums">{chanceWords(plan.probability)}</strong>
               </p>
               <p>
                 <span className="text-sm text-muted-foreground">what one run costs </span>
-                <strong className="text-lg tabular-nums" title={exactExalts(plan.perAttempt)}>{formatIn(unitPerAttempt, plan.perAttempt)}</strong>
+                <strong className="text-base tabular-nums" title={exactExalts(plan.perAttempt)}>{formatIn(unitPerAttempt, plan.perAttempt)}</strong>
               </p>
             </div>
             {plan.steps.length > 0 ? <ListSteps steps={plan.steps} /> : (

@@ -206,13 +206,12 @@ describe('EngineLab — essence ↔ fracture are mutually exclusive', () => {
 // off (rarity survives an annul) and then Desecrating is a legal route the planner simply doesn't
 // search. Saying otherwise would send a player away from a craft that works.
 /**
- * The step routes fold under the true cost, as on the Item tab (`RoutesToggle`).
+ * The step lists have a tab of their own beside the best plan, as on the Item tab (`AnswerTabs`).
  *
  * Open, a "1 in 54,612 · 295 ex" card sat beneath "151 chaos" with nothing saying they answer different
- * questions (found 2026-11-10). They stay open where they are the only answer, and where the list is
- * empty — its hint says why no route exists.
+ * questions (found 2026-11-10). They stay on the page where they are the only answer.
  */
-describe('EngineLab — step routes fold under the true cost', () => {
+describe('EngineLab — the step lists are a tab beside the best plan', () => {
   async function solve() {
     const user = userEvent.setup();
     await loaded();
@@ -221,24 +220,29 @@ describe('EngineLab — step routes fold under the true cost', () => {
     return user;
   }
 
-  it('folds them once the true cost answered, and opens and closes them on demand', async () => {
+  it('opens on the best plan, with the likeliest list’s chance on the tab, and swaps views on demand', async () => {
     const user = await solve();
-    const fold = await screen.findByRole('button', { name: /Fixed step lists/i });
-    expect(fold).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText(/success \/ attempt|chance per attempt/i)).toBeNull();
+    const tabs = await screen.findByRole('group', { name: 'Answers' });
+    const fold = within(tabs).getByRole('button', { name: /^Fixed step lists .+ per run$/ });
+    const plan = within(tabs).getByRole('button', { name: /^Best plan .+ average$/ });
+    expect(plan).toHaveAttribute('aria-pressed', 'true');
+    // A chance, never a price that could read as the cost of the craft.
+    expect(fold.textContent).not.toMatch(/\b(ex|chaos|div)\b/);
+    expect(screen.queryByText(/chance per run/i)).toBeNull();
     await user.click(fold);
-    expect(screen.getByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
-    // The fold names the lists: no second heading inside it, and the orbs by their full names.
+    expect(screen.getByText(/chance per run/i)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Average cost' })).toBeNull(); // hidden with its view
+    // The tab names the lists: no second heading inside it, and the orbs by their full names.
     expect(screen.queryByRole('heading', { name: /step lists/i })).toBeNull();
-    await user.click(fold);
-    expect(fold).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText(/success \/ attempt|chance per attempt/i)).toBeNull();
+    await user.click(plan);
+    expect(screen.getByRole('heading', { name: 'Average cost' })).toBeVisible();
+    expect(screen.queryByText(/chance per run/i)).toBeNull();
   });
 
   it('leaves them open when the true cost did not answer — they are the only view then', async () => {
     mocks.optimizeItemMarkov.mockReturnValue({ ...labMarkov, feasible: false, expectedCost: Infinity, reason: 'no route' });
     await solve();
-    expect(await screen.findByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
+    expect(await screen.findByText(/chance per run/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Fixed step lists/i })).toBeNull();
   });
 });
@@ -251,6 +255,7 @@ describe('EngineLab — the empty state gives the real reason', () => {
     await user.click(addButton('Desecrated Suffix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
 
+    await user.click(await screen.findByRole('button', { name: 'Fixed step lists none found' }));
     // A phrase unique to the empty state: "a Desecration needs a Rare" also appears in the picker's
     // line above, so matching that would pass before the solve had even finished.
     expect(await screen.findByText(/or start from a Rare you hold/i)).toBeInTheDocument();
@@ -276,6 +281,7 @@ describe('EngineLab — the empty state gives the real reason', () => {
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const said = await screen.findByText('No fixed step list for this craft.', { selector: '[role="status"]' });
     expect(said).not.toHaveTextContent(/scored zero/);
+    await user.click(await screen.findByRole('button', { name: 'Fixed step lists none found' }));
     expect(screen.getByText(/because of its shape/)).toBeInTheDocument(); // the planner's sentence, on screen
   });
 });
@@ -425,7 +431,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    expect(await screen.findByText(/^≤\s/)).toBeInTheDocument();
+    expect(await screen.findByText(/^≤\s/, { selector: 'h3 ~ span' })).toBeInTheDocument();
     expect(screen.getByText('at most')).toBeInTheDocument();
     expect(screen.queryByText('at least')).toBeNull();
   });
@@ -440,7 +446,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    expect(await screen.findByText(/^≤\s/)).toBeInTheDocument();
+    expect(await screen.findByText(/^≤\s/, { selector: 'h3 ~ span' })).toBeInTheDocument();
     // An "at most" chip, what to do under it, and the whole sentence behind its ⓘ.
     expect(screen.getByText('at most')).toBeInTheDocument();
     expect(screen.getByText(/^Plan without Desecration/)).toHaveTextContent(
@@ -461,7 +467,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    expect(await screen.findByText(/^≥\s/)).toBeInTheDocument();
+    expect(await screen.findByText(/^≥\s/, { selector: 'h3 ~ span' })).toBeInTheDocument();
     expect(screen.getByText('at least')).toBeInTheDocument();
     expect(screen.queryByText('at most')).toBeNull();
   });
@@ -587,7 +593,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    expect(await screen.findByText(/success \/ attempt|chance per attempt/i)).toBeInTheDocument();
+    expect(await screen.findByText(/chance per run/i)).toBeInTheDocument();
     // Exact match: the DECLINE card reads "No average cost for this craft", which a loose
     // /average cost/i would match and quietly invert this assertion.
     expect(screen.queryByText('Average cost')).toBeNull();
@@ -802,6 +808,7 @@ describe('EngineLab — a free slot', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(anyRow('suffix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    await user.click(await screen.findByRole('button', { name: 'Fixed step lists none found' }));
     expect(await screen.findByText(/can’t use the slot you left free/i)).toBeInTheDocument();
     expect(screen.queryByText(/gated above the item level/i)).toBeNull();
   });

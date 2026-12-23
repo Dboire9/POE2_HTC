@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Card } from '../../components/ui/card';
 import type { Engine, EngineMarkovResult, EnginePriceBasis } from '../../lib/engine';
 import type { CraftTab } from '../../lib/craftAlong';
@@ -14,15 +14,18 @@ import PriceBasisNote, { alsoAssumedLine } from './PriceBasisNote';
 import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
 import { InfoTip } from '../../components/ui/info-tip';
 import { Chip } from '../../components/ui/chip';
-import { Fold } from '../../components/ui/fold';
+import AnswerTabs, { UnderTabs, type AnswerTab } from './AnswerTabs';
+import { useAnswerView } from '../../lib/answerView';
+import { chanceWords } from '../../lib/orbNames';
 
 /**
- * The answer of a gear craft, top to bottom: the average cost, its spread in one sentence, the next move,
- * the steps, then "More about this craft" — one fold a line. Both gear tabs draw it.
+ * The answer of a gear craft, as three tabs of equal weight (`AnswerTabs`): the best plan — the average cost,
+ * its spread in one sentence, the next move, the steps — the fixed step lists, and every situation. Then
+ * "More about this craft", one fold a line, whichever tab is on. Both gear tabs draw it.
  *
  * Each tab fills the slots: its advice about a bound (`children`), what stays unfolded above the folds
- * (`aboveFolds`), and its own folds (`headStart`, `sell`, `method`, `lists`). The "Every situation" fold,
- * the graph, is the card's own. One card rather than two copies, so what every true-cost answer shows is
+ * (`aboveFolds`), its own folds (`headStart`, `sell`, `method`) and the step lists (`lists`). The graph is
+ * the card's own. One card rather than two copies, so what every true-cost answer shows is
  * added once.
  *
  * On the FOUND sheet (`basis.found`, a starter recipe counted in what drops) every cost is a weight, not
@@ -62,13 +65,14 @@ const TrueCostCard: React.FC<{
   headStart?: React.ReactNode;
   sell?: React.ReactNode;
   method?: React.ReactNode;
-  lists?: React.ReactNode;
+  /** The step lists, and the likeliest one's chance: `undefined` when the search found none. */
+  lists?: { readonly best: number | undefined; readonly body: React.ReactNode } | undefined;
   children?: React.ReactNode;
 }> = ({
   markov, rates, spare, along, playOut, budget, sale, basis, prices, odds, about, boundAbout,
   aboveFolds, headStart, sell, method, lists, children,
 }) => {
-  const [graphOpen, setGraphOpen] = useState(false);
+  const picked = useAnswerView();
   const move = (found: boolean) => (along && markov.routes ? (
     <CraftAlong
       key={along.sig} engine={along.engine} markov={markov} tab={along.tab} sig={along.sig} rates={rates}
@@ -100,67 +104,79 @@ const TrueCostCard: React.FC<{
   const situations = markov.nodes.length;
   const finished = markov.nodes.filter((n) => n.isGoal);
   const endsMagic = !finished.some((n) => n.rarity === 'magic') ? null : finished.every((n) => n.rarity === 'magic') ? 'always' : 'sometimes';
+  const cost = formatBoundedCost(markov.bound, markov.expectedCost, rates);
+  const tabs: AnswerTab[] = [
+    { view: 'plan', name: 'Best plan', line: `${cost} average` },
+    ...(lists ? [{ view: 'lists', name: 'Fixed step lists', line: lists.best === undefined ? 'none found' : `${chanceWords(lists.best)} per run` } as const] : []),
+    ...(situations > 0 ? [{ view: 'situations', name: 'Every situation', line: `${situations.toLocaleString('en')} situation${situations === 1 ? '' : 's'}` } as const] : []),
+  ];
+  // The view last picked may be one this craft does not have.
+  const view = tabs.some((t) => t.view === picked) ? picked : 'plan';
   return (
     <Card className="p-4 space-y-4">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 aria-label="Average cost" className="flex w-full items-center gap-1.5 text-base font-bold">
-          Average cost
-          {about && <InfoTip label="About the average cost">{about}<p>ex = Exalted Orb, div = Divine Orb.</p></InfoTip>}
-        </h3>
-        {/* An unconverged solve is a BOUND, not an estimate, and `bound` says which way it leans. The figure
-            stays the heading's first following <span> (e2e reads it that way). */}
-        <span className="text-3xl font-bold tabular-nums text-primary" title={exactExalts(markov.expectedCost)}>
-          {formatBoundedCost(markov.bound, markov.expectedCost, rates)}
-        </span>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {bound && (
-            <Chip text={bound} tip={`Why ${bound}`} tone="info">
-              {boundAbout ?? `The solver stopped before this number settled: the real cost is ${bound} this.`}
-            </Chip>
-          )}
-          {endsMagic && (
-            <Chip text={endsMagic === 'always' ? 'ends as a Magic item' : 'can end as a Magic item'} tip="About the finished item" tone="info">
-              Everything you asked for fits on a Magic item, so the plan stops when one holds it. To be left with a
-              Rare, tick <strong>Must end as a Rare</strong> under Options.
-            </Chip>
-          )}
-          {odds && <EstimatedOddsNote odds={odds} also={markov.assumedOdds ? alsoAssumedLine(markov.assumedFrom) : undefined} />}
-          {base !== undefined && (
-            <Chip text={base > 0 ? `+ ${formatIn(unit, base)} base` : 'base free'} tip="About the base" tone="info">
-              {base > 0
-                ? `The first white base, ${formatIn(unit, base)}, is not in this figure. The spread below counts it.`
-                : 'The white base is counted as free. Set Base cost if it is not.'}
-            </Chip>
-          )}
-          {prices && (
-            <PriceBasisNote
-              basis={prices} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom}
-              oddsEstimated={oddsEstimated(odds)} estimatedBeside={odds !== undefined}
-            />
-          )}
+      {tabs.length > 1 && <AnswerTabs tabs={tabs} view={view} />}
+      {/* Hidden, never unmounted: Craft along and the spread keep their place while another tab is read. */}
+      <div hidden={view !== 'plan'} className={view === 'plan' ? 'space-y-4' : 'hidden'}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h3 aria-label="Average cost" className="flex w-full items-center gap-1.5 text-base font-bold">
+            Average cost
+            {about && <InfoTip label="About the average cost">{about}<p>ex = Exalted Orb, div = Divine Orb.</p></InfoTip>}
+          </h3>
+          {/* An unconverged solve is a BOUND, not an estimate, and `bound` says which way it leans. The figure
+              stays the heading's first following <span> (e2e reads it that way). */}
+          <span className="text-3xl font-bold tabular-nums text-primary" title={exactExalts(markov.expectedCost)}>
+            {cost}
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {bound && (
+              <Chip text={bound} tip={`Why ${bound}`} tone="info">
+                {boundAbout ?? `The solver stopped before this number settled: the real cost is ${bound} this.`}
+              </Chip>
+            )}
+            {endsMagic && (
+              <Chip text={endsMagic === 'always' ? 'ends as a Magic item' : 'can end as a Magic item'} tip="About the finished item" tone="info">
+                Everything you asked for fits on a Magic item, so the plan stops when one holds it. To be left with a
+                Rare, tick <strong>Must end as a Rare</strong> under Options.
+              </Chip>
+            )}
+            {odds && <EstimatedOddsNote odds={odds} also={markov.assumedOdds ? alsoAssumedLine(markov.assumedFrom) : undefined} />}
+            {base !== undefined && (
+              <Chip text={base > 0 ? `+ ${formatIn(unit, base)} base` : 'base free'} tip="About the base" tone="info">
+                {base > 0
+                  ? `The first white base, ${formatIn(unit, base)}, is not in this figure. The spread below counts it.`
+                  : 'The white base is counted as free. Set Base cost if it is not.'}
+              </Chip>
+            )}
+            {prices && (
+              <PriceBasisNote
+                basis={prices} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom}
+                oddsEstimated={oddsEstimated(odds)} estimatedBeside={odds !== undefined}
+              />
+            )}
+          </div>
         </div>
+        {children}
+        <CostSpread markov={markov} rates={rates} unit={unit} playOut={playOut} budget={budget} sale={sale} />
+        {move(false)}
+        <RouteSteps result={markov} />
+        {aboveFolds}
       </div>
-      {children}
-      <CostSpread markov={markov} rates={rates} unit={unit} playOut={playOut} budget={budget} sale={sale} />
-      {move(false)}
-      <RouteSteps result={markov} />
-      {aboveFolds}
-      {(headStart || sell || method || lists || situations > 0) && (
+      {lists && view === 'lists' && (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Each step must hit a <em>named</em> modifier; the best plan takes whatever lands.
+          </p>
+          <UnderTabs.Provider value>{lists.body}</UnderTabs.Provider>
+        </div>
+      )}
+      {/* Drawn only while on screen: it is thousands of boxes on a big craft. */}
+      {view === 'situations' && <PolicyGraph graphOnly result={markov} rates={rates} unit={unit} spare={spare} />}
+      {(headStart || sell || method) && (
         <div className="space-y-2">
           <h4 className="text-base font-semibold">More about this craft</h4>
           {headStart}
           {sell}
           {method}
-          {situations > 0 && (
-            <Fold
-              title="Every situation" open={graphOpen} onToggle={setGraphOpen}
-              line={`${situations.toLocaleString('en')} situation${situations === 1 ? '' : 's'}`}
-            >
-              {/* Drawn only while open: it is thousands of boxes on a big craft. */}
-              {graphOpen && <PolicyGraph graphOnly result={markov} rates={rates} unit={unit} spare={spare} />}
-            </Fold>
-          )}
-          {lists}
         </div>
       )}
     </Card>

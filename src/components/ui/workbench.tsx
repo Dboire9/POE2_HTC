@@ -40,8 +40,9 @@ export const RunButton: React.FC<{
   </Button>
 );
 
-/** The height the cost needs under the answer's top edge before the bar may leave: less, and neither is on screen. */
-const COST_ROOM = 160;
+/** The height the cost needs under the answer's top edge before the bar may leave: less, and neither is on screen.
+ *  On a gear tab the three answer tabs sit above the cost, 150 px of it on a phone. */
+const COST_ROOM = 310;
 
 /**
  * Where an element is against the window, whose last `skip` pixels do not count. Null where it cannot be told

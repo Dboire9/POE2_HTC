@@ -80,8 +80,6 @@ export function useItemCraft() {
   // How long the last solve took. The progress bar carries a live timer, but it unmounts on completion,
   // so the one moment you want the number — after it finishes — was the one moment it wasn't there.
   const [tookMs, setTookMs] = useState<number | null>(null);
-  // Collapsed by default whenever the true-cost model answered — see `trueCostAnswered`.
-  const [showRoutes, setShowRoutes] = useState(false);
   const excludedKeys = toExcludedKeys(useExclusions());
   const effort = useEffort();
   // Exalts-per-chaos / per-divine, so a huge cost reads as a quantity rather than a wall of digits.
@@ -483,7 +481,7 @@ export function useItemCraft() {
     target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
-    plan, markov, markovSpare, solvedFor, alongSig, planErr, stale, trueCostAnswered, showRoutes, setShowRoutes,
+    plan, markov, markovSpare, solvedFor, alongSig, planErr, stale, trueCostAnswered,
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, outdated, spreading: runner.quiet,
   };

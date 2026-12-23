@@ -7,8 +7,7 @@ import { parsePrice, startOptions, startSizes } from '../../lib/startingItem';
 import type { EngineMarkovResult } from '../../lib/engine';
 import { Fold } from '../../components/ui/fold';
 import AppUpdatedNotice from './AppUpdatedNotice';
-import FrontierView from './FrontierView';
-import RoutesToggle from './RoutesToggle';
+import FrontierView, { bestChance } from './FrontierView';
 import AlternativesView from './AlternativesView';
 import StartFromItem, { ComputeAgain } from './StartFromItem';
 import TrueCostCard from './TrueCostCard';
@@ -73,16 +72,16 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
     stale, runErr, markov, result, engine, solvedFor, alongSig, markovSpare, markovRun, fractured, markovEffort,
     computing, compute, playOut, desecrationNeedsRare, normalTargets, excludedKeys, freeSlots, alts, altBudget,
-    budget, sale, setSale, saleKey, trueCostAnswered, spreading, showRoutes, setShowRoutes,
+    budget, sale, setSale, saleKey, trueCostAnswered, spreading,
     foundResult, starterResult, shownBasis, solveOn, solvedReq,
   } = lab;
   // On the found sheet every cost is a weight, not an amount of any currency: whatever only means
   // something on a market — the step routes and their costs, the items to buy instead, the budget
   // search, the spread, Craft to sell — is not drawn (the card itself turns into "What you'll use").
   const market = !foundResult;
-  // Folded only when there is something to fold: an empty list carries the hint saying WHY no route
-  // exists, which is worth seeing beside the true cost rather than behind a button.
-  const foldRoutes = trueCostAnswered && result !== null && result.frontier.length > 0;
+  // Under their own tab once the average cost has answered (`AnswerTabs`); alone on the page otherwise. An
+  // empty search keeps its tab, which says "none found": inside is the hint saying WHY.
+  const tabbed = trueCostAnswered && result !== null;
   const effort = useEffort();
   // "Raise Search effort" is the app's standing answer to a solve that stopped early, and it is good
   // advice at every preset but the top one — where it points at a control with nothing above it. The
@@ -177,9 +176,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const closest = alts && !runErr && market && (
     <AlternativesView alts={alts} budget={altBudget} rates={rates} unit={unit} held={solvedReq?.kind === 'lab' && 'item' in solvedReq.from} />
   );
-  const lists = result && foldRoutes && frontier && (
-    <RoutesToggle open={showRoutes} count={result.frontier.length} onToggle={setShowRoutes}>{frontier}</RoutesToggle>
-  );
+  const lists = tabbed && frontier ? { best: bestChance(result.frontier), body: frontier } : undefined;
   return (
     <>
       {/* "Cannot craft this target" asserted about the GAME over a message that may only describe a
@@ -237,7 +234,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               side omens, recovers in place after a bad roll, and, when another base costs less than the
               repair, may also decide the cheapest move is to <strong>bin what you have and start again</strong>.
             </p>
-            <p>The fixed step lists, below, are the simpler view: one set sequence, every step hitting a named modifier.</p>
+            <p>The fixed step lists, in their own tab, are the simpler view: one set sequence, every step hitting a named modifier.</p>
           </>}
           // Which way an unfinished solve leans depends on how it was started, so the copy follows `bound`.
           // From a white base the solver seeds from a plan that never restarts — a real, if expensive, way to
@@ -295,7 +292,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         </TrueCostCard>
       )}
 
-      {!(carded && foldRoutes) && frontier}
+      {!(carded && tabbed) && frontier}
       {!carded && closest}
     </>
   );

@@ -20,7 +20,9 @@ call, 2026-12-23: a player should see what they can do without a click): the pas
 - **After any change**, the old answer stays, dimmed, under the chip "for your previous choices" and an Update button
   (`outdated`). Never drop an answer because a field moved, and never leave it unmarked.
 
-Order on the answer side: cost → the spread in one sentence → the next move → the steps → folds.
+The answer is three tabs of equal weight, each with its key number (`AnswerTabs`; the maintainer's call, 2026-12-23):
+**Best plan**, **Fixed step lists**, **Every situation**. The site reopens on the one last picked. On Best plan: cost →
+the spread in one sentence → the next move → the steps. The folds of "More about this craft" sit under all three.
 
 ## One word per thing
 

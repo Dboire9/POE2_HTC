@@ -118,8 +118,6 @@ export function useLabCraft(engine: Engine | null) {
   const [result, setResult] = useState<EngineResult | null>(null);
   const [alts, setAlts] = useState<EngineAlternatives | null>(null);
   const [markov, setMarkov] = useState<EngineMarkovResult | null>(null);
-  // The step routes fold once the true cost has answered, as on the Item tab (`RoutesToggle`).
-  const [showRoutes, setShowRoutes] = useState(false);
   // Bumped per solve result, so a panel keyed on it starts fresh — typed prices belong to ONE craft's rows.
   // Not by a play-out, which is the same craft again.
   const [markovRun, setMarkovRun] = useState(0);
@@ -539,7 +537,7 @@ export function useLabCraft(engine: Engine | null) {
     result, alts, altBudget, markov, markovRun, markovEffort, markovSpare, solvedFor, alongSig, runErr, stale,
     // The request behind the result on screen — what Check my method checks a method on, exactly.
     solvedReq: solved?.req ?? null,
-    trueCostAnswered, showRoutes, setShowRoutes,
+    trueCostAnswered,
     sale, setSale, saleKey,
     computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, canCompute, outdated,

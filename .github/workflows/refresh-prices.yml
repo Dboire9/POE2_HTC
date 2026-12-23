@@ -2,18 +2,25 @@ name: Refresh prices
 
 # The optimizer RANKS plans by cost, so a stale *relative* price changes which route it recommends,
 # not just the total printed on it. `npm run update-prices` has always existed and always depended on
-# someone remembering; this runs it every hour and opens a pull request with the result.
+# someone remembering; this runs it every hour.
 #
-# It opens a pull request either way, because that is the audit trail — but it MERGES the PR itself
-# when the data looks trustworthy, so the normal week needs nobody. TWO independent questions decide
-# that, and either one holds the PR:
+# Where the result goes (2026-12-23; tools/refresh/liveSheet.mjs decides):
+#
+#   the `prices` branch   whenever a price moved. One commit, replaced each time. The site reads it at run time
+#                         through /live/prices.json (vercel.json), so new prices need no commit on main and no deploy.
+#   main                  once a day, by a pull request that merges itself: the copy built into the site, which it
+#                         falls back to, and which the short pages quote.
+#
+# A sheet that looks wrong goes to NEITHER: it opens a pull request and waits. TWO independent questions decide
+# that, and either one holds it:
 #
 #   depth   `prices.mjs` ends its run with a machine-readable `DEPTH-VERDICT:` line — is the league
 #           old enough to have a market, and is the feed itself sound? (`depthBlockers`, priceDepth.mjs)
 #   tests   does the app still work on the new numbers? The WHOLE suite, run here.
 #
-#   both clean  -> merge automatically. Vercel redeploys; nothing for a human to do.
-#   either not  -> leave the PR open, titled REVIEW NEEDED, and say which in the body.
+#   both clean  -> publish (and, once a day, merge). Nothing for a human to do.
+#   either not  -> leave the PR open, titled REVIEW NEEDED, and say which in the body. Merging it by hand is
+#                  enough: the site prefers the newer sheet, and the next run publishes it.
 #
 # Three ways this used to go quiet, all fixed 2026-09-08 after a league rollover shipped collapsed
 # Alloy prices through a green guard:
@@ -53,14 +60,9 @@ on:
     # is that clients not call the endpoints from end-user machines; the committed-snapshot design
     # already honours that, and a thousand players still generate zero requests.
     #
-    # It is self-throttling in two ways that make hourly cheap to LIVE with. If no price moved the job
-    # stops at the diff check and opens nothing (prices.mjs does not even rewrite the file, so the
-    # `updated` date alone never makes a PR), so quiet hours stay silent. And because it force-pushes
-    # one fixed branch, hourly updates a single PR rather than stacking them — with the diff always
-    # measured against the default branch, so what a reviewer reads is "everything since the last merge".
-    #
-    # Every merge redeploys the site, so it can now redeploy up to hourly (docs/engineering-notes.md,
-    # "Deploy, monitoring and security").
+    # If no price moved the job stops at the diff check and does nothing (prices.mjs does not even rewrite the
+    # file, so the `updated` date alone never counts as a change). A held sheet force-pushes one fixed branch, so
+    # hourly updates a single PR rather than stacking them, with the diff always measured against the default branch.
     - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
@@ -69,8 +71,8 @@ on:
         required: false
         type: string
 
-# Runs never overlap, and a run that is already going is NEVER cancelled. Each run force-pushes a fixed
-# branch and then opens, edits and merges one PR; cancelling one between the push and the merge would
+# Runs never overlap, and a run that is already going is NEVER cancelled. A run can force-push a fixed
+# branch and then open, edit and merge one PR; cancelling one between the push and the merge would
 # leave a clean PR unmerged with no failure to show for it, which is the quiet outcome this file exists
 # to prevent. With `cancel-in-progress: false` the next hourly run waits for the current one (a suite
 # run is minutes, not an hour) and GitHub keeps only the newest waiting run, so a slow stretch cannot
@@ -81,10 +83,10 @@ concurrency:
 
 jobs:
   refresh:
-    name: Fetch poe.ninja and open a PR
+    name: Fetch poe.ninja and publish
     runs-on: ubuntu-latest
 
-    # Declared rather than inherited, same reasoning as ci.yml. This job needs to push one branch and
+    # Declared rather than inherited, same reasoning as ci.yml. This job needs to push two branches and
     # open one PR; it gets exactly that.
     permissions:
       contents: write
@@ -103,8 +105,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # What prices.mjs compares with is the last hour's sheet, which is on the `prices` branch, not main's daily
+      # copy: "moved more than tenfold since the last refresh" means the last refresh. No branch (the first run) or
+      # a failed fetch leaves main's sheet in place, which is only an older starting point.
+      - name: Go on from the live sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          sheet="data/patches/$(node -p "require('./data/shipped-patch.json').patch")/prices.json"
+          cp "$sheet" /tmp/main-prices.json
+          rm -f /tmp/live-prices.json
+          if ! { git fetch --depth=1 origin prices && git show FETCH_HEAD:prices.json > /tmp/live-prices.json; }; then
+            rm -f /tmp/live-prices.json
+          fi
+          node tools/refresh/liveSheet.mjs start --live /tmp/live-prices.json
+          cp "$sheet" /tmp/start-prices.json
+
       # The new-league clock (`leagueSince`) lives in the sheet, and a HELD pull request never reaches
-      # main, so main's sheet alone would restart the clock on every run. The bot's own open PR branch
+      # main, so the starting sheet alone would restart the clock on every run. The bot's own open PR branch
       # carries the real one: fetch it when it exists and hand its sheet to the script. A missing branch
       # (no open PR) is the normal case and is not an error. Nothing here is trusted beyond a league
       # name and a timestamp read by `leagueSinceFor`, and only when the league matches.
@@ -144,29 +162,34 @@ jobs:
       - name: Did anything change, and does the data look trustworthy?
         id: diff
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- data/patches; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No price moved. Nothing to open a PR for."
-          else
+          open_pr=$(gh pr list --head chore/refresh-prices --state open --json number --jq '.[0].number // empty')
+          args=(--live /tmp/live-prices.json --main /tmp/main-prices.json --start /tmp/start-prices.json)
+          if [ -n "$open_pr" ]; then args+=(--open-pr); fi
+          node tools/refresh/liveSheet.mjs plan "${args[@]}" | tee /tmp/plan.txt
+          cat /tmp/plan.txt >> "$GITHUB_OUTPUT"
+          if grep -Eq '^(publish|to_main)=true$' /tmp/plan.txt; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            git diff --stat -- data/patches
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No price moved. Nothing to do."
           fi
           # Default to REVIEW if the line is absent for any reason. A missing verdict means the script
           # changed shape or died mid-run; the safe reading of "I don't know" is "a human looks", never
-          # "merge it".
-          if grep -q '^DEPTH-VERDICT: clean' /tmp/refresh.log; then
+          # "merge it". A sheet this run did not touch has nothing to judge: it was published, or merged, before.
+          if grep -q '^moved=false$' /tmp/plan.txt || grep -q '^DEPTH-VERDICT: clean' /tmp/refresh.log; then
             echo "verdict=clean" >> "$GITHUB_OUTPUT"
           else
             echo "verdict=review" >> "$GITHUB_OUTPUT"
             { echo "why<<EOF"; grep '^DEPTH-VERDICT:' /tmp/refresh.log || echo "DEPTH-VERDICT: absent from the log"; echo "EOF"; } >> "$GITHUB_OUTPUT"
           fi
 
-      # The guard runs HERE, not on the pull request. A PR opened with the built-in GITHUB_TOKEN does
-      # not trigger workflows — GitHub suppresses that to prevent recursion — so relying on "CI will
-      # catch it on the PR" would have shipped a PR nothing had checked. Running the tests in this job
-      # instead means a bad feed is caught before anything merges, and needs no PAT.
+      # The guard runs HERE: the `prices` branch has no pull request to check, and a PR opened with the built-in GITHUB_TOKEN does
+      # not trigger workflows (GitHub suppresses that to prevent recursion). Running the tests in this job
+      # means a bad feed is caught before anything reaches a player, and needs no PAT.
       #
       # THE WHOLE SUITE, not the two shape tests it used to run. Those two are the sheet's own
       # contract and they pass on data that is wrong in ways they were never asked about: on the
@@ -218,9 +241,28 @@ jobs:
             echo "VERDICT_EOF"
           } >> "$GITHUB_OUTPUT"
 
+      # One commit with no parent, built without touching the working tree, so the branch never grows. Its
+      # `vercel.json` tells Vercel not to build it: there is no site in it.
+      - name: Publish the sheet to the prices branch
+        id: publish
+        if: steps.verdict.outputs.verdict == 'clean' && steps.diff.outputs.publish == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sheet="data/patches/$(node -p "require('./data/shipped-patch.json').patch")/prices.json"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          prices=$(git hash-object -w "$sheet")
+          vercel=$(echo '{ "git": { "deploymentEnabled": false } }' | git hash-object -w --stdin)
+          readme=$(echo 'The prices poe2htc.com reads, from poe.ninja. Replaced by .github/workflows/refresh-prices.yml; never edit or merge.' | git hash-object -w --stdin)
+          tree=$(printf '100644 blob %s\t%s\n' "$readme" README.md "$prices" prices.json "$vercel" vercel.json | git mktree)
+          commit=$(git commit-tree "$tree" -m "Prices from poe.ninja")
+          git push --force origin "$commit:refs/heads/prices"
+          echo "Published. The site reads it within about ten minutes."
+
       - name: Open or update the pull request, and merge it if the data is clean
         id: pr
-        if: steps.diff.outputs.changed == 'true'
+        if: steps.diff.outputs.changed == 'true' && (steps.verdict.outputs.verdict == 'review' || steps.diff.outputs.to_main == 'true')
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.ref_name }}
@@ -256,17 +298,18 @@ jobs:
           fi
 
           {
-            echo "Automated hourly refresh of \`data/patches/$(node -p "require('./data/shipped-patch.json').patch")/prices.json\` from poe.ninja."
+            echo "Automated refresh of \`data/patches/$(node -p "require('./data/shipped-patch.json').patch")/prices.json\` from poe.ninja."
             echo
             if [ "$VERDICT" = clean ]; then
               echo "> [!NOTE]"
+              echo "> This is the daily copy built into the site; the hourly prices are on the \`prices\` branch."
               echo "> Market-depth check passed, so this **merges itself**: the league is past its first hour"
               echo "> since the bot saw it, and no feed-wide event was detected. Any currency or bone quote too thin to trust kept"
               echo "> its previous price, and any essence with no live quote kept its own; both are listed"
               echo "> under the warnings below, for information."
             else
               echo "> [!CAUTION]"
-              echo "> **Held for review — not merged.**"
+              echo "> **Held for review — not merged, and not published.** Players keep the last good prices."
               echo "$WHY" | sed 's/^/> /'
               echo ">"
               echo "> Only what a bot cannot judge holds a refresh: the first hour after the bot sees a new"

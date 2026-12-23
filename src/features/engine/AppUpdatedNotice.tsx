@@ -19,8 +19,7 @@ const AppUpdatedNotice: React.FC = () => (
     <p className="flex items-center gap-1.5 text-sm font-medium">
       <span>poe2htc was updated since you opened this tab</span>
       <InfoTip label="Why reload">
-        The site is updated often — the prices as often as every hour — and this tab is still running the version
-        from before, so the files it needs to plan a craft have been replaced.
+        This tab is still running the version from before, so the files it needs to plan a craft have been replaced.
       </InfoTip>
     </p>
     <p className="text-sm text-muted-foreground">Reload to get the new one. Your targets are saved in this browser and come back with it.</p>

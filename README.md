@@ -180,7 +180,7 @@ For the maths, see [How it works](docs/ALGORITHM.md).**
 - **Data**: `data/patches/<patch>/*.json` — versioned mod, base and price data (the app ships the patch named in `data/shipped-patch.json`, 1.0.0; `0.5.0` is the frozen anchor for exact-value tests)
 - **Server**: `api/feedback.ts` is the one server function — the *Rate the app* endpoint, a Vercel
   Function behind Vercel's BotID. Nothing else runs on a server.
-- **Automation**: a GitHub workflow refreshes the price sheet from poe.ninja every hour and merges its own
+- **Automation**: a GitHub workflow checks poe.ninja every hour, publishes the prices to their own branch, and once a day merges its own
   pull request when the market data passes a liquidity check
 
 **The verify chain** — what CI runs on every push:
@@ -283,7 +283,7 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
 - [x] **Omen of Greater Exaltation** — one Exalted Orb landing two modifiers, searched by the step
       planner (the policy solver was measured in 2026-09 and never plays it: it re-decides after every
       orb, and this omen is a promise not to)
-- [x] **Automated hourly price refresh** (daily until 2026-12-11) — the sheet updates itself from poe.ninja and merges its own
+- [x] **Automated hourly price refresh** (daily until 2026-12-11) — the sheet updates itself from poe.ninja, on its own branch, and once a day merges its own
       pull request when the market data passes a liquidity check
 - [x] **Share links** — a craft travels as a URL, and the workspace survives a reload
 - [x] **Ancient bones and the Omen of Abyssal Echoes** — weighed on every Desecration, and Desecration

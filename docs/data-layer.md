@@ -43,7 +43,7 @@ must agree.
 | `base_items.json` | same pipeline | each base's prefix/suffix pools as mod-id lists |
 | `essences.json` | derived from essence-sourced mods | essence → strength → forced mod ids |
 | `currencies.json` | authored catalog | currency identity + omens; mechanics stay in engine code |
-| `prices.json` | poe.ninja, hourly, by `tools/refresh/prices.mjs` | exalt-equivalent prices for the cost model |
+| `prices.json` | poe.ninja, by `tools/refresh/prices.mjs`: a daily copy here, the hourly one on the `prices` branch | exalt-equivalent prices for the cost model |
 | `weights_overrides.json` | hand-authored, community-verified | **always wins over `mods.json`** |
 
 Each file is stamped `{"patch","generated","source"}`.
@@ -82,8 +82,9 @@ The refresh pipeline is `refresh.mjs` (RePoE structure) → `apply_weights.mjs` 
 npm run update-prices         # tools/refresh/prices.mjs : poe.ninja -> prices.json
 ```
 
-`.github/workflows/refresh-prices.yml` runs this every hour, opens a pull request, and merges it by itself
-when the script's last line reads `DEPTH-VERDICT: clean` and the whole test suite passes on the new
+`.github/workflows/refresh-prices.yml` runs this every hour. It publishes the sheet to the `prices` branch (one commit,
+replaced each time), which the site reads at run time through `/live/prices.json`, and once a day merges a pull request
+with the copy built into the site. `tools/refresh/liveSheet.mjs` decides which. Both happen by themselves when the script's last line reads `DEPTH-VERDICT: clean` and the whole test suite passes on the new
 sheet. poe.ninja is the reference, so a single bad quote never holds the refresh — the script handles
 it and reports it:
 
@@ -92,7 +93,7 @@ it and reports it:
 - an essence the feed does not list keeps its previous price rather than being dropped (a missing key
   would price it at 0); essences are thin every day by nature.
 
-What does hold the PR for a human (`depthBlockers` in `tools/refresh/priceDepth.mjs`, tested in
+A sheet that fails either check goes to neither, and waits in a pull request. What holds it for a human (`depthBlockers` in `tools/refresh/priceDepth.mjs`, tested in
 `priceDepth.test.mjs`): the first hour after the bot first sees a new league (`leagueHoldHours`; it was 7 days, handled by hand, until 2026-12-11);
 more than a quarter of the sheet's currency and bone lines thin-and-moving in one run (the feed
 breaking, not a market); and 90% or more of the essence lines moving at once. The reasons are in

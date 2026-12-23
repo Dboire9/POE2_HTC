@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
+import { LIVE_PRICES_URL } from './livePrices.ts';
 
 // Two things that broke a deploy and a CI run respectively, neither of which any existing test could
 // have caught: both are about files that ship without being executed by the suite.
@@ -294,7 +295,7 @@ describe('the split checks still run everything', () => {
 });
 
 /**
- * The price bot merges to `main` on its own, hourly, with nobody watching — so its
+ * The price bot publishes hourly and merges to `main` daily, on its own, with nobody watching — so its
  * safeguards are the ones least likely to be noticed when they stop working, and nothing else in the
  * suite executes that file. Same reasoning as `vercel.json` above, and the same limitation: these are
  * assertions about TEXT, not about what GitHub will do with it. They pin decisions, not behaviour.
@@ -377,6 +378,107 @@ describe('the price bot runs hourly, one run at a time', () => {
   it('hands the script the sheet on its own open PR branch', () => {
     expect(wf).toMatch(/git fetch --depth=1 origin chore\/refresh-prices/);
     expect(wf).toMatch(/--carry-from \/tmp\/carry-prices\.json/);
+  });
+});
+
+/**
+ * The hourly prices reach players through three files that know nothing of each other: the page asks an address, `vercel.json`
+ * forwards it, the bot writes what is there. If one moves, the site quietly runs on its daily copy.
+ */
+describe('the live prices', () => {
+  const wf = readFileSync('.github/workflows/refresh-prices.yml', 'utf8');
+  const vercel = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+    rewrites: { source: string; destination: string }[];
+    headers: { source: string; headers: { key: string; value: string }[] }[];
+  };
+
+  it('are forwarded from the address the page asks to the branch the bot writes', () => {
+    expect(vercel.rewrites.find((r) => r.source === LIVE_PRICES_URL)?.destination)
+      .toBe('https://raw.githubusercontent.com/Dboire9/POE2_HTC/prices/prices.json');
+    expect(wf).toContain('refs/heads/prices"');
+    expect(wf).toContain('git fetch --depth=1 origin prices && git show FETCH_HEAD:prices.json');
+  });
+
+  // GitHub limits how often its raw files may be asked for: the CDN asks, a few times an hour, never each player.
+  it('are kept by the CDN for a few minutes', () => {
+    const headers = vercel.headers.find((r) => r.source === LIVE_PRICES_URL)?.headers;
+    expect(headers).toContainEqual({ key: 'x-vercel-enable-rewrite-caching', value: '1' });
+    expect(headers).toContainEqual({ key: 'CDN-Cache-Control', value: 'max-age=300' });
+  });
+
+  it('are published only when the depth verdict and the tests are clean', () => {
+    const step = wf.slice(wf.indexOf('- name: Publish the sheet'));
+    expect(/^\s+if: (.*)$/m.exec(step)?.[1])
+      .toBe("steps.verdict.outputs.verdict == 'clean' && steps.diff.outputs.publish == 'true'");
+    expect(wf.indexOf('- name: Combine the depth verdict')).toBeLessThan(wf.indexOf('- name: Publish the sheet'));
+  });
+
+  /** The bot's own steps, run on a real repository in a temporary folder, with `gh` answering "no open pull request". */
+  describe.skipIf(process.platform === 'win32')('the steps, run for two hours', () => {
+    const scriptOf = (name: string): string => {
+      const lines = wf.split('\n');
+      const from = lines.findIndex((l) => l.trim() === `- name: ${name}`);
+      const runAt = lines.findIndex((l, i) => i > from && /^\s+run: \|$/.test(l));
+      const indent = lines[runAt]!.search(/\S/);
+      const end = lines.findIndex((l, i) => i > runAt && l.trim() !== '' && l.search(/\S/) <= indent);
+      return lines.slice(runAt + 1, end).map((l) => l.slice(indent + 2)).join('\n');
+    };
+
+    it('publish each hour as one commit, go on from it, and give main its copy once a day', () => {
+      const dir = mkdtempSync(join(tmpdir(), 'live-prices-'));
+      const [origin, work, bin, tmp] = ['origin.git', 'work', 'bin', 'tmp'].map((d) => join(dir, d)) as [string, string, string, string];
+      for (const d of [bin, tmp, join(work, 'tools/refresh'), join(work, 'data/patches/1.0.0')]) mkdirSync(d, { recursive: true });
+      writeFileSync(join(bin, 'gh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+      const env = {
+        PATH: `${bin}:${process.env.PATH}`, HOME: dir, GIT_CONFIG_NOSYSTEM: '1',
+        GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t',
+      };
+      const sh = (script: string, more: Record<string, string> = {}): string => {
+        const r = spawnSync('bash', ['-c', script.split('/tmp/').join(`${tmp}/`)], { cwd: work, encoding: 'utf8', env: { ...env, ...more } });
+        if (r.status !== 0) throw new Error(r.stderr);
+        return r.stdout.trim();
+      };
+      const file = join(work, 'data/patches/1.0.0/prices.json');
+      const sheetAt = (d: Date, chaos: number): string =>
+        `${JSON.stringify({ patch: '1.0.0', updated: d.toISOString().slice(0, 10), updatedAt: d.toISOString(), prices: { exalt: 1, chaos } }, null, 2)}\n`;
+      const ago = (hours: number): Date => new Date(Date.now() - hours * 3_600_000);
+      const onMain = sheetAt(ago(48), 10);
+      writeFileSync(file, onMain);
+      writeFileSync(join(work, 'data/shipped-patch.json'), '{ "patch": "1.0.0" }');
+      writeFileSync(join(work, 'tools/refresh/liveSheet.mjs'), readFileSync('tools/refresh/liveSheet.mjs'));
+      sh(`git init -q --bare -b main '${origin}' && git init -q -b main && git add -A && git commit -qm x && git remote add origin '${origin}' && git push -q origin main`);
+
+      /** One run of the bot, in a fresh checkout of main; `chaos` is the price it finds, or undefined for "nothing moved". */
+      const hour = (when: Date, chaos?: number): { from: string; plan: string } => {
+        sh('git checkout -q -f main');
+        sh(scriptOf('Go on from the live sheet'));
+        const from = readFileSync(file, 'utf8');
+        if (chaos !== undefined) writeFileSync(file, sheetAt(when, chaos));
+        writeFileSync(join(tmp, 'refresh.log'), chaos === undefined ? '' : 'DEPTH-VERDICT: clean\n');
+        const out = join(tmp, 'out');
+        writeFileSync(out, '');
+        sh(scriptOf('Did anything change, and does the data look trustworthy?'), { GITHUB_OUTPUT: out });
+        const plan = readFileSync(out, 'utf8').trim().split('\n').join(' ');
+        if (plan.includes('publish=true')) sh(scriptOf('Publish the sheet to the prices branch'));
+        return { from, plan };
+      };
+      const branch = (what: string): string => sh(`git fetch -q origin prices && ${what}`);
+
+      const first = hour(ago(1), 20);
+      expect(first).toEqual({ from: onMain, plan: 'moved=true publish=true to_main=true changed=true verdict=clean' });
+      expect(JSON.parse(branch('git show FETCH_HEAD:prices.json'))).toMatchObject({ prices: { chaos: 20 } });
+      // Vercel must not try to build a branch with no site in it.
+      expect(JSON.parse(branch('git show FETCH_HEAD:vercel.json'))).toEqual({ git: { deploymentEnabled: false } });
+
+      const second = hour(ago(0), 30);
+      expect(JSON.parse(second.from)).toMatchObject({ prices: { chaos: 20 } }); // the last hour's, not main's
+      expect(JSON.parse(branch('git show FETCH_HEAD:prices.json'))).toMatchObject({ prices: { chaos: 30 } });
+      expect(branch('git rev-list --count FETCH_HEAD')).toBe('1');
+      expect(sh('git status --porcelain')).toBe('M data/patches/1.0.0/prices.json'); // left as it was for the pull request
+
+      const third = hour(ago(0));
+      expect(third.plan).toBe('moved=false publish=false to_main=true changed=true verdict=clean');
+    });
   });
 });
 

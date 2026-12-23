@@ -10,6 +10,7 @@
 
 import type { SolveProgress, SolveRequest, SolveResult } from './solve.ts';
 import type { WorkerRequest, WorkerResponse } from './engine.worker.ts';
+import { loadedSheet } from './livePrices.ts';
 import { reportError } from './sentry.ts';
 import { blockedSentence } from './workerBlocked.ts';
 
@@ -27,8 +28,8 @@ export const isCancelled = (e: unknown): boolean => e instanceof SolveCancelled;
  * The site was redeployed after this tab loaded, and the solve needed a file the new deployment no
  * longer has. Not a failure of the solver, and not reported as one — the only fix is a reload.
  *
- * It happens whenever prices move, not only when code ships (up to every hour since 2026-12-11; daily
- * before): every asset URL is content-hashed, the price sheet is refreshed every hour, and that changes the hash of `prices.json` and of every chunk that names
+ * It happens when the prices built into the site are renewed (once a day; hourly from 2026-12-11 to 2026-12-23), not
+ * only when code ships: every asset URL is content-hashed, and a new `prices.json` changes its own hash and that of every chunk that names
  * it — the entry and the worker included. A tab left open for a few hours therefore points at files that
  * are gone. First seen as `Unexpected token 'T', "The page c"... is not valid JSON` (Vercel's text 404
  * page, parsed as the price sheet), reported as a solver crash.
@@ -133,7 +134,7 @@ function fromWorker(message: string, stack: string | undefined, origin: string):
  * reported `SolverError` otherwise.
  *
  * The staleness check runs FIRST so a redeploy never reaches the issue tracker. It would otherwise land
- * there as often as hourly, as a "crash", for every player who left the tab open across a price refresh —
+ * there after every deploy, as a "crash", for every player who left the tab open across a price refresh —
  * burying the reports that `SolverError` exists to surface.
  */
 async function failureOf(message: string, stack: string | undefined, origin: string): Promise<Error> {
@@ -216,7 +217,7 @@ export function solve(req: SolveRequest, onProgress?: (p: SolveProgress) => void
   const promise = new Promise<SolveResult>((resolve, reject) => { settle = { resolve, reject }; });
   inFlight = { id, ...settle!, ...(onProgress ? { onProgress } : {}) };
 
-  worker.postMessage({ id, req } satisfies WorkerRequest);
+  worker.postMessage({ id, req, sheet: loadedSheet() } satisfies WorkerRequest);
   return { promise, cancel: cancelInFlight };
 }
 

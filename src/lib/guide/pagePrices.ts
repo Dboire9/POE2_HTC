@@ -15,11 +15,11 @@ const TOKEN = /\{\{([^}]*)\}\}/g;
 export const priceTokens = (markdown: string): string[] => [...markdown.matchAll(TOKEN)].map((m) => m[1]!);
 
 /**
- * `{{omens.OmenofLight}}` → "3,967 ex", `{{date}}` → "23 December 2026": the prices of the build, and the site is
- * built again whenever the bot moves one, so a page is never behind the app.
+ * `{{omens.OmenofLight}}` → "3,967 ex", `{{date}}` → "23 December 2026": the prices of the build, renewed
+ * once a day (the app itself reads the hourly ones, livePrices.ts), so a page always shows its date beside them.
  *
  * A currency with no listing today reads "no price today", never "0 ex", and never fails the build: the bot
- * deploys on its own every hour. A token that names no part of the sheet is a typo in the page, and throws.
+ * deploys on its own once a day. A token that names no part of the sheet is a typo in the page, and throws.
  */
 export function fillPrices(markdown: string, sheet: PageSheet): string {
   return markdown.replace(TOKEN, (_, token: string) => {

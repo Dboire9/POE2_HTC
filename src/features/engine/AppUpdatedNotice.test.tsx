@@ -50,9 +50,9 @@ describe('AppUpdatedNotice', () => {
 
   it('keeps why the tab is out of date behind an ⓘ', async () => {
     render(<AppUpdatedNotice />);
-    expect(screen.getByRole('alert')).not.toHaveTextContent(/as often as every hour/);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/have been replaced/);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Why reload' }));
-    expect(screen.getByRole('note', { name: 'Why reload' })).toHaveTextContent('the prices as often as every hour');
+    expect(screen.getByRole('note', { name: 'Why reload' })).toHaveTextContent('the files it needs to plan a craft have been replaced');
   });
 });
 

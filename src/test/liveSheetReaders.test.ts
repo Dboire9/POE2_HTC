@@ -55,6 +55,8 @@ const ALLOWED: Record<string, { kind: 'subject' | 'price-independent'; why: stri
     why: 'the Quick check charges the sheet’s own per-category bones, as the routes do; the rest is facade wiring, price-independent' },
   'src/lib/engineClient.test.ts': { kind: 'price-independent',
     why: 'the worker message protocol, with a real solve behind it so its progress reports are real' },
+  'src/lib/livePrices.test.ts': { kind: 'price-independent',
+    why: 'the page and the worker price a craft on one sheet: the shipped one, and the same one with every price times seven' },
   'src/lib/shippedPatch.test.ts': { kind: 'subject',
     why: 'the shipped sheet is labelled with the shipped patch: a sheet copied from another patch and not relabelled would price the wrong game' },
   'src/lib/runePools.test.ts': { kind: 'price-independent',

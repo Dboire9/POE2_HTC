@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   trading](https://poe2htc.com/first-weapon). Their examples open in the calculator with one click, and their orb
   prices follow the market.
 
+### Changed
+
+- **New prices no longer mean a new version of the site.** They used to replace it as often as every hour, and a page left open
+  could ask you to reload. Prices are still checked every hour, and reach you the next time you open the page.
+
 ### Fixed
 
 - **Greater and Perfect orbs gave odds that were too good.** The site thought they removed every modifier with no tier at

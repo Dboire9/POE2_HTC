@@ -11,7 +11,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname, resolve, sep } from 'node:path';
 
 /** What a path expression names. Only `live` changes with the market. */
-type Sheet = 'live' | 'frozen' | 'anchor' | 'found';
+type Sheet = 'live' | 'frozen' | 'anchor' | 'found' | 'address';
 
 /**
  * `frozen-patch` is `loadFrozenPrices()`'s fixture; `data/patches/0.5` is the Java-era anchor for the
@@ -23,6 +23,8 @@ type Sheet = 'live' | 'frozen' | 'anchor' | 'found';
 export function classifySheetPath(text: string): Sheet {
   if (/frozen-patch|FROZEN_PATCH_DIR|loadFrozenPrices/.test(text)) return 'frozen';
   if (/data\/found\//.test(text)) return 'found';
+  // Where the site asks for the live prices (livePrices.ts): an address, which no test can reach, not a file.
+  if (text === '/live/prices.json') return 'address';
   if (/patches\/0\.5(?:\.0)?(?![.\d])/.test(text)) return 'anchor';
   return 'live';
 }

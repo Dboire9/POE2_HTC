@@ -17,6 +17,9 @@ import { extname, join, normalize } from 'node:path';
 const ROOT = new URL('../dist/', import.meta.url).pathname;
 const PORT = Number(process.env.PORT ?? 4173);
 
+const { patch } = JSON.parse(readFileSync(new URL('../data/shipped-patch.json', import.meta.url), 'utf8'));
+const SHEET = new URL(`../data/patches/${patch}/prices.json`, import.meta.url);
+
 const rules = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers;
 
 const TYPES = {
@@ -55,6 +58,10 @@ const server = createServer((req, res) => {
   for (const rule of rules) {
     if (matches(rule.source, path)) for (const h of rule.headers) res.setHeader(h.key, h.value);
   }
+
+  // The live prices, which Vercel forwards to the `prices` branch: here, the sheet the repo ships. Stubbed for the
+  // same reason as the analytics above.
+  if (path === '/live/prices.json') { res.setHeader('Content-Type', TYPES['.json']); res.writeHead(200).end(readFileSync(SHEET)); return; }
 
   // No directory traversal: normalize, then require the result to still sit under ROOT.
   const rel = normalize(path === '/' ? '/index.html' : path).replace(/^(\.\.[/\\])+/, '');

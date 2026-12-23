@@ -31,7 +31,8 @@ code is one function, `api/feedback.ts`.
   `engine.worker.ts` (thin adapter) → `engineClient.ts` (cancel = terminate + respawn). The main thread
   keeps its own copy of the data for the mod lists it filters as you type — keep that duplication.
 - `data/patches/1.0.0/` — the shipped game data (RePoE + poe2db; weights poe2db has not published are
-  inferred and marked) and `prices.json` (poe.ninja, refreshed hourly by a bot). **`data/shipped-patch.json`
+  inferred and marked) and `prices.json`, the prices built into the site (a daily copy). The hourly ones are on the
+  `prices` branch, read through `/live/prices.json` (`livePrices.ts`, `vercel.json`). **`data/shipped-patch.json`
   names the shipped patch once**: the app (`@shipped` alias), the bots, the scripts and the tests whose subject
   is the shipped data read it through `SHIPPED_PATCH_DIR` (`loadPatch.ts`). `data/patches/0.5.0/` is the frozen
   anchor for exact-value and golden tests (cross-checked exact against Craft of Exile; its prices are no longer
@@ -83,7 +84,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **Work lands on `beta`; production is `main`.** Commit, push `beta`, check CI. **`main` moves only when
   the maintainer says so** — then fast-forward it to `beta`. Vercel builds every branch, so `beta` has its
   own preview.
-- **Never force-push.** The price bot merges straight to `main` hourly (`refresh-prices.yml`) — so `main` is
+- **Never force-push.** The price bot merges straight to `main` once a day (`refresh-prices.yml`) — so `main` is
   often ahead of `beta`: merge `main` into `beta`,
   then push. A direct push to `main` prints `remote: Bypassed rule
   violations` — expected.
@@ -92,7 +93,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - `git add -A` sweeps in everything on disk: read `git diff --cached` before committing.
 - A commit message says what changed for the player. Releases: tag `vX.Y.Z` on `main`;
   `build-release.yml` publishes the release page from `docs/CHANGELOG.md`.
-- Branches `C` (abandoned C/WASM engine) and `static` hold history found nowhere else — never delete
+- Branch `prices` belongs to the price bot, which replaces it hourly: never merge or edit it. Branches `C` (abandoned C/WASM engine) and `static` hold history found nowhere else — never delete
   either without asking.
 
 ## Writing: UI copy, docs, comments, commit messages
@@ -154,7 +155,9 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   `isEssenceMod`, exclusion `familiesOf`, a base's prices `pricesForBase`.
 - **A share link (`?s=`) is untrusted input.** It decodes through `WireIn`, one `clamp*` per field; a bad
   link decodes to `null` and never throws.
-- **The site redeploys up to hourly** (every price refresh that moves a price renames every hashed asset), so an open tab goes stale:
+- **The page and the worker price on one sheet**: the page loads it and `engineClient` sends it with each solve
+  (`loadedSheet`). Never fetch prices in the worker.
+- **The site redeploys at least daily** (the daily price copy renames every hashed asset), so an open tab goes stale:
   a new lazy fetch or chunk routes its failure through `failureOf` / `servesNewerBuild`.
 - **Solvers report progress only when the displayed value changes** — a `postMessage` per sweep once
   turned a 24 s solve into a ten-minute wait.

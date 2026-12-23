@@ -61,6 +61,7 @@ import {
   prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason, removeBlockedReason, withoutMod,
   mapFrontier, mapAlternatives, mapMarkov, mapRoute, rollLabel,
 } from './engineMap.ts';
+import { fetchLiveSheet, newerSheet, setLoadedSheet, withinGrace } from './livePrices.ts';
 
 // Fetched as URLs (Vite copies them to /assets) rather than imported as modules, so the big JSON is
 // lazily loaded and never inflates the main bundle or the TS type-checker.
@@ -119,7 +120,7 @@ let cache: Promise<Engine> | null = null;
  * is the plain-text page "The page could not be found". That surfaced in the issue tracker as
  * `Unexpected token 'T', "The page c"... is not valid JSON` — true, and useless: it names neither the
  * file nor the 404, which is the whole story. The usual cause is a tab older than the live site: these
- * URLs are content-hashed and the hourly price refresh replaces `prices.json`, so a tab opened before it
+ * URLs are content-hashed and a deploy with new prices replaces `prices.json`, so a tab opened before it
  * asks for a file the new deployment no longer has. `engineClient` recognises that case and tells the
  * player to reload; this makes sure every OTHER case at least says what failed.
  */
@@ -128,10 +129,12 @@ async function jsonOf<T>(res: Response, what: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-/** Load and index the patch snapshot once; subsequent calls reuse the same promise. */
-export function loadEngine(): Promise<Engine> {
-  if (!cache) {
-    cache = (async () => {
+let patchCache: Promise<PatchData> | null = null;
+
+/** The modifiers and bases, without prices: what the solve worker loads for itself. Loaded once. */
+export function loadPatchData(): Promise<PatchData> {
+  if (!patchCache) {
+    patchCache = (async () => {
       // `mods.json` is the biggest asset the app fetches and its download would otherwise not START
       // until this function runs —
       // after the JS bundle has been fetched and parsed. The build injects a tiny head script that
@@ -139,22 +142,39 @@ export function loadEngine(): Promise<Engine> {
       // vite.config.ts). Reusing that exact Promise is what makes it one request rather than two.
       // Absent (dev, tests, and the worker, which has no `window`) this is just a normal fetch.
       const warm = (globalThis as { __patchPreload?: { mods?: Promise<Response | null> } }).__patchPreload;
-      const modsRes = (await warm?.mods) ?? (await fetch(modsUrl));
-      // `Response.json()` is `any`, so without these the three files entered `indexPatch` /
+      // `Response.json()` is `any`, so without these the files entered `indexPatch` /
       // `indexPrices` unchecked — the one place a data refresh could change a shape and nothing would
       // complain until a probability came out wrong. Named here, at the boundary they cross.
-      const [mods, bases, prices] = await Promise.all([
-        jsonOf<ModsFile>(modsRes, 'the modifier data'),
+      const [mods, bases] = await Promise.all([
+        Promise.resolve(warm?.mods).then((r) => r ?? fetch(modsUrl)).then((r) => jsonOf<ModsFile>(r, 'the modifier data')),
         fetch(basesUrl).then((r) => jsonOf<BasesFile>(r, 'the base-item data')),
-        fetch(pricesUrl).then((r) => jsonOf<PricesFile>(r, 'the price sheet')),
       ]);
-      return { data: indexPatch(mods, bases), prices: indexPrices(prices) };
+      return indexPatch(mods, bases);
     })();
     // A FAILED load must not be memoised. It was: one dropped request left `cache` holding a rejected
     // promise for the life of the page, so every later Compute failed identically with no network
     // traffic at all. Forgetting it lets the next call try again, which is the right answer to a
     // transient failure and costs nothing when the failure is permanent.
-    cache.catch(() => { cache = null; });
+    patchCache.catch(() => { patchCache = null; });
+  }
+  return patchCache;
+}
+
+/** Load and index the patch snapshot and the newest price sheet once; later calls reuse the same promise. */
+export function loadEngine(): Promise<Engine> {
+  if (!cache) {
+    cache = (async () => {
+      const live = fetchLiveSheet();
+      const shipped = Promise.all([
+        loadPatchData(),
+        fetch(pricesUrl).then((r) => jsonOf<PricesFile>(r, 'the price sheet')),
+      ]);
+      const [[data, built], newest] = await Promise.all([shipped, withinGrace(live, shipped)]);
+      const sheet = newerSheet(built, newest);
+      setLoadedSheet(sheet);
+      return { data, prices: indexPrices(sheet) };
+    })();
+    cache.catch(() => { cache = null; }); // forgotten for the same reason as `patchCache`
   }
   return cache;
 }

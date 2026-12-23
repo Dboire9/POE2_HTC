@@ -8,7 +8,7 @@ import AppUpdatedNotice from './AppUpdatedNotice';
 /**
  * A part of the page that arrives in its own file: the guide, the Tablets tab.
  *
- * The site redeploys up to hourly and every deploy renames the files, so a tab left open asks for one that is
+ * The site redeploys at least daily and every deploy renames the files, so a tab left open asks for one that is
  * gone. Unguarded, that reached the boundary around the whole app and replaced it, a running solve included,
  * with "Something went wrong". Here only this part gives way, and it says to reload when the site has moved on
  * (`servesNewerBuild`, the test the worker's failures go through); any other error is reported.

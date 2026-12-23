@@ -1625,6 +1625,28 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 - **`updatedAt` is written only with a moved price.** Like `updated`, it is left out of the "nothing moved" comparison:
   compared, it would redeploy the site every hour for a timestamp.
 
+- **The hourly sheet is on the `prices` branch, not on `main`** (2026-12-23). Someone asked why the history is full of price
+  commits and why not a proxy to poe.ninja. The count since the bot went hourly: 271 of 365 commits on `main`, though only 4 MB for every
+  version of the file. The deploys cost more: each one renamed every asset and left open tabs stale. **Not a proxy**, because the hourly
+  job does more than fetch: it compares with the last sheet (thin markets, `holdJumps`, the new-league hold) and runs the whole suite, and
+  a proxy would hand a bad quote straight to the planners, which rank by cost.
+  - **The bot** (`refresh-prices.yml`, decided by `tools/refresh/liveSheet.mjs`) goes on from the newer of `main`'s sheet and the
+    branch's, and publishes a clean sheet as ONE parentless commit, force-pushed. `main` gets a copy on the first run of each UTC day,
+    or whenever a held pull request is open (it would otherwise stay open after its hold ended). A held sheet goes to neither; merged by
+    hand it wins, because it is newer, and the next run publishes it. That is also how to overrule a bad live sheet.
+  - **The site** asks `/live/prices.json`, which `vercel.json` rewrites to GitHub's raw file: same origin, so no CSP change and no
+    server code. GitHub limits unauthenticated raw downloads (since 2025-05), so the CDN must hold it: `CDN-Cache-Control`, plus
+    `x-vercel-enable-rewrite-caching`, which Vercel needs on projects created before 2026-04-06. A price can take about ten
+    minutes to appear (five in GitHub's cache, five in Vercel's).
+  - **It can only improve on the shipped copy** (`livePrices.ts`): any failure, another patch's sheet, or an older one leaves the shipped
+    prices, at most about a day old. The page waits for it 1.5 s past everything else, never from the start: on a slow line every
+    file is late, and a fixed clock would have thrown the live prices away exactly there.
+  - **One sheet for the page and the worker.** Each used to fetch its own copy of one hashed file; a file that moves between two fetches
+    would price the steps on screen differently from the solve, so the page sends its sheet with every solve (`loadedSheet`).
+  - **A new block in the sheet** (as `forgemarks` was) is missing from the live one until the bot's next run after the release: run
+    `npm run update-prices` in the same change, so the shipped sheet is the newer one until then.
+  - The branch carries a `vercel.json` with `deploymentEnabled: false`: there is no site in it to build.
+
 - **The sheet refreshes ITSELF — daily until 2026-12-11, hourly now (see below).** `.github/workflows/refresh-prices.yml` ran the script at 06:00 UTC, and **merges its own PR** when the data passes BOTH gates; failing either leaves the PR open, titled `REVIEW NEEDED`. The gates are market depth (the script's `DEPTH-VERDICT:` line) and **the whole test suite** run against the new sheet. Hardened 2026-09-08, after a league rollover shipped collapsed Alloy prices through a green guard: it ran `priceResolution` + `costConsistency` only, and those pass on data wrong in ways they were never asked about — `src/lib/alloys.test.ts` catches exactly that and was not in the list. Curating a list only defers the problem to the next test nobody adds to it. Two more silences closed the same day: the league check was an EVENT (`prev.league !== league`), so it fired on the changeover day and then never again because merging that day's PR makes `prev.league` the new league — it is now an AGE (`DEPTH.leagueHoldDays`, 7; hours since 2026-12-11) measured from a `leagueSince` field the sheet records, since poe.ninja's `/leagues` serves no start date; and a refused merge logged a `::warning::` and exited 0, leaving an ordinary-looking unmerged PR and a green job. `deployConfig.test.ts` pins all of it, because nothing else in the suite executes that file. **Pinning its text was not enough**: on 2026-09-11, the first run after that hardening, the PR step died silently between the branch push and `gh pr create` — vitest COLOURS its output whenever `CI` is set, so a `grep '^\s+Tests'` over the log matched nothing and `pipefail` made that fatal. The step now strips escape codes, never lets the body's decoration stop the PR, and traps `ERR` to name the failing line; `deployConfig.test.ts` also EXECUTES that step's script under bash with `git`/`gh` stubbed, against captured coloured output. Vitest turns colours OFF when it detects an AI agent, so a local run will never show this. Depth is **units traded per day = `volumePrimaryValue / primaryValue`**, never the raw volume field — that is denominated in divine, so it ranks liquidity backwards (measured 2026-09-01: raw volume calls plain Transmute the 4th-thinnest currency at 0.42 and the Mirror the deepest market at 48,400; by units it is Transmute 2,548/day and Mirror **7**). Currency and bones are deep, so one going thin-and-moving is abnormal — since 2026-11-18 it keeps its previous price rather than holding the PR (next bullet); essences are not a market at all (median **2** units/day, 72 of 78 lines under 50) and are handled at the SOURCE instead — `priceEssences` ignores any quote under 1 unit/day and infers that price from the same essence's other levels, which is why `caveat` now names ~51 inferred variants rather than ~21. Without that filter the sheet took `essence-of-command` at **+16,567% in a week on zero units traded**.
 
 - **Hourly, and a new league is held one hour, not seven days (2026-12-11, the maintainer's ruling).** The league *Forbidden Rites* ended around 2026-12-08, poe.ninja's `/leagues` then listed only Standard and Hardcore, and the bot — which took `leagues[0]` — followed it to Standard and held PR #91 as `LEAGUE CHANGED`. Four changes, and the reason for each. (1) **Cron `0 * * * *`** (seven requests an hour from one runner; `workflow_dispatch` stays), under `concurrency: refresh-prices` with **`cancel-in-progress: false`**: cancelling would kill a run between its force-push and its merge and leave a clean PR unmerged with no failure to show, so the next run waits instead (GitHub keeps only the newest waiting run). A run with no price change still does nothing — and `prices.mjs` now leaves the file byte-identical when only the `updated` date would change, or the date alone would open a PR every midnight. (2) **Between leagues the sheet is not followed to Standard.** `/leagues` serves only `id` and `name` (checked 2026-12-11), so the test is the name: a league whose every word is a permanent-league word (Standard, Hardcore, HC, SSF, Ruthless, Early Access) is not a challenge league (`challengeLeague`, `priceDepth.mjs`); with none left the script prints `between leagues: no challenge league, sheet unchanged` and exits 0, so no PR. `--league` given explicitly still prices what it names. A league that is *listed before it launches* (its Currency overview has no lines) while the sheet is on another league is likewise left alone; an empty feed for the league the sheet is already on, or for an explicit `--league`, still fails loudly. (3) **The hold is hours** (`DEPTH.leagueHoldHours: 1`, was `leagueHoldDays: 7`) from `leagueSince`, now an ISO timestamp (an older date-only value is still read, as midnight UTC). The 7-day rule's reason stands as history: the first week is when the economy reprices, and the alloy collapse of 2026-09-05 shipped inside it; what replaces the week of hand-reading is the per-line depth rules, the quarter-thin blocker and the whole suite, and the site tells players prices are updated about 8 hours after launch (the maintainer's expectation of when a market has depth — not something the code measures). **The trap:** a held PR never lands on main and each run reads main's sheet, so `leagueSince` would reset every hour and the hold would never end. The workflow therefore fetches the bot's own PR branch `chore/refresh-prices` first and passes its sheet as `--carry-from`; `leagueSinceFor` takes main's own record, else the branch's if it is for the same league, else now. A scheduled run that starts late can make the hold one run longer (0.97 h is still held); it can never make it shorter. (4) **What happens to thin lines on the first runs of a league** is open, below.
@@ -2051,7 +2073,7 @@ is under Data pipeline and what ships.
   `main`. Direct pushes to `main` are still sanctioned despite branch protection, and
   `remote: Bypassed rule violations` is expected output rather than an error — the gate is the preview,
   not a PR.
-  **The price refresh (daily until 2026-12-11, hourly now) is a deliberate exception and merges straight to `main`.** It is data, not
+  **The price copy (hourly from 2026-12-11 to 2026-12-23, daily otherwise) is a deliberate exception and merges straight to `main`.** It is data, not
   code; it is guarded by the whole test suite plus a market-depth check running in its own job
   before it merges; and routing it through `beta` would mean prices never reach players without a human, which is
   exactly what "automatic without me doing nothing" ruled out. The consequence to remember: after the
@@ -2061,7 +2083,8 @@ is under Data pipeline and what ships.
   unique commits. `C` (abandoned C/WASM engine, 29 unique commits) and `static` (37 unique commits from
   April 2026) still hold history that is on no other branch — do not delete either without asking.
 
-- **EVERY PRICE REFRESH IS A DEPLOY, so an open tab goes stale** (2026-09-18, daily then; hourly since
+- **EVERY PRICE COPY ON `main` IS A DEPLOY, so an open tab goes stale** (daily again since 2026-12-23, see Prices; what follows was
+  written 2026-09-18 and is still how it fails, only less often; hourly from
   2026-12-11 — a deploy happens only in an hour when a price moved, so *up to* hourly). All assets are
   content-hashed; `refresh-prices.yml` (cron `0 * * * *`) rewrites `prices.json`, which renames it AND
   every chunk that names it — the entry and the solver worker included. Vercel's new deployment serves
@@ -2070,7 +2093,7 @@ is under Data pipeline and what ships.
   go stale, so players see the Reload notice (`AppUpdatedNotice`) more often than the daily bot did.
   Nothing here assumed a daily cadence (re-read 2026-12-11): `servesNewerBuild` asks whether the live
   `index.html` still loads this tab's entry script, with no clock in it, and `failureOf` runs it first. Three consequences are
-  load-bearing: (1) the worker calls `loadEngine()` at module load, not on its first message, so its
+  load-bearing: (1) the worker calls `loadPatchData()` at module load, not on its first message, so its
   data arrives while page and files are one build — the reported failure (`Unexpected token 'T', "The
   page c"...`, a tab opened 00:10, first Compute 07:26) was exactly that gap; (2) a Cancel respawns the
   worker from its hashed URL, which 404s on a stale tab, so `onerror` DROPS a worker that fails while

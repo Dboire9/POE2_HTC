@@ -273,3 +273,33 @@ test('a price typed under Prices changes the plan on Update, and clearing it bri
   await expect(cost).toHaveText(market);
   expect(errors).toEqual([]);
 });
+
+/** The hourly prices come from outside the build, and only a browser has the page, the worker and the CSP together. */
+test('a newer live price sheet prices the craft, and an unreachable one leaves the shipped prices', async ({ browser, request }) => {
+  type Sheet = { updatedAt: string; prices: Record<string, number>; omens: Record<string, number>; bones: Record<string, number> };
+  const sheet = await (await request.get('/live/prices.json')).json() as Sheet;
+  const dearer = (block: Record<string, number>): Record<string, number> =>
+    Object.fromEntries(Object.entries(block).map(([k, v]) => [k, k === 'exalt' ? v : v * 3]));
+  const live = {
+    ...sheet, updatedAt: new Date().toISOString(), prices: dearer(sheet.prices), omens: dearer(sheet.omens), bones: dearer(sheet.bones),
+  };
+
+  /** The craft's cost for a new visitor, whose live prices answer as given. */
+  const solved = async (answer: Parameters<Page['route']>[1], age?: string): Promise<string> => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.route('**/live/prices.json', answer);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Caster', exact: true }).click({ timeout: 60_000 });
+    await page.getByRole('button', { name: /A caster Wand/ }).click();
+    const cost = page.getByText('Average cost').locator('xpath=following-sibling::span').first();
+    await expect(cost).toBeVisible({ timeout: 60_000 });
+    if (age) await expect(page.getByRole('region', { name: 'Prices' })).toContainText(age);
+    const text = (await cost.textContent())!;
+    await context.close();
+    return text;
+  };
+  const shipped = await solved((route) => route.fulfill({ json: sheet }));
+  expect(await solved((route) => route.fulfill({ json: live }), 'under an hour ago')).not.toBe(shipped);
+  expect(await solved((route) => route.abort())).toBe(shipped);
+});

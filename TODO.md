@@ -1245,7 +1245,8 @@ Recorded with the reason, in the spirit of the negative results in `docs/validat
 - **A backend, or runtime trade-API calls.** poe.ninja sends no CORS header and asks clients not to
   call it directly; any other source would need a proxy. A backend turns "static site on Vercel" into
   something that must be run, monitored, and paid for, and breaks the offline guarantee the README
-  makes. The committed snapshot is right — §8 automates it.
+  makes. The committed snapshot is right — §8 automates it. (Since 2026-12-23 the hourly sheet is on the `prices`
+  branch, forwarded by a rewrite: still no backend, and the committed copy is what the site falls back to.)
 - **Rust / WASM / a native engine.** The `C` branch is the monument to this. The TypeScript engine is
   fast enough (see above), the Worker keeps it off the main thread, and every hour spent on a port is
   an hour not spent on §7–§12.

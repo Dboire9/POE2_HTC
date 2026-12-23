@@ -12,7 +12,8 @@
 // should proxy these requests through their own backend rather than calling the endpoints directly
 // from end-user machines". Writing a versioned JSON file matches how all other game data in this repo
 // works (data lives in data/patches/<patch>/, never in source), needs no backend, cannot fail at
-// runtime.
+// runtime. Since 2026-12-23 the site also reads the hourly sheet from the `prices` branch, and falls back to this file
+// (liveSheet.mjs, docs/engineering-notes.md, "Prices").
 //
 // Usage: node tools/refresh/prices.mjs [--league "Runes of Aldur"] [--patch <patch>] [--dry-run]
 //                                      [--carry-from path/to/prices.json]

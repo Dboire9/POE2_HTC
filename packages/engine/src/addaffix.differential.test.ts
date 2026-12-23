@@ -42,11 +42,16 @@ describe('add-affix — TS vs Java differential across all NormalCompute branche
       const item = buildItem(scenario);
 
       for (const [modId, v] of Object.entries(probs ?? {})) {
-        it(`${modId}: base/greater/perfect/omen match Java`, () => {
-          // base floor (0), greater (35), perfect (50) currency strengths
+        it(`${modId}: base/omen match Java, greater/perfect never above it`, () => {
           expect(addAffixProbability(data, item, modId, { floor: 0 })).toBeCloseTo(v.base, 12);
-          expect(addAffixProbability(data, item, modId, { floor: 35 })).toBeCloseTo(v.greater, 12);
-          expect(addAffixProbability(data, item, modId, { floor: 50 })).toBeCloseTo(v.perfect, 12);
+          // Java dropped a mod with no tier at the minimum level; the game keeps its best one (`floorFor`, 2026-12-23).
+          // So the pool only grows: a mod Java could land is at most as likely here, one it could not can now roll.
+          // The values themselves are held by hand sums (probability, itemlevel) and by the rule oracle.
+          for (const [floor, java] of [[35, v.greater], [50, v.perfect]] as const) {
+            const p = addAffixProbability(data, item, modId, { floor });
+            if (java > 0) expect(p).toBeLessThanOrEqual(java + 1e-12);
+            if (v.base > 0) expect(p).toBeGreaterThan(0);
+          }
           // omen side-constraint (Sinistral = prefix-only, Dextral = suffix-only)
           if (v.sinistral !== undefined) {
             expect(addAffixProbability(data, item, modId, { floor: 0, constrainTo: 'prefix' })).toBeCloseTo(v.sinistral, 12);

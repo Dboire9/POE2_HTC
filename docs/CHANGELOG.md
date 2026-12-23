@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Greater and Perfect orbs gave odds that were too good.** The site thought they removed every modifier with no tier at
+  their minimum level. In the game, such a modifier can still roll, at its best tier. The five crafts measured cost **9 to
+  23% more** than shown before, and a few now cost less: a Greater orb can be a sure way to a modifier's best tier. The
+  same goes for Greater and Perfect Forgemarks and for Ancient bones. Work your craft out again.
 - **Forgemarks above item level 64.** A basic Forgemark only works up to item level 64, and the site was using them on
   higher items. Some crafts were shown **too cheap** there, by up to about 14% on the ones measured: check yours again.
 - **Forgemarks on any Rare.** The site asked for at least 4 modifiers. A Rare is enough.

@@ -6,8 +6,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.040738728951656714,
-     "expected": 3.478962666666666,
+     "probability": 0.03924646781789639,
+     "expected": 3.603376,
      "perAttempt": 0.20718999999999999,
      "steps": [
       {
@@ -31,8 +31,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.0012383890352180757,
-     "expected": 118.78164082758624,
+     "probability": 0.001193026799495802,
+     "expected": 122.87441048275863,
      "perAttempt": 0.40488999999999997,
      "steps": [
       {
@@ -55,8 +55,8 @@
      ]
     },
     {
-     "probability": 0.0014860668422616912,
-     "expected": 1875.6032200000002,
+     "probability": 0.0014316321593949625,
+     "expected": 1879.013861379311,
      "perAttempt": 23.541,
      "steps": [
       {
@@ -85,8 +85,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.0005070289359698376,
-     "expected": 307.58938507288667,
+     "probability": 0.00042573028315241653,
+     "expected": 357.79429702575135,
      "perAttempt": 0.6009,
      "steps": [
       {
@@ -108,8 +108,8 @@
      ]
     },
     {
-     "probability": 0.0005264966363531825,
-     "expected": 333.59311662162025,
+     "probability": 0.0004331201717917133,
+     "expected": 389.839655842037,
      "perAttempt": 2.8092,
      "steps": [
       {
@@ -132,8 +132,8 @@
      ]
     },
     {
-     "probability": 0.0006357379275246037,
-     "expected": 532.2831054235583,
+     "probability": 0.00046329207098761815,
+     "expected": 659.4271216696694,
      "perAttempt": 21.0732,
      "steps": [
       {
@@ -154,6 +154,31 @@
        "tier": "perfect"
       }
      ]
+    },
+    {
+     "probability": 0.0004791487936553491,
+     "expected": 3760.834537325493,
+     "perAttempt": 44.0133,
+     "steps": [
+      {
+       "currency": "transmute",
+       "add": "Rings/Strength",
+       "minTierIndex": 0,
+       "tier": "greater"
+      },
+      {
+       "currency": "augment",
+       "add": "Rings/IncreasedLife",
+       "minTierIndex": 0,
+       "tier": "perfect"
+      },
+      {
+       "currency": "regal",
+       "add": "Rings/Dexterity",
+       "minTierIndex": 0,
+       "tier": "perfect"
+      }
+     ]
     }
    ]
   },
@@ -162,8 +187,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.11406844106463879,
-     "expected": 7.169596666666667,
+     "probability": 0.10989010989010989,
+     "expected": 7.21403,
      "perAttempt": 6.1343000000000005,
      "steps": [
       {
@@ -187,8 +212,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.0013071884260635247,
-     "expected": 117.34770655535388,
+     "probability": 0.0012593060661344577,
+     "expected": 121.22506728130674,
      "perAttempt": 2.3498900000000003,
      "steps": [
       {
@@ -215,36 +240,6 @@
        "constrainTo": "suffix"
       }
      ]
-    },
-    {
-     "probability": 0.0013521774849025146,
-     "expected": 307.32926707894745,
-     "perAttempt": 23.0182,
-     "steps": [
-      {
-       "currency": "transmute",
-       "add": "Wands/Intelligence",
-       "minTierIndex": 0,
-       "tier": "greater"
-      },
-      {
-       "currency": "augment",
-       "add": "Wands/WeaponSpellDamage",
-       "minTierIndex": 0
-      },
-      {
-       "currency": "regal",
-       "add": "Wands/IncreasedMana",
-       "minTierIndex": 0,
-       "tier": "perfect"
-      },
-      {
-       "currency": "desecrate",
-       "add": "Wands/Desecrated_SpellAreaOfEffect",
-       "boss": "liege",
-       "constrainTo": "suffix"
-      }
-     ]
     }
    ]
   },
@@ -253,8 +248,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.000015422220624527845,
-     "expected": 9965.879397480676,
+     "probability": 0.000014812646686799472,
+     "expected": 10321.573745355228,
      "perAttempt": 10.1619,
      "steps": [
       {
@@ -282,8 +277,8 @@
      ]
     },
     {
-     "probability": 0.000016499807562971416,
-     "expected": 10374.027792423984,
+     "probability": 0.000015308605839259273,
+     "expected": 11080.753168252082,
      "perAttempt": 30.6342,
      "steps": [
       {
@@ -312,8 +307,8 @@
      ]
     },
     {
-     "probability": 0.000018013689520486587,
-     "expected": 12148.762841186091,
+     "probability": 0.00001740097899257888,
+     "expected": 12573.808114855829,
      "perAttempt": 30.6784,
      "steps": [
       {
@@ -379,8 +374,8 @@
      ]
     },
     {
-     "probability": 0.0211864406779661,
-     "expected": 861.1712000000001,
+     "probability": 0.020604395604395604,
+     "expected": 867.5658666666666,
      "perAttempt": 163.49599999999998,
      "steps": [
       {
@@ -396,8 +391,8 @@
      ]
     },
     {
-     "probability": 0.027881040892193308,
-     "expected": 1121.9410666666668,
+     "probability": 0.026881720430107527,
+     "expected": 1140.0503999999999,
      "perAttempt": 172.28199999999998,
      "steps": [
       {
@@ -414,8 +409,8 @@
      ]
     },
     {
-     "probability": 0.03717472118959107,
-     "expected": 4390.8152666666665,
+     "probability": 0.035842293906810034,
+     "expected": 4554.0426,
      "perAttempt": 172.28199999999998,
      "steps": [
       {
@@ -432,8 +427,8 @@
      ]
     },
     {
-     "probability": 0.04192872117400419,
-     "expected": 9992.243699999999,
+     "probability": 0.039447731755424056,
+     "expected": 10620.6867,
      "perAttempt": 939.4859999999999,
      "steps": [
       {
@@ -456,8 +451,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.00764203647096026,
-     "expected": 14.004654206896554,
+     "probability": 0.007237695916941199,
+     "expected": 14.544815586206898,
      "perAttempt": 0.27159,
      "steps": [
       {
@@ -492,8 +487,8 @@
      ]
     },
     {
-     "probability": 0.014063106168369324,
-     "expected": 237.90306206896557,
+     "probability": 0.013725861416130252,
+     "expected": 242.1066482758621,
      "perAttempt": 11.967,
      "steps": [
       {
@@ -511,8 +506,8 @@
      ]
     },
     {
-     "probability": 0.01766569200779727,
-     "expected": 1236.881655172414,
+     "probability": 0.016967443311836902,
+     "expected": 1285.032459770115,
      "perAttempt": 30.231,
      "steps": [
       {
@@ -583,8 +578,8 @@
      ]
     },
     {
-     "probability": 0.030959752321981424,
-     "expected": 631.0108,
+     "probability": 0.030030030030030026,
+     "expected": 635.8068000000001,
      "perAttempt": 163.49599999999998,
      "steps": [
       {
@@ -617,8 +612,8 @@
      ]
     },
     {
-     "probability": 0.04444444444444444,
-     "expected": 781.695,
+     "probability": 0.042553191489361694,
+     "expected": 795.2769999999999,
      "perAttempt": 172.28199999999998,
      "steps": [
       {
@@ -635,8 +630,8 @@
      ]
     },
     {
-     "probability": 0.055762081784386616,
-     "expected": 2967.8052666666663,
+     "probability": 0.053763440860215055,
+     "expected": 3078.1325999999995,
      "perAttempt": 172.28199999999998,
      "steps": [
       {
@@ -653,8 +648,8 @@
      ]
     },
     {
-     "probability": 0.06289308176100629,
-     "expected": 8730.5787,
+     "probability": 0.05917159763313609,
+     "expected": 9279.671699999999,
      "perAttempt": 939.4859999999999,
      "steps": [
       {

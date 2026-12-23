@@ -16,7 +16,7 @@
 
 import type { AffixType, ItemState, Mod, PatchData, PlacedMod, Rarity } from '../../engine/src/types.ts';
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR } from '../../engine/src/types.ts';
-import { familiesOf, familyAvailable, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
+import { familiesOf, familyAvailable, floorFor, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
 import {
   ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, lowestLevelMods,
 } from '../../engine/src/probability.ts';
@@ -637,7 +637,8 @@ const rollValue = (mod: Mod, tierName: string): number => {
 };
 
 /** Which tier the mod lands at, by tier weight inside the window — it decides present or blocked. */
-const pickTier = (mod: Mod, floor: number): string => {
+const pickTier = (mod: Mod, minimum: number): string => {
+  const floor = floorFor(mod, minimum, level);
   let r = rng() * modTierWeight(mod, floor, level);
   let last = '';
   for (const t of mod.tiers) {

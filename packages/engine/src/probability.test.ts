@@ -62,17 +62,17 @@ describe('item level caps tier eligibility', () => {
 });
 
 describe('currency strength (Greater orb) raises the tier floor', () => {
-  it('floor 35 leaves only the ilvl-40 prefix tier, so a Greater Regal is certain', () => {
-    // A Greater Regal rolls at 35: only P_SPELL's ilvl-40 tier (100) is eligible anywhere, and the suffix
-    // pool empties, so the draw is prefix-only.
+  it('floor 35 leaves P_SPELL its ilvl-40 tier, and the mods below it their best', () => {
+    // A Greater Regal rolls at 35: P_SPELL 100, and the single tiers of the rest: 1000 + 500 + 800 + 200. Total 2600.
     const magic = { ...whiteItem(BASE), rarity: 'magic' as const };
-    expect(regalProbability(DATA, magic, 'P_SPELL', { currencyTier: 'greater' })).toBeCloseTo(1, 10);
-    expect(regalProbability(DATA, magic, 'P_MANA', { currencyTier: 'greater' })).toBe(0);
+    expect(regalProbability(DATA, magic, 'P_SPELL', { currencyTier: 'greater' })).toBeCloseTo(100 / 2600, 10);
+    expect(regalProbability(DATA, magic, 'P_MANA', { currencyTier: 'greater' })).toBeCloseTo(1000 / 2600, 10);
   });
 
   // The ladders differ by currency: a Greater Transmute rolls at 55, above every tier on this base.
-  it('a Greater Transmute, at 55, has nothing here to land', () => {
-    expect(transmuteProbability(DATA, BASE, 'P_SPELL', { currencyTier: 'greater' })).toBe(0);
+  it('a Greater Transmute, at 55, lands each mod at its best tier', () => {
+    expect(transmuteProbability(DATA, BASE, 'P_SPELL', { currencyTier: 'greater' })).toBeCloseTo(100 / 2600, 10);
+    expect(transmuteProbability(DATA, BASE, 'P_SPELL', { currencyTier: 'greater', minTierIndex: 1 })).toBeCloseTo(100 / 2600, 10);
   });
 });
 

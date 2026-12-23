@@ -22,6 +22,9 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // The identity and sibling crafts run without the Essence that fills a free position (`essenceFillers`, TODO 40),
 // which moves the one craft with a free suffix on purpose.
 //
+// Re-recorded 2026-12-23: a minimum modifier level no longer removes a mod entirely (`floorFor`, pool.ts), which moves
+// the crafts on purpose; up to that change every craft matched.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 

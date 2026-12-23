@@ -3,41 +3,41 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 8.65692964656355,
+  "expectedCost": 8.90288891471947,
   "routes": true,
-  "sha256": "fd6a873007ba31a7941feb86f1ec299e8c6d9d0b0512bc3aa789cd077aa40045"
+  "sha256": "0867057e8ec0e8e056203b5434ed366f1d60154394e2eb992f5eb3d4f299cf9c"
  },
  "identity: wands, white, paid base, tier target": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 1221.8107041681087,
+  "expectedCost": 1277.765634290758,
   "routes": true,
-  "sha256": "9e1eadccddd7048a2f4cebc0a722e59601f522c9cd47e5187d124f1c0587f9d6"
+  "sha256": "5d9eda67d408be8bd83e2d5bab3104666f6d0c5fcda321431eab13ba3d0d5311"
  },
  "identity: wands, held rare with junk": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 2742.7474799412803,
+  "expectedCost": 2742.7474799414285,
   "routes": true,
-  "sha256": "179462a2bc4ff3b4c6e623098f7ae393f5eb2514b633fe6ff4ebacc04b66a170"
+  "sha256": "0c802bcf9cc2e65cae5e602da720d96eeda5d62a8dc5a5f92e139d22f3c42a12"
  },
  "identity: wands, magic start": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3309.3254715535722,
+  "expectedCost": 3333.023582228799,
   "routes": true,
-  "sha256": "8311d87a7e6c4c347f0393575e28f08a17dc9504877ef6527af991514f601103"
+  "sha256": "ec9154e7ebdfccb5cf90dcc701ffa3dcd1b0b1528532e1cf949a0e751bedd291"
  },
  "identity: rings, white, currencies excluded": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 9055.67261151974,
+  "expectedCost": 9048.176218737652,
   "routes": true,
-  "sha256": "5dd7093820e6aa21c594fa23f7f29d9126f907c4723388b1a9c1ae82a0f2884c"
+  "sha256": "3fe1a804c2dbd1f00f7b1f7bdebb900f7706f42fe1273cd931a0c72b830ae181"
  },
  "identity: wands, held rare, desecrated target": {
   "feasible": true,
@@ -51,9 +51,9 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 14.93681045197009,
+  "expectedCost": 15.314559236994114,
   "routes": true,
-  "sha256": "600275945333e985dd2b6f3cf4341a86ba1a0a1b1a744288939cbf4394cb77bc"
+  "sha256": "bf7c362ccb62a6622d18b6e9591f1b4db52eedcbfd55aff0549ff91a985889c3"
  },
  "identity: wands, held rare, perfect essence": {
   "feasible": true,
@@ -67,9 +67,9 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 30.431234819384354,
+  "expectedCost": 31.7397799015733,
   "routes": true,
-  "sha256": "2f8a45c8c9bfcc91f5686f0e2ca7163cf8d52e83f126865c5202f8fa1e8dc439"
+  "sha256": "70ab50fb1ed2c904f7bb2fe0b68572aed770bea319912267b6ed2bc372d1119a"
  },
  "identity: wands, held rare, fractured target": {
   "feasible": true,
@@ -77,15 +77,15 @@
   "bound": "exact",
   "expectedCost": 431.56565698555795,
   "routes": true,
-  "sha256": "cc1d925d6191080745b786b50bfb8aa62d7e501610ee23f5d9e9d2b0ffa134df"
+  "sha256": "5e1aed495bbd2b11856b8058a8cbec9c3f58bea3c7ea8f47c17a811b6ccd6beb"
  },
  "identity: wands, white, cross-family alternatives": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 14.033920298971092,
+  "expectedCost": 14.4491519428961,
   "routes": true,
-  "sha256": "967246cc29f3ea42db17bd6ea273e7b5c817abeea90e33c8497588eb50f0928e"
+  "sha256": "e2fceeaaae7cbf66c41a0b9a551e3cc17050da0990871f5c11d282f3a569d8d1"
  },
  "sibling: wands, white, paid base, +fire spell levels": {
   "feasible": true,
@@ -99,33 +99,33 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3057.1866910574204,
+  "expectedCost": 3126.681628473955,
   "routes": true,
-  "sha256": "a4427f5d03573ec71b257502073ab49a1361cae909744e46fa7957bf4c284a39"
+  "sha256": "3692618039d6f5ce755bdbbd5eb73922b5071b519eda43a6a60990a7aad94c62"
  },
  "caster, policy, routes": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3473.6645701454163,
+  "expectedCost": 3715.7181652417985,
   "routes": true,
-  "sha256": "9a48078e851b004444a951d152f02959b23d88a7bc791a8069938d3bfb8a2032"
+  "sha256": "c5feafb752bc941f2cb9e09311539a4be396836bc815fd32fb694e46242052eb"
  },
  "two mods, value iteration, paid base": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 570.0908225084013,
+  "expectedCost": 571.6957019634092,
   "routes": true,
-  "sha256": "aeb78f030d182349c98ae388db5ecf32b3c97f70811d2605e2cedddc76d6395e"
+  "sha256": "5812615b0b9a939f9304cd702d1c6c8504bf7d1278b8880a0b6ff123cb98656e"
  },
  "caster, ceiling (one round)": {
   "feasible": true,
   "reason": null,
   "bound": "upper",
-  "expectedCost": 125667.79092900982,
+  "expectedCost": 125681.66797505484,
   "routes": true,
-  "sha256": "5f2984d84efda954adf47001c1567f6fce050be1755506ce5c5d250b6260bb6a"
+  "sha256": "3dea92a1955907ca96cceef17a3e9e3e36d6b70e05c52e7962d07bb89d6f04cd"
  },
  "held rare, floor (two sweeps)": {
   "feasible": true,
@@ -139,57 +139,57 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 185081.02583759942,
+  "expectedCost": 186462.84420899244,
   "routes": true,
-  "sha256": "dfea9dde71b1dbc0d74f9507fad0011c95cbcfe938fa8ce2440c46379fff4427"
+  "sha256": "5b27e40cd179c7bc588eb56e591bda98f9a0833a4a4f31120da0ee52e02f1c6b"
  },
  "caster, seeded from its own plan": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3473.6645701454163,
+  "expectedCost": 3715.7181652417985,
   "routes": true,
-  "sha256": "bc8a3f774ce4f4bb8e8698db3fc81c8d593fe31811e332501a187ee2542d1283"
+  "sha256": "95df017ed1ea9687c76f9ac9638e006794b4687a38dda613eb3baf275ff49927"
  },
  "caster, heuristic seed": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3473.6645701454163,
+  "expectedCost": 3715.7181652417985,
   "routes": false,
-  "sha256": "5e3d20f5b667e3f2847b3c7ef4b315c0760b3c9d55d0c0ee95a78bc6fa26975e"
+  "sha256": "0e39a57d99e446c9e69f1a039b96fd9ebc88f3c40b18895317893442f7da1d58"
  },
  "two mods, iterative evaluation": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 44.40249090191542,
+  "expectedCost": 45.91205308000385,
   "routes": false,
-  "sha256": "38be35ba06a8d7dcd175e9cbe9f8da262b62b38494cfbab0a53598023e3eea5b"
+  "sha256": "909cabaa3868095b6b379129445a342fa0bab2656ff538fce22b38dcbc83df56"
  },
  "caster, exact evaluation": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3473.8151654407056,
+  "expectedCost": 3715.7475475825186,
   "routes": false,
-  "sha256": "429e6bd0aede6e5a4768c23f10f590db31d76080b00f29b28bb386a31d2e057f"
+  "sha256": "1d230bf05d2ae68959fc8c0c17770c68c3f78d9791456b90c23d33eeaccb3c9c"
  },
  "two mods, fill on finish": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 48.402641095191214,
+  "expectedCost": 49.912209342430764,
   "routes": true,
-  "sha256": "a5c9c496e0cd07860036001e9839742061194836cff4b88d0f24761395334163"
+  "sha256": "7f790d9a1657f0fd906dade5b27a24c43c1b1c6514b53de728db1ba6c8a6862a"
  },
  "two mods, replayed": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 44.40264109520157,
+  "expectedCost": 45.912209342440995,
   "routes": true,
-  "sha256": "5da835069a0da9e0c784e9697b421857d2d4209926a8bd39e2968d76e72718ea"
+  "sha256": "f16b20f54f5d95f087541eb109c7b6e85dbdb215ac1962dda79a914842369b1d"
  },
  "already finished": {
   "feasible": true,

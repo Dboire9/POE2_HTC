@@ -6109,6 +6109,31 @@ stopped asking for two crafted modifiers at once, which moved no craft it compar
 Solved on the code either side of the bone fix, 57 random crafts of 2 to 4 targets moved by 0.5% at most and 18 held ones by 1.3% at
 most, so a night may well not meet such a fault: that is what the nights after it are for.
 
+## A minimum modifier level keeps every modifier (2026-12-23)
+
+Greater and Perfect orbs, Greater and Perfect Forgemarks and Ancient bones dropped every mod with no tier at their minimum. The game
+keeps such a mod at its best tier (engineering-notes, "A minimum modifier level never removes a modifier entirely"). Energy Shield boots,
+item level 82, white bases at 1 ex, the same live sheet both times (2026-12-23 16:03 UTC), all `exact`:
+
+| Craft | Before | After |
+|---|---|---|
+| 30% Movement Speed, Fire T3 | 16.6 | 18.9 |
+| + Life T3 | 42.4 | 52.3 |
+| + Cold T3 | 263.4 | 286.0 |
+| 30% Movement Speed, Life T2, Fire T2 | 941.6 | 1,144.7 |
+| 35% Movement Speed, Life T1, Fire T1 | 3,627.7 | 4,405.1 |
+
+At item level 64 (25% Movement Speed, Life, Fire and Cold T3) the cost fell, 602 → 330 (374 without Forgemarks): 25% is the best tier that level rolls,
+and a Greater Transmutation now lands no other.
+
+Checked three ways. The rule oracle's own version of the rule agrees on both patches. Three wand crafts from `markovFromItem.test.ts`, played
+60,000 times each with real dice, came to 52.74, 38.51 and 22.88 against 52.61, 38.62 and 22.96 (standard error 0.21, 0.15 and 0.09). The two tablet
+solvers, which used to disagree on Ritual's four rarest, now match to fifteen digits.
+
+**Recordings redone on purpose:** `pre-sibling-markov.json`, `pre-split-markov.json`, the frontiers of `pre-throwaway-frontiers.json` and five pinned
+costs. Up to this change every one still matched. The Java fixtures are untouched: base strength still matches them exactly, and at Greater and Perfect
+the test now asks only that no odds exceed Java's, since Java had the mistake.
+
 ## Basic Forgemarks stop at item level 64 (2026-12-23)
 
 The engine offered basic Forgemarks at any item level and asked for four modifiers. Both were wrong (engineering-notes, "Forgemarks").
@@ -6122,6 +6147,7 @@ Energy Shield boots, white bases at 1 ex, live sheet of 2026-12-23 15:02 UTC, al
 
 Crafts of one to three modifiers at the lower tiers did not move. With the rule in place, Forgemarks bring the level 82 four-modifier
 boots nothing (266 with and without), and take the item level 64 ones (25% Movement Speed, the rest the same) from 683 to 602.
+The minimum-level fix above, made later that day, moved all of these again.
 
 Costs in this file measured with basic Forgemarks above item level 64 before this date, the Belt figure of 2026-12-20 among them, read low.
 

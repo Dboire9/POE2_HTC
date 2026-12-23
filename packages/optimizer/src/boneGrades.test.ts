@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { loadPatch } from '../../engine/src/loadPatch.ts';
-import { ANCIENT_BONE_FLOOR, desecrationOmenForMod } from '../../engine/src/probability.ts';
+import { addNormalAffixProbability, ANCIENT_BONE_FLOOR, desecrationOmenForMod } from '../../engine/src/probability.ts';
+import { whiteItem } from '../../engine/src/item.ts';
 import type { ItemState } from '../../engine/src/types.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 import { markovFromItem } from './markovFromItem.ts';
@@ -75,7 +76,7 @@ describe('an Ancient bone: "Minimum Modifier Level: 40"', () => {
 });
 
 describe('the MDP’s Perfect Transmute rolls at modifier level 70 too', () => {
-  it('cannot land a mod whose best tier is below 70, where a Greater one (55) can', () => {
+  it('lands a mod whose best tier is below 70 at that tier alone, with the engine’s odds', () => {
     const rings = data.bases.get('Rings')!;
     const res = data.mods.get('Rings/AllResistances')!; // best tier ilvl 68
     const list: McTarget[] = [{ mods: [{ mod: res, minIndex: 0 }], type: res.type, fractured: false }];
@@ -89,7 +90,11 @@ describe('the MDP’s Perfect Transmute rolls at modifier level 70 too', () => {
     expect(hit(transmute('greater')!)).toBeGreaterThan(0);
     const perfect = transmute('perfect');
     expect(perfect).toBeDefined(); // the frozen sheet prices it, so the action exists…
-    expect(hit(perfect!)).toBe(0); // …and every draw is junk
+    const odds = (tier: 'greater' | 'perfect', minTierIndex: number) =>
+      addNormalAffixProbability(data, whiteItem(rings, 82), 'transmute', res.id, { currencyTier: tier, minTierIndex });
+    expect(hit(perfect!)).toBeCloseTo(odds('perfect', 0), 12);
+    expect(hit(perfect!)).toBeCloseTo(odds('perfect', res.tiers.length - 1), 12);
+    expect(hit(transmute('greater')!)).toBeCloseTo(odds('greater', 0), 12);
   });
 });
 

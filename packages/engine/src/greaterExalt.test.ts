@@ -136,9 +136,10 @@ describe('Omen of Greater Exaltation — orb strength and tier targets', () => {
   const TOT = TOTAL; // P2's two tiers still sum to 200, so the pool total is unchanged
 
   it('a Greater orb raises the floor for BOTH draws', () => {
-    // floor 35 ⇒ every ilvl-1 tier is out. Only P2's `hi` (50) survives... and P1/S1 vanish with it,
-    // so the pair can no longer land at all.
-    expect(greaterExaltProbability(d, item(), [t('P1'), t('S1')], { currencyTier: 'greater' })).toBe(0);
+    // floor 35 ⇒ P2 loses its `lo` (150); the mods with only an ilvl-1 tier keep it.
+    const high = TOT - 150;
+    const both = (300 / high) * (100 / (high - 300)) + (100 / high) * (300 / (high - 100));
+    expect(greaterExaltProbability(d, item(), [t('P1'), t('S1')], { currencyTier: 'greater' })).toBeCloseTo(both, 12);
   });
 
   it('a tier requirement narrows the NUMERATOR but not the pool', () => {

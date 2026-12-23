@@ -47,8 +47,15 @@ export const fams = (m: RMod): string[] => {
 };
 export const held = (it: Item): Held[] => [...it.prefixes, ...it.suffixes];
 export const occupied = (raw: Raw, mods: Held[]): Set<string> => new Set(mods.flatMap((p) => fams(raw.mods.get(p.modId)!)));
-export const weight = (m: RMod, floor: number, cap: number, minIdx = 0): number =>
-  m.tiers.reduce((s, t, i) => (i >= minIdx && t.ilvl >= floor && t.ilvl <= cap ? s + t.weight : s), 0);
+/** A minimum modifier level never excludes a modifier type: with nothing at that level, its best tier can still roll.
+ *  An item below the minimum refuses the currency. */
+export const weight = (m: RMod, floor: number, cap: number, minIdx = 0): number => {
+  if (floor > cap) return 0;
+  const can = m.tiers.map((t, i) => ({ ...t, i })).filter((t) => t.ilvl <= cap && t.weight > 0);
+  const above = can.filter((t) => t.ilvl >= floor);
+  const drawn = above.length > 0 ? above : can.filter((t) => t.ilvl === Math.max(...can.map((x) => x.ilvl)));
+  return drawn.filter((t) => t.i >= minIdx).reduce((s, t) => s + t.weight, 0);
+};
 export const side = (it: Item, s: 'prefix' | 'suffix'): Held[] => (s === 'prefix' ? it.prefixes : it.suffixes);
 export const room = (it: Item, s: 'prefix' | 'suffix', magic = false): boolean =>
   side(it, s).length < (magic ? 1 : s === 'prefix' ? it.limits.prefixes : it.limits.suffixes);

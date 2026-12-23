@@ -562,11 +562,11 @@ have been cut out of the pool. On a Wand wanting `#% increased chance to Shock` 
 
 | | chance | cost |
 |---|---|---|
-| Exalted Orb | 4.17% | 1 ex |
-| **Greater** Exalted Orb | **4.91%** | 8.79 ex |
-| **Perfect** Exalted Orb | 4.03% | 1023 ex |
+| Exalted Orb | 3.96% | 1 ex |
+| **Greater** Exalted Orb | **4.54%** | 7.1 ex |
+| **Perfect** Exalted Orb | 3.70% | 814 ex |
 
-The Perfect orb is worse *and* a thousand times the price. A strength that cannot land the modifier at all
+The Perfect orb is worse *and* 800 times the price. A strength that cannot land the modifier at all
 is not listed rather than shown crossed out — the plain row above it already explains anything that
 rules the modifier out entirely.
 
@@ -595,7 +595,7 @@ desecrated pools together, so it can land an ordinary modifier too. The row is p
 actually consumes (jawbone for a weapon or quiver, rib for armour, collarbone for jewellery and belts).
 
 An **Ancient bone** reads *"Minimum Modifier Level: 40"*: its three offers skip every ordinary tier
-below modifier level 40, which is better odds for a high tier at a much dearer bone. The **Omen of
+below modifier level 40 (a modifier with none that high is offered at its best tier), which is better odds for a high tier at a much dearer bone. The **Omen of
 Abyssal Echoes** lets you throw all three offers back once for a fresh three, which can repeat the first.
 Wanting one modifier, you do that exactly when none of the three is it, so its row shows the chance the modifier
 turns up in either set — six draws. The omen is spent only when you reroll, so the row's price is the
@@ -915,8 +915,10 @@ routes possible.
 **Strengths.** Transmutation, Augmentation, Regal, Exalted and Chaos all come in **Basic**, **Greater**
 and **Perfect**. A stronger orb raises the *minimum modifier level* the roll draws from: 35 for a Greater
 orb and 50 for a Perfect one — except Transmutation and Augmentation, whose Greater and Perfect orbs roll
-at **55** and **70**. That is not always an improvement: raising the floor also deletes low tiers from the pool, so a Perfect orb can be
-*worse* for a modifier whose good tiers sit low. The engine searches all three and picks per step.
+at **55** and **70**. A modifier with no tier that high can still
+roll, but only at its **best** tier. So a stronger orb is not always better: it can delete the tier you would have
+been happy with, or force the best tier of one you don't need. An orb with a minimum level can't be used on an item
+below that level. The engine searches all three and picks per step.
 
 **Omens** modify the currency used with them — the ones the engine models are Sinistral (prefix side),
 Dextral (suffix side), Light, Crystallisation, Necromancy, the Blackblooded, the Liege, the Sovereign,
@@ -971,7 +973,8 @@ modifier is **fractured**, locked on the item for good.
 | Hide | Scarlet Hide | Incurable Hide | Undying Hide | Armour (incl. Shields, Bucklers, Foci), Belts |
 | Gold | Vermilion Gold | Auric Gold | Eternal Gold | Amulets, Rings |
 
-Greater and Perfect raise the minimum modifier level to 35 and 50, as the orbs do.
+Greater and Perfect raise the minimum modifier level to 35 and 50, as the orbs do (a modifier with no tier that high
+can still appear, at its best tier).
 
 A **basic** Forgemark works on items up to item level 64. Greater and Perfect ones have no limit.
 

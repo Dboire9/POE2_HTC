@@ -184,8 +184,10 @@ describe('what a Forgemark needs', () => {
   });
 
   it('a basic one is offered up to item level 64, and not above', () => {
-    const moves = (level: number): number => forgemarkMoves(latticeOf({ ...held, level }, any, { spare, tolerance: 1e-9, restartCost: 1 }).l).length;
-    expect(moves(64)).toBeGreaterThan(0);
-    expect(moves(65)).toBe(0);
+    const grades = (level: number) => new Set(forgemarkMoves(latticeOf({ ...held, level }, any, { spare, tolerance: 1e-9, restartCost: 1 }).l)
+      .map(({ a }) => (a.def.action.currency === 'forgemark' ? a.def.action.strength : undefined)));
+    expect(grades(64)).toContain('base');
+    expect(grades(65)).not.toContain('base');
+    expect(grades(65)).toContain('greater');
   });
 });

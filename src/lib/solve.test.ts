@@ -721,10 +721,10 @@ describe('policy iteration answers where value iteration can only bound', () => 
  */
 describe('smallLattice — a tablet solved the sure way', () => {
   const frozenEng = { data: eng.data, prices: loadFrozenPrices() };
-  const tablet = (mods: string[], smallLattice: boolean) => runSolve(frozenEng, {
+  const tablet = (mods: string[], smallLattice: boolean, excluded: string[] = []) => runSolve(frozenEng, {
     kind: 'lab', from: { baseId: 'Tablets_ritual', level: 100 },
     targets: mods.map((m) => ({ modId: `Tablets/${m}`, tierDisplay: 1 })), baseCost: 100, fillOnFinish: true,
-    effort: { maxMillis: 15_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' }, excluded: ['annul'], smallLattice,
+    effort: { maxMillis: 15_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' }, excluded: ['annul', ...excluded], smallLattice,
   });
   const cost = (r: ReturnType<typeof runSolve>) => (r.kind === 'lab' ? r.markov : undefined)!;
 
@@ -839,8 +839,14 @@ describe('smallLattice — a tablet solved the sure way', () => {
 
   it('solves the rarest four the usual solve cannot put a number on', () => {
     const rarest = ['MapAdditionalExile', 'MapAdditionalStoneCircle', 'MapAdditionalModifier', 'MapAdditionalUniqueMonsterModifier'];
-    expect(cost(tablet(rarest, false)).feasible).toBe(false);
-    const sure = cost(tablet(rarest, true));
+    // Basic orbs only. With the Greater ones, which land these single-tier modifiers too and are cheaper on this
+    // sheet, the usual solve settles, and must agree.
+    const greater = ['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((c) => [`${c}_greater`, `${c}_perfect`]);
+    expect(cost(tablet(rarest, false, greater)).feasible).toBe(false);
+    const sure = cost(tablet(rarest, true, greater));
+    const all = cost(tablet(rarest, true));
+    expect(Math.abs(cost(tablet(rarest, false)).expectedCost / all.expectedCost - 1)).toBeLessThan(1e-4);
+    expect(all.expectedCost).toBeLessThan(sure.expectedCost);
     expect(sure.feasible).toBe(true);
     expect(sure.bound).toBe('exact');
     // Hundreds of millions of exalts: ~1 roll in 150 × 1 in 70 × 1 in 200 × 1 in 150 a side, rerolled.

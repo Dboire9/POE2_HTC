@@ -1205,6 +1205,8 @@ describe('enumerateStates — a family cannot be held twice', () => {
  * A tolerance would defeat the point. These are `toBe`, and a change of any size is the alarm.
  */
 describe('markovFromItem — costs are invariant under lattice reduction', () => {
+  // The five pinned costs moved by 2.5 to 3.4% on 2026-12-23, when a minimum modifier level stopped removing mods entirely
+  // (`floorFor`); three of the new ones were checked against 60,000 played crafts each (docs/validation.md, that date).
   const real = loadPatch('data/patches/0.5.0');
   const rp = loadFrozenPrices();
   const wand = real.bases.get('Wands')!;
@@ -1235,7 +1237,7 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
     // move the last bits: here it lands byte-identical, the three-way craft below two ulp off. Whether
     // the reordering bites is luck, which is exactly why both are pinned to fifteen figures rather than
     // to whatever came out.
-    expect(r.expectedCost).toBeCloseTo(51.194548140883654, 12);
+    expect(r.expectedCost).toBeCloseTo(52.60749368038868, 12);
   });
 
   it('cross-family, three alternatives', () => {
@@ -1243,8 +1245,8 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
       { modId: XCOLD, slot: 2 }, { modId: XFIRE, slot: 2 }, { modId: XLIGHT, slot: 2 }]);
     expect(r.feasible).toBe(true);
     expect(r.bound).toBe('exact');
-    // 37.67364148683409 with the quotienting off; see the two-way craft above.
-    expect(r.expectedCost).toBeCloseTo(37.67364148683411, 12);
+    // Two ulp from the value with the quotienting off, when it was last compared; see the two-way craft above.
+    expect(r.expectedCost).toBeCloseTo(38.62090728697049, 12);
   });
 
   it('same-family, three alternatives', () => {
@@ -1257,7 +1259,7 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
     // `(a+b+c)/g` and `a/g + b/g + c/g` differ in the last bits of the mantissa — three ulp when this was
     // first captured. Pinned to fifteen significant figures, which is far tighter than any real change
     // to the model could hide in.
-    expect(r.expectedCost).toBeCloseTo(22.229403965971063, 12);
+    expect(r.expectedCost).toBeCloseTo(22.959368011609623, 12);
   });
 
   /**
@@ -1280,7 +1282,7 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
       { modId: WFIRE, slot: 1 }, { modId: WCARVED, slot: 1 }]);
     expect(r.feasible).toBe(true);
     expect(r.bound).toBe('exact');
-    expect(r.expectedCost).toBe(64.41469972366163);
+    expect(r.expectedCost).toBe(66.6045918605763);
   });
 
   /**
@@ -1369,7 +1371,7 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
       { modId: XCOLD, slot: 2, minTierIndex: 5 }, { modId: XLIGHT, slot: 2, minTierIndex: 3 }]);
     expect(r.feasible).toBe(true);
     expect(r.bound).toBe('exact');
-    expect(r.expectedCost).toBe(92.89279180203232);
+    expect(r.expectedCost).toBe(95.82331864973109);
   });
 });
 

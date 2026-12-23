@@ -94,12 +94,12 @@ describe('Forgemark grades and tier targets', () => {
     expect(forgemarkProbability(d, four, ['P1'], [t('P3', 1)])).toBeCloseTo(200 / 1550, 12);
   });
 
-  it('a Greater Forgemark (floor 35) takes every lower tier out of the pool', () => {
+  it('a Greater Forgemark (floor 35) takes the lower tiers out, but no mod entirely', () => {
     expect(FORGEMARK_FLOOR.greater).toBe(35);
     expect(FORGEMARK_FLOOR.perfect).toBe(50);
-    // Every ilvl-1 tier is gone: only P3's `hi` remains, so it is certain.
-    expect(forgemarkProbability(d, four, ['P1'], [t('P3', 1)], { currencyTier: 'greater' })).toBeCloseTo(1, 12);
-    expect(forgemarkProbability(d, four, ['P1'], [t('S3')], { currencyTier: 'greater' })).toBe(0);
+    // P3 loses its `lo`; the others only have an ilvl-1 tier and keep it: P1 300 + P3 200 + P4 250 + S3 150 + S4 350 = 1250.
+    expect(forgemarkProbability(d, four, ['P1'], [t('P3')], { currencyTier: 'greater' })).toBeCloseTo(200 / 1250, 12);
+    expect(forgemarkProbability(d, four, ['P1'], [t('S3')], { currencyTier: 'greater' })).toBeCloseTo(150 / 1250, 12);
   });
 });
 

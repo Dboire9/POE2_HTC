@@ -1,43 +1,43 @@
 {
  "wands, white, free base, two targets": {
-  "expectedCost": 8.65692964656355,
+  "expectedCost": 8.90288891471947,
   "bound": "exact",
-  "bareCost": 8.65692964656355,
+  "bareCost": 8.90288891471947,
   "nodes": 10,
   "edges": 16,
-  "sha256": "7d2f001aca6ebb3fc4f5be5f0e33e1b28394c2c8f40411d09eb09143d98ca804"
+  "sha256": "fd0d66f43d04a9325ab4938d783400c47c685e09195dabbcee7c8bda2270e968"
  },
  "wands, white, paid base, tier target": {
-  "expectedCost": 1221.8107041681087,
+  "expectedCost": 1277.765634290758,
   "bound": "exact",
-  "bareCost": 1221.8107041681087,
+  "bareCost": 1277.765634290758,
   "nodes": 41,
   "edges": 91,
-  "sha256": "f138bc2644e60845ca7b73519d44373c80ec489b59611327b0936312d82f83a8"
+  "sha256": "208428eef894fb69796bbf364528d8b19b05d6ce0747c6d49085b0a84a137a28"
  },
  "wands, held rare with junk": {
-  "expectedCost": 2742.7474799412803,
+  "expectedCost": 2742.7474799414285,
   "bound": "exact",
-  "bareCost": 2419.6335450362453,
+  "bareCost": 2420.299007167315,
   "nodes": 40,
   "edges": 151,
-  "sha256": "daa3948528a5c651127ce1c1ebe237a1d33e133076b9c84987ba0500fed1ed7a"
+  "sha256": "f71812019159379dda8ef18773361b18fe9fa56006133d63a084d1ca61be4961"
  },
  "wands, magic start": {
-  "expectedCost": 3309.3254715535722,
+  "expectedCost": 3333.023582228799,
   "bound": "exact",
-  "bareCost": 3292.2739450191725,
+  "bareCost": 3312.5932072568803,
   "nodes": 46,
   "edges": 190,
-  "sha256": "c7c6947721073ec9ab3b96d17e9030f8e498523a2dd412a5def27eb7064af18f"
+  "sha256": "d0ba211d8fe828a20c33a7917d26616756ff47dee48ec126176f4287a4a9b917"
  },
  "rings, white, currencies excluded": {
-  "expectedCost": 9055.67261151974,
+  "expectedCost": 9048.176218737652,
   "bound": "exact",
-  "bareCost": 9055.67261151974,
+  "bareCost": 9048.176218737652,
   "nodes": 73,
   "edges": 225,
-  "sha256": "910cdfa21284764ffbae668e308a38280b42336e0f98858bd07176c6fb65ed29"
+  "sha256": "d0935851570a5f4fbd82e01ceeb6e146e4b0ba82468bba199b9c931df7639b4f"
  },
  "wands, held rare, desecrated target": {
   "expectedCost": 142.6914106010142,
@@ -48,12 +48,12 @@
   "sha256": "7b0ae58cba2c38822f29ab2260f8391c6de431bfd64d594dd312e77180b933e9"
  },
  "wands, white, regular essence": {
-  "expectedCost": 14.93681045197009,
+  "expectedCost": 15.314559236994114,
   "bound": "exact",
-  "bareCost": 14.93681045197009,
+  "bareCost": 15.314559236994114,
   "nodes": 5,
   "edges": 6,
-  "sha256": "c0b18ec12b6f20b0ebe36ea1d6933bd31d598f8a97eca65b0dd20e7f819e9243"
+  "sha256": "f2152a88e2717199d25481c440d219c3fc90f5c5f2bcc684217b085ed662f15c"
  },
  "wands, held rare, perfect essence": {
   "expectedCost": 90.73,
@@ -64,27 +64,27 @@
   "sha256": "7020fbac1c39f68e0770d511b587cdc465a79951124e4defb4884759fdecd859"
  },
  "boots, white, free suffix": {
-  "expectedCost": 30.431234819384354,
+  "expectedCost": 31.7397799015733,
   "bound": "exact",
-  "bareCost": 30.431234819384354,
+  "bareCost": 31.7397799015733,
   "nodes": 14,
   "edges": 25,
-  "sha256": "fc93421dc2d879daf414a844cb81a4d49deaadfd4b423994fa92258da1f481ea"
+  "sha256": "163d0fcb928dfb13e4c2c22e502c393da3733a011a041806fe24edad087e8f0e"
  },
  "wands, held rare, fractured target": {
   "expectedCost": 431.56565698555795,
   "bound": "exact",
-  "bareCost": 458.0358050691221,
+  "bareCost": 458.87363672801337,
   "nodes": 3,
   "edges": 6,
-  "sha256": "6e919acb0cc2e1aab45929d554e4c1ec5e56a831ac3e9829194d79984b1c6437"
+  "sha256": "137654aca04d8fe3eeb7959c48bd4adeedbb794e29dd48b82ffa9010f99a259e"
  },
  "wands, white, cross-family alternatives": {
-  "expectedCost": 14.033920298971092,
+  "expectedCost": 14.4491519428961,
   "bound": "exact",
-  "bareCost": 14.033920298971092,
+  "bareCost": 14.4491519428961,
   "nodes": 13,
   "edges": 22,
-  "sha256": "28ee581c37673836d398a456159cd73e3bbbfb09e17246d94b3803270514d0e5"
+  "sha256": "f8ca61aab570057b83c09abb94b5d89f4655df830d8f7054b7574ace0d944917"
  }
 }

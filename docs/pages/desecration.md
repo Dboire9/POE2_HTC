@@ -22,7 +22,7 @@
 There are two other grades:
 
 - **Gnawed** bones only work on items up to item level 64, so they never give a desecrated modifier.
-- **Ancient** bones never offer a modifier below level 40. An [Ancient Jawbone](https://poe2db.tw/us/Ancient_Jawbone) costs {{bones.jawbone_ancient}}.
+- **Ancient** bones skip the tiers below level 40. A modifier with no tier that high can still be offered, at its best tier. An [Ancient Jawbone](https://poe2db.tw/us/Ancient_Jawbone) costs {{bones.jawbone_ancient}}.
 
 ## Which omen?
 

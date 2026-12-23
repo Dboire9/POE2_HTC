@@ -8,17 +8,17 @@ Here is one real example: Energy Shield boots ([every modifier they can roll](ht
 
 | What you want | Average cost | Try it |
 |---|---|---|
-| 30% Movement Speed and 31–35% Fire Resistance, on a Magic item | 17 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJGaXJlUmVzaXN0YW5jZSIsM11dLCJmIjpbXSwicCI6W10sImJnIjoiIiwiYmMiOiIxIn0sImkiOnsiYiI6IiIsImx2Ijo4MiwiciI6InIiLCJweCI6W10sInN4IjpbXSwic20iOiJwIiwidCI6W119fQ) |
-| The same, plus 100–119 Life | 43 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
-| The same, plus 31–35% Cold Resistance | 266 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXSxbIkNvbGRSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| 30% Movement Speed and 31–35% Fire Resistance, on a Magic item | 19 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJGaXJlUmVzaXN0YW5jZSIsM11dLCJmIjpbXSwicCI6W10sImJnIjoiIiwiYmMiOiIxIn0sImkiOnsiYiI6IiIsImx2Ijo4MiwiciI6InIiLCJweCI6W10sInN4IjpbXSwic20iOiJwIiwidCI6W119fQ) |
+| The same, plus 100–119 Life | 52 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| The same, plus 31–35% Cold Resistance | 286 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXSxbIkNvbGRSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
 
 ## One tier higher can cost 20 times more
 
 | Movement Speed / Life / Fire Resistance | Average cost | Try it |
 |---|---|---|
-| 30% / 100–119 / 31–35% | 43 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
-| 30% / 120–139 / 36–40% | 941 ex (about 3 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwyXSxbIkZpcmVSZXNpc3RhbmNlIiwyXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
-| 35% / 140–159 / 41–45% | 3,639 ex (about 12 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMV0sWyJJbmNyZWFzZWRMaWZlIiwxXSxbIkZpcmVSZXNpc3RhbmNlIiwxXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| 30% / 100–119 / 31–35% | 52 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| 30% / 120–139 / 36–40% | 1,145 ex (about 4 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwyXSxbIkZpcmVSZXNpc3RhbmNlIiwyXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| 35% / 140–159 / 41–45% | 4,405 ex (about 15 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMV0sWyJJbmNyZWFzZWRMaWZlIiwxXSxbIkZpcmVSZXNpc3RhbmNlIiwxXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
 
 The first row is cheap because a Greater Essence guarantees [that Life](https://poe2db.tw/us/Greater_Essence_of_the_Body) or [that Fire Resistance](https://poe2db.tw/us/Greater_Essence_of_Insulation). No Essence gives the next tier on boots, so you have to roll it.
 
@@ -26,20 +26,20 @@ The first row is cheap because a Greater Essence guarantees [that Life](https://
 
 ## Your base matters more than you think
 
-After a bad roll, the cheapest move is often to start again on a new base. The 43 ex boots use about 26 bases on average.
+After a bad roll, the cheapest move is often to start again on a new base. The 52 ex boots use about 33 bases on average.
 
 | Price of one white base | Average cost of the same boots |
 |---|---|
-| Free, because you found them | 17 ex |
-| 1 ex | 43 ex |
-| 5 ex | 143 ex |
+| Free, because you found them | 21 ex |
+| 1 ex | 52 ex |
+| 5 ex | 177 ex |
 
 ## Average doesn't mean guaranteed
 
-For the 43 ex boots:
+For the 52 ex boots:
 
-- half of the crafts finish under **30 ex**
-- 1 in 10 goes over **97 ex**
+- half of the crafts finish under **37 ex**
+- 1 in 10 goes over **121 ex**
 
 Keep about twice the average in reserve before you start.
 

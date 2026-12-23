@@ -98,9 +98,14 @@ describe('Quick odds — why a currency can’t apply', () => {
       .toBe('the prefix side is full — pick a prefix to remove');
   });
 
-  it('an Ancient bone says the mod has no tier it can offer', () => {
-    expect(row(item(['P1'], ['S1']), { addModId: 'P2' }, 'Desecration (Ancient bone)').reason)
-      .toBe('it has no tier at modifier level 40 or above');
+  it('an Ancient bone offers a low mod at its best tier, and needs an item of its own level', () => {
+    // No mod here has two tiers, so the minimum takes nothing out: the same odds as a Preserved bone.
+    const it_ = item(['P1'], ['S1']);
+    const plain = row(it_, { addModId: 'P2' }, 'Desecration').prob;
+    expect(plain).toBeGreaterThan(0);
+    expect(row(it_, { addModId: 'P2' }, 'Desecration (Ancient bone)').prob).toBeCloseTo(plain, 12);
+    expect(row(item(['P1'], ['S1'], { level: 39 }), { addModId: 'P2' }, 'Desecration (Ancient bone)').reason)
+      .toBe('an Ancient bone needs item level 40 or more');
   });
 });
 

@@ -130,14 +130,10 @@ export function desecrationRows(
   // An Ancient bone reads "Minimum Modifier Level: 40": the same draw with every normal tier below ilvl
   // 40 taken out — better odds for a high tier, at a much dearer bone.
   if (sheet.currency.desecrate_ancient !== undefined) {
-    // The floor is on ordinary tiers only; a mod with none above it is this bone's own refusal, given once
-    // the item itself has room (a held desecrated mod or a full side is the reason to fix first).
-    const floored = add.source === 'normal' && !carried && plain > 0
-      && add.tiers.every((t) => t.ilvl < ANCIENT_BONE_FLOOR);
     offer({ currency: 'desecrate', ancient: true }, 'Desecration (Ancient bone)',
       `offers 3 modifiers of modifier level 40+ — the odds one of them is ${modWords(add.text ?? add.id)}`,
       carried ? 0 : desecrationProbability(data, state, add.id, { floor: ANCIENT_BONE_FLOOR }),
-      floored ? `it has no tier at modifier level ${ANCIENT_BONE_FLOOR} or above` : undefined);
+      !carried && plain > 0 && state.level < ANCIENT_BONE_FLOOR ? `an Ancient bone needs item level ${ANCIENT_BONE_FLOOR} or more` : undefined);
   }
 
   const boss = desecrationOmenForMod(add);

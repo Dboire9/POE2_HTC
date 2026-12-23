@@ -4,7 +4,7 @@ export type {
 } from './types.ts';
 export { CURRENCY_FLOOR, TABLET_CATEGORY, currentBaseId } from './types.ts';
 
-export { resolveMod, modTierWeight, poolTotalWeight, itemFamilies, familyAvailable, familiesOf, excluded } from './pool.ts';
+export { resolveMod, floorFor, modTierWeight, poolTotalWeight, itemFamilies, familyAvailable, familiesOf, excluded } from './pool.ts';
 export { assumedWeightsFor, modAssumed, modUnknown } from './assumedWeights.ts';
 export type { AssumedWeights } from './assumedWeights.ts';
 export { baseNameIndex, findBase, findBaseInName } from './baseLookup.ts';

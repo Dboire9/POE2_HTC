@@ -46,15 +46,20 @@ describe('item-level cap on the pool (D5)', () => {
 
 describe('numerator / denominator floor consistency (D1)', () => {
   it('a greater orb floors BOTH sides by 35 — no runaway probability', () => {
-    // floor 35, level 55: A→{a50}=20; B has no tier in [35,55]→0; C has none in [35,55]→0.
-    // Only A can roll → prefix-only branch → 20/20 = 1.0 (a valid probability).
-    // The Java bug (unfloored numerator A=60, floored denom=20) would give 60/20 = 3.0 — impossible.
-    expect(addAffixProbability(data, item(55), 'A', { floor: 35 })).toBeCloseTo(1, 12);
+    // floor 35, level 55: A→{a50}=20; B and C have no tier in [35,55] and keep their best rollable one: b1=40, c1=50.
+    // The Java bug (unfloored numerator) would count A's 60.
+    expect(addAffixProbability(data, item(55), 'A', { floor: 35 })).toBeCloseTo(20 / 110, 12);
+    expect(addAffixProbability(data, item(55), 'C', { floor: 35 })).toBeCloseTo(50 / 110, 12);
+  });
+
+  it('an item below the minimum level refuses the currency', () => {
+    for (const id of ['A', 'B', 'C']) expect(addAffixProbability(data, item(34), id, { floor: 35 }), id).toBe(0);
+    expect(addAffixProbability(data, item(35), 'B', { floor: 35 })).toBeCloseTo(40 / 100, 12); // a1 10 + b1 40 + c1 50
   });
 
   it('greater orb with the desired tier still reachable: consistent [floor, cap] window', () => {
-    // floor 35, level 100: A→{a50,a80}=50; B→0 (no tier ≥35); C→{c60}=60. prefix total 50, suffix 60.
-    expect(addAffixProbability(data, item(100), 'A', { floor: 35 })).toBeCloseTo(50 / (50 + 60), 12);
+    // floor 35, level 100: A→{a50,a80}=50; B→{b1}=40 (nothing ≥35, so its best); C→{c60}=60.
+    expect(addAffixProbability(data, item(100), 'A', { floor: 35 })).toBeCloseTo(50 / (50 + 40 + 60), 12);
   });
 
   it('the numerator counts desired-or-better tiers while the denominator counts all outcomes', () => {

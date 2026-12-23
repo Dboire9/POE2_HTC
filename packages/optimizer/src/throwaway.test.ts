@@ -32,6 +32,8 @@ describe('crafts without a Perfect Essence are untouched', () => {
   // Recorded at 62315a9, before throwaways existed, by running these same crafts (the list lives in
   // `__fixtures__/throwawayCrafts.ts` so the recording and this replay cannot disagree). `plansEvaluated`
   // is part of the comparison, so this proves the SEARCH is unchanged, not merely its winners.
+  // The frontiers of `identity` were re-recorded 2026-12-23: a minimum modifier level no longer removes a mod entirely (`floorFor`, pool.ts), which moves
+  // the odds on purpose; the plan counts are the first recording's, corrected below.
   const before = JSON.parse(readFileSync(
     join(import.meta.dirname, '__fixtures__', 'pre-throwaway-frontiers.json'), 'utf8')) as {
     identity: Record<string, unknown>; withPerfect: Record<string, ReturnType<typeof frontierSnapshot>>;
@@ -47,7 +49,7 @@ describe('crafts without a Perfect Essence are untouched', () => {
    */
   const searchedSince: Record<string, number> = {
     'wands, white, tier target': 216,
-    'rings, white, currencies excluded': 108,
+    'rings, white, currencies excluded': 180, // 108 until 2026-12-23: Perfect orbs can land its low-level mods now
     'wands, white, desecration': 648,
     'sceptres, white, four targets': 5293,
   };

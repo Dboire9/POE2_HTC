@@ -20,7 +20,7 @@
 
 **A basic Forgemark only works on items up to item level 64.** Above that, you need a Greater or a Perfect one.
 
-Greater never reveals a modifier below level 35, and Perfect never below level 50.
+Greater skips the tiers below level 35, and Perfect those below level 50. A modifier with no tier that high can still appear, at its best tier.
 
 ## What are the odds?
 
@@ -30,14 +30,14 @@ Example: [Energy Shield boots](https://poe2db.tw/us/Boots_int#ModifiersCalc), it
 |---|---|---|
 | Basic | 8.0% | 1.3% |
 | Greater | 8.5% | 2.8% |
-| Perfect | 12.6% | 6.3% |
+| Perfect | 11.2% | 5.6% |
 
 The better grades matter most when you need a high tier.
 
 ## When is it worth it?
 
-- **Up to item level 64, with a basic one.** It is cheap, and if the reveal is bad you start again on another base. On white bases at 1 ex, boots with 25% Movement Speed, 100–119 Life and 31–35% Fire and Cold Resistance cost 602 ex on average with Forgemarks, and 683 ex without.
-- **Above item level 64, rarely on a cheap base.** The same boots at item level 82, with 30% Movement Speed, cost 266 ex either way: starting again is cheaper than a Greater one.
+- **Up to item level 64, with a basic one.** It is cheap, and if the reveal is bad you start again on another base. On white bases at 1 ex, boots with 25% Movement Speed, 100–119 Life and 31–35% Fire and Cold Resistance cost 330 ex on average with Forgemarks, and 374 ex without.
+- **Above item level 64, rarely on a cheap base.** The same boots at item level 82, with 30% Movement Speed, cost 286 ex either way: starting again is cheaper than a Greater one.
 - **On an item you can't replace, be careful.** A bad modifier can be locked on it forever. That includes the modifier you wanted, at a tier too low.
 
 [See how the item level 64 boots use them](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo2NCwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsM10sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXSxbIkNvbGRSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19)

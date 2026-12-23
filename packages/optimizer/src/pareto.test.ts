@@ -180,11 +180,9 @@ describe('optimizePareto — Orb of Alchemy opener', () => {
     for (const p of r.frontier) {
       if (p.cost.expected < alch!.cost.expected) expect(p.probability).toBeLessThan(alch!.probability);
     }
-    // It used to be the SUREST plan outright, and no longer is: with orb strength now searched on
-    // any-tier targets too, a Greater/Perfect add-chain beats a 4-mod slam for certainty (0.000530
-    // against alchemy's 0.000468 on this craft). Alchemy keeps the cheap end, which is what it was
-    // always for.
-    expect(Math.max(...r.frontier.map((p) => p.probability))).toBeGreaterThan(alch!.probability);
+    // It is also the surest: for any-tier targets a Greater or Perfect orb gains little, since it takes low
+    // tiers out but no mod entirely (`floorFor`). While it did, an add-chain read 0.000530 against 0.000468 here.
+    expect(Math.max(...r.frontier.map((p) => p.probability))).toBe(alch!.probability);
   });
 
   it('does NOT use alchemy when a target needs a specific tier (alchemy rolls any tier)', () => {

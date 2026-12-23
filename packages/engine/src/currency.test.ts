@@ -92,16 +92,26 @@ describe('Transmutation and Augmentation roll at modifier level 55 (Greater) and
     expect(best(RES)).toBe(68);
   });
 
-  it('a Perfect one cannot land a mod whose best tier is under 70; a Greater one can, from 55', () => {
+  /** How many of the mod's tiers the orb can land, best first. */
+  const reach = (currency: 'transmute' | 'augment' | 'regal', id: string, tier: 'greater' | 'perfect'): number => {
+    const n = shipped.mods.get(id)!.tiers.length;
+    const from = (i: number) => addNormalAffixProbability(shipped, at(currency === 'transmute' ? 'normal' : 'magic'), currency, id, { currencyTier: tier, minTierIndex: i });
+    return Array.from({ length: n }, (_, i) => i).filter((i) => from(i) > (i + 1 < n ? from(i + 1) : 0)).length;
+  };
+  const tiersFrom = (id: string, floor: number) => shipped.mods.get(id)!.tiers.filter((t) => t.ilvl >= floor).length;
+
+  it('a mod whose best tier is under the minimum keeps that tier alone (poe2db, "Minimum Modifier Level")', () => {
     for (const c of ['transmute', 'augment'] as const) {
-      expect(p(c, RES, 'perfect'), c).toBe(0);
-      expect(p(c, RES, 'greater'), c).toBeGreaterThan(0);
+      expect(p(c, RES, 'perfect'), c).toBeGreaterThan(0);
+      expect(reach(c, RES, 'perfect'), c).toBe(1);
+      expect(reach(c, LIFE, 'greater'), c).toBe(1);
     }
   });
 
-  it('a Greater one cannot land a mod whose best tier is under 55 — a Regal, on its own ladder, still can', () => {
-    for (const c of ['transmute', 'augment'] as const) expect(p(c, LIFE, 'greater'), c).toBe(0);
-    expect(p('regal', LIFE, 'greater')).toBeGreaterThan(0); // the Regal's Greater floor: 35
-    expect(p('regal', LIFE, 'perfect')).toBeGreaterThan(0); // and its Perfect: 50
+  it('a mod with tiers at the minimum rolls those: Transmutation from 55, a Regal from 35 and 50', () => {
+    for (const c of ['transmute', 'augment'] as const) expect(reach(c, RES, 'greater'), c).toBe(tiersFrom(RES, 55));
+    expect(reach('regal', LIFE, 'greater')).toBe(tiersFrom(LIFE, 35));
+    expect(reach('regal', LIFE, 'perfect')).toBe(tiersFrom(LIFE, 50));
+    expect(tiersFrom(LIFE, 35)).toBeGreaterThan(1); // or this would not tell the two rules apart
   });
 });

@@ -86,6 +86,15 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 
 - **Annulment does not downgrade rarity.** A Rare stays Rare as you annul mods off it — which is why "roll filler, annul it, then Desecrate" is a legal route even though no planner here searches it.
 
+- **A minimum modifier level never removes a modifier entirely** (`floorFor`, `pool.ts`, 2026-12-23). poe2db
+  `/us/Minimum_Modifier_Level`: *"Added random Modifiers are at least this level or higher, except if a specific Modifier type
+  would be excluded entirely from being able to roll."* The PoE2 wiki quotes the same text, and players report the result: the
+  modifier lands at its best tier. The Java engine dropped such mods and the port kept that, so nothing caught it: the
+  differential fixtures and the replay shared the mistake. A player's video did. The best tier is the best the ITEM LEVEL
+  can roll. It cuts both ways: more mods share the draw, and a Greater Transmutation (55) on an item level 64 base always gives
+  Movement Speed at 25%. One place holds the rule and every planner reads it through `modTierWeight`; the replay's tier pick, the
+  sampler (`validate.ts`) and the rule oracle (its own version) apply it too. Same page: *"cannot be used on items with an item
+  level below the Minimum Modifier Level"*, so a floor above the item level gives nothing.
 - **Orb strength floors are per currency** (`CURRENCY_FLOOR`, `packages/engine/src/types.ts`): Regal and
   Exalted 35/50; Transmutation and Augmentation 55/70 (both confirmed 2026-09-10). `REACHABLE_FLOORS` (`markovActions.ts`) derives from it plus the Ancient
   bone's 40 — a floor missing there lets markovSymmetry merge positions that behave apart.
@@ -436,7 +445,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   - **A basic Forgemark stops at item level 64** (`FORGEMARK_MAX_LEVEL`, 2026-12-23), as a Gnawed bone does; Greater
     and Perfect have no limit. Six guides say so, one quoting the client data, and the maintainer agrees; poe2db's
     item page shows no limit. The app had been spending basic ones at item level 82, so its costs read too low there: four-modifier
-    boots 228 → 266 ex, three at T1 3,452 → 3,639 (live sheet of that day). The costs measured below before this date
+    boots 228 → 266 ex, three at T1 3,452 → 3,639 (live sheet of that day, before the `floorFor` fix of the same day raised both). The costs measured below before this date
     used them.
   - A desecrated modifier cannot be marked.
   - A revealed modifier lands on **either side** while that side has room (the Exalt's rule).
@@ -548,7 +557,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **PRECURSOR TABLETS ARE ITEMS, NOT A SPECIAL CASE** (2026-09-21). Ritual, Overseer and Temple are
   three bases in category `TABLET_CATEGORY` (engine `types.ts`), built by `tools/refresh/apply_tablets.mjs`
   (run by `run.sh`, idempotent) with `limits {2, 2, crafted 0}` and one-tier, level-1 mods — so Greater
-  and Perfect orbs simply never apply, and no solver branches on "tablet". Two things differ, each in one
+  and Perfect orbs roll exactly what the basic one does (`floorFor`; until 2026-12-23 they read as landing nothing), used only when
+  cheaper, and no solver branches on "tablet". Two things differ, each in one
   place: **no bone desecrates a tablet** (`NO_BONE` in `desecrationBoneFor`; `pricesForBase` then strips
   the sheet's flat `desecrate` fallback too — before that, 5 of 7 tablet crafts routed through a bogus
   Desecration at a third of the cost), and **the gear tabs never list one** (`listBases`; a pasted tablet

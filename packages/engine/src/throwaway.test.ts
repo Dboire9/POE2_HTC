@@ -10,7 +10,7 @@ import { evaluatePlanFrom, heldThrowaway, itemFamilies, planStates, stepProbabil
 //
 // Synthetic base, every number below countable by hand:
 //   prefixes  P1 (w30)  P2 (w10)
-//   suffixes  S1 (w20)  S2 (w40)  S3 (w30, ilvl 60 — the only tier a Greater orb's floor of 35 admits)
+//   suffixes  S1 (w20)  S2 (w40)  S3 (w30, ilvl 60)
 //   essence   PE (perfect prefix)
 
 const mk = (id: string, type: 'prefix' | 'suffix', weight: number, ilvl = 1, source: Mod['source'] = 'normal'): Mod =>
@@ -70,8 +70,11 @@ describe('the odds of landing a throwaway', () => {
   // A Greater Exalt's floor of ilvl 35 leaves S3 as the only eligible mod on either side.
   it('honours the orb’s ilvl floor', () => {
     const rare = item('rare', ['P1'], []);
-    expect(throwawayProbability(data, rare, 'exalt', 'suffix', { currencyTier: 'greater' })).toBeCloseTo(1, 15);
-    expect(throwawayProbability(data, rare, 'exalt', 'prefix', { currencyTier: 'greater' })).toBe(0);
+    // S1 with a high tier (w5) loses its low one (w20): P2 10 against S1 5 + S2 40 + S3 30.
+    const S1 = { ...data.mods.get('S1')!, tiers: [...data.mods.get('S1')!.tiers, { name: 'S1-t2', ilvl: 60, weight: 5, ranges: [] }] };
+    const d: PatchData = { ...data, mods: new Map([...data.mods, ['S1', S1]]) };
+    expect(throwawayProbability(d, rare, 'exalt', 'suffix', { currencyTier: 'greater' })).toBeCloseTo(75 / 85, 15);
+    expect(throwawayProbability(d, rare, 'exalt', 'prefix', { currencyTier: 'greater' })).toBeCloseTo(10 / 85, 15);
   });
 });
 

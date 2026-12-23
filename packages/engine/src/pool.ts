@@ -7,8 +7,21 @@ export function resolveMod(data: PatchData, id: string): Mod {
 }
 
 /**
+ * The minimum level that really applies to `mod`. poe2db `/us/Minimum_Modifier_Level`: *"Added random Modifiers are
+ * at least this level or higher, except if a specific Modifier type would be excluded entirely from being able to
+ * roll"*. So a mod with no rollable tier at or above `floor` keeps its best rollable tier, and only that one. An item
+ * below the minimum refuses the currency altogether (same page): the floor stays, above every tier it can roll.
+ */
+export function floorFor(mod: Mod, floor: number, cap: number): number {
+  if (floor <= 0 || floor > cap) return floor;
+  let best = -1;
+  for (const t of mod.tiers) if (t.ilvl <= cap && t.weight > 0 && t.ilvl > best) best = t.ilvl;
+  return best >= 0 && best < floor ? best : floor;
+}
+
+/**
  * Sum of tier weights of a mod within [floor, cap] ilvl, from tier index `minIndex` upward.
- * - `floor` = currency-strength minimum ilvl (base 0 / greater 35 / perfect 50).
+ * - `floor` = currency-strength minimum ilvl (`CURRENCY_FLOOR`), never removing a mod entirely (`floorFor`).
  * - `cap`   = item level (a tier can only roll if its ilvl <= item level).
  * - `minIndex` = only count this tier and better ones (higher ilvl); default 0 = any tier.
  *
@@ -16,6 +29,7 @@ export function resolveMod(data: PatchData, id: string): Mod {
  */
 export function modTierWeight(mod: Mod, floor: number, cap: number, minIndex = 0): number {
   let w = 0;
+  floor = floorFor(mod, floor, cap);
   for (let i = minIndex; i < mod.tiers.length; i++) {
     const t: Tier = mod.tiers[i]!;
     if (t.ilvl >= floor && t.ilvl <= cap) w += t.weight;

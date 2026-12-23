@@ -19,6 +19,8 @@ describe('family siblings — crafts that have none are untouched', () => {
   // crafts and the fingerprint live in `__fixtures__/siblingCrafts.ts`, so the recording and this
   // check cannot disagree about what was run). Every target here is LONELY — nothing else the base can
   // roll shares its family — so the fix has nothing to act on, and anything it moved would be a leak.
+  // Re-recorded 2026-12-23: a minimum modifier level no longer removes a mod entirely (`floorFor`, pool.ts), which moves
+  // nearly every craft from white on purpose. Up to that one change every craft here still matched the first recording.
   const recorded = JSON.parse(readFileSync(
     join(import.meta.dirname, '__fixtures__', 'pre-sibling-markov.json'), 'utf8')) as Record<string, unknown>;
 

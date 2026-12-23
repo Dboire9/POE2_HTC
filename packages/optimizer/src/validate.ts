@@ -6,7 +6,7 @@
 // end-to-end check of the restart-on-first-failure COST formula.
 
 import type { ItemBase, ItemState, PatchData, PlanStep, Rarity } from '../../engine/src/index.ts';
-import { CURRENCY_FLOOR, excluded, itemFamilies, limitsOf, resolveMod, whiteItem, withAffix } from '../../engine/src/index.ts';
+import { CURRENCY_FLOOR, excluded, itemFamilies, limitsOf, floorFor, resolveMod, whiteItem, withAffix } from '../../engine/src/index.ts';
 import { stepCost, type Prices } from './cost.ts';
 import { mulberry32 } from './simulate.ts';
 
@@ -40,8 +40,9 @@ export function reachablePairs(
     for (const id of ids) {
       const mod = resolveMod(data, id);
       if (excluded(mod, occupied)) continue; // can't roll a family already on the item (any of them)
+      const floor = floorFor(mod, opts.floor, opts.cap);
       mod.tiers.forEach((t, i) => {
-        if (t.ilvl >= opts.floor && t.ilvl <= opts.cap && t.weight > 0) pairs.push({ modId: id, tierIndex: i, weight: t.weight });
+        if (t.ilvl >= floor && t.ilvl <= opts.cap && t.weight > 0) pairs.push({ modId: id, tierIndex: i, weight: t.weight });
       });
     }
   }

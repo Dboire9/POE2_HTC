@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **The guide has its own address**, [poe2htc.com/guide](https://poe2htc.com/guide): send someone a link straight to it.
+- **Four short pages**: [what a craft costs](https://poe2htc.com/crafting-cost), [Desecration and
+  omens](https://poe2htc.com/desecration), [Forgemarks](https://poe2htc.com/forgemarks) and [a first weapon without
+  trading](https://poe2htc.com/first-weapon). Their examples open in the calculator with one click, and their orb
+  prices follow the market.
 
 ## [1.4.0] - 2026-12-23
 

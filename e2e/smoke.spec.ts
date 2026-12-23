@@ -441,3 +441,26 @@ test('8 — the guide is a page of its own, which a search engine can reach', as
   await waitForReady(page);
   expect(errors, 'console errors around the guide page').toEqual([]);
 });
+
+test('9 — each short page fits a phone, and its craft opens and solves', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = watchForErrors(page);
+  await page.goto('/guide');
+  const pages = await page.getByRole('navigation').getByRole('link').all();
+  const paths = await Promise.all(pages.map((l) => l.getAttribute('href')));
+  expect(paths.length).toBeGreaterThanOrEqual(4);
+  for (const path of paths) {
+    await page.goto(path!);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('{{');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `horizontal overflow in px on ${path}`).toBeLessThanOrEqual(0);
+  }
+  await page.goto('/crafting-cost');
+  await page.getByRole('link', { name: 'Open this craft' }).first().click();
+  await waitForReady(page);
+  await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(2, { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
+  await expect(page.getByText('Average cost').first()).toBeVisible({ timeout: 60_000 });
+  expect(errors, 'console errors around the short pages').toEqual([]);
+});

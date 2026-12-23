@@ -71,6 +71,8 @@ export function slug(text: string): string {
 export function rewriteHref(href: string): string {
   if (href.startsWith('#')) return `#${ANCHOR_PREFIX}${href.slice(1)}`;
   if (/^https?:\/\//.test(href)) return href;
+  // A page of this site, or a craft to open in it (docs/pages).
+  if (/^\/(?!\/)/.test(href)) return href;
   if (/\.md(#.*)?$/.test(href)) return DOCS_BASE + href;
   throw new GuideParseError(`a link this parser has no rule for ("${href}")`, href);
 }

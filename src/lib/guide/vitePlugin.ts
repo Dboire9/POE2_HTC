@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { guideHtml } from './guideHtml.ts';
+import { fillPrices, type PageSheet } from './pagePrices.ts';
+import { PAGES } from './pages.ts';
 import { parseGuide } from './parseGuide.ts';
 
 /**
@@ -38,12 +40,18 @@ export function userGuidePlugin(root: string): Plugin {
       this.addWatchFile(file);
       return `export default ${JSON.stringify(parseGuide(readFileSync(file, 'utf8')))}`;
     },
-    // The same guide as a page of its own, at /guide (guideHtml.ts). Vercel serves a folder's index.html at its bare path.
+    // The guide and the short pages, each at an address of its own (pages.ts). Vercel serves a folder's index.html at
+    // its bare path.
     generateBundle() {
-      this.emitFile({
-        type: 'asset', fileName: 'guide/index.html',
-        source: guideHtml(parseGuide(readFileSync(file, 'utf8')), readFileSync(resolve(root, 'src/index.css'), 'utf8')),
-      });
+      const { patch } = JSON.parse(readFileSync(resolve(root, 'data/shipped-patch.json'), 'utf8')) as { patch: string };
+      const sheet = JSON.parse(readFileSync(resolve(root, 'data/patches', patch, 'prices.json'), 'utf8')) as PageSheet;
+      const css = readFileSync(resolve(root, 'src/index.css'), 'utf8');
+      for (const page of PAGES) {
+        const markdown = readFileSync(resolve(root, 'docs', page.file), 'utf8');
+        this.emitFile({
+          type: 'asset', fileName: `${page.slug}/index.html`, source: guideHtml(parseGuide(fillPrices(markdown, sheet)), css, page),
+        });
+      }
     },
   };
 }

@@ -1,18 +1,14 @@
 import type { GuideList, GuideNode, Inline } from './guideTypes.ts';
+import { PAGES, pageUrl, type Page } from './pages.ts';
 
 /**
- * The guide as a page of its own at /guide, for search engines and for anyone sent a link to it.
+ * A page of `pages.ts` as HTML of its own, for search engines and for anyone sent a link to it.
  *
- * BUILD TIME ONLY: `vitePlugin.ts` writes the string to `dist/guide/index.html`. In the app the guide sits behind
+ * BUILD TIME ONLY: `vitePlugin.ts` writes the string to `dist/<slug>/index.html`. In the app the guide sits behind
  * `#guide`, and what follows a `#` is not a page to a search engine, so 13,000 words about PoE2 crafting could not be
  * found (2026-12-23). A string is safe here and only here: nothing in the browser parses it as anything but the served
  * document, and every text goes through `escape`.
  */
-
-export const GUIDE_URL = 'https://poe2htc.com/guide';
-export const GUIDE_TITLE = 'Using the PoE2 Crafting Calculator & Simulator | POE2HTC';
-export const GUIDE_DESCRIPTION = 'How to plan a Path of Exile 2 craft: average cost, odds, omens, Essences, Desecration, Forgemarks and tablets, '
-  + 'and what every number on the page means.';
 
 const escape = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -72,9 +68,10 @@ export function rootTokens(css: string): string {
   return root[0];
 }
 
-export function guideHtml(nodes: readonly GuideNode[], css: string): string {
-  const title = escape(GUIDE_TITLE);
-  const description = escape(GUIDE_DESCRIPTION);
+export function guideHtml(nodes: readonly GuideNode[], css: string, page: Page): string {
+  const title = escape(page.title);
+  const description = escape(page.description);
+  const others = PAGES.filter((p) => p.slug !== page.slug).map((p) => `<li><a href="/${p.slug}">${escape(p.link)}</a></li>`).join('');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -82,9 +79,9 @@ export function guideHtml(nodes: readonly GuideNode[], css: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<link rel="canonical" href="${GUIDE_URL}">
+<link rel="canonical" href="${pageUrl(page)}">
 <meta property="og:type" content="article">
-<meta property="og:url" content="${GUIDE_URL}">
+<meta property="og:url" content="${pageUrl(page)}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="https://poe2htc.com/og.jpg?v=2">
@@ -98,6 +95,8 @@ export function guideHtml(nodes: readonly GuideNode[], css: string): string {
 <main>
 ${nodes.map(block).join('\n')}
 <p><a class="open" href="/">Open the calculator</a></p>
+<nav aria-labelledby="more"><h2 id="more">More about crafting</h2><ul>${others}</ul></nav>
+<p><small>A fan-made tool, not affiliated with or endorsed by Grinding Gear Games.</small></p>
 </main>
 </body>
 </html>

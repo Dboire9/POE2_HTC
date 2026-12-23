@@ -40,7 +40,8 @@ code is one function, `api/feedback.ts`.
 - `tools/refresh/` — the data pipeline (`run.sh` → `refresh.mjs` → `apply_*.mjs`; `prices.mjs`).
   `scripts/` — measurement harnesses (`coe-*`, `policy-vs-mc`); `scripts/fixtures/` holds the anonymised real
   gear they read (never shipped).
-- `docs/` — for players: `USER_GUIDE.md`, `CHANGELOG.md`, `WHATS-NEW.md`. For contributors:
+- `docs/` — for players: `USER_GUIDE.md`, `CHANGELOG.md`, `WHATS-NEW.md`, and `pages/` (short pages served at their
+  own address; numbers from `scripts/page-costs.mts`). For contributors:
   `engineering-notes.md` (why), `validation.md` (every measurement and divergence), `copy-audit.md`
   (every claim the UI makes and what enforces it), `DEVELOPMENT.md`. Backlog: `TODO.md`.
 

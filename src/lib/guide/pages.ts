@@ -1,0 +1,52 @@
+/**
+ * The pages written at build time beside the app: the guide, and short ones on what players search for
+ * (`docs/pages/*.md`). BUILD TIME ONLY, like `guideHtml.ts`: the app never imports it.
+ */
+
+export interface Page {
+  /** Its address, `poe2htc.com/<slug>`, and its folder in `dist/`. */
+  readonly slug: string;
+  /** The markdown it is written from, under `docs/`. */
+  readonly file: string;
+  readonly title: string;
+  readonly description: string;
+  /** What the other pages call it. */
+  readonly link: string;
+}
+
+export const GUIDE: Page = {
+  slug: 'guide', file: 'USER_GUIDE.md', link: 'How to use the calculator',
+  title: 'Using the PoE2 Crafting Calculator & Simulator | POE2HTC',
+  description: 'How to plan a Path of Exile 2 craft: average cost, odds, omens, Essences, Desecration, Forgemarks and tablets, '
+    + 'and what every number on the page means.',
+};
+
+export const PAGES: readonly Page[] = [
+  GUIDE,
+  {
+    slug: 'crafting-cost', file: 'pages/crafting-cost.md', link: 'How much does it cost to craft an item?',
+    title: 'How Much Does It Cost to Craft an Item in PoE2? | POE2HTC',
+    description: 'Real average costs for the same Path of Exile 2 boots: what each modifier, each tier and the price of your base add, '
+      + 'and how far bad luck can push it.',
+  },
+  {
+    slug: 'desecration', file: 'pages/desecration.md', link: 'Desecration and omens, explained',
+    title: 'PoE2 Desecration and Omens: Odds and Prices | POE2HTC',
+    description: 'How Desecration works in Path of Exile 2: which bone to use, what each omen does and costs today, '
+      + 'and how much it raises your odds.',
+  },
+  {
+    slug: 'forgemarks', file: 'pages/forgemarks.md', link: 'Forgemarks, explained',
+    title: 'PoE2 Forgemarks Explained: Odds and Prices | POE2HTC',
+    description: 'How Forgemarks and the Reforging Bench work in Path of Exile 2: which one to use, today’s prices, the odds, '
+      + 'and when a reveal is worth it.',
+  },
+  {
+    slug: 'first-weapon', file: 'pages/first-weapon.md', link: 'Craft your first weapon without trading',
+    title: 'PoE2: Craft Your First Weapon Without Trading | POE2HTC',
+    description: 'Make a good first weapon in Path of Exile 2 from orbs and Essences that drop while you play. '
+      + 'Which modifiers to look for, step by step.',
+  },
+];
+
+export const pageUrl = (p: Page): string => `https://poe2htc.com/${p.slug}`;

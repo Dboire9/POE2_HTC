@@ -596,7 +596,7 @@ Under **Options**, with three settings:
 |---|---|---|
 | **Quick** | a couple of seconds | Likeliest to come back asking for longer instead of an answer |
 | **Standard** | ~25 s on a big budgeted craft; a minute or two on the biggest crafts with Desecration | The default |
-| **Exhaustive** | minutes | For crafts nothing shorter can finish — every one measured settled inside five |
+| **Exhaustive** | minutes, over ten on the hardest | For crafts nothing shorter can finish |
 
 Effort is not about accuracy of the maths: every probability shown is exact at every setting. It is about
 whether the search finishes. A higher setting turns "at most" and "at least" into settled figures and finds

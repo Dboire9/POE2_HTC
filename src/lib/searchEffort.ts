@@ -154,7 +154,7 @@ export const EFFORT_PRESETS: readonly EffortPreset[] = [
   {
     id: 'exhaustive',
     label: 'Exhaustive',
-    hint: 'Minutes. For the crafts nothing shorter can finish — every one measured settled inside five.',
+    hint: 'Minutes, over ten on the hardest. For crafts nothing shorter can finish.',
     limits: {
       maxMillis: 900_000, withBonesMillis: 900_000, maxNodes: 4_000, maxSweeps: 20_000_000, solver: 'policy',
     },

@@ -5186,6 +5186,11 @@ entry; both gates passed — none lost its number, none got dearer):
 | A life and mana Belt | 1,625 → 1,546 | 4.8% | 1,677 → 1,546 | 7.8% |
 | the other six (Wand, caster Amulet, minion Amulet and Helmet, Sceptre, Boots) | identical | 0% | identical | 0% |
 
+**Re-timed 2026-12-23, idle machine, live sheet: all 15 exact.** The caster Helmet had grown to 16–18 s (70,331
+states; v1.3.0 already took 16.4 s), close enough to Standard's 15 s clock to run out on a slower computer. It lost
+its fourth modifier, Lightning Resistance: 2.9 s, 11,941 states. The next slowest are the caster Amulet
+(7.1 s) and the Body Armour (6.4 s). The filler move (TODO 40) is not the cause: 17.7 s without it, 18.2 s with.
+
 So nine of the fifteen are cheaper with their Essence, by 5–96% (the guide's figure; it was 72–94% on the
 four examples of 2026-11-13).
 

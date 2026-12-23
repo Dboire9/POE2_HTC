@@ -65,12 +65,12 @@ export const EXAMPLE_CRAFTS: readonly ExampleCraft[] = [
   },
   {
     name: 'An Energy Shield caster Helmet',
-    mods: 'Energy Shield, Mana, Critical Hit Chance, Lightning Resistance',
+    mods: 'Energy Shield, Mana, Critical Hit Chance',
     category: 'caster',
     build: 'Invoker',
     goal: goal('Helmets_int', [
       ['Helmets_int/LocalEnergyShieldPercent', 3], ['Helmets_int/IncreasedMana', 4],
-      ['Helmets_int/CriticalStrikeChance', 2], ['Helmets_int/LightningResistance', 5],
+      ['Helmets_int/CriticalStrikeChance', 2],
     ]),
   },
   {

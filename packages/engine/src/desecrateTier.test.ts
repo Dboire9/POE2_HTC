@@ -85,7 +85,6 @@ describe('one desecrated mod at a time, on a side with room too', () => {
 
 describe('what a bone placed is never marked by a Forgemark', () => {
   it('refuses the mark on it, and takes one on any other mod', () => {
-    // Four mods are needed to mark at all: three held, the bone's the fourth.
     const names = ['H1', 'H2', 'H3', 'N', 'T'];
     const four: PatchData = {
       ...data,
@@ -94,7 +93,7 @@ describe('what a bone placed is never marked by a Forgemark', () => {
     };
     const start: ItemState = {
       ...rare([{ modId: 'H1', tierName: 't0' }, { modId: 'H2', tierName: 't0' }]),
-      base: four.bases.get('Am')!, suffixes: [{ modId: 'H3', tierName: 't0' }],
+      level: 64, base: four.bases.get('Am')!, suffixes: [{ modId: 'H3', tierName: 't0' }],
     };
     const mark = (id: string) => evaluatePlanFrom(four, start, [
       { currency: 'desecrate', add: 'N' }, { currency: 'forgemark', marks: [id], adds: [{ modId: 'T' }] },

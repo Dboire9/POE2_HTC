@@ -49,4 +49,13 @@ export const PAGES: readonly Page[] = [
   },
 ];
 
+/**
+ * A page's address with the "/" a local preview needs: `vite preview` answers `/guide` with the home page, where the
+ * real host serves the page, so the links between the pages looked broken there (2026-12-23). Any other address as it is.
+ */
+export function previewAddress(url: string): string {
+  const [path, query] = url.split('?');
+  return PAGES.some((p) => path === `/${p.slug}`) ? `${path}/${query === undefined ? '' : `?${query}`}` : url;
+}
+
 export const pageUrl = (p: Page): string => `https://poe2htc.com/${p.slug}`;

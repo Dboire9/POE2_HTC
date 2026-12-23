@@ -431,7 +431,13 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   `FORGEMARK_BY_CATEGORY` is its own table and has NO fallback (the bone map's `?? 'rib'` is the trap it
   avoids). Raw Bloodstone (Jewels) is out: Jewels are not craftable bases here.
 - **Settled by the maintainer (2026-12-19), not stated by poe2db** — rulings, flagged as such:
-  - Rare items only, holding at least 4 modifiers. A mark holds its side's slot and counts as a modifier.
+  - Rare items only. A mark holds its side's slot. **No minimum number of modifiers** (2026-12-23): the app asked for
+    four until then, and no source does (poe2db, eight guides). Four is the Fracturing Orb's rule.
+  - **A basic Forgemark stops at item level 64** (`FORGEMARK_MAX_LEVEL`, 2026-12-23), as a Gnawed bone does; Greater
+    and Perfect have no limit. Six guides say so, one quoting the client data, and the maintainer agrees; poe2db's
+    item page shows no limit. The app had been spending basic ones at item level 82, so its costs read too low there: four-modifier
+    boots 228 → 266 ex, three at T1 3,452 → 3,639 (live sheet of that day). The costs measured below before this date
+    used them.
   - A desecrated modifier cannot be marked.
   - A revealed modifier lands on **either side** while that side has room (the Exalt's rule).
   - **No repeats**: never a family already on the item, never one another mark revealed. **The family of

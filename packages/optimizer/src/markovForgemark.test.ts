@@ -44,7 +44,7 @@ const tiered: TierTarget[] = [{ modId: 'A', minTierIndex: 1 }, { modId: 'B' }];
 /** Free slots, so revealed junk can stay: what makes a cheap reveal worth playing here. */
 const spare = { prefixes: 2, suffixes: 2 };
 const held: ItemState = {
-  base, level: 100, rarity: 'rare',
+  base, level: 64, rarity: 'rare',
   prefixes: [{ modId: 'J1', tierName: 'j1' }, { modId: 'J2', tierName: 'j2' }],
   suffixes: [{ modId: 'K1', tierName: 'k1' }, { modId: 'K2', tierName: 'k2' }],
 };
@@ -81,11 +81,11 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
 
   it('leaves a craft with no Forgemark price, or a base that takes none, exactly as it was', () => {
     const opts: MarkovOptions = { restartCost: 0.5, spare };
-    const off = markovFromItem(data, prices, whiteItem(base, 100), any, { ...opts, forgemarks: false });
-    const unpriced = markovFromItem(data, noForgemarks, whiteItem(base, 100), any, opts);
+    const off = markovFromItem(data, prices, whiteItem(base, 64), any, { ...opts, forgemarks: false });
+    const unpriced = markovFromItem(data, noForgemarks, whiteItem(base, 64), any, opts);
     expect(unpriced.expectedCost).toBe(off.expectedCost);
-    expect(latticeOf(whiteItem(base, 100), any, opts, noForgemarks).l.N)
-      .toBe(latticeOf(whiteItem(base, 100), any, { ...opts, forgemarks: false }).l.N);
+    expect(latticeOf(whiteItem(base, 64), any, opts, noForgemarks).l.N)
+      .toBe(latticeOf(whiteItem(base, 64), any, { ...opts, forgemarks: false }).l.N);
     // A category with no Forgemark material (a Tablet's): no material, no move, same lattice.
     const tablet: ItemBase = { ...base, category: 'Tablet' };
     const t = { ...data, bases: new Map([[tablet.id, tablet]]) };
@@ -112,7 +112,7 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
   });
 
   it('from white, a reveal that can brick is offered, and its brick leads only to starting over', () => {
-    const { p, l } = latticeOf(whiteItem(base, 100), tiered, { restartCost: 0.5, spare });
+    const { p, l } = latticeOf(whiteItem(base, 64), tiered, { restartCost: 0.5, spare });
     const brickIdx = l.idxOfState.get(BRICK_KEY);
     expect(brickIdx).toBeDefined();
     expect(forgemarkMoves(l).some(({ a }) => [...a.to].includes(brickIdx!))).toBe(true);
@@ -122,7 +122,7 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
   });
 
   it('never removes what a reveal fractured: every move from a forged item keeps its tag and its landed mods', () => {
-    const { p, l } = latticeOf(whiteItem(base, 100), any, { restartCost: 0.5, spare });
+    const { p, l } = latticeOf(whiteItem(base, 64), any, { restartCost: 0.5, spare });
     let forged = 0;
     for (let i = 0; i < l.N; i++) {
       const key = l.allStates[i]!;
@@ -172,15 +172,20 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
   });
 });
 
-describe('a Forgemark needs a Rare with at least four modifiers', () => {
-  it('is never offered on an item holding fewer', () => {
-    const three: ItemState = { ...held, suffixes: [held.suffixes[0]!] };
-    const { l } = latticeOf(three, any, { spare, tolerance: 1e-9, restartCost: 1 });
-    for (const { i } of forgemarkMoves(l)) {
+describe('what a Forgemark needs', () => {
+  it('a Rare with one modifier is enough', () => {
+    const two: ItemState = { ...held, prefixes: [], suffixes: [held.suffixes[0]!] };
+    const { l } = latticeOf(two, any, { spare, tolerance: 1e-9, restartCost: 1 });
+    const sizes = forgemarkMoves(l).map(({ i }) => {
       const s = decodeState(l.allStates[i]!);
-      const held4 = (s.present | s.blocked).toString(2).split('1').length - 1 + s.jp + s.js;
-      expect(held4).toBeGreaterThanOrEqual(4);
-    }
-    expect(forgemarkMoves(l).length).toBeGreaterThan(0); // some state with four is reached and offers it
+      return (s.present | s.blocked).toString(2).split('1').length - 1 + s.jp + s.js;
+    });
+    expect(Math.min(...sizes)).toBe(1);
+  });
+
+  it('a basic one is offered up to item level 64, and not above', () => {
+    const moves = (level: number): number => forgemarkMoves(latticeOf({ ...held, level }, any, { spare, tolerance: 1e-9, restartCost: 1 }).l).length;
+    expect(moves(64)).toBeGreaterThan(0);
+    expect(moves(65)).toBe(0);
   });
 });

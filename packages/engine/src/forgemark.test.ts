@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import type { ItemBase, ItemState, Mod, PatchData, PlacedMod } from './index.ts';
 import { evaluatePlanFrom, planStates } from './plan.ts';
-import { FORGEMARK_BY_CATEGORY, FORGEMARK_MIN_MODS, forgemarkMaterialFor, forgemarkProbability } from './probability.ts';
+import { FORGEMARK_BY_CATEGORY, forgemarkMaterialFor, forgemarkProbability } from './probability.ts';
 import { FORGEMARK_FLOOR } from './types.ts';
 import { loadPatch } from './loadPatch.ts';
 import { SHIPPED_PATCH_DIR } from './loadPatch.ts';
@@ -37,7 +37,7 @@ const data = withMods();
 
 const placed = (modId: string, extra: Partial<PlacedMod> = {}): PlacedMod => ({ modId, tierName: 't1', ...extra });
 const item = (prefixes: (string | PlacedMod)[], suffixes: (string | PlacedMod)[], rarity: ItemState['rarity'] = 'rare'): ItemState => ({
-  base, level: 100, rarity,
+  base, level: 64, rarity,
   prefixes: prefixes.map((p) => (typeof p === 'string' ? placed(p) : p)),
   suffixes: suffixes.map((p) => (typeof p === 'string' ? placed(p) : p)),
 });
@@ -110,8 +110,19 @@ describe('Forgemark — what it refuses', () => {
     }
   });
 
-  it(`needs at least ${FORGEMARK_MIN_MODS} modifiers`, () => {
-    expect(forgemarkProbability(data, item(['P1', 'P2'], ['S1']), ['P1'], [t('P3')])).toBe(0);
+  it('takes a Rare with a single modifier: no source asks for four (the maintainer, 2026-12-23)', () => {
+    expect(forgemarkProbability(data, item(['P1'], []), ['P1'], [t('P3')])).toBeGreaterThan(0);
+  });
+
+  it('a basic one stops at item level 64; Greater and Perfect go on', () => {
+    // P3 can roll at level 60, above every grade's floor.
+    const d = withMods([mod('P3', 'prefix', [tier('hi', 60, 200)])]);
+    const at = (level: number, currencyTier: 'base' | 'greater' | 'perfect') =>
+      forgemarkProbability(d, { ...four, level }, ['P1'], [t('P3')], { currencyTier });
+    expect(at(64, 'base')).toBeGreaterThan(0);
+    expect(at(65, 'base')).toBe(0);
+    expect(at(65, 'greater')).toBeGreaterThan(0);
+    expect(at(100, 'perfect')).toBeGreaterThan(0);
   });
 
   it('refuses an item already holding a fractured mod', () => {
@@ -201,7 +212,7 @@ describe('FORGEMARK_BY_CATEGORY — which material each shipped base takes', () 
 describe('forgemarkProbability — matches Monte-Carlo on a shipped Ring', () => {
   const shipped = loadPatch(SHIPPED_PATCH_DIR);
   const rings = shipped.bases.get('Rings')!;
-  const LEVEL = 82;
+  const LEVEL = 64; // the highest a basic Forgemark works on
   const pre = rings.pools.normal.prefixes.filter((id) => modTierWeight(shipped.mods.get(id)!, 0, LEVEL, 0) > 0);
   const suf = rings.pools.normal.suffixes.filter((id) => modTierWeight(shipped.mods.get(id)!, 0, LEVEL, 0) > 0);
   const top = (ids: string[]) => ids.slice().sort((a, b) =>

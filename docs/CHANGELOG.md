@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   trading](https://poe2htc.com/first-weapon). Their examples open in the calculator with one click, and their orb
   prices follow the market.
 
+### Fixed
+
+- **Forgemarks above item level 64.** A basic Forgemark only works up to item level 64, and the site was using them on
+  higher items. Some crafts were shown **too cheap** there, by up to about 14% on the ones measured: check yours again.
+- **Forgemarks on any Rare.** The site asked for at least 4 modifiers. A Rare is enough.
+
 ## [1.4.0] - 2026-12-23
 
 Everything since 1.3.0 (2026-12-21): the screens reworked, the price of every currency with room for your own, and the

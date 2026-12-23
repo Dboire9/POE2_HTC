@@ -13,8 +13,8 @@ const eng = { data, prices: { ...base, forgemarks: { iron: 1.5, iron_greater: 40
 const MANA = 'Wands/MAXIMUM_MANA';
 const INT = 'Wands/INTELLIGENCE';
 const SPELL = 'Wands/INCREASED_SPELL_DAMAGE';
-const rare = (prefixes: string[], suffixes: string[]): ExistingItem => ({
-  baseId: 'Wands', level: 82, rarity: 'rare',
+const rare = (prefixes: string[], suffixes: string[], level = 64): ExistingItem => ({
+  baseId: 'Wands', level, rarity: 'rare',
   prefixes: prefixes.map((modId) => ({ modId, tierDisplay: 1 })),
   suffixes: suffixes.map((modId) => ({ modId, tierDisplay: 1 })),
 });
@@ -38,11 +38,18 @@ describe('Quick odds — Forgemark rows', () => {
   });
 
   it('says why when the item cannot take one', () => {
-    const acts = currencyActions(eng, rare([MANA], [INT]), { addModId: SPELL, removeModId: MANA });
-    const rows = acts.filter((a) => a.currency === 'forgemark');
+    const item = rare([MANA], [INT]);
+    const locked = { ...item, suffixes: [{ ...item.suffixes[0]!, fractured: true }] };
+    const rows = currencyActions(eng, locked, { addModId: SPELL, removeModId: MANA }).filter((a) => a.currency === 'forgemark');
     expect(rows).toHaveLength(1);
     expect(rows[0]!.feasible).toBe(false);
-    expect(rows[0]!.reason).toBe('a Forgemark needs at least 4 modifiers on the item');
+    expect(rows[0]!.reason).toBe('the item already holds a fractured mod');
+  });
+
+  it('above item level 64 the basic one says so, and the Greater one still works', () => {
+    const rows = currencyActions(eng, rare([MANA], [INT], 65), { addModId: SPELL, removeModId: MANA }).filter((a) => a.currency === 'forgemark');
+    expect(rows.map((r) => [r.label, r.feasible])).toEqual([['Crimson Iron', false], ['Sanguine Iron', true]]);
+    expect(rows[0]!.reason).toBe('a basic Forgemark works up to item level 64');
   });
 
   it('shows none where the sheet prices none', () => {

@@ -5,6 +5,7 @@
 ## The rules
 
 - The item must be **Rare**.
+- Desecrated modifiers only appear on items of **item level 65 or more**.
 - You must take one of the three, even if all of them are bad.
 - A bone can also offer ordinary modifiers.
 - An item that already has a modifier from a bone can't be desecrated again. Remove that modifier first.
@@ -20,7 +21,7 @@
 
 There are two other grades:
 
-- **Gnawed** bones only work on items up to item level 64.
+- **Gnawed** bones only work on items up to item level 64, so they never give a desecrated modifier.
 - **Ancient** bones never offer a modifier below level 40. An [Ancient Jawbone](https://poe2db.tw/us/Ancient_Jawbone) costs {{bones.jawbone_ancient}}.
 
 ## Which omen?

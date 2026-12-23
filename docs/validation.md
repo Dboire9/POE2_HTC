@@ -6109,6 +6109,22 @@ stopped asking for two crafted modifiers at once, which moved no craft it compar
 Solved on the code either side of the bone fix, 57 random crafts of 2 to 4 targets moved by 0.5% at most and 18 held ones by 1.3% at
 most, so a night may well not meet such a fault: that is what the nights after it are for.
 
+## Basic Forgemarks stop at item level 64 (2026-12-23)
+
+The engine offered basic Forgemarks at any item level and asked for four modifiers. Both were wrong (engineering-notes, "Forgemarks").
+Energy Shield boots, white bases at 1 ex, live sheet of 2026-12-23 15:02 UTC, all solves `exact` (`scripts/page-costs.mts`):
+
+| Craft | Before | After |
+|---|---|---|
+| Level 82: 30% Movement Speed, Life T3, Fire T3, Cold T3 | 228 | 266 |
+| Level 82: 30% Movement Speed, Life T2, Fire T2 | 909 | 941 |
+| Level 82: 35% Movement Speed, Life T1, Fire T1 | 3,452 | 3,639 |
+
+Crafts of one to three modifiers at the lower tiers did not move. With the rule in place, Forgemarks bring the level 82 four-modifier
+boots nothing (266 with and without), and take the item level 64 ones (25% Movement Speed, the rest the same) from 683 to 602.
+
+Costs in this file measured with basic Forgemarks above item level 64 before this date, the Belt figure of 2026-12-20 among them, read low.
+
 ## An Essence that only fills a free position (2026-12-22)
 
 TODO 40. White item, item level 82, the item must end as a Rare, frozen sheet, exact solves. Time is the median of three

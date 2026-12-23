@@ -311,14 +311,14 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
         .map((modId) => ({ modId, minTierIndex: k % 2 ? tierIdx(modId) : 0 }));
       const tier = pick(['base', 'greater', 'perfect'] as const);
       const f = targets.flatMap((t) => R.fams(raw.mods.get(t.modId)!));
-      const ok = R.FORGEMARK_BASES.has(base.category) && item.rarity === 'rare' && all.length >= 4
+      const ok = R.FORGEMARK_BASES.has(base.category) && item.rarity === 'rare' && (tier !== 'base' || item.level <= 64)
         && !all.some((p) => p.fractured) && !marks.some((p) => R.carved(raw, p)) && new Set(f).size === f.length;
       const floor = { base: 0, greater: 35, perfect: 50 }[tier];
       check('forgemark', { currency: 'forgemark', marks: marks.map((p) => p.modId), adds: targets, tier },
         ok ? R.multi(raw, cur, targets, marks.length, floor) : 0);
     }
     // One mark: every outcome of the reveal, summed.
-    if (R.FORGEMARK_BASES.has(base.category) && item.rarity === 'rare' && all.length >= 4 && !all.some((p) => p.fractured)) {
+    if (R.FORGEMARK_BASES.has(base.category) && item.rarity === 'rare' && item.level <= 64 && !all.some((p) => p.fractured)) {
       const p = all.find((x) => !R.carved(raw, x));
       if (p) sumTo1('forgemark', normalIds.map((id) => stepProbability(data, state, { currency: 'forgemark', marks: [p.modId], adds: [{ modId: id }] })));
     }

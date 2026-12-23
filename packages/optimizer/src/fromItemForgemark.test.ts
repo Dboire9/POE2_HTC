@@ -36,7 +36,7 @@ const prices: Prices = {
 };
 const noForgemarks: Prices = { currency: prices.currency, omens: {} };
 const rare = (pre: string[], suf: string[], base: ItemBase = ringBase): ItemState => ({
-  base, level: 100, rarity: 'rare',
+  base, level: 64, rarity: 'rare',
   prefixes: pre.map((modId) => ({ modId, tierName: modId.toLowerCase() })),
   suffixes: suf.map((modId) => ({ modId, tierName: modId.toLowerCase() })),
 });

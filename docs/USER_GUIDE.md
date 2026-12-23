@@ -973,10 +973,12 @@ modifier is **fractured**, locked on the item for good.
 
 Greater and Perfect raise the minimum modifier level to 35 and 50, as the orbs do.
 
+A **basic** Forgemark works on items up to item level 64. Greater and Perfect ones have no limit.
+
 **The rules the app plays by.** poe2db states two of them: an item that already holds a fractured
 modifier cannot be Forgemarked, and what is revealed is fractured. The rest are the maintainer's
 reading, not yet confirmed in game:
-- the item must be Rare with at least 4 modifiers;
+- the item must be Rare (guides agree, and give the level limit above too);
 - a desecrated modifier cannot be marked;
 - a revealed modifier lands on either side with room;
 - it never repeats a family still on the item, but it can bring back the family of the modifier it replaced.

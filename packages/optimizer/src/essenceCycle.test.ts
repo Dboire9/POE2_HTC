@@ -117,7 +117,7 @@ describe('a Forgemark sets the loop up: two marks on one side', () => {
     return [id, weight === undefined ? m : { ...m, tiers: m.tiers.map((t) => ({ ...t, weight })) }];
   })) };
   const unforged: ItemState = {
-    ...start, prefixes: [{ modId: 'L', tierName: 'l1' }, { modId: 'M', tierName: 'm1' }, { modId: 'F1', tierName: 'f1' }],
+    ...start, level: 64, prefixes: [{ modId: 'L', tierName: 'l1' }, { modId: 'M', tierName: 'm1' }, { modId: 'F1', tierName: 'f1' }],
   };
   const gold: Prices = { ...prices, forgemarks: { gold: 20 } };
   // Spirit at any tier: a held item is never offered a reveal that could fracture it below the tier asked.

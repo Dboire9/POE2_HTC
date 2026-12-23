@@ -35,11 +35,8 @@ import { actionCostOf, allowsAction, createActionSpace, pricedStepOf } from './m
 import type { Dist, ForgeTag, McState, McTarget, SideIndex, StateKey } from './markovState.ts';
 import {
   BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, addTo, bit, decodeState, encodeState, flaggedTarget, forgedKey,
-  has, popcount, prefUsed, representative, sufUsed,
+  has, popcount, representative,
 } from './markovState.ts';
-
-/** The fewest mods an item may hold to take a Forgemark (the marks count) — `FORGEMARK_MIN_MODS` in the engine. */
-const MIN_MODS = 4;
 
 /** At most this many marks per move: a pruning, not a rule (the game takes any number). See `loopSides`. */
 export const FORGEMARK_MAX_MARKS = 1;
@@ -155,7 +152,6 @@ export function createForgemark(params: ForgemarkParams): {
 
   const forgemarkActions = (s: McState): ActionDef[] => {
     if (s.rarity !== 'rare' || s.forge !== undefined || grades.length === 0) return [];
-    if (prefUsed(s, side) + sufUsed(s, side) < MIN_MODS) return [];
     // A bone-placed junk mod is never marked: the maintainer's "a desecrated mod can't be marked".
     const maxA = s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0);
     const maxB = s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0);

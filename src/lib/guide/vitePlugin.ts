@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { guideHtml } from './guideHtml.ts';
 import { fillPrices, type PageSheet } from './pagePrices.ts';
-import { PAGES } from './pages.ts';
+import { PAGES, previewAddress } from './pages.ts';
 import { parseGuide } from './parseGuide.ts';
 
 /**
@@ -39,6 +39,12 @@ export function userGuidePlugin(root: string): Plugin {
       // So `npm run dev` reloads the page when the guide is edited.
       this.addWatchFile(file);
       return `export default ${JSON.stringify(parseGuide(readFileSync(file, 'utf8')))}`;
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url !== undefined) req.url = previewAddress(req.url);
+        next();
+      });
     },
     // The guide and the short pages, each at an address of its own (pages.ts). Vercel serves a folder's index.html at
     // its bare path.

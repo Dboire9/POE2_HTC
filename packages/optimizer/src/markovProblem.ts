@@ -3,6 +3,7 @@
 // single state exists. Split out of markovFromItem.ts unchanged (2026-11-12); see that file's header.
 
 import type { ItemBase, ItemState, PatchData } from '../../engine/src/types.ts';
+import { FORGEMARK_MAX_LEVEL } from '../../engine/src/types.ts';
 import { excluded, familiesOf, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
 import { carvedInReach, essenceRivals, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
@@ -172,11 +173,11 @@ export function resolveProblem(
   // …and never with a locked bone-placed mod on board (above): the craft then runs without bones.
   const desecratable = bones !== undefined && lockedCarved === undefined;
   // Is a Forgemark in play (markovForgemark.ts): the base takes one (Iron, Hide or Gold), the sheet prices
-  // a grade the player has, and the item holds no fractured mod — a Forgemark refuses one, and a held one
+  // a grade the player has and the item's level allows, and the item holds no fractured mod — a Forgemark refuses one, and a held one
   // is never removed. Absent, the lattice is exactly what it was.
   const forgemarkGrades = opts.forgemarks === false || fracturedIds.size > 0
     || forgemarkMaterialFor(start.base.category) === undefined ? []
-    : FORGEMARK_GRADES.filter((g) => prices.currency[g.key] !== undefined && !opts.policy?.excluded.has(g.key))
+    : FORGEMARK_GRADES.filter((g) => start.level <= FORGEMARK_MAX_LEVEL[g.strength] && prices.currency[g.key] !== undefined && !opts.policy?.excluded.has(g.key))
       .map((g) => g.strength);
   /*
    * ESSENCE TWINS are offered, not asked for (essenceTwins.ts). Each costs a position, and a craft whose

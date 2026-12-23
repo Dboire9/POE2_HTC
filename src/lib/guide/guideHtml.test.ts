@@ -4,7 +4,7 @@ import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../../packages/engine/sr
 import { decodeWorkspace } from '../workspace.ts';
 import { guideHtml } from './guideHtml.ts';
 import { fillPrices, priceTokens, type PageSheet } from './pagePrices.ts';
-import { GUIDE, PAGES, pageUrl } from './pages.ts';
+import { GUIDE, PAGES, pageUrl, previewAddress } from './pages.ts';
 import { parseGuide } from './parseGuide.ts';
 
 const css = readFileSync('src/index.css', 'utf8');
@@ -123,4 +123,9 @@ describe('the HTML', () => {
     expect(docOf(GUIDE).querySelector('style')?.textContent).toMatch(/:root\s*\{[^}]*--primary: [\d. %]+;/);
     expect(() => guideHtml([], 'body{}', GUIDE)).toThrow(/:root/);
   });
+});
+
+it('a local preview finds a page at the address its links use', () => {
+  expect(PAGES.map((p) => previewAddress(`/${p.slug}`))).toEqual(PAGES.map((p) => `/${p.slug}/`));
+  expect(['/guide?a=1', '/guide/', '/', '/?s=x', '/static/a.js'].map(previewAddress)).toEqual(['/guide/?a=1', '/guide/', '/', '/?s=x', '/static/a.js']);
 });

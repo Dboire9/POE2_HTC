@@ -1,5 +1,5 @@
 import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './types.ts';
-import { CURRENCY_FLOOR, FORGEMARK_FLOOR, TABLET_CATEGORY } from './types.ts';
+import { CURRENCY_FLOOR, FORGEMARK_FLOOR, FORGEMARK_MAX_LEVEL, TABLET_CATEGORY } from './types.ts';
 import { CRAFTED_SOURCES, familiesOf, familyAvailable, itemFamilies, modTierWeight, poolTotalWeight, resolveMod } from './pool.ts';
 import { limitsOf, prefixCount, prefixesFull, suffixCount, suffixesFull, whiteItem } from './item.ts';
 
@@ -499,9 +499,6 @@ export function greaterExaltProbability(
   });
 }
 
-/** Fewest modifiers an item must hold to take a Forgemark (the maintainer, 2026-12-19). A mark counts as one. */
-export const FORGEMARK_MIN_MODS = 4;
-
 /**
  * Forgemarks (Conquerors of Wraeclast): mark `marks` — modifiers on the item, chosen by the player — then
  * reveal them all at once. Returns P(every one of `targets` is among what the reveal rolls, each at or
@@ -515,18 +512,18 @@ export const FORGEMARK_MIN_MODS = 4;
  *
  * What it reveals is fractured — `applyStep` (plan.ts) leaves it so; the odds do not depend on that.
  *
- * 0 for whatever the game or the rulings refuse: a base no Forgemark fits, an item that is not Rare, holds
- * fewer than `FORGEMARK_MIN_MODS` modifiers or already a fractured one, a mark that is not on the item, is
- * named twice or is desecrated. A THROWAWAY can be marked: it leaves the item before the reveal, so its
+ * 0 for whatever the game or the rulings refuse: a base no Forgemark fits, an item that is not Rare, is
+ * above the grade's item level (`FORGEMARK_MAX_LEVEL`) or already holds a fractured mod, a mark that is not on the
+ * item, is named twice or is desecrated. A THROWAWAY can be marked: it leaves the item before the reveal, so its
  * unknown family never enters the draw.
  */
 export function forgemarkProbability(
   data: PatchData, item: ItemState, marks: readonly string[], targets: readonly DrawTarget[], opts: CurrencyOptions = {},
 ): number {
   if (forgemarkMaterialFor(item.base.category) === undefined) return 0;
-  if (item.rarity !== 'rare') return 0;
+  if (item.rarity !== 'rare' || item.level > FORGEMARK_MAX_LEVEL[opts.currencyTier ?? 'base']) return 0;
   const placed = [...item.prefixes, ...item.suffixes];
-  if (placed.length < FORGEMARK_MIN_MODS || placed.some((p) => p.fractured === true)) return 0;
+  if (placed.some((p) => p.fractured === true)) return 0;
   if (marks.length === 0 || new Set(marks).size !== marks.length) return 0;
   for (const id of marks) {
     const p = placed.find((x) => x.modId === id);

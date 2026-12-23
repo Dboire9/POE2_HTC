@@ -10,15 +10,15 @@ Here is one real example: Energy Shield boots ([every modifier they can roll](ht
 |---|---|---|
 | 30% Movement Speed and 31–35% Fire Resistance, on a Magic item | 17 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJGaXJlUmVzaXN0YW5jZSIsM11dLCJmIjpbXSwicCI6W10sImJnIjoiIiwiYmMiOiIxIn0sImkiOnsiYiI6IiIsImx2Ijo4MiwiciI6InIiLCJweCI6W10sInN4IjpbXSwic20iOiJwIiwidCI6W119fQ) |
 | The same, plus 100–119 Life | 43 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
-| The same, plus 31–35% Cold Resistance | 228 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXSxbIkNvbGRSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| The same, plus 31–35% Cold Resistance | 266 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXSxbIkNvbGRSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
 
 ## One tier higher can cost 20 times more
 
 | Movement Speed / Life / Fire Resistance | Average cost | Try it |
 |---|---|---|
 | 30% / 100–119 / 31–35% | 43 ex | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwzXSxbIkZpcmVSZXNpc3RhbmNlIiwzXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
-| 30% / 120–139 / 36–40% | 909 ex (about 3 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwyXSxbIkZpcmVSZXNpc3RhbmNlIiwyXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
-| 35% / 140–159 / 41–45% | 3,452 ex (about 12 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMV0sWyJJbmNyZWFzZWRMaWZlIiwxXSxbIkZpcmVSZXNpc3RhbmNlIiwxXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| 30% / 120–139 / 36–40% | 941 ex (about 3 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMl0sWyJJbmNyZWFzZWRMaWZlIiwyXSxbIkZpcmVSZXNpc3RhbmNlIiwyXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
+| 35% / 140–159 / 41–45% | 3,639 ex (about 12 div) | [Open this craft](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IkJvb3RzX2ludCIsImx2Ijo4MiwidCI6W1siTW92ZW1lbnRWZWxvY2l0eSIsMV0sWyJJbmNyZWFzZWRMaWZlIiwxXSxbIkZpcmVSZXNpc3RhbmNlIiwxXV0sImYiOltdLCJwIjpbXSwiYmciOiIiLCJiYyI6IjEifSwiaSI6eyJiIjoiIiwibHYiOjgyLCJyIjoiciIsInB4IjpbXSwic3giOltdLCJzbSI6InAiLCJ0IjpbXX19) |
 
 The first row is cheap because a Greater Essence guarantees [that Life](https://poe2db.tw/us/Greater_Essence_of_the_Body) or [that Fire Resistance](https://poe2db.tw/us/Greater_Essence_of_Insulation). No Essence gives the next tier on boots, so you have to roll it.
 

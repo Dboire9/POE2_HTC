@@ -243,5 +243,11 @@ export const CURRENCY_FLOOR: Record<StrengthCurrency, Record<CurrencyTier, numbe
  */
 export const FORGEMARK_FLOOR: Record<CurrencyTier, number> = { base: 0, greater: 35, perfect: 50 };
 
+/**
+ * The highest item level a Forgemark's grade works on. The basic one stops at 64, as a Gnawed bone does; Greater and
+ * Perfect have no limit (the maintainer, 2026-12-23, with six guides; poe2db's item page does not show it).
+ */
+export const FORGEMARK_MAX_LEVEL: Record<CurrencyTier, number> = { base: 64, greater: Infinity, perfect: Infinity };
+
 /** Which Forgemark material a base takes — Iron, Hide or Gold (`FORGEMARK_BY_CATEGORY`, probability.ts). */
 export type ForgemarkMaterial = 'iron' | 'hide' | 'gold';

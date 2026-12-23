@@ -5,7 +5,8 @@ import { modWords } from './modWords.ts';
 import type { ItemState, Mod, PatchData } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import { stepProbability } from '../../packages/engine/src/plan.ts';
-import { FORGEMARK_MIN_MODS, forgemarkMaterialFor } from '../../packages/engine/src/probability.ts';
+import { FORGEMARK_MAX_LEVEL } from '../../packages/engine/src/types.ts';
+import { forgemarkMaterialFor } from '../../packages/engine/src/probability.ts';
 import { currencyKey, type Prices } from '../../packages/optimizer/src/cost.ts';
 import { addBlockedReason, forgemarkName } from './engineMap.ts';
 
@@ -37,11 +38,11 @@ export function forgemarkRows(
   const markedMod = data.mods.get(remove);
   const why = (): string => {
     if (state.rarity !== 'rare') return 'a Forgemark needs a Rare item';
-    if (placed.length < FORGEMARK_MIN_MODS) return `a Forgemark needs at least ${FORGEMARK_MIN_MODS} modifiers on the item`;
     if (placed.some((p) => p.fractured === true)) return 'the item already holds a fractured mod';
     if (marked === undefined) return `${text(remove)} isn’t on the item`;
     if (marked.desecrated === true || markedMod?.source === 'desecrated') return 'a desecrated mod can’t be marked';
     if (add.source !== 'normal') return 'a reveal only rolls ordinary modifiers';
+    if (state.level > FORGEMARK_MAX_LEVEL.base) return `a basic Forgemark works up to item level ${FORGEMARK_MAX_LEVEL.base}`;
     return addBlockedReason(data, state, add);
   };
   const detail = `marks ${text(remove)}; the reveal aims for ${text(add.id)}, fractured`;

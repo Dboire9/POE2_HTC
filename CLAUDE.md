@@ -49,6 +49,8 @@ code is one function, `api/feedback.ts`.
 - `npm run dev` · `npm run build` (the static site, into `dist/`) · `npm run preview`
 - `npm run update-data` (game data, via `tools/refresh/run.sh`) · `npm run update-prices` (poe.ninja)
 - `npm run test:engine` / `npm run test:optimizer` — scoped test runs.
+- `npm run random-crafts -- --seed 20261224 --count 60` — random crafts solved, played out and compared; `--only 17`
+  runs one again. `random-crafts.yml` does 300 every night.
 
 ## Verify — every step, by exit code
 
@@ -68,6 +70,10 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   `npx playwright install chromium` once). If it was skipped, say so.
 - Some solve tests take minutes on a loaded machine (their timeouts are 300 s): a timeout there is load
   until a re-run says otherwise.
+- CI runs the same steps side by side, the unit tests in four parts. "Type-check, test, build" is the job that waits
+  for the others: it appears last, so its absence means "still running".
+- A red "Random crafts" night is a cost that may be wrong: play it again with its seed and number, on its commit.
+  Never widen the limits in `randomCrafts.ts` to turn it green.
 - Visual checks happen in the maintainer's browser (the beta preview sits behind Vercel's login): say
   what changed on screen instead of claiming a visual pass.
 

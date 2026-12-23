@@ -1,0 +1,77 @@
+name: Random crafts
+
+# Every night: solve a few hundred crafts nobody chose, play each plan out on real items, and go red when the cost
+# shown is not what playing costs (`src/test/randomCrafts.ts`). GitHub emails a failed scheduled run. It is no part of
+# a push's checks: it takes minutes, and a craft it finds was wrong before that push too.
+#
+# The night's date is the seed, so each night draws new crafts and any one of them can be played again:
+#   npm run random-crafts -- --seed 20261224 --only 17      (on the commit the run names; prices move hourly)
+
+on:
+  schedule:
+    # Off the hour: the price bot runs on it, and GitHub starts jobs queued at minute 0 late.
+    - cron: '37 2 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Which crafts to draw (blank = today, as 20261224)'
+        required: false
+        type: string
+      count:
+        description: 'How many crafts (blank = 300)'
+        required: false
+        type: string
+
+concurrency:
+  group: random-crafts
+  cancel-in-progress: false
+
+jobs:
+  # One seed for every part: parts started either side of midnight would otherwise draw from two nights.
+  seed:
+    name: Tonight's crafts
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      seed: ${{ steps.pick.outputs.seed }}
+      count: ${{ steps.pick.outputs.count }}
+    steps:
+      - id: pick
+        env:
+          SEED: ${{ inputs.seed }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          seed="${SEED:-$(date -u +%Y%m%d)}"; count="${COUNT:-300}"
+          [[ "$seed" =~ ^[0-9]{1,9}$ && "$count" =~ ^[0-9]{1,4}$ ]] || { echo "::error::seed and count are whole numbers"; exit 1; }
+          echo "seed=$seed" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+  play:
+    name: Part ${{ matrix.part }} of 4
+    needs: seed
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Solve and play
+        env:
+          SEED: ${{ needs.seed.outputs.seed }}
+          COUNT: ${{ needs.seed.outputs.count }}
+          PART: ${{ matrix.part }}
+        run: npm run random-crafts -- --seed "$SEED" --count "$COUNT" --shard "$PART/4"

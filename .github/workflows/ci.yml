@@ -5,14 +5,16 @@ on:
     branches: [ beta, main ]
   pull_request:
 
+# Side by side, because the unit tests are three quarters of the wait: they solve real crafts, and on one machine
+# they took five and a half minutes of seven (2026-12-23). Every test still runs on every push; only the machine it runs on changes.
 jobs:
-  verify:
-    name: Type-check, test, build
+  checks:
+    name: Types, lint, build, browser
     runs-on: ubuntu-latest
 
     # Declared rather than inherited. With no `permissions:` block a workflow gets the repository
     # default, which is often read-write — so a job that only ever reads the tree would be handed a
-    # token that can push to it. This one type-checks, tests and builds; reading is all it needs.
+    # token that can push to it. These type-check, test and build; reading is all they need.
     permissions:
       contents: read
 
@@ -44,9 +46,6 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm test -- --run
-
       - name: Build frontend
         run: npm run build
 
@@ -67,3 +66,48 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  unit:
+    name: Unit tests ${{ matrix.part }} of 4
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      # A failure in one part must not hide what the others would have said.
+      fail-fast: false
+      matrix:
+        # `--shard` below must divide by the number of parts listed here, or some test files run nowhere
+        # (`deployConfig.test.ts` pins it).
+        part: [1, 2, 3, 4]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test -- --run --shard=${{ matrix.part }}/4
+
+  # The one name the rules of `main` and anyone reading a commit look for. Green only when every job above is:
+  # `always()` because a job whose needs failed is otherwise SKIPPED, and GitHub counts a skipped check as passed.
+  verify:
+    name: Type-check, test, build
+    needs: [checks, unit]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Every part passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          UNIT: ${{ needs.unit.result }}
+        run: |
+          echo "types, lint, build, browser: $CHECKS; unit tests: $UNIT"
+          [ "$CHECKS" = success ] && [ "$UNIT" = success ]

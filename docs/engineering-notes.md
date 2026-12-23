@@ -2155,6 +2155,32 @@ is under Data pipeline and what ships.
   first run. `ORACLE_ITEMS` and `ORACLE_SEED` widen it. A new rule goes in both files, from its source each time,
   never copied from one to the other.
 
+- **Random crafts, every night** (2026-12-23, `src/test/randomCrafts.ts`, `scripts/random-crafts.mts`,
+  `random-crafts.yml`). Every other test asks about a craft somebody chose; the bone bug sat in a Staff nobody had,
+  with the whole suite green. The night draws 300 crafts from the shipped data (white bases and held items, a fractured
+  modifier, Essences, a free slot, a base cost, ending Magic), solves each as the site does, plays the plan and
+  compares. The seed is the date, so a flagged craft can be played again on the same commit.
+  - **Two plays, judged on the second.** A gap past 3% and 3 standard errors, or a play too rough to say anything
+    (standard error over 1.5% of the cost), earns a longer play on other dice. It is reported past 4.5% and 4 standard
+    errors. Counting the first play would lean the verdict its way: it is what drew attention to the craft.
+  - **Where the line sits is measured.** The first one was 6%, and it let the bone bug through: on the code from before
+    that fix, one random craft of 63 (a held Wand) was +5.0%, six standard errors out. Today that Wand is +0.9%, and
+    no craft of 85 was past 2.5%. The solver's own averages cost 1 to 4% on hard crafts, so a line under 4% would be red
+    every night.
+  - **Half are held items**, with more targets and a one-minute clock. A wrong odd is paid on every loop of an item that
+    cannot be restarted, and hardly shows from white. **A quiet night is no proof**: one craft in 63 is rare, and new
+    seeds every night are the point.
+  - **What it cannot see**: a wrong game rule. The replay shares the engine's pool code, so both sides agree on it
+    (`ruleOracle.test.ts` is the check for that). It also skips crafts with no plan, out of time or too long to play,
+    and fails if fewer than a third could be compared, so a night that proves nothing is not green.
+  - It is no part of a push's checks: it takes minutes, and what it finds was wrong before that push. A scheduled
+    workflow runs only from `main`.
+
+- **CI in parallel** (2026-12-23). The unit tests were 334 s of a 7.5-minute run, so they run in four parts by file
+  (`--shard`) beside the rest. The job named "Type-check, test, build" only waits for the others: that name is the one
+  `main`'s rules may ask for, and it needs `always()` because GitHub counts a skipped check as passed.
+  `deployConfig.test.ts` pins that the parts add up. The price bot still runs the whole suite in one go.
+
 - Optimizer self-check: 100k MC runs of recommended plan match analytic success % / cost within tolerance.
 
 - Cross-validate vs craftofexile.com/?game=poe2; log divergences in `docs/validation.md`.

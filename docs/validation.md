@@ -6089,6 +6089,26 @@ Gap = replay − shown cost.
 Seed 1 reads low on the Ring: 10,000 crafts on seeds 2, 3 and 4 give −0.4, −0.5 and −1.8%. What is left is a cost
 shown one or two percent high, never low. Without bones the Ring agrees with its replay (+0.1%).
 
+## Random crafts against their replay (2026-12-23)
+
+`npm run random-crafts`, shipped data and that day's prices, each craft solved and played as the site does. Gap = replay − shown cost.
+
+| Draw | Crafts | Compared | Off | Largest gaps | Average gap |
+|---|---|---|---|---|---|
+| First draw (mostly from white), seed 20261223 | 75 | 47 | 0 | −2.2%, +2.5% | +0.1% |
+| The same draw on the code before the bone fix | 90 | 63 | **1** | −2.2%, +5.0% | +0.1% |
+| Shipped draw (half held items), seed 5 | 25 | 22 | 0 | −2.0%, +2.3% | −0.1% |
+| Shipped draw, seed 6 | 24 | 16 | 0 | −0.7%, +1.7% | 0.0% |
+| The Staff of the bone section above, before the bone fix | 1 | 1 | **1** | +10.4% ± 0.9 | |
+| The same Staff, today | 1 | 1 | 0 | +1.7% ± 1.9 | |
+
+"Off" is past 4.5% and 4 standard errors on a second play. The one random craft it caught is a Wand held with all Spell Skills T1
+on it: +5.0% ± 0.8 before the fix, and +1.1, +0.4 and +1.1% (± 0.45) on three seeds today. The shipped draw later
+stopped asking for two crafted modifiers at once, which moved no craft it compared.
+
+Solved on the code either side of the bone fix, 57 random crafts of 2 to 4 targets moved by 0.5% at most and 18 held ones by 1.3% at
+most, so a night may well not meet such a fault: that is what the nights after it are for.
+
 ## An Essence that only fills a free position (2026-12-22)
 
 TODO 40. White item, item level 82, the item must end as a Rare, frozen sheet, exact solves. Time is the median of three

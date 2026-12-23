@@ -265,6 +265,34 @@ function describePrStep(wf: string): void {
   });
 }
 
+/** The unit tests run in parts on several machines (2026-12-23). A part nobody runs is tests nobody runs, in silence. */
+describe('the split checks still run everything', () => {
+  const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
+  const nightly = readFileSync('.github/workflows/random-crafts.yml', 'utf8');
+  const partsOf = (wf: string): number[] => (/part: \[([\d, ]+)\]/.exec(wf)?.[1] ?? '').split(',').map(Number);
+
+  it('divides by as many parts as it starts, counted from 1', () => {
+    for (const [wf, by] of [[ci, /--shard=\$\{\{ matrix\.part \}\}\/(\d+)/], [nightly, /--shard "\$PART\/(\d+)"/]] as const) {
+      const of = Number(by.exec(wf)?.[1]);
+      expect(partsOf(wf)).toEqual(Array.from({ length: of }, (_, i) => i + 1));
+    }
+  });
+
+  // GitHub counts a SKIPPED required check as passed, and a job is skipped when one it needs fails.
+  it('keeps the one check `main` waits for, red unless every part is green', () => {
+    const verify = ci.slice(ci.indexOf('  verify:'));
+    expect(verify).toMatch(/name: Type-check, test, build\n/);
+    expect(verify).toMatch(/needs: \[checks, unit\]\n\s+if: always\(\)/);
+    const script = /run: \|\n([\s\S]*)$/.exec(verify)![1]!;
+    const exits = (CHECKS: string, UNIT: string): number | null =>
+      spawnSync('bash', ['-e', '-c', script], { env: { PATH: process.env.PATH ?? '', CHECKS, UNIT } }).status;
+    expect(exits('success', 'success')).toBe(0);
+    for (const [c, u] of [['failure', 'success'], ['success', 'failure'], ['success', 'cancelled'], ['skipped', 'success']] as const) {
+      expect(exits(c, u)).not.toBe(0);
+    }
+  });
+});
+
 /**
  * The price bot merges to `main` on its own, hourly, with nobody watching — so its
  * safeguards are the ones least likely to be noticed when they stop working, and nothing else in the

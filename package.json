@@ -26,6 +26,7 @@
     "test:engine": "vitest run packages/engine",
     "update-data": "bash tools/refresh/run.sh",
     "update-prices": "node tools/refresh/prices.mjs",
+    "random-crafts": "esbuild scripts/random-crafts.mts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/random-crafts/run.mjs && node node_modules/.cache/random-crafts/run.mjs",
     "og": "npx tsx scripts/og.mts"
   },
   "dependencies": {

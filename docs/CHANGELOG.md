@@ -7,15 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added: the price of every currency, and your own
+## [1.4.0] - 2026-12-23
 
-- **Each step says what its orb costs**, its omens included, in the best plan and in the fixed step lists.
-- **Prices**, the last fold of the answer, lists every currency the craft uses: how many on average, what one costs, and how long
-  ago the market last moved.
-- **Read prices in ex, chaos or div.** One switch at the top of Prices, which the price beside each orb follows.
-- **Type your own price** when the market has moved since. The plan is worked out again with it, which can change the
-  steps as well as the cost, and the cost says how many of your prices it counts. Clear a box, or press "Use market
-  prices", to go back. On all three tabs, kept in your browser.
+Everything since 1.3.0 (2026-12-21): the screens reworked, the price of every currency with room for your own, and the
+essence cycle.
 
 ### Changed: the screens, reworked
 
@@ -52,13 +47,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   where you were.
 - The browser tests also pass in Firefox and in Safari’s engine.
 
-### Fixed
+### Added: the price of every currency, and your own
 
-- **Crafts that lean on bones were shown too cheap.** After a bone missed, the odds of the next orb read better than
-  they are. On the Staff it was found on, 104,600 ex shown for a craft that costs about 113,000 to play. Checked by
-  playing each plan thousands of times. Most crafts move by 1 to 3%.
-- **One bad price no longer reaches you.** A price that jumps more than tenfold in an hour waits for the next hourly
-  refresh to say the same.
+- **Each step says what its orb costs**, its omens included, in the best plan and in the fixed step lists.
+- **Prices**, the last fold of the answer, lists every currency the craft uses: how many on average, what one costs, and
+  how long ago the market last moved.
+- **Read prices in ex, chaos or div.** One switch at the top of Prices, which the price beside each orb follows.
+- **Type your own price** when the market has moved since. The plan is worked out again with it, which can change the
+  steps as well as the cost, and the cost says how many of your prices it counts. Clear a box, or press "Use market
+  prices", to go back. On all three tabs, kept in your browser.
 
 ### Added
 
@@ -84,7 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Craft along says what the bone and the Alloy did**: "The desecrated prefix is removed", "A desecrated prefix
   you did not ask for lands". It said "Nothing that helps" for both.
 
-### Changed
+### Changed: what the planners allow
 
 - **A bone on a full side replaces a modifier** instead of being refused: under a Necromancy omen, one of that
   side's; with no omen on a full item, one from either side. Never a fractured one, and still no bone while the
@@ -100,6 +97,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Crafts that lean on bones were shown too cheap.** After a bone missed, the odds of the next orb read better than
+  they are. On the Staff it was found on, 104,600 ex shown for a craft that costs about 113,000 to play. Checked by
+  playing each plan thousands of times. Most crafts move by 1 to 3%.
+- **One bad price no longer reaches you.** A price that jumps more than tenfold in an hour waits for the next hourly
+  refresh to say the same.
 - **Budget mode counts your Base cost.** "Closest crafts" bought a new base after every miss for nothing: with a
   500 ex base and a 100 ex budget it still said 32%. With a fractured base it even assumed a free copy of your item
   after each miss. It now shows the chance of one run there, and says so.

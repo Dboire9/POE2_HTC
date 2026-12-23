@@ -9,9 +9,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- SEO Meta Tags -->
-    <title>POE2HTC - Path of Exile 2 Crafting Calculator & Optimizer</title>
-    <meta name="description" content="Free Path of Exile 2 crafting calculator. Find the optimal crafting route, the true expected cost of playing well, and your real odds — priced from live market data. Runs entirely in your browser." />
-    <meta name="keywords" content="Path of Exile 2, PoE2, crafting calculator, item crafting, currency optimizer, crafting simulator, PoE2 tools, path of exile crafting" />
+    <!-- The words players search with come first: calculator, solver, simulator. Search results cut a title
+         near 60 characters and a description near 160. -->
+    <title>PoE2 Crafting Calculator &amp; Solver | POE2HTC</title>
+    <meta name="description" content="The cheapest way to craft your Path of Exile 2 item: the next orb to use, your odds at each step, hourly prices and thousands of simulated crafts. Free, no account." />
+    <meta name="keywords" content="PoE2 crafting calculator, PoE2 crafting solver, PoE2 crafting simulator, Path of Exile 2, crafting odds, crafting cost, precursor tablets, forgemarks" />
     <meta name="author" content="Dboire" />
     
     <!-- Open Graph / Social Media.
@@ -24,8 +26,8 @@
          cache key any of them expose. -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://poe2htc.com/" />
-    <meta property="og:title" content="POE2HTC - Path of Exile 2 Crafting Calculator" />
-    <meta property="og:description" content="Free Path of Exile 2 crafting calculator. The optimal route, the true expected cost, and your real odds — priced from live market data." />
+    <meta property="og:title" content="PoE2 Crafting Calculator &amp; Solver | POE2HTC" />
+    <meta property="og:description" content="The cheapest way to craft your Path of Exile 2 item: the next orb to use, your odds at each step, hourly prices and thousands of simulated crafts. Free, no account." />
     <meta property="og:image" content="https://poe2htc.com/og.jpg?v=2" />
     <meta property="og:image:width" content="2400" />
     <meta property="og:image:height" content="1260" />
@@ -36,8 +38,8 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://poe2htc.com/" />
-    <meta name="twitter:title" content="POE2HTC - Path of Exile 2 Crafting Calculator" />
-    <meta name="twitter:description" content="Free Path of Exile 2 crafting calculator. The optimal route, the true expected cost, and your real odds — priced from live market data." />
+    <meta name="twitter:title" content="PoE2 Crafting Calculator &amp; Solver | POE2HTC" />
+    <meta name="twitter:description" content="The cheapest way to craft your Path of Exile 2 item: the next orb to use, your odds at each step, hourly prices and thousands of simulated crafts. Free, no account." />
     <meta name="twitter:image" content="https://poe2htc.com/og.jpg?v=2" />
     
     <!-- Canonical URL -->
@@ -80,19 +82,26 @@
     -->
     <div id="root">
       <main style="max-width:44rem;margin:0 auto;padding:3rem 1.25rem;font-family:system-ui,sans-serif;color:#e7e5e4">
-        <h1 style="font-size:1.6rem;margin:0 0 .75rem">POE2HTC — Path of Exile 2 crafting calculator</h1>
+        <h1 style="font-size:1.6rem;margin:0 0 .75rem">POE2HTC: Path of Exile 2 crafting calculator and solver</h1>
         <p style="line-height:1.6;margin:0 0 1rem">
-          Tell it the base and the modifiers you want, and it works out how to craft the item and what
-          that will cost. The probabilities are computed exactly from Path of Exile 2's real modifier
-          weight pools — not simulated — and every route is priced from live poe.ninja market data.
+          Tell it the base and the modifiers you want. It works out the cheapest way to craft the item: which
+          orb to use next, what to do when it misses, and what the craft costs on average.
         </p>
+        <h2 style="font-size:1.15rem;margin:1.25rem 0 .5rem">What it does</h2>
         <ul style="line-height:1.7;padding-left:1.1rem;margin:0 0 1rem">
-          <li>Plan a craft from a white base, or from an item you are already holding</li>
-          <li>The cheapest route and the surest route, with the odds for each</li>
-          <li>True expected cost — what the craft costs playing optimally, recovering after a bad roll
-              rather than starting over</li>
-          <li>Budget mode, currency you do not own, and shareable links</li>
+          <li>Plans a craft from a white base, or from an item you already hold: paste it from the game</li>
+          <li>Finds the best move for every item you could end up with, not one fixed list of steps</li>
+          <li>Covers Desecration, Essences, omens and Forgemarks, with every orb strength</li>
+          <li>Plans Precursor Tablets, and says whether one is worth crafting at the price it sells for</li>
+          <li>Says what your budget can finish, and plans around the currency you do not have</li>
         </ul>
+        <h2 style="font-size:1.15rem;margin:1.25rem 0 .5rem">Odds, prices and simulated crafts</h2>
+        <p style="line-height:1.6;margin:0 0 1rem">
+          The odds are calculated from the game's modifier weights. Some weights are not published yet: those are
+          estimated, and marked. Prices come from poe.ninja every hour, and you can type your own.
+          The solver then plays the plan out thousands of times, like a crafting simulator, to show
+          how far a run of bad luck can push the cost.
+        </p>
         <p style="line-height:1.6;margin:0">
           Free, no account, nothing to install — the whole engine runs in your browser.
           <noscript><strong>It needs JavaScript enabled.</strong></noscript>

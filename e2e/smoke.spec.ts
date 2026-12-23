@@ -410,11 +410,11 @@ test('7 — the crawler fallback is served, then replaced by the app', async ({ 
   // that fix is the opposite failure: the fallback surviving into the running app and being shown to
   // people. jsdom cannot answer this; only a browser that actually boots React can.
   const raw = await page.request.get('/');
-  expect(await raw.text(), 'fallback missing from the served HTML').toContain('not simulated');
+  expect(await raw.text(), 'fallback missing from the served HTML').toContain('like a crafting simulator');
 
   await page.goto('/');
   await waitForReady(page);
-  await expect(page.getByText('not simulated')).toHaveCount(0);
+  await expect(page.getByText('like a crafting simulator')).toHaveCount(0);
   // …and what replaced it is the real app.
   await expect(page.getByRole('button', { name: 'Find the cheapest craft' })).toBeVisible();
 });

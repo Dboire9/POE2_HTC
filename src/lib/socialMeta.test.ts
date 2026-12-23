@@ -70,6 +70,16 @@ describe('link-preview metadata', () => {
     expect(meta('twitter:image')).toBe(meta('og:image'));
   });
 
+  // A search result cuts what is longer, and the preview card and the result must not describe two sites.
+  it('says one thing in search results and in link previews, short enough to be read whole', () => {
+    const title = new DOMParser().parseFromString(html, 'text/html').title;
+    expect(title).toMatch(/Calculator.*Solver/);
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(meta('description').length).toBeLessThanOrEqual(165);
+    for (const key of ['og:title', 'twitter:title']) expect(meta(key).replace('&amp;', '&')).toBe(title);
+    for (const key of ['og:description', 'twitter:description']) expect(meta(key)).toBe(meta('description'));
+  });
+
   it('points every absolute URL at one host', () => {
     const host = (u: string): string => new URL(u).host;
     const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)![1]!;

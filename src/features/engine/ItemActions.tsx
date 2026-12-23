@@ -19,7 +19,7 @@ import type { ItemCraft } from './useItemCraft';
  * to finish it, or the odds of one orb. Its state is `EngineLab`'s (`useItemCraft`), so it outlives the tab.
  */
 const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
-  const { engine, loadErr, retry, subMode, setSubMode, item, itemMods, rates } = it;
+  const { engine, loadErr, retry, subMode, setSubMode, item, rates } = it;
 
   if (loadErr) {
     return (
@@ -41,21 +41,17 @@ const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
 
   const finish = subMode === 'plan';
   const answered = it.plan !== null || it.planErr !== null || it.stale;
-  // Until there is an item (pasted, built, or a target kept from before) there is nothing to work out.
-  const hasItem = it.byHand || itemMods.length > 0 || it.target.length > 0;
   return (
     <Workbench
       setup={<>
         <YourItemCard it={it} />
-        {hasItem && (
-          <Segmented
-            label="What to work out"
-            value={subMode}
-            options={[{ value: 'plan', label: 'Finish this item' }, { value: 'check', label: 'Odds of one orb' }]}
-            onChange={setSubMode}
-          />
-        )}
-        {hasItem && (finish ? <ItemFullPlan it={it} /> : <QuickPick it={it} />)}
+        <Segmented
+          label="What to work out"
+          value={subMode}
+          options={[{ value: 'plan', label: 'Finish this item' }, { value: 'check', label: 'Odds of one orb' }]}
+          onChange={setSubMode}
+        />
+        {finish ? <ItemFullPlan it={it} /> : <QuickPick it={it} />}
       </>}
       answer={<>
         {!finish && <QuickCurrencyCheck engine={engine} item={item} addModId={it.addModId} removeModId={it.removeModId} rates={rates} />}

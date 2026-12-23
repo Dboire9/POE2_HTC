@@ -5,7 +5,7 @@ import { SideTag, SourceTag } from '../../components/ui/tags';
 import type { EngineMod } from '../../lib/engine';
 import { modTextAtTier } from '../../lib/engineMap';
 import { importToItem } from '../../lib/importItem';
-import BaseSelect, { BaseOddsHint, baseWords } from './BaseSelect';
+import BaseSelect, { BaseOddsHint } from './BaseSelect';
 import LevelInput from './LevelInput';
 import ModPicker from './ModPicker';
 import PasteItem from './PasteItem';
@@ -18,7 +18,6 @@ const SIDES: readonly { readonly side: Side; readonly label: string }[] = [
 ];
 const ICON = 'grid h-10 w-10 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-accent sm:h-8 sm:w-8';
 const CHOICE = 'flex min-h-10 items-center gap-2 text-sm sm:min-h-8';
-const LINK = `${FOCUS_RING} min-h-10 shrink-0 px-1 text-sm underline underline-offset-4 sm:min-h-8`;
 
 /** The tier a modifier is rolled at, with the values it rolls: what the item has, not what is asked for. */
 function rolledWords(t: EngineMod['tiers'][number]): string {
@@ -30,9 +29,7 @@ function rolledWords(t: EngineMod['tiers'][number]): string {
 /** One modifier on the item: its words, what it is, the tier it is rolled at, and ⋯ for the two marks. */
 const ItemModRow: React.FC<{
   it: ItemCraft; mod: EngineMod; helpFractured: boolean; helpDesecrated: boolean;
-  /** Taking a modifier off the item is editing it by hand: offered while Change is open. */
-  removable: boolean;
-}> = ({ it, mod, helpFractured, helpDesecrated, removable }) => {
+}> = ({ it, mod, helpFractured, helpDesecrated }) => {
   const { level, heldTier, fracturedIds, desecratedIds, patchItemMod, toggleFractured, toggleDesecrated, dropItemMod } = it;
   const [open, setOpen] = useState(false);
   const menu = `item-choices-${mod.id}`;
@@ -52,14 +49,12 @@ const ItemModRow: React.FC<{
         >
           <span aria-hidden="true">⋯</span>
         </button>
-        {removable && (
-          <button
-            type="button" onClick={() => dropItemMod(mod.id)}
-            aria-label={`Remove ${mod.text} from your item`} className={`${ICON} ${FOCUS_RING}`}
-          >
-            <span aria-hidden="true">✕</span>
-          </button>
-        )}
+        <button
+          type="button" onClick={() => dropItemMod(mod.id)}
+          aria-label={`Remove ${mod.text} from your item`} className={`${ICON} ${FOCUS_RING}`}
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
       </div>
       <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
         <SideTag side={mod.type} />
@@ -183,59 +178,33 @@ const ByHand: React.FC<{ it: ItemCraft }> = ({ it }) => {
 };
 
 /**
- * The item you hold: a box to paste it into, then one line for it and its modifiers as rows. Everything that
- * can be set by hand stays behind Change (base, level, rarity, more modifiers) and each row's ⋯.
+ * The item you hold: the box to paste it into and the controls to build it by hand, both open, then its
+ * modifiers as rows. Nothing here waits behind a press (the maintainer's call, 2026-12-23): a newcomer sees
+ * both ways in at once.
  */
 const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
-  const { engine, bases, baseId, level, rarity, itemMods, target, byHand, setByHand } = it;
-  // Open while the item has no modifier, until the player says otherwise.
-  const [change, setChange] = useState<boolean | null>(null);
-  const changing = change ?? itemMods.length === 0;
-  const empty = !byHand && itemMods.length === 0 && target.length === 0;
+  const { engine, bases, baseId, itemMods } = it;
   const first = (test: (m: EngineMod) => boolean): string | undefined => itemMods.find(test)?.id;
   const firstFractured = first((m) => it.fracturedIds.has(m.id));
   const firstDesecrated = first((m) => m.source === 'desecrated' || it.desecratedIds.has(m.id));
-  // Its own "change" state is dropped with a paste: the pasted item arrives closed, on one line.
-  const apply: typeof importToItem = (pasted) => { importToItem(pasted); setByHand(true); setChange(null); };
   return (
     <Card className="space-y-3 p-3 sm:p-4">
       <h3 className="text-base font-semibold">Your item</h3>
-      {empty ? (
-        <>
-          {engine && <PasteItem data={engine.data} onApply={apply} bare />}
-          <button type="button" className={LINK} onClick={() => { setByHand(true); setChange(true); }}>
-            or build it by hand
-          </button>
-        </>
-      ) : (
-        <>
-          <div className="flex items-center gap-2">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-              <p className="text-base">
-                <span>{`${baseWords(bases, baseId)}, item level ${level}, ${rarity === 'magic' ? 'Magic' : 'Rare'}`}</span>
-              </p>
-              <BaseOddsHint bases={bases} value={baseId} inline />
-            </div>
-            <button
-              type="button" aria-expanded={changing} aria-label="Change your item" className={LINK}
-              onClick={() => setChange(!changing)}
-            >
-              Change
-            </button>
-          </div>
-          {changing && <ByHand it={it} />}
-          {itemMods.length > 0 && (
-            <ul className="space-y-2" aria-label="Modifiers on your item">
-              {itemMods.map((m) => (
-                <ItemModRow
-                  key={m.id} it={it} mod={m} removable={changing}
-                  helpFractured={m.id === firstFractured} helpDesecrated={m.id === firstDesecrated}
-                />
-              ))}
-            </ul>
-          )}
-          {engine && <PasteItem data={engine.data} onApply={apply} label="Paste another" />}
-        </>
+      {engine && <PasteItem data={engine.data} onApply={importToItem} bare />}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3">
+        <h4 className="text-sm font-semibold">Or build it by hand</h4>
+        <BaseOddsHint bases={bases} value={baseId} inline />
+      </div>
+      <ByHand it={it} />
+      {itemMods.length > 0 && (
+        <ul className="space-y-2" aria-label="Modifiers on your item">
+          {itemMods.map((m) => (
+            <ItemModRow
+              key={m.id} it={it} mod={m}
+              helpFractured={m.id === firstFractured} helpDesecrated={m.id === firstDesecrated}
+            />
+          ))}
+        </ul>
       )}
     </Card>
   );

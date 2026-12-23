@@ -84,10 +84,10 @@ vi.mock('../../lib/engine', async (importOriginal) => {
 import { ItemWorth } from './ItemWorth';
 import { ItemActions } from '../../test/shells';
 
-/** An item tab with the item line open: the base and the two pickers that build the item by hand. */
+/** An item tab, ready: the base and the two pickers that build the item by hand are open from the start. */
 async function loaded() {
   const view = render(<ItemActions />);
-  fireEvent.click(await screen.findByRole('button', { name: 'or build it by hand' }));
+  await screen.findByRole('heading', { name: 'Or build it by hand' });
   return view;
 }
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -826,6 +826,18 @@ describe('ItemActions — copying the item to the target', () => {
   });
 });
 
+/** The maintainer's call (2026-12-23): both ways to enter an item, and what it should become, with no press. */
+describe('an empty tab', () => {
+  it('shows the paste box, the by-hand controls and the target at once', async () => {
+    render(<ItemActions />);
+    expect(await screen.findByRole('heading', { name: 'Or build it by hand' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /apply a test import/i })).toBeVisible(); // the paste box, mocked
+    expect(screen.getByRole('combobox', { name: 'Rarity' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Prefix 0 of 3 on your item$/ })).toBeVisible();
+    expect(screen.getByRole('heading', { name: /What it should become/ })).toBeVisible();
+  });
+});
+
 /**
  * An import names a base as well as modifiers, and the base is usually NOT the one on screen.
  *
@@ -840,11 +852,6 @@ describe('applying an imported item', () => {
     await screen.findByRole('button', { name: /apply a test import/i });
     await user.click(screen.getByRole('button', { name: /apply a test import/i }));
 
-    // And it arrives as one line, with nothing to build by hand until Change is pressed.
-    const change = await screen.findByRole('button', { name: 'Change your item' });
-    expect(change).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('button', { name: /from your item/i })).toBeNull();
-    await user.click(change);
     // Asserted through the REMOVE control, which exists only for a mod that is on the item — the mod's
     // text alone also appears in the "add" columns, so a text query would pass without the import.
     await waitFor(() => {
@@ -873,7 +880,6 @@ describe('Reset', () => {
     render(<ItemActions />);
     await screen.findByRole('button', { name: /apply a test import/i });
     await user.click(screen.getByRole('button', { name: /apply a test import/i }));
-    await user.click(await screen.findByRole('button', { name: 'Change your item' }));
     await screen.findByRole('button', { name: /Remove Normal Prefix from your item/i });
     openOptions();
 
@@ -965,9 +971,7 @@ describe('ItemActions — odds on a base whose weights are estimated', () => {
   async function planOn(user: ReturnType<typeof userEvent.setup>, importFirst: boolean) {
     render(<ItemActions />);
     await screen.findByRole('button', { name: /apply a test import/i });
-    await user.click(importFirst
-      ? screen.getByRole('button', { name: /apply a test import/i })
-      : screen.getByRole('button', { name: 'or build it by hand' }));
+    if (importFirst) await user.click(screen.getByRole('button', { name: /apply a test import/i }));
     await user.click(await screen.findByRole('button', { name: 'Finish this item' }));
     addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: 'Find the cheapest craft' }));

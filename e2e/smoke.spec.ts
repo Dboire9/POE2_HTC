@@ -88,7 +88,7 @@ test('1b — a base with estimated odds says so under the picker, on both gear t
   await expect(hint).toHaveCount(0);
 
   await page.getByRole('button', { name: 'I have an item' }).click();
-  await page.getByRole('button', { name: 'or build it by hand' }).click();
+  await expect(page.getByRole('heading', { name: 'Or build it by hand' })).toBeVisible({ timeout: 60_000 });
   await pick('Daggers');
   await expect(hint).toBeVisible();
 });
@@ -257,7 +257,7 @@ test('3 — item compute: the from-item planner answers on a held item', async (
   await waitForReady(page);
 
   await page.getByRole('button', { name: 'I have an item' }).click();
-  await page.getByRole('button', { name: 'or build it by hand' }).click();
+  await expect(page.getByRole('heading', { name: 'Or build it by hand' })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('button', { name: 'Finish this item' })).toBeVisible();
   await page.getByRole('button', { name: 'Finish this item' }).click();
 
@@ -305,7 +305,6 @@ test('4 — share link: a workspace survives a round trip through the URL', asyn
   const target = await page.getByRole('button', { name: /^Remove / }).first().getAttribute('aria-label');
   expect(target, 'a target was actually added').toBeTruthy();
 
-  await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByRole('button', { name: 'Copy link' }).click();
   const url = await copied(page);
   expect(url).toContain('?s=');
@@ -334,7 +333,6 @@ test('4b — a share link on a base other than the default keeps its targets', a
   const target = await page.getByRole('button', { name: /^Remove / }).first().getAttribute('aria-label');
   expect(target, 'a target was actually added on the non-default base').toBeTruthy();
 
-  await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByRole('button', { name: 'Copy link' }).click();
   const url = await copied(page);
 

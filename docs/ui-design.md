@@ -5,7 +5,9 @@ the layout, the words and the shared pieces. When the two disagree, `CLAUDE.md` 
 
 **Who it is for:** a player who has never used the app. They want two things: what does it cost, and which orb do I
 use first. When a newcomer and an expert want different things on the first screen, the newcomer wins, and the
-expert's part goes behind a fold with its key number on the line.
+expert's part goes behind a fold with its key number on the line. Two things are open instead (the maintainer's
+call, 2026-12-23: a player should see what they can do without a click): the paste box and the by-hand controls on
+"I have an item", and Options on "Plan from scratch", below the main button so it stays on the first screen.
 
 ## The two halves
 
@@ -83,4 +85,4 @@ A choice menu on a row (⋯) opens in place, under the row. No popups, no dialog
 and in a browser `e2e/features.spec.ts` (the answer in the first screen, the phone bar, no sideways scroll at 390 and
 320 px).
 
-Targets on a solved three-modifier craft: 35 controls or fewer, and 6 result numbers or fewer above the folds.
+Targets on a solved three-modifier craft: 35 controls or fewer (Options not counted, which are open since 2026-12-23), and 6 result numbers or fewer above the folds.

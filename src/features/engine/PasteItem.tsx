@@ -151,11 +151,9 @@ const PasteItem: React.FC<{
   requireSettled?: boolean;
   /** The box itself, with no line to open it: where pasting is the first thing to do. */
   bare?: boolean;
-  /** The words of the line that opens it. */
-  label?: string;
 }> = ({
   data, onApply, inputId = 'paste-item', applyLabel = 'Use this item', applyNote, requireSettled = false,
-  bare = false, label = 'Paste your item',
+  bare = false,
 }) => {
   const [opened, setOpen] = useState(false);
   const open = bare || opened;
@@ -185,6 +183,8 @@ const PasteItem: React.FC<{
       suffixes: mods.suffixes,
     });
     setOpen(false);
+    // A box that never closes would go on showing the item just used.
+    if (bare) { setText(''); setChoices(NO_CHOICES); }
   };
 
   return (
@@ -196,7 +196,7 @@ const PasteItem: React.FC<{
           className="w-full flex min-h-10 items-center justify-between gap-2 px-3 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
           aria-expanded={open}
         >
-          <span className="font-medium">{label}</span>
+          <span className="font-medium">Paste your item</span>
           <span aria-hidden="true" className="text-muted-foreground">{open ? '▾' : '▸'}</span>
         </button>
       )}

@@ -88,7 +88,7 @@ describe('ItemActions — a solve that fails because the site moved on', () => {
     mocks.solve.mockImplementation(() => ({ promise: Promise.reject(new AppUpdated()), cancel: () => undefined }));
     const user = userEvent.setup();
     render(<ItemActions />);
-    await user.click(await screen.findByRole('button', { name: 'or build it by hand' }));
+    await screen.findByRole('heading', { name: 'Or build it by hand' });
     await user.click(screen.getByRole('button', { name: /Finish this item/i }));
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));

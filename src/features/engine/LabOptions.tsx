@@ -31,7 +31,7 @@ const PriceField: React.FC<{
   </div>
 );
 
-/** Everything about a craft that is not the item itself, behind one line that says what is set. */
+/** Everything about a craft that is not the item itself: open from the start, and foldable to a line that says what is set. */
 const LabOptions: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
     budget, setBudget, baseCost, setBaseCost, fractured, craftFound, category, runes, setRunes, share, targets,
@@ -58,7 +58,7 @@ const LabOptions: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   ].filter((x): x is string => x !== null);
   const bad = set.some((s) => s.endsWith('not a price'));
   return (
-    <Fold title="Options" line={<span className={bad ? 'text-bad' : undefined}>{set.join(', ') || 'none set'}</span>}>
+    <Fold title="Options" defaultOpen line={<span className={bad ? 'text-bad' : undefined}>{set.join(', ') || 'none set'}</span>}>
       <div className="space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           {showBudget && (

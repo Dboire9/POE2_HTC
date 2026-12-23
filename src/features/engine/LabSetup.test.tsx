@@ -68,6 +68,14 @@ describe('the Plan tab’s setup', () => {
     expect(screen.getByText('Budget under Options is not a price.')).toBeInTheDocument();
   });
 
+  it('shows the options with no press, below the main button', async () => {
+    await lab();
+    expect(screen.getByRole('button', { name: /^Options/ })).toHaveAttribute('aria-expanded', 'true');
+    const budget = screen.getByRole('textbox', { name: /Budget/ });
+    expect(budget).toBeVisible();
+    expect(go().compareDocumentPosition(budget) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('lists on the Options line what is set', async () => {
     const user = userEvent.setup();
     await lab();

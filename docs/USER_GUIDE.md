@@ -200,7 +200,7 @@ whose content you do not care about: the craft is done with *anything* in it, an
 
 ### 3. Options
 
-The **Options** line lists what is set. Inside:
+**Options** is open under the button; press its title to fold it to one line that lists what is set. Inside:
 
 - **Budget** (ex, optional): adds [Closest crafts for your budget](#closest-crafts-for-your-budget).
 - **Base cost** (ex, optional): what another white base costs you. At 0 (or blank) the plan throws a
@@ -448,11 +448,12 @@ really is cheapest.
 
 ## I have an item
 
-For an item you already hold. The tab opens on a box to paste it into, or **build it by hand**.
+For an item you already hold. Paste it, or **build it by hand** just below: both are
+open on the page.
 
-1. **Your item.** In game, hover the item and press **Ctrl+Alt+C** (it includes tiers), then paste it. The item
-   becomes one line with its modifiers as rows. **Change** opens its base, item level and rarity, lets you add
-   modifiers with **+ Prefix** and **+ Suffix**, and puts an **✕** on each row. **Paste another** swaps the item.
+1. **Your item.** In game, hover the item and press **Ctrl+Alt+C** (it includes tiers), then paste it.
+   Or set its base, item level and rarity under **Or build it by hand**, and add its modifiers with **+ Prefix**
+   and **+ Suffix**. Its modifiers show as rows, each with an **✕**. Pasting again swaps the item.
 2. **Check each tier.** Each row has a list showing the tier your item is rolled at. A modifier at or above the
    tier you ask for is **kept**; one below it has to come off and be rerolled.
 3. **Mark fractured and desecrated modifiers** under a row's **⋯**, because they change what your orbs may

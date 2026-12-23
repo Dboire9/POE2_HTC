@@ -289,7 +289,7 @@ describe('EngineLab — work survives a tab switch', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: /I have an item/i }));
-    await user.click(await screen.findByRole('button', { name: 'or build it by hand' }));
+    await screen.findByRole('heading', { name: 'Or build it by hand' });
 
     // Put a mod on the item, and confirm it landed.
     await user.click(screen.getByRole('button', { name: /^Prefix \d+ of \d+ on your item$/ }));
@@ -1130,7 +1130,7 @@ describe('EngineLab — the answer against the choices that made it', () => {
     const user = userEvent.setup();
     await loaded();
     await user.click(screen.getByRole('button', { name: 'I have an item' }));
-    await user.click(await screen.findByRole('button', { name: 'or build it by hand' }));
+    await screen.findByRole('heading', { name: 'Or build it by hand' });
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await screen.findByText('Average cost');

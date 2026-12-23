@@ -42,6 +42,18 @@ describe('the paste panel', () => {
     expect(screen.queryByRole('button', { name: /Paste your item/i })).toBeNull();
   });
 
+  it('empties the open box once the item is used, which it would otherwise go on showing', async () => {
+    const user = userEvent.setup();
+    const onApply = vi.fn();
+    render(<PasteItem data={data} onApply={onApply} bare />);
+    const box = screen.getByRole('textbox');
+    await user.click(box);
+    await user.paste(['Item Class: Rings', 'Rarity: Rare', 'Storm Loop', 'Sapphire Ring', '--------', 'Item Level: 82', '--------', '+129 to maximum Life'].join('\n'));
+    await user.click(screen.getByRole('button', { name: 'Use this item' }));
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(box).toHaveValue('');
+  });
+
   it('is collapsed on arrival, so it costs the tab one line', () => {
     render(<PasteItem data={data} onApply={vi.fn()} />);
     expect(screen.getByRole('button', { name: /Paste your item/i })).toHaveAttribute('aria-expanded', 'false');

@@ -50,8 +50,6 @@ export function useItemCraft() {
   const [rarity, setRarity] = useField('item', 'rarity');
   const [prefixes, setPrefixes] = useField('item', 'prefixes');
   const [suffixes, setSuffixes] = useField('item', 'suffixes');
-  // Set by "or build it by hand": the item line and the target show before the item holds anything.
-  const [byHand, setByHand] = useState(false);
   // "Odds of one orb": the modifier asked to be added, and the one to take off.
   const [addPick, setAddPick] = useState<string | null>(null);
   const [removePick, setRemovePick] = useState<string | null>(null);
@@ -134,7 +132,7 @@ export function useItemCraft() {
   const clearItem = () => {
     setPrefixes([]); setSuffixes([]);
     setTarget([]); setPlan(null); setMarkov(null); setPlanErr(null); setTookMs(null);
-    setAddPick(null); setRemovePick(null); setByHand(true);
+    setAddPick(null); setRemovePick(null);
     // Free slots are part of the TARGET, so they go with it — a base change that left "any suffix"
     // behind would carry a position from a craft the player has finished with.
     setSpare(NO_SPARE);
@@ -478,7 +476,7 @@ export function useItemCraft() {
 
   return {
     engine, loadErr, retry, rates, bases, baseId, changeBase, level, setLevel, rarity, setRarity, runes, setRunes,
-    category, prefixes, suffixes, capOf, itemBlock, addItemMod, pool, byHand, setByHand,
+    category, prefixes, suffixes, capOf, itemBlock, addItemMod, pool,
     itemMods, clearItem, fracturedIds, desecratedIds, heldTier, patchItemMod, toggleFractured,
     toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable, addModId, removeModId, setAddPick,
     setRemovePick, share,

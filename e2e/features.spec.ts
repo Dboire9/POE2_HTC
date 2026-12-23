@@ -28,11 +28,8 @@ const RING = [
 async function pasteRing(page: Page, ring: string = RING): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'I have an item' }).click();
-  // An empty tab opens on the box; one that already holds an item folds it under "Paste another".
   const box = page.getByLabel('Paste your item’s text from the game');
-  const another = page.getByRole('button', { name: /^Paste another/ });
-  await expect(box.or(another)).toBeVisible({ timeout: 60_000 });
-  if (await another.isVisible()) await another.click();
+  await expect(box).toBeVisible({ timeout: 60_000 }); // open on the page, item or not
   await box.fill(ring);
   await page.getByRole('button', { name: 'Use this item' }).click();
 }
@@ -196,7 +193,6 @@ test('one prefix and one suffix: the plan stops on a Magic item, unless a Rare i
   }
   await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
   await expect(page.getByText(/ends? as a Magic item/)).toBeVisible({ timeout: 60_000 });
-  await page.getByRole('button', { name: /^Options/ }).click();
   await page.getByLabel('Must end as a Rare').check();
   await page.getByRole('button', { name: 'Update' }).first().click();
   await expect(page.getByText('for your previous choices')).toHaveCount(0, { timeout: 60_000 });

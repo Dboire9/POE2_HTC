@@ -26,8 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   were 🔒, 📌 and "⊕ or…"). Tier lists offer only what your item level can roll.
 - **Tablets** show what to do with each tablet first, then what it sells for; the rest is folded. Your picks are
   kept per tablet type.
-- **I have an item** works the same way. It opens on the paste box, then shows your item as one line and its
-  modifiers. "Keep" takes a modifier into what it should become, "Finish this item" comes first, and "Odds of
+- **I have an item** works the same way. The paste box and the controls to build an item by hand are both open, and the
+  item's modifiers show as rows. "Keep" takes a modifier into what it should become, "Finish this item" comes first, and "Odds of
   one orb" lists each currency as "about 1 in N" with its price.
 - **The extras are easier to read**: a head start is one card per item with "Pay at most" and "Show the steps";
   "Sell it" says profit or loss in one line; "Check my method" reads "When … use …" and compares your rules with

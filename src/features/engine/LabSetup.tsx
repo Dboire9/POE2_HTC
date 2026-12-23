@@ -109,8 +109,6 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         />
       )}
 
-      <LabOptions lab={lab} />
-
       <div className="space-y-2">
         <RunSpot>
           <RunButton onRun={() => compute()} blocked={!canCompute} running={computing}>Find the cheapest craft</RunButton>
@@ -118,6 +116,9 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         {why !== null && <p className="text-center text-xs text-muted-foreground">{why}</p>}
         {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
       </div>
+
+      {/* Below the button: open from the start, it would push the one press that matters off the screen. */}
+      <LabOptions lab={lab} />
 
       {/* The one place a finished solve is announced. `polite` so it waits for a pause rather than
           interrupting, and it lives outside any conditional so the region exists before the text lands —

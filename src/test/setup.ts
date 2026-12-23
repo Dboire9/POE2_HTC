@@ -8,16 +8,18 @@ afterEach(async () => {
   // The workspace and currency prefs are MODULE-level stores shared by every component, so without
   // this a test that builds an item leaks it into the next one — order-dependent failures that look
   // like flakiness. Imported lazily so this file stays free of app imports at module scope.
-  const [{ setWorkspace, defaultWorkspace }, { setExclusions }, { setAnswerView }, { clearOwnPrices }] = await Promise.all([
+  const [{ setWorkspace, defaultWorkspace }, { setExclusions }, { setAnswerView }, { clearOwnPrices }, { setPriceUnit }] = await Promise.all([
     import('../lib/workspace'),
     import('../lib/currencyPrefs'),
     import('../lib/answerView'),
     import('../lib/ownPrices'),
+    import('../lib/priceUnit'),
   ]);
   setWorkspace(defaultWorkspace());
   setExclusions({});
   setAnswerView('plan');
   clearOwnPrices();
+  setPriceUnit(null);
   localStorage.clear();
 });
 

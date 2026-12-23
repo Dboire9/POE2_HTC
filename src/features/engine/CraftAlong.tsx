@@ -11,6 +11,7 @@ import { FOCUS_RING } from './ui';
 import { InfoTip } from '../../components/ui/info-tip';
 import PasteItem from './PasteItem';
 import { movesUnit, NextMove } from './RouteSteps';
+import { usePriceUnit } from '../../lib/priceUnit';
 import { chanceWords, orbText } from '../../lib/orbNames';
 
 /** One outcome as a button: what it did, and how often it happens. */
@@ -80,6 +81,7 @@ const CraftAlong: React.FC<{
     drawn.current = session;
     (session ? place.current : opener.current)?.focus({ preventScroll: true });
   }, [session]);
+  const orbUnit = usePriceUnit();
   const step = useMemo(() => (session ? stepFor(engine, markov, session.key) : null), [engine, markov, session]);
   if (!t) return null;
   // The craft's start — read only once the panel is open, which is when the table is first needed.
@@ -104,7 +106,7 @@ const CraftAlong: React.FC<{
   if (!session || !step) {
     // Closed, it is the next move's box with the button under it; opened, the panel takes the box's place.
     return (
-      <NextMove result={markov} priceUnit={found ? undefined : movesUnit(markov, rates)}>
+      <NextMove result={markov} priceUnit={found ? undefined : movesUnit(markov, rates, orbUnit)}>
         <Button ref={opener} variant="outline" className="h-10 border-primary/60 text-primary" onClick={open}>Craft along</Button>
       </NextMove>
     );

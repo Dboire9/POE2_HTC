@@ -2,12 +2,15 @@ import React, { useMemo, useState } from 'react';
 import type { Engine, EngineMarkovResult, EngineResult } from '../../lib/engine';
 import { priceBasis } from '../../lib/engine';
 import { listingOf, priceOfListing, UNIT_LISTING } from '../../../packages/optimizer/src/ownPrices.ts';
-import { formatIn, pickUnit, priceUnits, type Rates } from '../../lib/currency';
+import { formatIn, priceUnits, type Rates } from '../../lib/currency';
 import { countWords } from '../../lib/foundUses';
 import { listingName } from '../../lib/listingNames';
+import { setPriceUnit, unitFor, usePriceUnit } from '../../lib/priceUnit';
 import { clearOwnPrices, setOwnPrice, useOwnPrices } from '../../lib/ownPrices';
 import { sheetAge } from '../../lib/sheetAge';
 import { Chip } from '../../components/ui/chip';
+import { Fold } from '../../components/ui/fold';
+import { Segmented } from '../../components/ui/segmented';
 import { PriceBox } from '../profit/PriceBox';
 
 interface Row { readonly listing: string; readonly name: string; readonly count?: number }
@@ -20,13 +23,15 @@ export const OwnPricesChip: React.FC<{ count: number }> = ({ count }) => (
 );
 
 /**
- * "Prices": every currency the answer spends, what the market asks for one, and a box for the price the
+ * "Prices", the last fold of an answer, open since nothing sits under it: every currency the answer spends, what the market asks for one, and a box for the price the
  * player sees instead. The sheet follows the market about once an hour; a typed price is counted by every
  * plan until it is cleared (`ownPrices.ts`).
  *
  * The best plan's currencies come first with how many it uses on average, then what only the fixed step
  * lists use. The order is the answer's, never the typed price's: a row that moved while a number was being
  * typed into it read as the price vanishing.
+ *
+ * The switch sets the orb every price of a currency is read in, here and beside each step (`priceUnit.ts`).
  */
 const PlanPrices: React.FC<{
   engine: Engine;
@@ -37,6 +42,7 @@ const PlanPrices: React.FC<{
   rates: Rates | undefined;
 }> = ({ engine, baseId, markov, lists, rates }) => {
   const own = useOwnPrices();
+  const picked = usePriceUnit();
   // Bumped to empty the boxes: each keeps the text typed into it.
   const [cleared, setCleared] = useState(0);
   const category = engine.data.bases.get(baseId)?.category;
@@ -59,14 +65,26 @@ const PlanPrices: React.FC<{
   if (shown.length === 0) return null;
 
   const market = engine.market ?? engine.prices;
-  const unit = pickUnit(Math.max(0, ...shown.map((r) => priceOfListing(market, r.listing) ?? 0)), rates);
+  // The market's column on the market's own rates: on the player's, a Chaos Orb they price higher would read
+  // as less than one Chaos Orb on the market.
+  const marketRates = priceBasis({ prices: market }).rates;
+  const unit = unitFor(picked, Math.max(0, ...shown.map((r) => priceOfListing(market, r.listing) ?? 0)), marketRates);
   const units = priceUnits(rates);
   const typed = Object.keys(own).length;
   const age = sheetAge(priceBasis(engine));
   return (
-    <section aria-label="Prices" className="space-y-2">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h4 className="text-base font-semibold">Prices</h4>
+    <section aria-label="Prices">
+      <Fold
+        title="Prices" defaultOpen
+        line={typed > 0 ? `${typed} of yours` : `${rows.length} ${rows.length === 1 ? 'currency' : 'currencies'}`}
+      >
+      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {units.length > 1 && (
+          <Segmented
+            label="Show prices in" value={unit.key} onChange={setPriceUnit}
+            options={units.map((u) => ({ value: u.key, label: u.label }))}
+          />
+        )}
         <Chip text={age === undefined ? 'market' : `market, ${age}`} tip="About these prices">
           <p>From poe.ninja, checked every hour. The time is when a price last moved.</p>
           <p>Seen another price in game? Type it: every plan counts yours until you clear the box.</p>
@@ -85,6 +103,8 @@ const PlanPrices: React.FC<{
         {shown.map(({ listing, name, count }) => {
           const asked = priceOfListing(market, listing);
           const mine = own[listing];
+          // A Chaos Orb priced in Chaos Orbs says nothing.
+          const typeIn = units.filter((u) => u.key !== listing);
           return (
             <li key={listing} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5">
               <span className="min-w-0 flex-1 basis-40">
@@ -95,12 +115,12 @@ const PlanPrices: React.FC<{
               <span className={`tabular-nums ${mine ? 'text-muted-foreground line-through' : 'font-medium'}`}>
                 {asked === undefined ? 'no price' : formatIn(unit, asked)}
               </span>
-              {listing === UNIT_LISTING ? <span className="w-36 text-muted-foreground">the unit</span> : (
+              {listing === UNIT_LISTING ? <span className="w-36 text-muted-foreground">not editable</span> : (
                 <span className="w-36">
                   <PriceBox
-                    key={cleared} unit={units[0]!} placeholder="yours"
-                    // A Chaos Orb priced in Chaos Orbs says nothing.
-                    units={units.filter((u) => u.key !== listing)}
+                    // An empty box starts in the unit on show; one already priced keeps the unit it was typed in.
+                    key={`${cleared}|${unit.key}`} unit={typeIn.find((u) => u.key === unit.key) ?? typeIn[0]!}
+                    placeholder="yours" units={typeIn}
                     price={mine} onPrice={(p) => setOwnPrice(listing, p)} label={`Your price for ${name}`}
                   />
                 </span>
@@ -109,6 +129,7 @@ const PlanPrices: React.FC<{
           );
         })}
       </ul>
+      </Fold>
     </section>
   );
 };

@@ -298,8 +298,6 @@ export const TabletResult: React.FC<{
 
       {cost !== undefined && <TabletMoves markov={markov} startName={startOne} fmt={(ex) => formatIn(unit, ex)} />}
 
-      {cost !== undefined && priceList && <div className="rounded-lg border border-border bg-card p-4">{priceList}</div>}
-
       {cost !== undefined && (
         <section className="space-y-3 rounded-lg border border-border bg-card p-4">
           <h3 className="text-base font-semibold">What it sells for</h3>
@@ -485,6 +483,8 @@ export const TabletResult: React.FC<{
           <PolicyGraph result={markov} rates={rates} unit={unit} />
         </Fold>
       )}
+
+      {cost !== undefined && priceList}
     </>
   );
 };

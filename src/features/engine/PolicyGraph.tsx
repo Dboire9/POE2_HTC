@@ -2,6 +2,7 @@ import React from 'react';
 import type { EngineMarkovResult, EnginePolicyNode, PolicyMod } from '../../lib/engine';
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { changesBetween, mainLine } from '../../lib/policyPath';
+import { usePriceUnit } from '../../lib/priceUnit';
 import { chanceWords, orbText } from '../../lib/orbNames';
 import RouteSteps, { movesUnit, describeStep, desecratedWords } from './RouteSteps';
 import { SideTag, tierWords } from '../../components/ui/tags';
@@ -705,6 +706,7 @@ const PolicyGraph: React.FC<{
   result, rates, startLabel = 'Your item', spare = NO_SPARE, unit: chosenUnit, graphOnly = false,
 }) => {
   const [showAll, setShowAll] = React.useState(false);
+  const orbUnit = usePriceUnit();
   if (!result.applicable || !result.feasible || result.nodes.length === 0) return null;
   // One unit across BOTH views, from the largest node cost — these are all the same quantity
   // (cost-to-finish from a state), so mixing units would defeat comparing them.
@@ -766,7 +768,7 @@ const PolicyGraph: React.FC<{
         </div>
       )}
 
-      {!graphOnly && (!showAll || !reachesTarget) && <RouteSteps result={result} startLabel={startLabel} priceUnit={movesUnit(result, rates)} />}
+      {!graphOnly && (!showAll || !reachesTarget) && <RouteSteps result={result} startLabel={startLabel} priceUnit={movesUnit(result, rates, orbUnit)} />}
 
       {showGraph && <FullGraph result={result} fmtCost={fmtCost} startLabel={startLabel} spare={spare} />}
 

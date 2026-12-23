@@ -307,9 +307,12 @@ the average cost above is the total.
 
 ### Prices
 
-Beside each orb is what using it once costs, its omens included. Under the answer, **Prices** lists every currency the
-craft uses: how many on average, and what one costs on poe.ninja. The chip beside the title says when a price last moved;
-the site looks every hour.
+Beside each orb is what using it once costs, its omens included. **Prices**, the last fold of the answer, lists every
+currency the craft uses: how many on average, and what one costs on poe.ninja. The chip at the top of the list says when
+a price last moved; the site looks every hour.
+
+Pick **ex**, **chaos** or **div** at the top of the list to read every price that way, beside the orbs too. The average
+cost keeps its own unit.
 
 If you see another price in game, type it in the box beside that currency, in ex, chaos or div, and press **Update**.
 The whole plan is worked out again, so the steps can change as well as the cost. The cost then says how many of your

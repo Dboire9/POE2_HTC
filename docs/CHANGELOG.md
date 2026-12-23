@@ -10,8 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added: the price of every currency, and your own
 
 - **Each step says what its orb costs**, its omens included, in the best plan and in the fixed step lists.
-- **Prices**, under the answer, lists every currency the craft uses: how many on average, what one costs, and how long
+- **Prices**, the last fold of the answer, lists every currency the craft uses: how many on average, what one costs, and how long
   ago the market last moved.
+- **Read prices in ex, chaos or div.** One switch at the top of Prices, which the price beside each orb follows.
 - **Type your own price** when the market has moved since. The plan is worked out again with it, which can change the
   steps as well as the cost, and the cost says how many of your prices it counts. Clear a box, or press "Use market
   prices", to go back. On all three tabs, kept in your browser.

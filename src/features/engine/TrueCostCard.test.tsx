@@ -36,6 +36,19 @@ describe('the average cost card', () => {
     expect(screen.queryByText(/base/)).toBeNull();
   });
 
+  it('puts Prices last, after every other fold', () => {
+    render(
+      <TrueCostCard
+        markov={markov()} rates={{}} spare={{ prefixes: 0, suffixes: 0 }}
+        priceList={<p>the prices</p>} headStart={<p>a head start</p>} sell={<p>sell it</p>} method={<p>my method</p>}
+      />,
+    );
+    const prices = screen.getByText('the prices');
+    for (const fold of ['a head start', 'sell it', 'my method']) {
+      expect(screen.getByText(fold).compareDocumentPosition(prices) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
   it('says when the plan stops on a Magic item, and whether it always does', () => {
     const goal = (rarity: 'magic' | 'rare') => ({
       key: rarity, present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity, isStart: false, isGoal: true,

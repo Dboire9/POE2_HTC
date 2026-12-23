@@ -1600,6 +1600,10 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   bone the base takes: a price typed on a Wand would have come back on a Body Armour. A `kind: 'method'` request must
   carry them too, or the player's rules are costed on another market than the plan they are compared with. The Exalted
   Orb cannot be typed: it is the unit. Left out of `craftSig`, as a sheet refresh is.
+- **Prices is the last fold, open, and its unit is the player's** (2026-12-23, the maintainer's call: "at the bottom after
+  the other foldables", "in ex chaos or divs, not just my prices"). `priceUnit.ts` holds the choice for every price of ONE
+  orb (the list, the steps, the next move). Costs of a craft stay on `pickUnit`. The market's column converts on the market's
+  own rates, never the player's: a Chaos Orb they price higher would otherwise read as under one Chaos Orb.
 - **A trade solve now counts what the plan uses** (`SolveRequest.uses`, asked by both gear tabs and Tablets), for the
   Prices list. The count is the cheap read measured in `markovUses.ts`; no plan or cost moves.
 - **`updatedAt` is written only with a moved price.** Like `updated`, it is left out of the "nothing moved" comparison:

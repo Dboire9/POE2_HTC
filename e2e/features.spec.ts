@@ -253,6 +253,14 @@ test('a price typed under Prices changes the plan on Update, and clearing it bri
   const prices = page.getByRole('region', { name: 'Prices' });
   await expect(prices.getByRole('listitem').first()).toContainText(/\d ex/);
   await expect(page.getByRole('list', { name: 'The steps' }).getByRole('listitem').first()).toContainText(/\d ex · /);
+  // The switch rewrites every price of an orb, the steps' included, and never the cost of the craft.
+  const firstStep = page.getByRole('list', { name: 'The steps' }).getByRole('listitem').first();
+  await prices.getByRole('button', { name: 'chaos', exact: true }).click();
+  await expect(prices.getByRole('listitem').first()).toContainText(/\d chaos/);
+  await expect(firstStep).toContainText(/\d chaos · /);
+  await expect(cost).toHaveText(market);
+  await prices.getByRole('button', { name: 'ex', exact: true }).click();
+  await expect(firstStep).toContainText(/\d ex · /);
   const box = prices.getByRole('textbox').first();
   await box.fill('50');
   await box.press('Enter');

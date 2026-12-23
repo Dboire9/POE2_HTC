@@ -1,7 +1,8 @@
 import React, { useId, useMemo, useState } from 'react';
 import type { EngineMarkovResult, EnginePolicyNode } from '../../lib/engine';
 import { mainLine, missesOf, type JunkChange, type MainLineStep, type Miss, type StepChanges } from '../../lib/policyPath';
-import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
+import { formatIn, type CostUnit, type Rates } from '../../lib/currency';
+import { unitFor, type PriceUnitKey } from '../../lib/priceUnit';
 import { chanceWords, orbName, orbText } from '../../lib/orbNames';
 import { modWords } from '../../lib/modWords';
 import { desecratedChange } from '../../lib/stateWords';
@@ -89,9 +90,9 @@ export function missLine(misses: readonly Miss[]): string | null {
   return `On a miss: ${real.length > 1 ? 'usually ' : ''}${words}`;
 }
 
-/** One unit for the price of every move on the plan's line, so the rows compare. */
-export const movesUnit = (result: EngineMarkovResult, rates: Rates | undefined): CostUnit =>
-  pickUnit(Math.max(0, ...mainLine(result).steps.map((s) => s.node.actionCost ?? 0).filter(Number.isFinite)), rates);
+/** One unit for the price of every move on the plan's line, so the rows compare: the player's, once picked. */
+export const movesUnit = (result: EngineMarkovResult, rates: Rates | undefined, picked: PriceUnitKey | null = null): CostUnit =>
+  unitFor(picked, Math.max(0, ...mainLine(result).steps.map((s) => s.node.actionCost ?? 0).filter(Number.isFinite)), rates);
 
 /** What playing a move once costs, its omens included. Nothing for a free one: that is a new base, counted free. */
 const movePrice = (node: EnginePolicyNode, unit: CostUnit | undefined): string | null =>

@@ -161,6 +161,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
         </TrueCostCard>
       )}
       {!(carded && trueCostAnswered) && frontier}
+      {!carded && priceList}
     </>
   );
 };

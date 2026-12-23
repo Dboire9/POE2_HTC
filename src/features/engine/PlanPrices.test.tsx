@@ -64,6 +64,33 @@ describe('PlanPrices', () => {
   });
 });
 
+describe('the unit prices are read in', () => {
+  it('ex, Chaos or Divine: the market’s prices, the price beside each orb and an empty box all follow', async () => {
+    render(<><Panel /><div data-testid="steps"><ListSteps steps={result.frontier[0]!.steps} rates={{ chaos: 33 }} /></div></>);
+    const list = screen.getByRole('region', { name: 'Prices' });
+    const exalts = within(rowOf('Orb of Transmutation')).getByText(/ ex$/).textContent;
+    fireEvent.click(within(list).getByRole('button', { name: 'chaos' }));
+    await waitFor(() => expect(within(rowOf('Orb of Transmutation')).getByText(/ chaos$/, { selector: '.tabular-nums' })).toBeInTheDocument());
+    for (const li of within(list).getAllByRole('listitem')) expect(li.querySelector('.tabular-nums')!.textContent).toMatch(/ chaos$/);
+    for (const li of within(screen.getByTestId('steps')).getAllByRole('listitem')) expect(li.textContent).toMatch(/[\d.]+ chaos · /);
+    // A box typed into next reads its number in the unit on show, a Chaos Orb's own excepted.
+    expect(within(rowOf('Orb of Transmutation')).getByRole<HTMLSelectElement>('combobox').value).toBe('chaos');
+    expect(localStorage.getItem('poe2htc.price-unit.v1')).toBe('chaos');
+    fireEvent.click(within(list).getByRole('button', { name: 'ex' }));
+    await waitFor(() => expect(within(rowOf('Orb of Transmutation')).getByText(/ ex$/).textContent).toBe(exalts));
+  });
+
+  it('a price typed before the switch keeps its amount and its unit', async () => {
+    setOwnPrice('transmute', { ex: 12, unit: 'exalt' });
+    render(<Panel />);
+    fireEvent.click(screen.getByRole('button', { name: 'chaos' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'chaos' })).toHaveAttribute('aria-pressed', 'true'));
+    const row = rowOf('Orb of Transmutation');
+    expect(boxIn(row).value).toBe('12');
+    expect(within(row).getByRole<HTMLSelectElement>('combobox').value).toBe('exalt');
+  });
+});
+
 describe('a price beside each orb', () => {
   it('the steps and the fixed lists say what each move costs; without a unit no price is drawn', () => {
     const steps = render(<RouteSteps result={markov} priceUnit={movesUnit(markov, undefined)} />);

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { EngineStep } from '../../lib/engine';
-import { formatIn, pickUnit, type Rates } from '../../lib/currency';
+import { formatIn, type Rates } from '../../lib/currency';
+import { unitFor, usePriceUnit } from '../../lib/priceUnit';
 import { chanceWords, stepOrbName } from '../../lib/orbNames';
 import { stepAim } from '../../lib/stepWords';
 
@@ -12,7 +13,7 @@ const costOf = (s: EngineStep): number => (s.spends ?? []).reduce((sum, p) => su
  * the caller says once above the lists.
  */
 const ListSteps: React.FC<{ steps: readonly EngineStep[]; rates?: Rates | undefined }> = ({ steps, rates }) => {
-  const unit = pickUnit(Math.max(0, ...steps.map(costOf)), rates);
+  const unit = unitFor(usePriceUnit(), Math.max(0, ...steps.map(costOf)), rates);
   return (
   <ol className="divide-y divide-border rounded-md border border-border">
     {steps.map((s) => {

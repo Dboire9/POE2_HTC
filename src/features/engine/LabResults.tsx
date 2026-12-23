@@ -123,7 +123,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       carved={fractured.size > 0} ranAt={markovEffort} computing={computing} recompute={compute}
     />
   );
-  // Named once here: under the card's answers, or on its own when only the step lists have one.
+  // Named once here: the card's last fold, or the page's when only the step lists have an answer.
   const priceList = engine && solvedFor && market && !runErr && ((markov?.uses?.length ?? 0) > 0 || (result?.frontier.length ?? 0) > 0) && (
     <PlanPrices engine={engine} baseId={solvedFor.baseId} markov={markov} lists={result} rates={rates} />
   );
@@ -299,8 +299,8 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
 
       {!(carded && tabbed) && frontier}
-      {!carded && priceList && <Card className="p-4">{priceList}</Card>}
       {!carded && closest}
+      {!carded && priceList}
     </>
   );
 };

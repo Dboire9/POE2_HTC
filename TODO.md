@@ -2016,3 +2016,30 @@ modifiers with the catalyst's tag likelier (its own text). A player's video buil
 - **Prices:** poe.ninja has all 13 in `type=Breach` and the omen in `type=Ritual` (about 24 ex that day; catalysts 5 to 110 ex each).
 - **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
   of 10%; at ×7.4 (40% quality) 45%. Next step: measure whether real Ring and Amulet crafts get cheaper, before any screen.
+
+## 43. How many of a bone's three choices are desecrated-only — OPEN, needs a count in game (put off by the maintainer 2026-12-24)
+
+Our bone draws its three choices independently from one mixed pool, with an assumed weight of 2,500 per desecrated modifier (item 15, D4 in
+`docs/validation.md`). A message from a data-mining channel says otherwise: **one choice is always desecrated-only, and each of the other two is
+with an 8% chance**, so 84.64 / 14.72 / 0.64% for one, two or three. Nothing is changed yet.
+
+- **For it:** Craft of Exile's code works the same way (`desecrationModSpawnRate = [0.8, 0.15, 0.05]`: it picks that many desecrated modifiers
+  first, then fills up from the normal pool). The public layout of the game files has the table (`AbyssBenchTicketTypes`, with an unnamed decimal
+  column). The 0.08 itself was not seen.
+- **Against it:** the sample our weight rests on, 22 desecrated modifiers in 40 bones (2026-08-24). The rule needs at least 40. The game
+  may have changed since, those helmets may have been below item level 65 (not recorded), or one of the two is wrong.
+- **What would move** (item level 82, empty Rare): the odds of being offered one given desecrated modifier go from 5.2 to 11.6% on
+  `Helmets_dex_int`, 5.1 to 7.7% on Wands, 3.0 to 3.7% on Amulets. A normal modifier of weight 1,000 gets 11 to 26% less likely. On that helmet
+  we show no desecrated-only choice in 56% of reveals, where the rule has none.
+- **Two more differences in Craft of Exile's code, neither checked in game:**
+  - A boss omen guarantees only the FIRST choice; we draw all three from that boss. With five modifiers to land, about 20% instead of 49%, so our
+    boss-omen crafts may read too cheap.
+  - The three choices are all prefixes or all suffixes, the side being settled when the bone is used; we mix both sides.
+
+**How to settle it:** about ten plain bones (no boss omen) on Rare items of item level 65 or more. For each, note how many of the three are
+desecrated-only, and whether all three are on one side. One reveal with none disproves the rule; ten with at least one each has about a 1 in 3,600
+chance in our model on that helmet. Then a few with a boss omen, counting that boss's modifiers. Any player can do the count. The 0.08 column for
+every bone would also help.
+
+**If it holds:** the model changes, not only a weight: the three choices stop being independent, so `keepWeights` (`markovOffer.ts`), `desecrationOffered`,
+the replay and `ruleOracleRules.ts` all change, and `DESECRATED_ASSUMED_WEIGHT` goes.

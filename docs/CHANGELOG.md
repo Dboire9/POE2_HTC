@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Tablets cost less to craft than shown before.** The plan can now use an Orb of Alchemy: it turns a Normal or Magic
+  tablet into a Rare one with four new modifiers. With plain tablets at 1 to 20 Exalted Orbs, the crafts measured cost
+  about **a quarter less**. On weapons, armour and jewellery it almost never changes the cost. You can also use it in **Check my method**,
+  and tick it off under **Currency I don't have**.
 - **New prices no longer mean a new version of the site.** They used to replace it as often as every hour, and a page left open
   could ask you to reload. Prices are still checked every hour, and reach you the next time you open the page.
 

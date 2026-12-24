@@ -28,7 +28,7 @@ describe('a craft that only finishes by starting over', () => {
     for (const r of [pi, vi]) {
       expect(r.feasible).toBe(true);
       expect(r.bound).toBe('exact');
-      expect(r.expectedCost).toBeGreaterThan(100);
+      expect(r.expectedCost).toBeGreaterThan(50); // 78 ex; 138 before the Orb of Alchemy (2026-12-23)
       expect(Number.isFinite(r.expectedCost)).toBe(true);
     }
     expect(Math.abs(pi.expectedCost - vi.expectedCost) / pi.expectedCost).toBeLessThan(0.01);

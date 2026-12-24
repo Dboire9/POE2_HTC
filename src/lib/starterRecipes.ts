@@ -228,7 +228,8 @@ const CASTER_GRADE: StarterGrade = 'better';
  * (`scripts/starter-recipes.mts`, 2026-11-15; re-measured on the 1.0.0 data 2026-12-13, when the better
  * Quarterstaff, Spear and Mace moved from 4–11 to 3–10, the Wand and Staff from 3–16 to 2–10 — their
  * pools changed in 1.0.0, the spell-level modifier moving from the suffixes to the prefixes — and the Sceptre
- * from 3–16 to 3–17) and held by the test: change a weight, a level or a modifier and they are re-measured, never
+ * from 3–16 to 3–17; again 2026-12-23, when the plan learned the Orb of Alchemy and the Wand and Staff came down
+ * to 2–9) and held by the test: change a weight, a level or a modifier and they are re-measured, never
  * widened by hand.
  *
  * Swords and Daggers have no recipe: their weights are estimated (poe2db has not published 1.0.0's), and a
@@ -241,8 +242,8 @@ export const STARTER_RECIPES: readonly StarterRecipe[] = [
   ...attack('Spear', 'Spears', 59, { from: 1, to: 4 }, { from: 3, to: 10 }),
   ...attack('One Hand Mace', 'OneHand_Maces', 59, { from: 1, to: 4 }, { from: 3, to: 10 }),
   ...attack('Two Hand Mace', 'TwoHand_Maces', 59, { from: 1, to: 4 }, { from: 3, to: 10 }),
-  caster('Wand', 'Wands', { from: 2, to: 10 }),
-  caster('Staff', 'Staves', { from: 2, to: 10 }),
+  caster('Wand', 'Wands', { from: 2, to: 9 }),
+  caster('Staff', 'Staves', { from: 2, to: 9 }),
   // Spirit (or its hybrid with Mana) for more minions and auras, and damage for the allies it keeps. From
   // item level 8, where the Lesser Essence of Command (allies' damage) can roll; to 65, at the edge of the
   // yardstick (45.4 weights, 15.6 bases). Solved clean it stopped at 55: 56 cost 46.1 weights and 20.6 bases,

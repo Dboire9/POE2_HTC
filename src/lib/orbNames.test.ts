@@ -14,6 +14,7 @@ describe('orbName — the solver’s labels in the game’s own words', () => {
     expect(orbText(label({ currency: 'transmute', strength: 'greater' }))).toBe('Greater Orb of Transmutation');
     expect(orbText(label({ currency: 'augment', strength: 'perfect' }))).toBe('Perfect Orb of Augmentation');
     expect(orbText(label({ currency: 'regal', strength: 'base' }))).toBe('Regal Orb');
+    expect(orbText(label({ currency: 'alchemy' }))).toBe('Orb of Alchemy');
     expect(orbText(label({ currency: 'exalt', strength: 'perfect', side: 'suffix' }))).toBe('Perfect Exalted Orb with Omen of Dextral Exaltation');
     expect(orbText(label({ currency: 'annul', side: 'prefix' }))).toBe('Orb of Annulment with Omen of Sinistral Annulment');
     expect(orbText(label({ currency: 'annul', light: true }))).toBe('Orb of Annulment with Omen of Light');

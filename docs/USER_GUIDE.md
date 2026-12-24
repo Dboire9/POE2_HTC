@@ -95,7 +95,7 @@ level 8 base and a level 60 one.
 | Bow, Crossbow | A fast-attacking … (**Better**) | Adds Physical Damage and increased Attack Speed | 8–64 | 3–12 |
 | Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A hard-hitting … (**Easy**) | as the easy Bow | 8–64 | 1–4 |
 | Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A fast-attacking … (**Better**) | as the better Bow | 8–59 | 3–10 |
-| Wand, Staff | A fast-casting … | more Spell Damage (or more Spell Damage and Mana) and increased Cast Speed | 8–65 | 2–10 |
+| Wand, Staff | A fast-casting … | more Spell Damage (or more Spell Damage and Mana) and increased Cast Speed | 8–65 | 2–9 |
 | Sceptre | An ally-boosting Sceptre | increased Spirit (or Spirit and Mana) and Allies in your Presence deal increased Damage | 8–65 | 3–17 |
 
 Start with the **Easy** recipe if you have few bases. The **Better** one makes a stronger weapon and takes
@@ -399,7 +399,7 @@ always last, plays where no rule does. **+ Add a rule** adds one and **+ Add a t
   whether it is one you asked for.
 
 A move is any orb the average cost plays — Transmutation, Augmentation, Regal and Exalted Orbs at each strength,
-Exalts and Annulments with their side omens or the Omen of Light, Chaos, an Essence or Perfect Essence for a
+an Orb of Alchemy, Exalts and Annulments with their side omens or the Omen of Light, Chaos, an Essence or Perfect Essence for a
 modifier you want, a Desecration with its omens — or **Start over with a new base**. Only what you have is
 offered: anything ticked in [Currency I don't have](#currency-i-dont-have) is left out. Add rules, move them
 with ↑ ↓, remove them with ✕. Your rules are kept in this browser for that craft; another craft starts empty.
@@ -906,7 +906,7 @@ routes possible.
 | **Exalted Orb** | Adds a modifier to a Rare with a free slot |
 | **Chaos Orb** | Removes a random modifier and adds a new one |
 | **Orb of Annulment** | Removes a random modifier |
-| **Orb of Alchemy** | White → Rare with a full set of modifiers |
+| **Orb of Alchemy** | Normal or Magic → Rare with four new modifiers. The ones it had are lost |
 | **Essences** | Guarantee a specific modifier. Lesser / Normal / Greater / Perfect |
 | **Alloys** | Guarantee a specific modifier on a Rare, like a Perfect Essence ([below](#alloys)) |
 | **Bone offerings (Desecration)** | Place a desecrated modifier |

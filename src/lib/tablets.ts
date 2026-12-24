@@ -250,6 +250,7 @@ const MOVE_NAMES: Record<string, [string, string]> = {
   transmute: ['Transmutation', 'Transmutations'],
   augment: ['Augmentation', 'Augmentations'],
   regal: ['Regal Orb', 'Regal Orbs'],
+  alchemy: ['Orb of Alchemy', 'Orbs of Alchemy'],
   exalt: ['Exalted Orb', 'Exalted Orbs'],
   chaos: ['Chaos Orb', 'Chaos Orbs'],
   annul: ['Annulment Orb', 'Annulment Orbs'],
@@ -291,7 +292,7 @@ export function spendBreakdown(
   for (const m of replay.spendByMove) {
     if (m.label === START_OVER || !(m.count > 0)) continue;
     // "Exalt + Omen of Sinistral Exaltation" → "Exalted Orbs + Omen of Sinistral Exaltation".
-    const name = m.label.replace(/\b(Transmute|Augment|Regal|Exalt|Chaos|Annul)\b/, (w) => MOVE_NAMES[w.toLowerCase()]![one(m.count)]);
+    const name = m.label.replace(/\b(Transmute|Augment|Regal|Alchemy|Exalt|Chaos|Annul)\b/, (w) => MOVE_NAMES[w.toLowerCase()]![one(m.count)]);
     lines.push({ name, count: m.count, each: m.spent / m.count, total: m.spent });
   }
   const counted = lines.reduce((a, l) => a + l.total, 0);

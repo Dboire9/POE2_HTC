@@ -463,6 +463,7 @@ export function actionLabel(data: PatchData, action: McAction): string {
     const strength = action.strength === 'base' ? null : action.strength === 'greater' ? 'Greater' : 'Perfect';
     return strength ? `${name} (${strength})` : name;
   }
+  if (action.currency === 'alchemy') return 'Alchemy';
   // Not a currency: abandoning the craft and buying another base. Named for what the player does, not
   // for what it costs — "Restart" beside a 0ex price would read as a bug rather than as a free reroll.
   if (action.currency === 'restart') return 'Start over with a new base';

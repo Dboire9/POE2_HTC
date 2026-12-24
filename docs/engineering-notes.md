@@ -1393,6 +1393,21 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   and plain numbers parted by 0.3%, both `exact`, and value iteration at 1e-12 sided with the build-up —
   the OLD two-phase solve had stopped on a dearer policy (TODO 29).
 
+### The Orb of Alchemy (2026-12-23)
+
+`markovAlchemy.ts`: four draws onto an empty Rare item, offered from every Normal and Magic state. poe2db's text gives the
+rule ("Current modifiers are not retained"), and Maxroll's patch 1.0 guide uses it on bad Magic tablets, which no official text says.
+
+- **It pays on tablets, by a quarter, and almost nowhere else** (validation.md). A tablet's pool is small enough for four
+  draws to land the wanted modifier, and a bad Magic tablet gets a second try for one orb. On gear a pinned tier is too
+  rare for four floorless draws.
+- **It is on everywhere, not only on tablets.** Every state shares one distribution, so it costs no solve time, and a craft
+  with other currency excluded can gain a lot from it.
+- **Never on a fractured item**: the draw starts from an empty one, which would drop the locked modifier. Such an item is
+  Rare in the game, so nothing is lost.
+- **The recorded crafts exclude it** rather than being re-recorded: byte-identical there means nothing else moved.
+- The step planner still opens with it from white only, and only for four "any tier" targets.
+
 ## The ladder planner (never risk a locked mod)
 
 Built 2026-12-10 (TODO 27, phase 2). The design, its proofs and the worked numbers are in

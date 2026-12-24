@@ -20,7 +20,7 @@ import type { ItemBase, ItemState, PatchData, PlacedMod } from '../../../engine/
 import { familiesOf, resolveMod } from '../../../engine/src/pool.ts';
 import { whiteItem } from '../../../engine/src/item.ts';
 import { desecrationOmenForMod } from '../../../engine/src/probability.ts';
-import type { Prices } from '../cost.ts';
+import type { CurrencyPolicy, Prices } from '../cost.ts';
 import type { TierTarget } from '../optimize.ts';
 import type { MarkovOptions, MarkovResult } from '../markovFromItem.ts';
 import { markovFromItem } from '../markovFromItem.ts';
@@ -54,6 +54,8 @@ function pickLonely(data: PatchData, baseId: string, side: 'prefix' | 'suffix', 
 }
 
 const any = (modId: string): TierTarget => ({ modId });
+/** The craft's own exclusions, and this currency. */
+const without = (key: string, opts: MarkovOptions): CurrencyPolicy => ({ excluded: new Set([...(opts.policy?.excluded ?? []), key]) });
 const placed = (data: PatchData, modId: string, extra: Partial<PlacedMod> = {}): PlacedMod =>
   ({ modId, tierName: resolveMod(data, modId).tiers.at(-1)!.name, ...extra });
 
@@ -83,8 +85,10 @@ export function markovIdentityCrafts(data: PatchData, prices: Prices): NamedMark
   // On the model the recording was made with: these lock that the sibling fix moved nothing it should
   // not, a question the later junk-family correction (TODO 23, which moves every craft with junk on
   // purpose) has no part in. Re-recording would lose what they were recorded to show.
+  // The same goes for the Orb of Alchemy (markovAlchemy.ts, 2026-12-23), left out as a currency not owned.
   const solve = (start: ItemState, targets: TierTarget[], opts: MarkovOptions = {}) =>
-    (extra: MarkovOptions = {}): MarkovResult => markovFromItem(data, prices, start, targets, { junkFamilies: false, fullSideRules: false, essenceFillers: false, ...opts, ...extra });
+    (extra: MarkovOptions = {}): MarkovResult => markovFromItem(data, prices, start, targets,
+      { junkFamilies: false, fullSideRules: false, essenceFillers: false, ...opts, policy: without('alchemy', opts), ...extra });
 
   return [
     { name: 'wands, white, free base, two targets', run: solve(whiteItem(wands, LEVEL), [any(wp0!), any(ws0!)], { restartCost: 0 }) },
@@ -115,7 +119,8 @@ export function markovSiblingCrafts(data: PatchData, prices: Prices): NamedMarko
   const FIRELVL = 'Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon';
   const FIREDMG = 'Wands/FireDamageWeaponPrefix';
   const [ws0] = pickLonely(data, 'Wands', 'suffix', 1);
-  const noBones = { excluded: new Set(['desecrate', 'desecrate_ancient']) };
+  // Nor the Orb of Alchemy, which these were recorded without.
+  const noBones = { excluded: new Set(['desecrate', 'desecrate_ancient', 'alchemy']) };
   const solve = (start: ItemState, targets: TierTarget[], opts: MarkovOptions) =>
     (extra: MarkovOptions = {}): MarkovResult => markovFromItem(data, prices, start, targets, { ...opts, ...extra });
   return [

@@ -5,7 +5,7 @@ import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import { listMods } from './engine.ts';
 import type { Method, MoveSpec, TargetInput } from './engineTypes.ts';
 import {
-  NOT_OWNED, bossOptions, emptyMethod, gradeOptions, isMethod, methodCraftInfo, methodRequest, methodSig,
+  NOT_OWNED, bossOptions, defaultMove, emptyMethod, gradeOptions, isMethod, methodCraftInfo, methodRequest, methodSig,
   moveKindOptions, omenOptions, readMethod, writeMethod, type LabRequest, type MethodCraftInfo,
 } from './methodRules.ts';
 import { runSolve } from './solve.ts';
@@ -62,7 +62,9 @@ describe('what a rule can name on a craft', () => {
   it('offers only the currencies the solve ran with', () => {
     const all = withExcluded([]);
     expect(options(moveKindOptions(all, { currency: 'chaos' }))).toEqual(expect.arrayContaining(
-      ['chaos', 'exalt', 'annul', 'regal', 'transmute', 'augment', 'restart']));
+      ['chaos', 'exalt', 'annul', 'alchemy', 'regal', 'transmute', 'augment', 'restart']));
+    expect(options(moveKindOptions(withExcluded(['alchemy']), { currency: 'chaos' }))).not.toContain('alchemy');
+    expect(defaultMove('alchemy', all)).toEqual({ currency: 'alchemy' });
     const noRegal = withExcluded(['regal', 'regal_greater', 'regal_perfect', 'annul']);
     expect(options(moveKindOptions(noRegal, { currency: 'chaos' }))).not.toContain('regal');
     expect(options(moveKindOptions(noRegal, { currency: 'chaos' }))).not.toContain('annul');
@@ -159,7 +161,8 @@ describe('a method is kept per craft', () => {
 
   it('knows a method’s shape', () => {
     expect(isMethod(method)).toBe(true);
-    expect(isMethod({ rules: [], otherwise: { currency: 'alchemy' } })).toBe(false);
+    expect(isMethod({ rules: [], otherwise: { currency: 'alchemy' } })).toBe(true);
+    expect(isMethod({ rules: [], otherwise: { currency: 'whittling' } })).toBe(false);
     expect(isMethod({ rules: [{ when: [], move: { currency: 'exalt' } }], otherwise: { currency: 'chaos' } })).toBe(false);
     expect(isMethod({ rules: [{ when: [{ kind: 'junk', side: 'total', op: '>', n: 1 }], move: { currency: 'chaos' } }], otherwise: { currency: 'chaos' } })).toBe(false);
   });

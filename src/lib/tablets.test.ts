@@ -188,6 +188,9 @@ describe('where a craft’s spend goes', () => {
   it('names one of something in the singular, and leaves out what was never used', () => {
     const lines = spendBreakdown({ movesPerCraft: { regal: 1 }, meanCost: 2.3, spendByMove: [move('Regal', 1, 2.3)] }, 10, 1);
     expect(lines.map((l) => l.name)).toEqual(['plain tablet', 'Regal Orb']);
+    const alch = spendBreakdown({ movesPerCraft: { alchemy: 3 }, meanCost: 3.6, spendByMove: [move('Alchemy', 3, 1.2)] }, 10, 1);
+    expect(alch.map((l) => l.name)).toEqual(['plain tablet', 'Orbs of Alchemy']);
+    expect(summarizePlan({ alchemy: 3 }).uses.map((u) => u.name)).toEqual(['Orbs of Alchemy', 'plain tablet']);
   });
 });
 

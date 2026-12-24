@@ -18,7 +18,7 @@ import type { AffixType, ItemState, Mod, PatchData, PlacedMod, Rarity } from '..
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR } from '../../engine/src/types.ts';
 import { familiesOf, familyAvailable, floorFor, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
 import {
-  ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, lowestLevelMods,
+  ALCHEMY_MOD_COUNT, ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, lowestLevelMods,
 } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { McAction } from './markovActions.ts';
@@ -308,6 +308,12 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
         const into: Rarity = action.currency === 'transmute' || action.currency === 'augment' ? 'magic' : 'rare';
         const side = action.currency === 'exalt' ? action.side : undefined;
         return add(item, CURRENCY_FLOOR[action.currency][action.strength], side, into) ?? 'nothing-rolls';
+      }
+      case 'alchemy': {
+        // The item's own mods go, then four are rolled one after the other (`alchemyOutcomes`).
+        let it: ItemState = { ...item, rarity: 'rare', prefixes: [], suffixes: [] };
+        for (let k = 0; k < ALCHEMY_MOD_COUNT; k++) it = add(it, 0, undefined, 'rare') ?? it;
+        return it;
       }
       case 'annul': {
         if (!action.light) return remove(item, action.side);

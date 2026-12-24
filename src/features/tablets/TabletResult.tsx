@@ -231,7 +231,7 @@ export const TabletResult: React.FC<{
       + `starting over on a new ${startOne} (${price(plainCost)}) and rolling it back up.`,
     mixed: `It mixes the two, taking whichever costs less from where the tablet stands: starting over on a new ${startOne} `
       + `(${price(plainCost)}), or rerolling it with a Chaos Orb (${price(orbPrices.chaos)}).`,
-    direct: 'What you asked for is common enough that most crafts land it on the way up — Transmute, Augment, Regal, Exalt — '
+    direct: 'What you asked for is common enough that most crafts land it on the way up, '
       + 'without starting over or rerolling.',
   };
   const steps = React.useMemo(() => (markov.feasible ? mainLine(markov).steps.length : 0), [markov]);

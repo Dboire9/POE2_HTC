@@ -20,7 +20,7 @@ Those are the usual steps. The calculator works out the exact ones for your weap
 | Bow, Crossbow (stronger) | Adds Physical Damage and Attack Speed | 3–12 |
 | Quarterstaff, Spear, Mace (easy) | Adds Physical Damage, and any other damage below | 1–4 |
 | Quarterstaff, Spear, Mace (stronger) | Adds Physical Damage and Attack Speed | 3–10 |
-| Wand, Staff | Spell Damage and Cast Speed | 2–10 |
+| Wand, Staff | Spell Damage and Cast Speed | 2–9 |
 | Sceptre | Spirit, and damage for allies in your Presence | 3–17 |
 
 "Any other damage" means increased Physical Damage, or Adds Fire, Cold or Lightning Damage.

@@ -753,7 +753,8 @@ describe('smallLattice — a tablet solved the sure way', () => {
     const r = runSolve({ data: eng.data, prices: loadFrozenPrices() }, {
       kind: 'lab', from: { baseId: 'Tablets_ritual', level: 100 },
       targets: [{ modId: 'Tablets/RitualAdditionalReroll', tierDisplay: 1 }], baseCost: 130,
-      spare: { prefixes: 2, suffixes: 1 }, fillOnFinish: true, excluded: ['annul'], smallLattice: true,
+      // Without the Orb of Alchemy, which now finishes this craft before a Chaos is needed.
+      spare: { prefixes: 2, suffixes: 1 }, fillOnFinish: true, excluded: ['annul', 'alchemy'], smallLattice: true,
     });
     const steps = mainLine(cost(r)).steps;
     // Since the junk-family correction (TODO 23, 2026-09-24) the Chaos trades the junk suffix for a
@@ -839,9 +840,9 @@ describe('smallLattice — a tablet solved the sure way', () => {
 
   it('solves the rarest four the usual solve cannot put a number on', () => {
     const rarest = ['MapAdditionalExile', 'MapAdditionalStoneCircle', 'MapAdditionalModifier', 'MapAdditionalUniqueMonsterModifier'];
-    // Basic orbs only. With the Greater ones, which land these single-tier modifiers too and are cheaper on this
+    // Basic orbs only, and no Orb of Alchemy. With them, which land these single-tier modifiers too and are cheaper on this
     // sheet, the usual solve settles, and must agree.
-    const greater = ['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((c) => [`${c}_greater`, `${c}_perfect`]);
+    const greater = ['alchemy', ...['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((c) => [`${c}_greater`, `${c}_perfect`])];
     expect(cost(tablet(rarest, false, greater)).feasible).toBe(false);
     const sure = cost(tablet(rarest, true, greater));
     const all = cost(tablet(rarest, true));

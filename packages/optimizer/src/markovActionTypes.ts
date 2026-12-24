@@ -63,6 +63,8 @@ export type McAction =
   // fills the Magic item's second slot, Regal converts to Rare — each adding one random mod as it goes,
   // and each with the same Greater/Perfect strengths an Exalt has (all six variants are priced).
   | { readonly currency: 'transmute' | 'augment' | 'regal'; readonly strength: ExaltStrength }
+  // An Orb of Alchemy (markovAlchemy.ts): a Normal or Magic item becomes Rare with four new random mods, its own lost.
+  | { readonly currency: 'alchemy' }
   // A Forgemark mark-and-reveal (markovForgemark.ts): `markJp` / `markJs` junk mods and the blocked
   // positions in `markBlocked` (a mask), revealed at once at `strength`'s floor. One Forgemark per mark.
   | {
@@ -161,6 +163,8 @@ export function pricedStepOf(action: McAction): PricedStep {
       // `tier` is what `currencyKey` turns into `regal_greater` and friends — the same mapping the
       // linear planner's add steps use, so the two cannot drift.
       return { currency: action.currency, tier: action.strength };
+    case 'alchemy':
+      return { currency: 'alchemy' };
     case 'chaos':
       // Both the omen and its stand-in are priced as the omen: Chaos Orb + Omen of Whittling.
       return action.whittling ? { currency: 'chaos', omen: 'whittling' } : { currency: 'chaos' };

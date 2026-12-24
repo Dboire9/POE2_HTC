@@ -6151,6 +6151,27 @@ The minimum-level fix above, made later that day, moved all of these again.
 
 Costs in this file measured with basic Forgemarks above item level 64 before this date, the Belt figure of 2026-12-20 among them, read low.
 
+## The Orb of Alchemy in the average cost (2026-12-23)
+
+Each craft solved as the app solves it, with Alchemy and with it excluded, on the shipped sheet of that day (Alchemy
+1.23 ex, Chaos 12.09 ex). `scripts/alchemy.mts`, one part a line. Solve times did not change.
+
+| Crafts | Result |
+|---|---|
+| Tablets: 36 (rarest and middle modifiers, a plain tablet at 1, 20 and 100 ex) | 27 cheaper by over 1%, median −24.8%, best −37.5%. At 1 and 20 ex: −18 to −37%. At 100 ex: 0 to −1.7% |
+| Boots, 1 to 4 mods, tiers pinned or any | 0.00% on all but two (−0.13%, −0.07%) |
+| The ready crafts | 0.00% on all measured but a caster Amulet (−0.7%) and a minion Amulet (−0.1%) |
+| Held Magic Boots and Ring with unwanted modifiers | 0.00% |
+| Starter recipes, found sheet | Wand and Staff at item level 12: −4.5%, 10.0 → 3.7 bases. No other row measured moved |
+
+It does more where the rest is missing: a Ring with bones and Perfect Exalts excluded, on the frozen sheet, −17%.
+
+**Played out** on real tablets, three seeds of 20,000, the rarest suffix: Ritual −0.8, −0.2, −0.9%; Temple −0.4, −1.4,
+−1.4% of the cost shown. The lean is the junk families' average (TODO 23), as on every craft.
+
+**The recordings.** `pre-split-markov.json` and `pre-sibling-markov.json` were not re-recorded: their crafts exclude Alchemy and
+come back byte-identical, so nothing else moved.
+
 ## An Essence that only fills a free position (2026-12-22)
 
 TODO 40. White item, item level 82, the item must end as a Rare, frozen sheet, exact solves. Time is the median of three

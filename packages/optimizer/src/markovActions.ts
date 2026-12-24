@@ -14,6 +14,7 @@ import {
   ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, isEssenceMod,
 } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
+import { alchemyOutcomes } from './markovAlchemy.ts';
 import type { Siblings } from './markovSiblings.ts';
 import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from './cost.ts';
 import type { ActionDef, DesecrateAction, ExaltStrength, McAction } from './markovActionTypes.ts';
@@ -106,6 +107,8 @@ export interface ActionSpaceParams {
     readonly mods: { readonly prefix?: string; readonly suffix?: string };
     readonly baseLimits: { readonly prefixes: number; readonly suffixes: number };
   };
+  /** Offer the Orb of Alchemy below Rare (`alchemyOutcomes`): set unless the item holds a fractured mod. */
+  readonly alchemy?: boolean;
   /** An Essence that only fills a free position (`fillerOutcomes`), per side. Built by `essenceFillers`. */
   readonly fillers?: EssenceFillers;
 }
@@ -868,6 +871,8 @@ export function createActionSpace(params: ActionSpaceParams): {
     };
   };
 
+  let alchemised: Dist | undefined;
+
   /** Strengths this add currency can be bought at: base always, the rest only if priced and allowed. */
   const strengthsFor = (c: 'transmute' | 'augment' | 'regal'): ExaltStrength[] =>
     (['base', 'greater', 'perfect'] as const)
@@ -885,6 +890,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     // that is the game's rule, enforced in plan.ts for the other planner and here for this one.
     if (s.rarity !== 'rare') {
       const chain: ('transmute' | 'augment' | 'regal')[] = s.rarity === 'normal' ? ['transmute'] : ['augment', 'regal'];
+      if (params.alchemy) push({ currency: 'alchemy' }, alchemised ??= alchemyOutcomes(encodeState, (it) => addOutcomes(it, 0)));
       for (const currency of chain) {
         const into: McRarity = currency === 'regal' ? 'rare' : 'magic';
         for (const strength of strengthsFor(currency)) {

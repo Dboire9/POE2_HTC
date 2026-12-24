@@ -41,6 +41,7 @@ export function whyWords(why: NotPossibleWhy, rarity: 'normal' | 'magic' | 'rare
     case 'needs-magic': return rarity === 'rare'
       ? 'it works on a Magic item, and here the item is already Rare'
       : 'it works on a Magic item, and here the item is still Normal';
+    case 'needs-below-rare': return `it works on a Normal or Magic item, and here the item is already ${here}`;
     case 'needs-rare': return `it works on a Rare item, and here the item is still ${here}`;
     case 'no-room': return side ? `there is no room for another ${side} here` : 'the item has no room for another modifier here';
     case 'nothing-to-remove': return side ? `there is no ${side} on the item to remove` : 'there is nothing on the item to remove';

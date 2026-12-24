@@ -90,6 +90,12 @@ describe('a method request, end to end', () => {
     expect(got.stop.message).toMatch(/^Rule 2 says Regal, but it works on a Magic item, and here the item is already Rare\. The item there: Rare · /);
   });
 
+  it('an Orb of Alchemy on a Rare item says which items it works on', () => {
+    const got = runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: { rules: [], otherwise: { currency: 'alchemy' } }, best }).method;
+    if (got.ok) throw new Error('costed an Orb of Alchemy on a Rare');
+    expect(got.stop.message).toMatch(/^Otherwise says Alchemy, but it works on a Normal or Magic item, and here the item is already Rare\. /);
+  });
+
   it('a currency the player does not have', () => {
     const got = runSolve(eng, {
       kind: 'method', from, targets, baseCost: 1, excluded: ['regal'], method: expert,

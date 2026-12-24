@@ -1534,7 +1534,7 @@ Left, roughly in the order a player would miss them:
   so every craft is solved for a full Rare (`fillOnFinish`); a 1+1 finish is not a goal.
 - **The other five tablets** (Breach, Expedition, Delirium, Abyss, Irradiated) have no rolling data
   behind them, which is the only reason they are absent.
-- **Alchemy, Erasure omens, Greater Exaltation** are not in the model (TODO 5d, 12b/12c). All three
+- **Erasure omens, Greater Exaltation** are not in the model (TODO 5d, 12b/12c; Alchemy is, since 2026-12-23). Both
   would only make a tablet CHEAPER than quoted, so the number stays honest meanwhile.
 
 ## 26. Craft along — what it does not do yet — OPEN, 2026-09-24

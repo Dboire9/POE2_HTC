@@ -79,10 +79,11 @@ export type Condition =
    */
   | { readonly kind: 'bone'; readonly is: 'none' | 'junk' | 'wanted' };
 
-/** A move, as the player names it — everything the true cost plays (no Alchemy, no Whittling). */
+/** A move, as the player names it — everything the true cost plays (no Whittling). */
 export type MoveSpec =
   | { readonly currency: 'transmute' | 'augment' | 'regal'; readonly strength: ExaltStrength }
   | { readonly currency: 'exalt'; readonly strength: ExaltStrength; readonly side?: Side }
+  | { readonly currency: 'alchemy' }
   | { readonly currency: 'chaos' }
   | { readonly currency: 'annul'; readonly side?: Side; readonly light?: true }
   /** The regular Essence that gives this slot's modifier, at the level the solve buys. */
@@ -111,7 +112,7 @@ export type RuleRef = number | 'otherwise';
 
 /** Why a move cannot be played at a state — each one a reason the action space leaves it out. */
 export type NotPossibleWhy =
-  | 'excluded' | 'unpriced' | 'needs-normal' | 'needs-magic' | 'needs-rare' | 'no-room' | 'nothing-to-remove'
+  | 'excluded' | 'unpriced' | 'needs-normal' | 'needs-magic' | 'needs-below-rare' | 'needs-rare' | 'no-room' | 'nothing-to-remove'
   | 'no-desecrated-mod' | 'already-desecrated' | 'no-desecration' | 'boss-not-here' | 'boss-not-modelled'
   | 'no-essence' | 'no-perfect-essence' | 'cannot-start-over' | 'no-effect'
   /** A Desecration, on a craft checked without bones: the best plan on screen is the one without them. */
@@ -632,6 +633,7 @@ function whyNot(
   if (withoutBones && a.currency === 'desecrate' && allowsAction(withoutBones.asked, a)) return 'without-desecration';
   if (!allowsAction(policy, a)) return 'excluded';
   if (!stepIsPriced(p.prices, pricedStepOf(a))) return 'unpriced';
+  if (a.currency === 'alchemy') return st.rarity === 'rare' ? 'needs-below-rare' : 'no-effect';
   const needs: McRarity = a.currency === 'transmute' ? 'normal'
     : a.currency === 'augment' || a.currency === 'regal' || a.currency === 'essence' ? 'magic'
     : a.currency === 'annul' ? st.rarity : 'rare';

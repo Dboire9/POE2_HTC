@@ -312,6 +312,21 @@ describe('a method that cannot be costed stops where it fails, and says why', ()
     expect(decodeState(c.table.keys[c.stop.state]!).rarity).toBe('rare');
   });
 
+  it('an Orb of Alchemy: costed on a white base as the odds say, refused on a Rare item', () => {
+    const rest = { currency: 'restart' } as const;
+    const move = { currency: 'alchemy' } as const;
+    // Room for the other modifiers the orb brings: with none, four new ones never make a clean three.
+    const s = setup(white, THREE.slice(0, 1), { ...FROM_WHITE, spare: { prefixes: 2, suffixes: 2 } });
+    const c = checkMethod(s.craft, s.V, 'exact', { rules: [{ when: [{ kind: 'rarity', is: 'normal' }], move }], otherwise: rest }, { replay: { runs: 20_000, seed: 3 } });
+    if (!c.ok) throw new Error('Alchemy, then a new base, always finishes');
+    expect(c.cost).toBeGreaterThanOrEqual(c.bestCost);
+    if (!c.replay?.ok) throw new Error('the play-out declined');
+    expect(Math.abs(c.replay.meanCost / c.cost - 1)).toBeLessThan(0.05);
+    const all = checkMethod(s.craft, s.V, 'exact', { rules: [], otherwise: move });
+    if (all.ok) throw new Error('costed an Orb of Alchemy on a Rare');
+    expect(all.stop).toMatchObject({ kind: 'not-possible', why: 'needs-below-rare', action: move });
+  });
+
   it('a currency the player excluded', () => {
     const opts: MarkovOptions = { ...FROM_WHITE, policy: { excluded: new Set(['augment']) } };
     const s = setup(white, THREE, opts);

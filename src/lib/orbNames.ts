@@ -20,6 +20,7 @@ const ORB: Record<string, string> = {
   Transmute: 'Orb of Transmutation',
   Augment: 'Orb of Augmentation',
   Regal: 'Regal Orb',
+  Alchemy: 'Orb of Alchemy',
   Exalt: 'Exalted Orb',
   Annul: 'Orb of Annulment',
   Chaos: 'Chaos Orb',

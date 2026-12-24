@@ -68,7 +68,7 @@ The currencies, as modelled:
 | Exalted | adds one mod to a Rare |
 | Chaos | removes one random mod, then adds one |
 | Annulment | removes one random mod |
-| Alchemy | Normal → Rare with four mods (step routes only) |
+| Alchemy | Normal or Magic → Rare with four new mods, its own lost (step routes: Normal only) |
 | Essence | Magic → Rare, forcing its mod |
 | Perfect Essence | on a Rare, replaces a mod with its own |
 | Desecration (a bone) | adds a desecrated or ordinary mod — see below |
@@ -180,7 +180,7 @@ move at a time.
 the Erasure omens, which need each mod's level (TODO 12b, 12c, 27) — for Whittling a best case is
 measured: nothing on most crafts, up to half the cost or more on the biggest, and a level model built on
 2026-11-22 failed its replay, so the true cost ships without it; Greater Exaltation and stronger
-Chaos Orbs, built and measured to change no answer (TODO 14a, 5d); Alchemy. Recombinators are not
+Chaos Orbs, built and measured to change no answer (TODO 14a, 5d). Recombinators are not
 modelled anywhere.
 
 ## How it is checked

@@ -47,6 +47,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     junkFamilies: opts.junkFamilies !== false,
     fullSideRules: opts.fullSideRules !== false,
     whittling: opts.whittling ?? false,
+    alchemy: ![...start.prefixes, ...start.suffixes].some((m) => m.fractured),
     bossTargetable: bossOmenAllowed(start.base.category),
     ...(opts.policy ? { policy: opts.policy } : {}),
     ...(opts.restartCost === undefined

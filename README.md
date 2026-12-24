@@ -20,7 +20,7 @@
 </div>
 
 A web app that works out **how to craft the item you want in Path of Exile 2**, and what it will cost.
-It runs the probability math exactly — no simulation, no sampling — over the game’s real modifier pools (patch 1.0.0),
+It runs the probability math exactly — no simulation, no sampling — over the game’s real modifier pools (game version 1.0.1),
 prices every route from an hourly poe.ninja sheet, and shows you the trade-off between the cheapest way
 and the surest way. The crafting runs entirely in your browser, and there is nothing to install.
 

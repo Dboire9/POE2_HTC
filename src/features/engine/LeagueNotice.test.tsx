@@ -65,15 +65,24 @@ describe('the update notice', () => {
     expect(window.localStorage.getItem(DISMISSED_KEY)).toBe(TEXT);
   });
 
-  // The categories it marks "new" are read from the data, not trusted: each is in the shipped patch and
-  // was not in 0.5.0, and the notice names it, so the marks and the sentence cannot drift apart.
-  it('names, in data/notice.json, exactly the categories the shipped patch added', () => {
+  // The categories marked "new" in the Base menu are checked against the data, not trusted: each came with the shipped
+  // patch, and the notice names it, so the marks and the sentence cannot drift apart. None is marked once the
+  // notice is about something else.
+  it('marks, in data/notice.json, only categories the shipped patch added and the text names', () => {
     const cats = (dir: string) => new Set((JSON.parse(readFileSync(join(dir, 'base_items.json'), 'utf8')) as {
       items: { category: string }[] }).items.map((b) => b.category));
     const shipped = cats(SHIPPED_PATCH_DIR);
     const before = cats(join(SHIPPED_PATCH_DIR, '..', '0.5.0'));
-    const added = [...shipped].filter((c) => !before.has(c)).sort();
-    expect([...notices.update.newCategories].sort()).toEqual(added);
-    for (const c of added) expect(notices.update.text).toContain(c.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'));
+    for (const c of notices.update.newCategories as readonly string[]) {
+      expect(shipped.has(c) && !before.has(c), c).toBe(true);
+      expect(notices.update.text).toContain(c.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'));
+    }
+  });
+
+  // A tool the notice names in quotes is one a player will look for: it must be on a screen under those very words.
+  it('quotes only labels the app shows', () => {
+    const quoted = [...notices.update.text.matchAll(/“([^”]+)”/g)].map((m) => m[1]!);
+    expect(quoted).toEqual(['Another like it costs']);
+    expect(readFileSync('src/features/engine/ItemFullPlan.tsx', 'utf8')).toContain(`label="${quoted[0]}"`);
   });
 });

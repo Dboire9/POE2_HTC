@@ -71,7 +71,7 @@ beside your choices (first, on a phone). It opens on **Starter**, a first weapon
 2026-09-16) and says which class. One click loads a craft and works it out. **Hide** folds the card to one
 line, **Crafts to try**, and it stays folded on your next visit in this browser.
 
-The first load fetches the modifier data for patch 1.0.0: about 1.7 MB, about 130 kB once compressed
+The first load fetches the modifier data for game version 1.0.1: about 1.7 MB, about 130 kB once compressed
 (measured 2026-12-13). After that the page works offline.
 
 Running it yourself? `npm run dev` serves it at `http://localhost:5173`; see [DEVELOPMENT.md](DEVELOPMENT.md).
@@ -1110,7 +1110,7 @@ send three things: visit counts (Vercel Web Analytics); when something breaks, a
 of what was on the page, and page-load timings from about one visit in ten (Sentry); and what you type under
 **Rate the app** or **What next**, when you press Send.
 
-**Which patch does it model?** Path of Exile 2 1.0.0 (Conquerors of Wraeclast). Some of its odds are estimates for now — see [Where the numbers come from](#where-the-numbers-come-from).
+**Which patch does it model?** Path of Exile 2 1.0.1 (Conquerors of Wraeclast). Some of its odds are estimates for now — see [Where the numbers come from](#where-the-numbers-come-from).
 
 **Are the probabilities accurate?** They are exact, with one flagged exception (unomened Desecration —
 see [Where the numbers come from](#where-the-numbers-come-from)). They're cross-checked against Craft of

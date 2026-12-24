@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event';
 import BaseSelect, { BaseOddsHint } from './BaseSelect';
 import type { EngineBase } from '../../lib/engine';
 
+// A notice of the test's own: the shipped one marks categories only while it announces a game-data update.
+vi.mock('../../../data/notice.json', () => ({
+  default: { update: { enabled: true, id: 'test', badge: 'New', text: 'Two Hand Swords are in.', newCategories: ['TwoHand_Swords'] } },
+}));
+
 // The picker splits on ONE axis per category: attributes (armour) or spell element (wands, staves).
 // Which one is decided from the suffixes actually present, not from a list of categories kept in step
 // by hand — a category added to that list's blind spot would silently render raw ids at a player.
@@ -88,7 +93,7 @@ describe('BaseSelect — what a game-data update added', () => {
     { id: 'Rings', name: 'Rings', category: 'Rings' },
   ];
 
-  // From data/notice.json: the marks stand while its update notice is on.
+  // `update.newCategories` of the notice: the marks stand while it is on.
   it('marks a category the update added as new, and no other', () => {
     render(<BaseSelect bases={BASES} value="Rings" onChange={vi.fn()} />);
     const menu = screen.getByRole('combobox', { name: /Base/i });

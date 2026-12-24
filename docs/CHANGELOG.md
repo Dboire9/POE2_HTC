@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The notice at the top** announces game version 1.0.1 and the new tools. The "new" marks on swords, daggers and shields in the
+  Base menu are gone with the old one.
+
 ## [1.5.0] - 2026-12-24
 
 Three new tools that came from players' videos, game version 1.0.1, and wrong odds put right.

@@ -5,9 +5,9 @@
   },
   "update": {
     "enabled": true,
-    "id": "patch-1.0.0",
+    "id": "site-1.5.0",
     "badge": "New",
-    "text": "Patch 1.0.0 is in, with One Hand Swords, Two Hand Swords, Daggers, Tower Shields, Targes and Crest Shields.",
-    "newCategories": ["OneHand_Swords", "TwoHand_Swords", "Daggers", "Tower_Shields", "Targes", "Crest_Shields"]
+    "text": "Game version 1.0.1 is in. Also new: reforge odds, what a missed tablet sells for, and “Another like it costs” for an item you can buy again.",
+    "newCategories": []
   }
 }

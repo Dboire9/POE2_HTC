@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their minimum level. In the game, such a modifier can still roll, at its best tier. The five crafts measured cost **9 to
   23% more** than shown before, and a few now cost less: a Greater orb can be a sure way to a modifier's best tier. The
   same goes for Greater and Perfect Forgemarks and for Ancient bones. Work your craft out again.
+- **Some items you already hold were shown too cheap.** On an item you can't replace, you roll, remove an unwanted
+  modifier and roll again. The site misjudged which unwanted modifier is usually left, and that changes the next roll's
+  odds. It mattered most on Wands, where Increased Mana is so common: the two worst crafts measured cost **8% more** to
+  play than shown, and are now within 2%. Crafts from a white base don't change.
 - **Forgemarks above item level 64.** A basic Forgemark only works up to item level 64, and the site was using them on
   higher items. Some crafts were shown **too cheap** there, by up to about 14% on the ones measured: check yours again.
 - **Forgemarks on any Rare.** The site asked for at least 4 modifiers. A Rare is enough.

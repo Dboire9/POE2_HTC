@@ -391,7 +391,7 @@ Not complete (the model refuses; it never gets the probability wrong):
   be known to a player holding the item.
 
 Not exact, inherited from the MDP and measured by the replay (not hidden): the `junkFamilies` mean-field.
-The MDP's add draws take a held junk mod's family out of the pool ON AVERAGE (`junkTakesOut`,
+The MDP's add draws take a held junk mod's family out of the pool ON AVERAGE (`createJunk`,
 `markovActions.ts`, TODO 23), because it does not know which junk is held. With classes the ladder does
 not know either. Class weights are scaled by the same factor. Set `junkFamilies: false` in the
 exactness tests; keep it on in measurements, as in the app, and read the replay gap with that in mind.

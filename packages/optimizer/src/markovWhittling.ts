@@ -188,7 +188,7 @@ export function createWhittling(ctx: WhittlingContext): { oddsOf: (s: McState) =
   const n = list.length;
   const present = list.map((t, i) => presentLevels(t, level, ctx.forcedTier?.(i)));
   const blocked = list.map((t, i) => blockedLevels(t, level, ctx.sameSide?.[i] ?? []));
-  // Junk is a mod in no position's family: the same set `junkTakesOut` groups in markovActions.ts.
+  // Junk is a mod in no position's family: the same set `createJunk` groups in markovJunk.ts.
   const positionFamilies = occupiedFamilies((1 << n) - 1, 0, list);
   const junkOf = (ids: readonly string[]): LevelDist | undefined => levelDistOf(ids.flatMap((id) => {
     const mod = data.mods.get(id);

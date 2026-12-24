@@ -8,13 +8,14 @@
 // or omen with no price is NOT offered, so a missing price can't mint a free super-orb.
 
 import { CURRENCY_FLOOR, type ItemBase, type PatchData } from '../../engine/src/types.ts';
-import { excluded, familiesOf, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
+import { excluded, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import {
   ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, isEssenceMod,
 } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { alchemyOutcomes } from './markovAlchemy.ts';
+import { createJunk } from './markovJunk.ts';
 import type { Siblings } from './markovSiblings.ts';
 import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from './cost.ts';
 import type { ActionDef, DesecrateAction, ExaltStrength, McAction } from './markovActionTypes.ts';
@@ -81,7 +82,7 @@ export interface ActionSpaceParams {
   /**
    * Take each junk mod's family out of the next roll's pool, as the game does — on average (TODO 23).
    * The lattice counts junk, never which junk, so without this every roll with junk on the item is
-   * priced a little worse than it is. See `junkTakesOut`.
+   * priced a little worse than it is. See markovJunk.ts.
    */
   readonly junkFamilies?: boolean;
   /**
@@ -189,84 +190,14 @@ export function createActionSpace(params: ActionSpaceParams): {
   const suffixOpenIn = (s: McState, into: McRarity = s.rarity): boolean =>
     sufUsed(s, side) < perSideCap(into, limits.suffixes);
 
+  // What the junk on a side takes out of a roll's pool, on average (markovJunk.ts). An item that cannot be
+  // started over on is cleaned and rolled again, so its junk is not the last roll's: `looped`.
+  const junkTakesOut = createJunk(data, pools, level, occupiedFamilies((1 << n) - 1, 0, list));
+  const looped = (s: McState): boolean => restart === undefined && s.rarity === 'rare';
+
   /** The add-distribution from a state at ilvl `floor`, optionally constrained to one side (side omen).
    *  A weighted add lands a target at tier (→ present), the target below tier (→ blocked), or foreign
    *  junk (→ jp/js). Empty if no slot is open or nothing is addable; probabilities sum to 1. */
-  /**
-   * What the junk on a side takes out of a roll's pool — a MEAN-FIELD stand-in for the families the lattice
-   * does not record (TODO 23). A junk mod that landed was drawn in proportion to its family's weight, over the
-   * side's families no position holds, and no two junk mods share one. The odds divide by what is LEFT, so
-   * what is averaged is 1 / left: the answer is the weight whose removal gives those average odds. Averaging
-   * the weight itself always read the roll as slightly worse than it is (2026-12-22).
-   *
-   * `carved`: one of the `held` is what a bone landed, drawn from the normal AND the desecrated pool
-   * (`desecrateAnyDraw`). A desecrated family takes nothing out of an ordinary roll unless the normal pool has
-   * it too. Read as ordinary junk, a bone's miss made the next Exalt look better than it is, and the bone and
-   * Omen of Light loop read 9% low (TODO 41).
-   *
-   * `grand` is the whole pool the roll draws from, both sides, before this junk is taken out.
-   */
-  const positionFamilies = occupiedFamilies((1 << n) - 1, 0, list);
-  /** A junk family: what it weighs in an ordinary roll, and how often the junk is one of it. */
-  interface JunkFamily { rolls: number; drawn: number }
-  const junkPools = new Map<string, readonly JunkFamily[]>();
-  const junkFamiliesOf = (sd: 'prefix' | 'suffix', floor: number, carved: boolean): readonly JunkFamily[] => {
-    const key = `${sd}:${floor}:${carved}`;
-    const cached = junkPools.get(key);
-    if (cached !== undefined) return cached;
-    const byFamily = new Map<string, JunkFamily>();
-    const read = (ids: readonly string[], ordinary: boolean): void => {
-      for (const id of ids) {
-        const mod = data.mods.get(id);
-        if (!mod) continue;
-        const fams = [...familiesOf(mod)];
-        if (fams.some((f) => positionFamilies.has(f))) continue;
-        const w = modTierWeight(mod, floor, level);
-        if (w <= 0) continue;
-        const k = fams.sort().join('|');
-        const fam = byFamily.get(k) ?? { rolls: 0, drawn: 0 };
-        if (ordinary) fam.rolls += w;
-        fam.drawn += w;
-        byFamily.set(k, fam);
-      }
-    };
-    // The normal pool first, so an index names the same family in both lists.
-    read(sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, true);
-    if (carved) read(sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes, false);
-    const families = [...byFamily.values()];
-    junkPools.set(key, families);
-    return families;
-  };
-  const takenOut = new Map<string, number>();
-  const junkTakesOut = (sd: 'prefix' | 'suffix', floor: number, held: number, carved: boolean, grand: number): number => {
-    const key = `${sd}:${floor}:${held}:${carved}:${grand}`;
-    const cached = takenOut.get(key);
-    if (cached !== undefined) return cached;
-    const ordinary = junkFamiliesOf(sd, floor, false);
-    const first = carved ? junkFamiliesOf(sd, floor, true) : ordinary;
-    let odds = 0;
-    let seen = 0;
-    const used: number[] = [];
-    const draw = (left: number, p: number, rest: number): void => {
-      // Nothing left to draw on: this item offers no such roll, so it says nothing about the odds of one.
-      if (rest <= 0) return;
-      const pool = used.length === 0 ? first : ordinary;
-      let sum = 0;
-      if (left > 0) for (let i = 0; i < pool.length; i++) if (!used.includes(i)) sum += pool[i]!.drawn;
-      if (left === 0 || sum <= 0) { odds += p / rest; seen += p; return; }
-      for (let i = 0; i < pool.length; i++) {
-        if (used.includes(i)) continue;
-        used.push(i);
-        draw(left - 1, (p * pool[i]!.drawn) / sum, rest - pool[i]!.rolls);
-        used.pop();
-      }
-    };
-    draw(held, 1, grand);
-    const out = odds > 0 ? grand - seen / odds : grand;
-    takenOut.set(key, out);
-    return out;
-  };
-
   const addOutcomes = (
     s: McState, floor: number, constrainTo?: 'prefix' | 'suffix',
     /** Rarity the item ends at. Same as it started for an Exalt/Augment; 'magic' for a Transmute,
@@ -291,7 +222,9 @@ export function createActionSpace(params: ActionSpaceParams): {
     const withoutJunk = (sd: 'prefix' | 'suffix', total: number, other: number, junkHeld: number): number => {
       if (!params.junkFamilies || junkHeld === 0 || total === 0) return total;
       const junk = Math.max(0, total - positionWeight[sd]);
-      return total - Math.min(junk, junkTakesOut(sd, floor, junkHeld, s.flagged === flagJunkSide(sd), total + other));
+      return total - Math.min(junk, junkTakesOut({
+        side: sd, floor, held: junkHeld, carved: s.flagged === flagJunkSide(sd), grand: total + other, looped: looped(s),
+      }));
     };
     const wholeSuffix = whole('suffix', suffixOpen);
     const prefTotal = withoutJunk('prefix', whole('prefix', prefixOpen), wholeSuffix, s.jp + fixedJunk.prefix);
@@ -567,7 +500,9 @@ export function createActionSpace(params: ActionSpaceParams): {
       + weigh(sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes, open);
     const withoutJunk = (sd: 'prefix' | 'suffix', total: number, other: number, junkHeld: number): number => {
       if (!params.junkFamilies || junkHeld === 0 || total === 0) return total;
-      return total - Math.min(Math.max(0, total - claimed[sd]), junkTakesOut(sd, floor, junkHeld, false, total + other));
+      return total - Math.min(Math.max(0, total - claimed[sd]), junkTakesOut({
+        side: sd, floor, held: junkHeld, carved: false, grand: total + other, looped: looped(s),
+      }));
     };
     const wholeSuffix = whole('suffix', suffixOpen);
     const prefTotal = withoutJunk('prefix', whole('prefix', prefixOpen), wholeSuffix, s.jp + fixedJunk.prefix);

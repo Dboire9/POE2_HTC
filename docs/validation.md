@@ -6109,6 +6109,24 @@ stopped asking for two crafted modifiers at once, which moved no craft it compar
 Solved on the code either side of the bone fix, 57 random crafts of 2 to 4 targets moved by 0.5% at most and 18 held ones by 1.3% at
 most, so a night may well not meet such a fault: that is what the nights after it are for.
 
+## The junk left on a held item (2026-12-24)
+
+The night of 2026-12-24 compared 230 of 300 random crafts and named one: #142, a held fire Wand, +8.4%. Which junk prefix
+sat on it was counted in the replay: Increased Mana 42.1% of the time, against 62% assumed. The junk of an item that can't
+be started over on is now what the roll, annul and roll again loop leaves (engineering-notes.md). Gap = replay − shown cost,
+shipped data and prices.
+
+| Craft | Before | After |
+|---|---|---|
+| #142: held fire Wand, item level 75, Lightning T3 and Spell Damage with Mana T7 | +8.6% ± 0.5 | −2.0% ± 0.5 |
+| The same with Cold T4 for Lightning | +8.0% ± 0.6 | −2.0% ± 0.5 |
+| The same with Spell Damage T5 for the hybrid | not settled in 60 s | +2.8% ± 0.5 |
+| #129: held chaos Staff | +2.5% ± 0.7 | +0.7% ± 0.7 |
+| The 64 other held crafts replayed from that night, average size of the gap | 0.52% | 0.56% |
+| The largest of those 64 | 1.8% | 2.2% ± 1.4 |
+
+The shown cost of those 64 moved by less than 1%. From-white crafts are solved as before.
+
 ## A minimum modifier level keeps every modifier (2026-12-23)
 
 Greater and Perfect orbs, Greater and Perfect Forgemarks and Ancient bones dropped every mod with no tier at their minimum. The game

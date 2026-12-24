@@ -34,11 +34,14 @@ const data: PatchData = {
 const prices: Prices = { currency: { exalt: 1 }, omens: {} };
 const list: McTarget[] = [{ mods: [{ mod: data.mods.get('T')!, minIndex: 0 }], type: 'prefix', fractured: false }];
 
+/** A craft that can be started over on: its junk is fresh, never what a clean-up left (the last section). */
+const replaceable = { restart: { cost: 1, dist: new Map([[encodeState(0, 0, 0, 0, FLAG_NONE, 'normal'), 1]]) } };
+
 /** An Exalt's outcomes from a Rare holding `jp` junk prefixes, by state key. */
-const exalt = (jp: number, junkFamilies: boolean): Map<string, number> => {
+const exalt = (jp: number, junkFamilies: boolean, held = false): Map<string, number> => {
   const { actionsOf } = createActionSpace({
     data, prices, level: 82, pools: base.pools, list, side: sideIndexOf(list), desecratable: false,
-    bossTargetable: false, ...(junkFamilies ? { junkFamilies: true } : {}),
+    bossTargetable: false, ...(held ? {} : replaceable), ...(junkFamilies ? { junkFamilies: true } : {}),
   });
   const s = decodeState(encodeState(0, 0, jp, 0, FLAG_NONE, 'rare'));
   const a = actionsOf(s).find((x) => x.action.currency === 'exalt' && x.action.strength === 'base' && !x.action.side)!;
@@ -75,10 +78,10 @@ describe('a bone’s junk mod, out of the next roll', () => {
   const d: Mod = { ...mk('D', 'FD', 400), source: 'desecrated' };
   const carvable: ItemBase = { ...base, pools: { ...base.pools, desecrated: { prefixes: ['D'], suffixes: [] } } };
   const withBone: PatchData = { ...data, mods: new Map([...data.mods, ['D', d]]), bases: new Map([['S', carvable]]) };
-  const landsAfter = (flag: number): number => {
+  const landsAfter = (flag: number, held = false): number => {
     const { actionsOf } = createActionSpace({
       data: withBone, prices, level: 82, pools: carvable.pools, list, side: sideIndexOf(list), desecratable: true,
-      bossTargetable: false, junkFamilies: true,
+      bossTargetable: false, junkFamilies: true, ...(held ? {} : replaceable),
     });
     const s = decodeState(encodeState(0, 0, 1, 0, flag, 'rare'));
     const a = actionsOf(s).find((x) => x.action.currency === 'exalt' && x.action.strength === 'base' && !x.action.side)!;
@@ -88,6 +91,78 @@ describe('a bone’s junk mod, out of the next roll', () => {
   it('takes a family out only as often as the bone drew an ordinary modifier', () => {
     expect(landsAfter(FLAG_JUNK_PREFIX)).toBeCloseTo(0.31875, 12);
     expect(landsAfter(FLAG_NONE)).toBeCloseTo(0.4375, 12);
+  });
+
+  it('is what the bone drew on a held item too: the Omen of Light takes that one off by name', () => {
+    expect(landsAfter(FLAG_JUNK_PREFIX, true)).toBeCloseTo(0.31875, 12);
+  });
+});
+
+/**
+ * 2026-12-24: an item that cannot be replaced is rolled to two unwanted modifiers, one of which is annulled at
+ * random, and rolled again. What is left is the heavy family less often than a fresh roll: the pair never holds
+ * it twice. A nightly random craft (a held fire Wand) was shown 8.4% under what it cost to play.
+ */
+describe('the junk on an item that is cleaned and rolled again', () => {
+  /** The roll-to-two, annul-one loop played out as a chain on the families themselves. */
+  const settled = (w: readonly number[]): number[] => {
+    let one = w.map((x) => x / w.reduce((a, b) => a + b, 0));
+    for (let t = 0; t < 500; t++) {
+      const next = w.map(() => 0);
+      one.forEach((p, a) => {
+        const others = w.reduce((x, v, i) => (i === a ? x : x + v), 0);
+        w.forEach((v, b) => {
+          if (b === a) return;
+          next[a]! += (p * v) / others / 2;
+          next[b]! += (p * v) / others / 2;
+        });
+      });
+      one = next;
+    }
+    return one;
+  };
+
+  it('is each family as often as the loop itself settles on it', () => {
+    const w = [600, 100, 100, 75, 70, 25];
+    const target = 100;
+    const total = w.reduce((a, b) => a + b, 0) + target;
+    const played = settled(w).reduce((x, p, i) => x + (p * target) / (total - w[i]!), 0);
+    const wide: ItemBase = { ...base, pools: { ...base.pools, normal: { prefixes: ['T', ...w.map((_, i) => `J${i}`)], suffixes: [] } } };
+    const mods = new Map([['T', mk('T', 'FT', target)], ...w.map((x, i) => [`J${i}`, mk(`J${i}`, `F${i}`, x)] as const)]);
+    const lands = (held: boolean): number => {
+      const { actionsOf } = createActionSpace({
+        data: { patch: 't', mods, bases: new Map([['S', wide]]) }, prices, level: 82, pools: wide.pools, list,
+        side: sideIndexOf(list), desecratable: false, bossTargetable: false, junkFamilies: true, ...(held ? {} : replaceable),
+      });
+      const a = actionsOf(decodeState(encodeState(0, 0, 1, 0, FLAG_NONE, 'rare')))
+        .find((x) => x.action.currency === 'exalt' && x.action.strength === 'base' && !x.action.side)!;
+      return a.dist.get(encodeState(1, 0, 1, 0, FLAG_NONE, 'rare')) ?? 0;
+    };
+    expect(lands(true)).toBeCloseTo(played, 12);
+    // A fresh roll is the heavy family more often, so it reads the next Exalt as better than it is.
+    expect(lands(false)).toBeGreaterThan(1.1 * played);
+  });
+
+  it('is fresh on a held Magic item, which never holds two on a side', () => {
+    const { actionsOf } = createActionSpace({
+      data, prices: { currency: { regal: 1 }, omens: {} }, level: 82, pools: base.pools, list, side: sideIndexOf(list),
+      desecratable: false, bossTargetable: false, junkFamilies: true,
+    });
+    const regal = actionsOf(decodeState(encodeState(0, 0, 1, 0, FLAG_NONE, 'magic'))).find((x) => x.action.currency === 'regal')!;
+    expect(regal.dist.get(encodeState(1, 0, 1, 0, FLAG_NONE, 'rare'))).toBeCloseTo(0.4375, 12);
+  });
+
+  it('is the only junk there can be on a side with one other family, and exact with two', () => {
+    // One junk of A (300) and B (100): the pair always holds both, so the one left is either, half the time.
+    expect(landsT(exalt(1, true, true), 1)).toBeCloseTo(0.5 * (100 / 200) + 0.5 * (100 / 400), 12);
+    expect(landsT(exalt(2, true, true), 2)).toBeCloseTo(1, 12);
+    const lone: ItemBase = { ...base, pools: { ...base.pools, normal: { prefixes: ['T', 'A'], suffixes: [] } } };
+    const { actionsOf } = createActionSpace({
+      data, prices, level: 82, pools: lone.pools, list, side: sideIndexOf(list), desecratable: false,
+      bossTargetable: false, junkFamilies: true,
+    });
+    const a = actionsOf(decodeState(encodeState(0, 0, 1, 0, FLAG_NONE, 'rare'))).find((x) => x.action.currency === 'exalt')!;
+    expect(a.dist.get(encodeState(1, 0, 1, 0, FLAG_NONE, 'rare'))).toBeCloseTo(1, 12);
   });
 });
 

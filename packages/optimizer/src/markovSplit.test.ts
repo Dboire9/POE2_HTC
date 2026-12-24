@@ -16,7 +16,7 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // come back byte-identical — the whole result (route table and its `locate`, policy, holdings, replay)
 // AND the progress events, so a phase that stops reporting, or reports in another order, fails here too.
 //
-// Re-recorded once, 2026-12-22: the junk correction now averages the odds (`junkTakesOut`, TODO 41), which moves
+// Re-recorded once, 2026-12-22: the junk correction now averages the odds (TODO 41), which moves
 // every craft here that uses it. The crafts on `junkFamilies: false` kept their recordings to the byte.
 //
 // The identity and sibling crafts run without the Essence that fills a free position (`essenceFillers`, TODO 40),
@@ -24,6 +24,9 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 //
 // Re-recorded 2026-12-23: a minimum modifier level no longer removes a mod entirely (`floorFor`, pool.ts), which moves
 // the crafts on purpose; up to that change every craft matched.
+//
+// Re-recorded 2026-12-24, the two held Rares only: the junk on an item that can't be replaced is what a clean-up leaves
+// (`looped`, markovJunk.ts). Every other craft came back byte-identical.
 //
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts

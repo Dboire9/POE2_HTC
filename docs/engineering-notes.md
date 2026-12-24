@@ -987,7 +987,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   model they were recorded with (`junkFamilies: false`).
 
 - **A junk mod's family comes out of the next roll's pool ON AVERAGE** (2026-09-24, TODO 23,
-  `junkTakesOut` in markovActions.ts; on unless `junkFamilies: false`). The lattice counts junk, not
+  `createJunk` in markovJunk.ts; on unless `junkFamilies: false`). The lattice counts junk, not
   which junk, so each junk mod on a side takes out the family it holds on average — SIZE-BIASED, Σw²/Σw
   over the families no position holds, because a junk mod that landed was drawn in proportion to its
   family's weight — never more than the side's junk share. In `addOutcomes` (Exalts, Transmutes,
@@ -1006,6 +1006,18 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   correction took out the average WEIGHT; the odds divide by what is left, and the average of 1/x is above 1/average,
   so every roll with junk read slightly too poor. Fixing (1) alone moved the Staff it was found on from 8.6% low to
   4.2% high and pushed three other crafts 2% further out, which is how (2) showed. Numbers in validation.md.
+
+- **On a HELD item the junk is what the clean-up loop leaves** (2026-12-24, `looped` in markovJunk.ts). The average above
+  reads junk as fresh: each one drawn in proportion to its family's weight. True from white, where a bad item is thrown
+  away. An item that can't be started over on (`restart` absent) and is Rare is instead rolled to two junk modifiers, one
+  is annulled at random, and it is rolled again. The pair never holds a family twice, so a heavy family is at most half of
+  it, and the one left is that family less often. The loop settles exactly on w_a·(W − w_a) for one junk and w_a·w_b for
+  two (detailed balance; `junkFamilies.test.ts` plays the chain out). Found by the nightly random crafts: a held fire Wand
+  whose Increased Mana is 62% of its unwanted weight at a Greater Orb's level; it sat on the item 42% of the time, the loop
+  says 40%, and the shown cost was 8% low. **Tried and turned down:** weighing junk at the weakest roll's level (fixed the
+  Wand by accident, moved a from-white Staff from 2.8% to 5.7% high); the loop on every Rare (same Staff, 5.5%: it always
+  starts over); tracking Increased Mana as an obstacle position (exact, −0.1%, and the plan plays 2.4% cheaper, but the
+  solve went from 20 s to 64 s).
 
 - **A Magic item can be the finished one** (`magicCounts`, 2026-12-22, the maintainer's call). A craft of one prefix and
   one suffix used to go on through a Regal and pay to clear what the Regal added, while its step route stopped at the

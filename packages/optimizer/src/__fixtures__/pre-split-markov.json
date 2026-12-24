@@ -133,15 +133,15 @@
   "bound": "lower",
   "expectedCost": 1.2021,
   "routes": false,
-  "sha256": "a87a664d41c384e4597ebd0dc3330eedae58ddadae958a5f74fed17f03b6ca04"
+  "sha256": "3aed1c4528c93e7ffec65f015b823cd65effa4bfa29b05a73f07e2d8ab18f8fb"
  },
  "held rare, exact": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 186462.84420899244,
+  "expectedCost": 186729.25206418303,
   "routes": true,
-  "sha256": "5b27e40cd179c7bc588eb56e591bda98f9a0833a4a4f31120da0ee52e02f1c6b"
+  "sha256": "fb33bc93592b5cfaeead104b33fa6bbafb4ceebdf0e71a5269f93a747418e950"
  },
  "caster, seeded from its own plan": {
   "feasible": true,

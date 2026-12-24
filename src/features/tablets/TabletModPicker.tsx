@@ -52,7 +52,8 @@ const Row: React.FC<{ mod: TabletMod; picked: boolean; reason: string | undefine
         <span className={cn('block', picked && 'font-medium')}>{mod.text}</span>
         <span className="block text-xs text-muted-foreground">
           <span className="tabular-nums">{oneIn(mod.share)}</span> rolls on this side
-          {mod.seen < THIN_EVIDENCE && (
+          {mod.estimated && <span title="Read from how many were listed for sale, so the odds are rough"> · estimated</span>}
+          {!mod.estimated && mod.seen < THIN_EVIDENCE && (
             <span title="Read from few sightings, so the odds are rough"> · seen {mod.seen} times</span>
           )}
           {reasonId && <span id={reasonId}> · {reason}</span>}

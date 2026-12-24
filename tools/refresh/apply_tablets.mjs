@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build the Precursor Tablets the Tablets tab crafts — Ritual, Overseer, Temple and Irradiated — and merge
+// Build the Precursor Tablets the Tablets tab crafts — Ritual, Overseer, Temple, Irradiated and Breach — and merge
 // them into data/patches/<patch>/{mods,base_items}.json. Idempotent: every `Tablets…` entry is replaced.
 //
 // STRUCTURE comes from RePoE, exactly as refresh.mjs reads it for gear: which modifiers a tablet can
@@ -11,13 +11,15 @@
 // has any: RePoE and poe2db both publish 1 for every tablet modifier. That file says where each weight
 // came from and how often the modifier was seen. He rolled Ritual, Overseer and Temple. Irradiated was not
 // rolled, but every modifier it has is one those three share, at one weight on each of them, so its odds are
-// read from theirs (the tab says so). The other four tablets have suffixes of their own that nobody counted.
+// read from theirs (the tab says so). A Breach Tablet has seven suffixes
+// of its own that nobody counted: those are estimated from trade listings (data/tablets/trade-counts.json says how).
+// Delirium, Abyss and Expedition have suffixes of their own too, and nothing to read them from yet.
 //
 // LIMITS: a Rare tablet holds two prefixes and two suffixes (confirmed in game, 2026-09-21 — four
 // modifiers once the Arbiter of Ash is beaten), and no crafted modifier: no Essence touches a tablet.
 //
 // Usage: node tools/refresh/apply_tablets.mjs [repoeDir=tools/refresh/cache]
-// Reads:  data/patches/<patch>/{mods,base_items}.json, data/tablets/morce-faster.json,
+// Reads:  data/patches/<patch>/{mods,base_items}.json, data/tablets/{morce-faster,trade-counts}.json,
 //         <repoeDir>/repoe_{mods,mods_by_base,base_items}.json
 // Writes: data/patches/<patch>/{mods,base_items}.json
 
@@ -35,6 +37,7 @@ const repoeMods = load(join(REPOE, 'repoe_mods.json'));
 const repoeByBase = load(join(REPOE, 'repoe_mods_by_base.json'));
 const repoeBases = load(join(REPOE, 'repoe_base_items.json'));
 const morce = load(join(ROOT, 'data/tablets/morce-faster.json'));
+const listed = load(join(ROOT, 'data/tablets/trade-counts.json'));
 
 /** Our base id → the tablet's RePoE metadata id. The Tablets tab offers these and no others. */
 export const TABLETS = {
@@ -42,6 +45,7 @@ export const TABLETS = {
   Tablets_overseer: 'Metadata/Items/TowerAugment/MapBossAugment',
   Tablets_temple: 'Metadata/Items/TowerAugment/IncursionAugment',
   Tablets_irradiated: 'Metadata/Items/TowerAugment/GenericAugment',
+  Tablets_breach: 'Metadata/Items/TowerAugment/BreachAugment',
 };
 const LIMITS = { prefixes: 2, suffixes: 2, crafted: 0 };
 
@@ -59,8 +63,9 @@ for (const [baseId, meta] of Object.entries(TABLETS)) {
       (type === 'prefix' ? pools.prefixes : pools.suffixes).push(id);
       if (mods.has(id)) continue;
       const rm = repoeMods[ids[0]];
-      const w = morce.weights[id];
-      if (!w) throw new Error(`no weight for ${id} in data/tablets/morce-faster.json`);
+      // Recorded rolls first; a tablet's own suffix nobody rolled is read off trade listings.
+      const w = morce.weights[id] ?? listed.tablets[baseId]?.weights[id];
+      if (!w) throw new Error(`no weight for ${id} in data/tablets/{morce-faster,trade-counts}.json`);
       // Several tablet mods carry stats that are always 0 — a hidden bonus the modifier does not give.
       // They are not a roll, and left in they would make a fixed "1 additional Azmeri Spirit" look like
       // it varies, which `templateFixedRoll` would then turn into "#".

@@ -3,6 +3,7 @@ import { loadPatch } from '../../packages/engine/src/index.ts';
 import { familiesOf, resolveMod } from '../../packages/engine/src/pool.ts';
 import {CURATED, CURATED_TIERS, ODDS_CREDIT, WATCH_TIERS, listTablets, oddsSource, setPriceKey, ruledOutBy, searchIsLoose, summarizePlan, tradeStatsFor, watchKey, watchList, watchText, type TabletBase, spendBreakdown, plainBreakEven, standInFilters } from './tablets';
 import { shareWithin } from './profit';
+import listed from '../../data/tablets/trade-counts.json';
 import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
 const data = loadPatch(SHIPPED_PATCH_DIR);
@@ -12,10 +13,11 @@ const ritual = tablet('Tablets_ritual');
 const overseer = tablet('Tablets_overseer');
 const temple = tablet('Tablets_temple');
 const irradiated = tablet('Tablets_irradiated');
+const breach = tablet('Tablets_breach');
 
 describe('the tablets the tab offers', () => {
-  it('is Ritual, Overseer, Temple and Irradiated, each with the modifiers it can roll', () => {
-    expect(tablets.map((t) => t.name)).toEqual(['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet']);
+  it('is Ritual, Overseer, Temple, Irradiated and Breach, each with the modifiers it can roll', () => {
+    expect(tablets.map((t) => t.name)).toEqual(['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet', 'Breach Tablet']);
     expect(ritual.prefixes).toHaveLength(13);
     expect(ritual.suffixes).toHaveLength(20);
   });
@@ -35,9 +37,9 @@ describe('the tablets the tab offers', () => {
     expect(ritual.prefixes[0]!.seen).toBeGreaterThan(1000);
   });
 
-  it('offers a tablet nobody counted only when every modifier it has was counted on all the others', () => {
-    // What makes its odds readable at all: one of its own would be a weight nobody has.
-    expect(tablets.filter((t) => !t.counted)).toEqual([irradiated]);
+  it('reads Irradiated, which nobody counted, wholly from the modifiers the counted tablets share', () => {
+    expect(tablets.filter((t) => !t.counted)).toEqual([irradiated, breach]);
+    expect(irradiated.suffixes.some((m) => m.estimated)).toBe(false);
     expect([irradiated.prefixes.length, irradiated.suffixes.length]).toEqual([13, 11]);
     const on = (t: TabletBase): string[] => [...t.prefixes, ...t.suffixes].map((m) => m.id);
     for (const t of tablets.filter((x) => x.counted)) expect(on(t), t.name).toEqual(expect.arrayContaining(on(irradiated)));
@@ -48,9 +50,29 @@ describe('the tablets the tab offers', () => {
     expect(maps(ritual)).toBeCloseTo(750 / 7491, 12);
   });
 
+  it('reads Breach’s own suffixes off the listings, on the scale its known ones set', () => {
+    const t = listed.tablets.Tablets_breach;
+    const weight = (id: string): number => resolveMod(data, id).tiers[0]!.weight;
+    const known = Object.entries(t.known);
+    const perUnit = known.reduce((n, [, matched]) => n + matched, 0) / known.reduce((n, [id]) => n + weight(id), 0);
+    // The known ones agree with each other: that is what makes the rest readable.
+    for (const [id, matched] of known) expect(Math.abs(matched / (weight(id) * perUnit) - 1), id).toBeLessThan(0.05);
+    const near = (w: number): number => listed.ladder.reduce((a, b) => (Math.abs(Math.log(w / b)) < Math.abs(Math.log(w / a)) ? b : a));
+    for (const [id, { matched, weight: said }] of Object.entries(t.weights)) {
+      expect(near(matched / perUnit), id).toBe(said);
+      expect(weight(id), id).toBe(said);
+    }
+    // Exactly the ones no roll was recorded of: a missing one would have shipped with no odds at all.
+    expect(breach.suffixes.filter((m) => m.estimated).map((m) => m.id).sort()).toEqual(Object.keys(t.weights).sort());
+    expect([...breach.prefixes, ...breach.suffixes].filter((m) => m.seen === 0).every((m) => m.estimated)).toBe(true);
+    expect(breach.prefixes).toEqual(ritual.prefixes);
+  });
+
   it('says where the odds come from, and that nobody rolled that very tablet when nobody did', () => {
     expect(oddsSource(ritual)).toBe('The game publishes no odds for tablet modifiers. These are read from the rolls Morce Faster recorded.');
     expect(oddsSource(irradiated)).toMatch(/no recorded rolls of the Irradiated Tablet.*Ritual, Overseer and Temple Tablets.*Morce Faster/);
+    expect(oddsSource(irradiated)).not.toMatch(/listed for sale/);
+    expect(oddsSource(breach)).toMatch(/no recorded rolls of the Breach Tablet.*Morce Faster.*The 7 marked “estimated”.*listed for sale/);
   });
 
   it('credits the rolling data it rests on', () => {
@@ -128,7 +150,7 @@ describe('the valuable list', () => {
       const order = watchList(t, []).map((e) => WATCH_TIERS.indexOf(e.tier));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
-    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 0]);
+    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 0, 0]);
   });
 
   it('keeps the value a set was priced at', () => {

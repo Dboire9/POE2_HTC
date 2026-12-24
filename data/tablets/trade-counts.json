@@ -1,0 +1,28 @@
+{
+  "about": "Weights of the suffixes only a Breach Tablet rolls, estimated from how many Rare tablets were listed with each. Nobody has recorded rolls of this tablet, and RePoE and poe2db publish 1 for every tablet modifier. `matched` is the total the trade site showed for the modifier together with `narrowedBy`, read by hand (nothing fetches the trade site).",
+  "method": "The site stops counting at 10,000, so each suffix is searched beside one uncommon prefix: prefixes and suffixes roll separately, so that shrinks every total by the same share. `known` are suffixes every tablet shares, whose weights rolls have settled (morce-faster.json): their totals over their weights give the listings per unit of weight, and each own suffix is its total over that, rounded to the nearest step of `ladder`, the weights tablet modifiers use.",
+  "check": "The three known suffixes agree on that scale within 4% (chi-square 0.8 on 2 degrees of freedom). `checked` is a fourth, left out of the scale because it sells well and a sought modifier can be listed more often than it rolls: it reads 31, and its 47 recorded rolls read 35.",
+  "ladder": [1000, 750, 500, 250, 125, 100, 50, 25],
+  "tablets": {
+    "Tablets_breach": {
+      "read": "2026-12-24",
+      "search": "Breach Tablet, Rare, instant buyout",
+      "narrowedBy": "Tablets/MapAdditionalStoneCircle",
+      "known": {
+        "Tablets/MapDroppedMapsIncrease": 701,
+        "Tablets/MapAdditionalShrineChance": 488,
+        "Tablets/MapAdditionalStrongboxChance": 247
+      },
+      "checked": { "Tablets/MapAdditionalUniqueMonsterModifier": 30 },
+      "weights": {
+        "Tablets/BreachHivebloodQuantity": { "matched": 1207, "weight": 1000 },
+        "Tablets/BreachWombgiftQuantity": { "matched": 1123, "weight": 1000 },
+        "Tablets/BreachRareMonsterPotency": { "matched": 1174, "weight": 1000 },
+        "Tablets/BreachAdditionalRares": { "matched": 822, "weight": 750 },
+        "Tablets/BreachWombgiftLevelChance": { "matched": 650, "weight": 750 },
+        "Tablets/BreachMonsterQuantity": { "matched": 569, "weight": 500 },
+        "Tablets/BreachBossChance": { "matched": 565, "weight": 500 }
+      }
+    }
+  }
+}

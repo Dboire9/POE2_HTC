@@ -1,9 +1,44 @@
 {
   "source": "Exiled Exchange 2 (MIT), renderer/public/data/en/stats.ndjson",
   "commit": "572c1925e4737d2c5f79143d03280df9660c1d8f",
-  "read": "2026-09-22",
+  "read": "2026-12-24",
   "about": "Trade-site stat ids per tablet modifier. `ambiguous` means the ids cover more than one wording of the stat, so a search asks for any of them and can list a modifier the player did not ask for.",
   "stats": {
+    "Tablets/BreachAdditionalRares": {
+      "ids": [
+        "explicit.stat_3762913035"
+      ]
+    },
+    "Tablets/BreachBossChance": {
+      "ids": [
+        "explicit.stat_2433436306"
+      ]
+    },
+    "Tablets/BreachHivebloodQuantity": {
+      "ids": [
+        "explicit.stat_2778285247"
+      ]
+    },
+    "Tablets/BreachMonsterQuantity": {
+      "ids": [
+        "explicit.stat_1210760818"
+      ]
+    },
+    "Tablets/BreachRareMonsterPotency": {
+      "ids": [
+        "explicit.stat_2895378479"
+      ]
+    },
+    "Tablets/BreachWombgiftLevelChance": {
+      "ids": [
+        "explicit.stat_2889272422"
+      ]
+    },
+    "Tablets/BreachWombgiftQuantity": {
+      "ids": [
+        "explicit.stat_472809816"
+      ]
+    },
     "Tablets/IncursionBossChance": {
       "ids": [
         "explicit.stat_3937291366"

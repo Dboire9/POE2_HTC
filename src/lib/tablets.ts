@@ -15,6 +15,7 @@ import { priceKey } from './tabletPrices.ts';
 import { START_OVER } from './stateWords.ts';
 import { FLAG_NONE, encodeState } from '../../packages/optimizer/src/markovState.ts';
 import morce from '../../data/tablets/morce-faster.json';
+import listed from '../../data/tablets/trade-counts.json';
 import tradeStats from '../../data/tablets/trade-stats.json';
 import valuable from '../../data/tablets/valuable.json';
 
@@ -39,6 +40,8 @@ export interface TabletMod {
   readonly share: number;
   /** How many times Morce Faster saw it, across the tablets that roll it. */
   readonly seen: number;
+  /** Nobody recorded a roll of it: its weight is read off how many were listed for sale (`trade-counts.json`). */
+  readonly estimated: boolean;
 }
 
 export interface TabletBase {
@@ -51,18 +54,25 @@ export interface TabletBase {
 }
 
 /** Where a tablet's odds come from, in full: behind the "odds estimated" chip, before a solve and on its answer. */
-export const oddsSource = (tablet: TabletBase): string => (tablet.counted
-  ? `The game publishes no odds for tablet modifiers. These are read from the rolls ${ODDS_CREDIT.who} recorded.`
-  : `The game publishes no odds for tablet modifiers, and we have no recorded rolls of the ${tablet.name}. Every modifier it `
-    + `has also rolls on the Ritual, Overseer and Temple Tablets, so its odds are read from the rolls ${ODDS_CREDIT.who} recorded there.`);
+export function oddsSource(tablet: TabletBase): string {
+  const none = 'The game publishes no odds for tablet modifiers';
+  if (tablet.counted) return `${none}. These are read from the rolls ${ODDS_CREDIT.who} recorded.`;
+  const own = [...tablet.prefixes, ...tablet.suffixes].filter((m) => m.estimated).length;
+  const there = `the Ritual, Overseer and Temple Tablets, so`;
+  return `${none}, and we have no recorded rolls of the ${tablet.name}. ${own === 0
+    ? `Every modifier it has also rolls on ${there} its odds are read from the rolls ${ODDS_CREDIT.who} recorded there.`
+    : `Most of its modifiers also roll on ${there} their odds are read from the rolls ${ODDS_CREDIT.who} recorded there. The ${own} `
+      + 'marked “estimated” are read from how many tablets were listed for sale with each, which is rougher.'}`;
+}
 
 const seenOf = (id: string): number => (morce.weights as Record<string, { seen: number }>)[id]?.seen ?? 0;
+const LISTED = new Set(Object.values(listed.tablets).flatMap((t) => Object.keys(t.weights)));
 
 /**
  * The order the tab lists the tablets in. The data file's own order is whatever the pipeline wrote (1.0.0's
  * came out alphabetical, Overseer first), and that is no reason to move the player's default tablet.
  */
-const TABLET_ORDER: readonly string[] = ['Tablets_ritual', 'Tablets_overseer', 'Tablets_temple', 'Tablets_irradiated'];
+const TABLET_ORDER: readonly string[] = ['Tablets_ritual', 'Tablets_overseer', 'Tablets_temple', 'Tablets_irradiated', 'Tablets_breach'];
 const orderOf = (id: string): number => {
   const i = TABLET_ORDER.indexOf(id);
   return i < 0 ? TABLET_ORDER.length : i;
@@ -79,7 +89,7 @@ export function listTablets(data: PatchData): TabletBase[] {
         return ids
           .map((id): TabletMod => {
             const mod = resolveMod(data, id);
-            return { id, text: mod.text ?? id, side: type, share: mod.tiers[0]!.weight / total, seen: seenOf(id) };
+            return { id, text: mod.text ?? id, side: type, share: mod.tiers[0]!.weight / total, seen: seenOf(id), estimated: LISTED.has(id) };
           })
           .sort((x, y) => y.share - x.share);
       };

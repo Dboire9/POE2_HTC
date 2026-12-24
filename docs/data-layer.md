@@ -48,11 +48,12 @@ must agree.
 
 Each file is stamped `{"patch","generated","source"}`.
 
-**Precursor Tablets** (Ritual, Overseer, Temple, Irradiated) live in the same two files — four bases in category
-`Tablets`, 48 mods `Tablets/<RePoE mod type>` — built by `apply_tablets.mjs` from RePoE structure and
+**Precursor Tablets** (Ritual, Overseer, Temple, Irradiated, Breach) live in the same two files — five bases in category
+`Tablets`, 55 mods `Tablets/<RePoE mod type>` — built by `apply_tablets.mjs` from RePoE structure and
 `data/tablets/morce-faster.json`: Morce Faster's rolling counts per tablet, and the weight read from
 them for every mod with where it came from. RePoE and poe2db publish 1 for every tablet mod, so those
-counts are the only weight data there is.
+counts are the only recorded weight data there is. The seven suffixes only a Breach Tablet rolls are estimated from trade
+listings instead: `data/tablets/trade-counts.json`, which holds the totals and the method.
 
 ## Rules
 
@@ -72,7 +73,7 @@ npm run update-data           # tools/refresh/ : RePoE structure -> poe2db weigh
 
 The refresh pipeline is `refresh.mjs` (RePoE structure) → `apply_weights.mjs` (poe2db normal weights)
 → `apply_pools.mjs` (poe2db essence + desecrated + perfect-essence pools, and `essences.json`) → `apply_codes.mjs`
-→ `apply_tablets.mjs` (the four Precursor Tablets) → `diff.mjs` (writes
+→ `apply_tablets.mjs` (the five Precursor Tablets) → `diff.mjs` (writes
 `docs/refresh-0.5.0-diff.md`). RePoE dumps and poe2db pages are cached under `tools/refresh/cache/`
 (gitignored). `currencies.json` / `weights_overrides.json` are edited by hand.
 

@@ -6310,3 +6310,40 @@ Plain tablets at 20 ex, shipped prices, all `exact`, three replays of up to 20,0
 | Pack Size and Quantity of Waystones | 149.0 ex | +0.8%, −1.2%, +0.5% | 334.2 ex | −0.4%, +0.2%, +0.9% |
 
 The costs leave out the first plain tablet. With 11 suffixes against 20, a shared suffix is about 2.8 times likelier per roll.
+
+## Breach Tablets — weights read off trade listings (2026-12-24)
+
+Nobody has recorded rolls of a Breach Tablet, and seven of its suffixes roll nowhere else. Each suffix was searched on the trade
+site (Rare, instant buyout) beside one uncommon prefix, "an additional Summoning Circle", and the matched total read by hand.
+
+**The check: suffixes whose weight rolls have settled.** Three set the scale, 0.957 listings per unit of weight:
+
+| Known suffix | Matched | Reads | Weight |
+|---|---|---|---|
+| Quantity of Waystones | 701 | 732 | 750 |
+| chance to contain Shrines | 488 | 510 | 500 |
+| chance to contain Strongboxes | 247 | 258 | 250 |
+| Unique Monsters have 1 additional Rare Modifier (sells well, left out of the scale) | 30 | 31 ± 6 | 50 on the ladder; 35 by its 47 recorded rolls |
+
+Chi-square of the three against one scale: 0.8 on 2 degrees of freedom.
+
+**Breach's own, rounded to the ladder:**
+
+| Suffix | Matched | Reads | Weight |
+|---|---|---|---|
+| Quantity of Hiveblood | 1,207 | 1,261 | 1000 |
+| Effectiveness of Rare Breach Monsters | 1,174 | 1,226 | 1000 |
+| Quantity of Wombgifts | 1,123 | 1,173 | 1000 |
+| additional Rare Monsters when Stabilised | 822 | 859 | 750 |
+| Wombgifts drop one Level higher | 650 | 679 | 750 |
+| Pack Size of Breaches | 569 | 594 | 500 |
+| chance to contain Vruun | 565 | 590 | 500 |
+
+**What is not settled.** Six of the seven read 15 to 26% above their step, which may mean a tablet's own suffixes are listed a little
+more often than shared ones. With that taken off, "Wombgifts drop one Level higher" reads about 566, which is the 500 step.
+Taking the readings as they are instead of the steps would move a share by up to about 14%, except that one (18%). The app marks all seven
+"estimated".
+
+Plain tablets at 20 ex, shipped prices, all `exact`, three replays of up to 8,000 crafts: Hiveblood 45.2 ex (−1.5%, −0.9%, −0.6%), Vruun
+101.7 ex (+0.4%, +0.4%, +2.2%), Pack Size in Map with Wombgifts one Level higher 354.1 ex (−2.7%, −1.7%, +0.6%), Hiveblood with
+Wombgifts 318.0 ex (−0.5%, −0.5%, +1.3%).

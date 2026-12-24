@@ -2,7 +2,7 @@
   "patch": "1.0.0",
   "generated": "2026-12-24",
   "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.1.1.2) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS (tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.",
-  "count": 3230,
+  "count": 3237,
   "mods": [
     {
       "id": "Amulets/AllAttributes",
@@ -172913,6 +172913,209 @@
         }
       ],
       "weightsAssumed": true
+    },
+    {
+      "id": "Tablets/BreachAdditionalRares",
+      "group": "BreachAdditionalRares",
+      "field": "BreachAdditionalRares",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_unstable_breach_enrage_x_additional_rare_monsters"
+      ],
+      "family": "BreachAdditionalRares",
+      "tags": [],
+      "text": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised",
+      "tiers": [
+        {
+          "name": "of the Invasion",
+          "ilvl": 1,
+          "weight": 750,
+          "ranges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "stats": [
+            "map_unstable_breach_enrage_x_additional_rare_monsters"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/BreachBossChance",
+      "group": "BreachBossChance",
+      "field": "BreachBossChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_chance_for_breaches_to_contain_boss_+%"
+      ],
+      "family": "BreachBossChance",
+      "tags": [],
+      "text": "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht",
+      "tiers": [
+        {
+          "name": "of the Commander",
+          "ilvl": 1,
+          "weight": 500,
+          "ranges": [
+            [
+              20,
+              50
+            ]
+          ],
+          "stats": [
+            "map_chance_for_breaches_to_contain_boss_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/BreachHivebloodQuantity",
+      "group": "BreachHivebloodQuantity",
+      "field": "BreachHivebloodQuantity",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_breach_hiveblood_quantity_+%"
+      ],
+      "family": "BreachHivebloodQuantity",
+      "tags": [],
+      "text": "#% increased Quantity of Hiveblood found in Map",
+      "tiers": [
+        {
+          "name": "of the Flow",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              30,
+              60
+            ]
+          ],
+          "stats": [
+            "map_breach_hiveblood_quantity_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/BreachMonsterQuantity",
+      "group": "BreachMonsterQuantity",
+      "field": "BreachMonsterQuantity",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_breach_monster_quantity_+%"
+      ],
+      "family": "BreachMonsterQuantity",
+      "tags": [],
+      "text": "Breaches in Map have #% increased Pack Size",
+      "tiers": [
+        {
+          "name": "of the Horde",
+          "ilvl": 1,
+          "weight": 500,
+          "ranges": [
+            [
+              5,
+              15
+            ]
+          ],
+          "stats": [
+            "map_breach_monster_quantity_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/BreachRareMonsterPotency",
+      "group": "BreachRareMonsterPotency",
+      "field": "BreachRareMonsterPotency",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_breach_rare_monster_potency_+%"
+      ],
+      "family": "BreachRareMonsterPotency",
+      "tags": [],
+      "text": "#% increased Effectiveness of Rare Breach Monsters in Map",
+      "tiers": [
+        {
+          "name": "of the Hand",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              5,
+              20
+            ]
+          ],
+          "stats": [
+            "map_breach_rare_monster_potency_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/BreachWombgiftLevelChance",
+      "group": "BreachWombgiftLevelChance",
+      "field": "BreachWombgiftLevelChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_breach_wombgift_additional_item_level_chance_%"
+      ],
+      "family": "BreachWombgiftLevelChance",
+      "tags": [],
+      "text": "Wombgifts have #% chance to drop one Level higher in Map",
+      "tiers": [
+        {
+          "name": "of the Flesh",
+          "ilvl": 1,
+          "weight": 750,
+          "ranges": [
+            [
+              10,
+              30
+            ]
+          ],
+          "stats": [
+            "map_breach_wombgift_additional_item_level_chance_%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/BreachWombgiftQuantity",
+      "group": "BreachWombgiftQuantity",
+      "field": "BreachWombgiftQuantity",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_breach_wombgift_quantity_+%"
+      ],
+      "family": "BreachWombgiftQuantity",
+      "tags": [],
+      "text": "#% increased Quantity of Wombgifts found in Map",
+      "tiers": [
+        {
+          "name": "of the Form",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              30,
+              60
+            ]
+          ],
+          "stats": [
+            "map_breach_wombgift_quantity_+%"
+          ]
+        }
+      ]
     },
     {
       "id": "Tablets/IncursionBossChance",

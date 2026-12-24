@@ -284,7 +284,7 @@ for (const b of newClasses) {
     + `desecrated ${b.pools.desecrated.prefixes.length}/${b.pools.desecrated.suffixes.length}; essence ${b.pools.essence.prefixes.length}/${b.pools.essence.suffixes.length}; `
     + `rune pools: ${Object.keys(b.pools.rune ?? {}).join(', ') || 'none'}.`);
   const weights = b.weightsPlaceholder ? '**placeholder** (`weightsPlaceholder: true`)'
-    : b.category === 'Tablets' ? "Morce Faster's counts (`data/tablets/morce-faster.json`)" : 'real poe2db weights';
+    : b.category === 'Tablets' ? "Morce Faster's counts, and trade listings for a suffix he did not roll (`data/tablets/`)" : 'real poe2db weights';
   L.push(`- weights: ${weights}.`);
   L.push('');
   L.push('| side | family | text | tiers | item levels |');

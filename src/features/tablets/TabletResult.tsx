@@ -7,7 +7,7 @@ import { mainLine } from '../../lib/policyPath';
 import type { EngineMarkovResult } from '../../lib/engineTypes';
 import { formatIn, type CostUnit, type Rates } from '../../lib/currency';
 import {
-  START_NAMES, WATCH_TIERS, oddsSource, plainBreakEven, searchIsLoose, standIns as listStandIns, setPriceKey, spendBreakdown, summarizePlan, tradeStatsFor, watchText,
+  START_NAMES, WATCH_TIERS, oddsSource, plainBreakEven, searchIsLoose, searchLeavesOut, standIns as listStandIns, setPriceKey, spendBreakdown, summarizePlan, tradeStatsFor, watchText,
   type StartKind, type TabletBase, type WatchEntry, type WatchMod, type WatchTier,
 } from '../../lib/tablets';
 import type { PriceEntry, TypedPrice } from '../../lib/tabletPrices';
@@ -123,6 +123,7 @@ export const TabletResult: React.FC<{
       key={keyOf(mods)}
       url={league ? tradeUrl({ league, baseName: tablet.name, require: [FULL_USES], stats: tradeStatsFor(mods) }) : ''}
       loose={searchIsLoose(mods)}
+      leavesOut={searchLeavesOut(mods)}
       unit={unit}
       units={units}
       price={prices[keyOf(mods)]}

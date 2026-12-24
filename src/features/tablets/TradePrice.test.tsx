@@ -13,5 +13,11 @@ describe('TradePrice', () => {
     expect(screen.getByRole('link').textContent).toBe('Search on trade≈');
     expect(screen.getByLabelText('Price of it')).toHaveValue('');
     expect(screen.getByLabelText('Price of it: unit')).toBeInTheDocument();
+    expect(screen.queryByText('not every modifier')).toBeNull();
+  });
+
+  it('says when the search leaves a modifier out: a price read off it would be another tablet’s', () => {
+    render(<TradePrice url="https://example.test/s" leavesOut unit={units[0]!} units={units} price={undefined} onPrice={() => {}} label="Price of it" />);
+    expect(screen.getByText('not every modifier')).toBeInTheDocument();
   });
 });

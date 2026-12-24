@@ -61,12 +61,15 @@ for (const row of rows) {
 
 const mods = JSON.parse(readFileSync(join(PATCH_DIR, 'mods.json'), 'utf8')).mods
   .filter((m) => m.id.startsWith('Tablets/'));
+/** No id known: neither in the pinned file nor told by a player. A search leaves these out, and the tab says so. */
+const NO_ID = new Set(['Tablets/ExpeditionChanceForVerisiumRemnant']);
 const stats = {};
 const missing = [];
 let ambiguous = 0;
 for (const mod of mods) {
   const stat = mod.tiers[0]?.stats?.[0];
   const ids = byStat.get(stat) ?? byText.get(norm(mod.text));
+  if (!ids && NO_ID.has(mod.id)) { stats[mod.id] = { ids: [] }; continue; }
   if (!ids) { missing.push(`${mod.id} (${stat}) — ${mod.text}`); continue; }
   if (ids.length > 1) ambiguous++;
   stats[mod.id] = { ids, ...(ids.length > 1 ? { ambiguous: true } : {}) };
@@ -77,7 +80,7 @@ const out = {
   source: 'Exiled Exchange 2 (MIT), renderer/public/data/en/stats.ndjson',
   commit: EE2_COMMIT,
   read: new Date().toISOString().slice(0, 10),
-  about: 'Trade-site stat ids per tablet modifier. `ambiguous` means the ids cover more than one wording '
+  about: 'Trade-site stat ids per tablet modifier (none where `ids` is empty: a search leaves that modifier out). `ambiguous` means the ids cover more than one wording '
     + 'of the stat, so a search asks for any of them and can list a modifier the player did not ask for.',
   stats: Object.fromEntries(Object.entries(stats).sort(([a], [b]) => (a < b ? -1 : 1))),
 };

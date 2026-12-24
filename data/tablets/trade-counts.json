@@ -1,27 +1,126 @@
 {
-  "about": "Weights of the suffixes only a Breach Tablet rolls, estimated from how many Rare tablets were listed with each. Nobody has recorded rolls of this tablet, and RePoE and poe2db publish 1 for every tablet modifier. `matched` is the total the trade site showed for the modifier together with `narrowedBy`, read by hand (nothing fetches the trade site).",
-  "method": "The site stops counting at 10,000, so each suffix is searched beside one uncommon prefix: prefixes and suffixes roll separately, so that shrinks every total by the same share. `known` are suffixes every tablet shares, whose weights rolls have settled (morce-faster.json): their totals over their weights give the listings per unit of weight, and each own suffix is its total over that, rounded to the nearest step of `ladder`, the weights tablet modifiers use.",
-  "check": "The three known suffixes agree on that scale within 4% (chi-square 0.8 on 2 degrees of freedom). `checked` is a fourth, left out of the scale because it sells well and a sought modifier can be listed more often than it rolls: it reads 31, and its 47 recorded rolls read 35.",
-  "ladder": [1000, 750, 500, 250, 125, 100, 50, 25],
+  "about": "How many Rare tablets were listed for sale with each suffix: the only trace of the weights of suffixes that roll on one tablet alone and that nobody has recorded rolls of. RePoE and poe2db publish 1 for every tablet modifier. Every total was read by hand on the trade site (Rare, instant buyout, one tablet type); nothing fetches it. tools/refresh/tabletCounts.mjs turns them into weights, apply_tablets.mjs uses them.",
+  "method": [
+    "The site stops counting at 10,000, so each suffix is searched beside the same uncommon prefix (`narrowedBy`): the two sides roll separately, so that shrinks every total of a tablet by the same share.",
+    "`scaleFrom` are suffixes every tablet shares, whose weights come from recorded rolls (morce-faster.json). Their totals give the scale of each tablet.",
+    "A tablet's own suffixes are listed more often than shared ones that roll as often. Ritual says by how much: `ownFrom` are own suffixes of known weight that nobody pays extra for (1.22 times).",
+    "The weights are the ones whose chances give the totals, two suffixes a tablet. They are not rounded to Morce Faster's ladder: Delirium's and Expedition's do not sit on it."
+  ],
+  "scaleFrom": [
+    "Tablets/MapDroppedMapsIncrease",
+    "Tablets/MapAdditionalShrineChance",
+    "Tablets/MapAdditionalStrongboxChance"
+  ],
+  "ownFrom": {
+    "tablet": "Tablets_ritual",
+    "suffixes": [
+      "Tablets/RitualChanceForNoCost",
+      "Tablets/RitualDeferSpeed",
+      "Tablets/RitualRerollCostIncrease"
+    ]
+  },
+  "sought": {
+    "about": "Suffixes that sell well. A sought one can be listed more often than it rolls (the two Ritual ones: about 1.8 times more than the rest), and not always (the shared one below), so it sets no scale, and the two estimated ones are the roughest.",
+    "suffixes": [
+      "Tablets/RitualAdditionalReroll",
+      "Tablets/RitualOmenChance",
+      "Tablets/MapAdditionalUniqueMonsterModifier",
+      "Tablets/DeliriumAdditionalShardsChance",
+      "Tablets/AbyssDepthsChance"
+    ]
+  },
   "tablets": {
+    "Tablets_ritual": {
+      "read": "2026-12-24",
+      "narrowedBy": "Tablets/MapAdditionalExile",
+      "matched": {
+        "Tablets/RitualAdditionalReroll": 62,
+        "Tablets/RitualChanceForNoCost": 174,
+        "Tablets/RitualOmenChance": 575,
+        "Tablets/RitualDeferSpeed": 283,
+        "Tablets/RitualRerollCostIncrease": 659,
+        "Tablets/MapDroppedMapsIncrease": 381,
+        "Tablets/MapAdditionalShrineChance": 258,
+        "Tablets/MapAdditionalStrongboxChance": 150,
+        "Tablets/MapAdditionalUniqueMonsterModifier": 27
+      }
+    },
     "Tablets_breach": {
       "read": "2026-12-24",
-      "search": "Breach Tablet, Rare, instant buyout",
       "narrowedBy": "Tablets/MapAdditionalStoneCircle",
-      "known": {
+      "matched": {
+        "Tablets/BreachHivebloodQuantity": 1207,
+        "Tablets/BreachWombgiftQuantity": 1123,
+        "Tablets/BreachWombgiftLevelChance": 650,
+        "Tablets/BreachBossChance": 565,
+        "Tablets/BreachAdditionalRares": 822,
+        "Tablets/BreachRareMonsterPotency": 1174,
+        "Tablets/BreachMonsterQuantity": 569,
         "Tablets/MapDroppedMapsIncrease": 701,
         "Tablets/MapAdditionalShrineChance": 488,
-        "Tablets/MapAdditionalStrongboxChance": 247
-      },
-      "checked": { "Tablets/MapAdditionalUniqueMonsterModifier": 30 },
-      "weights": {
-        "Tablets/BreachHivebloodQuantity": { "matched": 1207, "weight": 1000 },
-        "Tablets/BreachWombgiftQuantity": { "matched": 1123, "weight": 1000 },
-        "Tablets/BreachRareMonsterPotency": { "matched": 1174, "weight": 1000 },
-        "Tablets/BreachAdditionalRares": { "matched": 822, "weight": 750 },
-        "Tablets/BreachWombgiftLevelChance": { "matched": 650, "weight": 750 },
-        "Tablets/BreachMonsterQuantity": { "matched": 569, "weight": 500 },
-        "Tablets/BreachBossChance": { "matched": 565, "weight": 500 }
+        "Tablets/MapAdditionalStrongboxChance": 247,
+        "Tablets/MapAdditionalUniqueMonsterModifier": 30
+      }
+    },
+    "Tablets_delirium": {
+      "read": "2026-12-24",
+      "narrowedBy": "Tablets/MapAdditionalStoneCircle",
+      "matched": {
+        "Tablets/DeliriumMonsterSplinterIncrease": 512,
+        "Tablets/DeliriumFogDissipationDelayNew": 178,
+        "Tablets/DeliriumFogPersistence": 168,
+        "Tablets/DeliriumDifficultyIncrease": 204,
+        "Tablets/DeliriumPackSizeIncrease": 373,
+        "Tablets/DeliriumDoodadsIncrease": 251,
+        "Tablets/DeliriumRareMonsterPause": 87,
+        "Tablets/DeliriumBossChance": 461,
+        "Tablets/DeliriumAdditionalShardsChance": 169,
+        "Tablets/MapDroppedMapsIncrease": 216,
+        "Tablets/MapAdditionalShrineChance": 138,
+        "Tablets/MapAdditionalStrongboxChance": 98,
+        "Tablets/MapAdditionalUniqueMonsterModifier": 10
+      }
+    },
+    "Tablets_abyss": {
+      "read": "2026-12-24",
+      "narrowedBy": "Tablets/MapAdditionalStoneCircle",
+      "matched": {
+        "Tablets/AbyssMonsterIncrease": 961,
+        "Tablets/AbyssRareMonsterIncrease": 985,
+        "Tablets/AbyssEffectivenessPerChasm": 653,
+        "Tablets/AbyssDepthsChance": 814,
+        "Tablets/AbyssAdditionalChance": 280,
+        "Tablets/AbyssIncreasedRewards": 830,
+        "Tablets/Abyss4AdditionalChance": 771,
+        "Tablets/AbyssExtraModifiers": 1019,
+        "Tablets/AbyssExtraTickets": 1039,
+        "Tablets/MapDroppedMapsIncrease": 613,
+        "Tablets/MapAdditionalShrineChance": 398,
+        "Tablets/MapAdditionalStrongboxChance": 208,
+        "Tablets/MapAdditionalUniqueMonsterModifier": 32
+      }
+    },
+    "Tablets_expedition": {
+      "read": "2026-12-24",
+      "narrowedBy": "Tablets/MapAdditionalStoneCircle",
+      "matched": {
+        "Tablets/ExpeditionExplosionRadius": 4047,
+        "Tablets/ExpeditionLogbookIncrease": 1220,
+        "Tablets/ExpeditionRunicMonsters": 4045,
+        "Tablets/ExpeditionIncreasedVerisium": 4060,
+        "Tablets/ExpeditionUnearthedRares": 1133,
+        "Tablets/ExpeditionAdditionalSentinels": 410,
+        "Tablets/ExpeditionIncreasedMonsterRarity": 1233,
+        "Tablets/ExpeditionFrozenBosses": 1190,
+        "Tablets/ExpeditionBuriedStrongboxes": 1078,
+        "Tablets/ExpeditionVaalRemnants": 1173,
+        "Tablets/ExpeditionChanceForVerisiumRemnant": 748,
+        "Tablets/ExpeditionChanceForTwinnedElites": 1346,
+        "Tablets/Expedition2RunicModPassoverChance": 571,
+        "Tablets/MapDroppedMapsIncrease": 1819,
+        "Tablets/MapAdditionalShrineChance": 1327,
+        "Tablets/MapAdditionalStrongboxChance": 681,
+        "Tablets/MapAdditionalUniqueMonsterModifier": 141
       }
     }
   }

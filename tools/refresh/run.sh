@@ -12,8 +12,8 @@
 #   5. apply_codes.mjs  -> record the game's own modifier ids on crafted tiers, so the streamer gear
 #                          job can resolve a crafted line (it MUST follow apply_pools, which rebuilds
 #                          those pools and would otherwise leave the codes pointing at nothing)
-#   6. apply_tablets.mjs-> the five Precursor Tablets the app plans, weighted from Morce Faster's
-#                          rolling data (data/tablets/morce-faster.json; trade-counts.json for Breach) — refresh.mjs rebuilds both files
+#   6. apply_tablets.mjs-> the eight Precursor Tablets, weighted from Morce Faster's
+#                          rolling data (data/tablets/morce-faster.json; trade-counts.json for the rest) — refresh.mjs rebuilds both files
 #                          from the gear roster, so without this step a refresh would drop every tablet
 #   6b. apply_runes.mjs -> the six rune pools (via tsx: the rune table lives in packages/engine/src/runes.ts)
 #   7. diff.mjs         -> docs/refresh-<patch>-diff.md (vs the previous patch when there is one, else vs

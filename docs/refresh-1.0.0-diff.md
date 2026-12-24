@@ -5,8 +5,8 @@ and `data/patches/0.5.0/` (the frozen previous patch). Do not edit by hand; re-r
 
 ## Summary
 
-- **Rows (bases):** 55 → 60. Added: Daggers, OneHand_Swords, Tablets_breach, Tablets_irradiated, TwoHand_Swords. Replaced one-for-one: Shields_str → Tower_Shields, Shields_str_dex → Targes, Shields_str_int → Crest_Shields. Removed with no successor: none.
-- **Mods (all pools):** 2965 → 3237; **tiers:** 9377 → 9925. By source, normal 1438 → 1595, desecrated 693 → 729, essence 353 → 376, perfect essence 481 → 537.
+- **Rows (bases):** 55 → 63. Added: Daggers, OneHand_Swords, Tablets_abyss, Tablets_breach, Tablets_delirium, Tablets_expedition, Tablets_irradiated, TwoHand_Swords. Replaced one-for-one: Shields_str → Tower_Shields, Shields_str_dex → Targes, Shields_str_int → Crest_Shields. Removed with no successor: none.
+- **Mods (all pools):** 2965 → 3268; **tiers:** 9377 → 9956. By source, normal 1438 → 1626, desecrated 693 → 729, essence 353 → 376, perfect essence 481 → 537.
 - **Essences (distinct):** 38 → 40; new: Bloodbound Essence, the Sanguar.
 - **poe2db weights are placeholders** (every normal mod DropChance 1, or the page lists no modifiers) for: Crest_Shields, OneHand_Swords, Targes, Tower_Shields, TwoHand_Swords. The 0.5.0-vs-1.0.0 weight comparison is skipped for those rows.
 
@@ -26,7 +26,7 @@ Mods whose every tier is weight 1 on an otherwise-weighted page (`weightsPlaceho
 
 Ranked by the share of its pool side's weight that the change touches (a mod removed that was 6% of the prefix pool outranks a range tweak). Placeholder-weight classes are ranked by structure only.
 
-1. New classes with no earlier data: Daggers (8p/17s normal); OneHand_Swords (8p/19s normal, placeholder weights); Tablets_breach (13p/18s normal); Tablets_irradiated (13p/11s normal); TwoHand_Swords (8p/19s normal, placeholder weights).
+1. New classes with no earlier data: Daggers (8p/17s normal); OneHand_Swords (8p/19s normal, placeholder weights); Tablets_abyss (13p/20s normal); Tablets_breach (13p/18s normal); Tablets_delirium (13p/20s normal); Tablets_expedition (13p/24s normal); Tablets_irradiated (13p/11s normal); TwoHand_Swords (8p/19s normal, placeholder weights).
 2. Shields_str became Tower_Shields (55 → 55 base names); its poe2db weights are a placeholder now.
 3. Shields_str_dex became Targes (43 → 43 base names); its poe2db weights are a placeholder now.
 4. Shields_str_int became Crest_Shields (45 → 46 base names); its poe2db weights are a placeholder now.
@@ -107,6 +107,47 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 | suffix | AdditionalChargeChance | #% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge | 1 | 50–50 |
 | suffix | AilmentEffect | #% increased Magnitude of Damaging Ailments you inflict | 2 | 55–70 |
 
+### Tablets_abyss (Abyss Tablet)
+
+- 1 base names; normal pool 13 prefixes / 20 suffixes (33 tiers); desecrated 0/0; essence 0/0; rune pools: none.
+- weights: Morce Faster's counts, and trade listings for a suffix he did not roll (`data/tablets/`).
+
+| side | family | text | tiers | item levels |
+|------|--------|------|------:|-------------|
+| prefix | MapMonsterEffectiveness | Monsters have #% increased Effectiveness | 1 | 1–1 |
+| prefix | MapDroppedItemRarityIncrease | #% increased Rarity of Items found in Map | 1 | 1–1 |
+| prefix | MapPackSizeIncrease | #% increased Pack Size in Map | 1 | 1–1 |
+| prefix | MapMagicPackIncrease | Map has #% increased Magic Monsters | 1 | 1–1 |
+| prefix | MapRarePackIncrease | Map has #% increased number of Rare Monsters | 1 | 1–1 |
+| prefix | MapMonsterRarityIncrease | Map has #% increased Monster Rarity | 1 | 1–1 |
+| prefix | MapDroppedGoldIncrease | #% increased Gold found in Map | 1 | 1–1 |
+| prefix | MapExperienceGainIncrease | #% increased Experience gain in Map | 1 | 1–1 |
+| prefix | MapAdditionalChests | Map contains # additional Rare Chests | 1 | 1–1 |
+| prefix | MapAdditionalEssence | Map contains an additional Essence | 1 | 1–1 |
+| prefix | MapAdditionalAzmeriWisp | Map contains 1 additional Azmeri Spirit | 1 | 1–1 |
+| prefix | MapAdditionalExile | Map is inhabited by 1 additional Rogue Exile | 1 | 1–1 |
+| prefix | MapAdditionalStoneCircle | Map contains an additional Summoning Circle | 1 | 1–1 |
+| suffix | MapDroppedMapsIncrease | #% increased Quantity of Waystones found in Map | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map has #% increased chance to contain Shrines | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map contains an additional Shrine | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map has #% increased chance to contain Strongboxes | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map contains an additional Strongbox | 1 | 1–1 |
+| suffix | MapAdditionalEssence | Map has #% increased chance to contain Essences | 1 | 1–1 |
+| suffix | MapAdditionalSpirit | Map has #% increased chance to contain Azmeri Spirits | 1 | 1–1 |
+| suffix | MapAdditionalExile | Map has #% increased chance to contain Rogue Exiles | 1 | 1–1 |
+| suffix | MapAdditionalStoneCircle | Map has #% increased chance to contain a Summoning Circle | 1 | 1–1 |
+| suffix | MapAdditionalModifier | Map has 1 additional random Modifier | 1 | 1–1 |
+| suffix | MapAdditionalUniqueMonsterModifier | Unique Monsters have 1 additional Rare Modifier | 1 | 1–1 |
+| suffix | AbyssMonsterIncrease | Abysses in Map spawn #% increased Monsters | 1 | 1–1 |
+| suffix | AbyssRareMonsterIncrease | # additional Rare Monsters are spawned from Abysses in Map | 1 | 1–1 |
+| suffix | AbyssEnhancedMonstersPerChasm | Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100% | 1 | 1–1 |
+| suffix | AbyssDepthsChance | Abysses in Map have #% increased chance to lead to an Abyssal Depths | 1 | 1–1 |
+| suffix | AbyssAdditionalChance | Map contains an additional Abyss | 1 | 1–1 |
+| suffix | AbyssIncreasedRewards | Abyss Pits in Map are twice as likely to have Rewards | 1 | 1–1 |
+| suffix | Abyss4AdditionalChance | Map has #% chance to contain four additional Abysses | 1 | 1–1 |
+| suffix | AbyssExtraModifiers | #% increased chance for Abyssal monsters in Map to have Abyssal Modifiers | 1 | 1–1 |
+| suffix | AbyssExtraTickets | #% increased chance for Desecrated Currency from Abysses in Map | 1 | 1–1 |
+
 ### Tablets_breach (Breach Tablet)
 
 - 1 base names; normal pool 13 prefixes / 18 suffixes (31 tiers); desecrated 0/0; essence 0/0; rune pools: none.
@@ -145,6 +186,92 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 | suffix | BreachAdditionalRares | Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised | 1 | 1–1 |
 | suffix | BreachRareMonsterPotency | #% increased Effectiveness of Rare Breach Monsters in Map | 1 | 1–1 |
 | suffix | BreachMonsterQuantity | Breaches in Map have #% increased Pack Size | 1 | 1–1 |
+
+### Tablets_delirium (Delirium Tablet)
+
+- 1 base names; normal pool 13 prefixes / 20 suffixes (33 tiers); desecrated 0/0; essence 0/0; rune pools: none.
+- weights: Morce Faster's counts, and trade listings for a suffix he did not roll (`data/tablets/`).
+
+| side | family | text | tiers | item levels |
+|------|--------|------|------:|-------------|
+| prefix | MapMonsterEffectiveness | Monsters have #% increased Effectiveness | 1 | 1–1 |
+| prefix | MapDroppedItemRarityIncrease | #% increased Rarity of Items found in Map | 1 | 1–1 |
+| prefix | MapPackSizeIncrease | #% increased Pack Size in Map | 1 | 1–1 |
+| prefix | MapMagicPackIncrease | Map has #% increased Magic Monsters | 1 | 1–1 |
+| prefix | MapRarePackIncrease | Map has #% increased number of Rare Monsters | 1 | 1–1 |
+| prefix | MapMonsterRarityIncrease | Map has #% increased Monster Rarity | 1 | 1–1 |
+| prefix | MapDroppedGoldIncrease | #% increased Gold found in Map | 1 | 1–1 |
+| prefix | MapExperienceGainIncrease | #% increased Experience gain in Map | 1 | 1–1 |
+| prefix | MapAdditionalChests | Map contains # additional Rare Chests | 1 | 1–1 |
+| prefix | MapAdditionalEssence | Map contains an additional Essence | 1 | 1–1 |
+| prefix | MapAdditionalAzmeriWisp | Map contains 1 additional Azmeri Spirit | 1 | 1–1 |
+| prefix | MapAdditionalExile | Map is inhabited by 1 additional Rogue Exile | 1 | 1–1 |
+| prefix | MapAdditionalStoneCircle | Map contains an additional Summoning Circle | 1 | 1–1 |
+| suffix | MapDroppedMapsIncrease | #% increased Quantity of Waystones found in Map | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map has #% increased chance to contain Shrines | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map contains an additional Shrine | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map has #% increased chance to contain Strongboxes | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map contains an additional Strongbox | 1 | 1–1 |
+| suffix | MapAdditionalEssence | Map has #% increased chance to contain Essences | 1 | 1–1 |
+| suffix | MapAdditionalSpirit | Map has #% increased chance to contain Azmeri Spirits | 1 | 1–1 |
+| suffix | MapAdditionalExile | Map has #% increased chance to contain Rogue Exiles | 1 | 1–1 |
+| suffix | MapAdditionalStoneCircle | Map has #% increased chance to contain a Summoning Circle | 1 | 1–1 |
+| suffix | MapAdditionalModifier | Map has 1 additional random Modifier | 1 | 1–1 |
+| suffix | MapAdditionalUniqueMonsterModifier | Unique Monsters have 1 additional Rare Modifier | 1 | 1–1 |
+| suffix | DeliriumMonsterSplinterIncrease | #% increased Stack size of Simulacrum Splinters found in Map | 1 | 1–1 |
+| suffix | DeliriumFogDissipationDelay | Delirium Fog in Map lasts # additional seconds before dissipating | 1 | 1–1 |
+| suffix | DeliriumFogPersistence | Delirium Fog in Map dissipates #% slower | 1 | 1–1 |
+| suffix | DeliriumDifficultyIncrease | Delirium Fog in Map applies #% increased Deliriousness to Players | 1 | 1–1 |
+| suffix | DeliriumPackSizeIncrease | Delirium Monsters in Map have #% increased Pack Size | 1 | 1–1 |
+| suffix | DeliriumDoodadsIncrease | Delirium Fog in Map spawns #% increased Fracturing Mirrors | 1 | 1–1 |
+| suffix | DeliriumRareMonsterPause | Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds | 1 | 1–1 |
+| suffix | DeliriumBossChance | Delirium Encounters in Map are #% more likely to spawn Unique Bosses | 1 | 1–1 |
+| suffix | DeliriumAdditionalShardsChance | Delirium Fog in Map spawns #% increased Mirror Shards | 1 | 1–1 |
+
+### Tablets_expedition (Expedition Tablet)
+
+- 1 base names; normal pool 13 prefixes / 24 suffixes (37 tiers); desecrated 0/0; essence 0/0; rune pools: none.
+- weights: Morce Faster's counts, and trade listings for a suffix he did not roll (`data/tablets/`).
+
+| side | family | text | tiers | item levels |
+|------|--------|------|------:|-------------|
+| prefix | MapMonsterEffectiveness | Monsters have #% increased Effectiveness | 1 | 1–1 |
+| prefix | MapDroppedItemRarityIncrease | #% increased Rarity of Items found in Map | 1 | 1–1 |
+| prefix | MapPackSizeIncrease | #% increased Pack Size in Map | 1 | 1–1 |
+| prefix | MapMagicPackIncrease | Map has #% increased Magic Monsters | 1 | 1–1 |
+| prefix | MapRarePackIncrease | Map has #% increased number of Rare Monsters | 1 | 1–1 |
+| prefix | MapMonsterRarityIncrease | Map has #% increased Monster Rarity | 1 | 1–1 |
+| prefix | MapDroppedGoldIncrease | #% increased Gold found in Map | 1 | 1–1 |
+| prefix | MapExperienceGainIncrease | #% increased Experience gain in Map | 1 | 1–1 |
+| prefix | MapAdditionalChests | Map contains # additional Rare Chests | 1 | 1–1 |
+| prefix | MapAdditionalEssence | Map contains an additional Essence | 1 | 1–1 |
+| prefix | MapAdditionalAzmeriWisp | Map contains 1 additional Azmeri Spirit | 1 | 1–1 |
+| prefix | MapAdditionalExile | Map is inhabited by 1 additional Rogue Exile | 1 | 1–1 |
+| prefix | MapAdditionalStoneCircle | Map contains an additional Summoning Circle | 1 | 1–1 |
+| suffix | MapDroppedMapsIncrease | #% increased Quantity of Waystones found in Map | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map has #% increased chance to contain Shrines | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map contains an additional Shrine | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map has #% increased chance to contain Strongboxes | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map contains an additional Strongbox | 1 | 1–1 |
+| suffix | MapAdditionalEssence | Map has #% increased chance to contain Essences | 1 | 1–1 |
+| suffix | MapAdditionalSpirit | Map has #% increased chance to contain Azmeri Spirits | 1 | 1–1 |
+| suffix | MapAdditionalExile | Map has #% increased chance to contain Rogue Exiles | 1 | 1–1 |
+| suffix | MapAdditionalStoneCircle | Map has #% increased chance to contain a Summoning Circle | 1 | 1–1 |
+| suffix | MapAdditionalModifier | Map has 1 additional random Modifier | 1 | 1–1 |
+| suffix | MapAdditionalUniqueMonsterModifier | Unique Monsters have 1 additional Rare Modifier | 1 | 1–1 |
+| suffix | ExpeditionExplosionRadius | #% increased Expedition Explosive Area of Effect in Map | 1 | 1–1 |
+| suffix | ExpeditionLogbookIncrease | #% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map | 1 | 1–1 |
+| suffix | ExpeditionRunicMonsters | Map contains #% increased number of Runic Monster Markers | 1 | 1–1 |
+| suffix | ExpeditionIncreasedVerisium | Monsters from Verisium Remnants drop #% increased Verisium | 1 | 1–1 |
+| suffix | ExpeditionUnearthedRares | The first # unearthed Runic Monsters will be Rare Monsters in Map | 1 | 1–1 |
+| suffix | ExpeditionAdditionalSentinels | Expeditions contain # Additional Verisium Sentries in Map | 1 | 1–1 |
+| suffix | ExpeditionIncreasedMonsterRarity | #% increased Expedition Monster Rarity in Map | 1 | 1–1 |
+| suffix | ExpeditionFrozenBosses | Expeditions contain 1 Additional Boss encased in ice in Map | 1 | 1–1 |
+| suffix | ExpeditionBuriedStrongboxes | Expeditions contain # buried Strongboxes in Map | 1 | 1–1 |
+| suffix | ExpeditionVaalRemnants | Expeditions contain # Vaal Relics in Map | 1 | 1–1 |
+| suffix | ExpeditionChanceForVerisiumRemnant | Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant | 1 | 1–1 |
+| suffix | ExpeditionChanceForTwinnedElites | Expeditions have +#% Surpassing chance to Duplicate Runic Monsters in Map | 1 | 1–1 |
+| suffix | Expedition2RunicModPassoverChance | Verisium Remnants have +#% chance to add an additional Runic Modifier in Map | 1 | 1–1 |
 
 ### Tablets_irradiated (Irradiated Tablet)
 

@@ -2,7 +2,7 @@
   "patch": "1.0.0",
   "generated": "2026-12-24",
   "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.1.1.2) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS (tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.",
-  "count": 3237,
+  "count": 3268,
   "mods": [
     {
       "id": "Amulets/AllAttributes",
@@ -172915,6 +172915,267 @@
       "weightsAssumed": true
     },
     {
+      "id": "Tablets/Abyss4AdditionalChance",
+      "group": "Abyss4AdditionalChance",
+      "field": "Abyss4AdditionalChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_chance_for_4_additional_abysses_%"
+      ],
+      "family": "Abyss4AdditionalChance",
+      "tags": [],
+      "text": "Map has #% chance to contain four additional Abysses",
+      "tiers": [
+        {
+          "name": "of Schisms",
+          "ilvl": 1,
+          "weight": 780,
+          "ranges": [
+            [
+              20,
+              40
+            ]
+          ],
+          "stats": [
+            "map_chance_for_4_additional_abysses_%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssAdditionalChance",
+      "group": "AbyssAdditionalChance",
+      "field": "AbyssAdditionalChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_num_extra_abysses"
+      ],
+      "family": "AbyssAdditionalChance",
+      "tags": [],
+      "text": "Map contains an additional Abyss",
+      "tiers": [
+        {
+          "name": "of Hollows",
+          "ilvl": 1,
+          "weight": 280,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "map_num_extra_abysses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssDepthsChance",
+      "group": "AbyssDepthsChance",
+      "field": "AbyssDepthsChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_abyss_depths_chance_+%"
+      ],
+      "family": "AbyssDepthsChance",
+      "tags": [],
+      "text": "Abysses in Map have #% increased chance to lead to an Abyssal Depths",
+      "tiers": [
+        {
+          "name": "of the Depths",
+          "ilvl": 1,
+          "weight": 830,
+          "ranges": [
+            [
+              10,
+              20
+            ]
+          ],
+          "stats": [
+            "map_abyss_depths_chance_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssEffectivenessPerChasm",
+      "group": "AbyssEffectivenessPerChasm",
+      "field": "AbyssEffectivenessPerChasm",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_abyss_monster_potency_+%_per_chasm_closed"
+      ],
+      "family": "AbyssEnhancedMonstersPerChasm",
+      "tags": [],
+      "text": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%",
+      "tiers": [
+        {
+          "name": "of Escalation",
+          "ilvl": 1,
+          "weight": 660,
+          "ranges": [
+            [
+              8,
+              12
+            ]
+          ],
+          "stats": [
+            "map_abyss_monster_potency_+%_per_chasm_closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssExtraModifiers",
+      "group": "AbyssExtraModifiers",
+      "field": "AbyssExtraModifiers",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_abyss_monster_abyssal_modifier_chance_+%"
+      ],
+      "family": "AbyssExtraModifiers",
+      "tags": [],
+      "text": "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+      "tiers": [
+        {
+          "name": "of Dark Power",
+          "ilvl": 1,
+          "weight": 1050,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [
+            "map_abyss_monster_abyssal_modifier_chance_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssExtraTickets",
+      "group": "AbyssExtraTickets",
+      "field": "AbyssExtraTickets",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_abyss_ticket_chance_+%"
+      ],
+      "family": "AbyssExtraTickets",
+      "tags": [],
+      "text": "#% increased chance for Desecrated Currency from Abysses in Map",
+      "tiers": [
+        {
+          "name": "of Ossification",
+          "ilvl": 1,
+          "weight": 1070,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [
+            "map_abyss_ticket_chance_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssIncreasedRewards",
+      "group": "AbyssIncreasedRewards",
+      "field": "AbyssIncreasedRewards",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_abyss_no_reward_chance_+%"
+      ],
+      "family": "AbyssIncreasedRewards",
+      "tags": [],
+      "text": "Abyss Pits in Map are twice as likely to have Rewards",
+      "tiers": [
+        {
+          "name": "of Treasures",
+          "ilvl": 1,
+          "weight": 840,
+          "ranges": [
+            [
+              -50,
+              -50
+            ]
+          ],
+          "stats": [
+            "map_abyss_no_reward_chance_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssMonsterIncrease",
+      "group": "AbyssMonsterIncrease",
+      "field": "AbyssMonsterIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_abyss_monster_spawn_amount_+%"
+      ],
+      "family": "AbyssMonsterIncrease",
+      "tags": [],
+      "text": "Abysses in Map spawn #% increased Monsters",
+      "tiers": [
+        {
+          "name": "of the Horde",
+          "ilvl": 1,
+          "weight": 990,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [
+            "map_abyss_monster_spawn_amount_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/AbyssRareMonsterIncrease",
+      "group": "AbyssRareMonsterIncrease",
+      "field": "AbyssRareMonsterIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_abyss_num_additional_rare_monsters"
+      ],
+      "family": "AbyssRareMonsterIncrease",
+      "tags": [],
+      "text": "# additional Rare Monsters are spawned from Abysses in Map",
+      "tiers": [
+        {
+          "name": "of Champions",
+          "ilvl": 1,
+          "weight": 1010,
+          "ranges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "stats": [
+            "map_abyss_num_additional_rare_monsters"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Tablets/BreachAdditionalRares",
       "group": "BreachAdditionalRares",
       "field": "BreachAdditionalRares",
@@ -172930,7 +173191,7 @@
         {
           "name": "of the Invasion",
           "ilvl": 1,
-          "weight": 750,
+          "weight": 700,
           "ranges": [
             [
               1,
@@ -172959,7 +173220,7 @@
         {
           "name": "of the Commander",
           "ilvl": 1,
-          "weight": 500,
+          "weight": 480,
           "ranges": [
             [
               20,
@@ -172988,7 +173249,7 @@
         {
           "name": "of the Flow",
           "ilvl": 1,
-          "weight": 1000,
+          "weight": 1070,
           "ranges": [
             [
               30,
@@ -173017,7 +173278,7 @@
         {
           "name": "of the Horde",
           "ilvl": 1,
-          "weight": 500,
+          "weight": 480,
           "ranges": [
             [
               5,
@@ -173046,7 +173307,7 @@
         {
           "name": "of the Hand",
           "ilvl": 1,
-          "weight": 1000,
+          "weight": 1030,
           "ranges": [
             [
               5,
@@ -173075,7 +173336,7 @@
         {
           "name": "of the Flesh",
           "ilvl": 1,
-          "weight": 750,
+          "weight": 550,
           "ranges": [
             [
               10,
@@ -173104,7 +173365,7 @@
         {
           "name": "of the Form",
           "ilvl": 1,
-          "weight": 1000,
+          "weight": 980,
           "ranges": [
             [
               30,
@@ -173113,6 +173374,650 @@
           ],
           "stats": [
             "map_breach_wombgift_quantity_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumAdditionalShardsChance",
+      "group": "DeliriumAdditionalShardsChance",
+      "field": "DeliriumAdditionalShardsChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_delirium_special_event_all_chance_+%"
+      ],
+      "family": "DeliriumAdditionalShardsChance",
+      "tags": [],
+      "text": "Delirium Fog in Map spawns #% increased Mirror Shards",
+      "tiers": [
+        {
+          "name": "of Shattering",
+          "ilvl": 1,
+          "weight": 450,
+          "ranges": [
+            [
+              12,
+              26
+            ]
+          ],
+          "stats": [
+            "map_delirium_special_event_all_chance_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumBossChance",
+      "group": "DeliriumBossChance",
+      "field": "DeliriumBossChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_affliction_encounter_boss_chance_+%"
+      ],
+      "family": "DeliriumBossChance",
+      "tags": [],
+      "text": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses",
+      "tiers": [
+        {
+          "name": "of Phobia",
+          "ilvl": 1,
+          "weight": 1310,
+          "ranges": [
+            [
+              15,
+              30
+            ]
+          ],
+          "stats": [
+            "map_affliction_encounter_boss_chance_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumDifficultyIncrease",
+      "group": "DeliriumDifficultyIncrease",
+      "field": "DeliriumDifficultyIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_affliction_encounter_monster_depth_+%"
+      ],
+      "family": "DeliriumDifficultyIncrease",
+      "tags": [],
+      "text": "Delirium Fog in Map applies #% increased Deliriousness to Players",
+      "tiers": [
+        {
+          "name": "of Madness",
+          "ilvl": 1,
+          "weight": 550,
+          "ranges": [
+            [
+              15,
+              30
+            ]
+          ],
+          "stats": [
+            "map_affliction_encounter_monster_depth_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumDoodadsIncrease",
+      "group": "DeliriumDoodadsIncrease",
+      "field": "DeliriumDoodadsIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_delirium_doodads_+%_final"
+      ],
+      "family": "DeliriumDoodadsIncrease",
+      "tags": [],
+      "text": "Delirium Fog in Map spawns #% increased Fracturing Mirrors",
+      "tiers": [
+        {
+          "name": "of Mirrors",
+          "ilvl": 1,
+          "weight": 680,
+          "ranges": [
+            [
+              15,
+              30
+            ]
+          ],
+          "stats": [
+            "map_delirium_doodads_+%_final"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumFogDissipationDelayNew",
+      "group": "DeliriumFogDissipationDelayNew",
+      "field": "DeliriumFogDissipationDelayNew",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_affliction_secondary_wave_delay_seconds_+"
+      ],
+      "family": "DeliriumFogDissipationDelay",
+      "tags": [],
+      "text": "Delirium Fog in Map lasts # additional seconds before dissipating",
+      "tiers": [
+        {
+          "name": "of Eternity",
+          "ilvl": 1,
+          "weight": 480,
+          "ranges": [
+            [
+              6,
+              12
+            ]
+          ],
+          "stats": [
+            "map_affliction_secondary_wave_delay_seconds_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumFogPersistence",
+      "group": "DeliriumFogPersistence",
+      "field": "DeliriumFogPersistence",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_affliction_secondary_wave_acceleration_+%"
+      ],
+      "family": "DeliriumFogPersistence",
+      "tags": [],
+      "text": "Delirium Fog in Map dissipates #% slower",
+      "tiers": [
+        {
+          "name": "of the Unending",
+          "ilvl": 1,
+          "weight": 450,
+          "ranges": [
+            [
+              -30,
+              -20
+            ]
+          ],
+          "stats": [
+            "map_affliction_secondary_wave_acceleration_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumMonsterSplinterIncrease",
+      "group": "DeliriumMonsterSplinterIncrease",
+      "field": "DeliriumMonsterSplinterIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_delirium_splinter_stack_size_+%"
+      ],
+      "family": "DeliriumMonsterSplinterIncrease",
+      "tags": [],
+      "text": "#% increased Stack size of Simulacrum Splinters found in Map",
+      "tiers": [
+        {
+          "name": "of the Simulacrum",
+          "ilvl": 1,
+          "weight": 1470,
+          "ranges": [
+            [
+              15,
+              30
+            ]
+          ],
+          "stats": [
+            "map_delirium_splinter_stack_size_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumPackSizeIncrease",
+      "group": "DeliriumPackSizeIncrease",
+      "field": "DeliriumPackSizeIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_affliction_pack_size_+%"
+      ],
+      "family": "DeliriumPackSizeIncrease",
+      "tags": [],
+      "text": "Delirium Monsters in Map have #% increased Pack Size",
+      "tiers": [
+        {
+          "name": "of Persecution",
+          "ilvl": 1,
+          "weight": 1040,
+          "ranges": [
+            [
+              15,
+              30
+            ]
+          ],
+          "stats": [
+            "map_affliction_pack_size_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/DeliriumRareMonsterPause",
+      "group": "DeliriumRareMonsterPause",
+      "field": "DeliriumRareMonsterPause",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_killing_rare_monsters_pauses_delirium_mirror_timer_for_x_seconds"
+      ],
+      "family": "DeliriumRareMonsterPause",
+      "tags": [],
+      "text": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds",
+      "tiers": [
+        {
+          "name": "of Freeze Time",
+          "ilvl": 1,
+          "weight": 230,
+          "ranges": [
+            [
+              3,
+              5
+            ]
+          ],
+          "stats": [
+            "map_killing_rare_monsters_pauses_delirium_mirror_timer_for_x_seconds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/Expedition2RunicModPassoverChance",
+      "group": "Expedition2RunicModPassoverChance",
+      "field": "Expedition2RunicModPassoverChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_remnants_pass_2_runic_modifiers_chance_%"
+      ],
+      "family": "Expedition2RunicModPassoverChance",
+      "tags": [],
+      "text": "Verisium Remnants have +#% chance to add an additional Runic Modifier in Map",
+      "tiers": [
+        {
+          "name": "of Ancient Fiends",
+          "ilvl": 1,
+          "weight": 180,
+          "ranges": [
+            [
+              25,
+              35
+            ]
+          ],
+          "stats": [
+            "map_expedition_remnants_pass_2_runic_modifiers_chance_%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionAdditionalSentinels",
+      "group": "ExpeditionAdditionalSentinels",
+      "field": "ExpeditionAdditionalSentinels",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_num_sentinels_+"
+      ],
+      "family": "ExpeditionAdditionalSentinels",
+      "tags": [],
+      "text": "Expeditions contain # Additional Verisium Sentries in Map",
+      "tiers": [
+        {
+          "name": "of Sentinels",
+          "ilvl": 1,
+          "weight": 130,
+          "ranges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "stats": [
+            "map_expedition_num_sentinels_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionBuriedStrongboxes",
+      "group": "ExpeditionBuriedStrongboxes",
+      "field": "ExpeditionBuriedStrongboxes",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_num_buried_strongboxes_+"
+      ],
+      "family": "ExpeditionBuriedStrongboxes",
+      "tags": [],
+      "text": "Expeditions contain # buried Strongboxes in Map",
+      "tiers": [
+        {
+          "name": "of Treasure",
+          "ilvl": 1,
+          "weight": 340,
+          "ranges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "stats": [
+            "map_expedition_num_buried_strongboxes_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionChanceForTwinnedElites",
+      "group": "ExpeditionChanceForTwinnedElites",
+      "field": "ExpeditionChanceForTwinnedElites",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_twinned_elites_surpassing_chance_%"
+      ],
+      "family": "ExpeditionChanceForTwinnedElites",
+      "tags": [],
+      "text": "Expeditions have +#% Surpassing chance to Duplicate Runic Monsters in Map",
+      "tiers": [
+        {
+          "name": "of Twins",
+          "ilvl": 1,
+          "weight": 430,
+          "ranges": [
+            [
+              30,
+              40
+            ]
+          ],
+          "stats": [
+            "map_expedition_twinned_elites_surpassing_chance_%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionChanceForVerisiumRemnant",
+      "group": "ExpeditionChanceForVerisiumRemnant",
+      "field": "ExpeditionChanceForVerisiumRemnant",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_remnants_surpassing_chance_%"
+      ],
+      "family": "ExpeditionChanceForVerisiumRemnant",
+      "tags": [],
+      "text": "Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant",
+      "tiers": [
+        {
+          "name": "of Remnants",
+          "ilvl": 1,
+          "weight": 230,
+          "ranges": [
+            [
+              30,
+              40
+            ]
+          ],
+          "stats": [
+            "map_expedition_remnants_surpassing_chance_%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionExplosionRadius",
+      "group": "ExpeditionExplosionRadius",
+      "field": "ExpeditionExplosionRadius",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_explosion_area_of_effect_+%"
+      ],
+      "family": "ExpeditionExplosionRadius",
+      "tags": [],
+      "text": "#% increased Expedition Explosive Area of Effect in Map",
+      "tiers": [
+        {
+          "name": "of the Demolition",
+          "ilvl": 1,
+          "weight": 1360,
+          "ranges": [
+            [
+              5,
+              10
+            ]
+          ],
+          "stats": [
+            "map_expedition_explosion_area_of_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionFrozenBosses",
+      "group": "ExpeditionFrozenBosses",
+      "field": "ExpeditionFrozenBosses",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_num_frozen_bosses_+"
+      ],
+      "family": "ExpeditionFrozenBosses",
+      "tags": [],
+      "text": "Expeditions contain 1 Additional Boss encased in ice in Map",
+      "tiers": [
+        {
+          "name": "of Preservation",
+          "ilvl": 1,
+          "weight": 380,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "map_expedition_num_frozen_bosses_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionIncreasedMonsterRarity",
+      "group": "ExpeditionIncreasedMonsterRarity",
+      "field": "ExpeditionIncreasedMonsterRarity",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%",
+        "expedition_elite_pack_size_+%"
+      ],
+      "family": "ExpeditionIncreasedMonsterRarity",
+      "tags": [],
+      "text": "#% increased Expedition Monster Rarity in Map",
+      "tiers": [
+        {
+          "name": "of Power",
+          "ilvl": 1,
+          "weight": 390,
+          "ranges": [
+            [
+              15,
+              25
+            ],
+            [
+              20,
+              20
+            ]
+          ],
+          "stats": [
+            "map_expedition_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%",
+            "expedition_elite_pack_size_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionIncreasedVerisium",
+      "group": "ExpeditionIncreasedVerisium",
+      "field": "ExpeditionIncreasedVerisium",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_verisium_stack_size_+%"
+      ],
+      "family": "ExpeditionIncreasedVerisium",
+      "tags": [],
+      "text": "Monsters from Verisium Remnants drop #% increased Verisium",
+      "tiers": [
+        {
+          "name": "of Verisium",
+          "ilvl": 1,
+          "weight": 1360,
+          "ranges": [
+            [
+              15,
+              25
+            ]
+          ],
+          "stats": [
+            "map_verisium_stack_size_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionLogbookIncrease",
+      "group": "ExpeditionLogbookIncrease",
+      "field": "ExpeditionLogbookIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "expedition_monsters_logbook_chance_+%"
+      ],
+      "family": "ExpeditionLogbookIncrease",
+      "tags": [],
+      "text": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+      "tiers": [
+        {
+          "name": "of Knowledge",
+          "ilvl": 1,
+          "weight": 380,
+          "ranges": [
+            [
+              15,
+              25
+            ]
+          ],
+          "stats": [
+            "expedition_monsters_logbook_chance_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionRunicMonsters",
+      "group": "ExpeditionRunicMonsters",
+      "field": "ExpeditionRunicMonsters",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_elite_marker_count_+%"
+      ],
+      "family": "ExpeditionRunicMonsters",
+      "tags": [],
+      "text": "Map contains #% increased number of Runic Monster Markers",
+      "tiers": [
+        {
+          "name": "of Runes",
+          "ilvl": 1,
+          "weight": 1360,
+          "ranges": [
+            [
+              15,
+              25
+            ]
+          ],
+          "stats": [
+            "map_expedition_elite_marker_count_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionUnearthedRares",
+      "group": "ExpeditionUnearthedRares",
+      "field": "ExpeditionUnearthedRares",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_first_X_unearthed_runic_monsters_are_rare"
+      ],
+      "family": "ExpeditionUnearthedRares",
+      "tags": [],
+      "text": "The first # unearthed Runic Monsters will be Rare Monsters in Map",
+      "tiers": [
+        {
+          "name": "of Ancient Evil",
+          "ilvl": 1,
+          "weight": 360,
+          "ranges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "stats": [
+            "map_expedition_first_X_unearthed_runic_monsters_are_rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tablets/ExpeditionVaalRemnants",
+      "group": "ExpeditionVaalRemnants",
+      "field": "ExpeditionVaalRemnants",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "map_expedition_num_vaal_relics_+"
+      ],
+      "family": "ExpeditionVaalRemnants",
+      "tags": [],
+      "text": "Expeditions contain # Vaal Relics in Map",
+      "tiers": [
+        {
+          "name": "of the Past",
+          "ilvl": 1,
+          "weight": 370,
+          "ranges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "stats": [
+            "map_expedition_num_vaal_relics_+"
           ]
         }
       ]

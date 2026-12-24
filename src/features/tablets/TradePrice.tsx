@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../lib/utils';
+import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import type { PriceEntry, TypedPrice } from '../../lib/tabletPrices';
 import type { CostUnit } from '../../lib/currency';
@@ -18,6 +19,8 @@ export const TradePrice: React.FC<{
   url: string;
   /** The search also lists a near-identical modifier — said plainly rather than left to surprise. */
   loose?: boolean;
+  /** One of the modifiers has no trade id we know, so the player has to add it on the site. */
+  leavesOut?: boolean;
   /** The unit a new box starts in; one already priced reads back in the unit it was typed in. */
   unit: CostUnit;
   units: readonly CostUnit[];
@@ -25,7 +28,7 @@ export const TradePrice: React.FC<{
   onPrice: (price: PriceEntry | undefined) => void;
   /** Distinguishes this row's field for a screen reader: "Price of a Ritual Tablet with …". */
   label: string;
-}> = ({ url, loose, unit, units, price, onPrice, label }) => (
+}> = ({ url, loose, leavesOut, unit, units, price, onPrice, label }) => (
   <span className="inline-flex flex-wrap items-center gap-1.5">
     <a
       href={url}
@@ -41,6 +44,11 @@ export const TradePrice: React.FC<{
       <InfoTip label="Why ≈ on this search">
         This modifier shares its wording with a similar one, so the search may list both.
       </InfoTip>
+    )}
+    {leavesOut && (
+      <Chip data-chip="leaves-out" tone="bad" text="not every modifier" tip="What this search leaves out">
+        We do not know the trade site’s id for one of these modifiers. Add it there yourself before you read a price.
+      </Chip>
     )}
     <PriceBox unit={unit} units={units} price={price} onPrice={onPrice} label={label} />
   </span>

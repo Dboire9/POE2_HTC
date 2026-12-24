@@ -133,7 +133,7 @@ The tabs are at the top:
 |---|---|
 | **Plan from scratch** | You have (or can buy) a white base and want to craft it up |
 | **I have an item** | You hold an item with modifiers on it and want the best move from *here* |
-| **Tablets** | You're rolling a Ritual, Overseer, Temple, Irradiated or Breach Precursor Tablet (see [Tablets](#tablets)) |
+| **Tablets** | You're rolling a Precursor Tablet (see [Tablets](#tablets)) |
 
 Beside them are **Guide**, **Discord** and **Feedback and links** (rating, ideas, problem reports).
 
@@ -818,11 +818,12 @@ every number here rests on. A modifier seen only a few dozen times says so besid
 The **Irradiated Tablet** is not one of the three he rolled. Every modifier it has also rolls on those three, so the
 app reads its odds from them and marks the tablet **odds estimated**.
 
-The **Breach Tablet** has seven suffixes of its own that nobody has recorded rolls of. Their odds are read from how many
-tablets were listed for sale with each on 24 December 2026, against shared modifiers whose odds are known. They are rougher
-than the rest, and each says **estimated** in the list.
+**Breach, Delirium, Abyss and Expedition Tablets** also have suffixes of their own that nobody has recorded rolls of. Their
+odds are read from how many tablets were listed for sale with each on 24 December 2026, measured against modifiers whose
+odds are known. They are rougher than the rest, and each says **estimated** in the list. Delirium's rest on the fewest
+listings, and Expedition's fit the method least well.
 
-Neither has a watch list of its own yet: add the modifiers you want to watch for yourself.
+These five have no watch list of their own yet: add the modifiers you want to watch for yourself.
 
 A trade search marked **≈** covers more than one wording of the same stat, so it can list a
 near-identical modifier as well as the one you asked for.

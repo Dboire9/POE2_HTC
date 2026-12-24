@@ -6311,39 +6311,43 @@ Plain tablets at 20 ex, shipped prices, all `exact`, three replays of up to 20,0
 
 The costs leave out the first plain tablet. With 11 suffixes against 20, a shared suffix is about 2.8 times likelier per roll.
 
-## Breach Tablets — weights read off trade listings (2026-12-24)
+## Weights read off trade listings (2026-12-24)
 
-Nobody has recorded rolls of a Breach Tablet, and seven of its suffixes roll nowhere else. Each suffix was searched on the trade
-site (Rare, instant buyout) beside one uncommon prefix, "an additional Summoning Circle", and the matched total read by hand.
+Breach, Delirium, Abyss and Expedition Tablets have 38 suffixes that roll nowhere else and that nobody has recorded rolls of. Each was
+searched on the trade site (Rare, instant buyout) beside one uncommon prefix, and the matched total read by hand. The prefix was
+"an additional Summoning Circle", and on Ritual "1 additional Rogue Exile". `tools/refresh/tabletCounts.mjs` turns totals into weights.
 
-**The check: suffixes whose weight rolls have settled.** Three set the scale, 0.957 listings per unit of weight:
+**Shared suffixes, whose weight rolls have settled** (750, 500, 250; the last, 50 on the ladder, sells well and sets no scale):
 
-| Known suffix | Matched | Reads | Weight |
-|---|---|---|---|
-| Quantity of Waystones | 701 | 732 | 750 |
-| chance to contain Shrines | 488 | 510 | 500 |
-| chance to contain Strongboxes | 247 | 258 | 250 |
-| Unique Monsters have 1 additional Rare Modifier (sells well, left out of the scale) | 30 | 31 ± 6 | 50 on the ladder; 35 by its 47 recorded rolls |
+| Tablet | Waystones | Shrines | Strongboxes | Unique Monsters, Rare Modifier |
+|---|---|---|---|---|
+| Ritual | 381 | 258 | 150 | 27 |
+| Breach | 701 | 488 | 247 | 30 |
+| Delirium | 216 | 138 | 98 | 10 |
+| Abyss | 613 | 398 | 208 | 32 |
+| Expedition | 1,819 | 1,327 | 681 | 141 |
 
-Chi-square of the three against one scale: 0.8 on 2 degrees of freedom.
+The three agree on one scale per tablet: total over prediction is 0.96 to 1.05 on Breach, Abyss and Expedition, 0.97 to 1.12 on Ritual, and 0.91 to 1.28
+on Delirium, where the totals are smallest (chi-square about 7.6 on 2 degrees of freedom).
 
-**Breach's own, rounded to the ladder:**
+**A tablet's own suffixes are listed more often than they roll.** Ritual's own three that nobody pays extra for read 1.28, 1.06 and 1.29
+times what their known weights predict: together 1.224 ± 0.057. Every estimate is divided by that. The two sought ones read 2.26 and 2.16.
 
-| Suffix | Matched | Reads | Weight |
-|---|---|---|---|
-| Quantity of Hiveblood | 1,207 | 1,261 | 1000 |
-| Effectiveness of Rare Breach Monsters | 1,174 | 1,226 | 1000 |
-| Quantity of Wombgifts | 1,123 | 1,173 | 1000 |
-| additional Rare Monsters when Stabilised | 822 | 859 | 750 |
-| Wombgifts drop one Level higher | 650 | 679 | 750 |
-| Pack Size of Breaches | 569 | 594 | 500 |
-| chance to contain Vruun | 565 | 590 | 500 |
+**What came out** (matched → weight):
 
-**What is not settled.** Six of the seven read 15 to 26% above their step, which may mean a tablet's own suffixes are listed a little
-more often than shared ones. With that taken off, "Wombgifts drop one Level higher" reads about 566, which is the 500 step.
-Taking the readings as they are instead of the steps would move a share by up to about 14%, except that one (18%). The app marks all seven
-"estimated".
+- **Breach:** increased Quantity of Hiveblood found in Map 1,207 → 1,070, increased Quantity of Wombgifts found in Map 1,123 → 980, Wombgifts have chance to drop one Level higher in Map 650 → 550, Unstable Breaches in Map have increased chance to contain Vruun, Marshal of Xesht 565 → 480, Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised 822 → 700, increased Effectiveness of Rare Breach Monsters in Map 1,174 → 1,030, Breaches in Map have increased Pack Size 569 → 480.
+- **Delirium:** increased Stack size of Simulacrum Splinters found in Map 512 → 1,470, Delirium Fog in Map lasts # additional seconds before dissipating 178 → 480, Delirium Fog in Map dissipates slower 168 → 450, Delirium Fog in Map applies increased Deliriousness to Players 204 → 550, Delirium Monsters in Map have increased Pack Size 373 → 1,040, Delirium Fog in Map spawns increased Fracturing Mirrors 251 → 680, Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds 87 → 230, Delirium Encounters in Map are more likely to spawn Unique Bosses 461 → 1,310, Delirium Fog in Map spawns increased Mirror Shards 169 → 450.
+- **Abyss:** Abysses in Map spawn increased Monsters 961 → 990, # additional Rare Monsters are spawned from Abysses in Map 985 → 1,010, Abyssal Monsters have increased Effectiveness for each closed Pit, up to 100% 653 → 660, Abysses in Map have increased chance to lead to an Abyssal Depths 814 → 830, Map contains an additional Abyss 280 → 280, Abyss Pits in Map are twice as likely to have Rewards 830 → 840, Map has chance to contain four additional Abysses 771 → 780, increased chance for Abyssal monsters in Map to have Abyssal Modifiers 1,019 → 1,050, increased chance for Desecrated Currency from Abysses in Map 1,039 → 1,070.
+- **Expedition:** increased Expedition Explosive Area of Effect in Map 4,047 → 1,360, increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map 1,220 → 380, Map contains increased number of Runic Monster Markers 4,045 → 1,360, Monsters from Verisium Remnants drop increased Verisium 4,060 → 1,360, The first # unearthed Runic Monsters will be Rare Monsters in Map 1,133 → 360, Expeditions contain # Additional Verisium Sentries in Map 410 → 130, increased Expedition Monster Rarity in Map 1,233 → 390, Expeditions contain 1 Additional Boss encased in ice in Map 1,190 → 380, Expeditions contain # buried Strongboxes in Map 1,078 → 340, Expeditions contain # Vaal Relics in Map 1,173 → 370, Expeditions have + Surpassing chance to contain an additional Verisium Remnant 748 → 230, Expeditions have + Surpassing chance to Duplicate Runic Monsters in Map 1,346 → 430, Verisium Remnants have + chance to add an additional Runic Modifier in Map 571 → 180.
 
-Plain tablets at 20 ex, shipped prices, all `exact`, three replays of up to 8,000 crafts: Hiveblood 45.2 ex (−1.5%, −0.9%, −0.6%), Vruun
-101.7 ex (+0.4%, +0.4%, +2.2%), Pack Size in Map with Wombgifts one Level higher 354.1 ex (−2.7%, −1.7%, +0.6%), Hiveblood with
-Wombgifts 318.0 ex (−0.5%, −0.5%, +1.3%).
+**How far to trust them.** On Ritual one reading strays up to about 15% from its known weight, so that is the error to expect of a single
+one. Breach's and Abyss's land near the steps other tablets use (1000, 750, 500, 250), which nothing in the fit asked for. Delirium's top two
+(1,470 and 1,310) and Expedition's top three (1,360 each) are above any known step: either those weights exist, or those
+suffixes are listed more than 1.22 times too often. If Expedition's own were listed 1.7 times too often, the top three would read about
+1000 and the group of six about 270: each about 10% less likely per roll than shown, and
+the shared suffixes about a quarter likelier.
+Recorded rolls would settle it. The app marks all 38 "estimated".
+
+Plain tablets at 20 ex, shipped prices, all `exact`, three replays of up to 8,000 crafts each: Simulacrum Splinters 32.8 ex (−1.9%, −0.5%,
+−1.3%), Mirror Shards 132.1 ex (−0.7%, +1.0%, −1.1%), Abyssal Depths 73.7 ex (−0.1%, +0.3%, −1.3%), Pack Size in Map with Abyssal Depths
+387.6 ex (−0.7%, +1.5%, −0.2%), Logbooks 170.3 ex (−1.5%, −3.1%, +1.3%), Explosive Area with Runic Monster Markers 251.6 ex (+0.8%, −2.5%, −2.0%).

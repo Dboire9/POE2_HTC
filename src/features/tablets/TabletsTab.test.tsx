@@ -81,9 +81,9 @@ async function open() {
 }
 
 describe('the Tablets tab — picking what you want', () => {
-  it('offers the five tablets, and lists what the chosen one rolls, with the odds', async () => {
+  it('offers the eight tablets, and lists what the chosen one rolls, with the odds', async () => {
     await open();
-    for (const name of ['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet', 'Breach Tablet']) {
+    for (const name of ['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet', 'Breach Tablet', 'Delirium Tablet', 'Abyss Tablet', 'Expedition Tablet']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     // Bountiful is weight 1000 of a 7,150 prefix pool — about one roll in seven.
@@ -110,9 +110,9 @@ describe('the Tablets tab — picking what you want', () => {
   it('marks a modifier read off trade listings, and never says it was seen 0 times', async () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: 'Breach Tablet' }));
-    // Weight 1000 of its 8,191 suffix pool.
+    // Weight 1,070 of its 7,981 suffix pool.
     const own = screen.getByText(/increased Quantity of Hiveblood/).parentElement!.textContent;
-    expect(own).toMatch(/1 in 8 rolls on this side · estimated/);
+    expect(own).toMatch(/1 in 7 rolls on this side · estimated/);
     expect(own).not.toMatch(/seen/);
     expect(screen.getByText(/increased Quantity of Waystones/).parentElement!.textContent).not.toMatch(/estimated/);
   });

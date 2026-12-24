@@ -77,8 +77,10 @@ describe('the shipped trade ids', () => {
   });
 
   it('gives each one at least one id, and marks the ones that cover several wordings', () => {
+    // The one whose id nobody has published: a search with it says "not every modifier" (searchLeavesOut).
+    const none = Object.entries(file.stats).filter(([, stat]) => stat.ids.length === 0).map(([id]) => id);
+    expect(none).toEqual(['Tablets/ExpeditionChanceForVerisiumRemnant']);
     for (const [id, stat] of Object.entries(file.stats)) {
-      expect(stat.ids.length, id).toBeGreaterThan(0);
       for (const trade of stat.ids) expect(trade, id).toMatch(/^explicit\.stat_\d+$/);
       expect(stat.ambiguous ?? false, id).toBe(stat.ids.length > 1);
     }

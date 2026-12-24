@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/index.ts';
 import { familiesOf, resolveMod } from '../../packages/engine/src/pool.ts';
-import {CURATED, CURATED_TIERS, ODDS_CREDIT, WATCH_TIERS, listTablets, oddsSource, setPriceKey, ruledOutBy, searchIsLoose, summarizePlan, tradeStatsFor, watchKey, watchList, watchText, type TabletBase, spendBreakdown, plainBreakEven, standInFilters } from './tablets';
+import {CURATED, CURATED_TIERS, ODDS_CREDIT, WATCH_TIERS, listTablets, oddsSource, setPriceKey, ruledOutBy, searchIsLoose, searchLeavesOut, summarizePlan, tradeStatsFor, watchKey, watchList, watchText, type TabletBase, spendBreakdown, plainBreakEven, standInFilters } from './tablets';
 import { shareWithin } from './profit';
-import listed from '../../data/tablets/trade-counts.json';
 import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
 const data = loadPatch(SHIPPED_PATCH_DIR);
@@ -16,8 +15,10 @@ const irradiated = tablet('Tablets_irradiated');
 const breach = tablet('Tablets_breach');
 
 describe('the tablets the tab offers', () => {
-  it('is Ritual, Overseer, Temple, Irradiated and Breach, each with the modifiers it can roll', () => {
-    expect(tablets.map((t) => t.name)).toEqual(['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet', 'Breach Tablet']);
+  it('is all eight, the counted ones first, each with the modifiers it can roll', () => {
+    expect(tablets.map((t) => t.name)).toEqual([
+      'Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet', 'Breach Tablet', 'Delirium Tablet', 'Abyss Tablet', 'Expedition Tablet',
+    ]);
     expect(ritual.prefixes).toHaveLength(13);
     expect(ritual.suffixes).toHaveLength(20);
   });
@@ -38,7 +39,7 @@ describe('the tablets the tab offers', () => {
   });
 
   it('reads Irradiated, which nobody counted, wholly from the modifiers the counted tablets share', () => {
-    expect(tablets.filter((t) => !t.counted)).toEqual([irradiated, breach]);
+    expect(tablets.filter((t) => t.counted)).toEqual([ritual, overseer, temple]);
     expect(irradiated.suffixes.some((m) => m.estimated)).toBe(false);
     expect([irradiated.prefixes.length, irradiated.suffixes.length]).toEqual([13, 11]);
     const on = (t: TabletBase): string[] => [...t.prefixes, ...t.suffixes].map((m) => m.id);
@@ -50,22 +51,11 @@ describe('the tablets the tab offers', () => {
     expect(maps(ritual)).toBeCloseTo(750 / 7491, 12);
   });
 
-  it('reads Breach’s own suffixes off the listings, on the scale its known ones set', () => {
-    const t = listed.tablets.Tablets_breach;
-    const weight = (id: string): number => resolveMod(data, id).tiers[0]!.weight;
-    const known = Object.entries(t.known);
-    const perUnit = known.reduce((n, [, matched]) => n + matched, 0) / known.reduce((n, [id]) => n + weight(id), 0);
-    // The known ones agree with each other: that is what makes the rest readable.
-    for (const [id, matched] of known) expect(Math.abs(matched / (weight(id) * perUnit) - 1), id).toBeLessThan(0.05);
-    const near = (w: number): number => listed.ladder.reduce((a, b) => (Math.abs(Math.log(w / b)) < Math.abs(Math.log(w / a)) ? b : a));
-    for (const [id, { matched, weight: said }] of Object.entries(t.weights)) {
-      expect(near(matched / perUnit), id).toBe(said);
-      expect(weight(id), id).toBe(said);
-    }
-    // Exactly the ones no roll was recorded of: a missing one would have shipped with no odds at all.
-    expect(breach.suffixes.filter((m) => m.estimated).map((m) => m.id).sort()).toEqual(Object.keys(t.weights).sort());
-    expect([...breach.prefixes, ...breach.suffixes].filter((m) => m.seen === 0).every((m) => m.estimated)).toBe(true);
-    expect(breach.prefixes).toEqual(ritual.prefixes);
+  it('marks every suffix nobody rolled as estimated, and no other', () => {
+    // The weights themselves are held to their totals in tools/refresh/tabletCounts.test.mjs.
+    const marked = tablets.map((t) => [t.prefixes, t.suffixes].map((side) => side.filter((m) => m.estimated).length));
+    expect(marked).toEqual([[0, 0], [0, 0], [0, 0], [0, 0], [0, 7], [0, 9], [0, 9], [0, 13]]);
+    for (const t of tablets) for (const m of [...t.prefixes, ...t.suffixes]) expect(m.seen === 0, m.id).toBe(m.estimated);
   });
 
   it('says where the odds come from, and that nobody rolled that very tablet when nobody did', () => {
@@ -150,7 +140,7 @@ describe('the valuable list', () => {
       const order = watchList(t, []).map((e) => WATCH_TIERS.indexOf(e.tier));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
-    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 0, 0]);
+    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 0, 0, 0, 0, 0]);
   });
 
   it('keeps the value a set was priced at', () => {
@@ -172,6 +162,15 @@ describe('the trade searches', () => {
     const stats = tradeStatsFor(['Tablets/MapDroppedGoldIncrease', 'not-a-mod']);
     expect(stats).toHaveLength(1);
     expect(stats[0]!.ids.every((id) => id.startsWith('explicit.stat_'))).toBe(true);
+  });
+
+  it('says when a search has to leave a modifier out, rather than quietly searching for less', () => {
+    const noId = 'Tablets/ExpeditionChanceForVerisiumRemnant';
+    expect(tradeStatsFor([noId, 'Tablets/ExpeditionVaalRemnants'])).toHaveLength(1);
+    expect(searchLeavesOut([noId, 'Tablets/ExpeditionVaalRemnants'])).toBe(true);
+    // The only one: any other tablet modifier has an id.
+    const without = tablets.flatMap((t) => [...t.prefixes, ...t.suffixes]).filter((m) => searchLeavesOut([m.id]));
+    expect(without.map((m) => m.id)).toEqual([noId]);
   });
 
   it('says when a search would also list a near-identical modifier', () => {

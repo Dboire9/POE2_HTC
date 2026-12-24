@@ -2,8 +2,55 @@
   "source": "Exiled Exchange 2 (MIT), renderer/public/data/en/stats.ndjson",
   "commit": "572c1925e4737d2c5f79143d03280df9660c1d8f",
   "read": "2026-12-24",
-  "about": "Trade-site stat ids per tablet modifier. `ambiguous` means the ids cover more than one wording of the stat, so a search asks for any of them and can list a modifier the player did not ask for.",
+  "about": "Trade-site stat ids per tablet modifier (none where `ids` is empty: a search leaves that modifier out). `ambiguous` means the ids cover more than one wording of the stat, so a search asks for any of them and can list a modifier the player did not ask for.",
   "stats": {
+    "Tablets/Abyss4AdditionalChance": {
+      "ids": [
+        "explicit.stat_2890355696"
+      ]
+    },
+    "Tablets/AbyssAdditionalChance": {
+      "ids": [
+        "explicit.stat_3490187949",
+        "explicit.stat_1070816711"
+      ],
+      "ambiguous": true
+    },
+    "Tablets/AbyssDepthsChance": {
+      "ids": [
+        "explicit.stat_2722831300"
+      ]
+    },
+    "Tablets/AbyssEffectivenessPerChasm": {
+      "ids": [
+        "explicit.stat_664606484"
+      ]
+    },
+    "Tablets/AbyssExtraModifiers": {
+      "ids": [
+        "explicit.stat_2789248444"
+      ]
+    },
+    "Tablets/AbyssExtraTickets": {
+      "ids": [
+        "explicit.stat_1710200734"
+      ]
+    },
+    "Tablets/AbyssIncreasedRewards": {
+      "ids": [
+        "explicit.stat_4256531808"
+      ]
+    },
+    "Tablets/AbyssMonsterIncrease": {
+      "ids": [
+        "explicit.stat_944630113"
+      ]
+    },
+    "Tablets/AbyssRareMonsterIncrease": {
+      "ids": [
+        "explicit.stat_243380454"
+      ]
+    },
     "Tablets/BreachAdditionalRares": {
       "ids": [
         "explicit.stat_3762913035"
@@ -37,6 +84,116 @@
     "Tablets/BreachWombgiftQuantity": {
       "ids": [
         "explicit.stat_472809816"
+      ]
+    },
+    "Tablets/DeliriumAdditionalShardsChance": {
+      "ids": [
+        "explicit.stat_900933517"
+      ]
+    },
+    "Tablets/DeliriumBossChance": {
+      "ids": [
+        "explicit.stat_3962960008"
+      ]
+    },
+    "Tablets/DeliriumDifficultyIncrease": {
+      "ids": [
+        "explicit.stat_1769611692"
+      ]
+    },
+    "Tablets/DeliriumDoodadsIncrease": {
+      "ids": [
+        "explicit.stat_551040294"
+      ]
+    },
+    "Tablets/DeliriumFogDissipationDelayNew": {
+      "ids": [
+        "explicit.stat_1174954559",
+        "explicit.stat_3226351972"
+      ],
+      "ambiguous": true
+    },
+    "Tablets/DeliriumFogPersistence": {
+      "ids": [
+        "explicit.stat_3350944114"
+      ]
+    },
+    "Tablets/DeliriumMonsterSplinterIncrease": {
+      "ids": [
+        "explicit.stat_3836551197"
+      ]
+    },
+    "Tablets/DeliriumPackSizeIncrease": {
+      "ids": [
+        "explicit.stat_3465791711"
+      ]
+    },
+    "Tablets/DeliriumRareMonsterPause": {
+      "ids": [
+        "explicit.stat_2323782229"
+      ]
+    },
+    "Tablets/Expedition2RunicModPassoverChance": {
+      "ids": [
+        "explicit.stat_3871299443"
+      ]
+    },
+    "Tablets/ExpeditionAdditionalSentinels": {
+      "ids": [
+        "explicit.stat_1109460697"
+      ]
+    },
+    "Tablets/ExpeditionBuriedStrongboxes": {
+      "ids": [
+        "explicit.stat_181823691"
+      ]
+    },
+    "Tablets/ExpeditionChanceForTwinnedElites": {
+      "ids": [
+        "explicit.stat_779964546"
+      ]
+    },
+    "Tablets/ExpeditionChanceForVerisiumRemnant": {
+      "ids": []
+    },
+    "Tablets/ExpeditionExplosionRadius": {
+      "ids": [
+        "explicit.stat_3039133122"
+      ]
+    },
+    "Tablets/ExpeditionFrozenBosses": {
+      "ids": [
+        "explicit.stat_1183698646"
+      ]
+    },
+    "Tablets/ExpeditionIncreasedMonsterRarity": {
+      "ids": [
+        "explicit.stat_2905096233"
+      ]
+    },
+    "Tablets/ExpeditionIncreasedVerisium": {
+      "ids": [
+        "explicit.stat_3520418269"
+      ]
+    },
+    "Tablets/ExpeditionLogbookIncrease": {
+      "ids": [
+        "explicit.stat_1083387327"
+      ]
+    },
+    "Tablets/ExpeditionRunicMonsters": {
+      "ids": [
+        "explicit.stat_1640965354"
+      ]
+    },
+    "Tablets/ExpeditionUnearthedRares": {
+      "ids": [
+        "explicit.stat_3963944561"
+      ]
+    },
+    "Tablets/ExpeditionVaalRemnants": {
+      "ids": [
+        "explicit.stat_2852112245"
       ]
     },
     "Tablets/IncursionBossChance": {

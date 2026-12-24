@@ -15,7 +15,6 @@ import { priceKey } from './tabletPrices.ts';
 import { START_OVER } from './stateWords.ts';
 import { FLAG_NONE, encodeState } from '../../packages/optimizer/src/markovState.ts';
 import morce from '../../data/tablets/morce-faster.json';
-import listed from '../../data/tablets/trade-counts.json';
 import tradeStats from '../../data/tablets/trade-stats.json';
 import valuable from '../../data/tablets/valuable.json';
 
@@ -40,7 +39,7 @@ export interface TabletMod {
   readonly share: number;
   /** How many times Morce Faster saw it, across the tablets that roll it. */
   readonly seen: number;
-  /** Nobody recorded a roll of it: its weight is read off how many were listed for sale (`trade-counts.json`). */
+  /** Nobody recorded a roll of it: its weight is read off how many were listed for sale (`data/tablets/trade-counts.json`). */
   readonly estimated: boolean;
 }
 
@@ -66,13 +65,15 @@ export function oddsSource(tablet: TabletBase): string {
 }
 
 const seenOf = (id: string): number => (morce.weights as Record<string, { seen: number }>)[id]?.seen ?? 0;
-const LISTED = new Set(Object.values(listed.tablets).flatMap((t) => Object.keys(t.weights)));
 
 /**
  * The order the tab lists the tablets in. The data file's own order is whatever the pipeline wrote (1.0.0's
  * came out alphabetical, Overseer first), and that is no reason to move the player's default tablet.
  */
-const TABLET_ORDER: readonly string[] = ['Tablets_ritual', 'Tablets_overseer', 'Tablets_temple', 'Tablets_irradiated', 'Tablets_breach'];
+const TABLET_ORDER: readonly string[] = [
+  'Tablets_ritual', 'Tablets_overseer', 'Tablets_temple', 'Tablets_irradiated',
+  'Tablets_breach', 'Tablets_delirium', 'Tablets_abyss', 'Tablets_expedition',
+];
 const orderOf = (id: string): number => {
   const i = TABLET_ORDER.indexOf(id);
   return i < 0 ? TABLET_ORDER.length : i;
@@ -89,7 +90,7 @@ export function listTablets(data: PatchData): TabletBase[] {
         return ids
           .map((id): TabletMod => {
             const mod = resolveMod(data, id);
-            return { id, text: mod.text ?? id, side: type, share: mod.tiers[0]!.weight / total, seen: seenOf(id), estimated: LISTED.has(id) };
+            return { id, text: mod.text ?? id, side: type, share: mod.tiers[0]!.weight / total, seen: seenOf(id), estimated: !(id in morce.weights) };
           })
           .sort((x, y) => y.share - x.share);
       };
@@ -214,11 +215,14 @@ export function tradeStatsFor(mods: readonly (string | WatchMod)[]): TradeStat[]
   const table = (tradeStats as { stats: Record<string, TradeStat> }).stats;
   return mods.map(asMod).flatMap((m) => {
     const stat = table[m.id];
-    if (!stat) return [];
+    if (!stat || stat.ids.length === 0) return [];
     const value = { ...(m.min === undefined ? {} : { min: m.min }), ...(m.max === undefined ? {} : { max: m.max }) };
     return [Object.keys(value).length > 0 ? { ...stat, value } : stat];
   });
 }
+
+/** True when no trade id is known for one of these: the search leaves it out, and has to say so. */
+export const searchLeavesOut = (mods: readonly (string | WatchMod)[]): boolean => tradeStatsFor(mods).length < mods.length;
 
 /** True when a search for these modifiers can also list a near-identical one (see `trade-stats.json`). */
 export const searchIsLoose = (mods: readonly (string | WatchMod)[]): boolean =>

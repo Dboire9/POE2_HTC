@@ -9,10 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Irradiated Tablets.** The Tablets tab now plans them too. Nobody has shared rolls of this tablet, but all of its modifiers
-  also roll on the Ritual, Overseer and Temple ones, so its odds are read from those and marked "odds estimated".
-- **Breach Tablets.** Its seven own suffixes are new odds nobody has published: they are read from how many tablets were
-  listed for sale with each, checked against modifiers whose odds are known. They say "estimated" in the list.
+- **All eight Precursor Tablets.** Irradiated, Breach, Delirium, Abyss and Expedition join Ritual, Overseer and Temple. Nobody has
+  published odds for the modifiers only these tablets roll, so they are read from how many tablets were listed for sale with
+  each, checked against modifiers whose odds are known. Each says "estimated" in the list.
 
 ### Changed
 

@@ -1532,18 +1532,10 @@ Left, roughly in the order a player would miss them:
   minimum on the search.
 - **Magic tablets — decided against (2026-09-23).** A tablet is always run with all four modifiers,
   so every craft is solved for a full Rare (`fillOnFinish`); a 1+1 finish is not a goal.
-- **The other three tablets** (Expedition, Delirium, Abyss) have suffixes of their own (13, 9 and 9)
-  that nobody has counted, which is the only reason they are absent. (Irradiated has none of its own: added 2026-12-24.)
-  **Reading weights off trade counts, tried on Ritual (2026-12-24, totals read by hand on the trade site).** The site stops
-  counting at 10,000, so each suffix was searched with the same rare prefix ("additional Rogue Exile"): prefixes and suffixes
-  roll separately, so that shrinks every count by the same share. Rare, instant buyout, matched / known weight:
-  extra reroll 62 / 50, no Tribute 174 / 250, more Omens 575 / 500, deferred sooner 283 / 500, rerolls cost less 659 / 1,000.
-  The two that sell well are listed about 1.8 times as often as the three that do not (1.16 against 0.64 a unit of weight). With
-  that one correction all five land on the right step of the ladder (54, 273, 496, 444, 1,033). The correction was read off
-  the same five, so it is not proof. **Breach passed the check the same day** and ships (validation.md, "Breach Tablets").
-  Left: the same counts for the other three, and four shared suffixes on Ritual, to see whether a tablet's OWN
-  suffixes are listed more often than shared ones. Six of Breach's seven read 1.15 to 1.26 times their step; if that is real, "Wombgifts drop
-  one Level higher" (read 679) is 500 and not 750.
+- *(Done 2026-12-24: all eight tablets. The five nobody rolled read their odds off the shared modifiers and trade listings;
+  validation.md, "Weights read off trade listings".)* Left there: recorded rolls of a Delirium or an Expedition Tablet would
+  replace the weakest estimates (about 200 Rare ones each); a watch list for the five; the trade id of Expedition's "Surpassing chance
+  to contain an additional Verisium Remnant".
 - **Erasure omens, Greater Exaltation** are not in the model (TODO 5d, 12b/12c; Alchemy is, since 2026-12-23). Both
   would only make a tablet CHEAPER than quoted, so the number stays honest meanwhile.
 

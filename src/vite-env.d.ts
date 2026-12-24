@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_SENTRY_DSN?: string
+  /** "on" counts which crafts are looked for (src/lib/craftCounts.ts). Anything else: nothing is sent. */
+  readonly VITE_CRAFT_COUNTS?: string
   readonly MODE: string
 }
 

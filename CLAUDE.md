@@ -4,7 +4,7 @@ A React web app (poe2htc.com). A player picks an item base and the modifiers the
 the cheapest way to craft it — step routes with their odds, and the true expected cost of playing the
 craft optimally (an MDP). It also plans from an item the player already holds and
 prices Precursor Tablets. Everything runs in the browser on a pure-TypeScript engine; the only server
-code is one function, `api/feedback.ts`.
+code is two functions: `api/feedback.ts`, and `api/craft.ts` (counts which crafts are looked for).
 
 > **This file is the canonical project instructions**, version-controlled here; `../CLAUDE.md` is a stub
 > pointing at it. It holds the rules, one line each. **The reasons — the bug, the measurement, the design
@@ -51,6 +51,7 @@ code is one function, `api/feedback.ts`.
 - `npm run dev` · `npm run build` (the static site, into `dist/`) · `npm run preview`
 - `npm run update-data` (game data, via `tools/refresh/run.sh`) · `npm run update-prices` (poe.ninja)
 - `npm run test:engine` / `npm run test:optimizer` — scoped test runs.
+- `npm run craft-counts` — which crafts players looked for, the last 7 days (asks for the store's address and read-only key).
 - `npm run random-crafts -- --seed 20261224 --count 60` — random crafts solved, played out and compared; `--only 17`
   runs one again. `random-crafts.yml` does 300 every night.
 
@@ -176,7 +177,9 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   and closed to third parties (their API page, 2026-12-21): nothing reads it. **The trade site is links only**: `tradeUrl` builds a
   search the player opens; nothing fetches pathofexile.com (GGG ToS §7(c)/(f)).
 - **Secrets**: the app's Sentry DSN (`VITE_SENTRY_DSN`) is public by design. The feedback inbox's
-  (`FEEDBACK_SENTRY_DSN`) is server-only — never `VITE_`, never in the repo or `.env`.
+  (`FEEDBACK_SENTRY_DSN`) is server-only — never `VITE_`, never in the repo or `.env`. So are the count store's keys (`KV_REST_API_*`).
+- **Crafts are counted, never players** (`api/craft.ts`, `craftCounts.ts`): totals only. Never add an id, an address, a
+  time of day, a typed price or pasted text to a note. A new solve the player asks for passes `countAs` to `runner.run`.
 - **Keep files under ~1,000 lines.** The true-cost solver is split by phase (`markovProblem.ts`,
   `markovLattice.ts`, `markovSolve.ts`, `markovReadout.ts`; `markovFromItem.ts` only wires them): new
   solver code goes in the phase it belongs to, or a module of its own. A new panel on the gear tabs goes in
@@ -238,7 +241,7 @@ Each was built or weighed, measured and turned down; the notes say why.
 | `prices.json`, `prices.mjs`, `cost.ts`, the price bot | Prices |
 | `src/` panels, Search effort, trade links | The app |
 | `src/features/tablets/`, `src/lib/tablet*.ts` | Tablets |
-| `vercel.json`, the CSP, Sentry, `api/feedback.ts`, the hourly deploy, `e2e/` | Deploy, monitoring and security |
+| `vercel.json`, the CSP, Sentry, `api/`, the hourly deploy, `e2e/` | Deploy, monitoring and security |
 | `markovReplay.ts`, `scripts/policy-vs-mc.mts`, timings | Testing and measuring |
 
 **Keeping this useful**: learn something the hard way → the rule goes here in one line, the story in the

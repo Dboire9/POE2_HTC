@@ -444,6 +444,7 @@ export function useItemCraft() {
           });
         },
       },
+      { tab: 'item' },
     );
   };
 

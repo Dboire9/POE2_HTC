@@ -64,15 +64,15 @@ claiming to be a POE2HTC download did not come from this project.
 - Every calculation happens **client-side**, in your browser. There is no backend server and no local
   port is opened.
 - **No craft is ever sent anywhere to be computed.** What the page does send when something breaks is
-  listed under *What leaves your browser* below — stated exactly rather than promised away.
+  listed under *What leaves your browser* below, with the counts it keeps — stated exactly rather than promised away.
 
 ### Permissions
 
 POE2HTC is a web page. There is no installer, no account, no login and no server of ours to talk to:
 
 - **Network**: the patch data and price sheet are downloaded once as static files. Solving is done in
-  your browser and sends nothing. Beyond that the page contacts only its error reporting and its
-  analytics — see *What leaves your browser* below.
+  your browser. Beyond that the page contacts only its error reporting, its analytics and its own
+  two small functions (feedback, and the craft counts) — see *What leaves your browser* below.
 - **Storage**: your workspace is kept in your own browser so a reload does not lose it.
 - **No accounts**: nothing to sign in to, so there are no credentials to lose.
 
@@ -128,6 +128,10 @@ Stated exactly, because an earlier version of this page said "never your craftin
 gained session replay.
 
 - **Vercel Analytics** — page views, served from this site's own domain. Aggregate; no profile of you.
+- **Craft counts**, when a craft you asked for ends: the tab, base, item level, modifiers and tiers, how it ended, and the
+  range its cost and time fell in. This site's own function (`api/craft.ts`) adds 1 to that day's totals in a database
+  (Upstash Redis) and keeps no list of requests, no address, no browser string and no cookie. Your address is read in
+  memory, to limit how many one address can send, and the function never stores it (Vercel, the host, sees it as for any page). **Don't count mine**, at the bottom of every page, stops it.
 - **Sentry**, only when something goes wrong:
   - the error and its stack trace, your browser and OS, and **the page URL** — and a shared-workspace
     link carries your craft in that URL;

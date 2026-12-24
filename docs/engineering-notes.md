@@ -2259,7 +2259,24 @@ is under Data pipeline and what ships.
   `captureException`'s SECOND ARGUMENT** — hanging them off the Error type-checks, runs, reports, and
   silently drops them; `sentry.test.ts` mutation-pins that, the queue's copy of it, and the queue cap.
 
-- **`api/feedback.ts` is the site's ONE server function ("Rate the app" and, since 2026-09-24, "What do
+- **`api/craft.ts` counts which crafts are looked for** (2026-12-24, the maintainer's wish: to know what to improve).
+  `useSolveRunner` is the one place every search passes, and it knows a solve the player asked for from the ones the
+  page runs by itself, so the hook is there: a tab passes `countAs`, and `runQuietly` never counts. The note leaves
+  after the answer and every failure is silent. **Totals, not a log**: one Redis hash a day, one field a total, so there is no
+  record of a player to leak, ask for or delete. A visit counts a craft once, on its FIRST ending: solving it again harder
+  does not turn a "ran out" into a "solved". A craft another replaced before it ended is not counted; one the player cancels is.
+  - **One switch, `VITE_CRAFT_COUNTS`, for both ends**: Vite inlines it in the page, the function reads it at run time.
+    Unset, the page sends nothing, so an off site costs no function calls. Vercel can pause a free project that goes over
+    its calls, and this route is the one a crowd reaches: hence once a craft a visit, and a page that stops asking
+    after the first refusal.
+  - **No SDK and no import between functions**: the store is two headers and a JSON body over REST, and a relative import
+    in `api/` depends on how Vercel compiles each file. So the ranges and the outcome names exist twice, pinned by
+    `craftFunction.test.ts`. That test is not in `api/` because Vercel builds every file there.
+  - **The server cannot tell a real modifier from an invented one** (the data would have to ship with it), so the
+    report drops what the data does not know, and a day holds at most `MAX_FIELDS` different totals: past it, only the
+    fixed few are added to, and the database cannot be filled.
+  - Beta writes under its own key (`crafts:beta:…`).
+- **`api/feedback.ts` was the site's first server function ("Rate the app" and, since 2026-09-24, "What do
   you want next?" — `topic: 'next'`, words only, tagged apart; the two panels share `feedbackForm.tsx`
   for the route, bot check, honeypot and refusals), and its order is the
   security.** A static page cannot tell a person from a script, so the page never talks to the inbox:

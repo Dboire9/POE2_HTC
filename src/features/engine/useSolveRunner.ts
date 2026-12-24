@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { solve, isAppUpdated, isCancelled } from '../../lib/engineClient';
+import { countCraft, outcomeOf, type CountAs } from '../../lib/craftCounts';
 import type { SolveProgress, SolveRequest, SolveResult } from '../../lib/solve';
 
 /** What a tab does with the solve it started. Only the CURRENT run's handlers are ever called. */
@@ -18,8 +19,11 @@ export interface SolveHandlers {
 export interface SolveRunner {
   readonly computing: boolean;
   readonly progress: SolveProgress | null;
-  /** Start a solve in the worker. One already running is superseded (engineClient cancels it). */
-  readonly run: (req: SolveRequest, handlers: SolveHandlers) => void;
+  /**
+   * Start a solve in the worker. One already running is superseded (engineClient cancels it). `countAs`: a craft
+   * the player asked for, to be counted when it ends (`craftCounts.ts`); absent, it never is.
+   */
+  readonly run: (req: SolveRequest, handlers: SolveHandlers, countAs?: CountAs) => void;
   readonly cancel: () => void;
   /** When the running solve started, so its timer survives the progress bar leaving the screen. */
   readonly startedAt: number | null;
@@ -49,7 +53,7 @@ export function useSolveRunner(): SolveRunner {
   const cancelRef = useRef<(() => void) | null>(null);
   const runIdRef = useRef(0);
 
-  const run = (req: SolveRequest, handlers: SolveHandlers): void => {
+  const run = (req: SolveRequest, handlers: SolveHandlers, countAs?: CountAs): void => {
     const runId = ++runIdRef.current;
     const current = (): boolean => runIdRef.current === runId;
     const began = Date.now();
@@ -60,10 +64,20 @@ export function useSolveRunner(): SolveRunner {
     const handle = solve(req, (p) => { if (current()) setProgress(p); });
     cancelRef.current = handle.cancel;
     handle.promise
-      .then((res) => { if (current()) handlers.onResult(res); })
+      .then((res) => {
+        if (!current()) return;
+        handlers.onResult(res);
+        if (countAs) countCraft(req, countAs, outcomeOf(res), Date.now() - began);
+      })
       .catch((e: unknown) => {
-        if (!current() || isCancelled(e)) return;
-        handlers.onError(e, isAppUpdated(e));
+        // Superseded: the player went on to another craft, which is counted in its own turn.
+        if (!current()) return;
+        const cancelled = isCancelled(e);
+        // A site redeployed under this tab says nothing about the craft.
+        if (countAs && !isAppUpdated(e)) {
+          countCraft(req, countAs, { outcome: cancelled ? 'cancelled' : 'failed', cost: null }, Date.now() - began);
+        }
+        if (!cancelled) handlers.onError(e, isAppUpdated(e));
       })
       .finally(() => {
         if (!current()) return;

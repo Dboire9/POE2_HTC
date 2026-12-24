@@ -389,7 +389,7 @@ export function useLabCraft(engine: Engine | null) {
   // Runs in the same Web Worker as the from-item planner. These calls are fast (a few ms), so this is
   // about having ONE compute path rather than a fast one here and a slow one there — and about the main
   // thread never running the optimizer at all.
-  const run = (job: LabRun, playOut = false) => {
+  const run = (job: LabRun, playOut = false, ready = false) => {
     setRunErr(null);
     setStale(false);
     let answer: EngineMarkovResult | null = null;
@@ -421,7 +421,7 @@ export function useLabCraft(engine: Engine | null) {
           setMarkov((m) => (m === answer && m ? { ...m, ...(replay ? { replay } : {}), ...(replayReason ? { replayReason } : {}) } : m));
         });
       },
-    });
+    }, { tab: 'plan', ready: ready || job.basis.starter });
   };
 
   /**
@@ -496,7 +496,7 @@ export function useLabCraft(engine: Engine | null) {
       run(jobFor({
         baseId: goal.baseId, level: goal.level, targets: goal.targets, fractured: new Set(), pinned: new Set(),
         runes: goal.runes ?? [], spare: free, rareOnly: false,
-      }, effort, on));
+      }, effort, on), false, true);
     }
   };
 

@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   published odds for the modifiers only these tablets roll, so they are read from how many tablets were listed for sale with
   each, checked against modifiers whose odds are known. Each says "estimated" in the list. *What else can land* lists what sells
   on each of them.
+- **The site counts which crafts are looked for, never who looks for them,** to know which to improve first: a base, its
+  modifiers and how the craft ended add 1 to that day's totals. No cookie, no name, no typed price. *Don't count mine*, at the bottom of
+  every page, stops it for you.
 
 ### Changed
 

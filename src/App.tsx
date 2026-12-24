@@ -11,6 +11,7 @@ import WhatNext, { WHAT_NEXT_PANEL_ID } from './features/engine/WhatNext';
 // bindings, so this inlines the string; the manifest itself is not in the bundle (verified).
 import { version } from '../package.json';
 import { openGuide, useIsGuide } from './lib/guideRoute';
+import CraftCounts from './components/CraftCounts';
 import HeaderMenu from './components/HeaderMenu';
 import ModeTabs from './features/engine/ModeTabs';
 import LeagueNotice from './features/engine/LeagueNotice';
@@ -103,6 +104,7 @@ export default function App() {
           <EngineLab />
         </div>
       </main>
+      <CraftCounts />
 
       <Toaster />
     </div>

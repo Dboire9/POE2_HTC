@@ -1,0 +1,134 @@
+// Which crafts players look for: one short note to `/api/craft` when a craft the player asked for ends.
+//
+// COUNTED, never followed. No name, no id, no cookie, no price they typed, no pasted text: the tab, the base, the item
+// level, the modifiers wanted, how it ended, and the range its cost and time fell in. The server adds 1 to that day's
+// totals and keeps nothing else (`api/craft.ts`).
+//
+// OFF unless `VITE_CRAFT_COUNTS` is "on" at BUILD time, like Sentry's DSN; and off for a player who switches it off
+// (`CraftCounts.tsx`, at the foot of every page) or whose browser asks sites not to share (Global Privacy Control).
+//
+// It can never get in a craft's way: the note leaves after the answer, nobody waits for it, and every failure is silent.
+
+import { useSyncExternalStore } from 'react';
+import { PREFS_PREFIX } from './currencyPrefs.ts';
+import type { SolveRequest, SolveResult } from './solve.ts';
+
+export const CRAFT_PATH = '/api/craft';
+/** Whether this build counts at all. */
+export const countsOn = (): boolean => import.meta.env.VITE_CRAFT_COUNTS === 'on';
+
+/** Which tab asked, and whether the site offered the craft ready-made. */
+export interface CountAs {
+  readonly tab: 'plan' | 'item' | 'tablets';
+  readonly ready?: boolean;
+}
+
+export type CraftOutcome = 'solved' | 'bound' | 'ranout' | 'impossible' | 'failed' | 'cancelled';
+
+/** The ranges, lowest first: `[below, name]`. The server takes these names only; a test pins the two together. */
+export const COST_RANGES = [
+  [1, 'under 1'], [10, '1 to 10'], [100, '10 to 100'], [1000, '100 to 1k'], [10_000, '1k to 10k'],
+  [100_000, '10k to 100k'], [Infinity, 'over 100k'],
+] as const;
+export const TIME_RANGES = [
+  [1000, 'under 1 s'], [5000, '1 to 5 s'], [30_000, '5 to 30 s'], [120_000, '30 s to 2 min'], [Infinity, 'over 2 min'],
+] as const;
+const rangeOf = (ranges: readonly (readonly [number, string])[], v: number): string =>
+  (ranges.find(([below]) => v < below) ?? ranges[ranges.length - 1]!)[1];
+
+/** How a finished solve ended, in the terms a list of "what goes wrong" needs. */
+export function outcomeOf(res: SolveResult): { readonly outcome: CraftOutcome; readonly cost: number | null } {
+  if (res.kind === 'method') return { outcome: 'solved', cost: null };
+  const m = res.markov;
+  if (m.stoppedEarly) return { outcome: 'ranout', cost: null };
+  if (!m.applicable || !m.feasible || !Number.isFinite(m.expectedCost)) return { outcome: 'impossible', cost: null };
+  // On the found sheet a cost is a scarcity weight, not exalts.
+  const found = res.kind === 'lab' && res.basis?.found === true;
+  return { outcome: m.bound === 'exact' ? 'solved' : 'bound', cost: found ? null : m.expectedCost };
+}
+
+/** The part of a note that says WHICH craft — what one visit counts once. Null for a request that is not a craft. */
+export function craftOfRequest(req: SolveRequest, as: CountAs): Record<string, unknown> | null {
+  if (req.kind === 'method' || req.targets.length === 0) return null;
+  const at = req.kind === 'item' ? req.item : 'item' in req.from ? req.from.item : req.from;
+  const slots = new Map<string, [string, number][]>();
+  req.targets.forEach((t, i) => {
+    const key = t.slot === undefined ? `alone-${i}` : `slot-${t.slot}`;
+    slots.set(key, [...(slots.get(key) ?? []), [t.modId, t.tierDisplay]]);
+  });
+  return { tab: as.tab, base: at.baseId, level: at.level, slots: [...slots.values()], ready: as.ready === true };
+}
+
+/** Crafts this visit has counted, and whether the server has said it is not counting. */
+const counted = new Set<string>();
+let refused = false;
+/** For tests: a new visit. */
+export function newVisit(): void { counted.clear(); refused = false; }
+
+/**
+ * Count one craft, the first time this visit it ends. A craft solved again (harder, or played out) is the same craft.
+ * Never throws and returns nothing to wait for.
+ */
+export function countCraft(req: SolveRequest, as: CountAs, end: { readonly outcome: CraftOutcome; readonly cost: number | null }, ms: number): void {
+  try {
+    if (!countsOn() || refused || !getCounting()) return;
+    const craft = craftOfRequest(req, as);
+    if (craft === null) return;
+    const sig = JSON.stringify(craft);
+    if (counted.has(sig)) return;
+    counted.add(sig);
+    const note = {
+      ...craft, outcome: end.outcome, time: rangeOf(TIME_RANGES, ms),
+      cost: end.cost === null ? 'none' : rangeOf(COST_RANGES, end.cost),
+    };
+    void fetch(CRAFT_PATH, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(note),
+      keepalive: true, // it may outlive the page: a player who leaves on reading the answer still counts
+    })
+      // Not counting (switched off, not set up, or no such route in dev): stop asking until the next visit.
+      .then((res) => { if (!res.ok && res.status !== 429) refused = true; })
+      .catch(() => { refused = true; });
+  } catch { /* a count is never worth an error */ }
+}
+
+// ---- The player's own switch -----------------------------------------------------------------------------------------
+
+export const COUNTING_STORAGE_KEY = `${PREFS_PREFIX}crafts-counted.v1`;
+
+/** The player's choice, else on — unless their browser asks every site not to share (Global Privacy Control). */
+function read(): boolean {
+  try {
+    const raw = localStorage.getItem(COUNTING_STORAGE_KEY);
+    if (raw === 'on' || raw === 'off') return raw === 'on';
+  } catch {
+    return false; // a choice that cannot be read may have been "off"
+  }
+  return (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl !== true;
+}
+
+let choice: boolean | null = null;
+const listeners = new Set<() => void>();
+
+export function getCounting(): boolean {
+  choice ??= read();
+  return choice;
+}
+
+export function setCounting(on: boolean): void {
+  choice = on;
+  try {
+    localStorage.setItem(COUNTING_STORAGE_KEY, on ? 'on' : 'off');
+  } catch { /* storage full or blocked: the choice still holds for this visit */ }
+  for (const l of listeners) l();
+}
+
+/** For tests: read the stored choice again, as a new page would. */
+export function forgetCounting(): void { choice = null; for (const l of listeners) l(); }
+
+export function useCounting(): boolean {
+  return useSyncExternalStore(
+    (onChange) => { listeners.add(onChange); return () => listeners.delete(onChange); },
+    getCounting,
+    getCounting,
+  );
+}

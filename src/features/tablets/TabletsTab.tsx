@@ -209,7 +209,7 @@ const TabletsTab: React.FC = () => {
         setRunErr(appUpdated ? 'The site was updated while this ran — reload the page and try again.'
           : e instanceof Error ? e.message : String(e));
       },
-    });
+    }, { tab: 'tablets' });
   };
 
   if (loadErr) {

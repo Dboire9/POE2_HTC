@@ -1,0 +1,134 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { parseNote } from '../../api/craft';
+import {
+  COUNTING_STORAGE_KEY, countCraft, forgetCounting, getCounting, newVisit, outcomeOf, setCounting,
+} from './craftCounts';
+import type { SolveRequest, SolveResult } from './solve';
+
+const REQ = {
+  kind: 'lab', from: { baseId: 'Wands', level: 82 }, baseCost: 12.345, ownPrices: { exalt: 9.876 },
+  targets: [{ modId: 'Wands/A', tierDisplay: 2 }, { modId: 'Wands/B', tierDisplay: 1, slot: 4 }, { modId: 'Wands/C', tierDisplay: 3, slot: 4 }],
+} as unknown as SolveRequest;
+const SOLVED = { outcome: 'solved', cost: 412.7 } as const;
+const settle = (): Promise<void> => new Promise((r) => { setTimeout(r, 0); });
+
+let send: ReturnType<typeof vi.fn<(url: string, init: RequestInit) => Promise<Response>>>;
+const bodies = (): Record<string, unknown>[] => send.mock.calls.map(([, init]) => JSON.parse(init.body as string) as Record<string, unknown>);
+beforeEach(() => {
+  localStorage.clear();
+  newVisit();
+  forgetCounting();
+  send = vi.fn(() => Promise.resolve(new Response('{}')));
+  vi.stubGlobal('fetch', send);
+  vi.stubEnv('VITE_CRAFT_COUNTS', 'on');
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(navigator, 'globalPrivacyControl');
+});
+
+describe('the note', () => {
+  it('names the craft and the ranges it fell in, and no typed price', () => {
+    countCraft(REQ, { tab: 'plan' }, SOLVED, 2300);
+    expect(send.mock.calls[0]![0]).toBe('/api/craft');
+    expect(bodies()).toEqual([{
+      tab: 'plan', base: 'Wands', level: 82, slots: [[['Wands/A', 2]], [['Wands/B', 1], ['Wands/C', 3]]], ready: false,
+      outcome: 'solved', cost: '100 to 1k', time: '1 to 5 s',
+    }]);
+    expect(JSON.stringify(bodies())).not.toMatch(/412|12\.345|9\.876|2300/);
+  });
+
+  it('is one the server takes', () => {
+    countCraft(REQ, { tab: 'plan', ready: true }, { outcome: 'cancelled', cost: null }, 200_000);
+    expect(parseNote(bodies()[0])).toMatchObject({ outcome: 'cancelled', cost: 'none', time: 'over 2 min', ready: true });
+  });
+
+  it('of a held item names what is wanted, not what the item holds', () => {
+    const item = { baseId: 'Rings', level: 70, rarity: 'rare', prefixes: [{ modId: 'Rings/Held', tierDisplay: 1 }], suffixes: [] };
+    countCraft({ kind: 'item', item, targets: [{ modId: 'Rings/Want', tierDisplay: 1 }] } as unknown as SolveRequest, { tab: 'item' }, SOLVED, 10);
+    expect(bodies()[0]).toMatchObject({ tab: 'item', base: 'Rings', level: 70, slots: [[['Rings/Want', 1]]] });
+    expect(JSON.stringify(bodies())).not.toContain('Held');
+  });
+});
+
+describe('when it is sent', () => {
+  it('once a visit for each craft, however often it is solved again', () => {
+    countCraft(REQ, { tab: 'plan' }, { outcome: 'ranout', cost: null }, 10);
+    countCraft({ ...REQ, playOut: true, effort: { maxMillis: 1, maxNodes: 1 } }, { tab: 'plan' }, SOLVED, 10);
+    expect(send).toHaveBeenCalledTimes(1);
+    countCraft({ ...REQ, from: { baseId: 'Wands', level: 81 } } as SolveRequest, { tab: 'plan' }, SOLVED, 10);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('never by a build that does not count', () => {
+    for (const v of [undefined, '', 'off']) {
+      vi.stubEnv('VITE_CRAFT_COUNTS', v);
+      countCraft(REQ, { tab: 'plan' }, SOLVED, 10);
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('never for a player who switched it off, on this visit or the next', () => {
+    setCounting(false);
+    countCraft(REQ, { tab: 'plan' }, SOLVED, 10);
+    forgetCounting(); // a new page, reading what was stored
+    countCraft(REQ, { tab: 'plan' }, SOLVED, 10);
+    expect(send).not.toHaveBeenCalled();
+    setCounting(true);
+    countCraft(REQ, { tab: 'plan' }, SOLVED, 10);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('never where the browser asks sites not to share, until the player says otherwise', () => {
+    Object.defineProperty(navigator, 'globalPrivacyControl', { value: true, configurable: true });
+    expect(getCounting()).toBe(false);
+    localStorage.setItem(COUNTING_STORAGE_KEY, 'on');
+    forgetCounting();
+    expect(getCounting()).toBe(true);
+  });
+
+  it('never where the choice cannot be read', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    expect(getCounting()).toBe(false);
+  });
+
+  it('no more this visit once the server is not counting; a limit is only a pause', async () => {
+    const other = (level: number): SolveRequest => ({ ...REQ, from: { baseId: 'Wands', level } }) as SolveRequest;
+    send.mockResolvedValueOnce(new Response('{}', { status: 429 }));
+    countCraft(other(1), { tab: 'plan' }, SOLVED, 10);
+    await settle();
+    send.mockResolvedValueOnce(new Response('{}', { status: 503 }));
+    countCraft(other(2), { tab: 'plan' }, SOLVED, 10);
+    await settle();
+    countCraft(other(3), { tab: 'plan' }, SOLVED, 10);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('never breaks a craft: offline, or with no way to send at all', async () => {
+    send.mockRejectedValueOnce(new Error('offline'));
+    expect(() => { countCraft(REQ, { tab: 'plan' }, SOLVED, 10); }).not.toThrow();
+    await settle();
+    newVisit();
+    vi.stubGlobal('fetch', () => { throw new Error('no fetch'); });
+    expect(() => { countCraft(REQ, { tab: 'plan' }, SOLVED, 10); }).not.toThrow();
+  });
+});
+
+describe('how a craft ended', () => {
+  const lab = (markov: object, basis?: object): SolveResult => ({
+    kind: 'lab', result: {}, alts: null, markov: { applicable: true, feasible: true, expectedCost: 50, bound: 'exact', ...markov }, ...(basis ? { basis } : {}),
+  }) as unknown as SolveResult;
+
+  it('tells an exact answer from a limit, a solve that ran out and a craft with none', () => {
+    expect(outcomeOf(lab({}))).toEqual({ outcome: 'solved', cost: 50 });
+    expect(outcomeOf(lab({ bound: 'upper' }))).toEqual({ outcome: 'bound', cost: 50 });
+    expect(outcomeOf(lab({ feasible: false, stoppedEarly: true, expectedCost: Infinity }))).toEqual({ outcome: 'ranout', cost: null });
+    expect(outcomeOf(lab({ feasible: false, expectedCost: Infinity }))).toEqual({ outcome: 'impossible', cost: null });
+  });
+
+  it('gives no cost where the numbers are not prices', () => {
+    expect(outcomeOf(lab({}, { found: true }))).toEqual({ outcome: 'solved', cost: null });
+  });
+});

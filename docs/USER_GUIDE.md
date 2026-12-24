@@ -54,7 +54,8 @@ Short pages on one subject: [what a craft costs](https://poe2htc.com/crafting-co
 ## Getting started
 
 Open **[poe2htc.com](https://poe2htc.com)**. There is nothing to download and no account. Your crafts are
-worked out in your browser; what you type leaves your machine only if you send a rating or a "What next?"
+worked out in your browser. The site counts which crafts people look for, never who looks for them, and you can switch
+that off (see [the FAQ](#faq)). What you type leaves your machine only if you send a rating or a "What next?"
 message (see [Getting help](#getting-help)).
 
 Four things to do:
@@ -1119,9 +1120,16 @@ the average cost included.
 **Do I need to install anything?** No. It's a web page.
 
 **Does it send my data anywhere?** Your crafts are worked out in your browser, not on a server. The site does
-send three things: visit counts (Vercel Web Analytics); when something breaks, an error report with a recording
-of what was on the page, and page-load timings from about one visit in ten (Sentry); and what you type under
-**Rate the app** or **What next**, when you press Send.
+send four things: visit counts (Vercel Web Analytics); when something breaks, an error report with a recording
+of what was on the page, and page-load timings from about one visit in ten (Sentry); what you type under
+**Rate the app** or **What next**, when you press Send; and a count of the crafts people look for, below.
+
+**What is counted about my crafts?** When a craft you asked for ends, the site adds 1 to that day's totals for its
+base, item level, modifiers and tiers, for how it ended, and for the range its cost and time fell in ("100 to 1k",
+"1 to 5 s"). No name, no cookie, no address, no price you typed and no pasted text is kept, and nothing links two crafts
+to one player. The totals show which crafts to improve first, and are deleted from the store after 90 days; a
+copy of them is kept. To stop it for you, press **Don't count mine** at the bottom of any page: your browser remembers
+it. A browser that sends the Global Privacy Control signal is not counted unless you ask.
 
 **Which patch does it model?** Path of Exile 2 1.0.1 (Conquerors of Wraeclast). Some of its odds are estimates for now — see [Where the numbers come from](#where-the-numbers-come-from).
 

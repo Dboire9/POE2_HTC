@@ -72,7 +72,8 @@ and the surest way. The crafting runs entirely in your browser, and there is not
 - ⏱️ **Search effort** — Quick, Standard or Exhaustive. When a big craft doesn't settle, the app says so
   and offers to compute it again one level up, in one click
 - ⚡ **Runs in your browser** — every solve runs client-side, in a Web Worker. What leaves the page:
-  anonymous page-view counts, an error report if the app breaks (with a replay of that session, so the
+  anonymous page-view counts, a count of which crafts are looked for (never by whom, with a switch at the
+  bottom of the page), an error report if the app breaks (with a replay of that session, so the
   bug can be reproduced), and a rating if you choose to send one
 - 💛 **Rate the app** — stars and a few words, straight to the maintainer, with no email and no account
 
@@ -178,8 +179,8 @@ For the maths, see [How it works](docs/ALGORITHM.md).**
 - **Optimizer**: `packages/optimizer` — the Pareto frontier, the from-item planner, and the MDP policy
   solver, with Monte-Carlo self-checks
 - **Data**: `data/patches/<patch>/*.json` — versioned mod, base and price data (the app ships the patch named in `data/shipped-patch.json`, 1.0.0; `0.5.0` is the frozen anchor for exact-value tests)
-- **Server**: `api/feedback.ts` is the one server function — the *Rate the app* endpoint, a Vercel
-  Function behind Vercel's BotID. Nothing else runs on a server.
+- **Server**: two Vercel Functions. `api/feedback.ts` is the *Rate the app* endpoint, behind Vercel's BotID;
+  `api/craft.ts` adds 1 to the day's totals when a craft ends. Nothing else runs on a server.
 - **Automation**: a GitHub workflow checks poe.ninja every hour, publishes the prices to their own branch, and once a day merges its own
   pull request when the market data passes a liquidity check
 

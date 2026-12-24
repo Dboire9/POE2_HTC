@@ -454,7 +454,11 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     item page shows no limit. The app had been spending basic ones at item level 82, so its costs read too low there: four-modifier
     boots 228 → 266 ex, three at T1 3,452 → 3,639 (live sheet of that day, before the `floorFor` fix of the same day raised both). The costs measured below before this date
     used them.
-  - A desecrated modifier cannot be marked.
+  - **A desecrated modifier can be marked** (2026-12-24, reversing the 2026-12-19 ruling), and the item can take a bone again. A
+    player's dagger video does it on screen: he marks the desecrated modifier and desecrates again, where the other way
+    out is an Omen of Light. poe2db's *"Desecrated Modifiers cannot be Fractured"* is about the Fracturing Orb. In
+    the solver it is a move of its own (`markFlagged`), since which modifier is marked then matters. A held
+    dagger wanting two damage modifiers went 6,560 → 4,703 ex; most crafts tried did not move.
   - A revealed modifier lands on **either side** while that side has room (the Exalt's rule).
   - **No repeats**: never a family already on the item, never one another mark revealed. **The family of
     the modifier a mark replaced CAN come back** — the maintainer's ruling of 2026-12-21, reversing the one

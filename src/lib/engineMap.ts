@@ -495,9 +495,15 @@ export function actionLabel(data: PatchData, action: McAction): string {
     const name = forgemarkName(action.material, action.strength);
     const blocking = popcountOf(action.markBlocked);
     const unwanted = (n: number, side: string) => (n === 1 ? `any unwanted ${side}` : `${n} unwanted ${side}es`);
+    // The desecrated one is named: marking it is what lets a bone be used again.
+    const flagged = action.markFlagged === true;
+    const jp = action.markJp - (flagged && action.markJp > 0 ? 1 : 0);
+    const js = action.markJs - (flagged && action.markJp === 0 && action.markJs > 0 ? 1 : 0);
+    const others = blocking - (flagged && action.markJp + action.markJs === 0 ? 1 : 0);
     const marks = [
-      action.markJp > 0 ? unwanted(action.markJp, 'prefix') : '', action.markJs > 0 ? unwanted(action.markJs, 'suffix') : '',
-      blocking === 1 ? 'the blocking mod' : blocking > 1 ? `${blocking} blocking mods` : '',
+      flagged ? 'the desecrated mod' : '',
+      jp > 0 ? unwanted(jp, 'prefix') : '', js > 0 ? unwanted(js, 'suffix') : '',
+      others === 1 ? 'the blocking mod' : others > 1 ? `${others} blocking mods` : '',
     ].filter((x) => x !== '');
     return marks.length > 0 ? `${name} · mark ${marks.join(' + ')}, reveal` : name;
   }

@@ -26,8 +26,6 @@ export interface ReforgeMod {
   readonly modId: string;
   readonly side: AffixType;
   readonly text: string;
-  /** Why it takes no mark. */
-  readonly reason?: string;
 }
 
 export interface ReforgeSetup {
@@ -72,13 +70,8 @@ export function reforgeSetup(engine: Engine, item: ExistingItem): ReforgeSetup |
   const mods = [
     ...state.prefixes.map((p) => ({ p, side: 'prefix' as const })),
     ...state.suffixes.map((p) => ({ p, side: 'suffix' as const })),
-  ].map(({ p, side }): ReforgeMod => {
-    const mod = resolveMod(data, p.modId);
-    return {
-      modId: p.modId, side, text: modWords(mod.text ?? p.modId),
-      ...(p.desecrated === true || mod.source === 'desecrated' ? { reason: 'desecrated' } : {}),
-    };
-  });
+  ].map(({ p, side }): ReforgeMod => (
+    { modId: p.modId, side, text: modWords(resolveMod(data, p.modId).text ?? p.modId) }));
 
   return { state, ...(reason ? { reason } : {}), mods, grades, costOf };
 }

@@ -58,7 +58,7 @@ describe('reforge odds — by hand', () => {
     const why = (i: ItemState, marks = ['P1']) => reforgeOdds(data, i, marks, []).refusal;
     expect(why({ ...four, rarity: 'magic' })).toBe('rarity');
     expect(why({ ...four, prefixes: [{ ...placed('P1'), fractured: true }, placed('P2')] }, ['P2'])).toBe('fractured');
-    expect(why({ ...four, prefixes: [{ ...placed('P1'), desecrated: true }, placed('P2')] })).toBe('desecrated');
+    expect(why({ ...four, prefixes: [{ ...placed('P1'), desecrated: true }, placed('P2')] })).toBeUndefined();
     expect(why(item(['P1'], [], 65))).toBe('item-level');
     // Under Greater's minimum modifier level nothing is revealed; above it a mod with low tiers only keeps its best.
     expect(reforgeOdds(data, item(['P1'], [], 30), ['P1'], [], 'greater').refusal).toBe('nothing-rolls');

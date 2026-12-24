@@ -130,13 +130,14 @@ describe('Forgemark — what it refuses', () => {
     expect(forgemarkProbability(data, fr, ['P1'], [t('P3')])).toBe(0);
   });
 
-  it('refuses to mark a desecrated mod, by flag or by pool', () => {
+  // The maintainer's ruling of 2026-12-24, after a player's video did it (2026-12-19 had said no).
+  it('marks a desecrated mod like any other, by flag or by pool', () => {
     const flagged = item([placed('P1', { desecrated: true }), 'P2'], ['S1', 'S2']);
-    expect(forgemarkProbability(data, flagged, ['P1'], [t('P3')])).toBe(0);
+    const plain = forgemarkProbability(data, item(['P1', 'P2'], ['S1', 'S2']), ['P1'], [t('P3')]);
+    expect(plain).toBeGreaterThan(0);
+    expect(forgemarkProbability(data, flagged, ['P1'], [t('P3')])).toBe(plain);
     const carved: Mod = { ...mod('D1', 'prefix'), source: 'desecrated' };
-    expect(forgemarkProbability(withMods([carved]), item(['D1', 'P2'], ['S1', 'S2']), ['D1'], [t('P3')])).toBe(0);
-    // …while the same item marking an ordinary mod is fine.
-    expect(forgemarkProbability(data, flagged, ['P2'], [t('P3')])).toBeGreaterThan(0);
+    expect(forgemarkProbability(withMods([carved]), item(['D1', 'P2'], ['S1', 'S2']), ['D1'], [t('P3')])).toBeGreaterThan(0);
   });
 
   it('refuses a mark not on the item, a mark named twice, and no mark at all', () => {

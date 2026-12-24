@@ -76,7 +76,7 @@ const Panel: React.FC<{
   engine, baseId, setup, rates, ticked, setTicked, picked, setPicked, wants, setWants, basePrice, setBasePrice,
 }) => {
   const { data } = engine;
-  const marks = setup.mods.filter((m) => !m.reason && ticked.has(m.modId)).map((m) => m.modId);
+  const marks = setup.mods.filter((m) => ticked.has(m.modId)).map((m) => m.modId);
   const open = setup.grades.filter((g) => !g.reason);
   const grade = open.find((g) => g.tier === picked) ?? open[0];
   const odds = useOdds(data, setup.state, marks.join(), JSON.stringify([...wants]), grade?.tier);
@@ -111,12 +111,11 @@ const Panel: React.FC<{
           <div key={m.modId} className="flex items-center gap-2 text-sm">
             <label className="flex min-h-8 min-w-0 flex-1 items-center gap-2">
               <input
-                type="checkbox" className="h-4 w-4 shrink-0" disabled={m.reason !== undefined}
+                type="checkbox" className="h-4 w-4 shrink-0"
                 checked={marks.includes(m.modId)} onChange={() => toggleMark(m.modId)}
               />
               <span className="min-w-0 whitespace-pre-line break-words">{m.text}</span>
             </label>
-            {m.reason && <Chip text={m.reason} />}
             <SideTag side={m.side} />
           </div>
         ))}

@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one additional Rare modifier on Unique monsters is no longer a jackpot.
 - **The notice at the top** announces the new tablets. The "new" marks on swords, daggers and shields in the
   Base menu are gone with the old one.
+- **A Forgemark can take a desecrated modifier off.** The item can then be desecrated again, with no Omen of Light. Plans use it
+  where it is cheaper ("mark the desecrated mod"), and Reforge odds lets you tick it. One held dagger fell from
+  6,560 to 4,703 ex; most crafts don't move.
 
 ### Fixed
 

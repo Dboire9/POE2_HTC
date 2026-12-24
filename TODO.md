@@ -2001,13 +2001,18 @@ desecrated-bone counts (§15), which is now the only item left in the README's S
 - Boss omens gated to Weapon/Jewellery bases — they were being planned on armour, where the game
   refuses them (2026-08-22). The follow-on is the item above.
 
-## 42. Catalysts and the Omen of Catalysing Exaltation — OPEN, 2026-12-24
+## 42. Catalysts and the Omen of Catalysing Exaltation — OPEN, put off by the maintainer 2026-12-24
 
-Nothing in the app knows them. The omen makes the next Exalted Orb spend a Ring's or an Amulet's catalyst quality to make
-modifiers with the catalyst's tag likelier (poe2db); a player's video builds a +4 Melee amulet on it. Our data already has the
-tags. What is missing is the number: GGG publishes none. Craft of Exile's calculator is reported to use weight × (1 + 0.2 × quality), so
-×5 at 20%, and +0.12 per % above 20; the video measured about ×4 at 20% over a few hundred rings. How much quality one
-catalyst gives a Rare is not written on poe2db either.
+Nothing in the app knows them. The omen makes the next Exalted Orb spend all of a Ring's or an Amulet's catalyst quality to make
+modifiers with the catalyst's tag likelier (its own text). A player's video builds a +4 Melee amulet on it. Researched, not built:
 
-At ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead of 10%; at 40%
-quality (×7.4) 45%. The omen was 24 ex that day. So it would lower many Ring and Amulet costs, all of them "at most" until then.
+- **Which modifiers:** 13 catalysts, one tag each (Life, Mana, Defences, Physical, Fire, Cold, Lightning, Chaos, Attack, Caster, Speed, Attribute,
+  Minion), on Rings, Amulets and Grasping Mail. "Refined" ones are for Jewels only (RePoE's texts). Our modifiers already carry the tags.
+- **How much likelier: published nowhere.** ×4 at 20% quality in the video (a few hundred rings); Craft of Exile's calculator is reported to use
+  1 + 0.2 × quality, so ×5 at 20%, then +0.12 per % above. Two Reddit tests of 100 tries each fit that, and little else. Whatever is
+  used has to be marked as estimated.
+- **Quality per catalyst:** 1% or 2% (the maintainer, 2026-12-24), so about 14 for 20% if both are as likely. Whether it is a roll or depends on
+  the item level is open. The cap is 20%, 40% on a Breach Ring or with Essence of the Breach.
+- **Prices:** poe.ninja has all 13 in `type=Breach` and the omen in `type=Ritual` (about 24 ex that day; catalysts 5 to 110 ex each).
+- **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
+  of 10%; at ×7.4 (40% quality) 45%. Next step: measure whether real Ring and Amulet crafts get cheaper, before any screen.

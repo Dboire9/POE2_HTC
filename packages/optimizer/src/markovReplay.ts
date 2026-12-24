@@ -202,7 +202,13 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     const all = [...item.prefixes, ...item.suffixes];
     if (item.rarity !== 'rare' || all.some((p) => p.fractured)) return undefined;
     const plain = (arr: readonly PlacedMod[]): PlacedMod[] => arr.filter((p) => isJunk(p) && !isFlagged(p));
-    const marked = [...pickSome(plain(item.prefixes), a.markJp), ...pickSome(plain(item.suffixes), a.markJs)];
+    // The bone-placed mod when the move marks it: among the junk marks, or the blocked position's own mod below.
+    const flagged = a.markFlagged ? all.filter((p) => isFlagged(p) && isJunk(p)) : [];
+    const side = (arr: readonly PlacedMod[], n: number): PlacedMod[] => {
+      const own = arr.filter((p) => flagged.includes(p));
+      return [...own, ...pickSome(plain(arr), n - own.length)];
+    };
+    const marked = [...side(item.prefixes, a.markJp), ...side(item.suffixes, a.markJs)];
     if (marked.length !== a.markJp + a.markJs) return undefined;
     for (let i = 0; i < list.length; i++) {
       if ((a.markBlocked & bit(i)) === 0) continue;

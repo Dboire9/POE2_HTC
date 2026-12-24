@@ -538,8 +538,7 @@ export type ForgemarkRefusal =
   | 'fractured'   // already holds a fractured modifier
   | 'item-level'  // above the grade's item level (`FORGEMARK_MAX_LEVEL`)
   | 'no-mark'
-  | 'bad-mark'    // not on the item, or named twice
-  | 'desecrated';
+  | 'bad-mark';   // not on the item, or named twice
 
 export function forgemarkRefusal(
   data: PatchData, item: ItemState, marks: readonly string[], tier: CurrencyTier = 'base',
@@ -551,12 +550,8 @@ export function forgemarkRefusal(
   if (item.level > FORGEMARK_MAX_LEVEL[tier]) return 'item-level';
   if (marks.length === 0) return 'no-mark';
   if (new Set(marks).size !== marks.length) return 'bad-mark';
-  for (const id of marks) {
-    const p = placed.find((x) => x.modId === id);
-    if (!p) return 'bad-mark';
-    if (p.throwaway === true) continue; // a placeholder: never desecrated, and its family leaves with it
-    if (p.desecrated === true || resolveMod(data, id).source === 'desecrated') return 'desecrated';
-  }
+  // A desecrated modifier takes a mark like any other (the maintainer, 2026-12-24, reversing 2026-12-19).
+  if (marks.some((id) => !placed.some((p) => p.modId === id))) return 'bad-mark';
   return undefined;
 }
 

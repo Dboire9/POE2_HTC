@@ -6044,7 +6044,8 @@ maintainer settled three rules from it; none is traced to game text, so each sta
   Modifiers page does (read 2026-12-21): *"Desecrating an item adds an Unrevealed Desecrated modifier. If
   modifiers are full then a random modifier is also removed."* Still a ruling: that an omen confines the removal
   to its side. The same page: *"Items with Desecrated Modifiers cannot be Desecrated again"* (already enforced)
-  and *"Desecrated Modifiers cannot be Fractured"* (which backs the ruling that one cannot be Forgemarked).
+  and *"Desecrated Modifiers cannot be Fractured"* (read then as backing the ruling that one cannot be Forgemarked; that ruling was reversed
+  on 2026-12-24, after a player's video marked one).
 - **The Mark of the Abyssal Lord is not an ordinary junk mod**, so the Perfect Essence that places it is never the
   loop's remover. poe2db: *"Desecrating an item with the Mark of the Abyssal Lord modifier always removes that
   modifier, replacing it with an Unrevealed Desecrated modifier of a higher tier."* What "higher tier" does to the

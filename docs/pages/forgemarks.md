@@ -46,7 +46,7 @@ The better grades matter most when you need a high tier.
 
 poe2db doesn't state every rule. These are our best understanding, so [tell us](https://discord.gg/RvxCWyFF3D) if you see something else in game:
 
-- a desecrated modifier can't be marked
+- a desecrated modifier can be marked, and the item can then be desecrated again
 - the new modifier can be a prefix or a suffix, if there is room
 - it can be the same kind of modifier as the one you replaced
 

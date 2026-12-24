@@ -83,13 +83,13 @@ describe('one desecrated mod at a time, on a side with room too', () => {
   });
 });
 
-describe('what a bone placed is never marked by a Forgemark', () => {
-  it('refuses the mark on it, and takes one on any other mod', () => {
+describe('a Forgemark on what a bone placed', () => {
+  it('takes the mark, and the item can take a bone again', () => {
     const names = ['H1', 'H2', 'H3', 'N', 'T'];
     const four: PatchData = {
       ...data,
       mods: new Map([...data.mods, ...names.map((id) => [id, { ...mod(id, [1000]), type: id === 'H3' ? 'suffix' : 'prefix' }] as const)]),
-      bases: new Map([['Am', { ...base, pools: { ...base.pools, normal: { prefixes: ['N', 'T'], suffixes: [] } } }]]),
+      bases: new Map([['Am', { ...base, pools: { ...base.pools, normal: { prefixes: ['N', 'T', 'H1'], suffixes: [] } } }]]),
     };
     const start: ItemState = {
       ...rare([{ modId: 'H1', tierName: 't0' }, { modId: 'H2', tierName: 't0' }]),
@@ -97,8 +97,12 @@ describe('what a bone placed is never marked by a Forgemark', () => {
     };
     const mark = (id: string) => evaluatePlanFrom(four, start, [
       { currency: 'desecrate', add: 'N' }, { currency: 'forgemark', marks: [id], adds: [{ modId: 'T' }] },
-    ]).steps[1]!.prob;
-    expect(mark('N')).toBe(0);
-    expect(mark('H1')).toBeGreaterThan(0);
+      { currency: 'annul', remove: id === 'N' ? 'H1' : 'H2' }, { currency: 'desecrate', add: 'H1' },
+    ]).steps.map((s) => s.prob);
+    expect(mark('N')[1]).toBeGreaterThan(0);
+    expect(mark('H1')[1]).toBeGreaterThan(0);
+    // Marked, the bone's modifier is gone and a second bone works; left on the item, it still refuses one.
+    expect(mark('N')[3]).toBeGreaterThan(0);
+    expect(mark('H1')[3]).toBe(0);
   });
 });

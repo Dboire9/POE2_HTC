@@ -35,12 +35,10 @@ export function forgemarkRows(
   const text = (id: string): string => modWords(data.mods.get(id)?.text ?? id);
   const placed = [...state.prefixes, ...state.suffixes];
   const marked = placed.find((p) => p.modId === remove);
-  const markedMod = data.mods.get(remove);
   const why = (): string => {
     if (state.rarity !== 'rare') return 'a Forgemark needs a Rare item';
     if (placed.some((p) => p.fractured === true)) return 'the item already holds a fractured mod';
     if (marked === undefined) return `${text(remove)} isn’t on the item`;
-    if (marked.desecrated === true || markedMod?.source === 'desecrated') return 'a desecrated mod can’t be marked';
     if (add.source !== 'normal') return 'a reveal only rolls ordinary modifiers';
     if (state.level > FORGEMARK_MAX_LEVEL.base) return `a basic Forgemark works up to item level ${FORGEMARK_MAX_LEVEL.base}`;
     return addBlockedReason(data, state, add);

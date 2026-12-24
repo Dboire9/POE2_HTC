@@ -102,7 +102,7 @@ describe('Forgemarks in the held-item step routes (fromItem.ts)', () => {
     expect(forged(tablet)).toHaveLength(0);
   });
 
-  it('never marks an item that already holds a fractured mod, nor a desecrated mod', () => {
+  it('never marks an item that already holds a fractured mod, and marks a desecrated one like the rest', () => {
     const targets: TierTarget[] = [{ modId: 'A' }, { modId: 'B' }];
     const opts = { spare: { prefixes: 1, suffixes: 1 } };
     const fractured = rare(['J2', 'J1'], ['B', 'K1']);
@@ -110,9 +110,8 @@ describe('Forgemarks in the held-item step routes (fromItem.ts)', () => {
     expect(forged(optimizeFromItem(data, prices, withFracture, targets, opts))).toHaveLength(0);
     const desecrated: ItemState = { ...fractured, prefixes: [fractured.prefixes[0]!, { modId: 'J1', tierName: 'j1', desecrated: true }] };
     const r = optimizeFromItem(data, prices, desecrated, targets, opts);
-    for (const p of forged(r)) {
-      for (const s of p.steps) if (s.currency === 'forgemark') expect(s.marks).not.toContain('J1');
-    }
+    const marked = forged(r).flatMap((p) => p.steps.flatMap((s) => (s.currency === 'forgemark' ? s.marks : [])));
+    expect(marked).toContain('J1');
   });
 
   it('never marks a present target', () => {

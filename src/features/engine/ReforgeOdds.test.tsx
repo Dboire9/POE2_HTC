@@ -97,10 +97,11 @@ describe('Reforge odds panel', () => {
     expect(screen.getByText('Tick a modifier to mark.')).toBeTruthy();
   });
 
-  it('a desecrated modifier takes no mark', async () => {
+  it('a desecrated modifier takes a mark like any other', async () => {
     await open({ ...boots, prefixes: [{ modId: id('IncreasedLife'), tierDisplay: 1, desecrated: true }] });
-    expect(markGroup().getByRole<HTMLInputElement>('checkbox', { name: words('IncreasedLife') }).disabled).toBe(true);
-    expect(markGroup().getByText('desecrated')).toBeTruthy();
+    await tickMark('IncreasedLife');
+    expect(markGroup().getByRole<HTMLInputElement>('checkbox', { name: words('IncreasedLife') }).checked).toBe(true);
+    expect(screen.queryByText('Tick a modifier to mark.')).toBeNull();
   });
 
   it.each([

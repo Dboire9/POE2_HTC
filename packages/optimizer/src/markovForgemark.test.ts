@@ -49,9 +49,9 @@ const held: ItemState = {
   suffixes: [{ modId: 'K1', tierName: 'k1' }, { modId: 'K2', tierName: 'k2' }],
 };
 
-const latticeOf = (start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions, sheet: Prices = prices) => {
+const latticeOf = (start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions, sheet: Prices = prices, from = data) => {
   const fail = (reason: string) => ({ answer: { reason } as never });
-  const p = resolveProblem(data, sheet, start, targets, opts, boneRole(data, sheet, start, targets, opts.policy), fail);
+  const p = resolveProblem(from, sheet, start, targets, opts, boneRole(from, sheet, start, targets, opts.policy), fail);
   if ('answer' in p) throw new Error('refused');
   const l = buildLattice(p, opts, fail);
   if ('answer' in l) throw new Error('no lattice');
@@ -201,5 +201,56 @@ describe('what a Forgemark needs', () => {
     expect(grades(64)).toContain('base');
     expect(grades(65)).not.toContain('base');
     expect(grades(65)).toContain('greater');
+  });
+});
+
+// The maintainer's ruling of 2026-12-24, after a player's video did it (2026-12-19 had said no). D is the one
+// modifier the Blackblooded omen can offer, so a bone with it always lands D and every cost here is by hand.
+describe('marking the desecrated modifier', () => {
+  const des: Mod = {
+    ...mod('D', 'prefix', [['d1', 1]]), source: 'desecrated', tags: ['kurgal_mod'],
+  };
+  const ring: ItemBase = { ...base, pools: { ...base.pools, desecrated: { prefixes: ['D'], suffixes: [] } } };
+  const world: PatchData = { ...data, bases: new Map([[ring.id, ring]]), mods: new Map([...data.mods, ['D', des]]) };
+  const item = (first: ItemState['prefixes'][number]): ItemState => ({
+    base: ring, level: 64, rarity: 'rare', prefixes: [first, { modId: 'J2', tierName: 'j2' }], suffixes: [{ modId: 'K1', tierName: 'k1' }],
+  });
+  const boned = item({ modId: 'J1', tierName: 'j1', desecrated: true });
+  const sheet = (currency: Record<string, number>, omens: Record<string, number> = {}): Prices => ({
+    currency: { desecrate: 1, ...currency }, omens: { OmenoftheBlackblooded: 1, ...omens }, forgemarks: { gold: 1 },
+  });
+  const opts: MarkovOptions = { spare: { prefixes: 2, suffixes: 3 }, tolerance: 1e-9 };
+
+  it('frees the item for another bone: one mark, then the bone, is the whole craft', () => {
+    const r = markovFromItem(world, sheet({}), boned, [{ modId: 'D' }], { ...opts, replay: { runs: 500, seed: 3 } });
+    expect(r.expectedCost).toBeCloseTo(3, 9); // a Vermilion Gold, then a bone with its omen
+    expect(r.nodes.find((n) => n.isStart)!.action).toMatchObject({ currency: 'forgemark', markJp: 1, markJs: 0, markFlagged: true });
+    expect(played(r.replay).meanCost).toBeCloseTo(3, 9);
+  });
+
+  it('marks a wanted modifier the bone placed below its tier', () => {
+    // A is all the pool holds, and a Greater one (minimum level 35) reveals it at its better tier only.
+    const good: Mod = { ...mod('A', 'prefix', [['a1', 3], ['a2', 1]]) };
+    const tiers = good.tiers.map((t, k) => ({ ...t, ilvl: k === 1 ? 40 : 1 }));
+    const only: ItemBase = { ...ring, pools: { ...ring.pools, normal: { prefixes: ['A'], suffixes: [] } } };
+    const w2: PatchData = { ...world, bases: new Map([[only.id, only]]), mods: new Map([...world.mods, ['A', { ...good, tiers }]]) };
+    const low: ItemState = { ...item({ modId: 'A', tierName: 'a1', desecrated: true }), base: only };
+    const greater: Prices = { ...sheet({}), forgemarks: { gold_greater: 7 } };
+    const r = markovFromItem(w2, greater, low, [{ modId: 'A', minTierIndex: 1 }], { ...opts, replay: { runs: 500, seed: 3 } });
+    expect(r.expectedCost).toBeCloseTo(7, 9);
+    expect(r.nodes.find((n) => n.isStart)!.action).toMatchObject({ currency: 'forgemark', markBlocked: 1, markFlagged: true });
+    expect(played(r.replay).meanCost).toBeCloseTo(7, 9);
+  });
+
+  it('a mark on an ordinary modifier leaves the desecrated one, and says so', () => {
+    const { l } = latticeOf(boned, [{ modId: 'D' }], opts, sheet({}), world);
+    const moves = forgemarkMoves(l);
+    expect(moves.some(({ a }) => a.def.action.currency === 'forgemark' && !a.def.action.markFlagged)).toBe(true);
+    for (const { i, a } of moves) {
+      const act = a.def.action;
+      if (act.currency !== 'forgemark') continue;
+      const before = decodeState(l.allStates[i]!).flagged;
+      for (const to of a.to) expect(decodeState(l.allStates[to]!).flagged).toBe(act.markFlagged ? 0 : before);
+    }
   });
 });

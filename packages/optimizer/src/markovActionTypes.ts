@@ -70,6 +70,8 @@ export type McAction =
   | {
     readonly currency: 'forgemark'; readonly strength: ExaltStrength;
     readonly markJp: number; readonly markJs: number; readonly markBlocked: number;
+    /** One of the marks is on the modifier a bone placed (counted above like the rest): the item can take a bone again. */
+    readonly markFlagged?: true;
     /** Which Forgemark the base takes — read only to NAME it (the price is `pricesForBase`'s). */
     readonly material: ForgemarkMaterial;
   }

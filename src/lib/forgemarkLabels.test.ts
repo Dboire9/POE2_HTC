@@ -22,6 +22,12 @@ describe('Forgemark labels', () => {
       .toBe('Sanguine Iron · mark any unwanted prefix, reveal');
     expect(actionLabel(data, { currency: 'forgemark', strength: 'base', markJp: 0, markJs: 1, markBlocked: 0b100, material: 'hide' }))
       .toBe('Scarlet Hide · mark any unwanted suffix + the blocking mod, reveal');
+    // The desecrated mod is counted among the marks, and named: which one is marked matters there.
+    const des = { currency: 'forgemark', strength: 'base', material: 'iron', markFlagged: true } as const;
+    expect(actionLabel(data, { ...des, markJp: 1, markJs: 0, markBlocked: 0 })).toBe('Crimson Iron · mark the desecrated mod, reveal');
+    expect(actionLabel(data, { ...des, markJp: 0, markJs: 2, markBlocked: 0 }))
+      .toBe('Crimson Iron · mark the desecrated mod + any unwanted suffix, reveal');
+    expect(actionLabel(data, { ...des, markJp: 0, markJs: 0, markBlocked: 0b10 })).toBe('Crimson Iron · mark the desecrated mod, reveal');
     // An orb row marks nothing.
     expect(actionLabel(data, { currency: 'forgemark', strength: 'perfect', markJp: 0, markJs: 0, markBlocked: 0, material: 'gold' }))
       .toBe('Eternal Gold');

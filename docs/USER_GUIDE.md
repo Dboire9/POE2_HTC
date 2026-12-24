@@ -873,6 +873,8 @@ Checking a player's video against the app is one of the best ways to find what t
   reforging one bought item after another: that is now "Another like it costs", and **Reforge odds**.
 - **[nightbreakpoe](https://www.youtube.com/@nightbreakpoe)**, on +4 Melee amulets: the modifier from Essence of the Breach is
   fractured, which the app had missed.
+- **[KingPinUwU](https://www.youtube.com/@KingPinUwu)**, on daggers: a Forgemark takes a desecrated modifier off, so the item can be
+  desecrated again without an Omen of Light.
 
 Know a video that does something the app can't? Send it on [Discord](https://discord.gg/RvxCWyFF3D).
 
@@ -1027,7 +1029,7 @@ A **basic** Forgemark works on items up to item level 64. Greater and Perfect on
 modifier cannot be Forgemarked, and what is revealed is fractured. The rest are the maintainer's
 reading, not yet confirmed in game:
 - the item must be Rare (guides agree, and give the level limit above too);
-- a desecrated modifier cannot be marked;
+- a desecrated modifier can be marked like any other, and the item can then be desecrated again (a player's video shows it);
 - a revealed modifier lands on either side with room;
 - it never repeats a family still on the item, but it can bring back the family of the modifier it replaced.
 

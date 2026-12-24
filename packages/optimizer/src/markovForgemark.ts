@@ -21,6 +21,10 @@
 // APPROXIMATION: fractured junk keeps no family out of later rolls — the lattice does not know which family
 // it is, the same blindness as every junk mod (`junkFamilies`).
 //
+// THE DESECRATED MODIFIER takes a mark too (the maintainer, 2026-12-24, reversing 2026-12-19): it leaves with its
+// mark, so the item can take a bone again. Which junk mod is marked then matters, so it is a move of its own
+// (`markFlagged`) beside marking an ordinary one.
+//
 // THE BRICK RULE (the maintainer's, 2026-12-19). A reveal that lands a target BELOW its tier fractures it
 // there for good — no route finishes the craft. Where the craft can be begun again (from white, or a
 // rebuyable item) that outcome is a `BRICK` state whose one move is to start over; where it cannot (a held
@@ -34,7 +38,7 @@ import type { ActionDef, ActionSpaceParams, ExaltStrength, McAction } from './ma
 import { actionCostOf, allowsAction, createActionSpace, pricedStepOf } from './markovActions.ts';
 import type { Dist, ForgeTag, McState, McTarget, SideIndex, StateKey } from './markovState.ts';
 import {
-  BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, addTo, bit, decodeState, encodeState, flaggedTarget, forgedKey,
+  BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState, encodeState, flaggedTarget, forgedKey,
   has, popcount, representative,
 } from './markovState.ts';
 
@@ -99,7 +103,7 @@ export function createForgemark(params: ForgemarkParams): {
   // and a forged class spells every state raw (its fractured positions are no longer interchangeable).
   const raw = createActionSpace({ ...rest, list, side, limits, prices, ...(policy ? { policy } : {}), encode: encodeState });
 
-  /** Blocked positions a mark may take: an ordinary roll occupies each, never a bone-placed one. */
+  /** Blocked positions an ordinary roll occupies: a mark may take any. The bone-placed one is `markFlagged`'s. */
   const markableBlocked = (s: McState): number[] => {
     const out: number[] = [];
     const flaggedIdx = flaggedTarget(s.flagged);
@@ -154,24 +158,40 @@ export function createForgemark(params: ForgemarkParams): {
     if (s.rarity !== 'rare' || s.forge !== undefined || grades.length === 0) return [];
     // Fractured already, by the essence that placed it (`Mod.fractures`): the item takes no Forgemark.
     if (list.some((t, i) => t.fractured && has(s.present, i))) return [];
-    // A bone-placed junk mod is never marked: the maintainer's "a desecrated mod can't be marked".
-    const maxA = s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0);
-    const maxB = s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0);
+    const acts = marking(s, false);
+    const i = flaggedTarget(s.flagged);
+    // What the bone placed: junk, or a wanted mod below its tier. A wanted one at its tier is never marked.
+    if (s.flagged === FLAG_JUNK_PREFIX || s.flagged === FLAG_JUNK_SUFFIX || (i >= 0 && has(s.blocked, i))) {
+      acts.push(...marking(s, true));
+    }
+    return acts;
+  };
+
+  /** Every mark-and-reveal from `s`: with the bone-placed mod among the marks (`flagged`), or never touching it. */
+  const marking = (s: McState, flagged: boolean): ActionDef[] => {
+    const flagJp = s.flagged === FLAG_JUNK_PREFIX ? 1 : 0;
+    const flagJs = s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0;
+    const flagIdx = flagged && !flagJp && !flagJs ? flaggedTarget(s.flagged) : -1;
+    const [minA, minB] = flagged ? [flagJp, flagJs] : [0, 0];
+    const [maxA, maxB] = flagged ? [s.jp, s.js] : [s.jp - flagJp, s.js - flagJs];
     const blocked = markableBlocked(s);
+    const from: McState = flagged ? { ...s, flagged: FLAG_NONE } : s;
     const acts: ActionDef[] = [];
     for (let m = 0; m < 1 << blocked.length; m++) {
-      let marks = 0;
+      let marks = flagIdx >= 0 ? bit(flagIdx) : 0;
       blocked.forEach((i, j) => { if (m & (1 << j)) marks |= bit(i); });
       const nb = popcount(marks);
-      for (let a = 0; a <= maxA; a++) {
-        for (let b = 0; b <= maxB; b++) {
+      for (let a = minA; a <= maxA; a++) {
+        for (let b = minB; b <= maxB; b++) {
           const k = a + b + nb;
           const pair = nb === 0 && ((twoMarks.prefix && a === 2 && b === 0) || (twoMarks.suffix && a === 0 && b === 2));
           if (k < 1 || (k > FORGEMARK_MAX_MARKS && !pair)) continue;
           for (const strength of grades) {
-            const action: ForgemarkAction = { currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks, material };
+            const action: ForgemarkAction = {
+              currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks, material, ...(flagged ? { markFlagged: true } : {}),
+            };
             if (!allowsAction(policy, action) || !stepIsPriced(prices, pricedStepOf(action))) continue;
-            const r = reveal(s, a, b, marks, FORGEMARK_FLOOR[strength]);
+            const r = reveal(from, a, b, marks, FORGEMARK_FLOOR[strength]);
             if (!r || r.dist.size + (r.brick > 0 ? 1 : 0) === 0) continue;
             if (r.brick > 0) {
               if (!restart) continue; // the brick rule: never risk fracturing a target below its tier

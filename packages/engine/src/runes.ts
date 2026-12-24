@@ -180,7 +180,7 @@ export function limitsWithRunes(
  * Does any of these runes put an ASSUMED-weight pool on the item?
  *
  * Asked of the SOCKETED RUNES rather than of a plan's steps, and that is the honest shape. A pool
- * rune's modifiers carry a weight nobody published (`RUNE_POOL_ASSUMED_WEIGHT`), and weight sits in
+ * rune's modifiers carry weights players worked out (tools/refresh/rune_weights.json), and weight sits in
  * the DENOMINATOR of every weighted draw on the item — so once one is socketed, every random add in
  * the solve rests on the assumption, not merely the steps that happen to land one of its modifiers.
  * The desecrated caveat can be narrower (`leansOnAssumedOdds`) because an unomened Desecration is the

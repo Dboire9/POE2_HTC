@@ -6122,8 +6122,13 @@ Necromancy and a cheap Alloy in turn until +2 to Projectile Skills lands. It cou
 | Tiers told apart, the video's 500 | 59.5 | 3,764 ex (11.8 div) | 3,746 ± 38 |
 
 So the cycle and its odds agree with the video. The 181 div was TODO 33: every tier of a rune modifier has one name, the held
-Projectile Damage at its best tier read as its worst, and the plan removed it. **The weight stays 1,000**: the video cites a
-spreadsheet of tested weights, not found on 2026-12-24.
+Projectile Damage at its best tier read as its worst, and the plan removed it.
+
+**The weights are now the video's.** It links a players' sheet, "Expedition influence weights", with a weight for each of 128
+rune modifiers by the game's own id (`tools/refresh/rune_weights.json`). Checked against RePoE: all 128 ids exist, on the side the sheet
+says; the 2 that have weight 0 in the game since 1.0.0 are not in our pools. The sheet names no author and no sample
+size, and every weight is 1,000, 500 or 250, so it reads as a conclusion rather than a count: the odds stay marked as
+estimated. Rebuilding the pools changed 314 of 800 tiers (292 to 500, 22 to 250) and nothing else.
 
 ## The junk left on a held item (2026-12-24)
 

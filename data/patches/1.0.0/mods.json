@@ -1,7 +1,7 @@
 {
   "patch": "1.0.0",
   "generated": "2026-12-13",
-  "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.0.2.8) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS ARE AN ASSUMPTION: RePoE publishes 1 for every one of them, so all are set to 1000 — see docs/validation.md. They are NOT observed data.",
+  "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.0.2.8) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS (tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.",
   "count": 3218,
   "mods": [
     {
@@ -11939,7 +11939,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -11981,7 +11981,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -12024,7 +12024,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -12062,7 +12062,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -12097,7 +12097,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -12140,7 +12140,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -12173,7 +12173,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -12206,7 +12206,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -12236,7 +12236,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -12276,7 +12276,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -50,
@@ -12309,7 +12309,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -15752,7 +15752,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -15793,7 +15793,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -15836,7 +15836,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -15874,7 +15874,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -15909,7 +15909,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -15952,7 +15952,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -15985,7 +15985,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -16018,7 +16018,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -16048,7 +16048,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -16088,7 +16088,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -50,
@@ -16121,7 +16121,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -19522,7 +19522,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -19563,7 +19563,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -19606,7 +19606,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -19644,7 +19644,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -19679,7 +19679,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -19722,7 +19722,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -19755,7 +19755,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -19788,7 +19788,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -19818,7 +19818,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -19858,7 +19858,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -50,
@@ -19891,7 +19891,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -23530,7 +23530,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -23572,7 +23572,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -23615,7 +23615,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -23653,7 +23653,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -23688,7 +23688,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -23731,7 +23731,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -23764,7 +23764,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -23797,7 +23797,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -23827,7 +23827,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -23867,7 +23867,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -50,
@@ -23900,7 +23900,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -27626,7 +27626,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -27668,7 +27668,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -27711,7 +27711,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -27749,7 +27749,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -27784,7 +27784,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -27827,7 +27827,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -27860,7 +27860,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -27893,7 +27893,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -27923,7 +27923,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -27963,7 +27963,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -50,
@@ -27996,7 +27996,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -31440,7 +31440,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -31481,7 +31481,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               6,
@@ -31524,7 +31524,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -31562,7 +31562,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -31597,7 +31597,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -31640,7 +31640,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -31673,7 +31673,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -31706,7 +31706,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -31736,7 +31736,7 @@
         {
           "name": "Medved's",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -31776,7 +31776,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -50,
@@ -31809,7 +31809,7 @@
         {
           "name": "of the Soul",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -35638,7 +35638,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -35696,7 +35696,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -35740,7 +35740,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               70,
@@ -35784,7 +35784,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               4,
@@ -35855,7 +35855,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -35964,7 +35964,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -39325,7 +39325,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -39383,7 +39383,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -39427,7 +39427,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               70,
@@ -39471,7 +39471,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               4,
@@ -39542,7 +39542,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -39651,7 +39651,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -42956,7 +42956,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -43014,7 +43014,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -43058,7 +43058,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               70,
@@ -43102,7 +43102,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               4,
@@ -43173,7 +43173,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -43282,7 +43282,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -46771,7 +46771,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -46829,7 +46829,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -46873,7 +46873,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               70,
@@ -46917,7 +46917,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               4,
@@ -46988,7 +46988,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -47097,7 +47097,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -50659,7 +50659,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -50717,7 +50717,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -50761,7 +50761,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               70,
@@ -50805,7 +50805,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               4,
@@ -50876,7 +50876,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -50985,7 +50985,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -54347,7 +54347,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -54405,7 +54405,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -54449,7 +54449,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               70,
@@ -54493,7 +54493,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               4,
@@ -54564,7 +54564,7 @@
         {
           "name": "Uhtred's, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -54673,7 +54673,7 @@
         {
           "name": "of Chronomancy, tier 1",
           "ilvl": 78,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -59041,7 +59041,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -59074,7 +59074,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -59107,7 +59107,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -59139,7 +59139,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -59172,7 +59172,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -59205,7 +59205,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -59237,7 +59237,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -69485,7 +69485,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -69518,7 +69518,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -69551,7 +69551,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -69583,7 +69583,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -69616,7 +69616,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -69648,7 +69648,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -74177,7 +74177,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -74210,7 +74210,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -74243,7 +74243,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -74275,7 +74275,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -74308,7 +74308,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -74340,7 +74340,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -81858,7 +81858,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -81942,7 +81942,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -30,
@@ -82464,7 +82464,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -82508,7 +82508,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               51,
@@ -82568,7 +82568,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -82686,7 +82686,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -82700,7 +82700,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -82730,7 +82730,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -82744,7 +82744,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -87312,7 +87312,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -87396,7 +87396,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -30,
@@ -87918,7 +87918,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -87962,7 +87962,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               51,
@@ -88022,7 +88022,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -88140,7 +88140,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -88154,7 +88154,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -88184,7 +88184,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -88198,7 +88198,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -92839,7 +92839,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -92923,7 +92923,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -30,
@@ -93445,7 +93445,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -93489,7 +93489,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               51,
@@ -93549,7 +93549,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -93667,7 +93667,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -93681,7 +93681,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -93711,7 +93711,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -93725,7 +93725,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -98422,7 +98422,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -98506,7 +98506,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -30,
@@ -99028,7 +99028,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -99072,7 +99072,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               51,
@@ -99132,7 +99132,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -99250,7 +99250,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -99264,7 +99264,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -99294,7 +99294,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -99308,7 +99308,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -104207,7 +104207,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -104291,7 +104291,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -30,
@@ -104813,7 +104813,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -104857,7 +104857,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               51,
@@ -104917,7 +104917,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -105035,7 +105035,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -105049,7 +105049,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -105079,7 +105079,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -105093,7 +105093,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -109791,7 +109791,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -109875,7 +109875,7 @@
         {
           "name": "of Decay",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               -30,
@@ -110397,7 +110397,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -110441,7 +110441,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               51,
@@ -110501,7 +110501,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -110619,7 +110619,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -110633,7 +110633,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -110663,7 +110663,7 @@
         {
           "name": "of the Hunt, tier 2",
           "ilvl": 45,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -110677,7 +110677,7 @@
         {
           "name": "of the Hunt, tier 1",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -114669,7 +114669,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -114993,7 +114993,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -118704,7 +118704,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -119028,7 +119028,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -122554,7 +122554,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -122878,7 +122878,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -126724,7 +126724,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -127048,7 +127048,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -130838,7 +130838,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -131162,7 +131162,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -134874,7 +134874,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -135198,7 +135198,7 @@
         {
           "name": "Vorana's, tier 1",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -139568,7 +139568,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -139601,7 +139601,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -139634,7 +139634,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -139666,7 +139666,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -139699,7 +139699,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -139731,7 +139731,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -144253,7 +144253,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -144286,7 +144286,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -144319,7 +144319,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -144351,7 +144351,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -144384,7 +144384,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -144416,7 +144416,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -148584,7 +148584,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -148617,7 +148617,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -148650,7 +148650,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -148682,7 +148682,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -148715,7 +148715,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -148747,7 +148747,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -158620,7 +158620,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -158653,7 +158653,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -158686,7 +158686,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -158718,7 +158718,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -158751,7 +158751,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -158784,7 +158784,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -158816,7 +158816,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -163138,7 +163138,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -163171,7 +163171,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -163204,7 +163204,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -163236,7 +163236,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -163269,7 +163269,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -163301,7 +163301,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -164313,7 +164313,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -164346,7 +164346,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -164379,7 +164379,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -164411,7 +164411,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -164444,7 +164444,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -164477,7 +164477,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -164509,7 +164509,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -165392,7 +165392,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -165425,7 +165425,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -165458,7 +165458,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -165490,7 +165490,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -165523,7 +165523,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -165556,7 +165556,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -165588,7 +165588,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -166471,7 +166471,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -166504,7 +166504,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -166537,7 +166537,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -166569,7 +166569,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -166602,7 +166602,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -166635,7 +166635,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -166667,7 +166667,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -167550,7 +167550,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -167583,7 +167583,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -167616,7 +167616,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -167648,7 +167648,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -167681,7 +167681,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -167714,7 +167714,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -167746,7 +167746,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -168629,7 +168629,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -168662,7 +168662,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -168695,7 +168695,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -168727,7 +168727,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -168760,7 +168760,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -168793,7 +168793,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -168825,7 +168825,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -171932,7 +171932,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -171965,7 +171965,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -171998,7 +171998,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -172030,7 +172030,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -172063,7 +172063,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -172096,7 +172096,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -172128,7 +172128,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -184841,7 +184841,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -184874,7 +184874,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -184907,7 +184907,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -184939,7 +184939,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -184972,7 +184972,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -185004,7 +185004,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -189519,7 +189519,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -189552,7 +189552,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -189585,7 +189585,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -189617,7 +189617,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -189650,7 +189650,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -189682,7 +189682,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -190741,7 +190741,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -190774,7 +190774,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -190807,7 +190807,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -190839,7 +190839,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -190872,7 +190872,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -190905,7 +190905,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -190937,7 +190937,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -191858,7 +191858,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -191891,7 +191891,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -191924,7 +191924,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -191956,7 +191956,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -191989,7 +191989,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -192022,7 +192022,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -192054,7 +192054,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -192975,7 +192975,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -193008,7 +193008,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -193041,7 +193041,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -193073,7 +193073,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -193106,7 +193106,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -193139,7 +193139,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -193171,7 +193171,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -194092,7 +194092,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -194125,7 +194125,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -194158,7 +194158,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -194190,7 +194190,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -194223,7 +194223,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -194256,7 +194256,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -194288,7 +194288,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -195209,7 +195209,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -195242,7 +195242,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -195275,7 +195275,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -195307,7 +195307,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -195340,7 +195340,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -195373,7 +195373,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -195405,7 +195405,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -198460,7 +198460,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -198493,7 +198493,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -198526,7 +198526,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -198558,7 +198558,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 250,
           "ranges": [
             [
               15,
@@ -198591,7 +198591,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               15,
@@ -198624,7 +198624,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -198656,7 +198656,7 @@
         {
           "name": "of Destruction",
           "ilvl": 65,
-          "weight": 1000,
+          "weight": 500,
           "ranges": [
             [
               10,

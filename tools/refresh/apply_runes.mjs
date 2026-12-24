@@ -21,11 +21,10 @@
 // `SoulInfluenceManaDefencesHybridArmourEvasion` on str_dex, `...HybridEnergyShield` on int. Read the
 // rule backwards and that mod would appear on the five variants it actually excludes.
 //
-// THE WEIGHT IS ASSUMED, AND THE APP SAYS SO. RePoE publishes 1 for every one of these — a placeholder,
-// exactly as poe2db does for the desecrated pool — so a literal reading would make a rune-pool mod
-// essentially unrollable beside normal weights in the thousands. `RUNE_POOL_ASSUMED_WEIGHT` puts one on
-// roughly the footing of an ordinary modifier. A judgement call (the maintainer's, 2026-09-15), not data:
-// `assumedOdds` carries it to `PriceBasisNote`, the same route the desecrated weight takes.
+// THE WEIGHTS ARE PLAYERS', AND THE APP SAYS SO. RePoE publishes 1 for every one of these, a placeholder,
+// exactly as poe2db does for the desecrated pool. `rune_weights.json` holds what players worked out, by the
+// game's own modifier id, with its source beside it (2026-12-24; a flat 1000 before). It states no sample size,
+// so `assumedOdds` still carries the caveat to `PriceBasisNote`, the same route the desecrated weight takes.
 //
 // Usage: npx tsx tools/refresh/apply_runes.mjs   (tsx, because the rune table lives in runes.ts and is
 //        not worth a second copy here — which rune unlocks which pool is the app's own rule)
@@ -42,17 +41,15 @@ import { RUNES } from '../../packages/engine/src/runes.ts';
 
 
 /**
- * The spawn weight every rune-pool modifier is given.
- *
- * NOT OBSERVED. RePoE reports 1 for all 128 of them, which is the same placeholder the desecrated pool
- * carries and cannot be taken literally: against normal weights of several thousand it would make a
- * rune's own modifiers the rarest thing on the item, which cannot be right for a pool whose entire
- * purpose is to be rolled. 1000 puts one on roughly the footing of an ordinary modifier.
- *
- * Exported so the shipped snapshot can be asserted against it — a silent refresh back to RePoE's 1
- * would quietly make every rune craft look impossible.
+ * The weight of a rune modifier the players' list does not name: what most of the list carries. A new patch can add
+ * one; the run warns, so it is looked up rather than left.
  */
-export const RUNE_POOL_ASSUMED_WEIGHT = 1000;
+const RUNE_POOL_ASSUMED_WEIGHT = 1000;
+const RUNE_WEIGHTS = JSON.parse(readFileSync(new URL('./rune_weights.json', import.meta.url), 'utf8')).weights;
+const weightOf = (gameId) => {
+  if (RUNE_WEIGHTS[gameId] === undefined) warn(`${gameId}: not in rune_weights.json, given ${RUNE_POOL_ASSUMED_WEIGHT}`);
+  return RUNE_WEIGHTS[gameId] ?? RUNE_POOL_ASSUMED_WEIGHT;
+};
 
 const repoeMods = JSON.parse(readFileSync(join(CACHE, 'repoe_mods.json'), 'utf8'));
 const repoeByBase = JSON.parse(readFileSync(join(CACHE, 'repoe_mods_by_base.json'), 'utf8'));
@@ -121,7 +118,7 @@ for (const rune of POOL_RUNES) {
       const tiers = uniqueTierNames(g.rows.map(([gameId, rm]) => ({
         name: rm.name || gameId,
         ilvl: rm.required_level ?? 0,
-        weight: RUNE_POOL_ASSUMED_WEIGHT,
+        weight: weightOf(gameId),
         ranges: (rm.stats || []).map((s) => shownRange(s.id, [s.min, s.max])),
         stats: (rm.stats || []).map((s) => s.id),
       })));
@@ -160,10 +157,10 @@ for (const rune of POOL_RUNES) {
 modsFile.mods.sort((a, b) => a.id.localeCompare(b.id));
 modsFile.count = modsFile.mods.length;
 const NOTE = ' RUNE POOLS (the "Can roll <X> modifiers" runes) are built from RePoE tags by '
-  + `apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS ARE AN ASSUMPTION: RePoE `
-  + `publishes 1 for every one of them, so all are set to ${RUNE_POOL_ASSUMED_WEIGHT} — see `
-  + 'docs/validation.md. They are NOT observed data.';
-modsFile.source = modsFile.source.includes('RUNE POOLS') ? modsFile.source : modsFile.source + NOTE;
+  + `apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS `
+  + '(tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.';
+// The note is this script's last word on the pools, so a re-run replaces the one an older run left.
+modsFile.source = modsFile.source.replace(/ RUNE POOLS \(.*?(?:NOT observed data\.|See docs\/validation\.md\.)/s, '') + NOTE;
 basesFile.items.sort((a, b) => a.id.localeCompare(b.id));
 
 writeFileSync(join(OUT, 'mods.json'), JSON.stringify(modsFile, null, 2) + '\n');
@@ -173,7 +170,7 @@ console.log('apply_runes.mjs — rune pools merged into ' + PATCH);
 for (const [id, r] of perRune) {
   console.log(`  ${id.padEnd(20)} ${r.tag.padEnd(12)} ${String(r.bases).padStart(2)} bases  ${String(r.mods).padStart(3)} mods`);
 }
-console.log(`  ${added} mods over ${tierRows} tier rows, each tier at the assumed weight ${RUNE_POOL_ASSUMED_WEIGHT}`);
+console.log(`  ${added} mods over ${tierRows} tier rows, weighted from rune_weights.json`);
 console.log(`  total mods now: ${modsFile.count}`);
 if (dropped.length > 0) {
   console.error(`\n  FAILED: ${dropped.length} modifier(s) dropped on an id collision — the pools are incomplete:`);

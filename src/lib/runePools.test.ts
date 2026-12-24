@@ -5,6 +5,7 @@ import { loadPatch, loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/e
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
 import { withRunes, usesAssumedPool } from '../../packages/engine/src/runes.ts';
 import { listMods, isRollable, optimize, optimizeItemMarkov } from './engine.ts';
+import runeWeights from '../../tools/refresh/rune_weights.json';
 import { uniqueTierNames } from '../../tools/refresh/modText.mjs';
 
 /**
@@ -35,14 +36,23 @@ describe('rune pools — the data', () => {
   });
 
   /**
-   * The weight is the one number here nobody measured. RePoE reports 1 for all 128 — the same
-   * placeholder poe2db gives the desecrated pool — and taken literally it would make a rune's own
-   * modifiers the rarest thing on the item, which cannot be right for a pool whose purpose is to be
-   * rolled. Pinned so a refresh that silently restored the 1 fails here instead of in a plan.
+   * RePoE reports 1 for every one of these, a placeholder; taken literally it would make a rune's own modifiers the
+   * rarest thing on the item. Theirs are players' weights (tools/refresh/rune_weights.json, 2026-12-24; a flat 1000
+   * until then), so a refresh that fell back to the placeholder or to the flat number fails here.
    */
-  it('gives every tier the assumed weight, not the placeholder', () => {
-    const weights = new Set(runeMods.flatMap((m) => m.tiers.map((t) => t.weight)));
-    expect(weights).toEqual(new Set([1000]));
+  it('gives each tier the weight players found for it', () => {
+    const at = (id: string) => data.mods.get(id)!.tiers.map((t) => t.weight);
+    expect(at('Gloves_dex/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1')).toEqual([500, 500]);
+    expect(at('Gloves_dex/Rune_marksman_CriticalStrikeChanceIncrease')).toEqual([1000, 1000, 500]);
+    expect(at('Bows/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect')).toEqual([250]);
+    expect(new Set(runeMods.flatMap((m) => m.tiers.map((t) => t.weight)))).toEqual(new Set([250, 500, 1000]));
+  });
+
+  it('names real tiers in the players’ list: a weight for each of the six pools, none a stranger', () => {
+    const ids = Object.keys(runeWeights.weights);
+    expect(ids).toHaveLength(128);
+    const pools = ids.map((id) => /^(Time|Marksman|Destruction|Soul|Berserk|Decay)Influence/.exec(id)?.[1]);
+    expect(new Set(pools)).toEqual(new Set(['Time', 'Marksman', 'Destruction', 'Soul', 'Berserk', 'Decay']));
   });
 
   /** An ordinary ROLLABLE modifier to the engine — which is why no planner needed changing. */

@@ -1049,10 +1049,10 @@ modifiers appear in the pickers and in every plan; untick it and they leave agai
 | **Vorana's Carnage** | helmets | Berserking modifiers |
 | **Medved's Tending** | body armour | Soul modifiers |
 
-> **The odds on a pool modifier are an estimate, not a measurement.** The game's data publishes no
-> spawn weight for any of these — it reports a placeholder for all 128 — so the app assumes one that
-> puts them on roughly the footing of an ordinary modifier. Their *probabilities* are therefore
-> ballpark in a way the rest of the app's are not, and any plan that rolls one says so.
+> **The odds on a rune's modifiers are estimates.** The game's data publishes no spawn weight for any of
+> them, so theirs come from a [sheet made by players](https://docs.google.com/spreadsheets/d/1YCzw9csf4xMtLmfT_iUDzt20ASujsGqf4ZKORpf0ROg)
+> (“Expedition influence weights”). It doesn't say how many rolls are behind each number, so any plan with one of these
+> runes says its odds are estimated.
 
 The **Aldur** runes are a different thing again: they convert every modifier of one element on the
 item into another. The app suggests one by itself when your targets make it worthwhile — you do not

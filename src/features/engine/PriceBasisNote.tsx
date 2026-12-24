@@ -4,8 +4,8 @@ import { Chip } from '../../components/ui/chip';
 
 /** The assumed weight a plan leans on, said beside estimated odds. */
 export const alsoAssumedLine = (from: 'desecration' | 'rune-pool' | 'both' = 'desecration'): string =>
-  (from === 'rune-pool' ? 'A socketed rune’s modifier pool also carries an assumed weight.'
-    : from === 'both' ? 'The spawn weight of desecrated modifiers and the one for the socketed rune’s pool are assumed too.'
+  (from === 'rune-pool' ? 'The weights of the socketed rune’s modifiers come from players, not from the game’s data.'
+    : from === 'both' ? 'The spawn weight of desecrated modifiers is assumed too, and those of the socketed rune’s modifiers come from players.'
     : 'A Desecration without a boss omen also rests on an assumed spawn weight for desecrated mods.');
 
 /**
@@ -69,14 +69,14 @@ const PriceBasisNote: React.FC<{
   ) : exactOdds ? (
     <>The <strong>odds are exact</strong> — use costs to compare plans, not to budget precisely.</>
   ) : assumedFrom === 'rune-pool' ? (
-    <>A <strong>rune's own modifier pool</strong> is socketed here, and the data source publishes no
-      spawn weight for those modifiers, so the app assumes one. That changes the odds of{' '}
+    <>A <strong>rune's own modifiers</strong> can roll here. The game's data publishes no spawn weight
+      for them, so theirs come from <strong>players' tests</strong>. They count in the odds of{' '}
       <strong>every</strong> random step in this craft, not just the ones that land a rune modifier —
-      treat the probabilities as ballpark.</>
+      treat the odds as estimates.</>
   ) : assumedFrom === 'both' ? (
-    <>Two numbers here are <strong>assumed</strong> rather than published: the spawn weight for
-      desecrated modifiers, and the one for the socketed rune's pool. The rune's affects{' '}
-      <strong>every</strong> random step in this craft — treat the probabilities as ballpark.</>
+    <>Two numbers here are <strong>not published</strong>: the spawn weight for desecrated modifiers, which
+      the app assumes, and those of the socketed rune's modifiers, which come from players' tests. The
+      rune's count in <strong>every</strong> random step in this craft — treat the odds as estimates.</>
   ) : (
     <>This plan uses a <strong>Desecration without a boss omen</strong>, whose odds rest on an{' '}
       <strong>assumed</strong> spawn weight for desecrated mods — the data source publishes none. Treat

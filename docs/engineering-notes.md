@@ -372,8 +372,9 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   rollable check already treats it as ordinary, and a `rune` marker carries the UI half (the split
   `alloy` makes). **The restrictions are encoded NEGATIVELY** — a mod lists the bases it must NOT roll
   on at weight 0 BEFORE its pool tag — so `resolveWeight(mod, [...baseTags, poolTag])` answers them
-  with no special case. **Their weights are ASSUMED**: RePoE publishes 1 for all 128, so
-  `RUNE_POOL_ASSUMED_WEIGHT` is 1000 (the maintainer's call, 2026-09-15) and the app discloses it.
+  with no special case. **Their weights are PLAYERS'**: RePoE publishes 1 for all of them,
+  so `tools/refresh/rune_weights.json` holds a players' sheet by the game's own modifier id (2026-12-24; a flat 1000,
+  the maintainer's call, before). The sheet gives no sample size, so the app still says the odds are estimated.
 
 - **AN ALDUR RUNE STACKS A MODIFIER THE FAMILY RULES ALLOW ONLY ONCE, and the route needs no engine
   change at all.** Mechanic confirmed by the user 2026-09-09: the rune is SOCKETED (so it spends a

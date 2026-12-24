@@ -84,12 +84,12 @@ test('1b — a base with estimated odds says so under the picker, on both gear t
   const hintBox = (await hint.boundingBox())!;
   expect(hintBox.y).toBeLessThan((await page.getByRole('combobox', { name: /base/i }).first().boundingBox())!.y);
   expect(hintBox.y).toBeLessThan((await page.getByRole('button', { name: 'Find the cheapest craft' }).boundingBox())!.y);
-  await pick('Rings');
+  await pick('Daggers'); // poe2db has every weight for them
   await expect(hint).toHaveCount(0);
 
   await page.getByRole('button', { name: 'I have an item' }).click();
   await expect(page.getByRole('heading', { name: 'Or build it by hand' })).toBeVisible({ timeout: 60_000 });
-  await pick('Daggers');
+  await pick('Rings');
   await expect(hint).toBeVisible();
 });
 

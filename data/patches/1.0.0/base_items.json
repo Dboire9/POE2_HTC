@@ -2,7 +2,7 @@
   "patch": "1.0.0",
   "generated": "2026-12-24",
   "source": "regenerated from RePoE-fork PoE2 dump (client 1.0.1.1.2); NORMAL pools only (essence/desecrated deferred). Structure (tiers/ilvl/ranges/pools) is authoritative; WEIGHTS are game-file placeholders (uniformly 1/0 in the dump) and MUST be replaced by community-verified weights via weights_overrides.json before probabilities are meaningful.",
-  "count": 58,
+  "count": 59,
   "renamedBases": {
     "Shields_str": "Tower_Shields",
     "Shields_str_dex": "Targes",
@@ -5882,6 +5882,60 @@
         }
       },
       "weightsAssumed": true
+    },
+    {
+      "id": "Tablets_irradiated",
+      "name": "Irradiated Tablet",
+      "bases": [
+        "Irradiated Tablet"
+      ],
+      "category": "Tablets",
+      "class": "TowerAugmentation",
+      "limits": {
+        "prefixes": 2,
+        "suffixes": 2,
+        "crafted": 0
+      },
+      "pools": {
+        "normal": {
+          "prefixes": [
+            "Tablets/MapMonsterEffectiveness",
+            "Tablets/MapDroppedItemRarityIncrease",
+            "Tablets/MapPackSizeIncrease",
+            "Tablets/MapMagicPackIncrease",
+            "Tablets/MapRarePackIncrease",
+            "Tablets/MapMonsterRarityIncrease",
+            "Tablets/MapDroppedGoldIncrease",
+            "Tablets/MapExperienceGainIncrease",
+            "Tablets/MapRareChestCount",
+            "Tablets/MapAdditionalEssence",
+            "Tablets/MapAdditionalAzmeriWisp",
+            "Tablets/MapAdditionalExile",
+            "Tablets/MapAdditionalStoneCircle"
+          ],
+          "suffixes": [
+            "Tablets/MapDroppedMapsIncrease",
+            "Tablets/MapAdditionalShrineChance",
+            "Tablets/MapAdditionalShrine",
+            "Tablets/MapAdditionalStrongboxChance",
+            "Tablets/MapAdditionalStrongbox",
+            "Tablets/MapAdditionalEssenceChance",
+            "Tablets/MapAdditionalSpiritChance",
+            "Tablets/MapAdditionalExileChance",
+            "Tablets/MapStoneCircleChance",
+            "Tablets/MapAdditionalModifier",
+            "Tablets/MapAdditionalUniqueMonsterModifier"
+          ]
+        },
+        "desecrated": {
+          "prefixes": [],
+          "suffixes": []
+        },
+        "essence": {
+          "prefixes": [],
+          "suffixes": []
+        }
+      }
     },
     {
       "id": "Tablets_overseer",

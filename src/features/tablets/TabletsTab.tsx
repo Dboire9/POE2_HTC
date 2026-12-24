@@ -12,7 +12,7 @@ import { orbText } from '../../lib/orbNames';
 import { priceBasis } from '../../lib/engine';
 import { parsePrice } from '../../lib/startingItem';
 import {
-  ODDS_CREDIT, PER_SIDE, START_NAMES, listTablets, ruledOutBy, setPriceKey, standInFilters, standInJunk, watchList,
+  ODDS_CREDIT, PER_SIDE, START_NAMES, listTablets, oddsSource, ruledOutBy, setPriceKey, standInFilters, standInJunk, watchList,
   type StartKind, type TabletBase, type WatchEntry, type WatchMod,
 } from '../../lib/tablets';
 import { addMine, hide, prefsFor, readWatch, removeMine, unhideAll, type WatchStore } from '../../lib/tabletWatch';
@@ -246,13 +246,21 @@ const TabletsTab: React.FC = () => {
   const setup = (
     <>
       <Card className="space-y-4 p-4">
-        <Segmented
-          label="Tablet type"
-          value={tablet.id}
-          options={tablets.map((t) => ({ value: t.id, label: t.name }))}
-          // A solve still running is for the tablet being left: stop it, as its Cancel button would.
-          onChange={(id) => { runner.cancel(); setTabletId(id); setListOpen(true); }}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Tablet type"
+            value={tablet.id}
+            options={tablets.map((t) => ({ value: t.id, label: t.name }))}
+            // A solve still running is for the tablet being left: stop it, as its Cancel button would.
+            onChange={(id) => { runner.cancel(); setTabletId(id); setListOpen(true); }}
+          />
+          {/* The list below shows odds before any solve, and these were counted on other tablets. */}
+          {!tablet.counted && (
+            <Chip data-chip="uncounted" tone="info" text="odds estimated" tip="Where this tablet’s odds come from">
+              {oddsSource(tablet)}
+            </Chip>
+          )}
+        </div>
 
         <TabletModPicker
           tablet={tablet} chosen={chosen} ruledOut={ruledOut} onToggle={toggle}

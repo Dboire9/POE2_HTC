@@ -81,14 +81,30 @@ async function open() {
 }
 
 describe('the Tablets tab — picking what you want', () => {
-  it('offers the three tablets, and lists what the chosen one rolls, with the odds', async () => {
+  it('offers the four tablets, and lists what the chosen one rolls, with the odds', async () => {
     await open();
-    for (const name of ['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet']) {
+    for (const name of ['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     // Bountiful is weight 1000 of a 7,150 prefix pool — about one roll in seven.
     const gold = screen.getByText(/increased Gold found in Map/);
     expect(gold.parentElement?.textContent).toMatch(/1 in 7 rolls on this side/);
+  });
+
+  it('marks the odds of a tablet nobody counted before anything is solved, and says so on its answer', async () => {
+    const user = await open();
+    const chip = (which: string) => document.querySelector<HTMLElement>(`[data-chip="${which}"]`);
+    expect(chip('uncounted')).toBeNull(); // Ritual was counted
+    await user.click(screen.getByRole('button', { name: 'Irradiated Tablet' }));
+    expect(chip('uncounted')).toHaveTextContent('odds estimated');
+    // Weight 750 of its 2,691 suffix pool: 1 in 4, where a Ritual tablet has 1 in 10.
+    expect(screen.getByText(/increased Quantity of Waystones/).parentElement?.textContent).toMatch(/1 in 4 rolls on this side/);
+
+    await user.click(screen.getByRole('button', { name: /Add .*increased Quantity of Waystones/ }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await costLine();
+    await user.click(within(chip('estimated')!).getByRole('button', { name: 'About these odds' }));
+    expect(await screen.findByText(/no recorded rolls of the Irradiated Tablet/)).toBeInTheDocument();
   });
 
   it('warns that a modifier read from few sightings is a rough estimate', async () => {

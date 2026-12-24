@@ -54,7 +54,7 @@ The short list, as of 1.5. The [changelog](CHANGELOG.md) has every change; the r
 - **Craft along.** Follow the plan with the game open: it shows the next orb for the item you have now,
   you pick what happened, and the next move comes up. Lost your place? Paste the item from the game.
   See [Craft along](USER_GUIDE.md#craft-along).
-- **A Tablets tab.** Plan a Ritual, Overseer or Temple Precursor Tablet: what rolling it costs, whether
+- **A Tablets tab.** Plan a Ritual, Overseer, Temple or Irradiated Precursor Tablet: what rolling it costs, whether
   it is worth crafting at the price you read on trade, and which other valuable tablets land on the way.
   See [Tablets](USER_GUIDE.md#tablets).
 - **The spread, and Sell it.** Under the cost: half the crafts finish under one figure, 1 in 10 goes over

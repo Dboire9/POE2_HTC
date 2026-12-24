@@ -7,7 +7,7 @@ import { mainLine } from '../../lib/policyPath';
 import type { EngineMarkovResult } from '../../lib/engineTypes';
 import { formatIn, type CostUnit, type Rates } from '../../lib/currency';
 import {
-  ODDS_CREDIT, START_NAMES, WATCH_TIERS, plainBreakEven, searchIsLoose, standIns as listStandIns, setPriceKey, spendBreakdown, summarizePlan, tradeStatsFor, watchText,
+  START_NAMES, WATCH_TIERS, oddsSource, plainBreakEven, searchIsLoose, standIns as listStandIns, setPriceKey, spendBreakdown, summarizePlan, tradeStatsFor, watchText,
   type StartKind, type TabletBase, type WatchEntry, type WatchMod, type WatchTier,
 } from '../../lib/tablets';
 import type { PriceEntry, TypedPrice } from '../../lib/tabletPrices';
@@ -272,7 +272,7 @@ export const TabletResult: React.FC<{
               )}
               {own > 0 && <OwnPricesChip count={own} />}
               <Chip data-chip="estimated" tone="info" text="odds estimated" tip="About these odds">
-                The game publishes no odds for tablet modifiers. These are read from the rolls {ODDS_CREDIT.who} recorded.
+                {oddsSource(tablet)}
               </Chip>
             </p>
             {!markov.replay && markov.replayReason && (

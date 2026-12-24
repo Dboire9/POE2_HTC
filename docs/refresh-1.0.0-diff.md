@@ -5,7 +5,7 @@ and `data/patches/0.5.0/` (the frozen previous patch). Do not edit by hand; re-r
 
 ## Summary
 
-- **Rows (bases):** 55 → 58. Added: Daggers, OneHand_Swords, TwoHand_Swords. Replaced one-for-one: Shields_str → Tower_Shields, Shields_str_dex → Targes, Shields_str_int → Crest_Shields. Removed with no successor: none.
+- **Rows (bases):** 55 → 59. Added: Daggers, OneHand_Swords, Tablets_irradiated, TwoHand_Swords. Replaced one-for-one: Shields_str → Tower_Shields, Shields_str_dex → Targes, Shields_str_int → Crest_Shields. Removed with no successor: none.
 - **Mods (all pools):** 2965 → 3230; **tiers:** 9377 → 9918. By source, normal 1438 → 1588, desecrated 693 → 729, essence 353 → 376, perfect essence 481 → 537.
 - **Essences (distinct):** 38 → 40; new: Bloodbound Essence, the Sanguar.
 - **poe2db weights are placeholders** (every normal mod DropChance 1, or the page lists no modifiers) for: Crest_Shields, OneHand_Swords, Targes, Tower_Shields, TwoHand_Swords. The 0.5.0-vs-1.0.0 weight comparison is skipped for those rows.
@@ -26,7 +26,7 @@ Mods whose every tier is weight 1 on an otherwise-weighted page (`weightsPlaceho
 
 Ranked by the share of its pool side's weight that the change touches (a mod removed that was 6% of the prefix pool outranks a range tweak). Placeholder-weight classes are ranked by structure only.
 
-1. New classes with no earlier data: Daggers (8p/17s normal); OneHand_Swords (8p/19s normal, placeholder weights); TwoHand_Swords (8p/19s normal, placeholder weights).
+1. New classes with no earlier data: Daggers (8p/17s normal); OneHand_Swords (8p/19s normal, placeholder weights); Tablets_irradiated (13p/11s normal); TwoHand_Swords (8p/19s normal, placeholder weights).
 2. Shields_str became Tower_Shields (55 → 55 base names); its poe2db weights are a placeholder now.
 3. Shields_str_dex became Targes (43 → 43 base names); its poe2db weights are a placeholder now.
 4. Shields_str_int became Crest_Shields (45 → 46 base names); its poe2db weights are a placeholder now.
@@ -106,6 +106,38 @@ Ranked by the share of its pool side's weight that the change touches (a mod rem
 | suffix | ArmourBreak | Break #% increased Armour | 2 | 55–70 |
 | suffix | AdditionalChargeChance | #% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge | 1 | 50–50 |
 | suffix | AilmentEffect | #% increased Magnitude of Damaging Ailments you inflict | 2 | 55–70 |
+
+### Tablets_irradiated (Irradiated Tablet)
+
+- 1 base names; normal pool 13 prefixes / 11 suffixes (24 tiers); desecrated 0/0; essence 0/0; rune pools: none.
+- weights: Morce Faster's counts (`data/tablets/morce-faster.json`).
+
+| side | family | text | tiers | item levels |
+|------|--------|------|------:|-------------|
+| prefix | MapMonsterEffectiveness | Monsters have #% increased Effectiveness | 1 | 1–1 |
+| prefix | MapDroppedItemRarityIncrease | #% increased Rarity of Items found in Map | 1 | 1–1 |
+| prefix | MapPackSizeIncrease | #% increased Pack Size in Map | 1 | 1–1 |
+| prefix | MapMagicPackIncrease | Map has #% increased Magic Monsters | 1 | 1–1 |
+| prefix | MapRarePackIncrease | Map has #% increased number of Rare Monsters | 1 | 1–1 |
+| prefix | MapMonsterRarityIncrease | Map has #% increased Monster Rarity | 1 | 1–1 |
+| prefix | MapDroppedGoldIncrease | #% increased Gold found in Map | 1 | 1–1 |
+| prefix | MapExperienceGainIncrease | #% increased Experience gain in Map | 1 | 1–1 |
+| prefix | MapAdditionalChests | Map contains # additional Rare Chests | 1 | 1–1 |
+| prefix | MapAdditionalEssence | Map contains an additional Essence | 1 | 1–1 |
+| prefix | MapAdditionalAzmeriWisp | Map contains 1 additional Azmeri Spirit | 1 | 1–1 |
+| prefix | MapAdditionalExile | Map is inhabited by 1 additional Rogue Exile | 1 | 1–1 |
+| prefix | MapAdditionalStoneCircle | Map contains an additional Summoning Circle | 1 | 1–1 |
+| suffix | MapDroppedMapsIncrease | #% increased Quantity of Waystones found in Map | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map has #% increased chance to contain Shrines | 1 | 1–1 |
+| suffix | MapAdditionalShrine | Map contains an additional Shrine | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map has #% increased chance to contain Strongboxes | 1 | 1–1 |
+| suffix | MapAdditionalStrongbox | Map contains an additional Strongbox | 1 | 1–1 |
+| suffix | MapAdditionalEssence | Map has #% increased chance to contain Essences | 1 | 1–1 |
+| suffix | MapAdditionalSpirit | Map has #% increased chance to contain Azmeri Spirits | 1 | 1–1 |
+| suffix | MapAdditionalExile | Map has #% increased chance to contain Rogue Exiles | 1 | 1–1 |
+| suffix | MapAdditionalStoneCircle | Map has #% increased chance to contain a Summoning Circle | 1 | 1–1 |
+| suffix | MapAdditionalModifier | Map has 1 additional random Modifier | 1 | 1–1 |
+| suffix | MapAdditionalUniqueMonsterModifier | Unique Monsters have 1 additional Rare Modifier | 1 | 1–1 |
 
 ### TwoHand_Swords (Two Hand Swords)
 

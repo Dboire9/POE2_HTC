@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Irradiated Tablets.** The Tablets tab now plans them too. Nobody has shared rolls of this tablet, but all of its modifiers
+  also roll on the Ritual, Overseer and Temple ones, so its odds are read from those and marked "odds estimated".
+
 ### Changed
 
 - **The notice at the top** announces game version 1.0.1 and the new tools. The "new" marks on swords, daggers and shields in the

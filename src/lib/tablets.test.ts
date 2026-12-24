@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/index.ts';
 import { familiesOf, resolveMod } from '../../packages/engine/src/pool.ts';
-import {CURATED, CURATED_TIERS, ODDS_CREDIT, WATCH_TIERS, listTablets, setPriceKey, ruledOutBy, searchIsLoose, summarizePlan, tradeStatsFor, watchKey, watchList, watchText, type TabletBase, spendBreakdown, plainBreakEven, standInFilters } from './tablets';
+import {CURATED, CURATED_TIERS, ODDS_CREDIT, WATCH_TIERS, listTablets, oddsSource, setPriceKey, ruledOutBy, searchIsLoose, summarizePlan, tradeStatsFor, watchKey, watchList, watchText, type TabletBase, spendBreakdown, plainBreakEven, standInFilters } from './tablets';
 import { shareWithin } from './profit';
 import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
@@ -11,10 +11,11 @@ const tablet = (id: string): TabletBase => tablets.find((t) => t.id === id)!;
 const ritual = tablet('Tablets_ritual');
 const overseer = tablet('Tablets_overseer');
 const temple = tablet('Tablets_temple');
+const irradiated = tablet('Tablets_irradiated');
 
 describe('the tablets the tab offers', () => {
-  it('is Ritual, Overseer and Temple, each with the modifiers it can roll', () => {
-    expect(tablets.map((t) => t.name)).toEqual(['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet']);
+  it('is Ritual, Overseer, Temple and Irradiated, each with the modifiers it can roll', () => {
+    expect(tablets.map((t) => t.name)).toEqual(['Ritual Tablet', 'Overseer Tablet', 'Temple Tablet', 'Irradiated Tablet']);
     expect(ritual.prefixes).toHaveLength(13);
     expect(ritual.suffixes).toHaveLength(20);
   });
@@ -32,6 +33,24 @@ describe('the tablets the tab offers', () => {
     const undertaking = ritual.suffixes.find((m) => m.id === 'Tablets/MapAdditionalModifier')!;
     expect(undertaking.seen).toBe(54);
     expect(ritual.prefixes[0]!.seen).toBeGreaterThan(1000);
+  });
+
+  it('offers a tablet nobody counted only when every modifier it has was counted on all the others', () => {
+    // What makes its odds readable at all: one of its own would be a weight nobody has.
+    expect(tablets.filter((t) => !t.counted)).toEqual([irradiated]);
+    expect([irradiated.prefixes.length, irradiated.suffixes.length]).toEqual([13, 11]);
+    const on = (t: TabletBase): string[] => [...t.prefixes, ...t.suffixes].map((m) => m.id);
+    for (const t of tablets.filter((x) => x.counted)) expect(on(t), t.name).toEqual(expect.arrayContaining(on(irradiated)));
+    // Same prefixes as the rest, so the same odds; fewer suffixes, so each is likelier: 750 of 2,691 against 750 of 7,491.
+    expect(irradiated.prefixes).toEqual(ritual.prefixes);
+    const maps = (t: TabletBase): number => t.suffixes.find((m) => m.id === 'Tablets/MapDroppedMapsIncrease')!.share;
+    expect(maps(irradiated)).toBeCloseTo(750 / 2691, 12);
+    expect(maps(ritual)).toBeCloseTo(750 / 7491, 12);
+  });
+
+  it('says where the odds come from, and that nobody rolled that very tablet when nobody did', () => {
+    expect(oddsSource(ritual)).toBe('The game publishes no odds for tablet modifiers. These are read from the rolls Morce Faster recorded.');
+    expect(oddsSource(irradiated)).toMatch(/no recorded rolls of the Irradiated Tablet.*Ritual, Overseer and Temple Tablets.*Morce Faster/);
   });
 
   it('credits the rolling data it rests on', () => {
@@ -109,7 +128,7 @@ describe('the valuable list', () => {
       const order = watchList(t, []).map((e) => WATCH_TIERS.indexOf(e.tier));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
-    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25]);
+    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 0]);
   });
 
   it('keeps the value a set was priced at', () => {

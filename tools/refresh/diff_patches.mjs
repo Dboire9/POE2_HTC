@@ -283,7 +283,9 @@ for (const b of newClasses) {
   L.push(`- ${b.bases.length} base names; normal pool ${b.pools.normal.prefixes.length} prefixes / ${b.pools.normal.suffixes.length} suffixes (${mods.reduce((n, m) => n + m.tiers.length, 0)} tiers); `
     + `desecrated ${b.pools.desecrated.prefixes.length}/${b.pools.desecrated.suffixes.length}; essence ${b.pools.essence.prefixes.length}/${b.pools.essence.suffixes.length}; `
     + `rune pools: ${Object.keys(b.pools.rune ?? {}).join(', ') || 'none'}.`);
-  L.push(`- weights: ${b.weightsPlaceholder ? '**placeholder** (`weightsPlaceholder: true`)' : 'real poe2db weights'}.`);
+  const weights = b.weightsPlaceholder ? '**placeholder** (`weightsPlaceholder: true`)'
+    : b.category === 'Tablets' ? "Morce Faster's counts (`data/tablets/morce-faster.json`)" : 'real poe2db weights';
+  L.push(`- weights: ${weights}.`);
   L.push('');
   L.push('| side | family | text | tiers | item levels |');
   L.push('|------|--------|------|------:|-------------|');

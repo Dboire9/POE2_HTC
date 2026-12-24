@@ -6293,3 +6293,20 @@ Raising the marks per reveal from one to two or three moved none of the six craf
 about 48 times a craft. On the frozen sheet: 274.5 and 150.6.
 
 **Reforge odds** against a seeded Monte Carlo of the engine's own draws: `reforgeOddsDraws.test.ts`.
+
+## Irradiated Tablets (2026-12-24)
+
+The 1.0.1 game files give the Irradiated Tablet 13 prefixes and 11 suffixes, all of them the ones Ritual, Overseer and Temple
+share, each with one `default` spawn weight. Its weights are therefore the shared ones Morce Faster's three sheets fit together
+(prefixes sum to 7,150, suffixes to 2,691). **What is not measured:** nobody has counted rolls of this tablet itself, so the app
+marks its odds estimated.
+
+Plain tablets at 20 ex, shipped prices, all `exact`, three replays of up to 20,000 crafts each against the cost shown:
+
+| Craft | Irradiated | Replays | Ritual, same modifiers | Replays |
+|---|---|---|---|---|
+| Quantity of Waystones | 13.6 ex | −1.9%, −2.0%, −0.1% | 57.7 ex | 0.0%, +0.7%, −1.5% |
+| Unique Monsters have 1 additional Rare Modifier | 347.3 ex | −1.2%, −0.1%, −1.6% | 1,032.4 ex | −0.1%, −0.9%, +1.1% |
+| Pack Size and Quantity of Waystones | 149.0 ex | +0.8%, −1.2%, +0.5% | 334.2 ex | −0.4%, +0.2%, +0.9% |
+
+The costs leave out the first plain tablet. With 11 suffixes against 20, a shared suffix is about 2.8 times likelier per roll.

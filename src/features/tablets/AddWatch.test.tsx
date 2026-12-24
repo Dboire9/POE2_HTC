@@ -6,7 +6,7 @@ import type { TabletBase } from '../../lib/tablets';
 
 afterEach(cleanup);
 const tablet: TabletBase = {
-  id: 't', name: 'T Tablet',
+  id: 't', name: 'T Tablet', counted: true,
   prefixes: [{ id: 'p1', text: 'Pre one', side: 'prefix', share: 0.5, seen: 200 }],
   suffixes: [{ id: 's1', text: 'Suf one', side: 'suffix', share: 0.5, seen: 200 }],
 };

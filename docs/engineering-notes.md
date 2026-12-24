@@ -564,8 +564,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   Golden bases are Demigod. **Three tests had pinned the bug with a false reason**: "Obliterator Bow" was
   the suite's example of "a base from a later patch" — a Karui bow, in the data all along.
 
-- **PRECURSOR TABLETS ARE ITEMS, NOT A SPECIAL CASE** (2026-09-21). Ritual, Overseer and Temple are
-  three bases in category `TABLET_CATEGORY` (engine `types.ts`), built by `tools/refresh/apply_tablets.mjs`
+- **PRECURSOR TABLETS ARE ITEMS, NOT A SPECIAL CASE** (2026-09-21). Ritual, Overseer, Temple and Irradiated are
+  four bases in category `TABLET_CATEGORY` (engine `types.ts`), built by `tools/refresh/apply_tablets.mjs`
   (run by `run.sh`, idempotent) with `limits {2, 2, crafted 0}` and one-tier, level-1 mods — so Greater
   and Perfect orbs roll exactly what the basic one does (`floorFor`; until 2026-12-23 they read as landing nothing), used only when
   cheaper, and no solver branches on "tablet". Two things differ, each in one
@@ -583,6 +583,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   FULL** (the maintainer's call, 2026-09-23: always run with four modifiers): `spare` = every slot not picked, plus
   `fillOnFinish`, which charges one Exalt per slot still empty as the cost of finishing (goal V = that,
   in every solve path and the replay). The first plain tablet is added to the shown total once.
+  **Irradiated (2026-12-24) was never counted, and needs no count of its own**: its 13 prefixes and 11 suffixes are exactly
+  the ones the three counted tablets share, each with a single `default` spawn weight, so nothing on it has a weight of its
+  own to guess. `TabletBase.counted` is false for it, which puts "odds estimated" beside the tablet before a solve. The
+  others can't follow: each has 7 to 13 suffixes nobody counted, and those cannot be guessed. A flat guess is up to 10 times
+  wrong on one modifier, and what sells well is not what is rare (Ritual's Omen modifier sells and is as common as one that
+  does not); reading them off trade counts is being tried (TODO 25). `valuable.json` has nothing for Irradiated: the same set sells differently on each tablet, so prices are not copied.
 
 - The shipped `0.5.0` data is cross-checked exact vs Craft of Exile (Wands/Amulets/Rings/Body Armour/Quivers); re-validate with the `scripts/coe-*` harness when 1.0 lands. `data/patches/<patch>/` versioning is what makes a re-refresh safe.
 
@@ -701,7 +707,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   3–16 → 2–10, Sceptre 3–16 → 3–17); a tablet's "additional random Modifier" rolls 1, not 1–2, so three veryGood
   watch entries (priced at "2 additional") were removed; the frozen price sheet carries no Tower/Targe/Crest
   essence keys, which is fine (missing = unavailable). Tablet rows came out of the pipeline alphabetical, so
-  `listTablets` fixes Ritual, Overseer, Temple.
+  `listTablets` fixes Ritual, Overseer, Temple, Irradiated.
 - **Old base ids are a map in the data** (2026-12-13): `renamedBases` in `base_items.json`, written by `refresh.mjs`
   from `patch.mjs`, read by `currentBaseId` (`types.ts`). `decodeWorkspace` carries `Shields_str`/`_str_dex`/`_str_int`
   to Tower Shields / Targes / Crest Shields (mods re-prefixed; a mod the new class lacks is dropped and counted as

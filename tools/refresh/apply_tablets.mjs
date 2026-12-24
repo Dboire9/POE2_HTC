@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-// Build the three Precursor Tablets the Tablets tab crafts — Ritual, Overseer and Temple — and merge
+// Build the Precursor Tablets the Tablets tab crafts — Ritual, Overseer, Temple and Irradiated — and merge
 // them into data/patches/<patch>/{mods,base_items}.json. Idempotent: every `Tablets…` entry is replaced.
 //
 // STRUCTURE comes from RePoE, exactly as refresh.mjs reads it for gear: which modifiers a tablet can
 // roll (its `mods_by_base` group, found by the tablet's metadata id), each one's side, text, stat ranges
 // and exclusion family. Tablet mod ids follow the gear convention, `Tablets/<RePoE mod type>`, and a
-// modifier the three tablets share is ONE mod listed in three pools.
+// modifier several tablets share is ONE mod listed in each of their pools.
 //
 // WEIGHTS come from Morce Faster's rolling data (data/tablets/morce-faster.json), because nothing else
 // has any: RePoE and poe2db both publish 1 for every tablet modifier. That file says where each weight
-// came from and how often the modifier was seen.
+// came from and how often the modifier was seen. He rolled Ritual, Overseer and Temple. Irradiated was not
+// rolled, but every modifier it has is one those three share, at one weight on each of them, so its odds are
+// read from theirs (the tab says so). The other four tablets have suffixes of their own that nobody counted.
 //
 // LIMITS: a Rare tablet holds two prefixes and two suffixes (confirmed in game, 2026-09-21 — four
 // modifiers once the Arbiter of Ash is beaten), and no crafted modifier: no Essence touches a tablet.
@@ -34,11 +36,12 @@ const repoeByBase = load(join(REPOE, 'repoe_mods_by_base.json'));
 const repoeBases = load(join(REPOE, 'repoe_base_items.json'));
 const morce = load(join(ROOT, 'data/tablets/morce-faster.json'));
 
-/** Our base id → the tablet's RePoE metadata id. The Tablets tab offers these three and no others. */
+/** Our base id → the tablet's RePoE metadata id. The Tablets tab offers these and no others. */
 export const TABLETS = {
   Tablets_ritual: 'Metadata/Items/TowerAugment/RitualAugment',
   Tablets_overseer: 'Metadata/Items/TowerAugment/MapBossAugment',
   Tablets_temple: 'Metadata/Items/TowerAugment/IncursionAugment',
+  Tablets_irradiated: 'Metadata/Items/TowerAugment/GenericAugment',
 };
 const LIMITS = { prefixes: 2, suffixes: 2, crafted: 0 };
 

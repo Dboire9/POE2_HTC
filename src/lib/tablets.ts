@@ -21,7 +21,7 @@ import valuable from '../../data/tablets/valuable.json';
 /** Whose rolling data every number on this tab rests on. Shown wherever the odds are. */
 export const ODDS_CREDIT = {
   who: morce.credit,
-  /** Modifiers he saw, across the three tablets — the sample the weights were read from. */
+  /** Modifiers he saw, across the three tablets he rolled — the sample the weights were read from. */
   rolls: Object.values(morce.tablets).reduce((n, t) => n + t.prefixesSeen + t.suffixesSeen, 0),
 } as const;
 
@@ -46,7 +46,15 @@ export interface TabletBase {
   readonly name: string;
   readonly prefixes: readonly TabletMod[];
   readonly suffixes: readonly TabletMod[];
+  /** False when nobody has recorded rolls of this very tablet: its odds are read from the others'. */
+  readonly counted: boolean;
 }
+
+/** Where a tablet's odds come from, in full: behind the "odds estimated" chip, before a solve and on its answer. */
+export const oddsSource = (tablet: TabletBase): string => (tablet.counted
+  ? `The game publishes no odds for tablet modifiers. These are read from the rolls ${ODDS_CREDIT.who} recorded.`
+  : `The game publishes no odds for tablet modifiers, and we have no recorded rolls of the ${tablet.name}. Every modifier it `
+    + `has also rolls on the Ritual, Overseer and Temple Tablets, so its odds are read from the rolls ${ODDS_CREDIT.who} recorded there.`);
 
 const seenOf = (id: string): number => (morce.weights as Record<string, { seen: number }>)[id]?.seen ?? 0;
 
@@ -54,13 +62,13 @@ const seenOf = (id: string): number => (morce.weights as Record<string, { seen: 
  * The order the tab lists the tablets in. The data file's own order is whatever the pipeline wrote (1.0.0's
  * came out alphabetical, Overseer first), and that is no reason to move the player's default tablet.
  */
-const TABLET_ORDER: readonly string[] = ['Tablets_ritual', 'Tablets_overseer', 'Tablets_temple'];
+const TABLET_ORDER: readonly string[] = ['Tablets_ritual', 'Tablets_overseer', 'Tablets_temple', 'Tablets_irradiated'];
 const orderOf = (id: string): number => {
   const i = TABLET_ORDER.indexOf(id);
   return i < 0 ? TABLET_ORDER.length : i;
 };
 
-/** The three tablets, each with what it can roll, commonest first on each side. */
+/** The tablets the data ships, each with what it can roll, commonest first on each side. */
 export function listTablets(data: PatchData): TabletBase[] {
   return [...data.bases.values()]
     .filter((b) => b.category === TABLET_CATEGORY)
@@ -76,7 +84,7 @@ export function listTablets(data: PatchData): TabletBase[] {
           .sort((x, y) => y.share - x.share);
       };
       return {
-        id: b.id, name: b.name,
+        id: b.id, name: b.name, counted: b.id in morce.tablets,
         prefixes: side(b.pools.normal.prefixes, 'prefix'),
         suffixes: side(b.pools.normal.suffixes, 'suffix'),
       };

@@ -4741,6 +4741,7 @@
       "categories": [],
       "family": "LocalMaximumQuality",
       "tags": [],
+      "fractures": true,
       "text": "+20% to Maximum Quality",
       "tiers": [
         {
@@ -155188,6 +155189,7 @@
       "categories": [],
       "family": "LocalMaximumQuality",
       "tags": [],
+      "fractures": true,
       "text": "+20% to Maximum Quality",
       "tiers": [
         {

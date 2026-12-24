@@ -200,7 +200,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   /** A Forgemark as the plan plays it (`markovForgemark.ts`): mark, then reveal every mark at once. */
   const forgemark = (a: Extract<McAction, { readonly currency: 'forgemark' }>, item: ItemState): ItemState | undefined | 'nothing-rolls' => {
     const all = [...item.prefixes, ...item.suffixes];
-    if (item.rarity !== 'rare' || all.length < 4 || all.some((p) => p.fractured)) return undefined;
+    if (item.rarity !== 'rare' || all.some((p) => p.fractured)) return undefined;
     const plain = (arr: readonly PlacedMod[]): PlacedMod[] => arr.filter((p) => isJunk(p) && !isFlagged(p));
     const marked = [...pickSome(plain(item.prefixes), a.markJp), ...pickSome(plain(item.suffixes), a.markJs)];
     if (marked.length !== a.markJp + a.markJs) return undefined;
@@ -295,7 +295,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   const given = (item: ItemState, mod: Mod, tierIndex: number, into: Rarity): ItemState => {
     const others = essenceRivals(data, start.base.pools.essence, mod).filter((m) => familyAvailable(data, item, m));
     const got = others.length === 0 ? mod : [mod, ...others][Math.floor(rng() * (others.length + 1))]!;
-    return place(item, got.type, { modId: got.id, tierName: got.tiers[tierIndex]!.name }, into);
+    return place(item, got.type, { modId: got.id, tierName: got.tiers[tierIndex]!.name, ...(got.fractures ? { fractured: true } : {}) }, into);
   };
 
   /**

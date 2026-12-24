@@ -152,6 +152,8 @@ export function createForgemark(params: ForgemarkParams): {
 
   const forgemarkActions = (s: McState): ActionDef[] => {
     if (s.rarity !== 'rare' || s.forge !== undefined || grades.length === 0) return [];
+    // Fractured already, by the essence that placed it (`Mod.fractures`): the item takes no Forgemark.
+    if (list.some((t, i) => t.fractured && has(s.present, i))) return [];
     // A bone-placed junk mod is never marked: the maintainer's "a desecrated mod can't be marked".
     const maxA = s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0);
     const maxB = s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0);

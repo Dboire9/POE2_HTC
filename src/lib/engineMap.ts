@@ -223,9 +223,10 @@ export function buildItemState(data: PatchData, item: ExistingItem): ItemState {
       // whether or not the player ticked it. An ORDINARY mod a bone placed looks like any other, which
       // is what the tick is for.
       const desecrated = m.desecrated === true || mod.source === 'desecrated';
+      // `fractures` the same way: Essence of the Breach's modifier is only ever on an item fractured.
       return {
         modId: m.modId, tierName,
-        ...(m.fractured ? { fractured: true } : {}),
+        ...(m.fractured || mod.fractures ? { fractured: true } : {}),
         ...(desecrated ? { desecrated: true } : {}),
       };
     });

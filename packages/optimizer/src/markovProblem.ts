@@ -137,6 +137,8 @@ export function resolveProblem(
   // Perfect Essence, which eats one existing mod as it adds), and regular-essence mods (forced on by an
   // Essence, which converts Magic → Rare and removes nothing). The last of those needs a MAGIC item,
   // which the state has been able to represent since it gained a rarity axis.
+  // A mod that lands fractured (`Mod.fractures`) is `fractured` from the outset: a state holds it only once its
+  // essence has placed it, and from then on nothing removes it. No class of its own, unlike a reveal's.
   const cands: ResolvedCandidate[] = [];
   for (const t of targets) {
     const mod = resolveMod(data, t.modId);
@@ -166,7 +168,7 @@ export function resolveProblem(
       if (!inPool) return fail(`${t.modId} isn't in ${start.base.id}'s essence pool`);
     }
     cands.push({
-      mod, minIndex: t.minTierIndex ?? 0, fractured: fracturedIds.has(mod.id), ...(t.essenceTwin ? { twin: true as const } : {}),
+      mod, minIndex: t.minTierIndex ?? 0, fractured: fracturedIds.has(mod.id) || mod.fractures === true, ...(t.essenceTwin ? { twin: true as const } : {}),
     });
   }
   // Is Desecration in play at all — see `boneRole`.

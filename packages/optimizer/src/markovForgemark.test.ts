@@ -173,6 +173,18 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
 });
 
 describe('what a Forgemark needs', () => {
+  // The rule went from the solver on 2026-12-23 and stayed in the replay until the 24th: a plan that marked an
+  // item with two or three modifiers could not be played out, so it showed no spread.
+  it('a plan that marks a Rare with fewer than four modifiers is played out', () => {
+    const two: ItemState = { ...held, prefixes: [held.prefixes[0]!], suffixes: [held.suffixes[0]!] };
+    // No orb that adds is for sale, so the item never holds more than two modifiers, and a Chaos Orb is dear.
+    const dear: Prices = { ...prices, currency: { chaos: 40 } };
+    const r = markovFromItem(data, dear, two, [{ modId: 'A' }], { spare, replay: { runs: 6_000, seed: 3 } });
+    const rp = played(r.replay);
+    expect(rp.movesPerCraft['forgemark'] ?? 0).toBeGreaterThan(0);
+    expect(Math.abs(rp.meanCost - r.expectedCost) / r.expectedCost).toBeLessThan(0.04);
+  });
+
   it('a Rare with one modifier is enough', () => {
     const two: ItemState = { ...held, prefixes: [], suffixes: [held.suffixes[0]!] };
     const { l } = latticeOf(two, any, { spare, tolerance: 1e-9, restartCost: 1 });

@@ -871,6 +871,8 @@ Checking a player's video against the app is one of the best ways to find what t
 - **[Vascor](https://www.youtube.com/@vasc0r)**, on tablets: what a missed tablet sells for changes how you should craft them.
 - **[CaptainLance9](https://www.youtube.com/@CaptainLance9)** and **[SaVeQ](https://www.youtube.com/@saveqm)**, on
   reforging one bought item after another: that is now "Another like it costs", and **Reforge odds**.
+- **[nightbreakpoe](https://www.youtube.com/@nightbreakpoe)**, on +4 Melee amulets: the modifier from Essence of the Breach is
+  fractured, which the app had missed.
 
 Know a video that does something the app can't? Send it on [Discord](https://discord.gg/RvxCWyFF3D).
 
@@ -1039,6 +1041,7 @@ reading, not yet confirmed in game:
 - **Step routes for an item you hold.** A route can include one Forgemark step that marks one or two
   unwanted modifiers and aims each reveal at a modifier you still need.
 - **Step routes from a white base** don't use Forgemarks: on the crafts we measured they never made one cheaper.
+- **After Essence of the Breach**, never: its "+20% to Maximum Quality" lands fractured, so the item takes no Forgemark.
 - **Gold** (the bench's fee) is not counted.
 
 ### The essence cycle

@@ -33,6 +33,7 @@ export function removerSides(
 /**
  * The cheapest priced and allowed Perfect Essence or Alloy mod among `ids` (one side of a base's essence
  * pool, already without the wanted ones) that the item level allows. A tie keeps the first in pool order.
+ * Never one whose mod lands fractured (Essence of the Breach): the next bone could not take it off.
  * Never one that picks its mod at random (Essence of the Infinite): the loop's next bone replaces the mod BY NAME.
  */
 export function cheapestRemover(
@@ -42,7 +43,7 @@ export function cheapestRemover(
   const pool = { prefixes: ids, suffixes: ids }; // one side's ids: a mod's rivals share its side
   for (const id of ids) {
     const m = data.mods.get(id);
-    if (!m || m.source !== 'perfect_essence' || isAbyssalMark(m) || (m.tiers[0]?.ilvl ?? Infinity) > level) continue;
+    if (!m || m.source !== 'perfect_essence' || isAbyssalMark(m) || m.fractures || (m.tiers[0]?.ilvl ?? Infinity) > level) continue;
     if (essenceRivals(data, pool, m).length > 0) continue;
     const step: PricedStep = { currency: 'perfect-essence', add: id };
     if (!stepAvailable(prices, policy, step)) continue;

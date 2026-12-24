@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The notice at the top** announces the new tablets. The "new" marks on swords, daggers and shields in the
   Base menu are gone with the old one.
 
+### Fixed
+
+- **Essence of the Breach locks its modifier.** "+20% to Maximum Quality" lands fractured in the game, so nothing removes it and
+  the item takes no Forgemark after it. The app treated it as a modifier an Annulment or a Chaos Orb could take off. A
+  +3 Melee amulet that needed the essence and Life on top reads about 2% cheaper; from a white base we saw no cost change.
+- **"What it can cost" shows for plans that reforge an item with two or three modifiers.** The cost was right, but the
+  app couldn't play such a plan out.
+
 ## [1.5.0] - 2026-12-24
 
 Three new tools that came from players' videos, game version 1.0.1, and wrong odds put right.

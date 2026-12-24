@@ -54,6 +54,12 @@ export interface Mod {
    */
   readonly alloy?: boolean;
   /**
+   * This mod lands FRACTURED: the essence that forces it says so (Essence of the Breach, *"a new guaranteed
+   * Fractured Crafted modifier"*, poe2db). Nothing ever removes it, and an item holding it takes no Forgemark.
+   * Such a mod arrives no other way, so a held one is fractured too, whether or not it was marked.
+   */
+  readonly fractures?: true;
+  /**
    * This modifier is unlocked by a socketed RUNE — the id of the one that offers it (`runes.ts`).
    *
    * Present only on mods from a `pools.rune` pool. Its `source` stays `'normal'`, and that is the

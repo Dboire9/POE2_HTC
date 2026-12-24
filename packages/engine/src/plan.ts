@@ -278,9 +278,9 @@ function addMod(
 ): ItemState {
   const mod = resolveMod(data, modId);
   const tierName = (mod.tiers[tierIndex] ?? mod.tiers[0])?.name ?? '';
-  // What a Forgemark reveals is fractured: locked on the item for good. What a bone places carries the
+  // What a Forgemark reveals is fractured, and so is what Essence of the Breach gives. What a bone places carries the
   // desecrated flag even when it is an ordinary mod — it is the item's one, and blocks a second bone.
-  const placed: PlacedMod = currency === 'forgemark' ? { modId, tierName, fractured: true }
+  const placed: PlacedMod = currency === 'forgemark' || mod.fractures ? { modId, tierName, fractured: true }
     : currency === 'desecrate' ? { modId, tierName, desecrated: true } : { modId, tierName };
   const next = withAffix(state, mod.type, placed, rarityAfterAdd(currency, state.rarity));
   return currency === 'desecrate' ? { ...next, desecrated: true } : next;

@@ -2000,3 +2000,14 @@ desecrated-bone counts (§15), which is now the only item left in the README's S
 - Price line rendered as broken English when the sheet's caveat became a full sentence (2026-08-22).
 - Boss omens gated to Weapon/Jewellery bases — they were being planned on armour, where the game
   refuses them (2026-08-22). The follow-on is the item above.
+
+## 42. Catalysts and the Omen of Catalysing Exaltation — OPEN, 2026-12-24
+
+Nothing in the app knows them. The omen makes the next Exalted Orb spend a Ring's or an Amulet's catalyst quality to make
+modifiers with the catalyst's tag likelier (poe2db); a player's video builds a +4 Melee amulet on it. Our data already has the
+tags. What is missing is the number: GGG publishes none. Craft of Exile's calculator is reported to use weight × (1 + 0.2 × quality), so
+×5 at 20%, and +0.12 per % above 20; the video measured about ×4 at 20% over a few hundred rings. How much quality one
+catalyst gives a Rare is not written on poe2db either.
+
+At ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead of 10%; at 40%
+quality (×7.4) 45%. The omen was 24 ex that day. So it would lower many Ring and Amulet costs, all of them "at most" until then.

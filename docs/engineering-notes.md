@@ -307,6 +307,12 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   Rarity), none lost, none dearer (validation.md).
 
 - **An item carries at most ONE essence modifier — regular and perfect counted TOGETHER.** `isEssenceMod` (`probability.ts`) is the single predicate; every planner and picker counts with it. A regular essence needs a Magic item and turns it Rare; a **Perfect Essence works on a Rare and is a SWAP** — it forces its mod on while removing one existing mod uniformly at random (`1/(pf+sf)`, or `1/pf`,`1/sf` under a Sinistral/Dextral Crystallisation omen), and is gated at ilvl 72. The two grant from **disjoint pools**: 317 `source: 'essence'` mods vs 363 `perfect_essence`, zero id overlap, both inside `base.pools.essence`. So a Perfect Essence can never supply a second regular-essence mod, and can never be added on top of one either.
+- **One essence's modifier lands FRACTURED: Essence of the Breach** (`Mod.fractures`, 2026-12-24). poe2db's text for it is *"Removes a random
+  modifier and augments a Rare item with a new guaranteed Fractured Crafted modifier"*; of the essence texts on its Essence page only that one
+  (Rings and Amulets, "+20% to Maximum Quality") says Fractured. The rows `apply_pools.mjs` reads carry no such field, so the
+  name sits in the generator (`FRACTURES`) with its source. A player's video found it: solver and replay shared the mistake, so they agreed.
+  Its position is `fractured` from the outset (`resolveProblem`): a state holds it only once the essence has placed it, so no forged class is
+  needed. It takes no Forgemark after, it is never the essence cycle's remover, and `buildItemState` reads a held one as fractured unticked.
   **A step route feeds a Perfect Essence a THROWAWAY when nothing it holds should be eaten** (2026-09-18).
   `ThrowawayStep` (plan.ts): a Regal (Magic) or Exalt (Rare) landing anything on one side, leaving a
   placeholder `PlacedMod` (`throwaway: true`, an id that names no mod) for the NEXT step to remove. Rules
@@ -457,6 +463,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     mana); marking it does not.
   - The item is not corrupted while marked, so crafting can go on around the marks; Chaos and Annulment
     are believed to skip a mark — **unverified**, and nothing modelled in v1 depends on it.
+    A video of December 2026 says otherwise for a Perfect Essence: with both prefixes of an amulet marked, one with a Crystallisation
+    omen took a mark off (the finished item has the essence's prefix, a desecrated one and one reveal). So a mark is likely removable.
   - Gold (the bench's cost) is ignored, and the app need not say so.
 - **Prices**: poe.ninja serves them from `type=Forgemarks` (found 2026-12-19: 17 lines — the nine Forgemarks,
   four Bloodvials, Raw Bloodstone and the three Sanguar upgrade materials, under ids like `crimson-iron`,

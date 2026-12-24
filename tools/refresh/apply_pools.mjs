@@ -106,6 +106,10 @@ function parseEssenceSlug(slug) {
     : m[1] === 'Perfect_' ? 'PERFECT' : 'NORMAL';
   return { level, essence: m[2].replace(/_/g, ' ') };
 }
+// The essences whose modifier lands FRACTURED. The class rows carry no such field; the item's own text says it.
+// Essence of the Breach, poe2db /us/Essence (read 2026-12-24): "Removes a random modifier and augments a Rare item
+// with a new guaranteed Fractured Crafted modifier". No other essence or Alloy listed there says "Fractured".
+const FRACTURES = new Set(['the Breach']);
 const LEVEL_WORD = { LESSER: 'Lesser Essence of', NORMAL: 'Essence of', GREATER: 'Greater Essence of', PERFECT: 'Perfect Essence of' };
 const hrefOf = (name) => (String(name).match(/href="([^"]+)"/) || [])[1] || null;
 // Essence base name from a slug, level prefix stripped: Perfect_Essence_of_the_Infinite -> "the Infinite".
@@ -276,6 +280,7 @@ for (const base of basesFile.items) {
       // is what decides the mechanic, and the mechanic is genuinely the perfect-essence one.
       // By its own name: "Bloodbound Essence" (1.0.1) is neither an "Essence of" nor an Alloy.
       ...(/_Alloy$/.test(slugName || '') ? { alloy: true } : {}),
+      ...(FRACTURES.has(essence) ? { fractures: true } : {}),
       text: attributeOfFamily(cleanText(row.text), family),
       tiers: [{ name: isEssenceOf ? `Perfect Essence of ${essence}` : essence, ilvl: row.ilvl ?? 0, weight: 0, ranges: parseRanges(row.text), stats: [] }],
     };

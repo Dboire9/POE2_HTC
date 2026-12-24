@@ -480,7 +480,8 @@ export function classifyStart(
     for (const p of arr) {
       const fromDesecration = p.desecrated === true || data.mods.get(p.modId)?.source === 'desecrated';
       const i = idxOf.get(p.modId);
-      const locked = forged && p.fractured === true;
+      // Not a mod its own essence fractured (`Mod.fractures`): the forged classes spell only what a reveal landed.
+      const locked = forged && p.fractured === true && !(i !== undefined && list[i]!.fractured);
       if (i === undefined) {
         // A different mod of a target's family blocks that target just as its own off-tier roll does.
         const sibOf = blocks.get(p.modId);

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.5.0] - 2026-12-24
 
-Four things players' videos asked for, game version 1.0.1, and odds that were wrong put right.
+Three new tools that came from players' videos, game version 1.0.1, and wrong odds put right.
 
 ### Added
 
@@ -23,7 +23,6 @@ Four things players' videos asked for, game version 1.0.1, and odds that were wr
   chance of what you want, and what it costs on average until every mark hits.
 - **Pasting an item reads the modifiers a rune adds** (Kolr's Hunt and the others), and ticks the rune for you. A fourth suffix
   is no longer left off.
-
 - **The guide has its own address**, [poe2htc.com/guide](https://poe2htc.com/guide): send someone a link straight to it.
 - **Four short pages**: [what a craft costs](https://poe2htc.com/crafting-cost), [Desecration and
   omens](https://poe2htc.com/desecration), [Forgemarks](https://poe2htc.com/forgemarks) and [a first weapon without

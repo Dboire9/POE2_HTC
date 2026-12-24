@@ -152,9 +152,6 @@ export interface CuratedEntry {
   readonly tablets: readonly string[];
   readonly mods: readonly (WatchMod & { readonly reads: string })[];
   readonly price?: string;
-  /** When and in which league, where that is not the file's own `pricedOn` and `league`. */
-  readonly pricedOn?: string;
-  readonly league?: string;
   readonly note?: string;
 }
 

@@ -1,13 +1,12 @@
 {
-  "about": "What sells on a Precursor Tablet besides the craft you were aiming at — priced on the trade site (instant buyout, 10 uses left) and sorted into four tiers. The Tablets tab shows each entry's odds of turning up while you roll, with a trade search and a box for the price you see. An entry is a SET that has to be on the tablet at once, on the tablets it names; a modifier can carry the value(s) that were priced, because \"rerolling Favours 3 additional times\" sells for more than 1. Left out: what he found at ~1 chaos (every Ritual pair of the non-jackpot modifiers, one extra random Modifier alone on Ritual) and what he did not price, which he said means ~1 chaos. The five tablets added on 2026-12-24 (Irradiated, Breach, Delirium, Abyss, Expedition) list a set from 3 chaos up, and only when it fetches at least twice what that tablet's ordinary suffixes do: left out so were every other Delirium suffix (5–8 chaos, unique monsters 8) and Abyss suffix (2–4 chaos), and Hiveblood on Breach (2 chaos).",
-  "pricedOn": "2026-09-23",
-  "league": "Forbidden Rites",
+  "about": "What sells on a Precursor Tablet besides the craft you were aiming at — priced on the trade site (instant buyout, 10 uses left) and sorted into four tiers. The Tablets tab shows each entry's odds of turning up while you roll, with a trade search and a box for the price you see. An entry is a SET that has to be on the tablet at once, on the tablets it names; a modifier can carry the value(s) that were priced, because \"rerolling Favours 3 additional times\" sells for more than 1. The tiers, in chaos: super jackpot from 200, jackpot from 100, very good from 30 (above 1 Divine Orb, about 26 that day), good from 3. Left out: whatever sells for about what any Rare tablet of that kind does: 1 chaos for the Temple pairs with no Crystal and no extra modifier, 22 to 26 for those with the Crystal, which sells for 20 by itself, 2 to 4 for the other Abyss suffixes, 5 to 8 for the other Delirium ones (unique monsters included), 2 for Hiveblood on Breach.",
+  "pricedOn": "2026-12-24",
+  "league": "Conquerors of Wraeclast",
   "entry": {
     "tablets": "the tablet ids this entry is priced for — the same set sells differently on each",
     "mods": "each modifier: its id, what it `reads` in game (a test holds the two together — the ids can mislead, e.g. Tablets/RitualMagicMonsters reads \"chance to be Rare\"), and optionally the `min`/`max` of the value that was priced",
     "price": "what it was listed for on `pricedOn`, as noted then",
-    "note": "optional — anything else worth saying",
-    "pricedOn": "with `league`: on an entry priced later than the file's own `pricedOn`"
+    "note": "optional — anything else worth saying"
   },
   "tiers": {
     "superJackpot": [
@@ -23,39 +22,7 @@
             "max": 3
           }
         ],
-        "price": "~200 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_ritual"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
-            "reads": "Unique Monsters have 1 additional Rare Modifier"
-          },
-          {
-            "id": "Tablets/RitualAdditionalReroll",
-            "reads": "Ritual Altars in Map allow rerolling Favours # additional times"
-          }
-        ],
-        "price": "~20–25 div"
-      },
-      {
-        "tablets": [
-          "Tablets_ritual"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has 1 additional random Modifier"
-          },
-          {
-            "id": "Tablets/RitualAdditionalReroll",
-            "reads": "Ritual Altars in Map allow rerolling Favours # additional times"
-          }
-        ],
-        "price": "~20–30 div"
+        "price": "~220 chaos"
       }
     ],
     "jackpot": [
@@ -65,13 +32,15 @@
         ],
         "mods": [
           {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
             "id": "Tablets/RitualAdditionalReroll",
-            "reads": "Ritual Altars in Map allow rerolling Favours # additional times",
-            "min": 1,
-            "max": 2
+            "reads": "Ritual Altars in Map allow rerolling Favours # additional times"
           }
         ],
-        "price": "~140 chaos"
+        "price": "~7 div"
       },
       {
         "tablets": [
@@ -79,59 +48,15 @@
         ],
         "mods": [
           {
-            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
-            "reads": "Unique Monsters have 1 additional Rare Modifier"
-          },
-          {
             "id": "Tablets/MapAdditionalModifier",
             "reads": "Map has 1 additional random Modifier"
-          }
-        ],
-        "price": "~5–15 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
-            "reads": "Unique Monsters have 1 additional Rare Modifier"
           },
           {
-            "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has 1 additional random Modifier"
+            "id": "Tablets/RitualAdditionalReroll",
+            "reads": "Ritual Altars in Map allow rerolling Favours # additional times"
           }
         ],
-        "price": "~6–15 div"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
-            "reads": "Unique Monsters have 1 additional Rare Modifier"
-          },
-          {
-            "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has 1 additional random Modifier"
-          }
-        ],
-        "price": "~7–10 div"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
-            "reads": "Unique Monsters have 1 additional Rare Modifier"
-          }
-        ],
-        "price": "~5 div"
+        "price": "~7 div"
       },
       {
         "tablets": [
@@ -148,188 +73,24 @@
           }
         ],
         "price": "~7 div",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast",
         "note": "one listing when priced"
+      },
+      {
+        "tablets": [
+          "Tablets_ritual"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/RitualAdditionalReroll",
+            "reads": "Ritual Altars in Map allow rerolling Favours # additional times",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "price": "~6 div"
       }
     ],
     "veryGood": [
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
-          }
-        ],
-        "price": "~3 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~3 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapMonsterRarityIncrease",
-            "reads": "Map has #% increased Monster Rarity"
-          },
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
-          }
-        ],
-        "price": "~2 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          }
-        ],
-        "price": "~3 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~3 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossWaystoneChance",
-            "reads": "#% increased Quantity of Waystones dropped by Map Bosses"
-          },
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          }
-        ],
-        "price": "~4 div"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/IncursionTokenChance",
-            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-          }
-        ],
-        "price": "~4 div"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/IncursionBossChance",
-            "reads": "#% chance to add a Vaal Beacon Unique Monster to the Map"
-          },
-          {
-            "id": "Tablets/IncursionTokenChance",
-            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-          }
-        ],
-        "price": "~3 div"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedItemRarityIncrease",
-            "reads": "#% increased Rarity of Items found in Map"
-          },
-          {
-            "id": "Tablets/IncursionTokenChance",
-            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-          }
-        ],
-        "price": "~35 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/IncursionTokenChance",
-            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-          }
-        ],
-        "price": "~35 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          },
-          {
-            "id": "Tablets/IncursionTokenChance",
-            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-          }
-        ],
-        "price": "~35 chaos"
-      },
       {
         "tablets": [
           "Tablets_irradiated"
@@ -344,9 +105,7 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~3 div",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~3 div"
       },
       {
         "tablets": [
@@ -358,9 +117,23 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~3 div",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~3 div"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~3 div"
       },
       {
         "tablets": [
@@ -376,9 +149,7 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~2–3 div",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~2–3 div"
       },
       {
         "tablets": [
@@ -394,9 +165,23 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~2 div",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~2 div"
+      },
+      {
+        "tablets": [
+          "Tablets_temple"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~40 chaos"
       },
       {
         "tablets": [
@@ -408,9 +193,7 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~30 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~30 chaos"
       }
     ],
     "good": [
@@ -420,463 +203,15 @@
         ],
         "mods": [
           {
-            "id": "Tablets/RitualOmenChance",
-            "reads": "Ritual Favours in Map have #% increased chance to be Omens"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_ritual"
-        ],
-        "mods": [
-          {
             "id": "Tablets/MapAdditionalUniqueMonsterModifier",
             "reads": "Unique Monsters have 1 additional Rare Modifier"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
-            "reads": "Unique Monsters have 1 additional Rare Modifier"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
+          },
           {
             "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has 1 additional random Modifier",
-            "min": 1,
-            "max": 1
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalModifier",
-            "reads": "Map has 1 additional random Modifier",
-            "min": 1,
-            "max": 1
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedItemRarityIncrease",
-            "reads": "#% increased Rarity of Items found in Map"
-          },
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
+            "reads": "Map has 1 additional random Modifier"
           }
         ],
         "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapBossWaystoneChance",
-            "reads": "#% increased Quantity of Waystones dropped by Map Bosses"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapBossRarity",
-            "reads": "#% increased Rarity of Items dropped by Map Bosses"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossAdditionalSpirit",
-            "reads": "Map contains # additional Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossWaystoneChance",
-            "reads": "#% increased Quantity of Waystones dropped by Map Bosses"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_overseer"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapBossRarity",
-            "reads": "#% increased Rarity of Items dropped by Map Bosses"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~1 div"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/MapMonsterRarityIncrease",
-            "reads": "Map has #% increased Monster Rarity"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/MapDroppedItemRarityIncrease",
-            "reads": "#% increased Rarity of Items found in Map"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapRarePackIncrease",
-            "reads": "Map has #% increased number of Rare Monsters"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapMonsterRarityIncrease",
-            "reads": "Map has #% increased Monster Rarity"
-          },
-          {
-            "id": "Tablets/MapDroppedItemRarityIncrease",
-            "reads": "#% increased Rarity of Items found in Map"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapMonsterRarityIncrease",
-            "reads": "Map has #% increased Monster Rarity"
-          },
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapMonsterRarityIncrease",
-            "reads": "Map has #% increased Monster Rarity"
-          },
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapMonsterRarityIncrease",
-            "reads": "Map has #% increased Monster Rarity"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapMonsterRarityIncrease",
-            "reads": "Map has #% increased Monster Rarity"
-          },
-          {
-            "id": "Tablets/IncursionTokenChance",
-            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-          }
-        ],
-        "price": "~35 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedItemRarityIncrease",
-            "reads": "#% increased Rarity of Items found in Map"
-          },
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedItemRarityIncrease",
-            "reads": "#% increased Rarity of Items found in Map"
-          },
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedItemRarityIncrease",
-            "reads": "#% increased Rarity of Items found in Map"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalSpiritChance",
-            "reads": "Map has #% increased chance to contain Azmeri Spirits"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~6 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapDroppedMapsIncrease",
-            "reads": "#% increased Quantity of Waystones found in Map"
-          },
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          }
-        ],
-        "price": "~5 chaos"
-      },
-      {
-        "tablets": [
-          "Tablets_temple"
-        ],
-        "mods": [
-          {
-            "id": "Tablets/MapAdditionalAzmeriWisp",
-            "reads": "Map contains 1 additional Azmeri Spirit"
-          },
-          {
-            "id": "Tablets/IncursionTokenChance",
-            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-          }
-        ],
-        "price": "~35 chaos"
       },
       {
         "tablets": [
@@ -888,9 +223,7 @@
             "reads": "Abysses in Map have #% increased chance to lead to an Abyssal Depths"
           }
         ],
-        "price": "~1 div",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~1 div"
       },
       {
         "tablets": [
@@ -906,9 +239,19 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~1 div",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~1 div"
+      },
+      {
+        "tablets": [
+          "Tablets_temple"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/IncursionTokenChance",
+            "reads": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
+          }
+        ],
+        "price": "~20 chaos"
       },
       {
         "tablets": [
@@ -920,9 +263,7 @@
             "reads": "Delirium Fog in Map spawns #% increased Mirror Shards"
           }
         ],
-        "price": "~19 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~19 chaos"
       },
       {
         "tablets": [
@@ -934,9 +275,7 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~15 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~15 chaos"
       },
       {
         "tablets": [
@@ -948,9 +287,31 @@
             "reads": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses"
           }
         ],
-        "price": "~14 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~14 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_ritual"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/RitualOmenChance",
+            "reads": "Ritual Favours in Map have #% increased chance to be Omens"
+          }
+        ],
+        "price": "~10 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~10 chaos"
       },
       {
         "tablets": [
@@ -962,9 +323,255 @@
             "reads": "#% increased Stack size of Simulacrum Splinters found in Map"
           }
         ],
-        "price": "~10 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~10 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapMonsterRarityIncrease",
+            "reads": "Map has #% increased Monster Rarity"
+          },
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          }
+        ],
+        "price": "~9 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          },
+          {
+            "id": "Tablets/MapAdditionalSpiritChance",
+            "reads": "Map has #% increased chance to contain Azmeri Spirits"
+          }
+        ],
+        "price": "~9 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalSpiritChance",
+            "reads": "Map has #% increased chance to contain Azmeri Spirits"
+          },
+          {
+            "id": "Tablets/MapAdditionalAzmeriWisp",
+            "reads": "Map contains 1 additional Azmeri Spirit"
+          }
+        ],
+        "price": "~9 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossWaystoneChance",
+            "reads": "#% increased Quantity of Waystones dropped by Map Bosses"
+          },
+          {
+            "id": "Tablets/MapDroppedMapsIncrease",
+            "reads": "#% increased Quantity of Waystones found in Map"
+          }
+        ],
+        "price": "~9 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapDroppedItemRarityIncrease",
+            "reads": "#% increased Rarity of Items found in Map"
+          },
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          }
+        ],
+        "price": "~9 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          },
+          {
+            "id": "Tablets/MapBossRarity",
+            "reads": "#% increased Rarity of Items dropped by Map Bosses"
+          }
+        ],
+        "price": "~9 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossRarity",
+            "reads": "#% increased Rarity of Items dropped by Map Bosses"
+          },
+          {
+            "id": "Tablets/MapAdditionalAzmeriWisp",
+            "reads": "Map contains 1 additional Azmeri Spirit"
+          }
+        ],
+        "price": "~9 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapRarePackIncrease",
+            "reads": "Map has #% increased number of Rare Monsters"
+          },
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          }
+        ],
+        "price": "~8 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapRarePackIncrease",
+            "reads": "Map has #% increased number of Rare Monsters"
+          },
+          {
+            "id": "Tablets/MapAdditionalAzmeriWisp",
+            "reads": "Map contains 1 additional Azmeri Spirit"
+          }
+        ],
+        "price": "~8 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          },
+          {
+            "id": "Tablets/MapDroppedMapsIncrease",
+            "reads": "#% increased Quantity of Waystones found in Map"
+          }
+        ],
+        "price": "~8 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapDroppedMapsIncrease",
+            "reads": "#% increased Quantity of Waystones found in Map"
+          },
+          {
+            "id": "Tablets/MapAdditionalAzmeriWisp",
+            "reads": "Map contains 1 additional Azmeri Spirit"
+          }
+        ],
+        "price": "~8 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          },
+          {
+            "id": "Tablets/MapAdditionalAzmeriWisp",
+            "reads": "Map contains 1 additional Azmeri Spirit"
+          }
+        ],
+        "price": "~6 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossWaystoneChance",
+            "reads": "#% increased Quantity of Waystones dropped by Map Bosses"
+          },
+          {
+            "id": "Tablets/MapAdditionalAzmeriWisp",
+            "reads": "Map contains 1 additional Azmeri Spirit"
+          }
+        ],
+        "price": "~6 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          }
+        ],
+        "price": "~5 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_overseer"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapBossAdditionalSpirit",
+            "reads": "Map contains # additional Azmeri Spirits"
+          },
+          {
+            "id": "Tablets/MapBossWaystoneChance",
+            "reads": "#% increased Quantity of Waystones dropped by Map Bosses"
+          }
+        ],
+        "price": "~5 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_temple"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          }
+        ],
+        "price": "~5 chaos"
       },
       {
         "tablets": [
@@ -976,9 +583,7 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~4 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~4 chaos"
       },
       {
         "tablets": [
@@ -990,9 +595,31 @@
             "reads": "Map has 1 additional random Modifier"
           }
         ],
-        "price": "~3–4 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~3–4 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_ritual"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          }
+        ],
+        "price": "~3 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_temple"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~3 chaos"
       },
       {
         "tablets": [
@@ -1004,9 +631,7 @@
             "reads": "#% increased Quantity of Wombgifts found in Map"
           }
         ],
-        "price": "~3 chaos",
-        "pricedOn": "2026-12-24",
-        "league": "Conquerors of Wraeclast"
+        "price": "~3 chaos"
       }
     ]
   }

@@ -786,7 +786,7 @@ and a chart shows how often a craft finishes within any budget, shaded green up 
   about 69% of the time; **94 tablets** are ahead 9 times in 10, make about 2,050 chaos, and need about
   1,430 chaos on hand. A craft that loses on average says so — no number of crafts fixes that.
 
-Worked through on Ritual tablets with a plain one at 100 ex: fishing for an extra Favour reroll costs ~16
+Worked through on Ritual tablets with a plain one at 100 ex, at the sale prices of September 2026: fishing for an extra Favour reroll costs ~16
 div on average for a tablet that sells for ~20, and finishes within 20 div about 3 times in 4; asking for
 the reroll *and* an extra Rare modifier on Unique monsters costs ~825 div for a ~22 div tablet. The price
 of a plain tablet moves every one of these numbers the most — check it before you start.
@@ -794,8 +794,8 @@ of a plain tablet moves every one of these numbers the most — check it before 
 **While you roll for what you asked for, other things land.** Some are worth more than the tablet you
 were aiming at. The watch list shows those in four tiers — **super jackpot**, **jackpot**, **very good**
 and **good** — sorted by what each set sells for on the trade site. The same set can be worth very
-different amounts on each tablet, so each is listed for the tablets where it earns its tier: an extra
-Rare modifier on Unique monsters alone is a jackpot on a Temple tablet and only good on Ritual and Overseer ones. Where the roll matters, the row names it — an extra
+different amounts on each tablet, so each is listed for the tablets where it earns its tier: one additional random
+Modifier alone is very good on an Irradiated tablet and only good on a Breach one. Where the roll matters, the row names it — an extra
 Favour reroll **3** times is its own row, apart from **1–2** — and the odds count only that roll, taking
 every value in a range as equally likely.
 

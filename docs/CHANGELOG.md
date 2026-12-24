@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- ***What else can land* has this league's prices** for Ritual, Overseer and Temple. On Temple, fifteen pairs that now
+  sell for about 1 chaos are gone, one row for the additional Crystal from Vaal Beacons replaces its seven pairs, and
+  one additional Rare modifier on Unique monsters is no longer a jackpot.
 - **The notice at the top** announces the new tablets. The "new" marks on swords, daggers and shields in the
   Base menu are gone with the old one.
 

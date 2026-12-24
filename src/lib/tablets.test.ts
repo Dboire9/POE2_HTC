@@ -128,19 +128,19 @@ describe('the valuable list', () => {
   });
 
   it('shows each tablet the sets priced for it, best tier first', () => {
-    // The same set sells differently per tablet: Unique Monsters alone is ~5 div on a Temple tablet and
-    // ~5 chaos on the other two.
+    // The same set sells differently per tablet: one more random Modifier is ~3 div on an Irradiated tablet, and
+    // ~4 chaos on a Breach one.
     const tierOf = (t: TabletBase, key: string) => watchList(t, []).find((e) => ids(e) === key)?.tier;
-    expect(tierOf(temple, 'Tablets/MapAdditionalUniqueMonsterModifier')).toBe('jackpot');
-    expect(tierOf(ritual, 'Tablets/MapAdditionalUniqueMonsterModifier')).toBe('good');
+    expect(tierOf(irradiated, 'Tablets/MapAdditionalModifier')).toBe('veryGood');
+    expect(tierOf(breach, 'Tablets/MapAdditionalModifier')).toBe('good');
     // The reroll is a Ritual modifier; nothing about it reaches the other two.
     expect(shown(overseer).some((k) => k.includes('RitualAdditionalReroll'))).toBe(false);
-    expect(watchList(ritual, []).filter((e) => e.tier === 'superJackpot')).toHaveLength(3);
+    expect(watchList(ritual, []).filter((e) => e.tier === 'superJackpot')).toHaveLength(1);
     for (const t of tablets) {
       const order = watchList(t, []).map((e) => WATCH_TIERS.indexOf(e.tier));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
-    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 2, 3, 5, 3, 2]);
+    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 4, 2, 3, 5, 3, 2]);
   });
 
   it('keeps the value a set was priced at', () => {

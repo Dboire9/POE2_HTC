@@ -597,7 +597,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   well is the roughest: Ritual's two are listed 1.8 times more again, the shared one is not. One Expedition suffix has no
   trade id anywhere we may read (`NO_ID` in `tablet_trade_stats.mjs`), so a search with it says "not every modifier".
   `valuable.json`
-  lists the five from the maintainer's own prices of 2026-12-24, each entry with its date and league: the same set sells
+  was priced anew by the maintainer on 2026-12-24, all eight tablets, with what each tier means in its `about`: the same set sells
   differently on each tablet, so prices are never copied from one to another.
 
 - The shipped `0.5.0` data is cross-checked exact vs Craft of Exile (Wands/Amulets/Rings/Body Armour/Quivers); re-validate with the `scripts/coe-*` harness when 1.0 lands. `data/patches/<patch>/` versioning is what makes a re-refresh safe.

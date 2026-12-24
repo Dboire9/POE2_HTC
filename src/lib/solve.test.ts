@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { START_OVER } from './stateWords';
 import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
@@ -331,6 +332,38 @@ describe('runSolve — dispatches to the same planners the UI called inline', ()
     const quiet = runSolve(eng, { kind: 'item', item, targets });
     const noisy = runSolve(eng, { kind: 'item', item, targets }, () => {});
     expect(noisy).toEqual(quiet);
+  });
+});
+
+describe('an item the player can buy again', () => {
+  const alone = runSolve(eng, { kind: 'item', item, targets });
+  if (alone.kind !== 'item' || !alone.markov.applicable) throw new Error('expected a solved item');
+  const solveAt = (another: number, onProgress?: (p: SolveProgress) => void) => {
+    const r = runSolve(eng, { kind: 'item', item, targets, another }, onProgress);
+    if (r.kind !== 'item' || !r.markov.applicable) throw new Error('expected a solved item');
+    return r.markov;
+  };
+
+  it('starts over at the price typed, and never costs more than the only one would', () => {
+    expect(alone.markov.applicable && alone.markov.restartCost).toBeUndefined();
+    const only = alone.markov.applicable ? alone.markov.expectedCost : NaN;
+    const free = solveAt(0);
+    const cheap = solveAt(1);
+    const dear = solveAt(1e6);
+    expect(free).toMatchObject({ restartCost: 0, bound: 'exact' });
+    expect(cheap).toMatchObject({ restartCost: 1, bound: 'exact' });
+    // A cheap one is worth giving up on; one nobody would buy again leaves the only item's plan.
+    expect(free.expectedCost).toBeLessThan(cheap.expectedCost);
+    expect(cheap.expectedCost).toBeLessThan(only);
+    expect(Math.abs(dear.expectedCost - only) / only).toBeLessThan(1e-5);
+  });
+
+  it('keeps its bar moving forward through every stage, to the end', () => {
+    const seen: number[] = [];
+    solveAt(1, (p) => seen.push(p.fraction));
+    expect(seen.length).toBeGreaterThan(5);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]!).toBeGreaterThanOrEqual(seen[i - 1]!);
+    expect(seen[seen.length - 1]).toBe(1);
   });
 });
 
@@ -861,5 +894,39 @@ describe('a craft the item level rules out', () => {
     if (got.kind !== 'lab') throw new Error('a lab request answers as one');
     expect(got.markov.reason).toMatch(/Spell Damage” can't roll at item level 1/);
     expect(got.markov.reason).not.toContain('Wands/');
+  });
+});
+
+describe('missSells — a missed tablet that sells', () => {
+  const frozenEng = { data: eng.data, prices: loadFrozenPrices() };
+  const solve = (over: { baseCost?: number; missSells?: number; watch?: string[][]; sell?: number[] }) => {
+    const r = runSolve(frozenEng, {
+      kind: 'lab', from: { baseId: 'Tablets_ritual', level: 100 },
+      targets: [{ modId: 'Tablets/RitualAdditionalReroll', tierDisplay: 1 }], baseCost: 100,
+      spare: { prefixes: 2, suffixes: 1 }, fillOnFinish: true, smallLattice: true, excluded: ['annul'], ...over,
+    });
+    if (r.kind !== 'lab') throw new Error('not a lab result');
+    return r.markov;
+  };
+
+  it('starts over at a fresh tablet less what the miss fetches, and changes nothing when absent', () => {
+    const bare = solve({});
+    expect(solve({ missSells: 0 })).toEqual(bare);
+    const sold = solve({ missSells: 40 });
+    expect(sold.expectedCost).toBeLessThan(bare.expectedCost);
+    expect(sold.expectedCost).toBe(solve({ baseCost: 60 }).expectedCost);
+  });
+
+  it('never earns from starting over: a miss above a fresh tablet counts as one', () => {
+    expect(solve({ missSells: 500 }).expectedCost).toBe(solve({ baseCost: 0 }).expectedCost);
+  });
+
+  it('charges the whole tablet again after a watched set is sold', () => {
+    const m = solve({ missSells: 40, watch: [['Tablets/MapAdditionalModifier']], sell: [5_000] });
+    const rp = m.replay!;
+    const sold = rp.movesPerCraft['sell']!;
+    expect(sold).toBeGreaterThan(0);
+    const restarts = rp.spendByMove.filter((s) => s.label === START_OVER).reduce((n, s) => n + s.spent, 0);
+    expect(restarts).toBeCloseTo((rp.movesPerCraft['restart'] ?? 0) * 60 + sold * 100, 6);
   });
 });

@@ -174,3 +174,31 @@ Item Level: 81
     expect(screen.getByRole('button', { name: /two separate modifiers/i })).toBeInTheDocument();
   });
 });
+
+describe('a modifier from a rune’s pool', () => {
+  const GLOVES = `Item Class: Gloves
+Rarity: Rare
+Grim Grip
+Suede Bracers
+--------
+Item Level: 81
+--------
++2 to Level of all Projectile Skills`;
+
+  it('says which rune it is from, and hands the rune on with the item', async () => {
+    const { user, onApply } = await paste(GLOVES);
+    expect(screen.getByText('from Kolr’s Hunt')).toBeInTheDocument();
+    expect(screen.queryByText('with Kolr’s Hunt')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Use this item' }));
+    expect(onApply.mock.calls[0]![0].runes).toEqual(['kolrs-hunt']);
+  });
+
+  it('says a rune no line shows, and hands on none when the item has none', async () => {
+    await paste(GLOVES.replace('+2 to Level of all Projectile Skills', '+1 Suffix Modifier allowed (rune)\n--------\n+20 to Dexterity'));
+    expect(screen.getByText('with Serle’s Triumph')).toBeInTheDocument();
+    cleanup();
+    const { user, onApply } = await paste(HELMET);
+    await user.click(screen.getByRole('button', { name: 'Use this item' }));
+    expect(onApply.mock.calls[0]![0].runes).toEqual([]);
+  });
+});

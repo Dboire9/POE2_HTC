@@ -44,8 +44,8 @@ const START_LABELS: Record<StartKind, string> = { plain: 'Plain tablet', prefix:
  * (the same craft searched longer is not another craft), and so are the watch list and its prices, which
  * recount the answer by themselves.
  */
-const jobKey = (tabletId: string, chosen: readonly string[], start: StartKind, cost: number, excluded: readonly string[], own: object): string =>
-  JSON.stringify([tabletId, [...chosen].sort(), start, cost, [...excluded].sort(), own]);
+const jobKey = (tabletId: string, chosen: readonly string[], start: StartKind, cost: number, miss: number, excluded: readonly string[], own: object): string =>
+  JSON.stringify([tabletId, [...chosen].sort(), start, cost, miss, [...excluded].sort(), own]);
 
 /**
  * Precursor Tablets: what a tablet costs to craft, what it sells for, and what ELSE you might roll on
@@ -79,6 +79,10 @@ const TabletsTab: React.FC = () => {
   const assumed = !startPrices[startKind].typed;
   const setBaseCost = (text: string): void => setStartPrices((p) => ({ ...p, [startKind]: { ...p[startKind], text, typed: true } }));
   const setBaseUnit = (unit: CostUnit['key']): void => setStartPrices((p) => ({ ...p, [startKind]: { ...p[startKind], unit, typed: true } }));
+  // What a tablet the plan gives up on sells for: empty until said. Kept across tablet types and starts,
+  // as the starting prices are.
+  const [missText, setMissText] = useState('');
+  const [missUnitKey, setMissUnitKey] = useState<CostUnit['key']>(shownKey);
   const [solved, setSolved] = useState<SolvedTablet | null>(null);
   // Every price the player typed, by set. Read once, at the first render: what they typed before is part
   // of the initial state. Kept here, not in the result, because a watch-list price is sent with the solve.
@@ -105,6 +109,14 @@ const TabletsTab: React.FC = () => {
   const plainTyped = parsePrice(baseCost);
   const startCostLabel = `A ${START_NAMES[startKind][0]} costs`;
   const plainCost = plainTyped === undefined ? undefined : plainTyped * plainUnit.perExalt;
+
+  const missUnit = units.find((u) => u.key === missUnitKey) ?? units[0]!;
+  const missTyped = parsePrice(missText);
+  const missInvalid = missText.trim() !== '' && missTyped === undefined;
+  const missAsked = (missTyped ?? 0) * missUnit.perExalt;
+  // A miss fetching more than a fresh tablet would make starting over earn money; it counts as one.
+  const missCapped = plainCost !== undefined && missAsked > plainCost;
+  const miss = missCapped ? plainCost : missAsked;
 
   /** A price typed anywhere on the result. One for a watched set recounts the craft that was solved. */
   const onPrice = (key: string, price: PriceEntry | undefined): void => {
@@ -142,12 +154,12 @@ const TabletsTab: React.FC = () => {
    * solved, again — with `priceMap` holding that price, which state has not delivered yet.
    */
   const compute = (
-    spec: { tablet: TabletBase | undefined; chosen: readonly string[]; plain: number | undefined; start: StartKind; assumed: boolean }
-      = { tablet, chosen, plain: plainCost, start: startKind, assumed },
+    spec: { tablet: TabletBase | undefined; chosen: readonly string[]; plain: number | undefined; miss: number; start: StartKind; assumed: boolean }
+      = { tablet, chosen, plain: plainCost, miss, start: startKind, assumed },
     priceMap: Readonly<Record<string, TypedPrice>> = prices,
     store: WatchStore = watchStore,
   ): void => {
-    const { tablet, chosen, plain: cost, start, assumed } = spec;
+    const { tablet, chosen, plain: cost, miss, start, assumed } = spec;
     // A starting tablet nobody priced is not a free one: with no cost the solve would buy as many as it likes.
     if (!engine || !tablet || chosen.length === 0 || cost === undefined) return;
     // A Magic starting tablet is planned as holding the likeliest modifier on its side that the craft
@@ -173,6 +185,7 @@ const TabletsTab: React.FC = () => {
       ...(junk === undefined ? {} : { rebuyable: true }),
       targets: chosen.map((modId) => ({ modId, tierDisplay: 1 })),
       baseCost: cost,
+      ...(miss > 0 ? { missSells: miss } : {}),
       // A tablet is always run with all four modifiers: whatever lands beside the ones picked is fine,
       // and any slot still empty at the end is filled with an Exalt, which the cost includes.
       spare: { prefixes: PER_SIDE - picked(tablet.prefixes), suffixes: PER_SIDE - picked(tablet.suffixes) },
@@ -189,7 +202,7 @@ const TabletsTab: React.FC = () => {
     }, {
       onResult: (res) => {
         if (res.kind !== 'lab') return;
-        setSolved({ own: Object.keys(ownPrices.ownPrices ?? {}).length, tablet, chosen, watch, markov: res.markov, plainCost: cost, start, assumed, key: jobKey(tablet.id, chosen, start, cost, excluded, ownPrices) });
+        setSolved({ own: Object.keys(ownPrices.ownPrices ?? {}).length, tablet, chosen, watch, markov: res.markov, plainCost: cost, missSells: miss, start, assumed, key: jobKey(tablet.id, chosen, start, cost, miss, excluded, ownPrices) });
       },
       onError: (e, appUpdated) => {
         setSolved(null);
@@ -209,9 +222,9 @@ const TabletsTab: React.FC = () => {
   }
   if (!tablet) return <Spinner />;
 
-  const outdated = solved !== null && (plainCost === undefined
-    || jobKey(tablet.id, chosen, startKind, plainCost, excluded, ownPrices) !== solved.key);
-  const canRun = !computing && chosen.length > 0 && plainCost !== undefined;
+  const outdated = solved !== null && (plainCost === undefined || missInvalid
+    || jobKey(tablet.id, chosen, startKind, plainCost, miss, excluded, ownPrices) !== solved.key);
+  const canRun = !computing && chosen.length > 0 && plainCost !== undefined && !missInvalid;
   const run = (): void => { setListOpen(false); compute(); };
   const progressBar = computing
     ? <SolveProgressBar progress={progress} onCancel={runner.cancel} startedAt={runner.startedAt} />
@@ -287,6 +300,47 @@ const TabletsTab: React.FC = () => {
           </div>
         </div>
 
+        {/* What a tablet the plan gives up on brings back; empty counts it as nothing. */}
+        <div className="space-y-1">
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm font-medium" aria-hidden="true">A missed tablet sells for</span>
+            <InfoTip label="What a missed tablet is">
+              A tablet the plan gives up on, sold as it is, Magic or Rare. Type what the cheapest Rare ones go for;
+              empty counts it as nothing.
+            </InfoTip>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <PriceInput
+              text={missText}
+              onText={setMissText}
+              unit={missUnit}
+              units={units}
+              onUnit={(u) => setMissUnitKey(u.key)}
+              label="A missed tablet sells for"
+              invalid={missInvalid}
+              placeholder="nothing"
+              size="md"
+            />
+            {missCapped && (
+              <Chip data-chip="capped" tone="info" text={`counted as ${formatIn(missUnit, plainCost)}`} tip="Why it is capped">
+                A missed tablet is never counted above what a {START_NAMES[startKind][0]} costs: starting over cannot
+                earn money.
+              </Chip>
+            )}
+            {basis?.league && (
+              <a
+                href={tradeUrl({ league: basis.league, baseName: tablet.name, rarity: 'rare', require: [FULL_USES], stats: [] })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn('inline-flex min-h-10 items-center rounded border border-border px-2 text-sm hover:border-primary/60 sm:min-h-8', FOCUS)}
+                title={`Opens the trade site: Rare ${tablet.name}s with all 10 uses, instant buyout, cheapest first`}
+              >
+                Find cheap Rare ones on trade
+              </a>
+            )}
+          </div>
+        </div>
+
         <Fold title="Options" line={optionsLine}>
           <div className="space-y-3">
             <div className="space-y-1">
@@ -314,9 +368,10 @@ const TabletsTab: React.FC = () => {
           <RunButton onRun={run} blocked={!canRun} running={computing}>
             {computing ? 'Working…' : 'Find the cheapest craft'}
           </RunButton>
-          {(chosen.length === 0 || plainCost === undefined) && (
+          {(chosen.length === 0 || plainCost === undefined || missInvalid) && (
             <p className="text-sm text-muted-foreground">
-              {chosen.length === 0 ? 'Pick at least one modifier.' : `Type what a ${START_NAMES[startKind][0]} costs.`}
+              {chosen.length === 0 ? 'Pick at least one modifier.' : plainCost === undefined ? `Type what a ${START_NAMES[startKind][0]} costs.`
+                : 'The missed tablet’s price is not a number.'}
             </p>
           )}
         </RunSpot>
@@ -378,7 +433,7 @@ const TabletsTab: React.FC = () => {
 
 /** The craft on screen, to solve again as it was asked — whatever is ticked by now. */
 const again = (s: SolvedTablet): {
-  tablet: TabletBase; chosen: readonly string[]; plain: number; start: StartKind; assumed: boolean;
-} => ({ tablet: s.tablet, chosen: s.chosen, plain: s.plainCost, start: s.start, assumed: s.assumed });
+  tablet: TabletBase; chosen: readonly string[]; plain: number; miss: number; start: StartKind; assumed: boolean;
+} => ({ tablet: s.tablet, chosen: s.chosen, plain: s.plainCost, miss: s.missSells, start: s.start, assumed: s.assumed });
 
 export default TabletsTab;

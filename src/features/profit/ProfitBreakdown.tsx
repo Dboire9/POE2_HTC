@@ -39,6 +39,8 @@ export const ProfitBreakdown: React.FC<{
   const profit = got - verdictSpend;
   const margin = 1.96 * stdErr;
   const noisy = Math.abs(profit) <= margin;
+  // Money coming back (a negative line) is written "−3 ex": the formatter is for amounts, not signs.
+  const signed = (x: number): string => (x < 0 ? `−${fmt(-x)}` : fmt(x));
   const table = (title: string, lines: readonly CostLine[], total: number, tone: string) => (
     <table className="w-full text-xs tabular-nums">
       <thead>
@@ -54,8 +56,8 @@ export const ProfitBreakdown: React.FC<{
           <tr key={l.name} className="border-t border-border/60">
             <td className="py-1 pr-2">{l.name}</td>
             <td className="py-1 text-right">{count(l.count)}</td>
-            <td className="py-1 text-right text-muted-foreground">{fmt(l.each)}</td>
-            <td className="py-1 text-right">{fmt(l.total)}</td>
+            <td className="py-1 text-right text-muted-foreground">{signed(l.each)}</td>
+            <td className={cn('py-1 text-right', l.total < 0 && 'text-good')}>{signed(l.total)}</td>
           </tr>
         ))}
         <tr className="border-t border-border font-semibold">

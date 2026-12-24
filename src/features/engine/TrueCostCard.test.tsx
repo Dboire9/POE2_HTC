@@ -36,6 +36,12 @@ describe('the average cost card', () => {
     expect(screen.queryByText(/base/)).toBeNull();
   });
 
+  it('says what another item costs on a craft from the player’s own, and never calls it a base', () => {
+    render(<TrueCostCard markov={markov({ restartCost: 5 })} rates={{ chaos: 15, divine: 400 }} spare={{ prefixes: 0, suffixes: 0 }} held />);
+    expect(screen.getByText('another costs 5 ex')).toBeInTheDocument();
+    expect(screen.queryByText(/base/)).toBeNull();
+  });
+
   it('puts Prices last, after every other fold', () => {
     render(
       <TrueCostCard

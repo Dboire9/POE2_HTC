@@ -4,7 +4,7 @@ import type { ItemState } from '../../engine/src/types.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 import { markovFromItem, type MarkovOptions, type MarkovResult } from './markovFromItem.ts';
 import type { TierTarget } from './optimize.ts';
-import { BUILD_UP_MIN_GROUPS, buildOrder, levelTargets, markovBuiltUp, type SoloSolve } from './markovBuildUp.ts';
+import { BUILD_UP_MIN_GROUPS, BUILD_UP_MIN_GROUPS_BOUGHT, buildOrder, levelTargets, markovBuiltUp, type SoloSolve } from './markovBuildUp.ts';
 import { BONE_KEYS, markovBoneFreeFirst } from './markovBoneFree.ts';
 import { slotIndexGroups } from './slots.ts';
 
@@ -181,6 +181,39 @@ describe('the order the groups are added in', () => {
   });
 });
 
+// The same craft from a Rare holding one unwanted suffix, which costs 5 ex to buy again.
+const other = data.mods.get(base.pools.normal.suffixes[2]!)!;
+const held: ItemState = { ...white, rarity: 'rare', suffixes: [{ modId: other.id, tierName: other.tiers[0]!.name }] };
+
+describe('an item that can be bought again', () => {
+  const again: MarkovOptions = { ...fromWhite, restartCost: 5 };
+
+  it('is built up from the first pair, to the same exact answer as the two-phase solve', () => {
+    const pair = [targets[0]!, targets[3]!];
+    const direct = markovFromItem(data, prices, held, pair, again);
+    expect(direct).toMatchObject({ feasible: true, bound: 'exact' });
+    solves.mockClear();
+    const onLevel = vi.fn();
+    const r = markovBuiltUp(data, prices, held, pair, again, { onLevel });
+    // Each alone, then the pair.
+    expect(onLevel.mock.calls).toEqual([[1, 2], [2, 2]]);
+    expect(solves).toHaveBeenCalledTimes(3);
+    expect(r).toMatchObject({ feasible: true, bound: 'exact' });
+    expect(rel(r.expectedCost, direct.expectedCost)).toBeLessThan(1e-9);
+  });
+
+  it('starts its first levels from the guessed policy, and a white base’s do not', () => {
+    markovBuiltUp(data, prices, held, targets, again);
+    const opts = callOpts();
+    expect(opts.slice(0, 4).every((o) => o.heuristicSeed === true && o.seedFrom === undefined)).toBe(true);
+    // From there on the seed is the craft below, and never both.
+    expect(opts.slice(4).every((o) => o.heuristicSeed === undefined && o.seedFrom !== undefined)).toBe(true);
+    solves.mockClear();
+    markovBuiltUp(data, prices, white, targets, fromWhite);
+    expect(callOpts().every((o) => o.heuristicSeed === undefined)).toBe(true);
+  });
+});
+
 describe('a craft that is solved once, as before', () => {
   const stand: MarkovResult = { expectedCost: 1, feasible: true, converged: true, bound: 'exact', nodes: [], edges: [], policy: new Map() };
   /** One plain solve, on exactly the caller's craft and options, its answer given as is. */
@@ -206,9 +239,10 @@ describe('a craft that is solved once, as before', () => {
     const { restartCost: _restartCost, ...noRestart } = fromWhite;
     once(white, targets, noRestart);
   });
-  it('an item that already holds a modifier', () => {
-    const mod = data.mods.get(base.pools.normal.suffixes[2]!)!;
-    once({ ...white, rarity: 'rare', suffixes: [{ modId: mod.id, tierName: mod.tiers[0]!.name }] }, targets, fromWhite);
+  it('an item in hand that cannot be bought again, or one modifier asked of one that can', () => {
+    const { restartCost: _restartCost, ...noRestart } = fromWhite;
+    once(held, targets, noRestart);
+    once(held, targets.slice(0, BUILD_UP_MIN_GROUPS_BOUGHT - 1), fromWhite);
   });
   it('value iteration, or a policy costed by iterating', () => {
     once(white, targets, { ...fromWhite, solver: 'value' });

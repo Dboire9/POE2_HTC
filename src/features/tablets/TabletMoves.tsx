@@ -30,13 +30,15 @@ const SHOWN = 6;
  * 1 suffix?"). The solved policy has an answer for every state it reaches; this is that, as a lookup: the
  * tablet, the next orb — or stop, when the plan would start a fresh one — and why: what that orb aims for
  * and what finishing still costs. A tablet the plan stops on is not worthless: it can still be run or sold;
- * the plan just counts it at nothing.
+ * the plan just counts it at nothing — or, where the player said what a missed one sells for, at that.
  */
 export const TabletMoves: React.FC<{
   markov: EngineMarkovResult;
   startName: string;
+  /** What a tablet the plan stops on is counted as selling for; 0 ⇒ nothing. */
+  missSells?: number;
   fmt: (ex: number) => string;
-}> = ({ markov, startName, fmt }) => {
+}> = ({ markov, startName, missSells = 0, fmt }) => {
   const [all, setAll] = React.useState(false);
   const seen = new Set<string>();
   const rows = markov.nodes
@@ -59,7 +61,9 @@ export const TabletMoves: React.FC<{
         <h3 className="text-base font-semibold">What to do with each tablet</h3>
         <InfoTip label="What Stop means">
           Whatever a roll leaves you holding, the plan’s next move for it. <strong>Stop</strong> means the plan
-          starts a fresh tablet instead — this one can still be run or sold; the plan simply counts it at nothing.
+          starts a fresh tablet instead — {missSells > 0
+            ? `sell this one: the plan counts ${fmt(missSells)} for it, Magic or Rare.`
+            : 'this one can still be run or sold; the plan simply counts it at nothing.'}
         </InfoTip>
       </div>
       <table className="block w-full text-sm sm:table">
@@ -81,7 +85,7 @@ export const TabletMoves: React.FC<{
                   {stop ? `Stop, start a new ${startName}` : orbText(n.action!)}
                 </td>
                 <td className="block align-top text-muted-foreground sm:table-cell sm:py-1.5">
-                  {stop ? <span>a fresh one costs less than going on; run or sell this one</span> : (
+                  {stop ? <span>a fresh one costs less than going on; {missSells > 0 ? `sell this one (counted ${fmt(missSells)})` : 'run or sell this one'}</span> : (
                     <>
                       {missing.length > 0 && <span className="block">aims for {missing.join(' or ')}</span>}
                       {missing.length === 0 && wanted.length > 0 && <span className="block">has what you want; fill the free places</span>}

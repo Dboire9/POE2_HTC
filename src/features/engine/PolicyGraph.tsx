@@ -1,9 +1,10 @@
 import React from 'react';
 import type { EngineMarkovResult, EnginePolicyNode, PolicyMod } from '../../lib/engine';
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
-import { changesBetween, mainLine } from '../../lib/policyPath';
+import { START_OVER, changesBetween, mainLine } from '../../lib/policyPath';
 import { usePriceUnit } from '../../lib/priceUnit';
-import { chanceWords, orbText } from '../../lib/orbNames';
+import { chanceWords } from '../../lib/orbNames';
+import { HeldItem, useMoveText } from './heldItem';
 import RouteSteps, { movesUnit, describeStep, desecratedWords } from './RouteSteps';
 import { SideTag, tierWords } from '../../components/ui/tags';
 import { cn } from '../../lib/utils';
@@ -269,6 +270,8 @@ const StateDetail: React.FC<{
   group: NodeGroup; result: EngineMarkovResult; fmtCost: (x: number) => string; onClose: () => void;
   startLabel: string; spare: Spare;
 }> = ({ group, result, fmtCost, onClose, startLabel, spare }) => {
+  const held = React.useContext(HeldItem);
+  const moveText = useMoveText();
   const { node, count } = group;
   const byKey = new Map(result.nodes.map((n) => [n.key, n]));
   const outcomes = result.edges
@@ -375,7 +378,7 @@ const StateDetail: React.FC<{
         {node.action && (
           <>
             <dt className="text-muted-foreground">Best move</dt>
-            <dd className="font-medium">{orbText(node.action)}</dd>
+            <dd className="font-medium">{moveText(node.action)}</dd>
           </>
         )}
       </dl>
@@ -383,7 +386,7 @@ const StateDetail: React.FC<{
       {outcomes.length > 0 && (
         <div>
           <p className="text-xs text-muted-foreground mb-1">
-            What <span className="font-medium text-foreground">{node.action && orbText(node.action)}</span> does from here
+            What <span className="font-medium text-foreground">{node.action && moveText(node.action)}</span> does from here
             {count > 1 && <span> (this situation only)</span>}:
           </p>
           <ul className="space-y-0.5">
@@ -400,6 +403,7 @@ const StateDetail: React.FC<{
                       craft's own start when that IS a white base, and the fresh base a route from a
                       bought item ends at. A step back onto a bought item is a real diff, and reads as one. */}
                   {to.isRestart ? 'start over from a new white base'
+                    : held && to.isStart && node.action === START_OVER ? 'another item like yours'
                     : to.isStart && to.rarity === 'normal' ? 'back to the base you started from, nothing on it'
                     : describeStep(changesBetween(node, to, edge)) || desecratedWords(node, to)
                       || (to.isGoal ? 'reaches the target' : 'no change')}
@@ -417,6 +421,7 @@ const StateDetail: React.FC<{
 const FullGraph: React.FC<{
   result: EngineMarkovResult; fmtCost: (x: number) => string; startLabel: string; spare: Spare;
 }> = ({ result: full, fmtCost, startLabel, spare }) => {
+  const moveText = useMoveText();
   // Which box the player clicked, if any — the graph then dims everything not on a route through it.
   const [selected, setSelected] = React.useState<string | null>(null);
   // How much of the graph to draw, as a share of expected visits. Prune FIRST: grouping and layout are
@@ -614,7 +619,7 @@ const FullGraph: React.FC<{
           // representative and differ across the group, so they are only listed when it IS one state.
           const tip = count > 1
             ? `${count} situations that look identical here — same remaining work, same best move `
-              + `(${node.action ? orbText(node.action) : '—'}), same cost to finish (${fmtCost(node.expectedCost)}). They differ `
+              + `(${node.action ? moveText(node.action) : '—'}), same cost to finish (${fmtCost(node.expectedCost)}). They differ `
               + 'in WHICH mods are present.'
             : `${node.present.length > 0 ? positionsText(node.present) : 'no target mods yet'}`
               + `${node.blocked.length > 0 ? ` · blocked: ${positionsText(node.blocked)}` : ''}`
@@ -622,7 +627,7 @@ const FullGraph: React.FC<{
               + `${node.junkPrefixes + node.junkSuffixes > 0 ? ` · ${node.junkPrefixes + node.junkSuffixes} unwanted` : ''}`
               + `${node.desecratedJunk ? ` · an unwanted ${node.desecratedJunk} was placed by a Desecration` : ''}`
               + `${node.desecratedTarget ? ` · ${node.desecratedTarget} was placed by a Desecration` : ''}`
-              + ` · cost to finish ${fmtCost(node.expectedCost)}${node.action ? ` · ${orbText(node.action)}` : ''}`;
+              + ` · cost to finish ${fmtCost(node.expectedCost)}${node.action ? ` · ${moveText(node.action)}` : ''}`;
           const gk = groupKeyOf(node, fmtCost);
           const isSelected = gk === selected;
           const boxClass = node.isGoal ? 'fill-good/15 stroke-good'
@@ -636,7 +641,7 @@ const FullGraph: React.FC<{
               role="button"
               tabIndex={0}
               aria-pressed={isSelected}
-              aria-label={`${stateLabel(node)}${count > 1 ? `, ${count} situations` : ''}, ${node.action ? orbText(node.action) : 'target'}`
+              aria-label={`${stateLabel(node)}${count > 1 ? `, ${count} situations` : ''}, ${node.action ? moveText(node.action) : 'target'}`
                 + `. Highlight the route through this situation.`}
               className="cursor-pointer focus:outline-none"
               opacity={onRoute(gk) ? 1 : DIM}
@@ -674,7 +679,7 @@ const FullGraph: React.FC<{
                       <span>{fmtCost(node.expectedCost)}</span>
                       {count > 1 && <span>{`×${count}`}</span>}
                     </span>
-                    <span className="line-clamp-2 text-[11px] font-semibold text-primary">{node.action && orbText(node.action)}</span>
+                    <span className="line-clamp-2 text-[11px] font-semibold text-primary">{node.action && moveText(node.action)}</span>
                     {node.isStart && <span className="text-[9px] uppercase tracking-wider text-primary">start</span>}
                   </div>
                 </foreignObject>
@@ -706,6 +711,7 @@ const PolicyGraph: React.FC<{
   result, rates, startLabel = 'Your item', spare = NO_SPARE, unit: chosenUnit, graphOnly = false,
 }) => {
   const [showAll, setShowAll] = React.useState(false);
+  const moveText = useMoveText();
   const orbUnit = usePriceUnit();
   if (!result.applicable || !result.feasible || result.nodes.length === 0) return null;
   // One unit across BOTH views, from the largest node cost — these are all the same quantity
@@ -816,7 +822,7 @@ const PolicyGraph: React.FC<{
               {stateLabel(nd)}
               {count > 1 ? ` (${count} situations like this)` : ''}
               {`. Cost to finish from here ${fmtCost(nd.expectedCost)}.`}
-              {nd.action ? ` Best move: ${orbText(nd.action)}.` : ''}
+              {nd.action ? ` Best move: ${moveText(nd.action)}.` : ''}
             </li>
           ))}
         </ol>

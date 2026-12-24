@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PolicyGraph, { groupNodes, groupKeyOf, progressEdges, routeThrough, pruneToCoverage, COVERAGE_STEPS } from './PolicyGraph';
+import { HeldItem } from './heldItem';
 import RouteSteps, { movesUnit, NextMove, missLine } from './RouteSteps';
 import { formatIn } from '../../lib/currency';
 import { mainLine } from '../../lib/policyPath';
@@ -608,8 +609,8 @@ describe('PolicyGraph — starting over is described as what it is', () => {
       { from: 'r', to: 'w', action: 'Start over with a new base', prob: 1, regress: true },
     ],
   });
-  const openRestarter = async (): Promise<HTMLElement> => {
-    render(<PolicyGraph result={withRestart} />);
+  const openRestarter = async (held = false): Promise<HTMLElement> => {
+    render(<HeldItem.Provider value={held}><PolicyGraph result={withRestart} /></HeldItem.Provider>);
     await expand();
     const boxes = screen.getAllByRole('button', { name: /Highlight the route through this situation/i });
     await userEvent.setup().click(boxes.find((b) => /Start over/.test(b.textContent ?? ''))!);
@@ -622,6 +623,13 @@ describe('PolicyGraph — starting over is described as what it is', () => {
    * happened, and calls losing the whole item "loses" two mods. Reported from the live app on a craft
    * where it was the advice on 300-odd of 447 boxes.
    */
+  it('sends a player with a bought item to another like it, never to a new base', async () => {
+    const detail = await openRestarter(true);
+    expect(detail).toHaveTextContent('another item like yours');
+    expect(document.body).toHaveTextContent('Start over with another item like yours');
+    expect(document.body).not.toHaveTextContent('new base');
+  });
+
   it('does not describe binning the item as a junk clear', async () => {
     const panel = await openRestarter();
     expect(within(panel).queryByText(/clears an unwanted/i)).toBeNull();
@@ -956,6 +964,7 @@ describe('the steps and the next move', () => {
     expect(first).toHaveTextContent('can finish the item outright');
     expect(first).toHaveTextContent('with Omen of Dextral Exaltation active');
     expect(missLine([{ kind: 'restart', prob: 1 }])).toBe('On a miss: start over on a new base');
+    expect(missLine([{ kind: 'restart', prob: 1 }], true)).toBe('On a miss: start over with another item like yours');
     expect(missLine([{ kind: 'again', prob: 1 }])).toBe('On a miss: play it again');
     // Every other outcome finishing the item is no miss.
     expect(missLine([{ kind: 'done', prob: 1 }])).toBeNull();

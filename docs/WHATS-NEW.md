@@ -14,9 +14,15 @@ the tour.
 
 ## New since 1.0
 
-The short list, as of 1.4. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
+The short list, as of 1.5. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour.
 
+- **"I can buy another one".** Say what another item like yours costs, and the plan may give a bad one up. See
+  [Finish this item](USER_GUIDE.md#finish-this-item).
+- **Reforge odds.** What Forgemarks can bring out of your item, and what hitting it costs. See
+  [Reforge odds](USER_GUIDE.md#reforge-odds).
+- **Tablets: what a missed one sells for** now counts, and the plan starts over sooner when that pays. See
+  [Tablets](USER_GUIDE.md#tablets).
 - **A new screen.** Your choices are on the left and the answer on the right; on a phone a bar at the bottom
   shows the cost, the first orb and "See the plan". The answer starts with the average cost, then how far one
   craft can run past it, the next move and the steps, with what to do on a miss. The fixed step lists and the map of

@@ -216,6 +216,31 @@ describe('the dearest plain tablet a craft still pays at', () => {
   });
 });
 
+describe('missed tablets sold back', () => {
+  // 57 misses and one set sold: plain tablets 130, a miss fetches 40, so the replay billed 57 × 90 + 1 × 130.
+  const spendByMove = [
+    { label: 'Transmute', count: 59, spent: 59 },
+    { label: 'Start over with a new base', count: 57, spent: 57 * 90 },
+    { label: 'Start over with a new base', count: 1, spent: 130 },
+  ];
+  const meanCost = 59 + 57 * 90 + 130;
+  const lines = spendBreakdown({ movesPerCraft: { restart: 57, sell: 1, transmute: 59 }, meanCost, spendByMove }, 130, 1, 'plain', 40);
+
+  it('shows the tablets at their price and what the misses brought back, adding up exactly', () => {
+    expect(lines.find((l) => l.plain)).toMatchObject({ count: 59, each: 130 });
+    expect(lines.find((l) => l.back)).toMatchObject({ name: 'Sold back: missed plain tablets', count: 57, each: -40, total: -2280 });
+    expect(lines.reduce((n, l) => n + l.total, 0)).toBeCloseTo(130 + meanCost, 9);
+    // Nothing left over to be mistaken for filling Exalts.
+    expect(lines).toHaveLength(3);
+  });
+
+  it('finds the dearest plain tablet with the misses counted, above what a miss fetches and under it', () => {
+    // Orbs 59. At price p ≥ 40: 59p − 2280 + 59 = income. Under 40 a miss only fetches p back: 2p + 59 = income.
+    expect(plainBreakEven(lines, 59 * 100 - 2280 + 59)).toBeCloseTo(100, 9);
+    expect(plainBreakEven(lines, 2 * 25 + 59)).toBeCloseTo(25, 9);
+  });
+});
+
 describe('searching for a Magic tablet already rolled', () => {
   it('asks what the trade site answers: at most one empty slot on the OTHER side', () => {
     // Checked on the site (2026-09-23): empty SUFFIX ≤ 1 lists prefix-only Magic tablets, and

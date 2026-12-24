@@ -37,11 +37,13 @@ export function importToItem(it: ImportedItem): void {
       rarity: it.rarity,
       prefixes: it.prefixes,
       suffixes: it.suffixes,
+      // A price for "another like it" was for the item that was here.
+      another: '',
       target: sameBase(ws.item.baseId, it.baseId) ? ws.item.target : [],
       // Runes belong to the item, not to the tab: a paste on another base describes a different item,
       // and claiming it carries the last one's runes would quietly change what it may hold. An import
-      // that KNOWS them — the streamer tab reads them off the real item — says so and wins; a paste
-      // carries no rune information at all, so there the base rule still decides.
+      // that says them wins: the streamer tab reads them off the real item, and a paste says those its
+      // text and modifiers need, none included. Where an import says nothing, the base rule decides.
       runes: it.runes ? [...it.runes] : sameBase(ws.item.baseId, it.baseId) ? ws.item.runes : [],
     },
   });
@@ -103,6 +105,7 @@ export function useAsTarget(goal: CraftGoal): void {
       // The plan sub-tab, because a target is what it reads and the quick check ignores one entirely.
       subMode: 'plan',
       target: [...goal.targets],
+      another: keep ? ws.item.another : '',
       // A goal that names runes needs them to be reachable at all, so they are adopted here as well —
       // this route keeps YOUR item, and an item that cannot hold the target is not a plan, it is a
       // refusal. Where the goal names none, the base rule decides as before.

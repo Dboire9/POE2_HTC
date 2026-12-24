@@ -16,9 +16,9 @@ export interface PlayOut {
   readonly quiet?: boolean;
 }
 
-/** What one craft costs at every percentile, the first base included, when the plan was played out. */
-export const spreadOf = (markov: EngineMarkovResult): readonly number[] | undefined => {
-  const first = markov.restartCost ?? 0;
+/** What one craft costs at every percentile, the first base included (unless the item is `held`), when the plan was played out. */
+export const spreadOf = (markov: EngineMarkovResult, held = false): readonly number[] | undefined => {
+  const first = held ? 0 : markov.restartCost ?? 0;
   const pct = markov.replay?.costPercentiles;
   return pct && pct.length > 0 ? pct.map((c) => c + first) : undefined;
 };
@@ -83,17 +83,19 @@ const CostSpread: React.FC<{
   budget?: number | undefined;
   /** What the finished item sells for, when typed: marked on the curve. */
   sale?: number | undefined;
+  /** The craft starts from an item already in hand: no first base to count (`TrueCostCard`). */
+  held?: boolean | undefined;
   /** The unit of the cost this sits under; without it, one suited to the spread itself. */
   unit?: CostUnit | undefined;
-}> = ({ markov, rates, playOut, budget, sale, unit: given }) => {
+}> = ({ markov, rates, playOut, budget, sale, held = false, unit: given }) => {
   if (markov.bound !== 'exact') return null;
   const replay = markov.replay;
-  const spread = spreadOf(markov);
+  const spread = spreadOf(markov, held);
   if (!replay && !markov.replayReason && !playOut) return null;
 
   // The first base is bought before the first roll, so it is part of what a craft costs; the footnote
   // says so, since the headline above leaves it out.
-  const first = markov.restartCost ?? 0;
+  const first = held ? 0 : markov.restartCost ?? 0;
   const mean = first + markov.expectedCost;
   const unit = given ?? pickUnit(Math.max(mean, spread?.[90] ?? 0), rates);
   const fmt = (ex: number): string => formatIn(unit, ex);

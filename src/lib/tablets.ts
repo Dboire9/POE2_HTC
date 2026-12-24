@@ -276,19 +276,25 @@ export function summarizePlan(moves: Readonly<Record<string, number>>, start: St
  * The lines add up to exactly `plainCost + meanCost`, the spend the verdict shows: the replay bills each move
  * it plays as priced, its omen included (`spendByMove`), but not the Exalts that fill a finished tablet, which it
  * charges at the end, so those are the remainder — named as Exalts, counted from their price. A plain tablet is
- * bought for the first try, for each start over, and after each sale on the way.
+ * bought for the first try, for each start over, and after each sale on the way. Where a missed tablet
+ * sells (`miss`, never more than `plainCost`), each start over also brings that back: its own line, with a
+ * negative total, and `meanCost` — played with start overs at `plainCost − miss` — already counts it.
  */
 export function spendBreakdown(
   replay: {
     readonly movesPerCraft: Readonly<Record<string, number>>; readonly meanCost: number;
     readonly spendByMove: readonly { readonly label: string; readonly count: number; readonly spent: number }[];
   },
-  plainCost: number, exalt: number | undefined, start: StartKind = 'plain',
+  plainCost: number, exalt: number | undefined, start: StartKind = 'plain', miss = 0,
 ): CostLine[] {
   const moves = replay.movesPerCraft;
   const one = (count: number): 0 | 1 => (Math.abs(count - 1) < 0.05 ? 0 : 1);
   const tablets = 1 + (moves['restart'] ?? 0) + (moves['sell'] ?? 0);
   const lines: CostLine[] = [{ name: START_NAMES[start][one(tablets)], count: tablets, each: plainCost, total: tablets * plainCost, plain: true }];
+  const missed = moves['restart'] ?? 0;
+  if (miss > 0) {
+    lines.push({ name: `Sold back: missed ${START_NAMES[start][one(missed)]}`, count: missed, each: -miss, total: -missed * miss, back: true });
+  }
   for (const m of replay.spendByMove) {
     if (m.label === START_OVER || !(m.count > 0)) continue;
     // "Exalt + Omen of Sinistral Exaltation" → "Exalted Orbs + Omen of Sinistral Exaltation".
@@ -311,6 +317,9 @@ export function spendBreakdown(
  *
  *     price ≤ (income − orbs) / count
  *
+ * With missed tablets sold back (the `back` line), a price under what a miss fetches gets only that price
+ * back per miss, so there the line is (income − orbs) over the tablets NOT missed.
+ *
  * A floor, not an estimate: at any other price the plan re-optimises, and the plan the solver picks is
  * never dearer than the one held fixed — so at this price or less the craft pays for certain, and the
  * true line may sit a little higher. Undefined when no price makes it pay (the orbs alone cost more).
@@ -320,8 +329,11 @@ export function plainBreakEven(
 ): number | undefined {
   const plain = lines.find((l) => l.plain);
   if (!plain || !(plain.count > 0)) return undefined;
-  const orbs = spend - plain.total;
-  const most = (income - orbs) / plain.count;
+  const back = lines.find((l) => l.back);
+  let most = (income - (spend - plain.total)) / plain.count;
+  if (back && most < -back.each) {
+    most = (income - (spend - plain.total - back.total)) / (plain.count - back.count);
+  }
   return most > 0 ? most : undefined;
 }
 

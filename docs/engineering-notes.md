@@ -513,6 +513,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   left out, as for orbs.
 - **Names**: a move or step names the item to buy (`forgemarkName`: Crimson / Sanguine / Sovereign Iron, …),
   from the `material` the planner carries on it — read for the label only, never for odds or price.
+- **Reforge odds** (`reforgeOdds.ts`, 2026-12-24): the whole distribution of a reveal, where `forgemarkProbability` answers
+  for named targets. Exact: the draws are walked one mark at a time and branches with the same families taken, side counts and
+  hits are merged. Six marks on an Amulet take 0.3 to 0.5 s, hence the memo in the panel. Both ask `forgemarkRefusal`, so
+  they cannot disagree on what the game refuses.
 - **Deferred**: Bloodvials (Bloodmarks — 70 Bloodforged suffixes, no weights published), the Sanguar
   "Upgrading Forgemarks" (Acts 1–2, item level ≤ 35; maybe never), Raw Bloodstone.
 
@@ -939,6 +943,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **`(crafted)` is evidence** (2026-12-22): 361 Essence modifiers print exactly as their rolled twin, and
   `resolveMods` prefers the rolled one. The mark, and the side an advanced header states, narrow the candidates
   first; when nothing agrees with them the plain reading stands.
+
+- **A paste reads rune pools only where no ordinary modifier fits** (2026-12-24): `resolveMods` takes `runes`, the runes the text
+  names, and tries those first. The text can settle it for the rune: side, `(crafted)`, tier name, or a roll no ordinary
+  modifier reaches. The item then carries the runes named, plus those a read modifier needs, plus those its count of
+  modifiers needs (a fourth suffix, a second crafted one). No real copied item with a pool rune's own line was at hand, so
+  `namedRunes` matches the game data's wording; if the game prints it differently only that hint is lost.
 
 ## The MDP solver (true expected cost)
 
@@ -1428,6 +1438,24 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   iteration at a tight tolerance is the referee, not either solve's `exact`**: on one craft the built-up
   and plain numbers parted by 0.3%, both `exact`, and value iteration at 1e-12 sided with the build-up —
   the OLD two-phase solve had stopped on a dearer policy (TODO 29).
+
+### An item that can be bought again (2026-12-24)
+
+"Another like it costs" on the item tab sends `another`, which is `restartCost` on a held start: a start over buys the same
+item. Off by default, because an only item must never be thrown away, and because a reveal that can fracture a wanted
+modifier below its tier is offered only where a restart exists.
+
+- **Phase A was the slow part, and it answers a question nobody asked.** The two-phase solve first settles the craft with
+  no restart, which on a held item means never giving it up. Several Amulet crafts ran out of clock there and gave no
+  number. Built up from smaller crafts (`BUILD_UP_MIN_GROUPS_BOUGHT`, from the first pair) they settle, at the same
+  cost wherever both do. The first levels take `heuristicSeed`, since they have no smaller plan to start from.
+- **The build-up runs only through `markovBoneFreeFirst`**, so `solve.ts` must pass the `first` options on the item path;
+  without them the solve is silently the old one.
+- **The figure leaves out the item in hand and counts every one bought after it**, so the spread adds no first base
+  (`held` on `TrueCostCard` and `CostSpread`).
+- **"A new base" was the wrong instruction.** The plan prices another item like theirs; the words would send the player to buy a
+  white base. `HeldItem` / `useMoveText` (`heldItem.ts`) reword the move wherever it is shown. The label itself stays: code
+  compares it (`START_OVER`).
 
 ### The Orb of Alchemy (2026-12-23)
 
@@ -2099,6 +2127,10 @@ is under Data pipeline and what ships.
   to have on hand.
 - **Bill moves from `spendByMove`, never `movesPerCraft` times the orb's price** (2026-12-22): the count drops the
   omen. A remainder line then swallows the difference in silence, as "41.61 Exalts filling the finished tablet".
+
+- **A missed tablet's price lowers `restartCost`, and nothing else** (`missSells`, 2026-12-24): a start over costs a fresh tablet
+  less what the miss fetched, clamped at 0. A watched set sold on the way was not also sold as a miss, so the replay charges
+  its replacement in full (`replaceCost`). One price stands for Magic and Rare misses, and the screen says so.
 
 ## Deploy, monitoring and security
 

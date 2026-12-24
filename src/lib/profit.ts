@@ -113,4 +113,6 @@ export interface CostLine {
   readonly total: number;
   /** The line whose price the player sets — a tablet craft's plain tablets. */
   readonly plain?: true;
+  /** Money coming back inside the spend — missed tablets sold — so `each` and `total` are negative. */
+  readonly back?: true;
 }

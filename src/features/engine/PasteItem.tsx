@@ -4,6 +4,7 @@ import type { PatchData } from '../../../packages/engine/src/types.ts';
 import { Button } from '../../components/ui/button';
 import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
+import { RUNE_BY_ID } from '../../../packages/engine/src/runes.ts';
 import { modSourceLabel } from '../../lib/engineMap';
 import {
   readPastedItem, itemModsFrom, isSettled, NO_CHOICES,
@@ -49,7 +50,8 @@ function choiceWords(data: PatchData, ids: readonly string[]): ReadonlyMap<strin
     const m = data.mods.get(id);
     if (!m) return 'unknown modifier';
     const source = m.source === 'perfect_essence' ? 'perfect' : m.source;
-    return `${m.type === 'prefix' ? 'Prefix' : 'Suffix'} · ${(m.text ?? '').replace(/\n/g, ' / ')}${modSourceLabel(source)}`;
+    const rune = m.rune === undefined ? '' : ` · from ${runeName(m.rune)}`;
+    return `${m.type === 'prefix' ? 'Prefix' : 'Suffix'} · ${(m.text ?? '').replace(/\n/g, ' / ')}${modSourceLabel(source)}${rune}`;
   });
   return new Map(ids.map((id, i) => {
     const same = plain.filter((w) => w === plain[i]).length;
@@ -57,6 +59,8 @@ function choiceWords(data: PatchData, ids: readonly string[]): ReadonlyMap<strin
     return [id, same > 1 ? `${plain[i]} (${nth} of ${same})` : plain[i]!];
   }));
 }
+
+const runeName = (id: string): string => RUNE_BY_ID.get(id)?.name ?? id;
 
 const tierName = (display: number): string => (display === 1 ? 'best tier' : `tier ${display}`);
 
@@ -72,6 +76,7 @@ const Row: React.FC<{
         <span className="min-w-0 break-words text-sm">{row.lines.join(' / ')}</span>
         {row.fractured && <Chip text="fractured" tone="good" />}
         {row.desecrated && <Chip text="desecrated" />}
+        {row.rune !== undefined && <Chip text={`from ${runeName(row.rune)}`} />}
         {/* Above anything the mod can roll. Saying so is the difference between "your best mod" and
             a line the app appears not to understand. */}
         {row.sanctified && (
@@ -169,6 +174,8 @@ const PasteItem: React.FC<{
   );
 
   const mods = reading && itemModsFrom(reading);
+  // The runes no row's own chip already names.
+  const otherRunes = reading?.runes.filter((id) => reading.rows.every((r) => r.rune !== id)) ?? [];
   const unsettled = reading?.rows.filter((r) => !isSettled(r)).length ?? 0;
   const canApply = reading !== null && reading.problems.length === 0
     && reading.baseId !== undefined && reading.rarity !== undefined
@@ -182,6 +189,8 @@ const PasteItem: React.FC<{
       rarity: reading.rarity,
       prefixes: mods.prefixes,
       suffixes: mods.suffixes,
+      // Always said, even when empty: the pasted item replaces the one there, and its runes with it.
+      runes: reading.runes,
     });
     setOpen(false);
     // A box that never closes would go on showing the item just used.
@@ -237,6 +246,15 @@ const PasteItem: React.FC<{
                 {reading.rarity && <span className="text-muted-foreground"> · {reading.rarity}</span>}
                 {reading.advanced && <span className="text-good"> · tiers included</span>}
               </p>
+
+              {otherRunes.length > 0 && (
+                <p className="flex flex-wrap items-center gap-1.5 text-xs">
+                  {otherRunes.map((id) => <Chip key={id} text={`with ${runeName(id)}`} />)}
+                  <InfoTip label="Why these runes">
+                    Ticked for this item: its text names them, or it holds more modifiers than it could without them.
+                  </InfoTip>
+                </p>
+              )}
 
               {reading.problems.map((p) => (
                 <p key={p} className="text-xs text-info">{p}</p>

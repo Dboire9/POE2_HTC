@@ -67,6 +67,12 @@ export interface ReplayOptions {
    * Needs `valueOf` and `restartCost` in the context; without either, nothing is sold.
    */
   readonly sell?: readonly number[];
+  /**
+   * What the replacement for a SOLD item costs, where `restartCost` is less than that: a start over that
+   * sells what it leaves (a missed tablet) pays a fresh one less what the miss fetched, but a set sold at
+   * its own price was not also sold as a miss, so its replacement costs the whole price. Absent ⇒ `restartCost`.
+   */
+  readonly replaceCost?: number;
 }
 
 /** Crafts played whatever the clock says, so a share is never read off a handful of them. */
@@ -393,10 +399,12 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     if (e) { e.count++; e.spent += spent; } else spendBy.set(k, { action: a, count: 1, spent });
   };
   // The sell rule: priced entries, and what starting over is worth — both fixed for the whole replay.
+  // After a sale the replacement is paid in full (`replaceCost`): the sold item fetched its own price.
+  const replacement = opts.replaceCost ?? restartCost;
   const sellAt = opts.sell && valueOf && restartCost !== undefined ? opts.sell : undefined;
   const startOver = sellAt ? (() => {
     const s0 = classifyStart(data, start, list, idxOf, blocks);
-    return restartCost! + (valueOf!(encode(s0.present, s0.blocked, s0.jp, s0.js, s0.flagged, s0.rarity)) ?? Infinity);
+    return replacement! + (valueOf!(encode(s0.present, s0.blocked, s0.jp, s0.js, s0.flagged, s0.rarity)) ?? Infinity);
   })() : Infinity;
   const sold = new Array<number>(watch.length).fill(0);
   let revenue = 0;
@@ -471,8 +479,8 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
           const best = bestSale(full.item) ?? sale;
           sold[best[0]]! += 1;
           got += best[1];
-          cost += full.spent + restartCost!;
-          tally({ currency: 'restart', cost: restartCost! }, restartCost!);
+          cost += full.spent + replacement!;
+          tally({ currency: 'restart', cost: replacement! }, replacement!);
           moveCount.set('sell', (moveCount.get('sell') ?? 0) + 1);
           item = start;
           look();

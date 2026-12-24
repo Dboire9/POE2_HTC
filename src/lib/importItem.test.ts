@@ -35,6 +35,13 @@ describe('importToItem', () => {
     expect(getWorkspace().item.target).toEqual([]);
   });
 
+  it('forgets what another item cost: that was the item before it', () => {
+    const d = defaultWorkspace();
+    setWorkspace({ ...d, item: { ...d.item, baseId: 'Staves', another: '120' } });
+    importToItem(ITEM);
+    expect(getWorkspace().item.another).toBe('');
+  });
+
   /**
    * ONE write to the store, so ONE persist.
    *
@@ -111,7 +118,7 @@ describe('useAsTarget', () => {
   /** The whole point of this route: your item stays, and the plan covers only the gap. */
   it('leaves the item you hold alone when it is the same base', () => {
     const d = defaultWorkspace();
-    setWorkspace({ ...d, item: { ...d.item, baseId: 'Staves', level: 80, prefixes: [held] } });
+    setWorkspace({ ...d, item: { ...d.item, baseId: 'Staves', level: 80, prefixes: [held], another: '40' } });
     useAsTarget(GOAL);
     const ws = getWorkspace();
     expect(ws.mode).toBe('item');
@@ -119,6 +126,7 @@ describe('useAsTarget', () => {
     expect(ws.item.prefixes).toEqual([held]);
     expect(ws.item.level, 'your item’s level, not the streamer’s').toBe(80);
     expect(ws.item.target).toHaveLength(2);
+    expect(ws.item.another).toBe('40');
   });
 
   /**
@@ -127,12 +135,13 @@ describe('useAsTarget', () => {
    */
   it('clears an item from another base, along with its level', () => {
     const d = defaultWorkspace();
-    setWorkspace({ ...d, item: { ...d.item, baseId: 'Wands', level: 80, prefixes: [{ modId: 'Wands/X', tierDisplay: 1 }] } });
+    setWorkspace({ ...d, item: { ...d.item, baseId: 'Wands', level: 80, prefixes: [{ modId: 'Wands/X', tierDisplay: 1 }], another: '40' } });
     useAsTarget(GOAL);
     const ws = getWorkspace();
     expect(ws.item.baseId).toBe('Staves');
     expect(ws.item.prefixes).toEqual([]);
     expect(ws.item.level).toBe(77);
+    expect(ws.item.another).toBe('');
   });
 });
 

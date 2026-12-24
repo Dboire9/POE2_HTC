@@ -38,6 +38,8 @@ export interface SolvedTablet {
   readonly start: StartKind;
   /** Its price is the filled-in one, not one the player typed. */
   readonly assumed: boolean;
+  /** What a missed tablet was counted as selling for, never more than `plainCost`; 0 when unsaid. */
+  readonly missSells: number;
   /** How many of the player’s own orb prices it was solved on. */
   readonly own?: number;
   /** What was asked, for the tab to tell whether its fields still say the same. */
@@ -99,7 +101,7 @@ export const TabletResult: React.FC<{
   hiddenCount: number;
   /** What each orb costs, and a box for the player's own price (`PlanPrices`). */
   priceList?: React.ReactNode;
-}> = ({ solved: { tablet, chosen, watch, markov, plainCost, start, assumed, own = 0 }, league, rates, orbPrices, prices, onPrice, recounting, unit, units, onWatch, hiddenCount, priceList }) => {
+}> = ({ solved: { tablet, chosen, watch, markov, plainCost, start, assumed, missSells, own = 0 }, league, rates, orbPrices, prices, onPrice, recounting, unit, units, onWatch, hiddenCount, priceList }) => {
   // What the whole craft costs: the plain tablet you start from, then rolling it — restarts, and the
   // Exalts that fill it to four modifiers, included.
   const cost = markov.feasible ? plainCost + markov.expectedCost : undefined;
@@ -195,7 +197,7 @@ export const TabletResult: React.FC<{
   const sale = targetPrice?.ex;
   // The verdict taken apart: every orb and plain tablet a craft uses, against the tablet and the sales.
   const breakdown = markov.replay && sale !== undefined ? {
-    spend: spendBreakdown(markov.replay, plainCost, orbPrices['exalt'], start),
+    spend: spendBreakdown(markov.replay, plainCost, orbPrices['exalt'], start, missSells),
     get: [
       { name: 'The tablet you asked for', count: 1, each: sale, total: sale },
       ...watch.flatMap((e, i) => {
@@ -210,8 +212,10 @@ export const TabletResult: React.FC<{
     const table = markov.routes;
     if (!table || !markov.feasible || markov.bound !== 'exact') return [];
     const at = new Map<string, number>(table.keys.map((k, i) => [k, i]));
-    return listStandIns((key) => { const i = at.get(key); return i === undefined ? undefined : table.value[i]; }, markov.expectedCost, plainCost);
-  }, [markov, plainCost]);
+    const all = listStandIns((key) => { const i = at.get(key); return i === undefined ? undefined : table.value[i]; }, markov.expectedCost, plainCost);
+    // One the plan would stop on at once is worth exactly what a miss sells for: buying it to sell it again.
+    return missSells > 0 ? all.filter((s) => s.worth > missSells * (1 + 1e-6)) : all;
+  }, [markov, plainCost, missSells]);
   // Keyed on the numbers, not the arrays rebuilt every render: a plan is a million draws.
   const runPlan = React.useMemo(() => {
     const replay = markov.replay;
@@ -223,14 +227,17 @@ export const TabletResult: React.FC<{
     return { plan: planRuns(costs, net, sale, own(replay.sales?.spentAt ?? replay.costPercentiles)), perCraft: sale - net };
   }, [sale, markov.replay, plainCost]);
   // Why the plan goes the way it does, in the terms a player weighs: the prices of the alternatives.
+  const startOverCost = missSells > 0
+    ? `${price(plainCost)}, less the ${price(missSells)} the missed one sells for`
+    : price(plainCost);
   const why: Record<NonNullable<typeof plan>['strategy'], string> = {
     fresh: `It starts a fresh tablet whenever a roll misses. At these prices that is cheaper than repairing a wrong roll with Chaos `
       + `Orbs: each costs ${price(orbPrices.chaos)} and swaps a random modifier — maybe one you wanted — so a wrong roll usually takes `
-      + `several to fix, while a new ${startOne} costs ${price(plainCost)}.`,
+      + `several to fix, while a new ${startOne} costs ${startOverCost}.`,
     chaos: `It keeps one tablet and rerolls it with Chaos Orbs. At these prices a Chaos Orb (${price(orbPrices.chaos)}) costs less than `
-      + `starting over on a new ${startOne} (${price(plainCost)}) and rolling it back up.`,
+      + `starting over on a new ${startOne} (${startOverCost}) and rolling it back up.`,
     mixed: `It mixes the two, taking whichever costs less from where the tablet stands: starting over on a new ${startOne} `
-      + `(${price(plainCost)}), or rerolling it with a Chaos Orb (${price(orbPrices.chaos)}).`,
+      + `(${startOverCost}), or rerolling it with a Chaos Orb (${price(orbPrices.chaos)}).`,
     direct: 'What you asked for is common enough that most crafts land it on the way up, '
       + 'without starting over or rerolling.',
   };
@@ -254,8 +261,9 @@ export const TabletResult: React.FC<{
               )}
               <Chip data-chip="includes" text="tablet included" tip="What the cost includes">
                 Following the plan below: the {startOne} you start from and the Exalts that fill it to four
-                modifiers included.
+                modifiers included.{missSells > 0 && ' What the missed tablets sell for is taken off.'}
               </Chip>
+              {missSells > 0 && <Chip data-chip="misses" tone="info" text={`misses sell ${formatIn(unit, missSells)}`} />}
               {assumed && (
                 <Chip data-chip="assumed-cost" tone="info" text="tablet price assumed" tip="About the assumed price">
                   The {startOne} is counted at {formatIn(unit, plainCost)}, which you did not type. Type what one costs
@@ -296,7 +304,7 @@ export const TabletResult: React.FC<{
         )}
       </section>
 
-      {cost !== undefined && <TabletMoves markov={markov} startName={startOne} fmt={(ex) => formatIn(unit, ex)} />}
+      {cost !== undefined && <TabletMoves markov={markov} startName={startOne} missSells={missSells} fmt={(ex) => formatIn(unit, ex)} />}
 
       {cost !== undefined && (
         <section className="space-y-3 rounded-lg border border-border bg-card p-4">
@@ -314,7 +322,7 @@ export const TabletResult: React.FC<{
                   </p>
                   <p>
                     Played out that way: {formatIn(unit, plainCost + markov.replay!.meanCost)} spent (the filling
-                    included), less what you sell.
+                    included{missSells > 0 && ', missed tablets taken off'}), less what you sell.
                   </p>
                 </InfoTip>
               </div>

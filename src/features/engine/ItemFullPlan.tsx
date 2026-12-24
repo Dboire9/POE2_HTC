@@ -14,6 +14,7 @@ import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import ItemOptions from './ItemOptions';
 import ModPicker from './ModPicker';
+import { PriceField } from './PriceField';
 import RuneHint from './RuneHint';
 import { FOCUS_RING, selectCls } from './ui';
 import type { ItemCraft } from './useItemCraft';
@@ -163,7 +164,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
     engine, rates, baseId, level, freeSlots, addSpare, modById, addTarget, addingTo, setAddingTo, spareBlock,
     targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target, spare, setSpare, computing,
-    progress, cancel, compute, blockedBy, tookMs, startedAt, capOf,
+    another, setAnother, progress, cancel, compute, blockedBy, tookMs, startedAt, capOf,
   } = it;
   const [picking, setPicking] = useState<Side | null>(null);
   const toggles = useRef<Partial<Record<Side, HTMLButtonElement | null>>>({});
@@ -269,6 +270,16 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
         />
       )}
 
+      <PriceField
+        id="item-another" label="Another like it costs" value={another} placeholder="can’t buy one" onChange={setAnother}
+        tip={<>
+          <p>
+            Type a price if you can buy more items like this one. The plan may then give this one up and start over on
+            the next, and take risks an only item never should: a reforge that can lock in the wrong modifier.
+          </p>
+          <p>Cheaper still can be a plain white base: compare with Plan from scratch.</p>
+        </>}
+      />
       <ItemOptions it={it} />
 
       <div className="space-y-2">

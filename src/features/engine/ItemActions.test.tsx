@@ -52,6 +52,9 @@ vi.mock('./PasteItem', () => ({
   ),
 }));
 
+// Stubbed for the same reason: what it shows is `ReforgeOdds.test.tsx`'s, on real data; here, that the tab has it.
+vi.mock('./ReforgeOdds', () => ({ default: ({ item }: { item: { baseId: string } }) => <p>Reforge odds for {item.baseId}</p> }));
+
 vi.mock('../../lib/engine', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/engine')>();
   return {
@@ -236,6 +239,56 @@ describe('ItemActions — full plan target', () => {
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     // Asynchronous now — the solve runs in a Worker. See the note in EngineLab.test.tsx.
     await waitFor(() => expect(mocks.optimizeItem).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('ItemActions — reforge odds', () => {
+  it('sit beside the odds of one orb, for the item on the page', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(screen.getByRole('button', { name: 'apply a test import' }));
+    await user.click(screen.getByRole('button', { name: /Odds of one orb/ }));
+    expect(await screen.findByText('Reforge odds for Staves')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Finish this item/ }));
+    expect(screen.queryByText(/Reforge odds/)).toBeNull();
+  });
+});
+
+describe('ItemActions — another item like it', () => {
+  const box = () => screen.getByRole('textbox', { name: /Another like it costs/ });
+  const computeButton = () => screen.getByRole('button', { name: /Find the cheapest craft/i });
+  /** What the solver was told a start over costs, solve by solve (a quick answer is solved again to play it out). */
+  const restarts = (): unknown[] => mocks.optimizeItemMarkov.mock.calls.map((c) => c[3].restartCost);
+
+  it('is left out when empty, and is what starting over costs once typed', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    addTargetMod('Normal Prefix');
+    await user.click(computeButton());
+    await waitFor(() => expect(restarts().length).toBeGreaterThan(0));
+    expect(new Set(restarts())).toEqual(new Set([undefined]));
+    await user.type(box(), '12,5');
+    mocks.optimizeItemMarkov.mockClear();
+    await user.click(computeButton());
+    await waitFor(() => expect(restarts().length).toBeGreaterThan(0));
+    expect(new Set(restarts())).toEqual(new Set([12.5]));
+  });
+
+  it('will not solve on a price it cannot read, and says so', async () => {
+    await loaded();
+    addTargetMod('Normal Prefix');
+    expect(computeButton()).toBeEnabled();
+    fireEvent.change(box(), { target: { value: 'cheap' } });
+    expect(computeButton()).toBeDisabled();
+    expect(screen.getByText(/“Another like it costs” is not a price/)).toBeInTheDocument();
+  });
+
+  it('forgets the price with the item it was for', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    fireEvent.change(box(), { target: { value: '40' } });
+    await user.click(screen.getByRole('button', { name: 'apply a test import' }));
+    expect(box()).toHaveValue('');
   });
 });
 
@@ -596,6 +649,12 @@ describe('ItemActions — how far along your item really is', () => {
     await waitFor(() => expect(panelHeading()).toBeInTheDocument());
     expect(screen.queryByText(/of this craft/i)).toBeNull();
     expect(screen.queryByText(/behind a clean start/i)).toBeNull();
+  });
+
+  it('says nothing for an item that can be bought again: it is worth its price at most', async () => {
+    await computeWith(withWorth({ expectedCost: 956, bareCost: 1000, restartCost: 12, nodes: [startNode(['FamA'])] }));
+    await waitFor(() => expect(panelHeading()).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: /How far along your item is/ })).toBeNull();
   });
 
   it('says nothing when the baseline is absent', async () => {

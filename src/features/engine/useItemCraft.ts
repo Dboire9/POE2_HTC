@@ -8,6 +8,7 @@ import {
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
 import { limitsFor, useEffort } from '../../lib/searchEffort';
+import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import { shareUrl, useField } from '../../lib/workspace';
 import { fitsOnMagic, nextSlotId, roomOnSide, slotsOf, whyNotAdd } from '../../lib/targetSlots';
 import { withSpare } from './FreeSlots';
@@ -67,6 +68,9 @@ export function useItemCraft() {
   const [spare, setSpare] = useField('item', 'spare');
   const [rareOnly, setRareOnly] = useField('item', 'rareOnly');
   const freeSlots = spare.prefixes + spare.suffixes;
+  // What another item like this one costs: typed, the plan may give this one up and buy the next.
+  const [another, setAnother] = useField('item', 'another');
+  const anotherCost = parsePrice(another);
   const [solved, setSolved] = useState<ItemRun | null>(null);
   const markovSpare = solved?.spare ?? NO_SPARE;
   const solvedFor = solved?.solvedFor ?? null;
@@ -139,6 +143,7 @@ export function useItemCraft() {
     // behind would carry a position from a craft the player has finished with.
     setSpare(NO_SPARE);
     setRareOnly(false);
+    setAnother('');
   };
 
   /**
@@ -316,7 +321,7 @@ export function useItemCraft() {
    */
   const blockedBy: string | null = target.length === 0
     ? 'Keep or add a modifier first.'
-    : null;
+    : unreadPrice(another) ? '“Another like it costs” is not a price.' : null;
   /**
    * Did the true-cost model actually answer? ONE predicate, because two things hang off it and they
    * must never disagree: the "No average cost" card renders when this is false, and the step
@@ -449,9 +454,10 @@ export function useItemCraft() {
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
     ...(freeSlots > 0 ? { spare } : {}),
     ...(canEndMagic && !rareOnly ? { magicCounts: true } : {}),
+    ...(anotherCost !== undefined ? { another: anotherCost } : {}),
   });
   const compute = () => {
-    if (!engine || target.length === 0) return;
+    if (!engine || blockedBy !== null) return;
     run({ req: requestNow(), spare, solvedFor: { baseId, targets: target } });
   };
   /**
@@ -482,7 +488,7 @@ export function useItemCraft() {
     itemMods, clearItem, fracturedIds, desecratedIds, heldTier, patchItemMod, toggleFractured,
     toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable, addModId, removeModId, setAddPick,
     setRemovePick, share,
-    target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
+    target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, another, setAnother, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,

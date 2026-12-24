@@ -7,14 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-24
+
+Four things players' videos asked for, game version 1.0.1, and odds that were wrong put right.
+
 ### Added
+
+- **"I can buy another one".** Under **I have an item**, type what **Another like it costs**. The plan may then give a bad
+  one up and start over on the next, and take a reforge an only item should never risk. Leave it empty if yours is the
+  only one.
+- **What a missed tablet sells for.** On **Tablets**, type what the cheap Rare ones go for. The cost counts it, and the plan
+  starts over sooner when that pays: a Ritual tablet with an extra reroll goes from about 275 to **156 chaos** if plain ones cost 6
+  chaos and misses sell for 3.
+- **Reforge odds.** Under **Odds of one orb**, tick the modifiers to mark with Forgemarks and see all that can come out, the
+  chance of what you want, and what it costs on average until every mark hits.
+- **Pasting an item reads the modifiers a rune adds** (Kolr's Hunt and the others), and ticks the rune for you. A fourth suffix
+  is no longer left off.
 
 - **The guide has its own address**, [poe2htc.com/guide](https://poe2htc.com/guide): send someone a link straight to it.
 - **Four short pages**: [what a craft costs](https://poe2htc.com/crafting-cost), [Desecration and
   omens](https://poe2htc.com/desecration), [Forgemarks](https://poe2htc.com/forgemarks) and [a first weapon without
   trading](https://poe2htc.com/first-weapon). Their examples open in the calculator with one click, and their orb
   prices follow the market.
-- **Videos that helped**, in the guide: the players whose videos led to a fix, with a link.
+- **Videos that helped**, in the guide: the players whose videos led to a fix or a new tool, with a link.
 
 ### Changed
 

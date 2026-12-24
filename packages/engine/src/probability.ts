@@ -512,35 +512,59 @@ export function greaterExaltProbability(
  *
  * What it reveals is fractured — `applyStep` (plan.ts) leaves it so; the odds do not depend on that.
  *
- * 0 for whatever the game or the rulings refuse: a base no Forgemark fits, an item that is not Rare, is
- * above the grade's item level (`FORGEMARK_MAX_LEVEL`) or already holds a fractured mod, a mark that is not on the
- * item, is named twice or is desecrated. A THROWAWAY can be marked: it leaves the item before the reveal, so its
- * unknown family never enters the draw.
+ * 0 for whatever the game or the rulings refuse (`forgemarkRefusal`). A THROWAWAY can be marked: it leaves the
+ * item before the reveal, so its unknown family never enters the draw.
  */
 export function forgemarkProbability(
   data: PatchData, item: ItemState, marks: readonly string[], targets: readonly DrawTarget[], opts: CurrencyOptions = {},
 ): number {
-  if (forgemarkMaterialFor(item.base.category) === undefined) return 0;
-  if (item.rarity !== 'rare' || item.level > FORGEMARK_MAX_LEVEL[opts.currencyTier ?? 'base']) return 0;
-  const placed = [...item.prefixes, ...item.suffixes];
-  if (placed.some((p) => p.fractured === true)) return 0;
-  if (marks.length === 0 || new Set(marks).size !== marks.length) return 0;
-  for (const id of marks) {
-    const p = placed.find((x) => x.modId === id);
-    if (!p) return 0;
-    if (p.throwaway === true) continue; // a placeholder: never desecrated, and its family leaves with it
-    if (p.desecrated === true || resolveMod(data, id).source === 'desecrated') return 0;
-  }
+  if (forgemarkRefusal(data, item, marks, opts.currencyTier) !== undefined) return 0;
   for (const t of targets) {
     const mod = data.mods.get(t.modId);
     if (!mod || mod.source !== 'normal') return 0;
   }
-  const marked = new Set(marks);
-  const keep = (arr: readonly PlacedMod[]): PlacedMod[] => arr.filter((p) => !marked.has(p.modId));
-  const revealedOnto: ItemState = { ...item, prefixes: keep(item.prefixes), suffixes: keep(item.suffixes) };
-  return multiDrawProbability(data, revealedOnto, targets, marks.length, {
+  return multiDrawProbability(data, revealedOnto(item, marks), targets, marks.length, {
     floor: FORGEMARK_FLOOR[opts.currencyTier ?? 'base'],
   });
+}
+
+/**
+ * Why the game refuses a mark, or `undefined` where it takes it. The item's own reasons come first, so they can
+ * be asked before anything is marked (an empty `marks` then answers `no-mark`).
+ */
+export type ForgemarkRefusal =
+  | 'material'    // no Forgemark fits this base
+  | 'rarity'      // not Rare
+  | 'fractured'   // already holds a fractured modifier
+  | 'item-level'  // above the grade's item level (`FORGEMARK_MAX_LEVEL`)
+  | 'no-mark'
+  | 'bad-mark'    // not on the item, or named twice
+  | 'desecrated';
+
+export function forgemarkRefusal(
+  data: PatchData, item: ItemState, marks: readonly string[], tier: CurrencyTier = 'base',
+): ForgemarkRefusal | undefined {
+  if (forgemarkMaterialFor(item.base.category) === undefined) return 'material';
+  if (item.rarity !== 'rare') return 'rarity';
+  const placed = [...item.prefixes, ...item.suffixes];
+  if (placed.some((p) => p.fractured === true)) return 'fractured';
+  if (item.level > FORGEMARK_MAX_LEVEL[tier]) return 'item-level';
+  if (marks.length === 0) return 'no-mark';
+  if (new Set(marks).size !== marks.length) return 'bad-mark';
+  for (const id of marks) {
+    const p = placed.find((x) => x.modId === id);
+    if (!p) return 'bad-mark';
+    if (p.throwaway === true) continue; // a placeholder: never desecrated, and its family leaves with it
+    if (p.desecrated === true || resolveMod(data, id).source === 'desecrated') return 'desecrated';
+  }
+  return undefined;
+}
+
+/** The item a reveal draws onto: the marked modifiers gone, so their families are back in the draw. */
+export function revealedOnto(item: ItemState, marks: readonly string[]): ItemState {
+  const marked = new Set(marks);
+  const keep = (arr: readonly PlacedMod[]): PlacedMod[] => arr.filter((p) => !marked.has(p.modId));
+  return { ...item, prefixes: keep(item.prefixes), suffixes: keep(item.suffixes) };
 }
 
 /** Essence omen: none (any mod removed), sinistral (prefix-only removal), dextral (suffix-only removal). */

@@ -441,3 +441,40 @@ describe('replayPolicy — Desecrations, the Omen of Light and a Perfect Essence
   });
 });
 
+
+describe('replayPolicy — a missed tablet that sells', () => {
+  /**
+   * One Transmute lands T (wanted) or W (same family) half the time each, and nothing else is priced, so a W
+   * is started over. A fresh base is 10, a miss fetches 4: the solve starts over at 6, V = 1 + (6 + V) / 2 = 8.
+   * A set holding W sold at its own price was not sold as a miss too, so its replacement costs the whole 10:
+   * selling beats the start over exactly above 4.
+   */
+  const base = baseOf(['T', 'W'], []);
+  const data = dataOf(base, [mod('T', 'prefix', [['t', 1]]), { ...mod('W', 'prefix', [['w', 1]]), family: 'T' }]);
+  const prices: Prices = { currency: { transmute: 1 }, omens: {} };
+  const solve = (sell: number) => {
+    const r = markovFromItem(data, prices, whiteItem(base, 100), [{ modId: 'T' }], {
+      restartCost: 6, magicCounts: true, tolerance: 1e-12, replay: { runs: 20_000, seed: 3, watch: [['W']], sell: [sell], replaceCost: 10 },
+    });
+    expect(r.expectedCost).toBeCloseTo(8, 9);
+    return played(r.replay);
+  };
+
+  it('charges a sold set the whole replacement, and a miss the replacement less what it fetched', () => {
+    const rp = solve(5);
+    const sold = rp.movesPerCraft['sell']!;
+    const missed = rp.movesPerCraft['restart'] ?? 0;
+    expect(sold).toBeGreaterThan(0.9);
+    expect(missed).toBe(0);
+    expect(rp.meanCost).toBeCloseTo(rp.movesPerCraft['transmute']! * 1 + missed * 6 + sold * 10, 9);
+    // By hand: one sale a craft on average, so 2 Transmutes + 10 = 12 spent, 5 back.
+    expect(Math.abs(rp.meanCost - 12)).toBeLessThan(4 * rp.stdErr);
+    expect(rp.sales!.revenue).toBeCloseTo(sold * 5, 9);
+  });
+
+  it('keeps it as a miss when the set sells for less than a miss fetches', () => {
+    const rp = solve(3);
+    expect(rp.movesPerCraft['sell']).toBeUndefined();
+    expect(rp.meanCost).toBeCloseTo(rp.movesPerCraft['transmute']! * 1 + rp.movesPerCraft['restart']! * 6, 9);
+  });
+});

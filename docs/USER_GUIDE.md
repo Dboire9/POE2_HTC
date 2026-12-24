@@ -36,6 +36,7 @@ Short pages on one subject: [what a craft costs](https://poe2htc.com/crafting-co
 - [I have an item](#i-have-an-item)
   - [Finish this item](#finish-this-item)
   - [Odds of one orb](#odds-of-one-orb)
+  - [Reforge odds](#reforge-odds)
 - [Search effort](#search-effort)
 - [Currency I don't have](#currency-i-dont-have)
 - [Sharing a workspace](#sharing-a-workspace)
@@ -483,6 +484,7 @@ open on the page.
 1. **Your item.** In game, hover the item and press **Ctrl+Alt+C** (it includes tiers), then paste it.
    Or set its base, item level and rarity under **Or build it by hand**, and add its modifiers with **+ Prefix**
    and **+ Suffix**. Its modifiers show as rows, each with an **✕**. Pasting again swaps the item.
+   A modifier from a rune's pool is marked **from** that rune, and the rune is ticked for you.
 2. **Check each tier.** Each row has a list showing the tier your item is rolled at. A modifier at or above the
    tier you ask for is **kept**; one below it has to come off and be rerolled.
 3. **Mark fractured and desecrated modifiers** under a row's **⋯**, because they change what your orbs may
@@ -510,6 +512,11 @@ Under **What it should become**, say what the item should end up as:
   has to be rolled again and what has to be added.
 - Anything on your item that you did not ask for is unwanted and gets removed, unless a free place may keep it.
 
+**Another like it costs** (optional): type a price if you can buy more items like this one. The plan may then give yours
+up and buy the next where that is cheaper than fixing it, and it may take a reforge that can lock in the wrong modifier.
+The average cost counts every item it buys, not the one you hold. Leave it empty if yours is the only one. A plain white
+base can be cheaper still: compare with **Plan from scratch**.
+
 **Options** holds Search effort, **Must end as a Rare** (for a Magic item whose target fits on a Magic item),
 runes, currency you don't have, **Copy link** and **Reset**.
 
@@ -518,7 +525,7 @@ Craft along, the steps, then **More about this craft**, which here holds:
 
 - **What to buy instead**: a trade search for the finished item, and **What to look for when you buy one**: the
   best modifiers to already have on a bare base, and what finishing costs from there. Unlike **Buy a head
-  start**, you keep the item, so the plan never starts over.
+  start**, you keep the item, so the plan starts over only if you said what another like it costs.
 - **How far along your item is**: **Your item has done N% of this craft**, measured in **currency, not in modifier
   count**. Holding four of six modifiers is not 67% of the work, because the last is by far the hardest: on one
   measured Wand craft, four of six came to **4.4%**, and the last one was 53% of the cost. When your item is
@@ -617,6 +624,15 @@ all — the row says that instead of disappearing.
 This is a per-orb number, not a plan. How many orbs it takes depends on what you do after a miss: that is
 **Finish this item**. A currency that can't apply stays listed, last, with the reason.
 
+### Reforge odds
+
+Under **Odds of one orb**, open **Reforge odds** to see what Forgemarks can bring out. Tick the modifiers to mark and pick the grade:
+the list shows everything that can come out, with its chance. Then tick what you want, with a worst tier if it matters, to
+get the chance that every mark lands on one of them, and that at least one does.
+
+Type what a base like yours costs to get the average spend until every mark hits: one base and its marks, divided by that
+chance. An item is reforged once. What comes out is locked, so a miss means another base.
+
 ---
 
 ## Search effort
@@ -687,6 +703,11 @@ poe.ninja, so that price is yours to type; **Find a plain one on trade**, beside
 Normal tablets of that kind (10 uses left, instant buyout). Until you type one, 1 is filled in and marked
 **assumed**.
 
+**A missed tablet sells for** (optional): what a tablet the plan gives up on brings back, sold as it is. Type what the
+cheapest Rare ones go for; **Find cheap Rare ones on trade** opens them. The plan then starts over sooner where that pays,
+and the cost has the money taken off. One price stands for every miss, Magic or Rare, and never counts for more than a
+fresh tablet costs.
+
 The answer is the **average cost** of crafting yours. A tablet is always run with all four modifiers, so the
 cost is for a full one: whatever lands beside the modifiers you picked is fine and never annulled, and any slot
 still empty at the end is filled with an Exalt, which the cost includes. Plans never use an Annulment Orb on a
@@ -697,8 +718,8 @@ played out.
 
 Under the cost, **What to do with each tablet** gives the plan's next move for every tablet a roll can leave
 you holding, the ones that went wrong included: what you hold, the orb, and why (what it aims for and what is
-still to spend). *Stop, start a new plain tablet* means the plan counts the one you hold at nothing; you can
-still run or sell it. The first six show; **Show all** opens the rest.
+still to spend). *Stop, start a new plain tablet* means the plan counts the one you hold at nothing, or at what you said
+a missed one sells for; you can still run or sell it. The first six show; **Show all** opens the rest.
 
 Prices are shown in **chaos** unless you switch it (**Options**, **Show prices in**: ex, chaos or div), and the
 tab remembers your pick. Every price box has a unit menu: type the price as the listing shows it and the tab
@@ -834,11 +855,14 @@ a warning; a boss-omened one is count-uniform, ignores weights entirely, and sta
 
 ### Videos that helped
 
-Checking a player's video against the app is one of the best ways to find what the app gets wrong. These led to a fix:
+Checking a player's video against the app is one of the best ways to find what the app gets wrong. These led to a fix or a new tool:
 
 - **[xthefarmerx](https://www.youtube.com/@XTheFarmerX_POE2)**, two videos. One showed that Greater and Perfect orbs
   gave odds that were too good. The other, on gloves with +2 to Level of all Projectile Skills, showed that modifiers
   from a rune were read at their worst tier and all counted as equally likely.
+- **[Vascor](https://www.youtube.com/@vasc0r)**, on tablets: what a missed tablet sells for changes how you should craft them.
+- **[CaptainLance9](https://www.youtube.com/@CaptainLance9)** and **[SaVeQ](https://www.youtube.com/@saveqm)**, on
+  reforging one bought item after another: that is now "Another like it costs", and **Reforge odds**.
 
 Know a video that does something the app can't? Send it on [Discord](https://discord.gg/RvxCWyFF3D).
 
@@ -1003,7 +1027,7 @@ reading, not yet confirmed in game:
   [the essence cycle](#the-essence-cycle).
 - **A bad reveal.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
   remove it. From a white base the plan simply starts over. On an item you hold, the app never offers a
-  reveal that risks it.
+  reveal that risks it, unless you said what another like it costs.
 - **Step routes for an item you hold.** A route can include one Forgemark step that marks one or two
   unwanted modifiers and aims each reveal at a modifier you still need.
 - **Step routes from a white base** don't use Forgemarks: on the crafts we measured they never made one cheaper.

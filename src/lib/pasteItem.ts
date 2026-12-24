@@ -11,6 +11,8 @@ import type { ResolvedLine } from '../../packages/engine/src/resolveMods.ts';
 import { baseNameIndex, findBaseInName } from '../../packages/engine/src/baseLookup.ts';
 import { resolveMod } from '../../packages/engine/src/pool.ts';
 import { tierDisplay } from '../../packages/engine/src/tierFit.ts';
+import { limitsWithRunes, runesFor } from '../../packages/engine/src/runes.ts';
+import type { ItemBase, ItemLimits } from '../../packages/engine/src/types.ts';
 import type { ItemModInput } from './engineTypes.ts';
 
 /**
@@ -63,6 +65,9 @@ export interface PasteRow {
   readonly side: 'prefix' | 'suffix' | undefined;
   readonly fractured: boolean;
   readonly desecrated: boolean;
+  readonly crafted: boolean;
+  /** The rune whose pool `modId` is from. Unset for an ordinary modifier. */
+  readonly rune: string | undefined;
   /** Set when these lines also read as one modifier per line — the grouping is a question. */
   readonly canSplit: boolean;
   /** The roll is above anything the mod can produce, so it was Sanctified and reads as the best
@@ -84,6 +89,11 @@ export interface PasteReading {
   /** Runes, implicits and enchants. Listed rather than dropped, so the player can see they were read
    *  and understood — they are simply not craftable, so they are not part of the item we plan on. */
   readonly skipped: readonly { readonly kind: ModKind; readonly lines: readonly string[] }[];
+  /** The runes the item needs: those its text names, those a read modifier comes from, and those its count of
+   *  modifiers takes. */
+  readonly runes: readonly string[];
+  /** What the item can hold with `runes` socketed. */
+  readonly limits: ItemLimits;
   /** Why this paste cannot be used as it stands. Empty means it can. */
   readonly problems: readonly string[];
 }
@@ -134,9 +144,41 @@ function toRow(
     side: modId === undefined ? undefined : resolveMod(data, modId).type,
     fractured: from.some((m) => m.fractured),
     desecrated: from.some((m) => m.desecrated),
+    crafted: from.some((m) => m.crafted),
+    rune: modId === undefined ? undefined : resolveMod(data, modId).rune,
     canSplit: line.alternative !== undefined,
     sanctified: line.sanctified,
   };
+}
+
+/**
+ * The runes a paste's `(rune)` lines name. A socketed rune prints its effect, not its name: these three effects are
+ * the game data's own wording (see `runes.ts`). No copied item with one of them was at hand to check the line.
+ */
+function namedRunes(base: ItemBase, lines: readonly string[]): string[] {
+  return runesFor(base).filter(({ effect }) => lines.some((line) => (
+    effect.kind === 'pool' ? new RegExp(`can roll ${effect.tag} modifiers`, 'i').test(line)
+      : effect.kind === 'suffix' ? /\+\d suffix modifiers? allowed/i.test(line)
+        : effect.kind === 'crafted' && /additional crafted modifier/i.test(line)
+  ))).map((r) => r.id);
+}
+
+/**
+ * The runes the item read needs, so the planners know its pools and hold what it holds. An item keeps what a rune
+ * allowed after the rune is swapped out, so one holding more than its limits needs that rune whether or not it shows.
+ */
+function runesNeeded(base: ItemBase, rows: readonly PasteRow[], named: readonly string[]): string[] {
+  const settled = rows.filter(isSettled);
+  const runes = new Set(named);
+  for (const r of settled) if (r.rune !== undefined) runes.add(r.rune);
+  const held = { suffix: settled.filter((r) => r.side === 'suffix').length, crafted: settled.filter((r) => r.crafted).length };
+  for (const { id, effect } of runesFor(base)) {
+    const limits = limitsWithRunes(base.category, [...runes], base.limits);
+    if ((effect.kind === 'suffix' && held.suffix > limits.suffixes) || (effect.kind === 'crafted' && held.crafted > limits.crafted)) {
+      runes.add(id);
+    }
+  }
+  return [...runes];
 }
 
 /**
@@ -179,14 +221,18 @@ export function readPastedItem(
 
   const rows: PasteRow[] = [];
   const unresolved: string[] = [];
+  const named = base ? namedRunes(base, parsed.mods.filter((m) => m.kind === 'rune').flatMap((m) => m.lines)) : [];
   if (base) {
     const crafted = new Set(explicit.filter((m) => m.crafted).flatMap((m) => m.lines));
-    const opts = { crafted, ...(parsed.itemLevel === undefined ? {} : { level: parsed.itemLevel }) };
+    const opts = { crafted, runes: named, ...(parsed.itemLevel === undefined ? {} : { level: parsed.itemLevel }) };
     if (parsed.advanced) {
       // The braces already say which lines belong together, so each modifier is its own question and
       // the grouping never is.
       for (const mod of explicit) {
-        const r = resolveMods(data, base, mod.lines, { ...opts, ...(mod.side ? { side: mod.side } : {}) });
+        const r = resolveMods(data, base, mod.lines, {
+          ...opts, grouped: true,
+          ...(mod.side ? { side: mod.side } : {}), ...(mod.tierName ? { tierName: mod.tierName } : {}),
+        });
         for (const line of r.resolved) rows.push(toRow(data, line, [mod], choices));
         for (const u of r.unresolved) unresolved.push(u.line);
       }
@@ -206,6 +252,8 @@ export function readPastedItem(
     }
   }
 
+  const runes = base ? runesNeeded(base, rows, named) : [];
+
   return {
     baseName,
     baseId: base?.id,
@@ -216,6 +264,8 @@ export function readPastedItem(
     rows,
     unresolved,
     skipped,
+    runes,
+    limits: limitsWithRunes(base?.category ?? '', runes, base?.limits),
     problems,
   };
 }
@@ -231,7 +281,7 @@ export const isSettled = (r: PasteRow): boolean => r.modId !== undefined && r.ti
  * yet to answer — and refusing the whole paste over it would hide the four they could have fixed.
  */
 export function itemModsFrom(
-  reading: PasteReading, cap = 3,
+  reading: PasteReading, cap?: number,
 ): { prefixes: ItemModInput[]; suffixes: ItemModInput[]; dropped: number } {
   const prefixes: ItemModInput[] = [];
   const suffixes: ItemModInput[] = [];
@@ -239,7 +289,7 @@ export function itemModsFrom(
   for (const r of reading.rows) {
     if (!isSettled(r)) continue;
     const into = r.side === 'prefix' ? prefixes : suffixes;
-    if (into.length >= cap) { dropped++; continue; }
+    if (into.length >= (cap ?? (r.side === 'prefix' ? reading.limits.prefixes : reading.limits.suffixes))) { dropped++; continue; }
     into.push({
       modId: r.modId!,
       tierDisplay: r.tierDisplay!,

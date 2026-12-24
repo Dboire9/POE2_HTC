@@ -6,6 +6,7 @@ import { Spinner } from '../../components/ui/spinner';
 import { Workbench } from '../../components/ui/workbench';
 import QuickCurrencyCheck from './QuickCurrencyCheck';
 import QuickPick from './QuickPick';
+import ReforgeOdds from './ReforgeOdds';
 import YourItemCard from './YourItemCard';
 import ItemFullPlan from './ItemFullPlan';
 import ItemResults from './ItemResults';
@@ -55,6 +56,7 @@ const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
       </>}
       answer={<>
         {!finish && <QuickCurrencyCheck engine={engine} item={item} addModId={it.addModId} removeModId={it.removeModId} rates={rates} />}
+        {!finish && <ReforgeOdds engine={engine} item={item} rates={rates} />}
         {finish && !answered && !it.computing && (
           <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
             The cost, the first orb and every step will show here.

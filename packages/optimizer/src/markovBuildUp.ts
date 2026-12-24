@@ -36,6 +36,17 @@ import { markovFromItem, type MarkovOptions, type MarkovResult, type RouteTable 
  */
 export const BUILD_UP_MIN_GROUPS = 4;
 
+/**
+ * The same for a craft that starts from an item the player can buy AGAIN (2026-12-24). Its phase A asks what the
+ * craft costs if that very item may never be thrown away — a harder question than the one asked, and
+ * one that ran out of the clock: an Amulet with three good suffixes, wanting Spirit, gave no number in
+ * 34 s and settles in 5 to 12 s built up. So these are built up from the first pair, and the first
+ * levels start from the guessed policy (`heuristicSeed`), since nothing smaller has settled yet.
+ */
+export const BUILD_UP_MIN_GROUPS_BOUGHT = 2;
+
+const isBought = (start: ItemState): boolean => start.prefixes.length + start.suffixes.length > 0;
+
 export interface BuildUpOptions {
   /**
    * The clock the smaller crafts share, apart from the full craft's. Default: a quarter of
@@ -75,8 +86,7 @@ function buildsUp(start: ItemState, groups: number, opts: MarkovOptions): boolea
     && opts.solver === 'policy' && opts.iterativeEval !== true
     // A seed already given is the caller's: the Tablets tab passes its own guess.
     && opts.seedFrom === undefined && opts.heuristicSeed !== true
-    && start.prefixes.length + start.suffixes.length === 0
-    && groups >= BUILD_UP_MIN_GROUPS;
+    && groups >= (isBought(start) ? BUILD_UP_MIN_GROUPS_BOUGHT : BUILD_UP_MIN_GROUPS);
 }
 
 /**
@@ -106,7 +116,7 @@ export function markovBuiltUp(
       ...same,
       keepRoutes: true,
       ...(left === undefined ? {} : { maxMillis: left }),
-      ...(seed ? { seedFrom: seed } : {}),
+      ...(seed ? { seedFrom: seed } : isBought(start) ? { heuristicSeed: true } : {}),
     });
     smaller.onLevel?.(++done, of);
     return r;

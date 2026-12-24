@@ -303,3 +303,58 @@ test('a newer live price sheet prices the craft, and an unreachable one leaves t
   expect(await solved((route) => route.fulfill({ json: live }), 'under an hour ago')).not.toBe(shipped);
   expect(await solved((route) => route.abort())).toBe(shipped);
 });
+
+/** Gloves with a modifier only a rune's pool holds (Kolr's Hunt), and an ordinary one. */
+const RUNE_GLOVES = [
+  'Item Class: Gloves', 'Rarity: Rare', 'Grim Grip', 'Suede Bracers', '--------', 'Item Level: 81', '--------',
+  '+2 to Level of all Projectile Skills', '+30 to Dexterity',
+].join('\n');
+
+test('reforge odds, on a phone: a pasted rune modifier is named, a mark shows what can come out and what it costs', async ({ page }) => {
+  const errors = watchForErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'I have an item' }).click();
+  const box = page.getByLabel('Paste your item’s text from the game');
+  await expect(box).toBeVisible({ timeout: 60_000 });
+  await box.fill(RUNE_GLOVES);
+  await expect(page.getByText('from Kolr’s Hunt')).toBeVisible();
+  await page.getByRole('button', { name: 'Use this item' }).click();
+
+  await page.getByRole('button', { name: 'Odds of one orb' }).click();
+  await page.getByRole('button', { name: /^Reforge odds/ }).click();
+  await page.getByRole('group', { name: 'Mark' }).getByRole('checkbox').first().check();
+  await expect(page.getByRole('heading', { name: 'What can come out' })).toBeVisible();
+  await page.getByRole('group', { name: 'Prefixes' }).getByRole('checkbox').first().check();
+  await expect(page.getByText(/^The mark lands on what you want/)).toBeVisible();
+  await page.getByRole('textbox', { name: /A base like this costs/ }).fill('5');
+  await expect(page.getByText(/until one hits/)).toBeVisible();
+  expect(await sideways(page), 'the reforge odds').toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test('another item like it can be bought: the plan counts its price, and an unreadable one holds the button', async ({ page }) => {
+  await pasteRing(page, LIGHT_RING.replaceAll(' (fractured)', ''));
+  await page.getByRole('button', { name: 'Keep all' }).click();
+  await addCold(page, /^Prefix \d of \d$/);
+  const go = page.getByRole('button', { name: 'Find the cheapest craft' });
+  const another = page.getByRole('textbox', { name: 'Another like it costs' });
+  await another.fill('cheap');
+  await expect(go).toBeDisabled();
+  await another.fill('30');
+  await go.click();
+  await expect(page.getByText('another costs 30 ex')).toBeVisible({ timeout: 60_000 });
+});
+
+test('a missed tablet’s price is counted, never above what a plain one costs', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^Tablets/ }).click();
+  await page.getByRole('button', { name: /^Add / }).first().click();
+  await page.getByRole('textbox', { name: /plain tablet/i }).fill('6');
+  const miss = page.getByRole('textbox', { name: 'A missed tablet sells for' });
+  await miss.fill('9');
+  await expect(page.getByText(/^counted as 6/)).toBeVisible();
+  await miss.fill('3');
+  await page.getByRole('button', { name: 'Find the cheapest craft' }).click();
+  await expect(page.getByText(/^misses sell 3/)).toBeVisible({ timeout: 60_000 });
+});

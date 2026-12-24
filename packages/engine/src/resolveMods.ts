@@ -3,7 +3,7 @@ import { resolveMod } from './pool.ts';
 import { isEssenceMod } from './probability.ts';
 // The tier half is shared with `statLookup`, which finds the same mods a different way. One copy, so
 // the two can never disagree about which tier a roll came from.
-import { tierFit, type TierFit } from './tierFit.ts';
+import { fitsTier, gameTierName, tierFit, type TierFit } from './tierFit.ts';
 
 /**
  * "Which mod is this line?" — the printed text on an item -> a mod id and tier in the pools.
@@ -23,6 +23,9 @@ import { tierFit, type TierFit } from './tierFit.ts';
  * candidate and `modId` is set only when one survives. A caller that silently took the first would
  * plan against the wrong tier weights, and the numbers it printed would be wrong in a way nothing
  * on screen could reveal.
+ *
+ * RUNE POOLS ARE READ ONLY WHEN ASKED (`opts.runes`): the modifiers a "Can roll <X> modifiers" rune adds are
+ * ordinary modifiers to the craft, so a line no ordinary modifier explains may be one of theirs.
  *
  * IT RESOLVES ONLY WHAT THE POOLS CONTAIN. Runes, enchants and corruption implicits are not craftable
  * and are not in any pool, so they land in `unresolved` — which is the correct answer for them, not a
@@ -118,6 +121,16 @@ export interface ResolveOptions {
    * is what tells an Essence's modifier from its rolled twin, which prints the same words and numbers.
    */
   readonly crafted?: ReadonlySet<string>;
+  /**
+   * Set to also read the modifiers of the runes that fit the base (`base.pools.rune`). The ids are the runes the
+   * item's text names, which are tried before the others; pass `[]` when it names none. Which rune a reading
+   * needs is its mod's `rune`. An ordinary modifier wins wherever the text allows both.
+   */
+  readonly runes?: readonly string[];
+  /** The text of an advanced paste: its tier's name, as the game prints it. */
+  readonly tierName?: string;
+  /** `lines` are one modifier's, as an advanced paste's braces say, so they are not read one by one. */
+  readonly grouped?: boolean;
 }
 
 /**
@@ -275,16 +288,60 @@ export function resolveMods(
   data: PatchData, base: ItemBase, lines: readonly string[], opts: ResolveOptions = {},
 ): ResolveResult {
   const byId = (id: string) => resolveMod(data, id);
-  const cands: Candidate[] = poolMods(base).map((id) => {
+  const candidate = (id: string): Candidate => {
     const mod = byId(id);
     return { mod, re: compile(mod.text ?? ''), lines: linesOf(mod) };
-  });
+  };
+  const cands: readonly Candidate[] = poolMods(base).map(candidate);
   const rows = lines.map((l) => l.trim()).filter((l) => l.length > 0);
 
-  /** Whether `mod` agrees with what the text says outright: its side, and the `(crafted)` mark. */
+  const runeCands = opts.runes === undefined ? []
+    : Object.values(base.pools.rune ?? {}).flatMap((p) => [...p.prefixes, ...p.suffixes]).map(candidate);
+  const named = new Set(opts.runes);
+  const namedCands = runeCands.filter((c) => named.has(c.mod.rune!));
+
+  /** Whether `mod` agrees with what the text says outright: its side, the `(crafted)` mark, its tier's name. */
   const said = (mod: Mod, window: readonly string[]): boolean =>
     (opts.side === undefined || mod.type === opts.side)
     && (!window.every((l) => opts.crafted?.has(l)) || isEssenceMod(mod));
+
+  /** A reading whose tiers really roll these numbers: nothing has to be Sanctified or misread. Not `tierFit`, which
+   *  gives a single-tier mod its tier whatever the number. */
+  const isPlain = (row: ResolvedLine): boolean => row.modIds.some((id) => byId(id).tiers
+    .some((t) => (opts.level === undefined || t.ilvl <= opts.level) && fitsTier(t, row.values)));
+
+  /** Whether the tier name an advanced paste states is one of the reading's. */
+  const hasTierName = (row: ResolvedLine): boolean => row.modIds.some((id) => byId(id).tiers
+    .some((t) => gameTierName(t.name) === opts.tierName));
+
+  const readOrdinary = (window: readonly string[]): ResolvedLine | undefined =>
+    one(cands.filter((c) => said(c.mod, window)), window, opts.level, byId) ?? one(cands, window, opts.level, byId);
+
+  const readRune = (window: readonly string[], keep: (c: Candidate) => boolean): ResolvedLine | undefined =>
+    one(namedCands.filter(keep), window, opts.level, byId) ?? one(runeCands.filter(keep), window, opts.level, byId);
+
+  /**
+   * One window, ordinary modifiers before a rune's, unless the text settles it for the rune: by its side, mark or
+   * tier name, or by a roll no ordinary modifier can reach without being Sanctified.
+   */
+  const read = (window: readonly string[]): ResolvedLine | undefined => {
+    const ordinarySaid = one(cands.filter((c) => said(c.mod, window)), window, opts.level, byId);
+    // A rune's two-line modifier is not read where each line is an ordinary one by itself, unless the braces say
+    // the two are one.
+    const noRune = runeCands.length === 0 || (window.length > 1 && !opts.grouped && window.every((l) => {
+      const alone = readOrdinary([l]);
+      return alone !== undefined && isPlain(alone);
+    }));
+    if (noRune) return ordinarySaid ?? one(cands, window, opts.level, byId);
+    const runeSaid = readRune(window, (c) => said(c.mod, window));
+    const runePlain = runeSaid !== undefined && isPlain(runeSaid);
+    if (ordinarySaid && isPlain(ordinarySaid)
+      && !(runePlain && opts.tierName !== undefined && !hasTierName(ordinarySaid) && hasTierName(runeSaid))) {
+      return ordinarySaid;
+    }
+    if (runePlain) return runeSaid;
+    return ordinarySaid ?? runeSaid ?? one(cands, window, opts.level, byId) ?? readRune(window, () => true);
+  };
 
   const resolved: ResolvedLine[] = [];
   const unresolved: UnresolvedLine[] = [];
@@ -294,12 +351,11 @@ export function resolveMods(
     // line plus a stray.
     for (let n = Math.min(MAX_WINDOW, rows.length - i); n >= 1 && taken === 0; n--) {
       const window = rows.slice(i, i + n);
-      const row = one(cands.filter((c) => said(c.mod, window)), window, opts.level, byId) ?? one(cands, window, opts.level, byId);
+      const row = read(window);
       if (!row) continue;
       // Does the split reading work too? Only then is the grouping a real question, and the caller
       // has to be told rather than handed the longer match as though it were the only one.
-      const split = n > 1 ? row.lines.map((l) => one(cands.filter((c) => said(c.mod, [l])), [l], opts.level, byId)
-        ?? one(cands, [l], opts.level, byId)) : [];
+      const split = n > 1 ? row.lines.map((l) => read([l])) : [];
       const alternative = split.length > 1 && split.every((x) => x !== undefined) ? split : undefined;
       resolved.push(alternative ? { ...row, alternative } : row);
       taken = n;

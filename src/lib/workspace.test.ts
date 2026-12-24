@@ -33,6 +33,7 @@ const filled = (): Workspace => ({
     subMode: 'plan',
     target: [{ modId: P[2]!, tierDisplay: 1 }],
     runes: ['serles-triumph'],
+    another: '120',
     spare: { prefixes: 0, suffixes: 0 }, rareOnly: true,
   },
 });
@@ -270,6 +271,21 @@ describe('URL codec — a link that decodes cleanly must not smuggle a wrong TYP
     expect(out).not.toBeNull();
     expect(out!.workspace.lab.baseCost).toBe('');
     expect(() => out!.workspace.lab.baseCost.trim()).not.toThrow();
+  });
+
+  it.each([[7], [{}], [[]], [true]])('holds the price of another item to a string when the link carries %j', (an) => {
+    const out = decodeWorkspace(link({
+      v: 1, m: 'i', l: { b: 'Wands', lv: 79, t: [], f: [], p: [], bg: '', bc: '' }, i: { b: 'Wands', an },
+    }), data);
+    expect(out).not.toBeNull();
+    expect(out!.workspace.item.baseId).toBe('Wands');
+    expect(out!.workspace.item.another).toBe('');
+  });
+
+  it('writes the price of another item only when there is one, so older links read the same', () => {
+    const f = filled();
+    expect(wireOf(encodeWorkspace(f)).i).toHaveProperty('an', '120');
+    expect(wireOf(encodeWorkspace({ ...f, item: { ...f.item, another: '' } })).i).not.toHaveProperty('an');
   });
 
   // The quieter failure of the two: a tier reaches `n - tierDisplay` in engineMap, and NaN passes

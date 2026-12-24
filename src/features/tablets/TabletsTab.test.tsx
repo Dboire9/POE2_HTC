@@ -884,3 +884,72 @@ describe('the Tablets tab — the answer beside the choices', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(9);
   });
 });
+
+describe('the Tablets tab — a missed tablet that sells', () => {
+  const pick = async (user: User) => {
+    await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/ }));
+    await costLine();
+  };
+  const box = () => screen.getByRole('textbox', { name: 'A missed tablet sells for' });
+  const asked = () => vi.mocked(solve).mock.calls.at(-1)![0] as { missSells?: number };
+  const stale = () => screen.queryByText('for your previous choices');
+  const price = async (user: User, text: string) => { await user.clear(box()); if (text) await user.type(box(), text); };
+
+  it('asks for nothing while the box is empty, and marks the answer old once a miss price is typed', async () => {
+    const user = await open();
+    await pick(user);
+    expect(asked()).not.toHaveProperty('missSells');
+    expect(screen.queryByText(/misses sell/)).toBeNull();
+    await price(user, '0.5');
+    expect(stale()).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+    await waitFor(() => expect(asked().missSells).toBe(0.5));
+    await waitFor(() => expect(stale()).toBeNull());
+    expect(screen.getByText('misses sell 0.5 ex')).toBeInTheDocument();
+    await price(user, '');
+    expect(stale()).toBeInTheDocument();
+  });
+
+  it('counts a miss dearer than a fresh tablet as one, and says so', async () => {
+    const user = await open();
+    await price(user, '7');
+    expect(screen.getByText('counted as 1 ex')).toBeInTheDocument();
+    await pick(user);
+    expect(asked().missSells).toBe(1);
+  });
+
+  it('will not run on a miss price that is not a number', async () => {
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: /Add .*increased Gold found in Map/ }));
+    await price(user, 'abc');
+    expect(screen.getByRole('button', { name: /Find the cheapest craft/ })).toBeDisabled();
+  });
+
+  it('keeps the solved miss price when a watch price recounts the craft', async () => {
+    vi.mocked(watchList).mockReturnValue([{ tier: 'good', mods: [{ id: 'Tablets/MapAdditionalModifier' }] }]);
+    const user = await open();
+    await price(user, '0.5');
+    await pick(user);
+    await price(user, '0.8');
+    await landing(user);
+    await user.type(screen.getByRole('textbox', { name: /Price of a Ritual Tablet with .*additional random Modifier/ }), '9');
+    await user.tab();
+    await waitFor(() => expect(solve).toHaveBeenCalledTimes(2));
+    expect(asked().missSells).toBe(0.5);
+  });
+
+  it('shows what the misses brought back in the breakdown, and says so where the plan stops on one', async () => {
+    const costPercentiles = Array.from({ length: 101 }, (_, p) => p * 10);
+    solved(markov({ replay: { runs: 1_000, seen: [], meanCost: 500, stdErr: 5, costPercentiles,
+      spendByMove: [], movesPerCraft: { restart: 4, transmute: 20 } } }));
+    const user = await open();
+    await price(user, '0.5');
+    await pick(user);
+    await user.type(await screen.findByRole('textbox', { name: /Price of a Ritual Tablet with .*Gold/ }), '800');
+    await user.tab();
+    await money(user);
+    await user.click(await screen.findByText('How is this worked out?'));
+    expect(screen.getByText('How is this worked out?').closest('details')!.textContent).toContain('Sold back: missed plain tablets4−0.5 ex−2 ex');
+  });
+});

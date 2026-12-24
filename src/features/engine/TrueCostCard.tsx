@@ -12,6 +12,7 @@ import RouteSteps, { movesUnit, NextMove } from './RouteSteps';
 import CraftAlong from './CraftAlong';
 import CostSpread, { type PlayOut } from './CostSpread';
 import FoundUses from './FoundUses';
+import { HeldItem } from './heldItem';
 import PriceBasisNote, { alsoAssumedLine } from './PriceBasisNote';
 import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
 import { InfoTip } from '../../components/ui/info-tip';
@@ -66,6 +67,8 @@ const TrueCostCard: React.FC<{
   aboveFolds?: React.ReactNode;
   /** What each currency costs (`PlanPrices`): the last fold, under all three answers. */
   priceList?: React.ReactNode;
+  /** The craft starts from the player's own item: `restartCost` is then what ANOTHER one costs, not a first base. */
+  held?: boolean;
   /** How many prices this answer was solved on are the player's own. */
   own?: number;
   headStart?: React.ReactNode;
@@ -76,7 +79,7 @@ const TrueCostCard: React.FC<{
   children?: React.ReactNode;
 }> = ({
   markov, rates, spare, along, playOut, budget, sale, basis, prices, odds, about, boundAbout,
-  aboveFolds, priceList, own = 0, headStart, sell, method, lists, children,
+  aboveFolds, priceList, held = false, own = 0, headStart, sell, method, lists, children,
 }) => {
   const picked = useAnswerView();
   const orbUnit = usePriceUnit();
@@ -120,7 +123,7 @@ const TrueCostCard: React.FC<{
   // The view last picked may be one this craft does not have.
   const view = tabs.some((t) => t.view === picked) ? picked : 'plan';
   return (
-    <Card className="p-4 space-y-4">
+    <HeldItem.Provider value={held}><Card className="p-4 space-y-4">
       {tabs.length > 1 && <AnswerTabs tabs={tabs} view={view} />}
       {/* Hidden, never unmounted: Craft along and the spread keep their place while another tab is read. */}
       <div hidden={view !== 'plan'} className={view === 'plan' ? 'space-y-4' : 'hidden'}>
@@ -147,7 +150,13 @@ const TrueCostCard: React.FC<{
               </Chip>
             )}
             {odds && <EstimatedOddsNote odds={odds} also={markov.assumedOdds ? alsoAssumedLine(markov.assumedFrom) : undefined} />}
-            {base !== undefined && (
+            {held && base !== undefined && (
+              <Chip text={`another costs ${formatIn(unit, base)}`} tip="About buying another" tone="info">
+                Each time the plan starts over it buys another item like yours, and this figure counts it. The one you
+                hold is not counted.
+              </Chip>
+            )}
+            {!held && base !== undefined && (
               <Chip text={base > 0 ? `+ ${formatIn(unit, base)} base` : 'base free'} tip="About the base" tone="info">
                 {base > 0
                   ? `The first white base, ${formatIn(unit, base)}, is not in this figure. The spread below counts it.`
@@ -164,7 +173,7 @@ const TrueCostCard: React.FC<{
           </div>
         </div>
         {children}
-        <CostSpread markov={markov} rates={rates} unit={unit} playOut={playOut} budget={budget} sale={sale} />
+        <CostSpread markov={markov} rates={rates} unit={unit} playOut={playOut} budget={budget} sale={sale} held={held} />
         {move(false)}
         <RouteSteps result={markov} priceUnit={movesUnit(markov, rates, orbUnit)} />
         {aboveFolds}
@@ -188,7 +197,7 @@ const TrueCostCard: React.FC<{
           {priceList}
         </div>
       )}
-    </Card>
+    </Card></HeldItem.Provider>
   );
 };
 

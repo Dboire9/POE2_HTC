@@ -9,7 +9,8 @@ import { InfoTip } from '../../components/ui/info-tip';
  */
 export function itemWorth(markov: EngineMarkovResult): { readonly worth: number; readonly share: number } | null {
   const bare = markov.bareCost;
-  if (bare === undefined || markov.bound !== 'exact') return null;
+  // An item that can be bought again is worth its price at most: a share of the craft says nothing there.
+  if (bare === undefined || markov.bound !== 'exact' || markov.restartCost !== undefined) return null;
   const start = markov.nodes.find((n) => n.isStart);
   const bareStart = start !== undefined && start.present.length === 0 && start.blocked.length === 0
     && start.junkPrefixes === 0 && start.junkSuffixes === 0;

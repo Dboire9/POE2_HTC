@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useContext, useId, useMemo, useState } from 'react';
 import type { EngineMarkovResult, EnginePolicyNode } from '../../lib/engine';
 import { mainLine, missesOf, type JunkChange, type MainLineStep, type Miss, type StepChanges } from '../../lib/policyPath';
 import { formatIn, type CostUnit, type Rates } from '../../lib/currency';
@@ -7,6 +7,7 @@ import { chanceWords, orbName, orbText } from '../../lib/orbNames';
 import { modWords } from '../../lib/modWords';
 import { desecratedChange } from '../../lib/stateWords';
 import { InfoTip } from '../../components/ui/info-tip';
+import { HeldItem } from './heldItem';
 import { TONE_PANEL } from '../../components/ui/tones';
 import { cn } from '../../lib/utils';
 
@@ -81,12 +82,12 @@ const stepWords = (s: MainLineStep): string => {
  * What to do when a step does not land what it aims for: the likeliest thing the plan plays next, with
  * "usually" where other outcomes lead elsewhere. Nothing for a step whose other outcomes all finish the item.
  */
-export function missLine(misses: readonly Miss[]): string | null {
+export function missLine(misses: readonly Miss[], held = false): string | null {
   const real = misses.filter((m) => m.kind !== 'done');
   const top = real[0];
   if (!top) return null;
   const words = top.kind === 'again' ? 'play it again'
-    : top.kind === 'restart' ? 'start over on a new base' : `use ${orbText(top.action!)}`;
+    : top.kind === 'restart' ? `start over ${held ? 'with another item like yours' : 'on a new base'}` : `use ${orbText(top.action!)}`;
   return `On a miss: ${real.length > 1 ? 'usually ' : ''}${words}`;
 }
 
@@ -139,6 +140,7 @@ const RouteSteps: React.FC<{
   priceUnit?: CostUnit | undefined;
 }> = ({ result, startLabel = 'Your item', priceUnit }) => {
   const [all, setAll] = useState(false);
+  const held = useContext(HeldItem);
   const list = useId();
   const { steps, goal, misses } = useMemo(() => {
     const line = mainLine(result);
@@ -174,7 +176,7 @@ const RouteSteps: React.FC<{
       <ol id={list} aria-label="The steps" className="divide-y divide-border rounded-md border border-border">
         {shown.map((s, i) => {
           const { name, omens, note } = orbName(s.action);
-          const miss = missLine(misses[i] ?? []);
+          const miss = missLine(misses[i] ?? [], held);
           return (
             <li key={s.node.key} className="flex gap-3 px-3 py-2 text-base">
               <span className="w-6 shrink-0 text-right tabular-nums text-muted-foreground">{`${i + 1}.`}</span>

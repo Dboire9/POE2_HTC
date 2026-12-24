@@ -100,7 +100,9 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
             <p>
               <strong>Average cost</strong> is the whole answer: the average spend to reach this target,
               following the best plan. It weighs Greater and Perfect Exalted Orbs and side omens, and{' '}
-              <strong>recovers in place</strong> after a bad roll, taking whatever lands, rather than restarting.
+              {markov.restartCost === undefined
+                ? <><strong>recovers in place</strong> after a bad roll, taking whatever lands, rather than restarting.</>
+                : <><strong>buys another item</strong> where that is cheaper than fixing the one in hand.</>}
             </p>
             <p>
               The fixed step lists are the simpler view: each is one <em>set</em> sequence where
@@ -117,7 +119,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           // prefixes, Standard's was 5.08e6 against a settled 2.33e7: out by 4.6x, and it settles at ~2.3M
           // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.
           boundAbout="The solver stopped before this number settled, so the real cost is at least this and can be several times it."
-          priceList={priceList} own={ownCount}
+          priceList={priceList} own={ownCount} held
           aboveFolds={behind && <ItemWorth markov={markov} rates={rates} />}
           headStart={<>
             {(advice || (engine && solvedFor)) && (

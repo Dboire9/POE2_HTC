@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/utils';
 import { locateItem, stepFor, type Engine, type EngineMarkovResult } from '../../lib/engine';
@@ -8,6 +8,7 @@ import { formatBoundedCost, formatIn, pickUnit, type Rates } from '../../lib/cur
 import { advance, holdsEverySlot, jump, movesMade, readSession, startSession, undo, writeSession, type CraftSession, type CraftTab } from '../../lib/craftAlong';
 import { START_OVER, describeItem, outcomeWords } from '../../lib/stateWords';
 import { FOCUS_RING } from './ui';
+import { HeldItem } from './heldItem';
 import { InfoTip } from '../../components/ui/info-tip';
 import PasteItem from './PasteItem';
 import { movesUnit, NextMove } from './RouteSteps';
@@ -66,6 +67,7 @@ const CraftAlong: React.FC<{
   found?: boolean | undefined;
 }> = ({ engine, markov, tab, sig, rates, plain, found = false }) => {
   const t = markov.routes;
+  const held = useContext(HeldItem);
   const [session, setSession] = useState<CraftSession | null>(null);
   const [resumed, setResumed] = useState(false);
   // What the last paste did: moved the session, or why it could not. Cleared by the next move.
@@ -150,7 +152,7 @@ const CraftAlong: React.FC<{
     body = (
       <>
         <p className="flex flex-wrap items-center gap-x-1.5">
-          <span>Next: <strong>bin this item and start again on a new base</strong>{price(cost)}</span>
+          <span>Next: <strong>bin this item and start again on {held ? 'another like yours' : 'a new base'}</strong>{price(cost)}</span>
           <InfoTip label="Why start over">
             {found
               ? 'With what drops, starting again is a better bet than finishing this one.'
@@ -158,7 +160,7 @@ const CraftAlong: React.FC<{
           </InfoTip>
         </p>
         {step.edges[0] && (
-          <Button size="sm" onClick={pick(step.edges[0])}>Done — I have a new base</Button>
+          <Button size="sm" onClick={pick(step.edges[0])}>Done — I have {held ? 'another one' : 'a new base'}</Button>
         )}
       </>
     );

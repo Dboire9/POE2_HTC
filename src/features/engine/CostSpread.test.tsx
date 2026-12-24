@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Engine, EngineMarkovResult } from '../../lib/engine';
-import CostSpread from './CostSpread';
+import CostSpread, { spreadOf } from './CostSpread';
 import CraftToSell, { spendLines } from './CraftToSell';
 
 beforeEach(() => localStorage.clear());
@@ -60,6 +60,15 @@ describe('what a craft can cost', () => {
     expect(screen.getByText(/crafts played out/)).toHaveTextContent(
       '300 crafts played out, following the plan below — a long craft, so a rough read; each counts the 1 ex base it starts from.');
     expect(screen.getByRole('figure')).toBeInTheDocument();
+  });
+
+  it('counts no first base for an item already in hand, whatever another one costs', () => {
+    const bought = { ...settled, restartCost: 50, replay };
+    expect(spreadOf(bought, true)).toEqual(replay.costPercentiles);
+    expect(spreadOf(bought)![0]).toBe(replay.costPercentiles[0]! + 50);
+    render(<CostSpread markov={bought} rates={undefined} playOut={undefined} held />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show the spread' }));
+    expect(screen.getByText(/crafts played out/)).not.toHaveTextContent('base it starts from');
   });
 
   it('says the median and the unluckiest 1 in 10 in one sentence, and the rest once opened', () => {

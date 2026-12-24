@@ -6269,3 +6269,27 @@ Same prices, item level 82, Standard, from white, before and after:
 Gone from the shields' Desecration lists because the 1.0.1 game files no longer allow them there: Parried Debuff on Tower and
 Crest Shields (spawn weight 0; Targes keep it), and Elemental Damage taken Recouped as Energy Shield and Energy Shield
 Recharge Rate if Blocked Recently on all three.
+
+## Items bought again, missed tablets sold, and reforge odds (2026-12-24)
+
+**An item that can be bought again.** Shipped prices, item level 82, Standard, Rare items bought for 61 ex (Boots, three unwanted prefixes
+and suffixes) or 319 ex (Amulet with +3 Projectile Skills, Critical Hit Chance and Dexterity kept). All `exact`. The replay is of
+the solved plan on real items:
+
+| Craft | Cost | Replay |
+|---|---|---|
+| Amulet: three suffixes kept, any Spirit | 3,440.7 ex | −0.8% ± 0.7 |
+| Amulet: three suffixes kept, Spirit T2 | 7,253.8 ex | −2.0% ± 1.1 |
+| Boots: Movement Speed T1, Energy Shield % T2, Cold T3 | 3,227.2 ex | −1.8% ± 0.7 |
+
+Before the build-up the Amulets gave no number in 34 s; they settle in about 12 s. The replay sits a little under the cost,
+inside the 2% the averaged unwanted families are known to leave.
+
+Same Boots from a white base at 61 ex: 1,192 ex. **The bought junk item is the dearer start**, which the field's ⓘ says.
+Raising the marks per reveal from one to two or three moved none of the six crafts tried.
+
+**A missed tablet sold.** Ritual, the extra reroll, plain tablets at 6 chaos, all `exact`: 274.6 chaos when a miss is worth nothing,
+155.7 when it sells for 3. At nothing the plan keeps one tablet and rerolls it with about 270 Chaos Orbs; at 3 it starts over
+about 48 times a craft. On the frozen sheet: 274.5 and 150.6.
+
+**Reforge odds** against a seeded Monte Carlo of the engine's own draws: `reforgeOddsDraws.test.ts`.

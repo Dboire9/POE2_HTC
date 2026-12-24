@@ -4,6 +4,8 @@ import { cn } from '../../lib/utils';
 export interface SegmentedOption<T extends string> {
   readonly value: T;
   readonly label: React.ReactNode;
+  /** This one choice cannot be taken now; the caller says why beside the group. */
+  readonly disabled?: boolean;
 }
 
 /**
@@ -29,7 +31,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, d
           key={o.value}
           type="button"
           aria-pressed={value === o.value}
-          disabled={disabled}
+          disabled={disabled || o.disabled}
           onClick={() => onChange(o.value)}
           className={cn(
             'rounded px-2 py-1.5 sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',

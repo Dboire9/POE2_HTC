@@ -65,6 +65,8 @@ export interface ItemTabState {
   readonly spare: Spare;
   /** The player wants a Rare even where every modifier fits on a Magic item (`magicCounts` in solve.ts). */
   readonly rareOnly: boolean;
+  /** What another item like this one costs, as typed ("" = there is no other: the plan never gives it up). */
+  readonly another: string;
 }
 
 export interface Workspace {
@@ -82,7 +84,7 @@ export function defaultWorkspace(): Workspace {
     },
     item: {
       baseId: '', level: 82, rarity: 'rare', prefixes: [], suffixes: [], subMode: 'plan', target: [],
-      runes: [], spare: NO_SPARE, rareOnly: false,
+      runes: [], spare: NO_SPARE, rareOnly: false, another: '',
     },
   };
 }
@@ -184,6 +186,8 @@ interface Wire {
     readonly sp?: WireSpare;
     /** "Must end as a Rare". Written only when on; a reader without it plans the craft on the default. */
     readonly ro?: 1;
+    /** What another item like it costs, as typed. Written only when typed; a reader without it plans for the only one. */
+    readonly an?: string;
   };
 }
 
@@ -223,6 +227,7 @@ interface WireIn {
     readonly ru?: unknown;
     readonly sp?: unknown;
     readonly ro?: unknown;
+    readonly an?: unknown;
   };
 }
 
@@ -238,7 +243,7 @@ const clampLevel = (lv: unknown, fallback: number): number =>
   (typeof lv === 'number' && Number.isInteger(lv) && lv >= 1 && lv <= 100 ? lv : fallback);
 
 /**
- * A free-text numeric field from a link — `budget` and `baseCost` — held to the string its input
+ * A free-text numeric field from a link — `budget`, `baseCost` and `another` — held to the string its input
  * control produces.
  *
  * These fail differently from a bad SHAPE, which is why `decodeWorkspace`'s try/catch cannot cover
@@ -350,6 +355,7 @@ export function encodeWorkspace(ws: Workspace): string {
       ...(ws.item.runes.length ? { ru: [...ws.item.runes] } : {}),
       ...(itemSpare ? { sp: itemSpare } : {}),
       ...(ws.item.rareOnly ? { ro: 1 } : {}),
+      ...(ws.item.another !== '' ? { an: ws.item.another } : {}),
     },
   };
   return toBase64Url(JSON.stringify(wire));
@@ -517,6 +523,7 @@ function decodeOrThrow(payload: string, data: PatchData): DecodeResult | null {
         prefixes: itemMods(ib, wire.i.px), suffixes: itemMods(ib, wire.i.sx),
         subMode: wire.i.sm === 'p' ? 'plan' : 'check', target: targets(ib, wire.i.t),
         runes: runeIds(wire.i.ru), spare: spareOf(wire.i.sp), rareOnly: wire.i.ro === 1,
+        another: clampText(wire.i.an),
       },
     },
     dropped,

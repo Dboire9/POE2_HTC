@@ -1,35 +1,17 @@
 import React from 'react';
 import { Fold } from '../../components/ui/fold';
 import { Button } from '../../components/ui/button';
-import { InfoTip } from '../../components/ui/info-tip';
 import { RUNES } from '../../../packages/engine/src/runes.ts';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { DEFAULT_EFFORT, EFFORT_PRESETS, useEffort } from '../../lib/searchEffort';
 import { exactExalts } from '../../lib/currency';
 import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import CurrencyExclusions from './CurrencyExclusions';
+import { PriceField } from './PriceField';
 import RareOnlyBox from './RareOnlyBox';
 import RunePicker from './RunePicker';
 import { SearchEffort } from './SearchEffort';
-import { selectCls } from './ui';
 import type { LabCraft } from './useLabCraft';
-
-/** A price field in exalts, with its ⓘ outside the <label> so the field's name stays its words. */
-const PriceField: React.FC<{
-  id: string; label: string; tip: React.ReactNode; value: string; placeholder: string; onChange: (v: string) => void;
-}> = ({ id, label, tip, value, placeholder, onChange }) => (
-  <div className="flex flex-col gap-1">
-    <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-      <label htmlFor={id}>{label} <span className="font-normal">(ex, optional)</span></label>
-      <InfoTip label={`About ${label}`}>{tip}</InfoTip>
-    </span>
-    <input
-      id={id} type="text" inputMode="decimal" value={value} placeholder={placeholder}
-      onChange={(e) => onChange(e.target.value)} aria-invalid={unreadPrice(value)}
-      className={`${selectCls} h-10 w-32 sm:h-9 ${unreadPrice(value) ? 'border-bad' : ''}`}
-    />
-  </div>
-);
 
 /** Everything about a craft that is not the item itself: open from the start, and foldable to a line that says what is set. */
 const LabOptions: React.FC<{ lab: LabCraft }> = ({ lab }) => {

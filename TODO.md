@@ -1763,27 +1763,14 @@ alone. What stays open:
   "more modifiers than the plan has room for" (a bow with "Adds 3 to 6 Fire Damage" at item level 16). Seen
   once while probing, not investigated.
 
-## 33. A tier is looked up by its NAME, and rune-pool mods repeat names — OPEN, found 2026-11-22
+## 33. A tier was looked up by its NAME, and rune-pool mods repeat names — FIXED 2026-12-24 (found 2026-11-22)
 
-277 of the 2,965 shipped mods give two or more of their tiers one name, and **every one of them is a
-rune-pool mod** (`<base>/Rune_<pool>_<family>`, from the six rune pools: soul, chronomancy, destruction,
-decay, marksman, berserking — 277 of their 439 mods): the tier is named after the rune, "of Chronomancy",
-"Uhtred's". **246 of the 277 carry DIFFERENT item levels under the one name** (e.g.
-`Boots_dex_int/Rune_chronomancy_CooldownRecovery`: "of Chronomancy" at ilvl 45, 55 and 78); the other 31
-repeat a name at one level. No weight differs under a name. None is in a base's own normal pool — they
-roll only once a pool rune is socketed (`runes.ts`). Measured with a probe script, not kept.
+Every tier of 258 rune-pool mods carried one name, so a held one read as its worst tier. The data now numbers them
+(`uniqueTierNames`, tools/refresh/modText.mjs; engineering-notes.md, "Data pipeline and what ships"). The frozen 0.5.0 data
+still repeats them; nothing that runs in the browser reads it.
 
-A `PlacedMod` carries a `tierName`, and these read it back as the FIRST tier with that name:
-- `lowestLevelMods` (`probability.ts`) — the Omen of Whittling's "lowest level", in the step planners
-  (live) and in the replay's whittled Chaos: a rune mod reads at its lowest tier's level.
-- `classifyStart` (`markovState.ts`) — present or blocked against the tier asked; the replay re-classifies
-  every item it plays through it, so a rune-pool target placed at a higher tier can read as blocked.
-- `markovProblem.ts` — a held fractured target below the tier asked is refused.
-- `tierDisplay` (`tierFit.ts`) — the tier a paste or profile shows; and `markovReplay.ts` `rollValue`,
-  the value range a watch entry's bounds read.
-
-Not fixed. What a fix needs: a placed mod that names its tier unambiguously (an index, or names made
-unique in `tools/refresh/`), and a measurement of which of these readers a real craft reaches.
+Left open: **a pasted item's rune modifiers are not recognised** (`readPastedItem` reads the base without its rune's pool), so
+gloves with +2 to Projectile Skills have to be built by hand.
 
 ## 34. At Standard a big craft can answer a ceiling 23x its exact cost — DONE 2026-12-10 (found 2026-11-27)
 
@@ -1871,6 +1858,9 @@ each to measure before building:
 - **The Mark of the Abyssal Lord.** A bone always replaces it with a desecrated modifier "of a higher tier" (poe2db);
   the odds are unpublished. The loop never uses it, but a craft that ASKS for the Mark and then plays a bone, or
   a held item carrying it, still treats it as any modifier.
+- **Marking before a Fracturing Orb** (a player's video, 2026-12-24): an item can be marked, fractured, then revealed, and so
+  end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, and no Fracturing Orb is
+  played at all. An item already in that shape is planned right.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
 ## 38. Streamer gear, done ourselves — OPEN, tab removed 2026-12-21

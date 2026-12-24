@@ -1,3 +1,4 @@
+import { gameTierName } from '../../../packages/engine/src/tierFit.ts';
 import React, { useMemo, useState } from 'react';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
 import { Button } from '../../components/ui/button';
@@ -112,7 +113,7 @@ const Row: React.FC<{
             >
               <option value="">— pick one —</option>
               {row.tiers.map((t) => (
-                <option key={t.display} value={t.display}>{`${tierName(t.display)} · ${t.name}`}</option>
+                <option key={t.display} value={t.display}>{`${tierName(t.display)} · ${gameTierName(t.name)}`}</option>
               ))}
             </select>
           </label>

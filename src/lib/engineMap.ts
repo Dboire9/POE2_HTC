@@ -6,6 +6,7 @@ import { resolveMod, familyAvailable } from '../../packages/engine/src/pool.ts';
 import { limitsOf } from '../../packages/engine/src/item.ts';
 import { isEssenceMod } from '../../packages/engine/src/probability.ts';
 import { withRunes } from '../../packages/engine/src/runes.ts';
+import { gameTierName } from '../../packages/engine/src/tierFit.ts';
 import type { PatchData, ItemState, PlacedMod, CurrencyTier, ForgemarkMaterial, Mod } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import type { TierTarget, ParetoResult } from '../../packages/optimizer/src/optimize.ts';
@@ -74,7 +75,7 @@ export function forgemarkName(material: ForgemarkMaterial | undefined, tier: Cur
 
 function tierLabel(display: number, tierCount: number, name: string, ilvl: number, range: string): string {
   const head = display === tierCount ? `T${display} · any` : `T${display}`;
-  return `${head} · ${name} · ilvl ${ilvl}${range}`;
+  return `${head} · ${gameTierName(name)} · ilvl ${ilvl}${range}`;
 }
 
 /** Essence mods label their tiers by essence level (the tier name already says "Greater Essence of …"). */

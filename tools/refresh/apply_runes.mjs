@@ -37,7 +37,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PATCH, PATCH_DIR as OUT, CACHE_DIR as CACHE } from './patch.mjs';
 import { CATEGORY_CLASS, attributeTag, pickVariant, resolveWeight, cleanText } from './variants.mjs';
-import { templateFixedRoll } from './modText.mjs';
+import { templateFixedRoll, uniqueTierNames } from './modText.mjs';
 import { RUNES } from '../../packages/engine/src/runes.ts';
 
 
@@ -118,13 +118,13 @@ for (const rune of POOL_RUNES) {
 
     for (const g of groups.values()) {
       g.rows.sort((a, b) => (a[1].required_level ?? 0) - (b[1].required_level ?? 0));
-      const tiers = g.rows.map(([gameId, rm]) => ({
+      const tiers = uniqueTierNames(g.rows.map(([gameId, rm]) => ({
         name: rm.name || gameId,
         ilvl: rm.required_level ?? 0,
         weight: RUNE_POOL_ASSUMED_WEIGHT,
         ranges: (rm.stats || []).map((s) => shownRange(s.id, [s.min, s.max])),
         stats: (rm.stats || []).map((s) => s.id),
-      }));
+      })));
       const rep = g.rows[0][1];
       // Namespaced by POOL, the way apply_pools.mjs namespaces `Essence_` and `Desecrated_`. Gloves
       // take two pool runes, and `Rune_<family>` alone collided on them: Kolr's Hunt's Mark-effect

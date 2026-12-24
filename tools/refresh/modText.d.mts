@@ -13,3 +13,6 @@ export function templateFixedRoll<T extends string | null>(text: T, tiers: reado
 
 /** The one attribute an Essence of the Infinite’s mod gives, in place of "Strength, Dexterity or Intelligence". */
 export function attributeOfFamily(text: string, family: string): string;
+
+/** One name per tier: a repeated one gets the tier's number, 1 the best. Tiers run worst first. */
+export function uniqueTierNames<T extends { readonly name: string }>(tiers: readonly T[]): T[];

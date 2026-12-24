@@ -105,6 +105,12 @@ export function tierFit(mod: Mod, values: readonly number[], level?: number): Ti
 }
 
 /**
+ * The name the game gives a tier. A rune-pool modifier's tiers all share one, so the data numbers them to tell
+ * them apart (`uniqueTierNames`, tools/refresh/modText.mjs); a player already sees the tier beside the name.
+ */
+export const gameTierName = (name: string): string => name.replace(/, tier \d+$/, '');
+
+/**
  * A tier's number as every picker in the app shows it: 1 is the BEST.
  *
  * The engine stores tiers ascending by ilvl, so `tiers[0]` is the worst and the last is the best —

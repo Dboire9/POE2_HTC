@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { loadPatch, loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
 import { withRunes, usesAssumedPool } from '../../packages/engine/src/runes.ts';
-import { listMods, isRollable, optimize } from './engine.ts';
+import { listMods, isRollable, optimize, optimizeItemMarkov } from './engine.ts';
+import { uniqueTierNames } from '../../tools/refresh/modText.mjs';
 
 /**
  * THE SIX "Can roll <X> modifiers" RUNES, and the pool each one adds.
@@ -203,5 +204,42 @@ describe('rune pools — reaching the craft', () => {
     const offered = [...with_.prefixes, ...with_.suffixes].filter((m) => m.source === 'rune');
     expect(offered.length).toBeGreaterThan(0);
     for (const m of offered) expect(m.rune).toBe('kolrs-hunt');
+  });
+});
+
+/**
+ * TODO 33, met by a player's video on 2026-12-24: every tier of a rune modifier is "of the Hunt" in the game, and a
+ * held modifier's tier is found by its name, so the best tier read as the worst. Gloves one modifier from done were
+ * planned as if a finished one had to be rolled again: 181 div shown for a finish that costs about 6.
+ */
+describe('a rune modifier’s tier is told from its others', () => {
+  it('gives every tier of every modifier its own name, in what the browser runs too', () => {
+    for (const d of [data, shipped]) {
+      for (const m of d.mods.values()) expect(new Set(m.tiers.map((t) => t.name)).size, m.id).toBe(m.tiers.length);
+    }
+  });
+
+  it('numbers only a repeated name, 1 for the best', () => {
+    const names = (...n: string[]) => uniqueTierNames(n.map((name) => ({ name }))).map((t) => t.name);
+    expect(names('of the Hunt', 'of the Hunt')).toEqual(['of the Hunt, tier 2', 'of the Hunt, tier 1']);
+    expect(names('Humming', 'Buzzing')).toEqual(['Humming', 'Buzzing']);
+  });
+
+  const levels = 'Gloves_dex/Rune_marksman_IncreaseSocketedGemLevel_MarksmanInfluenceProjectileSkills1';
+  const damage = 'Gloves_dex/PhysicalDamage';
+  const holding = (tierDisplay: number) => optimizeItemMarkov({ data: shipped, prices: loadPrices(SHIPPED_PATCH_DIR) }, {
+    baseId: 'Gloves_dex', level: 82, rarity: 'rare', runes: ['kolrs-hunt'],
+    prefixes: [{ modId: damage, tierDisplay: 1 }], suffixes: [{ modId: levels, tierDisplay }],
+  }, [{ modId: damage, tierDisplay: 1 }, { modId: levels, tierDisplay: 1 }], { maxMillis: 5_000 });
+
+  it('counts +2 to Projectile Skills on the item as the +2 asked for, and +1 as not', () => {
+    expect(holding(1)).toMatchObject({ feasible: true, expectedCost: 0 });
+    expect(holding(2).expectedCost).toBeGreaterThan(0);
+  });
+
+  it('shows the game’s own name', () => {
+    const mod = listMods(shipped, 'Gloves_dex', ['kolrs-hunt']).suffixes.find((m) => m.id === levels)!;
+    expect(mod.tiers.map((t) => t.label).join()).toContain('of the Hunt · ilvl 65');
+    expect(mod.tiers.map((t) => t.label).join()).not.toContain(', tier');
   });
 });

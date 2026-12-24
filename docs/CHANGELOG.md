@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their minimum level. In the game, such a modifier can still roll, at its best tier. The five crafts measured cost **9 to
   23% more** than shown before, and a few now cost less: a Greater orb can be a sure way to a modifier's best tier. The
   same goes for Greater and Perfect Forgemarks and for Ancient bones. Work your craft out again.
+- **Modifiers from a rune were read at their worst tier.** If you told the site your gloves already had +2 to Level of all
+  Projectile Skills (from Kolr's Hunt), it planned as if they had +1 and rolled it again. The same went for every modifier that
+  a rune adds. On the gloves measured, a finish that costs about 6 Divine Orbs was shown at **181**.
 - **Some items you already hold were shown too cheap.** On an item you can't replace, you roll, remove an unwanted
   modifier and roll again. The site misjudged which unwanted modifier is usually left, and that changes the next roll's
   odds. It mattered most on Wands, where Increased Mana is so common: the two worst crafts measured cost **8% more** to

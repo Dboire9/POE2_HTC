@@ -64,3 +64,16 @@ function templateBesideRolls(text, tiers) {
     return varies && lo === hi && Math.abs(Number(token)) === Math.abs(lo) ? '#' : token;
   });
 }
+
+/**
+ * One name per tier. The game names every tier of a rune-pool modifier after the rune ("of the Hunt"), and the
+ * engine finds a placed modifier's tier by its name, so a repeated one always read as the WORST tier: gloves holding
+ * +2 to Projectile Skills were planned as if they held +1 (TODO 33). A repeated name gets the tier's number, 1 the
+ * best, as the app counts them; the app takes it off again where it shows the name (`gameTierName`, tierFit.ts).
+ * `tiers` run worst first. Names already unique are left alone.
+ */
+export function uniqueTierNames(tiers) {
+  const seen = new Map();
+  for (const t of tiers) seen.set(t.name, (seen.get(t.name) ?? 0) + 1);
+  return tiers.map((t, i) => (seen.get(t.name) > 1 ? { ...t, name: `${t.name}, tier ${tiers.length - i}` } : t));
+}

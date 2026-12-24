@@ -35622,7 +35622,7 @@
       "text": "Skills have #% chance to not remove Charges but still count as consuming them",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -35636,7 +35636,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -35666,7 +35666,7 @@
       "text": "#% increased Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -35680,7 +35680,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -35694,7 +35694,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -35724,7 +35724,7 @@
       "text": "Debuffs on you expire #% faster",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -35738,7 +35738,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -35768,7 +35768,7 @@
       "text": "+# metres to Dodge Roll distance",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -35782,7 +35782,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -35815,7 +35815,7 @@
       "text": "#% increased Movement Speed\n#% reduced Slowing Potency of Debuffs on You",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 3",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -35834,7 +35834,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 70,
           "weight": 1000,
           "ranges": [
@@ -35853,7 +35853,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -35890,7 +35890,7 @@
       "text": "#% increased Movement Speed while Sprinting",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -35904,7 +35904,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -35934,7 +35934,7 @@
       "text": "#% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -35948,7 +35948,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -35962,7 +35962,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -39309,7 +39309,7 @@
       "text": "Skills have #% chance to not remove Charges but still count as consuming them",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -39323,7 +39323,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -39353,7 +39353,7 @@
       "text": "#% increased Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -39367,7 +39367,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -39381,7 +39381,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -39411,7 +39411,7 @@
       "text": "Debuffs on you expire #% faster",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -39425,7 +39425,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -39455,7 +39455,7 @@
       "text": "+# metres to Dodge Roll distance",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -39469,7 +39469,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -39502,7 +39502,7 @@
       "text": "#% increased Movement Speed\n#% reduced Slowing Potency of Debuffs on You",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 3",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -39521,7 +39521,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 70,
           "weight": 1000,
           "ranges": [
@@ -39540,7 +39540,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -39577,7 +39577,7 @@
       "text": "#% increased Movement Speed while Sprinting",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -39591,7 +39591,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -39621,7 +39621,7 @@
       "text": "#% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -39635,7 +39635,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -39649,7 +39649,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -42940,7 +42940,7 @@
       "text": "Skills have #% chance to not remove Charges but still count as consuming them",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -42954,7 +42954,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -42984,7 +42984,7 @@
       "text": "#% increased Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -42998,7 +42998,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -43012,7 +43012,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -43042,7 +43042,7 @@
       "text": "Debuffs on you expire #% faster",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -43056,7 +43056,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -43086,7 +43086,7 @@
       "text": "+# metres to Dodge Roll distance",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -43100,7 +43100,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -43133,7 +43133,7 @@
       "text": "#% increased Movement Speed\n#% reduced Slowing Potency of Debuffs on You",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 3",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -43152,7 +43152,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 70,
           "weight": 1000,
           "ranges": [
@@ -43171,7 +43171,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -43208,7 +43208,7 @@
       "text": "#% increased Movement Speed while Sprinting",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -43222,7 +43222,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -43252,7 +43252,7 @@
       "text": "#% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -43266,7 +43266,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -43280,7 +43280,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -46755,7 +46755,7 @@
       "text": "Skills have #% chance to not remove Charges but still count as consuming them",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -46769,7 +46769,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -46799,7 +46799,7 @@
       "text": "#% increased Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -46813,7 +46813,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -46827,7 +46827,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -46857,7 +46857,7 @@
       "text": "Debuffs on you expire #% faster",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -46871,7 +46871,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -46901,7 +46901,7 @@
       "text": "+# metres to Dodge Roll distance",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -46915,7 +46915,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -46948,7 +46948,7 @@
       "text": "#% increased Movement Speed\n#% reduced Slowing Potency of Debuffs on You",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 3",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -46967,7 +46967,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 70,
           "weight": 1000,
           "ranges": [
@@ -46986,7 +46986,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -47023,7 +47023,7 @@
       "text": "#% increased Movement Speed while Sprinting",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -47037,7 +47037,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -47067,7 +47067,7 @@
       "text": "#% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -47081,7 +47081,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -47095,7 +47095,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -50643,7 +50643,7 @@
       "text": "Skills have #% chance to not remove Charges but still count as consuming them",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -50657,7 +50657,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -50687,7 +50687,7 @@
       "text": "#% increased Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -50701,7 +50701,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -50715,7 +50715,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -50745,7 +50745,7 @@
       "text": "Debuffs on you expire #% faster",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -50759,7 +50759,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -50789,7 +50789,7 @@
       "text": "+# metres to Dodge Roll distance",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -50803,7 +50803,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -50836,7 +50836,7 @@
       "text": "#% increased Movement Speed\n#% reduced Slowing Potency of Debuffs on You",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 3",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -50855,7 +50855,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 70,
           "weight": 1000,
           "ranges": [
@@ -50874,7 +50874,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -50911,7 +50911,7 @@
       "text": "#% increased Movement Speed while Sprinting",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -50925,7 +50925,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -50955,7 +50955,7 @@
       "text": "#% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -50969,7 +50969,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -50983,7 +50983,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -54331,7 +54331,7 @@
       "text": "Skills have #% chance to not remove Charges but still count as consuming them",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -54345,7 +54345,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -54375,7 +54375,7 @@
       "text": "#% increased Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -54389,7 +54389,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -54403,7 +54403,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -54433,7 +54433,7 @@
       "text": "Debuffs on you expire #% faster",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -54447,7 +54447,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -54477,7 +54477,7 @@
       "text": "+# metres to Dodge Roll distance",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -54491,7 +54491,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -54524,7 +54524,7 @@
       "text": "#% increased Movement Speed\n#% reduced Slowing Potency of Debuffs on You",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 3",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -54543,7 +54543,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 70,
           "weight": 1000,
           "ranges": [
@@ -54562,7 +54562,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -54599,7 +54599,7 @@
       "text": "#% increased Movement Speed while Sprinting",
       "tiers": [
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -54613,7 +54613,7 @@
           ]
         },
         {
-          "name": "Uhtred's",
+          "name": "Uhtred's, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -54643,7 +54643,7 @@
       "text": "#% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -54657,7 +54657,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 2",
           "ilvl": 55,
           "weight": 1000,
           "ranges": [
@@ -54671,7 +54671,7 @@
           ]
         },
         {
-          "name": "of Chronomancy",
+          "name": "of Chronomancy, tier 1",
           "ilvl": 78,
           "weight": 1000,
           "ranges": [
@@ -81809,7 +81809,7 @@
       "text": "#% increased Magnitude of Ailments you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -81823,7 +81823,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -81893,7 +81893,7 @@
       "text": "#% increased Magnitude of Bleeding you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -81907,7 +81907,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -81973,7 +81973,7 @@
       "text": "#% increased Curse Magnitudes",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -81987,7 +81987,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82019,7 +82019,7 @@
       "text": "#% increased Duration of Damaging Ailments on Enemies",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82033,7 +82033,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82068,7 +82068,7 @@
       "text": "#% increased Exposure Effect",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82082,7 +82082,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82112,7 +82112,7 @@
       "text": "Damaging Ailments deal damage #% faster",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82126,7 +82126,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82162,7 +82162,7 @@
       "text": "#% increased Ignite Magnitude",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82176,7 +82176,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82210,7 +82210,7 @@
       "text": "Leech #% of Physical Attack Damage as Life\nLeech Life #% faster",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82229,7 +82229,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82300,7 +82300,7 @@
       "text": "#% increased Magnitude of Poison you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82314,7 +82314,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82346,7 +82346,7 @@
       "text": "#% increased Withered Magnitude",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82360,7 +82360,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82390,7 +82390,7 @@
       "text": "+#% Surpassing chance to fire an additional Projectile",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82404,7 +82404,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82418,7 +82418,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82448,7 +82448,7 @@
       "text": "Projectiles have #% chance to Chain an additional time from terrain",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82462,7 +82462,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82492,7 +82492,7 @@
       "text": "+#% Surpassing chance to Pierce a target",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82506,7 +82506,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82538,7 +82538,7 @@
       "text": "#% increased Critical Hit Chance",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82552,7 +82552,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82566,7 +82566,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82596,7 +82596,7 @@
       "text": "#% increased Effect of your Mark Skills",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82610,7 +82610,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82640,7 +82640,7 @@
       "text": "Projectiles have #% chance for an additional Projectile when Forking",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82654,7 +82654,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82684,7 +82684,7 @@
       "text": "+# to Level of all Mark Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82698,7 +82698,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82728,7 +82728,7 @@
       "text": "+# to Level of all Projectile Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82742,7 +82742,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82772,7 +82772,7 @@
       "text": "Mark Skills have #% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82786,7 +82786,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82816,7 +82816,7 @@
       "text": "Mark Skills have #% increased Use Speed",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82830,7 +82830,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82862,7 +82862,7 @@
       "text": "#% increased Projectile Damage",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82876,7 +82876,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82890,7 +82890,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -82922,7 +82922,7 @@
       "text": "#% increased Projectile Speed",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -82936,7 +82936,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -82950,7 +82950,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87263,7 +87263,7 @@
       "text": "#% increased Magnitude of Ailments you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87277,7 +87277,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87347,7 +87347,7 @@
       "text": "#% increased Magnitude of Bleeding you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87361,7 +87361,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87427,7 +87427,7 @@
       "text": "#% increased Curse Magnitudes",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87441,7 +87441,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87473,7 +87473,7 @@
       "text": "#% increased Duration of Damaging Ailments on Enemies",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87487,7 +87487,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87522,7 +87522,7 @@
       "text": "#% increased Exposure Effect",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87536,7 +87536,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87566,7 +87566,7 @@
       "text": "Damaging Ailments deal damage #% faster",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87580,7 +87580,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87616,7 +87616,7 @@
       "text": "#% increased Ignite Magnitude",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87630,7 +87630,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87664,7 +87664,7 @@
       "text": "Leech #% of Physical Attack Damage as Life\nLeech Life #% faster",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87683,7 +87683,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87754,7 +87754,7 @@
       "text": "#% increased Magnitude of Poison you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87768,7 +87768,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87800,7 +87800,7 @@
       "text": "#% increased Withered Magnitude",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87814,7 +87814,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87844,7 +87844,7 @@
       "text": "+#% Surpassing chance to fire an additional Projectile",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87858,7 +87858,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -87872,7 +87872,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87902,7 +87902,7 @@
       "text": "Projectiles have #% chance to Chain an additional time from terrain",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87916,7 +87916,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87946,7 +87946,7 @@
       "text": "+#% Surpassing chance to Pierce a target",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -87960,7 +87960,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -87992,7 +87992,7 @@
       "text": "#% increased Critical Hit Chance",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88006,7 +88006,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -88020,7 +88020,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -88050,7 +88050,7 @@
       "text": "#% increased Effect of your Mark Skills",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88064,7 +88064,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -88094,7 +88094,7 @@
       "text": "Projectiles have #% chance for an additional Projectile when Forking",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88108,7 +88108,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -88138,7 +88138,7 @@
       "text": "+# to Level of all Mark Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88152,7 +88152,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -88182,7 +88182,7 @@
       "text": "+# to Level of all Projectile Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88196,7 +88196,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -88226,7 +88226,7 @@
       "text": "Mark Skills have #% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88240,7 +88240,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -88270,7 +88270,7 @@
       "text": "Mark Skills have #% increased Use Speed",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88284,7 +88284,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -88316,7 +88316,7 @@
       "text": "#% increased Projectile Damage",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88330,7 +88330,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -88344,7 +88344,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -88376,7 +88376,7 @@
       "text": "#% increased Projectile Speed",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -88390,7 +88390,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -88404,7 +88404,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -92790,7 +92790,7 @@
       "text": "#% increased Magnitude of Ailments you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -92804,7 +92804,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -92874,7 +92874,7 @@
       "text": "#% increased Magnitude of Bleeding you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -92888,7 +92888,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -92954,7 +92954,7 @@
       "text": "#% increased Curse Magnitudes",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -92968,7 +92968,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93000,7 +93000,7 @@
       "text": "#% increased Duration of Damaging Ailments on Enemies",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93014,7 +93014,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93049,7 +93049,7 @@
       "text": "#% increased Exposure Effect",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93063,7 +93063,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93093,7 +93093,7 @@
       "text": "Damaging Ailments deal damage #% faster",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93107,7 +93107,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93143,7 +93143,7 @@
       "text": "#% increased Ignite Magnitude",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93157,7 +93157,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93191,7 +93191,7 @@
       "text": "Leech #% of Physical Attack Damage as Life\nLeech Life #% faster",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93210,7 +93210,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93281,7 +93281,7 @@
       "text": "#% increased Magnitude of Poison you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93295,7 +93295,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93327,7 +93327,7 @@
       "text": "#% increased Withered Magnitude",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93341,7 +93341,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93371,7 +93371,7 @@
       "text": "+#% Surpassing chance to fire an additional Projectile",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93385,7 +93385,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93399,7 +93399,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93429,7 +93429,7 @@
       "text": "Projectiles have #% chance to Chain an additional time from terrain",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93443,7 +93443,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93473,7 +93473,7 @@
       "text": "+#% Surpassing chance to Pierce a target",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93487,7 +93487,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93519,7 +93519,7 @@
       "text": "#% increased Critical Hit Chance",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93533,7 +93533,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93547,7 +93547,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93577,7 +93577,7 @@
       "text": "#% increased Effect of your Mark Skills",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93591,7 +93591,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93621,7 +93621,7 @@
       "text": "Projectiles have #% chance for an additional Projectile when Forking",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93635,7 +93635,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93665,7 +93665,7 @@
       "text": "+# to Level of all Mark Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93679,7 +93679,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93709,7 +93709,7 @@
       "text": "+# to Level of all Projectile Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93723,7 +93723,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93753,7 +93753,7 @@
       "text": "Mark Skills have #% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93767,7 +93767,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93797,7 +93797,7 @@
       "text": "Mark Skills have #% increased Use Speed",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93811,7 +93811,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93843,7 +93843,7 @@
       "text": "#% increased Projectile Damage",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93857,7 +93857,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93871,7 +93871,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -93903,7 +93903,7 @@
       "text": "#% increased Projectile Speed",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -93917,7 +93917,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -93931,7 +93931,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98373,7 +98373,7 @@
       "text": "#% increased Magnitude of Ailments you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98387,7 +98387,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98457,7 +98457,7 @@
       "text": "#% increased Magnitude of Bleeding you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98471,7 +98471,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98537,7 +98537,7 @@
       "text": "#% increased Curse Magnitudes",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98551,7 +98551,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98583,7 +98583,7 @@
       "text": "#% increased Duration of Damaging Ailments on Enemies",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98597,7 +98597,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98632,7 +98632,7 @@
       "text": "#% increased Exposure Effect",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98646,7 +98646,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98676,7 +98676,7 @@
       "text": "Damaging Ailments deal damage #% faster",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98690,7 +98690,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98726,7 +98726,7 @@
       "text": "#% increased Ignite Magnitude",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98740,7 +98740,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98774,7 +98774,7 @@
       "text": "Leech #% of Physical Attack Damage as Life\nLeech Life #% faster",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98793,7 +98793,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98864,7 +98864,7 @@
       "text": "#% increased Magnitude of Poison you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98878,7 +98878,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98910,7 +98910,7 @@
       "text": "#% increased Withered Magnitude",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98924,7 +98924,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -98954,7 +98954,7 @@
       "text": "+#% Surpassing chance to fire an additional Projectile",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -98968,7 +98968,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -98982,7 +98982,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99012,7 +99012,7 @@
       "text": "Projectiles have #% chance to Chain an additional time from terrain",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99026,7 +99026,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99056,7 +99056,7 @@
       "text": "+#% Surpassing chance to Pierce a target",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99070,7 +99070,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99102,7 +99102,7 @@
       "text": "#% increased Critical Hit Chance",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99116,7 +99116,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -99130,7 +99130,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99160,7 +99160,7 @@
       "text": "#% increased Effect of your Mark Skills",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99174,7 +99174,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -99204,7 +99204,7 @@
       "text": "Projectiles have #% chance for an additional Projectile when Forking",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99218,7 +99218,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99248,7 +99248,7 @@
       "text": "+# to Level of all Mark Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99262,7 +99262,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -99292,7 +99292,7 @@
       "text": "+# to Level of all Projectile Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99306,7 +99306,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -99336,7 +99336,7 @@
       "text": "Mark Skills have #% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99350,7 +99350,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99380,7 +99380,7 @@
       "text": "Mark Skills have #% increased Use Speed",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99394,7 +99394,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99426,7 +99426,7 @@
       "text": "#% increased Projectile Damage",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99440,7 +99440,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -99454,7 +99454,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -99486,7 +99486,7 @@
       "text": "#% increased Projectile Speed",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -99500,7 +99500,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -99514,7 +99514,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104158,7 +104158,7 @@
       "text": "#% increased Magnitude of Ailments you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104172,7 +104172,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104242,7 +104242,7 @@
       "text": "#% increased Magnitude of Bleeding you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104256,7 +104256,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104322,7 +104322,7 @@
       "text": "#% increased Curse Magnitudes",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104336,7 +104336,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104368,7 +104368,7 @@
       "text": "#% increased Duration of Damaging Ailments on Enemies",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104382,7 +104382,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104417,7 +104417,7 @@
       "text": "#% increased Exposure Effect",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104431,7 +104431,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104461,7 +104461,7 @@
       "text": "Damaging Ailments deal damage #% faster",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104475,7 +104475,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104511,7 +104511,7 @@
       "text": "#% increased Ignite Magnitude",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104525,7 +104525,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104559,7 +104559,7 @@
       "text": "Leech #% of Physical Attack Damage as Life\nLeech Life #% faster",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104578,7 +104578,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104649,7 +104649,7 @@
       "text": "#% increased Magnitude of Poison you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104663,7 +104663,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104695,7 +104695,7 @@
       "text": "#% increased Withered Magnitude",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104709,7 +104709,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104739,7 +104739,7 @@
       "text": "+#% Surpassing chance to fire an additional Projectile",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104753,7 +104753,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -104767,7 +104767,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104797,7 +104797,7 @@
       "text": "Projectiles have #% chance to Chain an additional time from terrain",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104811,7 +104811,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104841,7 +104841,7 @@
       "text": "+#% Surpassing chance to Pierce a target",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104855,7 +104855,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104887,7 +104887,7 @@
       "text": "#% increased Critical Hit Chance",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104901,7 +104901,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -104915,7 +104915,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -104945,7 +104945,7 @@
       "text": "#% increased Effect of your Mark Skills",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -104959,7 +104959,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -104989,7 +104989,7 @@
       "text": "Projectiles have #% chance for an additional Projectile when Forking",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -105003,7 +105003,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -105033,7 +105033,7 @@
       "text": "+# to Level of all Mark Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -105047,7 +105047,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -105077,7 +105077,7 @@
       "text": "+# to Level of all Projectile Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -105091,7 +105091,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -105121,7 +105121,7 @@
       "text": "Mark Skills have #% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -105135,7 +105135,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -105165,7 +105165,7 @@
       "text": "Mark Skills have #% increased Use Speed",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -105179,7 +105179,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -105211,7 +105211,7 @@
       "text": "#% increased Projectile Damage",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -105225,7 +105225,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -105239,7 +105239,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -105271,7 +105271,7 @@
       "text": "#% increased Projectile Speed",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -105285,7 +105285,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -105299,7 +105299,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -109742,7 +109742,7 @@
       "text": "#% increased Magnitude of Ailments you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -109756,7 +109756,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -109826,7 +109826,7 @@
       "text": "#% increased Magnitude of Bleeding you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -109840,7 +109840,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -109906,7 +109906,7 @@
       "text": "#% increased Curse Magnitudes",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -109920,7 +109920,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -109952,7 +109952,7 @@
       "text": "#% increased Duration of Damaging Ailments on Enemies",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -109966,7 +109966,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110001,7 +110001,7 @@
       "text": "#% increased Exposure Effect",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110015,7 +110015,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110045,7 +110045,7 @@
       "text": "Damaging Ailments deal damage #% faster",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110059,7 +110059,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110095,7 +110095,7 @@
       "text": "#% increased Ignite Magnitude",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110109,7 +110109,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110143,7 +110143,7 @@
       "text": "Leech #% of Physical Attack Damage as Life\nLeech Life #% faster",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110162,7 +110162,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110233,7 +110233,7 @@
       "text": "#% increased Magnitude of Poison you inflict",
       "tiers": [
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110247,7 +110247,7 @@
           ]
         },
         {
-          "name": "Katla's",
+          "name": "Katla's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110279,7 +110279,7 @@
       "text": "#% increased Withered Magnitude",
       "tiers": [
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110293,7 +110293,7 @@
           ]
         },
         {
-          "name": "of Decay",
+          "name": "of Decay, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110323,7 +110323,7 @@
       "text": "+#% Surpassing chance to fire an additional Projectile",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110337,7 +110337,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110351,7 +110351,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110381,7 +110381,7 @@
       "text": "Projectiles have #% chance to Chain an additional time from terrain",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110395,7 +110395,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110425,7 +110425,7 @@
       "text": "+#% Surpassing chance to Pierce a target",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110439,7 +110439,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110471,7 +110471,7 @@
       "text": "#% increased Critical Hit Chance",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110485,7 +110485,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110499,7 +110499,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110529,7 +110529,7 @@
       "text": "#% increased Effect of your Mark Skills",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110543,7 +110543,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110573,7 +110573,7 @@
       "text": "Projectiles have #% chance for an additional Projectile when Forking",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110587,7 +110587,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110617,7 +110617,7 @@
       "text": "+# to Level of all Mark Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110631,7 +110631,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110661,7 +110661,7 @@
       "text": "+# to Level of all Projectile Skills",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110675,7 +110675,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110705,7 +110705,7 @@
       "text": "Mark Skills have #% increased Skill Effect Duration",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110719,7 +110719,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110749,7 +110749,7 @@
       "text": "Mark Skills have #% increased Use Speed",
       "tiers": [
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110763,7 +110763,7 @@
           ]
         },
         {
-          "name": "of the Hunt",
+          "name": "of the Hunt, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110795,7 +110795,7 @@
       "text": "#% increased Projectile Damage",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110809,7 +110809,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110823,7 +110823,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -110855,7 +110855,7 @@
       "text": "#% increased Projectile Speed",
       "tiers": [
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -110869,7 +110869,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -110883,7 +110883,7 @@
           ]
         },
         {
-          "name": "Kolr's",
+          "name": "Kolr's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114505,7 +114505,7 @@
       "text": "#% chance to build an additional Combo on Hit",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114519,7 +114519,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114549,7 +114549,7 @@
       "text": "Warcry Skills have #% increased Area of Effect",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114563,7 +114563,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114593,7 +114593,7 @@
       "text": "#% increased Armour Break Duration",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114607,7 +114607,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114639,7 +114639,7 @@
       "text": "#% increased effect of Fully Broken Armour",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114653,7 +114653,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -114667,7 +114667,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114697,7 +114697,7 @@
       "text": "Gain # Rage when Hit by an Enemy",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114711,7 +114711,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114741,7 +114741,7 @@
       "text": "#% increased Glory generation",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114755,7 +114755,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114785,7 +114785,7 @@
       "text": "+# to Maximum Rage",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114799,7 +114799,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114829,7 +114829,7 @@
       "text": "#% increased Rage Cost Efficiency",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114843,7 +114843,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114873,7 +114873,7 @@
       "text": "Inherent Rage loss starts # seconds later",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114887,7 +114887,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114917,7 +114917,7 @@
       "text": "#% increased Warcry Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114931,7 +114931,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -114963,7 +114963,7 @@
       "text": "#% increased Damage with Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -114977,7 +114977,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -114991,7 +114991,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -115021,7 +115021,7 @@
       "text": "Recover #% of maximum Life when you use a Warcry",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -115035,7 +115035,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -115065,7 +115065,7 @@
       "text": "#% increased total Power counted by Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -115079,7 +115079,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -115111,7 +115111,7 @@
       "text": "#% increased Warcry Speed",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -115125,7 +115125,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118540,7 +118540,7 @@
       "text": "#% chance to build an additional Combo on Hit",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118554,7 +118554,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118584,7 +118584,7 @@
       "text": "Warcry Skills have #% increased Area of Effect",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118598,7 +118598,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118628,7 +118628,7 @@
       "text": "#% increased Armour Break Duration",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118642,7 +118642,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118674,7 +118674,7 @@
       "text": "#% increased effect of Fully Broken Armour",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118688,7 +118688,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -118702,7 +118702,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118732,7 +118732,7 @@
       "text": "Gain # Rage when Hit by an Enemy",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118746,7 +118746,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118776,7 +118776,7 @@
       "text": "#% increased Glory generation",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118790,7 +118790,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118820,7 +118820,7 @@
       "text": "+# to Maximum Rage",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118834,7 +118834,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118864,7 +118864,7 @@
       "text": "#% increased Rage Cost Efficiency",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118878,7 +118878,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118908,7 +118908,7 @@
       "text": "Inherent Rage loss starts # seconds later",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118922,7 +118922,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118952,7 +118952,7 @@
       "text": "#% increased Warcry Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -118966,7 +118966,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -118998,7 +118998,7 @@
       "text": "#% increased Damage with Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -119012,7 +119012,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -119026,7 +119026,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -119056,7 +119056,7 @@
       "text": "Recover #% of maximum Life when you use a Warcry",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -119070,7 +119070,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -119100,7 +119100,7 @@
       "text": "#% increased total Power counted by Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -119114,7 +119114,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -119146,7 +119146,7 @@
       "text": "#% increased Warcry Speed",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -119160,7 +119160,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122390,7 +122390,7 @@
       "text": "#% chance to build an additional Combo on Hit",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122404,7 +122404,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122434,7 +122434,7 @@
       "text": "Warcry Skills have #% increased Area of Effect",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122448,7 +122448,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122478,7 +122478,7 @@
       "text": "#% increased Armour Break Duration",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122492,7 +122492,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122524,7 +122524,7 @@
       "text": "#% increased effect of Fully Broken Armour",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122538,7 +122538,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -122552,7 +122552,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122582,7 +122582,7 @@
       "text": "Gain # Rage when Hit by an Enemy",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122596,7 +122596,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122626,7 +122626,7 @@
       "text": "#% increased Glory generation",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122640,7 +122640,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122670,7 +122670,7 @@
       "text": "+# to Maximum Rage",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122684,7 +122684,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122714,7 +122714,7 @@
       "text": "#% increased Rage Cost Efficiency",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122728,7 +122728,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122758,7 +122758,7 @@
       "text": "Inherent Rage loss starts # seconds later",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122772,7 +122772,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122802,7 +122802,7 @@
       "text": "#% increased Warcry Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122816,7 +122816,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122848,7 +122848,7 @@
       "text": "#% increased Damage with Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122862,7 +122862,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -122876,7 +122876,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122906,7 +122906,7 @@
       "text": "Recover #% of maximum Life when you use a Warcry",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122920,7 +122920,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122950,7 +122950,7 @@
       "text": "#% increased total Power counted by Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -122964,7 +122964,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -122996,7 +122996,7 @@
       "text": "#% increased Warcry Speed",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -123010,7 +123010,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126560,7 +126560,7 @@
       "text": "#% chance to build an additional Combo on Hit",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126574,7 +126574,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126604,7 +126604,7 @@
       "text": "Warcry Skills have #% increased Area of Effect",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126618,7 +126618,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126648,7 +126648,7 @@
       "text": "#% increased Armour Break Duration",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126662,7 +126662,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126694,7 +126694,7 @@
       "text": "#% increased effect of Fully Broken Armour",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126708,7 +126708,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -126722,7 +126722,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126752,7 +126752,7 @@
       "text": "Gain # Rage when Hit by an Enemy",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126766,7 +126766,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126796,7 +126796,7 @@
       "text": "#% increased Glory generation",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126810,7 +126810,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126840,7 +126840,7 @@
       "text": "+# to Maximum Rage",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126854,7 +126854,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126884,7 +126884,7 @@
       "text": "#% increased Rage Cost Efficiency",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126898,7 +126898,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126928,7 +126928,7 @@
       "text": "Inherent Rage loss starts # seconds later",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126942,7 +126942,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -126972,7 +126972,7 @@
       "text": "#% increased Warcry Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -126986,7 +126986,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -127018,7 +127018,7 @@
       "text": "#% increased Damage with Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -127032,7 +127032,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -127046,7 +127046,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -127076,7 +127076,7 @@
       "text": "Recover #% of maximum Life when you use a Warcry",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -127090,7 +127090,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -127120,7 +127120,7 @@
       "text": "#% increased total Power counted by Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -127134,7 +127134,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -127166,7 +127166,7 @@
       "text": "#% increased Warcry Speed",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -127180,7 +127180,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130674,7 +130674,7 @@
       "text": "#% chance to build an additional Combo on Hit",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -130688,7 +130688,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130718,7 +130718,7 @@
       "text": "Warcry Skills have #% increased Area of Effect",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -130732,7 +130732,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130762,7 +130762,7 @@
       "text": "#% increased Armour Break Duration",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -130776,7 +130776,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130808,7 +130808,7 @@
       "text": "#% increased effect of Fully Broken Armour",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -130822,7 +130822,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -130836,7 +130836,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130866,7 +130866,7 @@
       "text": "Gain # Rage when Hit by an Enemy",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -130880,7 +130880,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130910,7 +130910,7 @@
       "text": "#% increased Glory generation",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -130924,7 +130924,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130954,7 +130954,7 @@
       "text": "+# to Maximum Rage",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -130968,7 +130968,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -130998,7 +130998,7 @@
       "text": "#% increased Rage Cost Efficiency",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -131012,7 +131012,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -131042,7 +131042,7 @@
       "text": "Inherent Rage loss starts # seconds later",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -131056,7 +131056,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -131086,7 +131086,7 @@
       "text": "#% increased Warcry Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -131100,7 +131100,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -131132,7 +131132,7 @@
       "text": "#% increased Damage with Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -131146,7 +131146,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -131160,7 +131160,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -131190,7 +131190,7 @@
       "text": "Recover #% of maximum Life when you use a Warcry",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -131204,7 +131204,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -131234,7 +131234,7 @@
       "text": "#% increased total Power counted by Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -131248,7 +131248,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -131280,7 +131280,7 @@
       "text": "#% increased Warcry Speed",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -131294,7 +131294,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -134710,7 +134710,7 @@
       "text": "#% chance to build an additional Combo on Hit",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -134724,7 +134724,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -134754,7 +134754,7 @@
       "text": "Warcry Skills have #% increased Area of Effect",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -134768,7 +134768,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -134798,7 +134798,7 @@
       "text": "#% increased Armour Break Duration",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -134812,7 +134812,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -134844,7 +134844,7 @@
       "text": "#% increased effect of Fully Broken Armour",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -134858,7 +134858,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -134872,7 +134872,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -134902,7 +134902,7 @@
       "text": "Gain # Rage when Hit by an Enemy",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -134916,7 +134916,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -134946,7 +134946,7 @@
       "text": "#% increased Glory generation",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -134960,7 +134960,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -134990,7 +134990,7 @@
       "text": "+# to Maximum Rage",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135004,7 +135004,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -135034,7 +135034,7 @@
       "text": "#% increased Rage Cost Efficiency",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135048,7 +135048,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -135078,7 +135078,7 @@
       "text": "Inherent Rage loss starts # seconds later",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135092,7 +135092,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -135122,7 +135122,7 @@
       "text": "#% increased Warcry Cooldown Recovery Rate",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135136,7 +135136,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -135168,7 +135168,7 @@
       "text": "#% increased Damage with Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 3",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135182,7 +135182,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 65,
           "weight": 1000,
           "ranges": [
@@ -135196,7 +135196,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -135226,7 +135226,7 @@
       "text": "Recover #% of maximum Life when you use a Warcry",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135240,7 +135240,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -135270,7 +135270,7 @@
       "text": "#% increased total Power counted by Warcries",
       "tiers": [
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135284,7 +135284,7 @@
           ]
         },
         {
-          "name": "Vorana's",
+          "name": "Vorana's, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [
@@ -135316,7 +135316,7 @@
       "text": "#% increased Warcry Speed",
       "tiers": [
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 2",
           "ilvl": 45,
           "weight": 1000,
           "ranges": [
@@ -135330,7 +135330,7 @@
           ]
         },
         {
-          "name": "of the Berserker",
+          "name": "of the Berserker, tier 1",
           "ilvl": 75,
           "weight": 1000,
           "ranges": [

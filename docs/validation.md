@@ -6109,6 +6109,22 @@ stopped asking for two crafted modifiers at once, which moved no craft it compar
 Solved on the code either side of the bone fix, 57 random crafts of 2 to 4 targets moved by 0.5% at most and 18 held ones by 1.3% at
 most, so a night may well not meet such a fault: that is what the nights after it are for.
 
+## A video's +2 Projectile gloves, and the tier a rune modifier is read at (2026-12-24)
+
+A player's video finishes gloves by the essence cycle: two suffixes fractured, three wanted prefixes on, and a bone, a Dextral
+Necromancy and a cheap Alloy in turn until +2 to Projectile Skills lands. It counts 55 to 60 loops, on a weight of 500 for the
++2. Shipped data and prices, one prefix and two suffixes fractured, item level 82:
+
+| | Loops | Shown cost | Played |
+|---|---|---|---|
+| As shipped until today | – | 57,797 ex (181 div) | too long to play |
+| Tiers told apart, our assumed weight 1,000 | 29.6 | 1,876 ex (5.9 div) | 1,887 ± 19 |
+| Tiers told apart, the video's 500 | 59.5 | 3,764 ex (11.8 div) | 3,746 ± 38 |
+
+So the cycle and its odds agree with the video. The 181 div was TODO 33: every tier of a rune modifier has one name, the held
+Projectile Damage at its best tier read as its worst, and the plan removed it. **The weight stays 1,000**: the video cites a
+spreadsheet of tested weights, not found on 2026-12-24.
+
 ## The junk left on a held item (2026-12-24)
 
 The night of 2026-12-24 compared 230 of 300 random crafts and named one: #142, a held fire Wand, +8.4%. Which junk prefix

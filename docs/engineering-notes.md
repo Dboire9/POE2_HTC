@@ -519,6 +519,11 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 
 `tools/refresh/`, `data/patches/`, `shipMods.ts`, `vite.config.ts`.
 
+- **Every tier has its own name** (`uniqueTierNames`, 2026-12-24, TODO 33). A placed modifier carries its tier's NAME, and the game
+  gives every tier of a rune-pool modifier the same one ("of the Hunt"), so the first match, the worst tier, was read for
+  all of them: in the solver, the replay, Whittling and pastes alike, which is why no replay could catch it. The generator numbers a
+  repeated name ("of the Hunt, tier 1"), and the app shows it without the number (`gameTierName`). A tier index beside the
+  name was the alternative: a dozen readers to change, and the next one to forget it.
 - **A modifier's text takes its numbers from its own ranges, one for one** (2026-12-22). RePoE prints a tier that
   rolls one value without a range, so the worst tier's literal survives into the label. `templateFixedRoll` put the
   `#` back only where the text had none, and 61 mods with a literal BESIDE a `#` ("Adds 1 to # Lightning Damage",

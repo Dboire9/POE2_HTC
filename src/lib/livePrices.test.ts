@@ -61,9 +61,12 @@ describe('withinGrace', () => {
 describe('the page and the solver use one sheet', () => {
   const file = (name: string): string => readFileSync(`${SHIPPED_PATCH_DIR}/${name}`, 'utf8');
   const shipped = JSON.parse(file('prices.json')) as PricesFile;
+  const times7 = (block: Record<string, number> = {}): Record<string, number> =>
+    Object.fromEntries(Object.entries(block).map(([k, v]) => [k, v * 7]));
   const live: PricesFile = {
     ...shipped, updatedAt: '2099-01-01T00:00:00.000Z',
-    prices: Object.fromEntries(Object.entries(shipped.prices).map(([k, v]) => [k, v * 7])),
+    // Every price, omens and bones too: on some days the cheapest plan plays one.
+    prices: times7(shipped.prices), omens: times7(shipped.omens), bones: times7(shipped.bones), forgemarks: times7(shipped.forgemarks),
   };
   const asked: string[] = [];
   let answer: () => Promise<Response>;
@@ -124,7 +127,7 @@ describe('the page and the solver use one sheet', () => {
       if (last.type !== 'done' || last.result.kind !== 'item') throw new Error(JSON.stringify(last));
       return last.result.markov.expectedCost;
     };
-    // Every price times seven, omens and bones apart: this craft uses neither.
+    // Every price times seven, so the same plan costs seven times as much, whichever it is.
     const once = await costOn(shipped);
     expect(once).toBeGreaterThan(0);
     expect(await costOn(live) / once).toBeCloseTo(7, 4); // the solver stops at a relative tolerance

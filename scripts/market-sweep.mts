@@ -13,7 +13,7 @@
 //
 //   npx tsx scripts/market-sweep.mts [--sheet <prices.json>]... [--days 60] [--jobs N] [--workers K]
 //                                    [--only <test file>]... [--ref origin/main] [--history <path>]...
-//                                    [--sheets-only]
+//                                    [--sheets-only] [--every <n>]
 //
 // `--history <path>` adds the history of another file in the repo to the sheets, for a patch that has only just
 // begun: 1.0.0's sheet is days old, and the market it shipped into is the one `data/patches/0.5.0/prices.json`
@@ -23,6 +23,9 @@
 //
 // `--sheets-only` runs the --sheet sheets alone, without history or synthetics: for checking that a
 // deliberately broken sheet fails the test written for it. It is not the gate.
+//
+// `--every <n>` takes every nth past sheet, newest first: hourly sheets are close to their neighbours, and all of them take
+// about 45 minutes. `--sheet` and the synthetic markets always run.
 //
 // Nothing in the working tree is written: each job runs in its own temporary copy of it (tracked and
 // untracked files, so uncommitted fixes are what is tested; `node_modules` symlinked), with the sheet
@@ -90,9 +93,12 @@ const filled = (text: string): string => {
   }
   return JSON.stringify(s, null, 2);
 };
+const every = Number(one('--every', '1'));
+if (!Number.isInteger(every) || every < 1) throw new Error('--every must be a whole number from 1');
 const sheets: Sheet[] = [];
 for (const { path, line } of sheetsOnly ? [] : historyPaths.flatMap((hp) =>
-  git('log', '--format=%H %cs', ref, '--', hp).trim().split('\n').filter(Boolean).map((l) => ({ path: hp, line: l })))) {
+  git('log', '--format=%H %cs', ref, '--', hp).trim().split('\n').filter(Boolean)
+    .filter((_, i) => i % every === 0).map((l) => ({ path: hp, line: l })))) {
   const [sha, date] = line.split(' ') as [string, string];
   const raw = git('show', `${sha}:${path}`);
   // Another patch's sheet is the same MARKET filed under another label; relabelled, so the tests that hold the

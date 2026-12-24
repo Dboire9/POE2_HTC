@@ -36,7 +36,9 @@ describe('Alloys — identity', () => {
       expect(m.tiers[0]!.name).not.toMatch(/^Perfect Essence of/);
       expect(m.tiers[0]!.name).toMatch(/Alloy$/);
     }
-    for (const m of perfects) expect(m.tiers[0]!.name).toMatch(/^Perfect Essence of /);
+    // One essence of 1.0.1 is named the other way round, and is no Alloy either.
+    for (const m of perfects) expect(m.tiers[0]!.name).toMatch(/^Perfect Essence of |^Bloodbound Essence$/);
+    expect(perfects.some((m) => m.tiers[0]!.name === 'Bloodbound Essence')).toBe(true);
   });
 
   it('finds all thirteen', () => {

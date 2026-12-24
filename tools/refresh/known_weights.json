@@ -1,0 +1,106 @@
+{
+  "about": "Weights poe2db does not carry, with where each one comes from. Applied by knownWeights.mjs: a craftOfExile weight only replaces a tier poe2db still lists at its placeholder 1, and a patchNotes change only applies to a weight that is still the one written in \"from\". So the day poe2db publishes the real number, it wins by itself.",
+  "craftOfExile": {
+    "source": "Craft of Exile (https://www.craftofexile.com), its published modifier weights",
+    "read": "2026-12-24",
+    "note": "By modifier id, then item level of the tier. Critical Hit Chance on the three Strength Gloves is listed there with the same five weights in a jumbled tier order; the order of the other three Gloves is used.",
+    "weights": {
+      "Amulets/GlobalIncreaseTrapSkillGemLevel": { "5": 500, "41": 250, "75": 100 },
+      "Amulets/IncreasedCastSpeed": { "1": 800, "18": 800, "35": 800, "51": 800, "60": 800, "66": 800 },
+      "Belts/AllFlaskChargeGeneration": { "1": 800, "16": 800, "32": 800, "55": 800, "75": 800 },
+      "Body_Armours_dex_int/EnergyShieldRegeneration": { "48": 500, "66": 500, "81": 500 },
+      "Body_Armours_int/EnergyShieldRegeneration": { "48": 1000, "66": 1000, "81": 1000 },
+      "Body_Armours_str_int/EnergyShieldRegeneration": { "48": 500, "66": 500, "81": 500 },
+      "Bows/AdditionalFrenzyChargeChance": { "50": 500 },
+      "Bows/DamagingAilmentEffect": { "55": 500, "70": 500 },
+      "Bows/MovementVelocityPenaltyWhilePerformingAction": { "55": 500 },
+      "Crossbows/DamagingAilmentEffect": { "55": 500, "70": 500 },
+      "Crossbows/GrenadeCooldownUse": { "65": 500, "72": 500 },
+      "Crossbows/MovementVelocityPenaltyWhilePerformingAction": { "55": 500 },
+      "Foci/GlobalIncreaseSpellSkillGemLevel": { "33": 500 },
+      "Gloves_dex/CriticalStrikeChance": { "5": 1000, "20": 1000, "30": 1000, "44": 500, "58": 250 },
+      "Gloves_dex_int/CriticalStrikeChance": { "5": 1000, "20": 1000, "30": 1000, "44": 500, "58": 250 },
+      "Gloves_int/CriticalStrikeChance": { "5": 1000, "20": 1000, "30": 1000, "44": 500, "58": 250 },
+      "Gloves_str/CriticalStrikeChance": { "5": 1000, "20": 1000, "30": 1000, "44": 500, "58": 250 },
+      "Gloves_str_dex/CriticalStrikeChance": { "5": 1000, "20": 1000, "30": 1000, "44": 500, "58": 250 },
+      "Gloves_str_int/CriticalStrikeChance": { "5": 1000, "20": 1000, "30": 1000, "44": 500, "58": 250 },
+      "OneHand_Maces/AdditionalEnduranceChargeChance": { "50": 500 },
+      "OneHand_Maces/AdditionalFissureChance": { "55": 500 },
+      "OneHand_Maces/AftershockChance": { "50": 500, "70": 500 },
+      "OneHand_Maces/ArmourBreak": { "55": 500, "70": 500 },
+      "OneHand_Maces/GloryOnKill": { "45": 500, "75": 500 },
+      "OneHand_Maces/MaximumRage": { "55": 500, "75": 500 },
+      "OneHand_Maces/WarcriesExertAnAdditionalAttack": { "45": 500 },
+      "Quarterstaves/AdditionalPowerChargeChance": { "50": 500 },
+      "Quivers/AdditionalArrowChanceCanExceed100%": { "46": 500, "80": 250 },
+      "Rings/IncreasedCastSpeed": { "1": 1000, "18": 1000, "35": 1000, "51": 1000, "60": 1000 },
+      "Spears/AdditionalFrenzyChargeChance": { "50": 500 },
+      "Spears/DamagingAilmentEffect": { "55": 500, "70": 500 },
+      "Spears/MovementVelocityPenaltyWhilePerformingAction": { "55": 500 },
+      "Staves/AdditionalPowerChargeChance": { "50": 500 },
+      "Staves/CurseEffectiveness": { "45": 500, "75": 500 },
+      "Staves/ElementalExposureEffect": { "40": 500, "70": 500 },
+      "Staves/IncreasedDecay": { "45": 500, "75": 500 },
+      "Staves/MaximumElementalInfusion": { "65": 500, "79": 500 },
+      "Staves/SpellChanceToFireTwoAdditionalProjectiles": { "45": 500, "78": 500 },
+      "Staves/WitheredEffect": { "50": 500, "78": 500 },
+      "TwoHand_Maces/AdditionalEnduranceChargeChance": { "50": 500 },
+      "TwoHand_Maces/AdditionalFissureChance": { "55": 500 },
+      "TwoHand_Maces/AftershockChance": { "50": 500, "70": 500 },
+      "TwoHand_Maces/ArmourBreak": { "55": 500, "70": 500 },
+      "TwoHand_Maces/GloryOnKill": { "45": 500, "75": 500 },
+      "TwoHand_Maces/MaximumRage": { "55": 500, "75": 500 },
+      "TwoHand_Maces/WarcriesExertAnAdditionalAttack": { "45": 500 },
+      "Wands/AdditionalPowerChargeChance": { "50": 500 },
+      "Wands/CurseEffectiveness": { "45": 500, "75": 500 },
+      "Wands/ElementalExposureEffect": { "40": 500, "70": 500 },
+      "Wands/IncreasedDecay": { "45": 500, "75": 500 },
+      "Wands/MaximumElementalInfusion": { "65": 500, "79": 500 },
+      "Wands/SpellChanceToFireTwoAdditionalProjectiles": { "45": 500, "78": 500 },
+      "Wands/WitheredEffect": { "50": 500, "78": 500 }
+    }
+  },
+  "patchNotes": {
+    "version": "1.0.1",
+    "released": "2026-12-23",
+    "source": "https://pathofexile2.com/community/post/24252, read through https://titanquisitor.com/2026/12/23/path-of-exile-2-update-1-0-1-patch-notes/ on 2026-12-24",
+    "changes": [
+      {
+        "says": "The Cast Speed Modifiers on Rings and Amulets now appear 25% more often.",
+        "mods": [
+          "Rings/IncreasedCastSpeed"
+        ],
+        "from": 1000,
+        "factor": 1.25
+      },
+      {
+        "says": "The Cast Speed Modifiers on Rings and Amulets now appear 25% more often.",
+        "mods": [
+          "Amulets/IncreasedCastSpeed"
+        ],
+        "from": 800,
+        "factor": 1.25
+      },
+      {
+        "says": "The increased Fire, Cold, Lightning and Chaos Damage modifiers on Rings can now roll roughly 50% more often.",
+        "mods": [
+          "Rings/FireDamagePercentage",
+          "Rings/ColdDamagePercentage",
+          "Rings/LightningDamagePercentage",
+          "Rings/IncreasedChaosDamage"
+        ],
+        "from": 500,
+        "factor": 1.5
+      },
+      {
+        "says": "The Life Regeneration Modifiers on Rings and Amulets now appear 20% less often.",
+        "mods": [
+          "Rings/LifeRegeneration",
+          "Amulets/LifeRegeneration"
+        ],
+        "from": 1000,
+        "factor": 0.8
+      }
+    ]
+  }
+}

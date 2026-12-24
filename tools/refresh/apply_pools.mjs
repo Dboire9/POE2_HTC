@@ -81,7 +81,8 @@ function parseRanges(text) {
   const out = [];
   const re = /\(([-+]?\d+(?:\.\d+)?)\s*[–—-]\s*([-+]?\d+(?:\.\d+)?)\)/g;
   let m;
-  while ((m = re.exec(text)) !== null) out.push([num(m[1]), num(m[2])]);
+  // Smaller number first: with 1.0.1 poe2db began writing a "reduced" roll as (30—20).
+  while ((m = re.exec(text)) !== null) out.push([num(m[1]), num(m[2])].sort((a, b) => a - b));
   return out;
 }
 const num = (s) => { const n = Number(s); return Number.isInteger(n) ? n : n; };
@@ -273,7 +274,8 @@ for (const base of basesFile.items) {
       categories: [], family, tags: [],
       // Carried so the UI can LABEL an Alloy as one. Deliberately not a different `source`: the source
       // is what decides the mechanic, and the mechanic is genuinely the perfect-essence one.
-      ...(isEssenceOf ? {} : { alloy: true }),
+      // By its own name: "Bloodbound Essence" (1.0.1) is neither an "Essence of" nor an Alloy.
+      ...(/_Alloy$/.test(slugName || '') ? { alloy: true } : {}),
       text: attributeOfFamily(cleanText(row.text), family),
       tiers: [{ name: isEssenceOf ? `Perfect Essence of ${essence}` : essence, ilvl: row.ilvl ?? 0, weight: 0, ranges: parseRanges(row.text), stats: [] }],
     };

@@ -25,6 +25,7 @@
 
 import { OMEN_KEYS } from './omenKeys.mjs';
 import { priceOmens } from './priceOmens.mjs';
+import { ESSENCE_PREFIX, essenceId, nameSlug } from './essenceId.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -108,9 +109,6 @@ const FORGEMARKS = {
   gold: 'vermilion-gold', gold_greater: 'auric-gold', gold_perfect: 'eternal-gold',
 };
 
-/** Essence level → the prefix poe.ninja puts on the id. NORMAL has none. */
-const ESSENCE_PREFIX = { LESSER: 'lesser-', NORMAL: '', GREATER: 'greater-', PERFECT: 'perfect-' };
-
 /**
  * **Omens ARE fetched, from `type=Ritual`** (2026-09-02). They were hand-transcribed for months on the
  * belief that poe.ninja does not serve them, and that belief was half right: `type=Omens` really does
@@ -134,12 +132,6 @@ const ESSENCE_PREFIX = { LESSER: 'lesser-', NORMAL: '', GREATER: 'greater-', PER
  * the orb they modify, a drifted omen:orb ratio changes which plans the optimizer recommends. Storing
  * the quote and converting late keeps the whole sheet on one consistent exchange rate.
  */
-/** A name as poe.ninja slugs it: "The Runebinders Alloy" → the-runebinders-alloy. */
-const nameSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-/** poe.ninja's id for an essence: "Essence of the Body" at Greater → greater-essence-of-the-body. */
-const essenceId = (name, level) => `${ESSENCE_PREFIX[level]}essence-of-${nameSlug(name)}`;
-
 /**
  * Verisium-feed lines re-keyed to the ids `priceEssences` looks up.
  *

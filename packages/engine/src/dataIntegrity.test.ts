@@ -216,11 +216,15 @@ auditPatch('0.5.0', BASELINE_0_5_0);
 // still means an item takes one: Crossbows' `GrenadeCooldownUse` (a normal suffix is new; the desecrated
 // prefix was 0.5.0's) and the new One and Two Hand Swords' `AilmentEffect` (normal and perfect-essence
 // suffixes against the desecrated prefix).
+//
+// One more with 1.0.1: Sceptres' Puppet Master chance, a normal suffix since that patch against the Adaptive Alloy's
+// prefix. The game files say prefix and suffix themselves (`AlloyPuppetMasterChance1`, `PuppetMasterChance1`).
 const BASELINE_SHIPPED: Baseline = {
   misslots: BASELINE_0_5_0.misslots,
   mixedFamilies: new Set([
     ...BASELINE_0_5_0.mixedFamilies,
     'GrenadeCooldownUse on Crossbows', 'AilmentEffect on OneHand_Swords', 'AilmentEffect on TwoHand_Swords',
+    'MinionGainPuppetMasterOnCommand on Sceptres',
   ]),
 };
 if (SHIPPED_PATCH !== '0.5.0') auditPatch(SHIPPED_PATCH, BASELINE_SHIPPED);

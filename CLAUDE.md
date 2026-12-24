@@ -131,6 +131,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 
 ## Code rules
 
+- **Never hand-edit a file in `data/patches/`: the next refresh undoes it, silently.** A weight poe2db lacks goes in
+  `tools/refresh/known_weights.json` with its source.
 - **Data lives in JSON, never in source.** A wrong probability is fixed in the data or its generator
   (`tools/refresh/`), never in engine logic. A number that is a judgement rather than data (an assumed
   weight) sits in its generator with its source written beside it, and the app discloses it.

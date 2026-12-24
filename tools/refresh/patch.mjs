@@ -26,6 +26,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
  *                        `Shield` class with Tower Shields, Targes and Crest Shields.
  *  - `baseline`          the patch whose base_items.json is that roster.
  *  - `previous`          the patch the diff report compares against (absent: the 0.5 Java baseline).
+ *  - `knownWeights`      weights from somewhere other than poe2db, and patch-note changes (knownWeights.mjs).
  *  - `renamedBases`      old base id -> new base id, where a class was renamed or split one-for-one.
  *                        Read by the diff report, and by anything that must carry an old id forward
  *                        (a share link or saved workspace holding `Shields_str`).
@@ -38,7 +39,9 @@ export const PATCHES = {
     baseline: '0.5',
   },
   '1.0.0': {
-    client: '1.0.0.2.8', generated: '2026-12-13', poolsGenerated: '2026-12-13',
+    // The folder keeps the league patch's name; the data is the 1.0.1 client's (2026-12-24).
+    client: '1.0.1.1.2', generated: '2026-12-24', poolsGenerated: '2026-12-24',
+    knownWeights: './known_weights.json',
     extraBases: [
       { id: 'Belts', name: 'Belts', category: 'Belts' },
       // New in 1.0.0. Category ids follow OneHand_Maces / TwoHand_Maces.

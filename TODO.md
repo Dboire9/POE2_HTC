@@ -1716,9 +1716,8 @@ live sheet, 0.2–1.8 s. The caster Wand, life and resistances Ring and armour B
 their names; the Spirit Amulet was dropped. (The caster Wand §30 speaks of is the old one: the Wand now shown
 answers in about 1.4 s.) What stays open:
 
-- **A cast speed Ring never settles.** The Invoker's Ring — Cast Speed T1, Cold Damage T1, Life T2 — gets no
-  number at Standard (stopped after 22 s; 47 s with every tier lowered a step). Three modifiers on a Ring is
-  small; worth a look as a solver observation, not as an example.
+- **A cast speed Ring never settles.** FIXED 2026-12-24: it was the weight, not the solver (`known_weights.json`). The Invoker's
+  Ring now answers in 1.2 s.
 - **A gem-level Amulet costs the same at T1 and T2 but takes three to four times as long at T1** (the
   Martial Artist's melee Amulet: 1,715 ex both, 6.5–8.8 s against 1.6–2.2 s). Unexplained.
 - **Minion has three crafts**: the snapshot holds one minion build, and the rest of its gear is not

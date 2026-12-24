@@ -1,7 +1,7 @@
 {
   "patch": "1.0.0",
-  "generated": "2026-12-13",
-  "source": "regenerated from RePoE-fork PoE2 dump (client 1.0.0.2.8); NORMAL pools only (essence/desecrated deferred). Structure (tiers/ilvl/ranges/pools) is authoritative; WEIGHTS are game-file placeholders (uniformly 1/0 in the dump) and MUST be replaced by community-verified weights via weights_overrides.json before probabilities are meaningful.",
+  "generated": "2026-12-24",
+  "source": "regenerated from RePoE-fork PoE2 dump (client 1.0.1.1.2); NORMAL pools only (essence/desecrated deferred). Structure (tiers/ilvl/ranges/pools) is authoritative; WEIGHTS are game-file placeholders (uniformly 1/0 in the dump) and MUST be replaced by community-verified weights via weights_overrides.json before probabilities are meaningful.",
   "count": 58,
   "renamedBases": {
     "Shields_str": "Tower_Shields",
@@ -21,6 +21,8 @@
         "Crimson Amulet",
         "Distorted Amulet",
         "Dusk Amulet",
+        "Enriched Bloodstone Amulet",
+        "Enriched Crimson Amulet",
         "Gloam Amulet",
         "Gold Amulet",
         "Jade Amulet",
@@ -435,12 +437,13 @@
         "Runeforged Waxed Jacket",
         "Runeforged Wayfarer Jacket",
         "Runemastered Anchorite Garb",
+        "Runemastered Ascetic Garb",
         "Runemastered Assassin Garb",
         "Runemastered Hermit Garb",
         "Runemastered Marabout Garb",
         "Runemastered Primal Markings",
+        "Runemastered Reckoner Jacket",
         "Runemastered Scalper's Jacket",
-        "Runemastered Torment Jacket",
         "Runemastered Waxed Jacket",
         "Runemastered Wayfarer Jacket",
         "Scalper's Jacket",
@@ -537,7 +540,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Body_Armours_int",
@@ -687,7 +691,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Body_Armours_str",
@@ -732,6 +737,7 @@
         "Runeforged Utzaal Cuirass",
         "Runeforged Vaal Cuirass",
         "Runeforged Warlord Cuirass",
+        "Runemastered Chieftain Cuirass",
         "Runemastered Full Plate",
         "Runemastered Iron Cuirass",
         "Runemastered Maraketh Cuirass",
@@ -878,8 +884,11 @@
         "Runemastered Chain Mail",
         "Runemastered Cloaked Mail",
         "Runemastered Explorer Armour",
+        "Runemastered Gladiator Armour",
         "Runemastered Heroic Armour",
         "Runemastered Knight Armour",
+        "Runemastered Lamellar Mail",
+        "Runemastered Maji Platemail",
         "Runemastered Rogue Armour",
         "Runemastered Scale Mail",
         "Runemastered Vagabond Armour",
@@ -1130,7 +1139,8 @@
             ]
           }
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Boots_dex",
@@ -1164,6 +1174,7 @@
         "Runeforged Studded Boots",
         "Runemastered Cinched Boots",
         "Runemastered Embossed Boots",
+        "Runemastered Featherweight Boots",
         "Runemastered Laced Boots",
         "Runemastered Lizardscale Boots",
         "Runemastered Studded Boots",
@@ -1279,6 +1290,7 @@
         "Runeforged Treerunner Shoes",
         "Runeforged Velour Shoes",
         "Runeforged Wanderer Shoes",
+        "Runemastered Frayed Shoes",
         "Runemastered Hunting Shoes",
         "Runemastered Threaded Shoes",
         "Runemastered Velour Shoes",
@@ -1538,6 +1550,8 @@
         "Runeforged Vaal Greaves",
         "Runemastered Bronze Greaves",
         "Runemastered Iron Greaves",
+        "Runemastered Monument Greaves",
+        "Runemastered Reefsteel Greaves",
         "Runemastered Rough Greaves",
         "Runemastered Stone Greaves",
         "Runemastered Trimmed Greaves",
@@ -1659,6 +1673,7 @@
         "Runeforged Noble Sabatons",
         "Runeforged Stacked Sabatons",
         "Runeforged Veteran Sabatons",
+        "Runemastered Bold Sabatons",
         "Runemastered Braced Sabatons",
         "Runemastered Covered Sabatons",
         "Runemastered Mail Sabatons",
@@ -1996,6 +2011,7 @@
             "Bows/Essence_CriticalStrikeChanceIncrease",
             "Bows/PerfectEssence_IncreaseSocketedGemLevel",
             "Bows/PerfectEssence_Onslaught",
+            "Bows/PerfectEssence_CorruptedBloodFromAmbush",
             "Bows/PerfectEssence_BaseRunicWard",
             "Bows/PerfectEssence_AilmentEffect",
             "Bows/PerfectEssence_SoulCore",
@@ -2064,6 +2080,7 @@
         "Runeforged Wooden Buckler",
         "Runemastered Array Buckler",
         "Runemastered Iron Buckler",
+        "Runemastered Laminate Buckler",
         "Runemastered Leather Buckler",
         "Runemastered Ornate Buckler",
         "Runemastered Plated Buckler",
@@ -2174,6 +2191,7 @@
         "Runeforged Vaal Crest Shield",
         "Runeforged Wayward Crest Shield",
         "Runemastered Blazon Crest Shield",
+        "Runemastered Deified Crest Shield",
         "Runemastered Emblem Crest Shield",
         "Runemastered Intricate Crest Shield",
         "Runemastered Jingling Crest Shield",
@@ -2221,22 +2239,18 @@
         "desecrated": {
           "prefixes": [],
           "suffixes": [
-            "Crest_Shields/Desecrated_FireAndChaosDamageResistance",
-            "Crest_Shields/Desecrated_Strength",
-            "Crest_Shields/Desecrated_ReducedCurseEffect",
             "Crest_Shields/Desecrated_MaximumResistances",
+            "Crest_Shields/Desecrated_FireAndChaosDamageResistance",
+            "Crest_Shields/Desecrated_ReducedCurseEffect",
+            "Crest_Shields/Desecrated_Strength",
             "Crest_Shields/Desecrated_ColdAndChaosDamageResistance",
             "Crest_Shields/Desecrated_Dexterity",
-            "Crest_Shields/Desecrated_PercentDamageGoesToMana",
             "Crest_Shields/Desecrated_GainManaOnBlock",
+            "Crest_Shields/Desecrated_PercentDamageGoesToMana",
             "Crest_Shields/Desecrated_LightningAndChaosDamageResistance",
-            "Crest_Shields/Desecrated_Strength_2",
-            "Crest_Shields/Desecrated_ChanceToTakeCriticalStrike",
             "Crest_Shields/Desecrated_MaximumBlockChance",
-            "Crest_Shields/Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-            "Crest_Shields/Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-            "Crest_Shields/Desecrated_ParriedDebuff",
-            "Crest_Shields/Desecrated_ParriedDebuff_2"
+            "Crest_Shields/Desecrated_ChanceToTakeCriticalStrike",
+            "Crest_Shields/Desecrated_Strength_2"
           ]
         },
         "essence": {
@@ -2289,6 +2303,7 @@
         "Runeforged Bombard Crossbow",
         "Runeforged Dyad Crossbow",
         "Runeforged Makeshift Crossbow",
+        "Runeforged Piercing Crossbow",
         "Runeforged Sturdy Crossbow",
         "Runeforged Tense Crossbow",
         "Runemastered Dyad Crossbow",
@@ -2375,6 +2390,7 @@
             "Crossbows/Essence_CriticalStrikeChanceIncrease",
             "Crossbows/PerfectEssence_IncreaseSocketedGemLevel",
             "Crossbows/PerfectEssence_Onslaught",
+            "Crossbows/PerfectEssence_CorruptedBloodFromAmbush",
             "Crossbows/PerfectEssence_BaseRunicWard",
             "Crossbows/PerfectEssence_AilmentEffect",
             "Crossbows/PerfectEssence_SoulCore",
@@ -2420,6 +2436,9 @@
         "Phantom Kris",
         "Plate Piercer",
         "Ritual Dagger",
+        "Runeforged Bloodletting Dagger",
+        "Runeforged Crone Knife",
+        "Runeforged Glass Shank",
         "Simple Dagger",
         "Skinning Knife",
         "Spectral Kris",
@@ -2504,6 +2523,7 @@
             "Daggers/Essence_CriticalStrikeChanceIncrease",
             "Daggers/PerfectEssence_IncreaseSocketedGemLevel",
             "Daggers/PerfectEssence_Onslaught",
+            "Daggers/PerfectEssence_CorruptedBloodFromAmbush",
             "Daggers/PerfectEssence_BaseRunicWard",
             "Daggers/PerfectEssence_AilmentEffect",
             "Daggers/PerfectEssence_SoulCore",
@@ -2523,9 +2543,7 @@
             ]
           }
         }
-      },
-      "weightsPlaceholder": true,
-      "weightsAssumed": true
+      }
     },
     {
       "id": "Foci",
@@ -3162,6 +3180,7 @@
         "Runeforged Titan Mitts",
         "Runeforged Vaal Mitts",
         "Runemastered Bolstered Mitts",
+        "Runemastered Destroyer Mitts",
         "Runemastered Moulded Mitts",
         "Runemastered Riveted Mitts",
         "Runemastered Stocky Mitts",
@@ -3779,6 +3798,7 @@
         "Runemastered Face Mask",
         "Runemastered Hewn Mask",
         "Runemastered Hooded Mask",
+        "Runemastered Shaded Mask",
         "Runemastered Solid Mask",
         "Runemastered Tribal Mask",
         "Runemastered Veiled Mask",
@@ -4060,6 +4080,7 @@
         "Runeforged Wrapped Greathelm",
         "Runemastered Elite Greathelm",
         "Runemastered Fierce Greathelm",
+        "Runemastered Goliath Greathelm",
         "Runemastered Rusted Greathelm",
         "Runemastered Soldier Greathelm",
         "Runemastered Spired Greathelm",
@@ -4197,6 +4218,7 @@
         "Runeforged Warded Helm",
         "Runemastered Ancient Visor",
         "Runemastered Brimmed Helm",
+        "Runemastered Closed Helm",
         "Runemastered Cowled Helm",
         "Runemastered Decorated Helm",
         "Runemastered Guarded Helm",
@@ -4337,6 +4359,7 @@
         "Runemastered Heavy Crown",
         "Runemastered Horned Crown",
         "Runemastered Iron Crown",
+        "Runemastered Lavish Crown",
         "Runemastered Martyr Crown",
         "Runemastered Spiritbone Crown",
         "Runemastered Tenebrous Crown",
@@ -4559,6 +4582,7 @@
             "OneHand_Maces/Essence_CriticalStrikeChanceIncrease",
             "OneHand_Maces/PerfectEssence_IncreaseSocketedGemLevel",
             "OneHand_Maces/PerfectEssence_Onslaught",
+            "OneHand_Maces/PerfectEssence_CorruptedBloodFromAmbush",
             "OneHand_Maces/PerfectEssence_BaseRunicWard",
             "OneHand_Maces/PerfectEssence_AilmentEffect",
             "OneHand_Maces/PerfectEssence_SoulCore",
@@ -4602,6 +4626,8 @@
         "Messer",
         "Molten Shortsword",
         "Mortuary Sword",
+        "Runeforged Sanctuary Sword",
+        "Runeforged Shortsword",
         "Runic Shortsword",
         "Sabre",
         "Sanctuary Sword",
@@ -4693,6 +4719,7 @@
             "OneHand_Swords/Essence_CriticalStrikeChanceIncrease",
             "OneHand_Swords/PerfectEssence_IncreaseSocketedGemLevel",
             "OneHand_Swords/PerfectEssence_Onslaught",
+            "OneHand_Swords/PerfectEssence_CorruptedBloodFromAmbush",
             "OneHand_Swords/PerfectEssence_BaseRunicWard",
             "OneHand_Swords/PerfectEssence_AilmentEffect",
             "OneHand_Swords/PerfectEssence_SoulCore",
@@ -4827,6 +4854,7 @@
             "Quarterstaves/Essence_CriticalStrikeChanceIncrease",
             "Quarterstaves/PerfectEssence_IncreaseSocketedGemLevel",
             "Quarterstaves/PerfectEssence_Onslaught",
+            "Quarterstaves/PerfectEssence_CorruptedBloodFromAmbush",
             "Quarterstaves/PerfectEssence_BaseRunicWard",
             "Quarterstaves/PerfectEssence_AilmentEffect",
             "Quarterstaves/PerfectEssence_SoulCore",
@@ -4915,7 +4943,8 @@
             "Quivers/PerfectEssence_Chain"
           ]
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Rings",
@@ -5036,7 +5065,8 @@
             "Rings/PerfectEssence_IncreasedCastSpeed"
           ]
         }
-      }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Sceptres",
@@ -5081,7 +5111,8 @@
             "Sceptres/AlliesInPresenceCriticalStrikeMultiplier",
             "Sceptres/LightRadiusAndManaRegeneration",
             "Sceptres/PresenceRadius",
-            "Sceptres/MinionLife"
+            "Sceptres/MinionLife",
+            "Sceptres/MinionGainPuppetMasterOnCommand"
           ]
         },
         "desecrated": {
@@ -5240,6 +5271,7 @@
             "Spears/Essence_CriticalStrikeChanceIncrease",
             "Spears/PerfectEssence_IncreaseSocketedGemLevel",
             "Spears/PerfectEssence_Onslaught",
+            "Spears/PerfectEssence_CorruptedBloodFromAmbush",
             "Spears/PerfectEssence_BaseRunicWard",
             "Spears/PerfectEssence_AilmentEffect",
             "Spears/PerfectEssence_SoulCore",
@@ -5348,6 +5380,7 @@
           "suffixes": [
             "Staves/Essence_SpellCriticalStrikeChanceIncrease",
             "Staves/Essence_IncreasedCastSpeed",
+            "Staves/PerfectEssence_CorruptedBloodFromAmbush",
             "Staves/PerfectEssence_ManaCostEfficiency",
             "Staves/PerfectEssence_BaseRunicWard",
             "Staves/PerfectEssence_ExposureEffect",
@@ -5441,6 +5474,7 @@
           "suffixes": [
             "Staves_chaos/Essence_SpellCriticalStrikeChanceIncrease",
             "Staves_chaos/Essence_IncreasedCastSpeed",
+            "Staves_chaos/PerfectEssence_CorruptedBloodFromAmbush",
             "Staves_chaos/PerfectEssence_ManaCostEfficiency",
             "Staves_chaos/PerfectEssence_BaseRunicWard",
             "Staves_chaos/PerfectEssence_ExposureEffect",
@@ -5536,6 +5570,7 @@
           "suffixes": [
             "Staves_cold/Essence_SpellCriticalStrikeChanceIncrease",
             "Staves_cold/Essence_IncreasedCastSpeed",
+            "Staves_cold/PerfectEssence_CorruptedBloodFromAmbush",
             "Staves_cold/PerfectEssence_ManaCostEfficiency",
             "Staves_cold/PerfectEssence_BaseRunicWard",
             "Staves_cold/PerfectEssence_ExposureEffect",
@@ -5631,6 +5666,7 @@
           "suffixes": [
             "Staves_fire/Essence_SpellCriticalStrikeChanceIncrease",
             "Staves_fire/Essence_IncreasedCastSpeed",
+            "Staves_fire/PerfectEssence_CorruptedBloodFromAmbush",
             "Staves_fire/PerfectEssence_ManaCostEfficiency",
             "Staves_fire/PerfectEssence_BaseRunicWard",
             "Staves_fire/PerfectEssence_ExposureEffect",
@@ -5726,6 +5762,7 @@
           "suffixes": [
             "Staves_lightning/Essence_SpellCriticalStrikeChanceIncrease",
             "Staves_lightning/Essence_IncreasedCastSpeed",
+            "Staves_lightning/PerfectEssence_CorruptedBloodFromAmbush",
             "Staves_lightning/PerfectEssence_ManaCostEfficiency",
             "Staves_lightning/PerfectEssence_BaseRunicWard",
             "Staves_lightning/PerfectEssence_ExposureEffect",
@@ -5819,6 +5856,7 @@
           "suffixes": [
             "Staves_physical/Essence_SpellCriticalStrikeChanceIncrease",
             "Staves_physical/Essence_IncreasedCastSpeed",
+            "Staves_physical/PerfectEssence_CorruptedBloodFromAmbush",
             "Staves_physical/PerfectEssence_ManaCostEfficiency",
             "Staves_physical/PerfectEssence_BaseRunicWard",
             "Staves_physical/PerfectEssence_ExposureEffect",
@@ -6119,10 +6157,8 @@
             "Targes/Desecrated_Strength",
             "Targes/Desecrated_ColdAndChaosDamageResistance",
             "Targes/Desecrated_Dexterity",
-            "Targes/Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
             "Targes/Desecrated_GainManaOnBlock",
             "Targes/Desecrated_PercentDamageGoesToMana",
-            "Targes/Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
             "Targes/Desecrated_LightningAndChaosDamageResistance",
             "Targes/Desecrated_MaximumBlockChance",
             "Targes/Desecrated_ChanceToTakeCriticalStrike",
@@ -6247,13 +6283,9 @@
             "Tower_Shields/Desecrated_Strength",
             "Tower_Shields/Desecrated_ColdAndChaosDamageResistance",
             "Tower_Shields/Desecrated_Dexterity",
-            "Tower_Shields/Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
             "Tower_Shields/Desecrated_GainManaOnBlock",
             "Tower_Shields/Desecrated_PercentDamageGoesToMana",
-            "Tower_Shields/Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
             "Tower_Shields/Desecrated_LightningAndChaosDamageResistance",
-            "Tower_Shields/Desecrated_ParriedDebuff",
-            "Tower_Shields/Desecrated_ParriedDebuff_2",
             "Tower_Shields/Desecrated_MaximumBlockChance",
             "Tower_Shields/Desecrated_ChanceToTakeCriticalStrike",
             "Tower_Shields/Desecrated_Strength_2"
@@ -6403,6 +6435,7 @@
             "TwoHand_Maces/Essence_CriticalStrikeChanceIncrease",
             "TwoHand_Maces/PerfectEssence_IncreaseSocketedGemLevel",
             "TwoHand_Maces/PerfectEssence_Onslaught",
+            "TwoHand_Maces/PerfectEssence_CorruptedBloodFromAmbush",
             "TwoHand_Maces/PerfectEssence_BaseRunicWard",
             "TwoHand_Maces/PerfectEssence_AilmentEffect",
             "TwoHand_Maces/PerfectEssence_SoulCore",
@@ -6542,6 +6575,7 @@
             "TwoHand_Swords/Essence_CriticalStrikeChanceIncrease",
             "TwoHand_Swords/PerfectEssence_IncreaseSocketedGemLevel",
             "TwoHand_Swords/PerfectEssence_Onslaught",
+            "TwoHand_Swords/PerfectEssence_CorruptedBloodFromAmbush",
             "TwoHand_Swords/PerfectEssence_BaseRunicWard",
             "TwoHand_Swords/PerfectEssence_AilmentEffect",
             "TwoHand_Swords/PerfectEssence_SoulCore",
@@ -6651,6 +6685,7 @@
           "suffixes": [
             "Wands/Essence_SpellCriticalStrikeChanceIncrease",
             "Wands/Essence_IncreasedCastSpeed",
+            "Wands/PerfectEssence_CorruptedBloodFromAmbush",
             "Wands/PerfectEssence_ManaCostEfficiency",
             "Wands/PerfectEssence_BaseRunicWard",
             "Wands/PerfectEssence_ExposureEffect",
@@ -6746,6 +6781,7 @@
           "suffixes": [
             "Wands_chaos/Essence_SpellCriticalStrikeChanceIncrease",
             "Wands_chaos/Essence_IncreasedCastSpeed",
+            "Wands_chaos/PerfectEssence_CorruptedBloodFromAmbush",
             "Wands_chaos/PerfectEssence_ManaCostEfficiency",
             "Wands_chaos/PerfectEssence_BaseRunicWard",
             "Wands_chaos/PerfectEssence_ExposureEffect",
@@ -6841,6 +6877,7 @@
           "suffixes": [
             "Wands_cold/Essence_SpellCriticalStrikeChanceIncrease",
             "Wands_cold/Essence_IncreasedCastSpeed",
+            "Wands_cold/PerfectEssence_CorruptedBloodFromAmbush",
             "Wands_cold/PerfectEssence_ManaCostEfficiency",
             "Wands_cold/PerfectEssence_BaseRunicWard",
             "Wands_cold/PerfectEssence_ExposureEffect",
@@ -6937,6 +6974,7 @@
           "suffixes": [
             "Wands_fire/Essence_SpellCriticalStrikeChanceIncrease",
             "Wands_fire/Essence_IncreasedCastSpeed",
+            "Wands_fire/PerfectEssence_CorruptedBloodFromAmbush",
             "Wands_fire/PerfectEssence_ManaCostEfficiency",
             "Wands_fire/PerfectEssence_BaseRunicWard",
             "Wands_fire/PerfectEssence_ExposureEffect",
@@ -7032,6 +7070,7 @@
           "suffixes": [
             "Wands_lightning/Essence_SpellCriticalStrikeChanceIncrease",
             "Wands_lightning/Essence_IncreasedCastSpeed",
+            "Wands_lightning/PerfectEssence_CorruptedBloodFromAmbush",
             "Wands_lightning/PerfectEssence_ManaCostEfficiency",
             "Wands_lightning/PerfectEssence_BaseRunicWard",
             "Wands_lightning/PerfectEssence_ExposureEffect",
@@ -7126,6 +7165,7 @@
           "suffixes": [
             "Wands_physical/Essence_SpellCriticalStrikeChanceIncrease",
             "Wands_physical/Essence_IncreasedCastSpeed",
+            "Wands_physical/PerfectEssence_CorruptedBloodFromAmbush",
             "Wands_physical/PerfectEssence_ManaCostEfficiency",
             "Wands_physical/PerfectEssence_BaseRunicWard",
             "Wands_physical/PerfectEssence_ExposureEffect",

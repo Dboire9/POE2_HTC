@@ -16,13 +16,16 @@
 //        tools/refresh/cache/repoe_{mods,base_items}.json (only to decide which 0.5.0 desecrated mods a
 //        class with no poe2db pools has in 1.0.0)
 // Writes data/patches/<patch>/{mods,base_items,essences}.json and docs/refresh-<patch>-inferred-weights.md
-// Real poe2db weights are never touched: only tiers apply_weights.mjs flagged as placeholders.
+//        tools/refresh/known_weights.json (Craft of Exile weights and patch-note changes: knownWeights.mjs)
+// A real poe2db weight is touched only where the game's patch notes moved it; everything else here is a
+// tier apply_weights.mjs flagged as a placeholder.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PATCH, PATCH_INFO, PATCH_DIR as OUT, ROOT, CACHE_DIR } from './patch.mjs';
 import { inferWeights, buildMissingPools, syncEssences, summarise, normaliseText } from './inferWeights.mjs';
 import { renderReport } from './inferWeightsReport.mjs';
+import { applyKnownWeights, tagKnownWeights } from './knownWeights.mjs';
 
 const PREV = PATCH_INFO.previous;
 if (!PREV) { console.log(`infer_weights: ${PATCH} has no previous patch to infer from — nothing to do`); process.exit(0); }
@@ -58,6 +61,10 @@ if (existsSync(repoeMods) && existsSync(repoeBases)) {
   };
 } else console.log('  (no RePoE cache: classes with no poe2db desecrated pool get none)');
 
+// Before the inference (which may then use them for a new weapon class); tagged after it (it starts by clearing tags).
+const knownFile = PATCH_INFO.knownWeights ? JSON.parse(readFileSync(new URL(PATCH_INFO.knownWeights, import.meta.url), 'utf8')) : null;
+const known = knownFile ? applyKnownWeights(modsFile.mods, knownFile) : { applied: [], skipped: [] };
+
 const out = inferWeights({
   mods: modsFile.mods, bases: basesFile.items, prevMods, prevBases, renamedBases, unmatched,
   // Both options are ON unless set to 0 (maintainer decision 2026-12-13); run.sh exports them explicitly.
@@ -68,8 +75,9 @@ const added = buildMissingPools({
   mods: modsFile.mods, bases: basesFile.items, prevMods, prevBases, renamedBases, desecratedTextsFor,
 }, out.report);
 syncEssences(essFile, out.report.removedIds, added);
+tagKnownWeights(modsFile.mods, basesFile.items, known.applied);
 modsFile.count = modsFile.mods.length;
-modsFile.weightsInferred = `Placeholder weights (poe2db had none yet) inferred by tools/refresh/infer_weights.mjs; `
+modsFile.weightsInferred = `Placeholder weights (poe2db had none yet) inferred by tools/refresh/infer_weights.mjs or taken from tools/refresh/known_weights.json; `
   + 'each such tier carries weightSource, each such mod weightsAssumed, each such base weightsAssumed — see docs/validation.md "Inferred weights for 1.0.0".';
 // Only present while something is inferred, so a patch with real weights everywhere carries no trace.
 if (!basesFile.items.some((b) => b.weightsAssumed)) delete modsFile.weightsInferred;
@@ -77,12 +85,14 @@ if (!basesFile.items.some((b) => b.weightsAssumed)) delete modsFile.weightsInfer
 writeFileSync(join(OUT, 'mods.json'), JSON.stringify(modsFile, null, 2) + '\n');
 writeFileSync(join(OUT, 'base_items.json'), JSON.stringify(basesFile, null, 2) + '\n');
 writeFileSync(join(OUT, 'essences.json'), JSON.stringify(essFile, null, 2) + '\n');
-writeFileSync(join(ROOT, `docs/refresh-${PATCH}-inferred-weights.md`), renderReport(out.report, { patch: PATCH, previous: PREV, unmatched, bases: basesFile.items }));
+writeFileSync(join(ROOT, `docs/refresh-${PATCH}-inferred-weights.md`), renderReport(out.report, { patch: PATCH, previous: PREV, unmatched, bases: basesFile.items, known: known.applied, knownFile }));
 
 const s = summarise(out.report);
 console.log(`infer_weights.mjs — ${PATCH} against ${PREV} (unmatched: ${unmatched})`);
 console.log('  tiers inferred per rule:', s.byRule);
 for (const [b, r] of Object.entries(s.byBase).sort()) console.log(`    ${b.padEnd(18)} ${JSON.stringify(r)}`);
+console.log(`  known from elsewhere (known_weights.json): ${known.applied.length} tiers`);
+for (const k of known.skipped) console.log(`    skipped, ${k}`);
 console.log(`  confirmed unchanged (0.5.0 weight 1 on every tier, nothing tagged): ${s.confirmed} mods`);
 console.log(`  no counterpart: ${s.unmatchedMods} mods, ${s.unmatchedTiers} tiers`);
 console.log(`  pools built for classes poe2db lists none for: ${out.report.builtPools.length} mods`);

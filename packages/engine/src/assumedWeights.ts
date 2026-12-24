@@ -1,5 +1,6 @@
 // WHICH ODDS ARE ESTIMATES. poe2db had not published every weight for the game's 1.0.0 data, so
-// tools/refresh/infer_weights.mjs fills the gaps (from 0.5.0, from other weapon classes) and marks them:
+// tools/refresh/infer_weights.mjs fills the gaps (from Craft of Exile, the patch notes, 0.5.0, other weapon
+// classes) and marks them:
 // `Tier.weightSource` on each tier, `Mod.weightsAssumed` on the mod, `ItemBase.weightsAssumed` on the base.
 // A real poe2db weight carries none of these, and replaces an inferred one on the next data refresh.
 //

@@ -656,9 +656,27 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   target's odds: "this base's pool includes inferred weights" is what the screen must say, with the targets that
   are themselves inferred named separately. `assumedWeightsFor(data, baseId, targetIds)` returns exactly that
   and counts both kinds (`hasPlaceholder` for a kept 1). A mod whose 0.5.0 counterpart ALSO weighed 1 on every
-  tier is "confirmed" rather than inferred (poe2db's 1 is 0.5.0's number): 6 mods, nothing tagged, so Rings and
-  Amulets' Cast Speed do not turn their bases into estimates. The browser file grows 50 KB raw, 2.8 KB brotli.
+  tier is "confirmed" rather than inferred (poe2db's 1 is 0.5.0's number). That rule was wrong for the six modifiers it met:
+  0.5.0's 1 was the same placeholder (next entry). The browser file grows 50 KB raw, 2.8 KB brotli.
   Detail, counts and every number: docs/validation.md "Inferred weights for 1.0.0".
+
+- **A weight corrected by hand does not survive a refresh** (2026-12-24, `known_weights.json`, `knownWeights.mjs`). poe2db lists
+  six modifiers at its placeholder 1 in every patch, Cast Speed on Rings and Amulets among them. They were
+  corrected from Craft of Exile in the shipped 0.5.0 file on 2026-07-11, and the refresh of 2026-08-26 wrote the 1s back.
+  Nothing failed: 1 is a legal weight, 1.0.0 then "confirmed" it against 0.5.0's own 1, and an untagged weight is not
+  disclosed. For four months any craft asking for one got no answer (one tier of a Ring's Cast Speed: about 1 in 157,000 for each modifier added), and
+  the TODO entry "a cast speed Ring never settles" described it without naming it. Now such a weight is a line in
+  `known_weights.json` with its source, applied by `infer_weights.mjs`, and `knownWeights.test.mjs` fails on any shipped
+  ordinary modifier at 1 that does not say so. Craft of Exile also had weights for 47 modifiers that had no
+  counterpart (mostly a flat 500), so one modifier is left unknown: the Sceptre's Puppet Master chance, enabled by 1.0.1.
+  Order matters: the weights go in BEFORE `inferWeights` (which would call them confirmed, and can then use them for
+  the Swords) and the tags AFTER it (it starts by clearing every tag). Where poe2db and Craft of Exile both have a
+  weight, poe2db's is kept: they agree on 915 modifiers and differ on seven, all "+# to Level of" skills on weapons.
+- **The game's patch notes move weights without giving them** (2026-12-24, 1.0.1: "now appear 25% more often"). The dump and
+  poe2db carry the new ranges the same day and not the new weights, so the change is a factor in `known_weights.json`
+  against the weight it was written for (`from`). When poe2db publishes another number, `from` no longer matches, the
+  factor is skipped and the run names the stale entry.
+- **poe2db began writing "reduced" rolls as (30—20)** with 1.0.1; `apply_pools.mjs` sorts each pair, and a test holds it.
 
 - **The site ships 1.0.0, named in ONE file** (2026-12-13, `data/shipped-patch.json`). The app imports its three
   data files through the `@shipped` alias (`vite.config.ts` and `vitest.config.ts` read the file; `tsconfig.json`

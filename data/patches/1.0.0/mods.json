@@ -1,8 +1,8 @@
 {
   "patch": "1.0.0",
-  "generated": "2026-12-13",
-  "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.0.2.8) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS (tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.",
-  "count": 3218,
+  "generated": "2026-12-24",
+  "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.1.1.2) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS (tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.",
+  "count": 3230,
   "mods": [
     {
       "id": "Amulets/AllAttributes",
@@ -3022,7 +3022,7 @@
         {
           "name": "of Explosives",
           "ilvl": 5,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -3032,12 +3032,12 @@
           "stats": [
             "trap_skill_gem_level_+"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Shrapnel",
           "ilvl": 41,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               2,
@@ -3047,12 +3047,12 @@
           "stats": [
             "trap_skill_gem_level_+"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Sabotage",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 100,
           "ranges": [
             [
               3,
@@ -3062,10 +3062,9 @@
           "stats": [
             "trap_skill_gem_level_+"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -3333,7 +3332,7 @@
         {
           "name": "of Talent",
           "ilvl": 1,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               9,
@@ -3342,12 +3341,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Nimbleness",
           "ilvl": 18,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               13,
@@ -3356,12 +3356,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Expertise",
           "ilvl": 35,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               15,
@@ -3370,12 +3371,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Sortilege",
           "ilvl": 51,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               17,
@@ -3384,12 +3386,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Legerdemain",
           "ilvl": 60,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               19,
@@ -3398,12 +3401,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Prestidigitation",
           "ilvl": 66,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               21,
@@ -3412,9 +3416,11 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Amulets/IncreasedLife",
@@ -4027,7 +4033,7 @@
         {
           "name": "of the Newt",
           "ilvl": 1,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               1,
@@ -4036,12 +4042,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Lizard",
           "ilvl": 5,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               2.1,
@@ -4050,12 +4057,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Flatworm",
           "ilvl": 11,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               3.1,
@@ -4064,12 +4072,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Starfish",
           "ilvl": 17,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               4.1,
@@ -4078,12 +4087,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Hydra",
           "ilvl": 26,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               6.1,
@@ -4092,12 +4102,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Troll",
           "ilvl": 35,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               9.1,
@@ -4106,12 +4117,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Convalescence",
           "ilvl": 47,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               13.1,
@@ -4120,12 +4132,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Recuperation",
           "ilvl": 58,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               18.1,
@@ -4134,12 +4147,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Resurgence",
           "ilvl": 68,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               23.1,
@@ -4148,12 +4162,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Immortality",
           "ilvl": 75,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               29.1,
@@ -4162,9 +4177,11 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Amulets/LightningResistance",
@@ -4874,8 +4891,8 @@
           "weight": 1000,
           "ranges": [
             [
-              9,
-              14
+              14,
+              18
             ]
           ],
           "stats": [
@@ -4888,8 +4905,8 @@
           "weight": 1000,
           "ranges": [
             [
-              15,
-              20
+              19,
+              23
             ]
           ],
           "stats": [
@@ -4902,8 +4919,8 @@
           "weight": 1000,
           "ranges": [
             [
-              21,
-              26
+              24,
+              28
             ]
           ],
           "stats": [
@@ -4916,8 +4933,8 @@
           "weight": 1000,
           "ranges": [
             [
-              27,
-              32
+              29,
+              34
             ]
           ],
           "stats": [
@@ -4930,8 +4947,8 @@
           "weight": 1000,
           "ranges": [
             [
-              33,
-              38
+              35,
+              41
             ]
           ],
           "stats": [
@@ -4944,8 +4961,8 @@
           "weight": 1000,
           "ranges": [
             [
-              39,
-              45
+              42,
+              48
             ]
           ],
           "stats": [
@@ -5099,7 +5116,7 @@
         {
           "name": "Lush",
           "ilvl": 1,
-          "weight": 1,
+          "weight": 800,
           "ranges": [
             [
               0.3,
@@ -5109,12 +5126,12 @@
           "stats": [
             "generate_x_charges_for_any_flask_per_minute"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "Flourishing",
           "ilvl": 16,
-          "weight": 1,
+          "weight": 800,
           "ranges": [
             [
               0.4,
@@ -5124,12 +5141,12 @@
           "stats": [
             "generate_x_charges_for_any_flask_per_minute"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "Fecund",
           "ilvl": 32,
-          "weight": 1,
+          "weight": 800,
           "ranges": [
             [
               0.4,
@@ -5139,12 +5156,12 @@
           "stats": [
             "generate_x_charges_for_any_flask_per_minute"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "Verdant",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 800,
           "ranges": [
             [
               0.5,
@@ -5154,12 +5171,12 @@
           "stats": [
             "generate_x_charges_for_any_flask_per_minute"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "Sylvan",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 800,
           "ranges": [
             [
               0.6,
@@ -5169,10 +5186,9 @@
           "stats": [
             "generate_x_charges_for_any_flask_per_minute"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -9328,7 +9344,7 @@
         {
           "name": "of Buffering",
           "ilvl": 48,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               16,
@@ -9337,12 +9353,13 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ardour",
           "ilvl": 66,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -9351,12 +9368,13 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Suffusion",
           "ilvl": 81,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -9365,9 +9383,11 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Body_Armours_dex_int/Essence_ChaosResistance",
@@ -17106,7 +17126,7 @@
         {
           "name": "of Buffering",
           "ilvl": 48,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               16,
@@ -17115,12 +17135,13 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ardour",
           "ilvl": 66,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               20,
@@ -17129,12 +17150,13 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Suffusion",
           "ilvl": 81,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               24,
@@ -17143,9 +17165,11 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Body_Armours_int/Essence_ChaosResistance",
@@ -25117,7 +25141,7 @@
         {
           "name": "of Buffering",
           "ilvl": 48,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               16,
@@ -25126,12 +25150,13 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ardour",
           "ilvl": 66,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -25140,12 +25165,13 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Suffusion",
           "ilvl": 81,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               24,
@@ -25154,9 +25180,11 @@
           ],
           "stats": [
             "energy_shield_recharge_rate_+%"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Body_Armours_str_int/Essence_ChaosResistance",
@@ -55073,7 +55101,7 @@
         {
           "name": "of Frenzy",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -55083,10 +55111,9 @@
           "stats": [
             "chance_to_gain_1_more_frenzy_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -55107,7 +55134,7 @@
         {
           "name": "of Slow Demise",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -55117,12 +55144,12 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Degeneration",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -55132,10 +55159,9 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -58654,7 +58680,7 @@
         {
           "name": "of Unencumbrance",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               -20,
@@ -58664,10 +58690,9 @@
           "stats": [
             "movement_speed_penalty_+%_while_performing_action"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -58725,6 +58750,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Bows/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -62585,11 +62638,9 @@
               25
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_ColdAndChaosDamageResistance",
@@ -62614,11 +62665,9 @@
               17
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_Dexterity",
@@ -62647,69 +62696,9 @@
               15
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
-    },
-    {
-      "id": "Crest_Shields/Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "group": "Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "field": "Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "ElementalDamageTakenRecoupedAsEnergyShield",
-      "tags": [
-        "kurgal_mod"
-      ],
-      "text": "#% of Elemental Damage taken Recouped as Energy Shield",
-      "tiers": [
-        {
-          "name": "of Kurgal",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              10,
-              20
-            ]
-          ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
-        }
-      ],
-      "weightsAssumed": true
-    },
-    {
-      "id": "Crest_Shields/Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "group": "Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "field": "Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "EnergyShieldRechargeRateIfBlockedRecently",
-      "tags": [
-        "kurgal_mod"
-      ],
-      "text": "#% increased Energy Shield Recharge Rate if you've Blocked Recently",
-      "tiers": [
-        {
-          "name": "of Kurgal",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              40,
-              50
-            ]
-          ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
-        }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_FireAndChaosDamageResistance",
@@ -62734,11 +62723,9 @@
               17
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_GainManaOnBlock",
@@ -62763,11 +62750,9 @@
               12
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_LightningAndChaosDamageResistance",
@@ -62792,11 +62777,9 @@
               17
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_MaximumBlockChance",
@@ -62821,11 +62804,9 @@
               2
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_MaximumResistances",
@@ -62845,69 +62826,9 @@
           "ilvl": 65,
           "weight": 2500,
           "ranges": [],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
-    },
-    {
-      "id": "Crest_Shields/Desecrated_ParriedDebuff",
-      "group": "Desecrated_ParriedDebuff",
-      "field": "Desecrated_ParriedDebuff",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "ParriedDebuff",
-      "tags": [
-        "ulaman_mod"
-      ],
-      "text": "#% increased Parried Debuff Duration",
-      "tiers": [
-        {
-          "name": "of Ulaman",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              25,
-              35
-            ]
-          ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
-        }
-      ],
-      "weightsAssumed": true
-    },
-    {
-      "id": "Crest_Shields/Desecrated_ParriedDebuff_2",
-      "group": "Desecrated_ParriedDebuff",
-      "field": "Desecrated_ParriedDebuff",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "ParriedDebuff",
-      "tags": [
-        "ulaman_mod"
-      ],
-      "text": "#% increased Parried Debuff Magnitude",
-      "tiers": [
-        {
-          "name": "of Ulaman",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              20,
-              30
-            ]
-          ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
-        }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_PercentDamageGoesToMana",
@@ -62932,11 +62853,9 @@
               20
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_ReducedCurseEffect",
@@ -62961,11 +62880,9 @@
               35
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_Strength",
@@ -62994,11 +62911,9 @@
               15
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Desecrated_Strength_2",
@@ -63027,11 +62942,9 @@
               15
             ]
           ],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/EnergyShieldRegeneration",
@@ -63119,7 +63032,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "ChaosResist1"
           ]
@@ -63135,7 +63047,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "ChaosResist2"
           ]
@@ -63151,13 +63062,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "ChaosResist4"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Essence_ColdResistance",
@@ -63181,7 +63090,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "ColdResist2"
           ]
@@ -63197,7 +63105,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "ColdResist4"
           ]
@@ -63213,13 +63120,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "ColdResist6"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Essence_FireResistance",
@@ -63243,7 +63148,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "FireResist2"
           ]
@@ -63259,7 +63163,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "FireResist4"
           ]
@@ -63275,13 +63178,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "FireResist6"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Essence_IncreasedLife",
@@ -63305,7 +63206,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "IncreasedLife3"
           ]
@@ -63316,12 +63216,14 @@
           "weight": 0,
           "ranges": [
             [
-              85,
-              99
+              100,
+              119
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "codes": [
+            "IncreasedLife7"
+          ]
         },
         {
           "name": "Greater Essence of the Body",
@@ -63329,18 +63231,16 @@
           "weight": 0,
           "ranges": [
             [
-              100,
-              119
+              120,
+              139
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
-            "IncreasedLife7"
+            "IncreasedLife8"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Essence_LightningResistance",
@@ -63364,7 +63264,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "LightningResist2"
           ]
@@ -63380,7 +63279,6 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "LightningResist4"
           ]
@@ -63396,13 +63294,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "LightningResist6"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/FireResistance",
@@ -64940,11 +64836,9 @@
           "ilvl": 1,
           "weight": 0,
           "ranges": [],
-          "stats": [],
-          "weightSource": "inferred:0.5.0-shield"
+          "stats": []
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/PerfectEssence_GainFlatLifeOnBlock",
@@ -64969,13 +64863,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "AlloyRunicWardOnBlock1"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/PerfectEssence_IncreasedShieldBlockPercentage",
@@ -64999,13 +64891,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "LocalBlockChance2"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/PerfectEssence_LocalRunicWardPercent",
@@ -65030,13 +64920,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "AlloyLocalWardIncreasePercent1"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/PerfectEssence_SummonTotemCastSpeed",
@@ -65061,13 +64949,11 @@
             ]
           ],
           "stats": [],
-          "weightSource": "inferred:0.5.0-shield",
           "codes": [
             "AlloyTotemPlacementSpeed1"
           ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Crest_Shields/Strength",
@@ -65597,7 +65483,7 @@
         {
           "name": "of Slow Demise",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -65607,12 +65493,12 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Degeneration",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -65622,10 +65508,9 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -66708,7 +66593,7 @@
         {
           "name": "of Stockpiling",
           "ilvl": 65,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -66718,12 +66603,12 @@
           "stats": [
             "grenade_skill_cooldown_count_+"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ordnance",
           "ilvl": 72,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -66733,10 +66618,9 @@
           "stats": [
             "grenade_skill_cooldown_count_+"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -69102,7 +68986,7 @@
         {
           "name": "of Unencumbrance",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               -20,
@@ -69112,10 +68996,9 @@
           "stats": [
             "movement_speed_penalty_+%_while_performing_action"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -69197,6 +69080,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Crossbows/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -69806,7 +69717,7 @@
         {
           "name": "of Nightfall",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -69815,11 +69726,9 @@
           ],
           "stats": [
             "base_number_of_shades_limit_+"
-          ],
-          "weightSource": "placeholder:no-counterpart"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/DamagingAilmentEffect",
@@ -69839,7 +69748,7 @@
         {
           "name": "of Slow Demise",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -69848,13 +69757,12 @@
           ],
           "stats": [
             "base_damaging_ailment_effect_+%"
-          ],
-          "weightSource": "placeholder:no-counterpart"
+          ]
         },
         {
           "name": "of Degeneration",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -69863,11 +69771,9 @@
           ],
           "stats": [
             "base_damaging_ailment_effect_+%"
-          ],
-          "weightSource": "placeholder:no-counterpart"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/Desecrated_AdditionalShadeLimit",
@@ -70368,7 +70274,7 @@
         {
           "name": "of the Mongoose",
           "ilvl": 1,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               5,
@@ -70377,13 +70283,12 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Lynx",
           "ilvl": 11,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               9,
@@ -70392,13 +70297,12 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Fox",
           "ilvl": 22,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               13,
@@ -70407,13 +70311,12 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Falcon",
           "ilvl": 33,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               17,
@@ -70422,13 +70325,12 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Panther",
           "ilvl": 44,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               21,
@@ -70437,13 +70339,12 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Leopard",
           "ilvl": 55,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -70452,13 +70353,12 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Jaguar",
           "ilvl": 66,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -70467,13 +70367,12 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Phantom",
           "ilvl": 74,
-          "weight": 750,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -70482,11 +70381,9 @@
           ],
           "stats": [
             "additional_dexterity"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/Essence_ColdDamage",
@@ -70976,7 +70873,7 @@
         {
           "name": "of Dueling",
           "ilvl": 18,
-          "weight": 563,
+          "weight": 375,
           "ranges": [
             [
               1,
@@ -70985,13 +70882,12 @@
           ],
           "stats": [
             "melee_skill_gem_level_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Conflict",
           "ilvl": 36,
-          "weight": 375,
+          "weight": 250,
           "ranges": [
             [
               2,
@@ -71000,13 +70896,12 @@
           ],
           "stats": [
             "melee_skill_gem_level_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Battle",
           "ilvl": 55,
-          "weight": 188,
+          "weight": 125,
           "ranges": [
             [
               3,
@@ -71015,13 +70910,12 @@
           ],
           "stats": [
             "melee_skill_gem_level_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of War",
           "ilvl": 81,
-          "weight": 75,
+          "weight": 50,
           "ranges": [
             [
               4,
@@ -71030,11 +70924,9 @@
           ],
           "stats": [
             "melee_skill_gem_level_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/IncreasedWeaponElementalDamagePercent",
@@ -71069,8 +70961,7 @@
           ],
           "stats": [
             "elemental_damage_with_attack_skills_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Infusing",
@@ -71084,8 +70975,7 @@
           ],
           "stats": [
             "elemental_damage_with_attack_skills_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Empowering",
@@ -71099,8 +70989,7 @@
           ],
           "stats": [
             "elemental_damage_with_attack_skills_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Unleashed",
@@ -71114,8 +71003,7 @@
           ],
           "stats": [
             "elemental_damage_with_attack_skills_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Overpowering",
@@ -71129,8 +71017,7 @@
           ],
           "stats": [
             "elemental_damage_with_attack_skills_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Devastating",
@@ -71144,11 +71031,9 @@
           ],
           "stats": [
             "elemental_damage_with_attack_skills_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/Intelligence",
@@ -71168,7 +71053,7 @@
         {
           "name": "of the Pupil",
           "ilvl": 1,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               5,
@@ -71177,13 +71062,12 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Student",
           "ilvl": 11,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               9,
@@ -71192,13 +71076,12 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Prodigy",
           "ilvl": 22,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               13,
@@ -71207,13 +71090,12 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Augur",
           "ilvl": 33,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               17,
@@ -71222,13 +71104,12 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Philosopher",
           "ilvl": 44,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               21,
@@ -71237,13 +71118,12 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Sage",
           "ilvl": 55,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -71252,13 +71132,12 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Savant",
           "ilvl": 66,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               28,
@@ -71267,13 +71146,12 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Virtuoso",
           "ilvl": 74,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -71282,11 +71160,9 @@
           ],
           "stats": [
             "additional_intelligence"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LifeGainedFromEnemyDeath",
@@ -71316,8 +71192,7 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Victory",
@@ -71331,8 +71206,7 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Triumph",
@@ -71346,8 +71220,7 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Conquest",
@@ -71361,8 +71234,7 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Vanquishing",
@@ -71376,8 +71248,7 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Valour",
@@ -71391,8 +71262,7 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Glory",
@@ -71406,8 +71276,7 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Legend",
@@ -71421,11 +71290,9 @@
           ],
           "stats": [
             "base_life_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LifeGainPerTargetLocal",
@@ -71456,8 +71323,7 @@
           ],
           "stats": [
             "local_life_gain_per_target"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Restoration",
@@ -71471,8 +71337,7 @@
           ],
           "stats": [
             "local_life_gain_per_target"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Regrowth",
@@ -71486,8 +71351,7 @@
           ],
           "stats": [
             "local_life_gain_per_target"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Nourishment",
@@ -71501,11 +71365,9 @@
           ],
           "stats": [
             "local_life_gain_per_target"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LifeLeechLocalPermyriad",
@@ -71537,8 +71399,7 @@
           ],
           "stats": [
             "local_life_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Remora",
@@ -71552,8 +71413,7 @@
           ],
           "stats": [
             "local_life_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Lamprey",
@@ -71567,8 +71427,7 @@
           ],
           "stats": [
             "local_life_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Vampire",
@@ -71582,11 +71441,9 @@
           ],
           "stats": [
             "local_life_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalAccuracyRating",
@@ -71615,8 +71472,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Reliable",
@@ -71630,8 +71486,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Focused",
@@ -71645,8 +71500,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Deliberate",
@@ -71660,8 +71514,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Consistent",
@@ -71675,8 +71528,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Steady",
@@ -71690,8 +71542,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Hunter's",
@@ -71705,8 +71556,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Ranger's",
@@ -71720,8 +71570,7 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Amazon's",
@@ -71735,11 +71584,9 @@
           ],
           "stats": [
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalAttributeRequirements",
@@ -71766,8 +71613,7 @@
           ],
           "stats": [
             "local_attribute_requirements_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Apt",
@@ -71781,8 +71627,7 @@
           ],
           "stats": [
             "local_attribute_requirements_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Talented",
@@ -71796,8 +71641,7 @@
           ],
           "stats": [
             "local_attribute_requirements_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Skilled",
@@ -71811,8 +71655,7 @@
           ],
           "stats": [
             "local_attribute_requirements_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Proficient",
@@ -71826,11 +71669,9 @@
           ],
           "stats": [
             "local_attribute_requirements_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalColdDamage",
@@ -71869,8 +71710,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Chilled",
@@ -71889,8 +71729,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Icy",
@@ -71909,8 +71748,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Frigid",
@@ -71929,8 +71767,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Freezing",
@@ -71949,8 +71786,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Frozen",
@@ -71969,8 +71805,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Glaciated",
@@ -71989,8 +71824,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Polar",
@@ -72009,8 +71843,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Entombing",
@@ -72029,8 +71862,7 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Crystalising",
@@ -72049,11 +71881,9 @@
           "stats": [
             "local_minimum_added_cold_damage",
             "local_maximum_added_cold_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalCriticalStrikeChance",
@@ -72083,8 +71913,7 @@
           ],
           "stats": [
             "local_critical_strike_chance_+%"
-          ],
-          "weightSource": "inferred:other-weapons-inferred"
+          ]
         },
         {
           "name": "of Havoc",
@@ -72098,8 +71927,7 @@
           ],
           "stats": [
             "local_critical_strike_chance_+%"
-          ],
-          "weightSource": "inferred:other-weapons-inferred"
+          ]
         },
         {
           "name": "of Disaster",
@@ -72113,8 +71941,7 @@
           ],
           "stats": [
             "local_critical_strike_chance_+%"
-          ],
-          "weightSource": "inferred:other-weapons-inferred"
+          ]
         },
         {
           "name": "of Calamity",
@@ -72128,13 +71955,12 @@
           ],
           "stats": [
             "local_critical_strike_chance_+%"
-          ],
-          "weightSource": "inferred:other-weapons-inferred"
+          ]
         },
         {
           "name": "of Ruin",
           "ilvl": 59,
-          "weight": 250,
+          "weight": 500,
           "ranges": [
             [
               47,
@@ -72143,13 +71969,12 @@
           ],
           "stats": [
             "local_critical_strike_chance_+%"
-          ],
-          "weightSource": "inferred:other-weapons-inferred"
+          ]
         },
         {
           "name": "of Unmaking",
           "ilvl": 73,
-          "weight": 125,
+          "weight": 250,
           "ranges": [
             [
               57,
@@ -72158,11 +71983,9 @@
           ],
           "stats": [
             "local_critical_strike_chance_+%"
-          ],
-          "weightSource": "inferred:other-weapons-inferred"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalCriticalStrikeMultiplier",
@@ -72193,8 +72016,7 @@
           ],
           "stats": [
             "local_critical_strike_multiplier_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Anger",
@@ -72208,8 +72030,7 @@
           ],
           "stats": [
             "local_critical_strike_multiplier_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Rage",
@@ -72223,8 +72044,7 @@
           ],
           "stats": [
             "local_critical_strike_multiplier_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Fury",
@@ -72238,8 +72058,7 @@
           ],
           "stats": [
             "local_critical_strike_multiplier_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Ferocity",
@@ -72253,8 +72072,7 @@
           ],
           "stats": [
             "local_critical_strike_multiplier_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Destruction",
@@ -72268,11 +72086,9 @@
           ],
           "stats": [
             "local_critical_strike_multiplier_+"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalFireDamage",
@@ -72297,7 +72113,7 @@
         {
           "name": "Heated",
           "ilvl": 1,
-          "weight": 1050,
+          "weight": 900,
           "ranges": [
             [
               1,
@@ -72311,13 +72127,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Smouldering",
           "ilvl": 8,
-          "weight": 1050,
+          "weight": 900,
           "ranges": [
             [
               4,
@@ -72331,13 +72146,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Smoking",
           "ilvl": 16,
-          "weight": 1050,
+          "weight": 900,
           "ranges": [
             [
               7,
@@ -72351,13 +72165,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Burning",
           "ilvl": 33,
-          "weight": 1050,
+          "weight": 900,
           "ranges": [
             [
               13,
@@ -72371,13 +72184,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Flaming",
           "ilvl": 46,
-          "weight": 1050,
+          "weight": 900,
           "ranges": [
             [
               20,
@@ -72391,13 +72203,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Scorching",
           "ilvl": 54,
-          "weight": 1050,
+          "weight": 900,
           "ranges": [
             [
               25,
@@ -72411,13 +72222,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Incinerating",
           "ilvl": 60,
-          "weight": 630,
+          "weight": 540,
           "ranges": [
             [
               35,
@@ -72431,13 +72241,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Blasting",
           "ilvl": 65,
-          "weight": 420,
+          "weight": 360,
           "ranges": [
             [
               47,
@@ -72451,13 +72260,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Cremating",
           "ilvl": 75,
-          "weight": 263,
+          "weight": 225,
           "ranges": [
             [
               62,
@@ -72471,13 +72279,12 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Carbonising",
           "ilvl": 81,
-          "weight": 105,
+          "weight": 90,
           "ranges": [
             [
               88,
@@ -72491,11 +72298,9 @@
           "stats": [
             "local_minimum_added_fire_damage",
             "local_maximum_added_fire_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalIncreasedAttackSpeed",
@@ -72525,8 +72330,7 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Ease",
@@ -72540,8 +72344,7 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Mastery",
@@ -72555,8 +72358,7 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Renown",
@@ -72570,8 +72372,7 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Acclaim",
@@ -72585,8 +72386,7 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Fame",
@@ -72600,8 +72400,7 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Infamy",
@@ -72615,8 +72414,7 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Celebration",
@@ -72630,11 +72428,9 @@
           ],
           "stats": [
             "local_attack_speed_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
@@ -72672,8 +72468,7 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Journeyman's",
@@ -72692,8 +72487,7 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Reaver's",
@@ -72712,8 +72506,7 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Mercenary's",
@@ -72732,8 +72525,7 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Champion's",
@@ -72752,8 +72544,7 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Conqueror's",
@@ -72772,8 +72563,7 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Emperor's",
@@ -72792,8 +72582,7 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Dictator's",
@@ -72812,11 +72601,9 @@
           "stats": [
             "local_physical_damage_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalLightningDamage",
@@ -72841,7 +72628,7 @@
         {
           "name": "Humming",
           "ilvl": 1,
-          "weight": 950,
+          "weight": 1100,
           "ranges": [
             [
               1,
@@ -72855,13 +72642,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Buzzing",
           "ilvl": 8,
-          "weight": 950,
+          "weight": 1100,
           "ranges": [
             [
               1,
@@ -72875,13 +72661,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Snapping",
           "ilvl": 16,
-          "weight": 950,
+          "weight": 1100,
           "ranges": [
             [
               1,
@@ -72895,13 +72680,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Crackling",
           "ilvl": 33,
-          "weight": 950,
+          "weight": 1100,
           "ranges": [
             [
               1,
@@ -72915,13 +72699,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Sparking",
           "ilvl": 46,
-          "weight": 950,
+          "weight": 1100,
           "ranges": [
             [
               1,
@@ -72935,13 +72718,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Arcing",
           "ilvl": 54,
-          "weight": 950,
+          "weight": 1100,
           "ranges": [
             [
               1,
@@ -72955,13 +72737,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Shocking",
           "ilvl": 60,
-          "weight": 570,
+          "weight": 660,
           "ranges": [
             [
               1,
@@ -72975,13 +72756,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Discharging",
           "ilvl": 65,
-          "weight": 380,
+          "weight": 440,
           "ranges": [
             [
               1,
@@ -72995,13 +72775,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Electrocuting",
           "ilvl": 75,
-          "weight": 238,
+          "weight": 275,
           "ranges": [
             [
               1,
@@ -73015,13 +72794,12 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Vapourising",
           "ilvl": 81,
-          "weight": 95,
+          "weight": 110,
           "ranges": [
             [
               1,
@@ -73035,11 +72813,9 @@
           "stats": [
             "local_minimum_added_lightning_damage",
             "local_maximum_added_lightning_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalLightRadiusAndAccuracy",
@@ -73074,8 +72850,7 @@
           "stats": [
             "light_radius_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Light",
@@ -73094,8 +72869,7 @@
           "stats": [
             "light_radius_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Radiance",
@@ -73114,11 +72888,9 @@
           "stats": [
             "light_radius_+%",
             "local_accuracy_rating"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalPhysicalDamage",
@@ -73156,8 +72928,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Burnished",
@@ -73176,8 +72947,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Polished",
@@ -73196,8 +72966,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Honed",
@@ -73216,8 +72985,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Gleaming",
@@ -73236,8 +73004,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Annealed",
@@ -73256,8 +73023,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Razor-sharp",
@@ -73276,8 +73042,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Tempered",
@@ -73296,8 +73061,7 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Flaring",
@@ -73316,11 +73080,9 @@
           "stats": [
             "local_minimum_added_physical_damage",
             "local_maximum_added_physical_damage"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalPhysicalDamagePercent",
@@ -73352,8 +73114,7 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Serrated",
@@ -73367,8 +73128,7 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Wicked",
@@ -73382,8 +73142,7 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Vicious",
@@ -73397,8 +73156,7 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Bloodthirsty",
@@ -73412,8 +73170,7 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Cruel",
@@ -73427,8 +73184,7 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Tyrannical",
@@ -73442,8 +73198,7 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "Merciless",
@@ -73457,11 +73212,9 @@
           ],
           "stats": [
             "local_physical_damage_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/LocalStunDamageIncrease",
@@ -73488,8 +73241,7 @@
           ],
           "stats": [
             "local_hit_damage_stun_multiplier_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Brawler",
@@ -73503,8 +73255,7 @@
           ],
           "stats": [
             "local_hit_damage_stun_multiplier_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Boxer",
@@ -73518,8 +73269,7 @@
           ],
           "stats": [
             "local_hit_damage_stun_multiplier_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Combatant",
@@ -73533,8 +73283,7 @@
           ],
           "stats": [
             "local_hit_damage_stun_multiplier_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Gladiator",
@@ -73548,8 +73297,7 @@
           ],
           "stats": [
             "local_hit_damage_stun_multiplier_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Champion",
@@ -73563,11 +73311,9 @@
           ],
           "stats": [
             "local_hit_damage_stun_multiplier_+%"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/ManaGainedFromEnemyDeath",
@@ -73597,8 +73343,7 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Osmosis",
@@ -73612,8 +73357,7 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Infusion",
@@ -73627,8 +73371,7 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Enveloping",
@@ -73642,8 +73385,7 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Consumption",
@@ -73657,8 +73399,7 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Siphoning",
@@ -73672,8 +73413,7 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Devouring",
@@ -73687,8 +73427,7 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of Assimilation",
@@ -73702,11 +73441,9 @@
           ],
           "stats": [
             "base_mana_gained_on_enemy_death"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/ManaLeechLocalPermyriad",
@@ -73738,8 +73475,7 @@
           ],
           "stats": [
             "local_mana_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Arid",
@@ -73753,8 +73489,7 @@
           ],
           "stats": [
             "local_mana_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Drought",
@@ -73768,8 +73503,7 @@
           ],
           "stats": [
             "local_mana_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         },
         {
           "name": "of the Desperate",
@@ -73783,11 +73517,9 @@
           ],
           "stats": [
             "local_mana_leech_from_physical_damage_permyriad"
-          ],
-          "weightSource": "inferred:other-weapons"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/MaximumDarkness",
@@ -73805,7 +73537,7 @@
         {
           "name": "of Dusk",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               3,
@@ -73814,13 +73546,12 @@
           ],
           "stats": [
             "maximum_darkness"
-          ],
-          "weightSource": "placeholder:no-counterpart"
+          ]
         },
         {
           "name": "of the Eclipse",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               7,
@@ -73829,11 +73560,9 @@
           ],
           "stats": [
             "maximum_darkness"
-          ],
-          "weightSource": "placeholder:no-counterpart"
+          ]
         }
-      ],
-      "weightsAssumed": true
+      ]
     },
     {
       "id": "Daggers/PerfectEssence_AilmentEffect",
@@ -73890,6 +73619,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Daggers/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -75815,7 +75572,7 @@
         {
           "name": "Mage's",
           "ilvl": 33,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -75825,10 +75582,9 @@
           "stats": [
             "spell_skill_gem_level_+"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -77023,7 +76779,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -77031,18 +76787,15 @@
           "weight": 0,
           "ranges": [
             [
-              26,
-              31
-            ],
-            [
               7,
               11
+            ],
+            [
+              26,
+              31
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybridOneHand1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -77757,7 +77510,7 @@
         {
           "name": "of Menace",
           "ilvl": 5,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               10,
@@ -77767,12 +77520,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Havoc",
           "ilvl": 20,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               15,
@@ -77782,12 +77535,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Disaster",
           "ilvl": 30,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               20,
@@ -77797,12 +77550,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Calamity",
           "ilvl": 44,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -77812,12 +77565,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ruin",
           "ilvl": 58,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               30,
@@ -77827,10 +77580,9 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -83412,7 +83164,7 @@
         {
           "name": "of Menace",
           "ilvl": 5,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               10,
@@ -83422,12 +83174,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Havoc",
           "ilvl": 20,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               15,
@@ -83437,12 +83189,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Disaster",
           "ilvl": 30,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               20,
@@ -83452,12 +83204,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Calamity",
           "ilvl": 44,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -83467,12 +83219,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ruin",
           "ilvl": 58,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               30,
@@ -83482,10 +83234,9 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -88866,7 +88617,7 @@
         {
           "name": "of Menace",
           "ilvl": 5,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               10,
@@ -88876,12 +88627,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Havoc",
           "ilvl": 20,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               15,
@@ -88891,12 +88642,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Disaster",
           "ilvl": 30,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               20,
@@ -88906,12 +88657,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Calamity",
           "ilvl": 44,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -88921,12 +88672,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ruin",
           "ilvl": 58,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               30,
@@ -88936,10 +88687,9 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -94482,7 +94232,7 @@
         {
           "name": "of Menace",
           "ilvl": 5,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               10,
@@ -94492,12 +94242,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Havoc",
           "ilvl": 20,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               15,
@@ -94507,12 +94257,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Disaster",
           "ilvl": 30,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               20,
@@ -94522,12 +94272,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Calamity",
           "ilvl": 44,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -94537,12 +94287,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ruin",
           "ilvl": 58,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               30,
@@ -94552,10 +94302,9 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -100194,7 +99943,7 @@
         {
           "name": "of Menace",
           "ilvl": 5,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               10,
@@ -100204,12 +99953,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Havoc",
           "ilvl": 20,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               15,
@@ -100219,12 +99968,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Disaster",
           "ilvl": 30,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               20,
@@ -100234,12 +99983,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Calamity",
           "ilvl": 44,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -100249,12 +99998,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ruin",
           "ilvl": 58,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               30,
@@ -100264,10 +100013,9 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -105979,7 +105727,7 @@
         {
           "name": "of Menace",
           "ilvl": 5,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               10,
@@ -105989,12 +105737,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Havoc",
           "ilvl": 20,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               15,
@@ -106004,12 +105752,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Disaster",
           "ilvl": 30,
-          "weight": 1,
+          "weight": 1000,
           "ranges": [
             [
               20,
@@ -106019,12 +105767,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Calamity",
           "ilvl": 44,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -106034,12 +105782,12 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Ruin",
           "ilvl": 58,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               30,
@@ -106049,10 +105797,9 @@
           "stats": [
             "critical_strike_chance_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -135490,7 +135237,7 @@
         {
           "name": "of Endurance",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -135500,10 +135247,9 @@
           "stats": [
             "chance_to_gain_1_more_endurance_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -135524,7 +135270,7 @@
         {
           "name": "of Earthshattering",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -135534,10 +135280,9 @@
           "stats": [
             "skill_additional_fissure_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -135556,7 +135301,7 @@
         {
           "name": "of Tremors",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -135566,12 +135311,12 @@
           "stats": [
             "your_slam_aftershock_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of the Earthquake",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               21,
@@ -135581,10 +135326,9 @@
           "stats": [
             "your_slam_aftershock_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -135603,7 +135347,7 @@
         {
           "name": "of Cracking",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -135613,12 +135357,12 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Shattering",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               76,
@@ -135628,10 +135372,9 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -136647,7 +136390,7 @@
         {
           "name": "of the Arena",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -136657,12 +136400,12 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of the Champion",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -136672,10 +136415,9 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -139166,7 +138908,7 @@
         {
           "name": "of Raging",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               5,
@@ -139176,12 +138918,12 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Berserking",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               9,
@@ -139191,10 +138933,9 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -139252,6 +138993,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Maces/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -139891,7 +139660,7 @@
         {
           "name": "of Roaring",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -139901,10 +139670,9 @@
           "stats": [
             "warcry_empowers_next_x_melee_attacks"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -139923,7 +139691,7 @@
         {
           "name": "of Frenzy",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -139933,7 +139701,7 @@
           "stats": [
             "chance_to_gain_1_more_frenzy_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -139954,7 +139722,7 @@
         {
           "name": "of Cracking",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -139964,12 +139732,12 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of Shattering",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               76,
@@ -139979,7 +139747,7 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -140002,7 +139770,7 @@
         {
           "name": "of Slow Demise",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -140012,12 +139780,12 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of Degeneration",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -140027,7 +139795,7 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -140448,7 +140216,7 @@
       "tags": [
         "ulaman_mod"
       ],
-      "text": "#% increased Movement Speed Penalty while Readied",
+      "text": "#% reduced Movement Speed Penalty while Readied",
       "tiers": [
         {
           "name": "of Ulaman",
@@ -141220,7 +140988,7 @@
         {
           "name": "of the Arena",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -141230,12 +140998,12 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of the Champion",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -141245,7 +141013,7 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -143881,7 +143649,7 @@
         {
           "name": "of Raging",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               5,
@@ -143891,12 +143659,12 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of Berserking",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               9,
@@ -143906,7 +143674,7 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -143966,6 +143734,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OneHand_Swords/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -144583,7 +144379,7 @@
         {
           "name": "of Power",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -144593,10 +144389,9 @@
           "stats": [
             "chance_to_gain_1_more_power_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -148301,6 +148096,34 @@
       ]
     },
     {
+      "id": "Quarterstaves/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Quarterstaves/PerfectEssence_EssenceAbyss",
       "group": "PerfectEssence_EssenceAbyss",
       "field": "PerfectEssence_EssenceAbyss",
@@ -148778,7 +148601,7 @@
         {
           "name": "of Surplus",
           "ilvl": 46,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -148787,12 +148610,13 @@
           ],
           "stats": [
             "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Splintering",
           "ilvl": 80,
-          "weight": 1,
+          "weight": 250,
           "ranges": [
             [
               41,
@@ -148801,9 +148625,11 @@
           ],
           "stats": [
             "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks"
-          ]
+          ],
+          "weightSource": "craft-of-exile"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Quivers/AttackCriticalStrikeChance",
@@ -151379,63 +151205,67 @@
         {
           "name": "Bitter",
           "ilvl": 8,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              8,
-              12
+              12,
+              14
             ]
           ],
           "stats": [
             "cold_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Biting",
           "ilvl": 16,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              13,
-              17
+              15,
+              18
             ]
           ],
           "stats": [
             "cold_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Alpine",
           "ilvl": 33,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              18,
-              22
+              19,
+              23
             ]
           ],
           "stats": [
             "cold_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Snowy",
           "ilvl": 46,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              23,
+              24,
               28
             ]
           ],
           "stats": [
             "cold_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Hailing",
           "ilvl": 65,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               29,
@@ -151444,12 +151274,13 @@
           ],
           "stats": [
             "cold_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Crystalline",
           "ilvl": 75,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               35,
@@ -151458,9 +151289,11 @@
           ],
           "stats": [
             "cold_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Rings/ColdResistance",
@@ -153079,63 +152912,67 @@
         {
           "name": "Searing",
           "ilvl": 8,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              8,
-              12
+              12,
+              14
             ]
           ],
           "stats": [
             "fire_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Sizzling",
           "ilvl": 16,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              13,
-              17
+              15,
+              18
             ]
           ],
           "stats": [
             "fire_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Blistering",
           "ilvl": 33,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              18,
-              22
+              19,
+              23
             ]
           ],
           "stats": [
             "fire_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Cauterising",
           "ilvl": 46,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              23,
+              24,
               28
             ]
           ],
           "stats": [
             "fire_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Volcanic",
           "ilvl": 65,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               29,
@@ -153144,12 +152981,13 @@
           ],
           "stats": [
             "fire_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Magmatic",
           "ilvl": 75,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               35,
@@ -153158,9 +152996,11 @@
           ],
           "stats": [
             "fire_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Rings/FireResistance",
@@ -153444,7 +153284,7 @@
         {
           "name": "of Talent",
           "ilvl": 1,
-          "weight": 1,
+          "weight": 1250,
           "ranges": [
             [
               9,
@@ -153453,12 +153293,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Nimbleness",
           "ilvl": 18,
-          "weight": 1,
+          "weight": 1250,
           "ranges": [
             [
               13,
@@ -153467,12 +153308,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Expertise",
           "ilvl": 35,
-          "weight": 1,
+          "weight": 1250,
           "ranges": [
             [
               15,
@@ -153481,12 +153323,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Sortilege",
           "ilvl": 51,
-          "weight": 1,
+          "weight": 1250,
           "ranges": [
             [
               17,
@@ -153495,12 +153338,13 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Legerdemain",
           "ilvl": 60,
-          "weight": 1,
+          "weight": 1250,
           "ranges": [
             [
               19,
@@ -153509,9 +153353,11 @@
           ],
           "stats": [
             "base_cast_speed_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Rings/IncreasedChaosDamage",
@@ -153533,63 +153379,67 @@
         {
           "name": "Impure",
           "ilvl": 8,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              8,
-              12
+              12,
+              14
             ]
           ],
           "stats": [
             "chaos_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Tainted",
           "ilvl": 16,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              13,
-              17
+              15,
+              18
             ]
           ],
           "stats": [
             "chaos_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Clouded",
           "ilvl": 33,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              18,
-              22
+              19,
+              23
             ]
           ],
           "stats": [
             "chaos_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Darkened",
           "ilvl": 46,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              23,
+              24,
               28
             ]
           ],
           "stats": [
             "chaos_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Malignant",
           "ilvl": 65,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               29,
@@ -153598,12 +153448,13 @@
           ],
           "stats": [
             "chaos_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Vile",
           "ilvl": 75,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               35,
@@ -153612,9 +153463,11 @@
           ],
           "stats": [
             "chaos_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Rings/IncreasedLife",
@@ -154349,7 +154202,7 @@
         {
           "name": "of the Newt",
           "ilvl": 1,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               1,
@@ -154358,12 +154211,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Lizard",
           "ilvl": 5,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               2.1,
@@ -154372,12 +154226,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Flatworm",
           "ilvl": 11,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               3.1,
@@ -154386,12 +154241,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Starfish",
           "ilvl": 17,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               4.1,
@@ -154400,12 +154256,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Hydra",
           "ilvl": 26,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               6.1,
@@ -154414,12 +154271,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of the Troll",
           "ilvl": 35,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               9.1,
@@ -154428,12 +154286,13 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "of Convalescence",
           "ilvl": 47,
-          "weight": 1000,
+          "weight": 800,
           "ranges": [
             [
               13.1,
@@ -154442,9 +154301,11 @@
           ],
           "stats": [
             "base_life_regeneration_rate_per_minute"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Rings/LightningDamage",
@@ -154660,63 +154521,67 @@
         {
           "name": "Charged",
           "ilvl": 8,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              8,
-              12
+              12,
+              14
             ]
           ],
           "stats": [
             "lightning_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Hissing",
           "ilvl": 16,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              13,
-              17
+              15,
+              18
             ]
           ],
           "stats": [
             "lightning_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Bolting",
           "ilvl": 33,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              18,
-              22
+              19,
+              23
             ]
           ],
           "stats": [
             "lightning_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Coursing",
           "ilvl": 46,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
-              23,
+              24,
               28
             ]
           ],
           "stats": [
             "lightning_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Striking",
           "ilvl": 65,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               29,
@@ -154725,12 +154590,13 @@
           ],
           "stats": [
             "lightning_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         },
         {
           "name": "Smiting",
           "ilvl": 75,
-          "weight": 500,
+          "weight": 750,
           "ranges": [
             [
               35,
@@ -154739,9 +154605,11 @@
           ],
           "stats": [
             "lightning_damage_+%"
-          ]
+          ],
+          "weightSource": "patch-notes:1.0.1"
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Rings/LightningResistance",
@@ -158209,6 +158077,55 @@
       ]
     },
     {
+      "id": "Sceptres/MinionGainPuppetMasterOnCommand",
+      "group": "MinionGainPuppetMasterOnCommand",
+      "field": "MinionGainPuppetMasterOnCommand",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "surpassing_chance_%_to_gain_1_puppeteer_stack_on_using_command_skill"
+      ],
+      "family": "MinionGainPuppetMasterOnCommand",
+      "tags": [
+        "minion"
+      ],
+      "text": "#% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill",
+      "tiers": [
+        {
+          "name": "of Manipulation",
+          "ilvl": 55,
+          "weight": 1,
+          "ranges": [
+            [
+              20,
+              35
+            ]
+          ],
+          "stats": [
+            "surpassing_chance_%_to_gain_1_puppeteer_stack_on_using_command_skill"
+          ],
+          "weightSource": "placeholder:no-counterpart"
+        },
+        {
+          "name": "of the Master",
+          "ilvl": 75,
+          "weight": 1,
+          "ranges": [
+            [
+              36,
+              50
+            ]
+          ],
+          "stats": [
+            "surpassing_chance_%_to_gain_1_puppeteer_stack_on_using_command_skill"
+          ],
+          "weightSource": "placeholder:no-counterpart"
+        }
+      ],
+      "weightsPlaceholder": true,
+      "weightsAssumed": true
+    },
+    {
       "id": "Sceptres/MinionLife",
       "group": "MinionLife",
       "field": "MinionLife",
@@ -158974,7 +158891,7 @@
         {
           "name": "of Frenzy",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -158984,10 +158901,9 @@
           "stats": [
             "chance_to_gain_1_more_frenzy_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -159008,7 +158924,7 @@
         {
           "name": "of Slow Demise",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -159018,12 +158934,12 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Degeneration",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -159033,10 +158949,9 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -162751,7 +162666,7 @@
         {
           "name": "of Unencumbrance",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               -20,
@@ -162761,10 +162676,9 @@
           "stats": [
             "movement_speed_penalty_+%_while_performing_action"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -162822,6 +162736,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Spears/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -164054,6 +163996,34 @@
       ]
     },
     {
+      "id": "Staves_chaos/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Staves_chaos/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -164165,7 +164135,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -164173,18 +164143,15 @@
           "weight": 0,
           "ranges": [
             [
-              39,
-              47
-            ],
-            [
               11,
               16
+            ],
+            [
+              39,
+              47
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybrid1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -165133,6 +165100,34 @@
       ]
     },
     {
+      "id": "Staves_cold/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Staves_cold/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -165244,7 +165239,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -165252,18 +165247,15 @@
           "weight": 0,
           "ranges": [
             [
-              39,
-              47
-            ],
-            [
               11,
               16
+            ],
+            [
+              39,
+              47
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybrid1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -166212,6 +166204,34 @@
       ]
     },
     {
+      "id": "Staves_fire/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Staves_fire/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -166323,7 +166343,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -166331,18 +166351,15 @@
           "weight": 0,
           "ranges": [
             [
-              39,
-              47
-            ],
-            [
               11,
               16
+            ],
+            [
+              39,
+              47
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybrid1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -167291,6 +167308,34 @@
       ]
     },
     {
+      "id": "Staves_lightning/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Staves_lightning/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -167402,7 +167447,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -167410,18 +167455,15 @@
           "weight": 0,
           "ranges": [
             [
-              39,
-              47
-            ],
-            [
               11,
               16
+            ],
+            [
+              39,
+              47
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybrid1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -168370,6 +168412,34 @@
       ]
     },
     {
+      "id": "Staves_physical/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Staves_physical/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -168481,7 +168551,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -168489,18 +168559,15 @@
           "weight": 0,
           "ranges": [
             [
-              39,
-              47
-            ],
-            [
               11,
               16
+            ],
+            [
+              39,
+              47
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybrid1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -168854,7 +168921,7 @@
         {
           "name": "of Power",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -168864,10 +168931,9 @@
           "stats": [
             "chance_to_gain_1_more_power_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -168889,7 +168955,7 @@
         {
           "name": "of Affliction",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               13,
@@ -168899,12 +168965,12 @@
           "stats": [
             "curse_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Torment",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -168914,10 +168980,9 @@
           "stats": [
             "curse_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -169631,7 +169696,7 @@
         {
           "name": "of Decline",
           "ilvl": 40,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -169641,12 +169706,12 @@
           "stats": [
             "exposure_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of the Storms",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               41,
@@ -169656,10 +169721,9 @@
           "stats": [
             "exposure_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -170710,7 +170774,7 @@
         {
           "name": "of Rot",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -170720,12 +170784,12 @@
           "stats": [
             "decay_inflicted_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Putrefaction",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               41,
@@ -170735,10 +170799,9 @@
           "stats": [
             "decay_inflicted_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -171583,7 +171646,7 @@
         {
           "name": "of Collection",
           "ilvl": 65,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -171593,12 +171656,12 @@
           "stats": [
             "additional_maximum_infusion_stacks"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Hording",
           "ilvl": 79,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -171608,10 +171671,9 @@
           "stats": [
             "additional_maximum_infusion_stacks"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -171668,6 +171730,34 @@
           "stats": [],
           "codes": [
             "AlloyNaturesArchon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Staves/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
           ]
         }
       ]
@@ -171784,7 +171874,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -171792,18 +171882,15 @@
           "weight": 0,
           "ranges": [
             [
-              39,
-              47
-            ],
-            [
               11,
               16
+            ],
+            [
+              39,
+              47
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybrid1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -172248,7 +172335,7 @@
         {
           "name": "of Splintering",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -172258,12 +172345,12 @@
           "stats": [
             "spell_skills_fire_2_additional_projectiles_final_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Abundance",
           "ilvl": 78,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               16,
@@ -172273,10 +172360,9 @@
           "stats": [
             "spell_skills_fire_2_additional_projectiles_final_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -172798,7 +172884,7 @@
         {
           "name": "of Turmoil",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -172808,12 +172894,12 @@
           "stats": [
             "withered_magnitude_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Entropy",
           "ilvl": 78,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -172823,10 +172909,9 @@
           "stats": [
             "withered_magnitude_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -174662,60 +174747,6 @@
             [
               9,
               15
-            ]
-          ],
-          "stats": []
-        }
-      ]
-    },
-    {
-      "id": "Targes/Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "group": "Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "field": "Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "ElementalDamageTakenRecoupedAsEnergyShield",
-      "tags": [
-        "kurgal_mod"
-      ],
-      "text": "#% of Elemental Damage taken Recouped as Energy Shield",
-      "tiers": [
-        {
-          "name": "of Kurgal",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              10,
-              20
-            ]
-          ],
-          "stats": []
-        }
-      ]
-    },
-    {
-      "id": "Targes/Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "group": "Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "field": "Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "EnergyShieldRechargeRateIfBlockedRecently",
-      "tags": [
-        "kurgal_mod"
-      ],
-      "text": "#% increased Energy Shield Recharge Rate if you've Blocked Recently",
-      "tiers": [
-        {
-          "name": "of Kurgal",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              40,
-              50
             ]
           ],
           "stats": []
@@ -178029,60 +178060,6 @@
       ]
     },
     {
-      "id": "Tower_Shields/Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "group": "Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "field": "Desecrated_ElementalDamageTakenRecoupedAsEnergyShield",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "ElementalDamageTakenRecoupedAsEnergyShield",
-      "tags": [
-        "kurgal_mod"
-      ],
-      "text": "#% of Elemental Damage taken Recouped as Energy Shield",
-      "tiers": [
-        {
-          "name": "of Kurgal",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              10,
-              20
-            ]
-          ],
-          "stats": []
-        }
-      ]
-    },
-    {
-      "id": "Tower_Shields/Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "group": "Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "field": "Desecrated_EnergyShieldRechargeRateIfBlockedRecently",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "EnergyShieldRechargeRateIfBlockedRecently",
-      "tags": [
-        "kurgal_mod"
-      ],
-      "text": "#% increased Energy Shield Recharge Rate if you've Blocked Recently",
-      "tiers": [
-        {
-          "name": "of Kurgal",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              40,
-              50
-            ]
-          ],
-          "stats": []
-        }
-      ]
-    },
-    {
       "id": "Tower_Shields/Desecrated_FireAndChaosDamageResistance",
       "group": "Desecrated_FireAndChaosDamageResistance",
       "field": "Desecrated_FireAndChaosDamageResistance",
@@ -178208,60 +178185,6 @@
           "ilvl": 65,
           "weight": 2500,
           "ranges": [],
-          "stats": []
-        }
-      ]
-    },
-    {
-      "id": "Tower_Shields/Desecrated_ParriedDebuff",
-      "group": "Desecrated_ParriedDebuff",
-      "field": "Desecrated_ParriedDebuff",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "ParriedDebuff",
-      "tags": [
-        "ulaman_mod"
-      ],
-      "text": "#% increased Parried Debuff Duration",
-      "tiers": [
-        {
-          "name": "of Ulaman",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              25,
-              35
-            ]
-          ],
-          "stats": []
-        }
-      ]
-    },
-    {
-      "id": "Tower_Shields/Desecrated_ParriedDebuff_2",
-      "group": "Desecrated_ParriedDebuff",
-      "field": "Desecrated_ParriedDebuff",
-      "source": "desecrated",
-      "type": "suffix",
-      "categories": [],
-      "family": "ParriedDebuff",
-      "tags": [
-        "ulaman_mod"
-      ],
-      "text": "#% increased Parried Debuff Magnitude",
-      "tiers": [
-        {
-          "name": "of Ulaman",
-          "ilvl": 65,
-          "weight": 2500,
-          "ranges": [
-            [
-              20,
-              30
-            ]
-          ],
           "stats": []
         }
       ]
@@ -180770,7 +180693,7 @@
         {
           "name": "of Endurance",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -180780,10 +180703,9 @@
           "stats": [
             "chance_to_gain_1_more_endurance_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -180804,7 +180726,7 @@
         {
           "name": "of Earthshattering",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               40,
@@ -180814,10 +180736,9 @@
           "stats": [
             "skill_additional_fissure_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -180836,7 +180757,7 @@
         {
           "name": "of Tremors",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               11,
@@ -180846,12 +180767,12 @@
           "stats": [
             "your_slam_aftershock_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of the Earthquake",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               21,
@@ -180861,10 +180782,9 @@
           "stats": [
             "your_slam_aftershock_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -180883,7 +180803,7 @@
         {
           "name": "of Cracking",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -180893,12 +180813,12 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Shattering",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               76,
@@ -180908,10 +180828,9 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -181919,7 +181838,7 @@
         {
           "name": "of the Arena",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -181929,12 +181848,12 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of the Champion",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -181944,10 +181863,9 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -184438,7 +184356,7 @@
         {
           "name": "of Raging",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               8,
@@ -184448,12 +184366,12 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Berserking",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               13,
@@ -184463,10 +184381,9 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -184524,6 +184441,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Maces/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -185164,7 +185109,7 @@
         {
           "name": "of Roaring",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -185174,10 +185119,9 @@
           "stats": [
             "warcry_empowers_next_x_melee_attacks"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -185196,7 +185140,7 @@
         {
           "name": "of Frenzy",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -185206,7 +185150,7 @@
           "stats": [
             "chance_to_gain_1_more_frenzy_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -185227,7 +185171,7 @@
         {
           "name": "of Cracking",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               50,
@@ -185237,12 +185181,12 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of Shattering",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               76,
@@ -185252,7 +185196,7 @@
           "stats": [
             "armour_break_amount_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -185275,7 +185219,7 @@
         {
           "name": "of Slow Demise",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               20,
@@ -185285,12 +185229,12 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of Degeneration",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -185300,7 +185244,7 @@
           "stats": [
             "base_damaging_ailment_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -185721,7 +185665,7 @@
       "tags": [
         "ulaman_mod"
       ],
-      "text": "#% increased Movement Speed Penalty while Readied",
+      "text": "#% reduced Movement Speed Penalty while Readied",
       "tiers": [
         {
           "name": "of Ulaman",
@@ -186485,7 +186429,7 @@
         {
           "name": "of the Arena",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -186495,12 +186439,12 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of the Champion",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -186510,7 +186454,7 @@
           "stats": [
             "gain_X_glory_when_an_enemy_is_killed"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -189146,7 +189090,7 @@
         {
           "name": "of Raging",
           "ilvl": 55,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               8,
@@ -189156,12 +189100,12 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         },
         {
           "name": "of Berserking",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               13,
@@ -189171,7 +189115,7 @@
           "stats": [
             "maximum_rage"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "inferred:other-weapons"
         }
       ],
       "weightsAssumed": true
@@ -189231,6 +189175,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TwoHand_Swords/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
           ]
         }
       ]
@@ -190458,6 +190430,34 @@
       ]
     },
     {
+      "id": "Wands_chaos/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Wands_chaos/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -190593,7 +190593,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -190601,18 +190601,15 @@
           "weight": 0,
           "ranges": [
             [
-              26,
-              31
-            ],
-            [
               7,
               11
+            ],
+            [
+              26,
+              31
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybridOneHand1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -191575,6 +191572,34 @@
       ]
     },
     {
+      "id": "Wands_cold/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Wands_cold/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -191710,7 +191735,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -191718,18 +191743,15 @@
           "weight": 0,
           "ranges": [
             [
-              26,
-              31
-            ],
-            [
               7,
               11
+            ],
+            [
+              26,
+              31
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybridOneHand1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -192692,6 +192714,34 @@
       ]
     },
     {
+      "id": "Wands_fire/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Wands_fire/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -192827,7 +192877,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -192835,18 +192885,15 @@
           "weight": 0,
           "ranges": [
             [
-              26,
-              31
-            ],
-            [
               7,
               11
+            ],
+            [
+              26,
+              31
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybridOneHand1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -193809,6 +193856,34 @@
       ]
     },
     {
+      "id": "Wands_lightning/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Wands_lightning/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -193944,7 +194019,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -193952,18 +194027,15 @@
           "weight": 0,
           "ranges": [
             [
-              26,
-              31
-            ],
-            [
               7,
               11
+            ],
+            [
+              26,
+              31
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybridOneHand1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -194926,6 +194998,34 @@
       ]
     },
     {
+      "id": "Wands_physical/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
+          ]
+        }
+      ]
+    },
+    {
       "id": "Wands_physical/PerfectEssence_ElementalInfusion",
       "group": "PerfectEssence_ElementalInfusion",
       "field": "PerfectEssence_ElementalInfusion",
@@ -195061,7 +195161,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -195069,18 +195169,15 @@
           "weight": 0,
           "ranges": [
             [
-              26,
-              31
-            ],
-            [
               7,
               11
+            ],
+            [
+              26,
+              31
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybridOneHand1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -195434,7 +195531,7 @@
         {
           "name": "of Power",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               30,
@@ -195444,10 +195541,9 @@
           "stats": [
             "chance_to_gain_1_more_power_charge_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -195469,7 +195565,7 @@
         {
           "name": "of Affliction",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               13,
@@ -195479,12 +195575,12 @@
           "stats": [
             "curse_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Torment",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -195494,10 +195590,9 @@
           "stats": [
             "curse_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -196254,7 +196349,7 @@
         {
           "name": "of Decline",
           "ilvl": 40,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               25,
@@ -196264,12 +196359,12 @@
           "stats": [
             "exposure_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of the Storms",
           "ilvl": 70,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               41,
@@ -196279,10 +196374,9 @@
           "stats": [
             "exposure_effect_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -197243,7 +197337,7 @@
         {
           "name": "of Rot",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -197253,12 +197347,12 @@
           "stats": [
             "decay_inflicted_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Putrefaction",
           "ilvl": 75,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               41,
@@ -197268,10 +197362,9 @@
           "stats": [
             "decay_inflicted_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -198116,7 +198209,7 @@
         {
           "name": "of Collection",
           "ilvl": 65,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               1,
@@ -198126,12 +198219,12 @@
           "stats": [
             "additional_maximum_infusion_stacks"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Hording",
           "ilvl": 79,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               2,
@@ -198141,10 +198234,9 @@
           "stats": [
             "additional_maximum_infusion_stacks"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -198172,6 +198264,34 @@
           "stats": [],
           "codes": [
             "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Wands/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Empowered Spells inflict Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Sanguar",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithEmpoweredSpells1"
           ]
         }
       ]
@@ -198312,7 +198432,7 @@
       "family": "IncreasedCastSpeed",
       "tags": [],
       "alloy": true,
-      "text": "#% increased Cast Speed\nGain #% of Elemental Damage as Extra Cold Damage",
+      "text": "Gain #% of Elemental Damage as Extra Cold Damage\n#% increased Cast Speed",
       "tiers": [
         {
           "name": "Transcendent Alloy",
@@ -198320,18 +198440,15 @@
           "weight": 0,
           "ranges": [
             [
-              26,
-              31
-            ],
-            [
               7,
               11
+            ],
+            [
+              26,
+              31
             ]
           ],
-          "stats": [],
-          "codes": [
-            "AlloyCastSpeedDamageAsExtraColdHybridOneHand1"
-          ]
+          "stats": []
         }
       ]
     },
@@ -198776,7 +198893,7 @@
         {
           "name": "of Splintering",
           "ilvl": 45,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               10,
@@ -198786,12 +198903,12 @@
           "stats": [
             "spell_skills_fire_2_additional_projectiles_final_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Abundance",
           "ilvl": 78,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               16,
@@ -198801,10 +198918,9 @@
           "stats": [
             "spell_skills_fire_2_additional_projectiles_final_chance_%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     },
     {
@@ -199326,7 +199442,7 @@
         {
           "name": "of Turmoil",
           "ilvl": 50,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               19,
@@ -199336,12 +199452,12 @@
           "stats": [
             "withered_magnitude_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         },
         {
           "name": "of Entropy",
           "ilvl": 78,
-          "weight": 1,
+          "weight": 500,
           "ranges": [
             [
               31,
@@ -199351,13 +199467,12 @@
           "stats": [
             "withered_magnitude_+%"
           ],
-          "weightSource": "placeholder:no-counterpart"
+          "weightSource": "craft-of-exile"
         }
       ],
-      "weightsPlaceholder": true,
       "weightsAssumed": true
     }
   ],
-  "weightsSource": "poe2db.tw community DropChance (1.0.0), imported 2026-12-13",
-  "weightsInferred": "Placeholder weights (poe2db had none yet) inferred by tools/refresh/infer_weights.mjs; each such tier carries weightSource, each such mod weightsAssumed, each such base weightsAssumed — see docs/validation.md \"Inferred weights for 1.0.0\"."
+  "weightsSource": "poe2db.tw community DropChance (1.0.0), imported 2026-12-24",
+  "weightsInferred": "Placeholder weights (poe2db had none yet) inferred by tools/refresh/infer_weights.mjs or taken from tools/refresh/known_weights.json; each such tier carries weightSource, each such mod weightsAssumed, each such base weightsAssumed — see docs/validation.md \"Inferred weights for 1.0.0\"."
 }

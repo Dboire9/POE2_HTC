@@ -15,7 +15,7 @@ const data = loadShippedPatch(DIR);
 
 describe('assumedWeightsFor — the shipped 1.0.0 data', () => {
   it('says a new weapon class rolls from inferred weights, and from which rules', () => {
-    for (const id of ['OneHand_Swords', 'TwoHand_Swords', 'Daggers']) {
+    for (const id of ['OneHand_Swords', 'TwoHand_Swords']) { // poe2db weighs Daggers since 2026-12-24
       const a = assumedWeightsFor(data, id);
       expect(a.poolAssumed, id).toBe(true);
       expect(a.sources, id).toContain('inferred:other-weapons');
@@ -39,18 +39,25 @@ describe('assumedWeightsFor — the shipped 1.0.0 data', () => {
   it('is false for a base whose every weight is poe2db\'s', () => {
     const clean = [...data.bases.keys()].filter((id) => !assumedWeightsFor(data, id).poolAssumed);
     expect(clean.length).toBeGreaterThan(10);
-    expect(clean).toContain('Rings');
-    const a = assumedWeightsFor(data, 'Rings', ['Rings/IncreasedLife']);
+    expect(clean).toContain('Daggers');
+    const a = assumedWeightsFor(data, 'Daggers', ['Daggers/LocalPhysicalDamage']);
     expect(a).toEqual({ poolAssumed: false, assumedTargets: [], unknownTargets: [], sources: [], assumedMods: 0, hasPlaceholder: false });
   });
 
   it('keeps targets with an UNKNOWN weight apart from inferred ones', () => {
-    const a = assumedWeightsFor(data, 'Gloves_str', ['Gloves_str/CriticalStrikeChance', 'Gloves_str/IncreasedLife']);
-    expect(a.unknownTargets).toEqual(['Gloves_str/CriticalStrikeChance']);
-    expect(a.assumedTargets).toEqual([]);
-    const d = assumedWeightsFor(data, 'Daggers', ['Daggers/MaximumDarkness', 'Daggers/LocalCriticalStrikeChance']);
-    expect(d.unknownTargets).toEqual(['Daggers/MaximumDarkness']);
-    expect(d.assumedTargets).toEqual(['Daggers/LocalCriticalStrikeChance']); // inferred from other weapons, not unknown
+    const NEW = 'Sceptres/MinionGainPuppetMasterOnCommand'; // enabled by 1.0.1, weighed by nobody yet
+    const LEVELS = 'Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon'; // 0.5.0's weight, not unknown
+    const a = assumedWeightsFor(data, 'Sceptres', [NEW, LEVELS]);
+    expect(a.unknownTargets).toEqual([NEW]);
+    expect(a.assumedTargets).toEqual([LEVELS]);
+  });
+
+  it('counts a weight from Craft of Exile or the patch notes as an estimate, and names which', () => {
+    const rings = assumedWeightsFor(data, 'Rings', ['Rings/IncreasedCastSpeed', 'Rings/IncreasedLife']);
+    expect(rings.sources).toEqual(['patch-notes:1.0.1']);
+    expect(rings.assumedTargets).toEqual(['Rings/IncreasedCastSpeed']);
+    expect(rings.hasPlaceholder).toBe(false);
+    expect(assumedWeightsFor(data, 'Gloves_str').sources).toEqual(['craft-of-exile']);
   });
 
   it('answers "nothing assumed" for a base it does not know', () => {
@@ -70,8 +77,8 @@ describe('assumedWeightsFor — the shipped 1.0.0 data', () => {
   });
 
   it('tells a kept placeholder from an inference', () => {
-    expect(assumedWeightsFor(data, 'Gloves_str').hasPlaceholder).toBe(true); // crit chance has no counterpart
-    expect(assumedWeightsFor(data, 'Daggers').hasPlaceholder).toBe(true); // Shade Limit and Maximum Darkness
+    expect(assumedWeightsFor(data, 'Sceptres').hasPlaceholder).toBe(true); // the Puppet Master chance has no counterpart
+    expect(assumedWeightsFor(data, 'OneHand_Swords').hasPlaceholder).toBe(false);
   });
 });
 

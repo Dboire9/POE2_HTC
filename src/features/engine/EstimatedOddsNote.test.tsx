@@ -98,6 +98,12 @@ describe('EstimatedOddsNote — what it says', () => {
     expect(tipOf()).toMatch(/taken from the same modifier’s weight in 0\.5\.0 and the same modifier on other weapons\.$/);
   });
 
+  it('names Craft of Exile and the patch notes when a weight came from there', () => {
+    const data = synthetic([mod('a', 'craft-of-exile', { weightsAssumed: true }), mod('b', 'patch-notes:9.9.9', { weightsAssumed: true })]);
+    render(<EstimatedOddsNote odds={{ data, baseId: 'B', modIds: ['a'] }} />);
+    expect(tipOf()).toMatch(/so some are taken from Craft of Exile and the game’s patch notes\.$/);
+  });
+
   it('says a modifier kept at 1 is counted at 1, without claiming a source it does not have', () => {
     const data = synthetic([mod('a', 'placeholder:no-counterpart', { weightsAssumed: true })]);
     render(<EstimatedOddsNote odds={{ data, baseId: 'B', modIds: [] }} />);
@@ -156,7 +162,7 @@ describe('EstimatedOddsNote — what it says', () => {
 describe('EstimatedOddsNote — on the data the app ships', () => {
   const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 
-  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Daggers', 'Wands'])('is shown for %s, which carries estimated weights', (baseId) => {
+  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Rings', 'Wands'])('is shown for %s, which carries estimated weights', (baseId) => {
     expect(assumedWeightsFor(data, baseId).poolAssumed, 'the data tags it').toBe(true);
     const { container } = render(<EstimatedOddsNote odds={{ data, baseId, modIds: [] }} />);
     expect(container.querySelector(NOTE)).toHaveTextContent('odds estimated');
@@ -173,7 +179,7 @@ describe('EstimatedOddsNote — on the data the app ships', () => {
 
   it('turns an unknown target into the stronger note, found in the data rather than named here', () => {
     const found = [...data.bases.keys()].flatMap((baseId) => {
-      const targets = [...data.bases.get(baseId)!.pools.normal.prefixes].filter((id) => assumedWeightsFor(data, baseId, [id]).unknownTargets.length > 0);
+      const targets = Object.values(data.bases.get(baseId)!.pools.normal).flat().filter((id) => assumedWeightsFor(data, baseId, [id]).unknownTargets.length > 0);
       return targets.length > 0 ? [[baseId, targets[0]!] as const] : [];
     });
     expect(found.length, 'the data has a modifier with no weight to estimate').toBeGreaterThan(0);
@@ -244,11 +250,11 @@ describe('where it is drawn', () => {
     }
     const flag = new Map(listBases(data).map((b) => [b.id, b.oddsEstimated ?? false]));
     expect(flag.get('TwoHand_Swords')).toBe(true);
-    expect(flag.get('Rings')).toBe(false);
+    expect(flag.get('Daggers')).toBe(false);
   });
 
   it('is absent from the step routes of a base poe2db weighs, which still say exact', () => {
-    const { container } = render(<FrontierView result={empty} priceBasis={basis} odds={{ data, baseId: 'Rings', modIds: [] }} />);
+    const { container } = render(<FrontierView result={empty} priceBasis={basis} odds={{ data, baseId: 'Daggers', modIds: [] }} />);
     expect(container.querySelector(NOTE)).toBeNull();
     expect(screen.queryByText(/odds estimated|odds assumed/)).toBeNull();
     expect(tipNamed('About these prices')).toMatch(/The odds are exact/);
@@ -268,8 +274,8 @@ describe('where it is drawn', () => {
 
   it('is not on Quick odds for a base poe2db weighs', async () => {
     const engine = { data, prices: loadFrozenPrices() };
-    const item = { baseId: 'Rings', level: 82, rarity: 'rare' as const, prefixes: [], suffixes: [] };
-    const addable = listMods(data, 'Rings').prefixes.slice(0, 3);
+    const item = { baseId: 'Daggers', level: 82, rarity: 'rare' as const, prefixes: [], suffixes: [] };
+    const addable = listMods(data, 'Daggers').prefixes.slice(0, 3);
     render(<QuickCurrencyCheck engine={engine} item={item} addModId={addable[0]!.id} removeModId={null} />);
     await screen.findByText('Odds with each orb');
     expect(document.querySelector(NOTE)).toBeNull();

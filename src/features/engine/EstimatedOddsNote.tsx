@@ -30,7 +30,8 @@ const listOf = (items: readonly string[]): string =>
  * Says so when the odds of a craft rest on weights poe2db had not published for this patch.
  *
  * Both statements come from the data's own tags, read through `assumedWeightsFor`: `weightSource` on each
- * tier and `weightsAssumed` on the mod and the base, written by `tools/refresh/infer_weights.mjs` and gone on
+ * tier and `weightsAssumed` on the mod and the base, written by `tools/refresh/infer_weights.mjs` (with
+ * `known_weights.json` for what Craft of Exile and the patch notes give) and gone on
  * the refresh after poe2db publishes the real number — so this note disappears by itself.
  *
  * Two levels, because they are different claims:
@@ -58,6 +59,8 @@ const EstimatedOddsNote: React.FC<{
   const estimatedFrom = [
     ...(fromPrevious ? ['the same modifier’s weight in 0.5.0'] : []),
     ...(fromOthers ? ['the same modifier on other weapons'] : []),
+    ...(w.sources.includes('craft-of-exile') ? ['Craft of Exile'] : []),
+    ...(w.sources.some((s) => s.startsWith('patch-notes:')) ? ['the game’s patch notes'] : []),
   ];
   // Never names a source the data does not tag: a base flagged with no source behind it gets the plain line.
   const poolLine = estimatedFrom.length > 0

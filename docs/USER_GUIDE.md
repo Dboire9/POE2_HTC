@@ -800,7 +800,7 @@ near-identical modifier as well as the one you asked for.
 
 ## Where the numbers come from
 
-**The odds are exact where the data is.** They're analytic weight-pool calculations over the real 1.0.0 modifier data —
+**The odds are exact where the data is.** They're analytic weight-pool calculations over the real 1.0.1 modifier data —
 the same arithmetic the game does, not a simulation. They're differential-tested, cross-checked against
 Craft of Exile, and independently validated by a Monte-Carlo simulator. There is no sampling noise
 because there is no sampling.
@@ -814,11 +814,11 @@ This matters more than it looks: because the optimizer *ranks plans by cost*, a 
 changes which route it recommends, not just the total on it. Use costs to compare plans; don't budget to
 the last exalt off them.
 
-**Some 1.0.0 weights are estimates, and the app says so.** Path of Exile 2 1.0.0 added One and Two Hand
-Swords and Daggers and split Shields into Tower Shields, Targes and Crest Shields, and poe2db had not
-published every weight for them (or for some rewritten modifiers on other bases) when the data was taken.
-Where the data does not have a weight, the app takes the same modifier's weight from 0.5.0 or from other
-weapons, or — if there is nothing to take — counts it at 1. A craft on a base that has any of these says
+**Some weights are estimates, and the app says so.** poe2db has not published every weight for the 1.0.0
+Swords and Shields, nor for some modifiers on other bases. Where it has none, the app takes the weight from
+[Craft of Exile](https://www.craftofexile.com), from the same modifier in 0.5.0 or from other weapons, or — if
+there is nothing to take — counts it at 1. The game's 1.0.1 notes also say that some Ring and Amulet modifiers
+now appear more or less often, without giving weights: the app moves the old weights by the amount they say. A craft on a base that has any of these says
 **odds estimated** beside the cost and above the step lists; its ⓘ says **"Odds on this base are
 estimated"** and where the estimates come from. If the modifier you are aiming at is one whose weight could
 not be estimated, the chip reads **cost not meaningful** and its ⓘ says **"The weight of … is unknown … so

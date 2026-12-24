@@ -21,11 +21,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tablet into a Rare one with four new modifiers. With plain tablets at 1 to 20 Exalted Orbs, the crafts measured cost
   about **a quarter less**. On weapons, armour and jewellery it almost never changes the cost. You can also use it in **Check my method**,
   and tick it off under **Currency I don't have**.
+- **Game version 1.0.1 is in.** Rings and Amulets have their new values and odds: Cast Speed appears 25% more often, increased
+  Fire, Cold, Lightning and Chaos Damage on Rings about 50% more often, Life Regeneration 20% less often. The Essence of the
+  Sanguar, the Bloodbound Essence and the Sceptre's Puppet Master modifier are in the lists.
 - **New prices no longer mean a new version of the site.** They used to replace it as often as every hour, and a page left open
   could ask you to reload. Prices are still checked every hour, and reach you the next time you open the page.
 
 ### Fixed
 
+- **Cast Speed on Rings and Amulets had no answer.** The site counted it as almost impossible to roll, so a craft that asked
+  for it never finished. A Ring with the best Cast Speed now shows a cost: about 280 Exalted Orbs. The same went for Critical Hit
+  Chance on Gloves, Energy Shield Recharge Rate on Body Armours, the extra arrow on Quivers and about 40 other
+  modifiers. Their odds now come from Craft of Exile, and the site says they are estimated.
+- **Daggers have real odds.** They were estimated from other weapons until poe2db published them.
 - **Greater and Perfect orbs gave odds that were too good.** The site thought they removed every modifier with no tier at
   their minimum level. In the game, such a modifier can still roll, at its best tier. The five crafts measured cost **9 to
   23% more** than shown before, and a few now cost less: a Greater orb can be a sure way to a modifier's best tier. The

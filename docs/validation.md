@@ -5736,6 +5736,9 @@ fed the replay a policy with an illegal move, an outcome the model lacks, and a 
 
 ## Inferred weights for 1.0.0 (2026-12-13)
 
+**Superseded in part on 2026-12-24**: see "Weights from Craft of Exile, and game version 1.0.1". The six "confirmed" modifiers and
+all but one of the "no counterpart" ones now have a weight, and poe2db weighs Daggers. The counts below are the first run's.
+
 poe2db had not finished 1.0.0 when `data/patches/1.0.0/` was generated: three new weapon classes and two
 shield classes read weight 1 on every tier, Crest Shields had no desecrated or essence pools at all, and 77
 mods the patch rewrote read 1 on a page that is otherwise weighted. The maintainer decided (2026-12-13) to
@@ -6238,3 +6241,31 @@ For a rolled target it buys, for an Exalt and a Forgemark, the draw one Exalt al
 fracturing a target does raise the odds of the right removal, but the kept routes use the essence earlier, on an
 item with fewer mods. **The price decides**: with Forgemarks at half price a Ring's cheapest route falls 2.6%, at a
 tenth 19.4%. Base-grade Gold was 7.27 ex.
+
+## Weights from Craft of Exile, and game version 1.0.1 (2026-12-24)
+
+Data refreshed to client 1.0.1.1.2. Craft of Exile's published weights, matched by base, side, wording and item level against
+every ordinary modifier: 915 the same, 133 different, 52 with no match by wording. The differences: 68 are its own
+placeholder 1 on the Swords and Daggers; 52 are poe2db's placeholder 1 where it has a weight (taken, with one more it words
+differently); 13 are gem-level modifiers where both have a weight, seven from poe2db and six the app inferred from 0.5.0 (kept). It still lists the values and weights from before
+1.0.1 on Rings, so the patch notes' changes are applied to its Cast Speed (1000 → 1250 on Rings, 800 → 1000 on Amulets).
+
+Same prices, item level 82, Standard, from white, before and after:
+
+| Craft | Before | After |
+|---|---|---|
+| Ring: Cast Speed T1 | no answer, 3.5 s | 282 ex, 0.1 s |
+| Ring: Cast Speed T3, Fire Resistance T3 | no answer, 29.8 s | 12.3 ex, 0.5 s |
+| Ring: Cast Speed T1, Cold Damage T1, Life T2 | no answer, 25.1 s | 5,942 ex, 1.2 s |
+| Amulet: Cast Speed T2, Mana T3 | no answer, 16.0 s | 271 ex, 0.3 s |
+| Amulet: Spell Damage T2, Cast Speed T3 | no answer, 12.2 s | 317 ex, 0.3 s |
+| Ring: Fire Damage T1, Life T3 | 54.7 ex | 41.5 ex |
+| Ring: Life T3, Fire Resistance T3 | 11.6 ex | 12.0 ex |
+| Energy Shield Body Armour: Recharge Rate T1 | no answer, 4.2 s | 286 ex, 0.1 s |
+| Gloves: Critical Hit Chance T2 | no answer, 3.3 s | 331 ex, 0.1 s |
+| Quiver: extra arrow T1 | no answer, 3.0 s | 306 ex, 0.1 s |
+| Dagger: Physical Damage % T3, Critical Hit Chance T3 | 64.5 ex | 68.4 ex |
+
+Gone from the shields' Desecration lists because the 1.0.1 game files no longer allow them there: Parried Debuff on Tower and
+Crest Shields (spawn weight 0; Targes keep it), and Elemental Damage taken Recouped as Energy Shield and Energy Shield
+Recharge Rate if Blocked Recently on all three.

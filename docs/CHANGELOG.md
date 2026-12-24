@@ -11,11 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **All eight Precursor Tablets.** Irradiated, Breach, Delirium, Abyss and Expedition join Ritual, Overseer and Temple. Nobody has
   published odds for the modifiers only these tablets roll, so they are read from how many tablets were listed for sale with
-  each, checked against modifiers whose odds are known. Each says "estimated" in the list.
+  each, checked against modifiers whose odds are known. Each says "estimated" in the list. *What else can land* lists what sells
+  on each of them.
 
 ### Changed
 
-- **The notice at the top** announces game version 1.0.1 and the new tools. The "new" marks on swords, daggers and shields in the
+- **The notice at the top** announces the new tablets. The "new" marks on swords, daggers and shields in the
   Base menu are gone with the old one.
 
 ## [1.5.0] - 2026-12-24

@@ -795,7 +795,7 @@ of a plain tablet moves every one of these numbers the most — check it before 
 were aiming at. The watch list shows those in four tiers — **super jackpot**, **jackpot**, **very good**
 and **good** — sorted by what each set sells for on the trade site. The same set can be worth very
 different amounts on each tablet, so each is listed for the tablets where it earns its tier: an extra
-Rare modifier on Unique monsters alone is a jackpot on a Temple tablet and only good on the other two. Where the roll matters, the row names it — an extra
+Rare modifier on Unique monsters alone is a jackpot on a Temple tablet and only good on Ritual and Overseer ones. Where the roll matters, the row names it — an extra
 Favour reroll **3** times is its own row, apart from **1–2** — and the odds count only that roll, taking
 every value in a range as equally likely.
 
@@ -822,8 +822,6 @@ app reads its odds from them and marks the tablet **odds estimated**.
 odds are read from how many tablets were listed for sale with each on 24 December 2026, measured against modifiers whose
 odds are known. They are rougher than the rest, and each says **estimated** in the list. Delirium's rest on the fewest
 listings, and Expedition's fit the method least well.
-
-These five have no watch list of their own yet: add the modifiers you want to watch for yourself.
 
 A trade search marked **≈** covers more than one wording of the same stat, so it can list a
 near-identical modifier as well as the one you asked for.

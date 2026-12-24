@@ -79,10 +79,15 @@ describe('the update notice', () => {
     }
   });
 
-  // A tool the notice names in quotes is one a player will look for: it must be on a screen under those very words.
-  it('quotes only labels the app shows', () => {
-    const quoted = [...notices.update.text.matchAll(/“([^”]+)”/g)].map((m) => m[1]!);
-    expect(quoted).toEqual(['Another like it costs']);
-    expect(readFileSync('src/features/engine/ItemFullPlan.tsx', 'utf8')).toContain(`label="${quoted[0]}"`);
+  // What the notice names is what a player will look for: a label in quotes has to be on a screen under those very words
+  // (none today), and the tablets it calls new have to be the shipped ones it did not have before.
+  it('names only what the app has', () => {
+    const { text } = notices.update;
+    expect([...text.matchAll(/“([^”]+)”/g)].map((m) => m[1]!)).toEqual([]);
+    const { items } = JSON.parse(readFileSync(join(SHIPPED_PATCH_DIR, 'base_items.json'), 'utf8')) as { items: { name: string; category: string }[] };
+    const tablets = items.filter((b) => b.category === 'Tablets').map((b) => b.name.replace(' Tablet', ''));
+    expect(tablets).toHaveLength(8);
+    expect(text).toContain('all eight Precursor Tablets');
+    expect(tablets.filter((t) => text.includes(t)).sort()).toEqual(['Abyss', 'Breach', 'Delirium', 'Expedition', 'Irradiated']);
   });
 });

@@ -140,7 +140,7 @@ describe('the valuable list', () => {
       const order = watchList(t, []).map((e) => WATCH_TIERS.indexOf(e.tier));
       expect(order).toEqual([...order].sort((a, b) => a - b));
     }
-    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 0, 0, 0, 0, 0]);
+    expect(tablets.map((t) => watchList(t, []).length)).toEqual([7, 17, 25, 2, 3, 5, 3, 2]);
   });
 
   it('keeps the value a set was priced at', () => {

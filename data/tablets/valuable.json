@@ -1,12 +1,13 @@
 {
-  "about": "What sells on a Precursor Tablet besides the craft you were aiming at — priced on the trade site (instant buyout, 10 uses left) and sorted into four tiers. The Tablets tab shows each entry's odds of turning up while you roll, with a trade search and a box for the price you see. An entry is a SET that has to be on the tablet at once, on the tablets it names; a modifier can carry the value(s) that were priced, because \"rerolling Favours 3 additional times\" sells for more than 1. Left out: what he found at ~1 chaos (every Ritual pair of the non-jackpot modifiers, one extra random Modifier alone on Ritual) and what he did not price, which he said means ~1 chaos.",
+  "about": "What sells on a Precursor Tablet besides the craft you were aiming at — priced on the trade site (instant buyout, 10 uses left) and sorted into four tiers. The Tablets tab shows each entry's odds of turning up while you roll, with a trade search and a box for the price you see. An entry is a SET that has to be on the tablet at once, on the tablets it names; a modifier can carry the value(s) that were priced, because \"rerolling Favours 3 additional times\" sells for more than 1. Left out: what he found at ~1 chaos (every Ritual pair of the non-jackpot modifiers, one extra random Modifier alone on Ritual) and what he did not price, which he said means ~1 chaos. The five tablets added on 2026-12-24 (Irradiated, Breach, Delirium, Abyss, Expedition) list a set from 3 chaos up, and only when it fetches at least twice what that tablet's ordinary suffixes do: left out so were every other Delirium suffix (5–8 chaos, unique monsters 8) and Abyss suffix (2–4 chaos), and Hiveblood on Breach (2 chaos).",
   "pricedOn": "2026-09-23",
   "league": "Forbidden Rites",
   "entry": {
     "tablets": "the tablet ids this entry is priced for — the same set sells differently on each",
     "mods": "each modifier: its id, what it `reads` in game (a test holds the two together — the ids can mislead, e.g. Tablets/RitualMagicMonsters reads \"chance to be Rare\"), and optionally the `min`/`max` of the value that was priced",
     "price": "what it was listed for on `pricedOn`, as noted then",
-    "note": "optional — anything else worth saying"
+    "note": "optional — anything else worth saying",
+    "pricedOn": "with `league`: on an entry priced later than the file's own `pricedOn`"
   },
   "tiers": {
     "superJackpot": [
@@ -131,6 +132,25 @@
           }
         ],
         "price": "~5 div"
+      },
+      {
+        "tablets": [
+          "Tablets_delirium"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~7 div",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast",
+        "note": "one listing when priced"
       }
     ],
     "veryGood": [
@@ -309,6 +329,88 @@
           }
         ],
         "price": "~35 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_irradiated"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~3 div",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_irradiated"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~3 div",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_breach"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~2–3 div",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_abyss"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~2 div",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_delirium"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~30 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
       }
     ],
     "good": [
@@ -775,6 +877,136 @@
           }
         ],
         "price": "~35 chaos"
+      },
+      {
+        "tablets": [
+          "Tablets_abyss"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/AbyssDepthsChance",
+            "reads": "Abysses in Map have #% increased chance to lead to an Abyssal Depths"
+          }
+        ],
+        "price": "~1 div",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_expedition"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalUniqueMonsterModifier",
+            "reads": "Unique Monsters have 1 additional Rare Modifier"
+          },
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~1 div",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_delirium"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/DeliriumAdditionalShardsChance",
+            "reads": "Delirium Fog in Map spawns #% increased Mirror Shards"
+          }
+        ],
+        "price": "~19 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_abyss"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~15 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_delirium"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/DeliriumBossChance",
+            "reads": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses"
+          }
+        ],
+        "price": "~14 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_delirium"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/DeliriumMonsterSplinterIncrease",
+            "reads": "#% increased Stack size of Simulacrum Splinters found in Map"
+          }
+        ],
+        "price": "~10 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_expedition"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~4 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_breach"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/MapAdditionalModifier",
+            "reads": "Map has 1 additional random Modifier"
+          }
+        ],
+        "price": "~3–4 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
+      },
+      {
+        "tablets": [
+          "Tablets_breach"
+        ],
+        "mods": [
+          {
+            "id": "Tablets/BreachWombgiftQuantity",
+            "reads": "#% increased Quantity of Wombgifts found in Map"
+          }
+        ],
+        "price": "~3 chaos",
+        "pricedOn": "2026-12-24",
+        "league": "Conquerors of Wraeclast"
       }
     ]
   }

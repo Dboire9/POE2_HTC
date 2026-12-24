@@ -5,9 +5,9 @@
   },
   "update": {
     "enabled": true,
-    "id": "site-1.5.0",
+    "id": "tablets-all-eight",
     "badge": "New",
-    "text": "Game version 1.0.1 is in. Also new: reforge odds, what a missed tablet sells for, and “Another like it costs” for an item you can buy again.",
+    "text": "The Tablets tab now plans all eight Precursor Tablets. Irradiated, Breach, Delirium, Abyss and Expedition are new.",
     "newCategories": []
   }
 }

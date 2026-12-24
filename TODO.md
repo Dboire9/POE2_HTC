@@ -1534,7 +1534,8 @@ Left, roughly in the order a player would miss them:
   so every craft is solved for a full Rare (`fillOnFinish`); a 1+1 finish is not a goal.
 - *(Done 2026-12-24: all eight tablets. The five nobody rolled read their odds off the shared modifiers and trade listings;
   validation.md, "Weights read off trade listings".)* Left there: recorded rolls of a Delirium or an Expedition Tablet would
-  replace the weakest estimates (about 200 Rare ones each); a watch list for the five; the trade id of Expedition's "Surpassing chance
+  replace the weakest estimates (about 200 Rare ones each); the watch lists of Ritual, Overseer
+  and Temple are still priced in the league before (2026-09-23), the five new ones on 2026-12-24; the trade id of Expedition's "Surpassing chance
   to contain an additional Verisium Remnant".
 - **Erasure omens, Greater Exaltation** are not in the model (TODO 5d, 12b/12c; Alchemy is, since 2026-12-23). Both
   would only make a tablet CHEAPER than quoted, so the number stays honest meanwhile.

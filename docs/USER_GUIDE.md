@@ -41,6 +41,7 @@ Short pages on one subject: [what a craft costs](https://poe2htc.com/crafting-co
 - [Sharing a workspace](#sharing-a-workspace)
 - [Tablets](#tablets)
 - [Where the numbers come from](#where-the-numbers-come-from)
+  - [Videos that helped](#videos-that-helped)
 - [Troubleshooting](#troubleshooting)
 - [PoE2 crafting, briefly](#poe2-crafting-briefly)
 - [FAQ](#faq)
@@ -830,6 +831,16 @@ by weight from the combined normal and desecrated pool, and no data source publi
 desecrated modifiers. The shipped value is measured in game (40 bone offerings on one base) rather than
 guessed, but one base can't rule out per-category variation. Plans that use an unomened Desecration carry
 a warning; a boss-omened one is count-uniform, ignores weights entirely, and stays exact.
+
+### Videos that helped
+
+Checking a player's video against the app is one of the best ways to find what the app gets wrong. These led to a fix:
+
+- **[xthefarmerx](https://www.youtube.com/@XTheFarmerX_POE2)**, two videos. One showed that Greater and Perfect orbs
+  gave odds that were too good. The other, on gloves with +2 to Level of all Projectile Skills, showed that modifiers
+  from a rune were read at their worst tier and all counted as equally likely.
+
+Know a video that does something the app can't? Send it on [Discord](https://discord.gg/RvxCWyFF3D).
 
 ---
 

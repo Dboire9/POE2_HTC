@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   omens](https://poe2htc.com/desecration), [Forgemarks](https://poe2htc.com/forgemarks) and [a first weapon without
   trading](https://poe2htc.com/first-weapon). Their examples open in the calculator with one click, and their orb
   prices follow the market.
+- **Videos that helped**, in the guide: the players whose videos led to a fix, with a link.
 
 ### Changed
 

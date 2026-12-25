@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+
+All eight Precursor Tablets, an Essence rule put right, and trade searches that ask for the right modifier.
+
 ### Added
 
 - **All eight Precursor Tablets.** Irradiated, Breach, Delirium, Abyss and Expedition join Ritual, Overseer and Temple. Nobody has

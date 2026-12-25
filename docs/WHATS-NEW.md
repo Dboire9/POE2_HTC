@@ -14,9 +14,14 @@ the tour.
 
 ## New since 1.0
 
-The short list, as of 1.5. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
+The short list, as of 1.6. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour.
 
+- **All eight Precursor Tablets.** Irradiated, Breach, Delirium, Abyss and Expedition joined, with odds marked "estimated". See
+  [Tablets](USER_GUIDE.md#tablets).
+- **A Forgemark can take a desecrated modifier off,** so the item can be desecrated again without an Omen of Light. See
+  [Forgemarks](USER_GUIDE.md#forgemarks).
+- **Search on trade** asks for the modifier your base rolls, and knows 130 more lines.
 - **"I can buy another one".** Say what another item like yours costs, and the plan may give a bad one up. See
   [Finish this item](USER_GUIDE.md#finish-this-item).
 - **Reforge odds.** What Forgemarks can bring out of your item, and what hitting it costs. See

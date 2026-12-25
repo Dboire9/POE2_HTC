@@ -6434,7 +6434,7 @@ Wands and Body Armour of six modifiers (side by side) within 0.2 s. In August th
 
 **The largest crafts,** `scripts/standard-ceiling.mts --effort standard`, all exact: six T1 modifiers on Wands 24 s, Body Armour 23 s, Rings 51 s, Amulets 61 s;
 the five-T1 Wand 10 s; the two real items 22 and 7 s. They are slower than on 2026-12-10 (6 to 22 s) because the currencies added since make 3.4 to 3.6 times
-the states. Peak memory: TODO 46.
+the states. Peak memory: the next section.
 
 **Played out on real items** (45 s each):
 
@@ -6446,3 +6446,27 @@ the states. Peak memory: TODO 46.
 | Dagger, three T1 | 127,928 | 118,202 ± 8,682 over 148 |
 
 A first play-out of the minion Amulet read 5.5% under, 2.5 standard errors, over 658 crafts. The dice.
+
+## A six-modifier Amulet's memory (2026-12-25)
+
+The first three prefixes and suffixes of an Amulet at tier 2 or better, from white, all currency priced: 95,332 states, 1.35 million moves, 6.9 million outcomes. That is about
+80 MB of numbers. It took 3 GB, and Node's default limit here (2 GB) killed it, before and after the loop solver. Without catalysts it took 2.0 GB.
+
+What was held at the start of the solve, after a garbage collection, as each change went in:
+
+| Change | Held |
+|---|---|
+| A move's string-keyed table dropped once compiled | 1,094 MB |
+| Each different move (119) and set of odds (41,457) stored once, destinations in plain arrays | 399 MB |
+
+Building the locked items (Fracturing Orb) still peaked at 1.4 GB, because a move into a state numbered later has to keep its table: numbering each class whole
+first took that to 495 MB. Whole process, peak, before → after, both given 4 GB:
+
+| Craft | Before | After |
+|---|---|---|
+| Amulet, six T2 | 3.1 GB | 0.86 GB (given 700 MB) |
+| Ring, six T1 | 2.9 GB | 0.95 GB |
+| Wand, six T1 | 1.6 GB | 0.67 GB |
+| Eight crafts players looked for, one after the other | 1.2 GB | 0.6 GB |
+
+Every cost is the same to the last digit, the recorded crafts are byte-identical, and the eight crafts run 0 to 12% faster (A B B A, idle machine).

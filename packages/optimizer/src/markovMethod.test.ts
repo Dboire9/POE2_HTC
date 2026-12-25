@@ -11,7 +11,7 @@ import {
   type Condition, type Method, type MethodCheck, type MethodChecked, type MethodCraft,
 } from './markovMethod.ts';
 import { methodFromBest } from './markovMethodPrefill.ts';
-import type { CompiledAction } from './markovLattice.ts';
+import type { CompiledAction } from './markovCompile.ts';
 import { offerValuer } from './markovOffer.ts';
 import type { RouteTable } from './markovRoute.ts';
 import { decodeState } from './markovState.ts';
@@ -254,7 +254,7 @@ describe('a method costed against the best plan', () => {
     // Three outcomes, the first two worth the same: the pair is kept unless all three draws miss it.
     const V = Float64Array.from([5, 5, 9]);
     const a = {
-      to: Int32Array.from([0, 1, 2]), prob: Float64Array.from([0.2, 0.3, 0.5]), offer: 3, rerollCost: Infinity,
+      to: [0, 1, 2], prob: Float64Array.from([0.2, 0.3, 0.5]), offer: 3, rerollCost: Infinity,
       order: Int32Array.from([0, 1, 2]),
     } as unknown as CompiledAction;
     const w = new Float64Array(3);

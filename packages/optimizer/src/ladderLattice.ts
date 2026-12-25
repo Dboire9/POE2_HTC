@@ -3,7 +3,7 @@
 // legal sequence finishes. A state is never enumerated: only what a legal policy can reach exists.
 
 import type { ActionDef } from './markovActions.ts';
-import type { CompiledAction } from './markovLattice.ts';
+import type { CompiledAction } from './markovCompile.ts';
 import { prob1 } from './markovLattice.ts';
 import type { McState } from './markovState.ts';
 import { encodeState } from './markovState.ts';
@@ -80,8 +80,8 @@ export function buildLadder(b: LadderBuild): LadderLattice | LadderTooLarge {
         else { to.push(j); prob.push(o.p); }
       }
       acts.push({
-        def: m.def, cost: m.def.cost, selfProb, offer: 1, rerollCost: Infinity, isRestart: false,
-        to: Int32Array.from(to), prob: Float64Array.from(prob), order: new Int32Array(0),
+        def: m.def, cost: m.def.cost, selfProb, selfAt: -1, offer: 1, rerollCost: Infinity, isRestart: false,
+        to, prob: Float64Array.from(prob), order: new Int32Array(0),
       });
       if (m.def.cost > 0 && m.def.cost < cheapest) cheapest = m.def.cost;
     }

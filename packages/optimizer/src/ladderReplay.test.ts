@@ -4,7 +4,7 @@ import type { ItemState } from '../../engine/src/types.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 import type { LadderReplayResult } from './ladder.ts';
 import { replayLadder } from './ladderReplay.ts';
-import type { CompiledAction } from './markovLattice.ts';
+import type { CompiledAction } from './markovCompile.ts';
 import { ladderFromItem } from './ladder.ts';
 import type { LadderResult } from './ladder.ts';
 import type { MiniCraft } from './__fixtures__/ladderCrafts.ts';
@@ -95,8 +95,8 @@ describe('the ladder replay', () => {
     const fall = lat.idxOf.get('1|0|1|0|0')!; // A removed: B and the junk
     const lostB = lat.idxOf.get('0|0|1|0|0')!; // B removed: A and the junk
     const annul = (to: number[]): CompiledAction => ({
-      def: { action: { currency: 'annul' }, cost: 1, dist: new Map() }, cost: 1, selfProb: 0, offer: 1, rerollCost: Infinity,
-      isRestart: false, to: Int32Array.from(to), prob: Float64Array.from(to.map(() => 1 / to.length)), order: new Int32Array(0),
+      def: { action: { currency: 'annul' }, cost: 1 }, cost: 1, selfProb: 0, selfAt: -1, offer: 1, rerollCost: Infinity,
+      isRestart: false, to, prob: Float64Array.from(to.map(() => 1 / to.length)), order: new Int32Array(0),
     });
     const play = (to: number[]) => {
       const compiled = lat.compiled.map((a) => [...a]);

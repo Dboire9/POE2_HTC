@@ -2075,9 +2075,7 @@ Blazing, Chilling, Crackling and Void Flux turn an item's resistances into Fire,
 resistance or one, and poe2db has no page under those names. On a finished item any resistance would then do for the one wanted, so "Cold T1" could be asked as "any resistance
 T1" plus a Flux. Settle the text in game first.
 
-## 46. A six-modifier Amulet needs 3 GB — OPEN, found 2026-12-25
+## 46. A six-modifier Amulet needed 3 GB — DONE 2026-12-25
 
-The first three prefixes and suffixes at tier 2 or better (`scripts/standard-ceiling.mts`, "Amulets x6 T2") peak at 3.1 GB in Node: 2.0 GB before catalysts. Node's
-default limit here (2 GB) kills it; a desktop browser allows a worker about 4 GB, a phone less. What to look at first: every state keeps
-its actions as objects after they are compiled to arrays, and each catalyst adds one per Exalt. Dropping the ones that can never be the best move, or
-building them again only for the plan that is read out, are the two ways.
+Now under 0.9 GB (`markovCompile.ts`; validation.md, "A six-modifier Amulet's memory"). What is left on the biggest crafts is time: of 39 s, 28 go to building the
+moves, two thirds of that for the locked items a Fracturing Orb makes.

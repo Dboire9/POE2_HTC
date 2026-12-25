@@ -218,7 +218,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
    */
   const evaluateClosedForm = (pol: Int32Array, evalCap?: number): boolean => {
     // Frozen realized weights per state, against V as it stands right now.
-    const wTo: Int32Array[] = new Array<Int32Array>(N);
+    const wTo: (readonly number[])[] = new Array<readonly number[]>(N);
     const wPr: Float64Array[] = new Array<Float64Array>(N);
     const moveCost = new Float64Array(N); // an Echoes omen's expected spend is in it, frozen with the weights
     const isTerm = new Uint8Array(N);   // goal or "policy restarts here" — the chain stops

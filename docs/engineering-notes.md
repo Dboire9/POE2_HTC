@@ -1314,6 +1314,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   and re-sorted by the next improvement round — otherwise c and q are not linear. `iterativeEval: true`
   keeps the old path runnable, and the differential test against it is what licenses the fast one.
 
+- **What a big craft holds in memory is its moves, so each is stored once (2026-12-25, `markovCompile.ts`).** A six-modifier Amulet took 3 GB for 80 MB of numbers:
+  every move kept a string-keyed table beside its arrays. Tables are dropped as each state is compiled, and `def` and `prob` are shared between all moves with the
+  same ones, so **never write to them**. A move into a state with no number yet keeps its table until `finish`: number a whole class before compiling any of it.
+
 - **The chain is solved loop by loop, outright (2026-12-25, `markovChain.ts`).** The restart-absorbing chain was still swept until it
   stopped moving: 5,000 to 10,000 passes a round, 86% of a five-modifier Amulet's solve, because an Annul and an Exalt that undo each other form a
   loop left once in a thousand turns. Its strongly connected groups are few and small, and each is eliminated exactly: about 7 ms for the whole chain.

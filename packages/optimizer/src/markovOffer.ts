@@ -3,7 +3,7 @@
 // The solve's sweeps, its closed-form evaluation and the published plan all read it, so the three cannot
 // disagree about what an offer is worth. Split out of markovFromItem.ts unchanged (2026-11-12).
 
-import type { CompiledAction } from './markovLattice.ts';
+import type { CompiledAction } from './markovCompile.ts';
 
 export interface OfferValuer {
   /** Fills `w` with the chance of ending on each outcome (indexed like `a.to`); returns Σ w·V. */

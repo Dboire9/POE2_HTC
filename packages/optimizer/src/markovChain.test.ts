@@ -10,7 +10,7 @@ function chainOf(n: number, cost: number, edges: readonly (readonly [number, num
   for (const [i, t, p] of edges) { to[i]!.push(t); prob[i]!.push(p); }
   return {
     n, isTerm: Uint8Array.from(to, (e) => (e.length === 0 ? 1 : 0)), cost: new Float64Array(n).fill(cost),
-    to: to.map((e) => Int32Array.from(e)), prob: prob.map((e) => Float64Array.from(e)),
+    to, prob: prob.map((e) => Float64Array.from(e)),
   };
 }
 const free = { tol: 1e-12, sweeps: 1_000_000, late: () => false };

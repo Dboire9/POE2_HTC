@@ -17,7 +17,7 @@
 export interface Chain {
   readonly n: number;
   readonly isTerm: Uint8Array;
-  readonly to: readonly Int32Array[];
+  readonly to: readonly (readonly number[])[];
   readonly prob: readonly Float64Array[];
   /** What the state's move costs, once. */
   readonly cost: Float64Array;

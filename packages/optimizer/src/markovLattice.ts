@@ -9,32 +9,13 @@ import type { ForgeTag, McRarity, McState, StateKey } from './markovState.ts';
 import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, popcount } from './markovState.ts';
 import { createForgemark, loopSides } from './markovForgemark.ts';
 import { fractureActions } from './markovFracture.ts';
+import type { CompiledAction } from './markovCompile.ts';
+import { createCompiler } from './markovCompile.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
 
 /** How often the O(states) loops report. Frequent enough to animate, rare enough to cost nothing. */
 const PROGRESS_STRIDE = 64;
-
-/** One action, ready for the solver: its self-loop hoisted out and outcomes as parallel arrays. */
-export interface CompiledAction {
-  readonly def: ActionDef;
-  readonly cost: number;
-  /** P(this action leaves the state unchanged) — divided out rather than iterated. */
-  readonly selfProb: number;
-  /** Destination indices, self-loop EXCLUDED — its probability lives in `selfProb`.
-   *  For an OFFER action nothing is hoisted: see `offer`. */
-  readonly to: Int32Array;
-  readonly prob: Float64Array;
-  /** "Bin it and buy another base" — the one action phase A of the solve leaves out. */
-  readonly isRestart: boolean;
-  /** Draws shown to the player, of which they keep the best; 1 for an ordinary action. See `valueOf`. */
-  readonly offer: number;
-  /** What throwing the whole offer back once costs — an Omen of Abyssal Echoes, spent only on the
-   *  throw. Infinity for an offer with no reroll, and for every ordinary action. */
-  readonly rerollCost: number;
-  /** An offer's outcomes, KEPT sorted by V between calls, so re-sorting is near-linear. Empty otherwise. */
-  readonly order: Int32Array;
-}
 
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const {
@@ -126,15 +107,20 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   // The dominant cost of the whole solve: one full action set, with its outcome distribution, per
   // state. `allStates.length` is known before the loop, so progress here is genuinely linear.
   const report = opts.onProgress;
-  const actionCache = new Map<StateKey, ActionDef[]>();
+  const idxOfState = new Map<StateKey, number>();
+  for (let i = 0; i < unforgedCount; i++) idxOfState.set(allStates[i]!, i);
+  const compiler = createCompiler(idxOfState);
+  const forging: ActionDef[] = []; // what leads to a forged item, to find which forged classes there are
   for (let i = 0; i < unforgedCount; i++) {
     const key = allStates[i]!;
-    if (goalKeys.has(key)) { actionCache.set(key, []); continue; }
+    if (goalKeys.has(key)) { compiler.add(i, key, []); continue; }
     const s = decodeState(key);
-    actionCache.set(key, forge ? [
-      ...actionsOf(s), ...forge.forgemarkActions(s),
-      ...(fracturing ? fractureActions(s, list, prices, opts.restartCost !== undefined) : []),
-    ] : actionsOf(s));
+    compiler.add(i, key, actionsOf(s));
+    if (forge) {
+      const defs = [...forge.forgemarkActions(s), ...(fracturing ? fractureActions(s, list, prices, opts.restartCost !== undefined) : [])];
+      compiler.add(i, key, defs);
+      forging.push(...defs);
+    }
     if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: i, total: unforgedCount });
   }
   if (forge) {
@@ -143,101 +129,51 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     const perSlot = opts.fillOnFinish ? exaltPrice ?? 0 : 0;
     const tags = new Map<string, ForgeTag>();
     let brick = false;
-    for (let i = 0; i < unforgedCount; i++) {
-      for (const def of actionCache.get(allStates[i]!)!) {
-        if (def.action.currency !== 'forgemark' && def.action.currency !== 'fracture') continue;
-        for (const k of def.dist.keys()) {
-          const t = decodeState(k).forge!;
-          if (t.fp < 0) brick = true;
-          else tags.set(`${t.fp}.${t.fjp}.${t.fjs}`, t);
-        }
+    for (const def of forging) {
+      for (const k of def.dist.keys()) {
+        const t = decodeState(k).forge!;
+        if (t.fp < 0) brick = true;
+        else tags.set(`${t.fp}.${t.fjp}.${t.fjs}`, t);
       }
     }
     // A class with no finished item in it (fractured junk where the target leaves no free slot) is kept, not
     // folded into the BRICK it is worth: measured 2026-12-20, folding it made the solve no faster.
     for (const tag of tags.values()) {
       const cls = forge.classOf(tag);
+      const first = allStates.length; // numbered whole before any move is compiled, so none has to wait
       for (const base of enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, cls.limits)) {
         const st = decodeState(base);
         if ((st.present & tag.fp) !== tag.fp || (st.blocked & tag.fp) !== 0) continue;
         const key = forgedKey(base, tag);
         const s: McState = { ...st, forge: tag };
+        idxOfState.set(key, allStates.length);
         allStates.push(key);
         const goal = popcount(s.present & carvedMask) <= 1 && isGoal(s);
         if (goal) { goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
-        actionCache.set(key, goal ? [] : cls.actionsOf(s));
+      }
+      for (let i = first; i < allStates.length; i++) {
+        const key = allStates[i]!;
+        compiler.add(i, key, goalKeys.has(key) ? [] : cls.actionsOf(decodeState(key)));
       }
     }
     if (brick) {
+      const i = allStates.length;
+      idxOfState.set(BRICK_KEY, i);
       allStates.push(BRICK_KEY);
-      actionCache.set(BRICK_KEY, opts.restartCost === undefined ? []
+      compiler.add(i, BRICK_KEY, opts.restartCost === undefined ? []
         : [{ action: { currency: 'restart', cost: opts.restartCost }, cost: opts.restartCost, dist: new Map([[restartKey, 1]]) }]);
     }
   }
   report?.({ phase: 'actions', done: allStates.length, total: allStates.length });
 
-  // ── Compile the lattice to dense numeric arrays ─────────────────────────────
-  // Value iteration is arithmetic, but the natural representation (string StateKeys in Maps) makes it
-  // arithmetic *through a hash table*: at 6 targets the inner loop did ~3.5 BILLION string-keyed Map
-  // lookups and took ~51s. Compiling once to integer indices + typed arrays makes the loop pure
-  // indexed maths. Entry order is preserved exactly as the Maps iterated (insertion order), so the
-  // floating-point sums are bit-identical to the Map version — the speedup is free of behaviour.
-  const idxOfState = new Map<StateKey, number>();
-  for (let i = 0; i < allStates.length; i++) idxOfState.set(allStates[i]!, i);
+  // Every state is numbered now, so the moves that waited for a forged one can be compiled (markovCompile.ts).
   const N = allStates.length;
-
-  const compiled: CompiledAction[][] = new Array<CompiledAction[]>(N);
-  const NO_ORDER = new Int32Array(0);
-  let cheapestAction = Infinity;
-  let widestOffer = 0; // biggest outcome count among offer actions, to size the sort scratch once
   for (let i = 0; i < N; i++) {
-    const key = allStates[i]!;
-    const defs = actionCache.get(key)!;
-    const out: CompiledAction[] = [];
-    for (const def of defs) {
-      const offer = def.offer ?? 1;
-      const isRestartAction = def.action.currency === 'restart';
-      const to: number[] = [];
-      const prob: number[] = [];
-      let selfProb = 0;
-      for (const [toKey, p] of def.dist) {
-        // The self-loop is hoisted out and divided away — but only for a single-draw action, where
-        // "the state did not change" is a fixed probability. Under an offer it is whichever share of
-        // the offers the player would keep, which moves with V, so there is nothing constant to hoist.
-        if (toKey === key && offer === 1) { selfProb += p; continue; }
-        const toIdx = idxOfState.get(toKey);
-        // The lattice must be CLOSED under the action space. It always was, but the assertion was a
-        // `!` — and `Int32Array.from([undefined])` is 0, so an action escaping the lattice would have
-        // silently rewired itself to state 0 and quietly changed the answer. That became worth
-        // guarding once `enumerateStates` started PRUNING states (mutually-exclusive families): the
-        // pruning is only sound because no action can reach what it removes, and this is what makes
-        // that claim fail loudly instead of invisibly.
-        //
-        // It now guards a second, sharper claim. CANONICALISATION keeps one spelling of each
-        // interchangeable arrangement and drops the rest, so `canonicalFilterFor` (which decides what
-        // the lattice holds) and `encoderFor` (which decides where an outcome points) must agree
-        // exactly. They are built from the same function for that reason — and if they ever stop
-        // agreeing, the very next outcome lands here rather than on a state that merely looks fine.
-        if (toIdx === undefined) {
-          return fail(`internal: ${def.action.currency} from ${key} leads to ${toKey}, which is not in the lattice`);
-        }
-        to.push(toIdx);
-        prob.push(p);
-      }
-      if (to.length > widestOffer && offer > 1) widestOffer = to.length;
-      out.push({
-        def, cost: def.cost, selfProb, offer, rerollCost: def.reroll?.cost ?? Infinity, isRestart: def.action.currency === 'restart',
-        to: Int32Array.from(to), prob: Float64Array.from(prob),
-        order: offer > 1 ? Int32Array.from(to, (_, j) => j) : NO_ORDER,
-      });
-      // The cheapest thing the craft can do, restart excluded — it sets both the default tolerance and
-      // the factor that repairs the seed. Restart is left out because it is not in phase A, and because
-      // a white base is free: a zero would make both meaningless.
-      if (!isRestartAction && def.cost > 0 && def.cost < cheapestAction) cheapestAction = def.cost;
-    }
-    compiled[i] = out;
+    const wrong = compiler.finish(i, allStates[i]!);
+    if (wrong) return fail(wrong);
     if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'compile', done: i, total: N });
   }
+  const { compiled, cheapestAction, widestOffer } = compiler.result();
   report?.({ phase: 'compile', done: N, total: N });
 
   // ── Can the goal actually be reached? ───────────────────────────────────────

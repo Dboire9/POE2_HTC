@@ -95,7 +95,8 @@ POE2_HTC/
 │       ├── markovFromItem.ts         # the from-item MDP: public types + the four phases wired
 │       ├── markovProblem.ts          #   1 …targets → positions, refusals
 │       ├── markovLattice.ts          #   2 …states, goals, compiled actions, dead ends
-│       ├── markovSolve.ts            #   3 …phase A / phase B, the bound (offers: markovOffer.ts)
+│       ├── markovCompile.ts          #     …each move as arrays, the repeats stored once
+│       ├── markovSolve.ts            #   3 …the cost and its bound (chains: markovChain.ts, offers: markovOffer.ts)
 │       ├── markovReadout.ts          #   4 …the plan, the route, the starting-item table
 │       ├── markovState.ts            #   …what a crafting state IS (present/blocked/junk)
 │       ├── markovActions.ts          #   …what you can DO from one, and where it lands

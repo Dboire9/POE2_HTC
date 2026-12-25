@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Expensive crafts get an exact cost, and sooner.** Crafts that ended on "at most", or on no cost at all, now settle: an Amulet with
   +Minion levels, Spirit, Attributes, Energy Shield and a quality Essence in about 9 seconds instead of a minute, a Bow with its five best modifiers at 774,798 ex instead of
   "at most 2,426,503". Crafts of three rare modifiers take a second instead of up to 17. Costs that were already exact did not change.
+- **The biggest crafts take a third of the memory.** A six-modifier Amulet needed 3 GB, which a phone may not have to give; it now needs under 0.9 GB.
 - **A craft with too many modifiers says what to do.** The average cost takes 9 at most, counting every "or" choice. Past that the page now
   says how many you picked and how many to take out, instead of "target names more than 9 candidate mods".
 

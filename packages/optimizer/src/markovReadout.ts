@@ -15,7 +15,9 @@ import { startCandidates } from './markovStarts.ts';
 import { replayPolicy } from './markovReplay.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
 import type { Answer, McProblem, Refuse } from './markovProblem.ts';
-import type { CompiledAction, McLattice } from './markovLattice.ts';
+import type { CompiledAction } from './markovCompile.ts';
+import { forEachOutcome } from './markovCompile.ts';
+import type { McLattice } from './markovLattice.ts';
 import type { McSolved } from './markovSolve.ts';
 
 /** A plan's table without the plan: the lattice's states, goals and positions, as every `RouteTable` carries them. */
@@ -91,18 +93,13 @@ export function readOut(
    * "confirm" a cost the solver never computed. Same tail-sum weights as `offerValue`, against the
    * settled V.
    */
-  const realizedDist = (a: CompiledAction): ReadonlyMap<StateKey, number> => {
-    if (a.offer <= 1) return a.def.dist;
+  const eachRealized = (i: number, a: CompiledAction, visit: (to: number, p: number) => void): void => {
+    if (a.offer <= 1) { forEachOutcome(a, i, visit); return; }
     const w = new Float64Array(a.to.length);
     keepWeights(a, w, true);
     // Published cheapest-first, the order these edges have always come out in.
     const byV = Array.from({ length: a.to.length }, (_, j) => j).sort((x, y) => V[a.to[x]!]! - V[a.to[y]!]!);
-    const out = new Map<StateKey, number>();
-    for (const j of byV) {
-      const key = allStates[a.to[j]!]!;
-      out.set(key, (out.get(key) ?? 0) + w[j]!);
-    }
-    return out;
+    for (const j of byV) visit(a.to[j]!, w[j]!);
   };
 
   // Full policy over every non-goal state (the reachable graph below is a subset) — for the MC validator.
@@ -157,11 +154,11 @@ export function readOut(
     if (ai === undefined) { ai = actions.length; actions.push(shown.action); actionIdx.set(id, ai); }
     act[i] = ai;
     actCost[i] = shown.cost;
-    for (const [to, p] of realizedDist(a)) {
-      if (p <= 0) continue;
-      outTo.push(idxOfState.get(to)!);
+    eachRealized(i, a, (to, p) => {
+      if (p <= 0) return;
+      outTo.push(to);
       outProb.push(p);
-    }
+    });
   }
   outStart[N] = outTo.length;
   const table = planTable(tableFrame(p, l), {

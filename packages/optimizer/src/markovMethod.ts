@@ -39,7 +39,8 @@ import type { ExaltStrength, McAction } from './markovActions.ts';
 import { actionCostOf, allowsAction, pricedStepOf } from './markovActions.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
 import { BONE_KEYS, boneRole } from './markovFromItem.ts';
-import type { CompiledAction, McLattice } from './markovLattice.ts';
+import type { CompiledAction } from './markovCompile.ts';
+import type { McLattice } from './markovLattice.ts';
 import { buildLattice } from './markovLattice.ts';
 import { offerValuer, type OfferValuer } from './markovOffer.ts';
 import type { McProblem, Why } from './markovProblem.ts';
@@ -615,7 +616,7 @@ function resolve(
       const exact = actionId(ca.def.action) === omened;
       if (!exact && !ca.def.aliases?.some((a) => actionId(a) === omened)) continue;
       const plain: CompiledAction = {
-        ...ca, def: { action, cost: actionCostOf(prices, action), dist: ca.def.dist, ...(ca.def.offer ? { offer: ca.def.offer } : {}) },
+        ...ca, def: { action, cost: actionCostOf(prices, action), ...(ca.def.offer ? { offer: ca.def.offer } : {}) },
         cost: actionCostOf(prices, action), rerollCost: Infinity, order: Int32Array.from(ca.order),
       };
       return { ca: plain, cost: plain.cost, folded: !exact };

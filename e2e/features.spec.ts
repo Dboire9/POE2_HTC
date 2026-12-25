@@ -358,3 +358,29 @@ test('a missed tablet’s price is counted, never above what a plain one costs',
   await page.getByRole('button', { name: 'Find the cheapest craft' }).click();
   await expect(page.getByText(/^misses sell 3/)).toBeVisible({ timeout: 60_000 });
 });
+
+// A player's report (2026-12-25): the ⓘ at the bottom of the screen opened below it. Every one the page shows,
+// scrolled so that it sits at the bottom edge, opens inside the screen — on a computer and on a phone held sideways.
+for (const [width, height] of [[1280, 720], [844, 390]] as const) {
+  test(`an ⓘ at the bottom of a ${width}x${height} screen opens inside it`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'I have an item' }).click();
+    await expect(page.getByLabel('Paste your item’s text from the game')).toBeVisible({ timeout: 60_000 });
+    const tips = page.locator('main button[aria-expanded]:has(svg circle):visible');
+    const count = await tips.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+      const tip = tips.nth(i);
+      await tip.evaluate((el) => {
+        window.scrollBy({ top: el.getBoundingClientRect().bottom - window.innerHeight, behavior: 'instant' });
+        (el as HTMLElement).focus({ preventScroll: true });
+      });
+      await page.keyboard.press('Enter');
+      const box = (await page.getByRole('note').boundingBox())!;
+      expect(box.y, `ⓘ ${i + 1}`).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, `ⓘ ${i + 1}`).toBeLessThanOrEqual(height);
+      await page.keyboard.press('Escape');
+    }
+  });
+}

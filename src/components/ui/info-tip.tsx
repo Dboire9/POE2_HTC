@@ -13,7 +13,8 @@ import { cn } from '@/lib/utils';
  * and a click or tap pins it open. Escape, a second click or a click anywhere else closes it.
  *
  * It is drawn in a portal at a fixed position, so a parent with `overflow-x-auto` (the tables) cannot
- * clip it. It is placed under the icon and kept inside the viewport with a 16px gutter.
+ * clip it. It is kept inside the viewport with a 16px gutter: under the icon, above it when the text would
+ * run past the bottom of the screen, and scrolling within itself when neither side holds all of it.
  */
 export interface InfoTipProps {
   /** The button's accessible name, e.g. "About this cost". Tests and screen readers find it by this. */
@@ -24,11 +25,33 @@ export interface InfoTipProps {
 
 const GUTTER = 16;
 const WIDTH = 288; // max-w-72
+const GAP = 6; // between the icon and its text
+
+export interface TipPlace { readonly top: number; readonly left: number; readonly maxHeight: number }
+
+/**
+ * Where the text goes, from the icon's box, the text's full height and the size of the screen. A fixed box
+ * cannot be scrolled to, so whatever falls outside the screen is never read (a player's report, 2026-12-25).
+ */
+export function placeTip(
+  icon: { readonly top: number; readonly bottom: number; readonly left: number; readonly width: number },
+  height: number, vw: number, vh: number,
+): TipPlace {
+  const width = Math.min(WIDTH, vw - 2 * GUTTER);
+  const left = Math.max(GUTTER, Math.min(icon.left + icon.width / 2 - width / 2, vw - GUTTER - width));
+  const below = vh - GUTTER - (icon.bottom + GAP);
+  // An icon half under the bottom edge still gets its text whole; one scrolled away takes its text with it.
+  const end = icon.top < vh ? Math.min(icon.top - GAP, vh - GUTTER) : icon.top - GAP;
+  const above = end - GUTTER;
+  if (height <= below || below >= above) return { top: icon.bottom + GAP, left, maxHeight: Math.max(0, below) };
+  const shown = Math.min(height, Math.max(0, above));
+  return { top: end - shown, left, maxHeight: Math.max(0, above) };
+}
 
 export const InfoTip: React.FC<InfoTipProps> = ({ label, children, className }) => {
   const [pinned, setPinned] = React.useState(false);
   const [hovered, setHovered] = React.useState(false);
-  const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
+  const [pos, setPos] = React.useState<TipPlace | null>(null);
   const button = React.useRef<HTMLButtonElement>(null);
   const panel = React.useRef<HTMLDivElement>(null);
   const id = React.useId();
@@ -37,10 +60,11 @@ export const InfoTip: React.FC<InfoTipProps> = ({ label, children, className }) 
   const place = React.useCallback(() => {
     const r = button.current?.getBoundingClientRect();
     if (!r) return;
-    const vw = window.innerWidth || document.documentElement.clientWidth;
-    const width = Math.min(WIDTH, vw - 2 * GUTTER);
-    const left = Math.max(GUTTER, Math.min(r.left + r.width / 2 - width / 2, vw - GUTTER - width));
-    setPos({ top: r.bottom + 6, left });
+    // `scrollHeight` leaves the border out, and is the whole text even while the box is cut to the screen.
+    const box = panel.current;
+    const height = box ? box.scrollHeight + box.offsetHeight - box.clientHeight : 0;
+    const root = document.documentElement;
+    setPos(placeTip(r, height, window.innerWidth || root.clientWidth, window.innerHeight || root.clientHeight));
   }, []);
 
   React.useLayoutEffect(() => {
@@ -98,9 +122,9 @@ export const InfoTip: React.FC<InfoTipProps> = ({ label, children, className }) 
           id={id}
           role="note"
           aria-label={label}
-          style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, width: `min(${WIDTH}px, calc(100vw - ${2 * GUTTER}px))` }}
+          style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, maxHeight: pos?.maxHeight, width: `min(${WIDTH}px, calc(100vw - ${2 * GUTTER}px))` }}
           className={cn(
-            'z-50 rounded-md border border-border bg-popover px-3 py-2 text-xs font-normal normal-case tracking-normal',
+            'z-50 overflow-y-auto rounded-md border border-border bg-popover px-3 py-2 text-xs font-normal normal-case tracking-normal',
             'text-left text-popover-foreground shadow-lg leading-relaxed [&_p+p]:mt-1.5',
             !pos && 'invisible',
           )}

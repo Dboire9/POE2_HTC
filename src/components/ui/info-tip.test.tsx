@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { InfoTip } from './info-tip';
+import { InfoTip, placeTip } from './info-tip';
 
 const tip = () => render(
   <div>
@@ -57,5 +57,28 @@ describe('InfoTip', () => {
     expect(screen.getByRole('note')).toBeInTheDocument();
     fireEvent.pointerLeave(button, { pointerType: 'mouse' });
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+});
+
+// A player's report (2026-12-25): the ⓘ near the bottom of the screen opened past it, where nothing can be read.
+describe('where the text goes', () => {
+  const icon = (top: number) => ({ top, bottom: top + 24, left: 200, width: 24 });
+  const inside = (at: ReturnType<typeof placeTip>, height: number, vh: number): void => {
+    expect(at.top).toBeGreaterThanOrEqual(16);
+    expect(at.top + Math.min(height, at.maxHeight)).toBeLessThanOrEqual(vh - 16);
+  };
+
+  it('under the icon where there is room', () => {
+    expect(placeTip(icon(100), 150, 400, 800).top).toBe(130);
+  });
+
+  it('above it, close to it, when the text would run past the bottom', () => {
+    const at = placeTip(icon(740), 150, 400, 800);
+    expect(at.top + 150).toBe(740 - 6);
+    inside(at, 150, 800);
+  });
+
+  it('on the roomier side, cut to the screen, when neither side holds all of it', () => {
+    for (const top of [40, 150, 200, 340, 380]) inside(placeTip(icon(top), 900, 400, 390), 900, 390);
   });
 });

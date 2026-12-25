@@ -232,8 +232,8 @@ describe('a check says what it is doing, and never solves the best plan again', 
   // The Plan tab's answer was the plan WITHOUT Desecration, given as a ceiling (markovBoneFree.ts): its
   // table is the craft without bones. The check rebuilt the craft with them, found no match, and solved the
   // best plan again from nothing on the request's clock — 15 s, then "raise Search effort", on a five-mod
-  // T1 Wand at Standard (2026-11-26). A clock of 1 ms here leaves no room for such a solve.
-  const NO_CLOCK = { maxMillis: 1, maxNodes: 1, maxSweeps: 1, solver: 'policy' as const };
+  // T1 Wand at Standard (2026-11-26). A clock already past leaves no room for such a solve.
+  const NO_CLOCK = { maxMillis: -1, maxNodes: 1, maxSweeps: 1, solver: 'policy' as const };
   const free = runSolve(eng, { kind: 'lab', from, targets, baseCost: 1, excluded: ['desecrate', 'desecrate_ancient'] });
   const ceiling = { routes: free.markov.routes!, bound: 'upper' as const, withoutBones: true as const };
 

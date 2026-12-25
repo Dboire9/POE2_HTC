@@ -564,8 +564,8 @@ describe('markovFromItem — from a white base', () => {
   });
 
   it('points at the effort setting when it was a CLOCK that ran out', () => {
-    // maxMillis: 1 guarantees the very first deadline check trips, whatever the machine.
-    const r = markovFromItem(real, rp, white, targets, { restartCost: 0, maxMillis: 1 });
+    // A clock already past, so the very first deadline check trips, whatever the machine.
+    const r = markovFromItem(real, rp, white, targets, { restartCost: 0, maxMillis: -1 });
     expect(r.feasible).toBe(false);
     expect(r.reason).toMatch(/search effort/i);
     expect(r.stoppedEarly).toBe(true);

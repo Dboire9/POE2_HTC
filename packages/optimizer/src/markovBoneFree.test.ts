@@ -71,8 +71,9 @@ describe('a craft with bones, solved from the plan without them', () => {
   });
 
   it('answers with the plan without bones, as a ceiling, when the solve with them still runs out', () => {
-    // The plan without bones on a clock of its own; the solve with them on 1 ms.
-    const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: 1 }, {});
+    // The plan without bones on a clock of its own; the solve with them on one already past (1 ms is enough to
+    // cost a plan on a fast machine).
+    const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: -1 }, {});
     expect(got).toMatchObject({ feasible: true, bound: 'upper', converged: false, withoutBones: true });
     expect(got.expectedCost).toBeCloseTo(withoutAny.expectedCost, 9);
     // Never below the craft's real cost: a plan without bones is one the craft with them can play.
@@ -88,7 +89,7 @@ describe('a craft with bones, solved from the plan without them', () => {
   // whether a longer clock reached it shows as exact against a ceiling — no wall-clock race.
   describe('the longer clock for the solve with bones (`withBonesMillis`)', () => {
     it('is given when the plan without bones settled and finishes the craft: exact, not the ceiling', () => {
-      const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: 1 }, { withBonesMillis: 120_000 });
+      const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: -1 }, { withBonesMillis: 120_000 });
       expect(got).toMatchObject({ feasible: true, bound: 'exact' });
       expect(got.withoutBones).toBeUndefined();
       expect(got.expectedCost).toBeCloseTo(withBones.expectedCost, 6);
@@ -102,7 +103,7 @@ describe('a craft with bones, solved from the plan without them', () => {
 
     it('is not given when the plan without bones did not settle: the solve keeps its normal clock', () => {
       // A clock already past for the first solve: nothing settled, nothing to seed, no ceiling in hand.
-      const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: 1 }, { maxMillis: -1, withBonesMillis: 120_000 });
+      const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: -1 }, { maxMillis: -1, withBonesMillis: 120_000 });
       expect(got.withoutBones).toBeUndefined();
       expect(got.feasible && got.bound === 'exact').toBe(false);
     });
@@ -110,13 +111,13 @@ describe('a craft with bones, solved from the plan without them', () => {
     it('is not given when the plan without bones does not finish the craft', () => {
       // A lone carved target in its slot: the plan without bones never places it, so it is no ceiling.
       const needs = [...targets.slice(0, 2), carvedTarget];
-      const got = markovBoneFreeFirst(data, prices, white, needs, { ...fromWhite, maxMillis: 1 }, { withBonesMillis: 120_000 });
+      const got = markovBoneFreeFirst(data, prices, white, needs, { ...fromWhite, maxMillis: -1 }, { withBonesMillis: 120_000 });
       expect(got).toMatchObject({ feasible: false, stoppedEarly: true });
     });
 
     it('is given to a carved craft whose plan without bones does finish it', () => {
       const slotted = [...targets.slice(0, 2), { ...targets[2]!, slot: 9 }, { ...carvedTarget, slot: 9 }];
-      const got = markovBoneFreeFirst(data, prices, white, slotted, { ...fromWhite, maxMillis: 1 }, { withBonesMillis: 120_000 });
+      const got = markovBoneFreeFirst(data, prices, white, slotted, { ...fromWhite, maxMillis: -1 }, { withBonesMillis: 120_000 });
       expect(got).toMatchObject({ feasible: true, bound: 'exact' });
       expect(got.withoutBones).toBeUndefined();
     });
@@ -141,7 +142,7 @@ describe('a craft with bones, solved from the plan without them', () => {
     // From an item held the solve climbs and stops on a floor; nothing to seed, and no ceiling.
     const first = vi.fn();
     const held: ItemState = { ...white, rarity: 'rare' };
-    const floor = markovBoneFreeFirst(data, prices, held, targets, { solver: 'policy', maxMillis: 1 }, { onProgress: first });
+    const floor = markovBoneFreeFirst(data, prices, held, targets, { solver: 'policy', maxMillis: -1 }, { onProgress: first });
     expect(floor.withoutBones).toBeUndefined();
     expect(floor.bound).toBe('lower');
     expect(first).not.toHaveBeenCalled();
@@ -188,7 +189,7 @@ describe('a craft with a carved target, solved from the craft without it', () =>
   });
 
   it('never answers with the smaller plan when it cannot place the carved target', () => {
-    const got = markovBoneFreeFirst(data, prices, white, needs, { ...fromWhite, maxMillis: 1 }, {});
+    const got = markovBoneFreeFirst(data, prices, white, needs, { ...fromWhite, maxMillis: -1 }, {});
     expect(got).toMatchObject({ feasible: false, stoppedEarly: true, bones: 'required' });
     expect(got.withoutBones).toBeUndefined();
   });
@@ -197,7 +198,7 @@ describe('a craft with a carved target, solved from the craft without it', () =>
     // "This carved suffix, or that ordinary one": the plan without bones fills the slot with the ordinary one.
     const slotted = [...targets.slice(0, 2), { ...targets[2]!, slot: 9 }, { ...carvedTarget, slot: 9 }];
     expect(boneRole(data, prices, white, slotted)).toBe('required');
-    const got = markovBoneFreeFirst(data, prices, white, slotted, { ...fromWhite, maxMillis: 1 }, {});
+    const got = markovBoneFreeFirst(data, prices, white, slotted, { ...fromWhite, maxMillis: -1 }, {});
     expect(got).toMatchObject({ feasible: true, bound: 'upper', withoutBones: true });
     expect(got.expectedCost).toBeCloseTo(withoutAny.expectedCost, 9);
     // A ceiling, never under the real cost.

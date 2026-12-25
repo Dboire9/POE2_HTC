@@ -753,8 +753,15 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   regenerated on 1.0.0 against the SAME pinned EE2 commit** (193 of 3,273 modifier lines have no trade stat, 5.9%,
   against 60 of 3,086 on 0.5.0): EE2's newest `stats.ndjson` wraps 42 rows in `{ resolve, stats: [...] }`, and
   reading it by merging each wrapper's stats per wording finds 44 more lines but changes the ids of 49 others
-  (Item Rarity among them), which cannot be checked without the trade site. Not taken; "#% more Spell Damage" is
-  in neither file. A search holding such a line already says it is loose.
+  (Item Rarity among them), which cannot be checked without the trade site. Not taken then; see the next point.
+- **The trade ids are read from Exiled Exchange 2's newest file since 2026-12-25** (commit `a025aeb`). Its `{ resolve, stats }` rows are
+  not to be merged: `resolve.test` names the item class each stat is for (`WEAPON`, `ARMOUR`, `Focus`…), so `byWording` picks one by
+  the base, as EE2's `_resolveTranslation` does. **The check that was missing:** 1,659 lines also carry the game's stat id, which names
+  the row with no wording at all, and the two agree on every one; the generator prints that count, so read it after a re-pin. Lines with
+  no trade stat 235 → 105, lines that asked for a local stat or its global twin 315 → 0. A wrong search went with it: a weapon's
+  Critical Hit Chance was asked as the global stat, which is not the one it rolls.
+  `crafted` ids are asked for too. Whether the trade site already lists an Essence modifier under `explicit` was not settled (EE2 searches it
+  that way); asking for both can only add results. A re-pin that needs a new class name in `CLASSES` shows up as `differ` or as unmatched.
 - **Estimated weights are said where a cost or an odds is shown** (2026-12-13, `EstimatedOddsNote`, `assumedWeightsFor`):
   under the true cost on both gear tabs and on the found-sheet card, above the step routes, and on Quick odds once a
   modifier is picked. `PriceBasisNote` no longer says "the odds are exact" over such a base (`oddsEstimated`).

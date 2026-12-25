@@ -3,7 +3,7 @@
 // The tablet searches' twin (tablets.ts): same link, same rule that the app never asks the trade site
 // anything (tradeLink.ts). The stat ids come from `data/trade/gear-stats.json`, built by
 // tools/refresh/gear_trade_stats.mjs from Exiled Exchange 2's MIT data — one filter per line of a
-// modifier's text, with the tier's value range it reads. 188 KB, so it loads when a search is first
+// modifier's text, with the tier's value range it reads. 210 KB, so it loads when a search is first
 // wanted (`loadGearTrade`) rather than with the app.
 
 import type { PatchData } from '../../packages/engine/src/types.ts';

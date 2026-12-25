@@ -14,9 +14,9 @@
 // ship with value ranges but no stat ids, and would have no search at all without the text.
 //
 // Each stat keeps the trade ids of every way the modifier can sit on an item — explicit, desecrated,
-// fractured — since a search for "this modifier" should find it however it got there. Where EE2 folds
-// two stats into one row (local and global Attack Speed) the entry is marked `ambiguous`: the search
-// asks for either, which the item category keeps honest. A line that is a "reduced" wording, or rolls
+// fractured, crafted — since a search for "this modifier" should find it however it got there. Where two stats
+// print alike (local and global Attack Speed) the base's class picks one, as EE2 does; a row that still holds
+// two is marked `ambiguous`, and the search asks for either. A line that is a "reduced" wording, or rolls
 // below zero, gets no value — a trade filter's minimum means "at least", which it cannot say there.
 //
 // Keyed by MODIFIER because the browser never gets the stat ids (shipModsFile drops them), and the
@@ -33,9 +33,22 @@ import { PATCH_DIR } from './patch.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const EE2_COMMIT = '572c1925e4737d2c5f79143d03280df9660c1d8f';
+const EE2_COMMIT = 'a025aebee21c7cda8076186806df482bba791204';
 const EE2_URL = `https://raw.githubusercontent.com/Kvan7/Exiled-Exchange-2/${EE2_COMMIT}/renderer/public/data/en/stats.ndjson`;
-const KINDS = ['explicit', 'desecrated', 'fractured'];
+const KINDS = ['explicit', 'desecrated', 'fractured', 'crafted'];
+/**
+ * EE2 keeps stats that print alike in one row (`{ resolve, stats }`), told apart by the item: a weapon's own Attack
+ * Speed or everybody's. These are its names for the classes (its `meta.ts`), and `pickFrom` is its `_resolveTranslation`.
+ */
+const WEAPONS = ['Bows', 'Crossbows', 'Daggers', 'OneHand_Maces', 'OneHand_Swords', 'Quarterstaves', 'Sceptres', 'Spears', 'Staves',
+  'TwoHand_Maces', 'TwoHand_Swords', 'Wands'];
+const SHIELDS = ['Bucklers', 'Crest_Shields', 'Targes', 'Tower_Shields', 'Shields'];
+const CLASSES = {
+  WEAPON: WEAPONS, ARMOUR: ['Body_Armours', 'Boots', 'Gloves', 'Helmets', 'Foci', ...SHIELDS], Shield: SHIELDS,
+  Amulet: ['Amulets'], Belt: ['Belts'], Boots: ['Boots'], 'Body Armour': ['Body_Armours'], Gloves: ['Gloves'], Focus: ['Foci'],
+  Staff: ['Staves'], Wand: ['Wands'], Sceptre: ['Sceptres'], 'Two Hand Mace': ['TwoHand_Maces'],
+};
+
 
 /** Squash a wording to what the two sources agree on: no numbers, no signs, no singular/plural. */
 const norm = (text) => (text ?? '')
@@ -50,17 +63,35 @@ const norm = (text) => (text ?? '')
 
 const res = await fetch(EE2_URL);
 if (!res.ok) throw new Error(`EE2 stats.ndjson: HTTP ${res.status}`);
-const ee2 = (await res.text()).split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l))
-  .filter((row) => (row.trade?.ids?.explicit ?? []).length > 0);
+const searchable = (row) => (row.trade?.ids?.explicit ?? []).length > 0;
 const byStat = new Map();
-/** Wording → [row, negated]: a "reduced" matcher is the same stat, searched as a negative number. */
+/** Wording → the group that prints it, as `{ resolve, stats }`; a row of its own is a group of one. */
 const byText = new Map();
-for (const row of ee2) {
-  if (row.id && !byStat.has(row.id)) byStat.set(row.id, row);
-  for (const m of [{ string: row.ref }, ...(row.matchers ?? [])]) {
-    const key = norm(m.string);
-    if (key && !byText.has(key)) byText.set(key, [row, m.negate === true]);
+for (const entry of (await res.text()).split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l))) {
+  // A stat the trade site does not list as explicit is no candidate, and its test goes with it (EE2 does the same).
+  const all = entry.stats ?? [entry];
+  const stats = all.filter(searchable);
+  if (stats.length === 0) continue;
+  const test = entry.resolve?.test?.filter((_, i) => searchable(all[i]));
+  for (const row of stats) {
+    if (row.id && !byStat.has(row.id)) byStat.set(row.id, row);
+    for (const m of [{ string: row.ref }, ...(row.matchers ?? [])]) {
+      const key = norm(m.string);
+      if (key && !byText.has(key)) byText.set(key, { stats, test });
+    }
   }
+}
+/** The row a wording means on this class of base, and whether it prints there as its opposite ("reduced"). */
+function byWording(line, category) {
+  const group = byText.get(norm(line));
+  if (!group) return undefined;
+  const { stats, test } = group;
+  const named = test?.findIndex((t) => typeof t === 'string' && CLASSES[t]?.includes(category)) ?? 0;
+  const at = stats.length === 1 ? 0 : named >= 0 ? named : test.indexOf(null);
+  const row = stats[at];
+  if (!row) return undefined;
+  const matcher = (row.matchers ?? []).find((m) => norm(m.string) === norm(line));
+  return [row, matcher?.negate === true];
 }
 
 const modsFile = JSON.parse(readFileSync(join(PATCH_DIR, 'mods.json'), 'utf8'));
@@ -68,6 +99,14 @@ const mods = (Array.isArray(modsFile) ? modsFile : Object.values(modsFile.mods ?
   .filter((m) => !m.id.startsWith('Tablets/'))
   .sort((a, b) => (a.id < b.id ? -1 : 1));
 
+/** "Boots_str/IncreasedLife" is on Boots. */
+const classOf = (id) => id.slice(0, id.indexOf('/')).replace(/_(str|dex|int|cold|fire|lightning|chaos|physical)(?=_|$)/g, '');
+/** A rolled modifier's stat ids say which stat it is, so they test what the wording alone would have picked. */
+let agree = 0;
+const differ = [];
+const check = (id, line, byId, words) => {
+  if (words?.[0] === byId) agree++; else differ.push(`${id}: ${line} (${byId.id}, wording says ${words?.[0].id ?? 'nothing'})`);
+};
 const rows = [];
 const rowIndex = new Map();
 const rowOf = (row, negated) => {
@@ -105,7 +144,9 @@ for (const m of mods) {
     lines++;
     // By stat id where the modifier has them and they line up with its ranges; by wording otherwise.
     const byId = stats.length === tier.ranges.length ? byStat.get(stats[first]) : undefined;
-    const hit = byId ? [byId, false] : byText.get(norm(line));
+    const words = byWording(line, classOf(m.id));
+    if (byId) check(m.id, line, byId, words);
+    const hit = byId ? [byId, words?.[0] === byId && words[1]] : words;
     // A fixed line ("30% increased Movement Speed") has no range to filter on: searched by presence.
     if (!hit) { filters.push(null); unmatched.push(`${m.id}: ${line}`); continue; }
     found++;
@@ -129,3 +170,4 @@ writeFileSync(join(ROOT, 'data/trade/gear-stats.json'), `${JSON.stringify({
 })}\n`);
 console.log(`gear trade stats: ${found} of ${lines} lines over ${mods.length} modifiers, ${rows.length} trade rows`);
 if (unmatched.length) console.log(`unmatched (${unmatched.length}):\n  ${unmatched.slice(0, 40).join('\n  ')}`);
+console.log(`wording against stat id, where both are known: ${agree} agree, ${differ.length} differ${differ.map((d) => `\n  ${d}`).join('')}`);

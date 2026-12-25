@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beside a rolled Cast Speed. The game keeps one modifier of each family, whatever put it there: the pickers now refuse the pair, and
   the odds and plans leave it out. Of the 15 ready crafts, twelve keep their cost to 0.2%, and three move, from 9% cheaper (the Essence's
   modifier now keeps its kind from landing beside it) to 3% dearer.
+- **Search on trade finds more, and the right modifier.** A weapon's Critical Hit Chance was searched as the one rings and amulets
+  roll. 315 modifier lines that asked for either of two like-named modifiers now ask for the one the base rolls, and 130 that couldn't be
+  searched can be, most of them on swords, daggers and casters' weapons. An Essence's modifier is also searched as a crafted one.
 - **The text behind an ⓘ stays on the screen.** Near the bottom of the page it opened below it, where it couldn't be read.
 - **Essence of the Breach locks its modifier.** "+20% to Maximum Quality" lands fractured in the game, so nothing removes it and
   the item takes no Forgemark after it. The app treated it as a modifier an Annulment or a Chaos Orb could take off. A

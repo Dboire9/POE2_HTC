@@ -14,8 +14,8 @@ describe('a trade search for gear', () => {
     const { search, loose } = gearSearch(trade, data, 'Wands', [[{ modId: 'Wands/SpellCriticalStrikeMultiplier', tierDisplay: 1 }]]);
     expect(loose).toBe(false);
     expect(search.category).toBe('weapon.wand');
-    // T1 rolls 35–39: at least 35, as an explicit, desecrated or fractured modifier.
-    expect(search.stats).toEqual([{ ids: [EXPLICIT, 'desecrated.stat_274716455', 'fractured.stat_274716455'], value: { min: 35 } }]);
+    // T1 rolls 35–39: at least 35, as an explicit, desecrated, fractured or crafted modifier.
+    expect(search.stats).toEqual([{ ids: [EXPLICIT, 'desecrated.stat_274716455', 'fractured.stat_274716455', 'crafted.stat_274716455'], value: { min: 35 } }]);
   });
 
   it('asks for no value when any tier will do', () => {
@@ -56,15 +56,38 @@ describe('a trade search for gear', () => {
     ]]);
     expect(search.stats).toHaveLength(1);
     const either = search.stats[0]!;
-    expect(either.ids).toHaveLength(6);
-    expect(either.values).toEqual([...Array(3).fill({ min: 35 }), ...Array(3).fill({ min: 150 })]);
+    expect(either.ids).toHaveLength(8);
+    expect(either.values).toEqual([...Array(4).fill({ min: 35 }), ...Array(4).fill({ min: 150 })]);
     // …which the link turns into one "at least one of" group.
     const q = JSON.parse(decodeURIComponent(new URL(tradeUrl({ league: 'L', ...search, rarity: 'rare' })).search.slice(3))) as {
       query: { stats: { type: string; filters: { id: string; value?: unknown }[] }[]; filters: unknown };
     };
     expect(q.query.stats[1]!.type).toBe('count');
-    expect(q.query.stats[1]!.filters[3]).toEqual({ id: 'explicit.stat_1050105434', value: { min: 150 }, disabled: false });
+    expect(q.query.stats[1]!.filters[4]).toEqual({ id: 'explicit.stat_1050105434', value: { min: 150 }, disabled: false });
     expect(q.query.filters).toEqual({ type_filters: { filters: { category: { option: 'weapon.wand' }, rarity: { option: 'rare' } } } });
+  });
+
+  it('searches the stat the base rolls where two print alike', () => {
+    // Until 2026-12-25 these asked for either twin, and a weapon's Critical Hit Chance for everybody's alone: no weapon has it.
+    const first = (base: string, modId: string) => gearSearch(trade, data, base, [[{ modId, tierDisplay: 99 }]]);
+    const own = [
+      ['Bows', 'Bows/LocalCriticalStrikeChance', 'explicit.stat_2375316951'],
+      ['Gloves_dex', 'Gloves_dex/IncreasedAttackSpeed', 'explicit.stat_681332047'],
+      ['Amulets', 'Amulets/IncreasedAccuracy', 'explicit.stat_803737631'],
+      ['Bows', 'Bows/Essence_IncreasedAccuracy', 'explicit.stat_691932474'],
+      ['Body_Armours_dex', 'Body_Armours_dex/LocalEvasionRating', 'explicit.stat_53045048'],
+      ['Rings', 'Rings/EvasionRating', 'explicit.stat_2144192055'],
+    ] as const;
+    for (const [base, modId, id] of own) {
+      const { search, loose } = first(base, modId);
+      expect(search.stats[0]!.ids.filter((i) => i.startsWith('explicit.')), modId).toEqual([id]);
+      expect(loose, modId).toBe(false);
+    }
+  });
+
+  it('finds an Essence modifier as a crafted one too', () => {
+    const { search } = gearSearch(trade, data, 'Bows', [[{ modId: 'Bows/Essence_IncreasedAccuracy', tierDisplay: 99 }]]);
+    expect(search.stats[0]!.ids).toContain('crafted.stat_691932474');
   });
 
   it('says so when a modifier has no trade stat, and searches for the rest', () => {
@@ -83,12 +106,10 @@ describe('the shipped trade ids', () => {
     expect(gear.filter((id) => !trade.mods[id])).toEqual([]);
     const classes = new Set([...data.bases.values()].map((b) => b.category).filter((c) => c !== 'Tablets'));
     expect([...classes].filter((c) => !TRADE_CATEGORY[c])).toEqual([]);
-    // Nearly every line. What is left is the Abyssal Lord's mark and its kin (trade has no stat for them) and the
-    // 1.0.0 modifiers Exiled Exchange 2's pinned data does not know yet, "#% more Spell Damage" and the new
-    // sword and dagger lines among them: 193 of 3,273 lines (5.9%) on 2026-12-13, against 60 of 3,086 (1.9%)
-    // on 0.5.0. A search holding one of them says so (`loose`). Re-pinning the file shrinks it.
+    // Nearly every line: 105 of 3,390 (3.1%) are left on 2026-12-25, the Abyssal Lord's mark and other lines the
+    // trade site has no stat for. A search holding one of them says so (`loose`).
     const lines = Object.values(trade.mods).flat();
-    expect(lines.filter((l) => l === null).length / lines.length).toBeLessThan(0.07);
+    expect(lines.filter((l) => l === null).length / lines.length).toBeLessThan(0.04);
   });
 
   it('searches the 1.0.0 weapon and shield classes by the category Exiled Exchange 2 maps them to', () => {
@@ -104,7 +125,10 @@ describe('the shipped trade ids', () => {
     expect(search.category).toBe('weapon.onesword');
   });
 
-  it('only ever point at explicit, desecrated or fractured stats', () => {
-    for (const row of trade.rows) for (const id of row.ids) expect(id).toMatch(/^(explicit|desecrated|fractured)\.stat_\d+$/);
+  it('only ever point at explicit, desecrated, fractured or crafted stats, and never at two stats', () => {
+    for (const row of trade.rows) {
+      for (const id of row.ids) expect(id).toMatch(/^(explicit|desecrated|fractured|crafted)\.stat_\d+$/);
+      expect(new Set(row.ids.map((id) => id.split('.')[1])).size, row.ids.join()).toBe(1);
+    }
   });
 });

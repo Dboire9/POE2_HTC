@@ -12,7 +12,6 @@ import type { SolveProgress as Progress } from '../../lib/solve';
  */
 const PHASE_LABEL: Record<Progress['phase'], string> = {
   actions: 'Mapping out every move…',
-  compile: 'Preparing the solver…',
   solve: 'Finding the cheapest route…',
   replay: 'Counting what else can land…',
   playout: 'Playing the plan out…',

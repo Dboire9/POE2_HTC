@@ -6470,3 +6470,27 @@ first took that to 495 MB. Whole process, peak, before → after, both given 4 G
 | Eight crafts players looked for, one after the other | 1.2 GB | 0.6 GB |
 
 Every cost is the same to the last digit, the recorded crafts are byte-identical, and the eight crafts run 0 to 12% faster (A B B A, idle machine).
+
+## Building the biggest crafts (2026-12-25)
+
+Of the Amulet's 35 s, 26 went to building the moves. A profile put 10 s in adding up the same pools again for every state, 5 s in the strings that tell two moves
+apart, 2 s in reading state keys. With those gone (`markovRoll.ts`, `sameMove`, `decodeState`; runs before and after side by side, whole process):
+
+| Craft, from white | Before | After | Peak memory |
+|---|---|---|---|
+| Amulet, six T2 | 36.8 s | 17.0 s | 1,017 → 728 MB |
+| Ring, six T1 | 36.7 s | 17.4 s | 1,019 → 778 MB |
+| Wand, six T1 | 17.2, 17.3 s | 10.3, 10.6 s | 672 → 543 MB |
+| Body Armour, six T1 | 15.0 s | 8.0 s | 592 → 478 MB |
+
+Fourteen crafts (from white and held, with free slots, with a desecrated target) give the same whole answer, plan and table included, but one: a held Amulet that
+runs out of its clock both times, whose floor rises from 114,933 to 139,086 ex because it gets further.
+
+**The bar.** Where the time goes, on 13 crafts from white: the step planner 1 to 3% (10% of a 0.3 s craft), smaller crafts 5 to 12%, the solve without bones 8 to 31%, building the
+moves and the first plan 57 to 82%, the rest of the plans 1 to 7%. A held item that cannot be replaced: 4 to 45% building, the rest sweeping. The longest the bar stands still:
+
+| Craft | Before | After |
+|---|---|---|
+| Amulet, six T2 | 20.7 s of 37 | 1.1 s of 18 |
+| Ring, five T1 | 6.6 s of 12 | 0.3 s of 6 |
+| A held Wand that runs out of its 15 s | 15.0 s | 1.3 s |

@@ -72,6 +72,8 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   const maxIters = opts.maxIters ?? 100_000;
   /** Policy-improvement rounds. PI converges in a handful; this is a runaway guard, not a budget. */
   const maxRounds = opts.maxRounds ?? 200;
+  /** How many it usually takes, for the bar. */
+  const ROUNDS = 10;
   const V = new Float64Array(N); // 0-initialised, as above
   // …except a goal, which is worth what finishing there costs. The sweeps never write a goal, so this
   // is where its value comes from, here and after every reset below.
@@ -85,7 +87,8 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   const { keepWeights, valueOf, last } = offers;
   // Checked every CHECK sweeps rather than every sweep: Date.now() in the hot loop is measurable, and
   // a sweep is short enough that the overshoot is irrelevant next to a multi-second budget.
-  const deadline = opts.maxMillis === undefined ? Infinity : Date.now() + opts.maxMillis;
+  const began = Date.now();
+  const deadline = opts.maxMillis === undefined ? Infinity : began + opts.maxMillis;
   const DEADLINE_CHECK = 32;
   /**
    * …and a state whose value still has more than this to fall is not settled, even with every move unchanged: a
@@ -107,7 +110,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
    */
   let lastPermille = -1;
   const emitSolve = (permille: number): void => {
-    if (!report || permille === lastPermille) return;
+    if (!report || permille <= lastPermille) return; // a guess given up on hands over to a solve that counts from nothing
     lastPermille = permille;
     report({ phase: 'solve', done: permille, total: 1000 });
   };
@@ -129,8 +132,13 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   if (canRestart) for (let i = 0; i < N; i++) if (isGoalIdx[i] !== 1 && forgeSuffixOf(allStates[i]!) !== '') forgedInA[i] = 1;
   const iterate = (withRestart: boolean, pLo: number, pHi: number): boolean => {
     let decades = 0; // log-distance the first sweep had left to travel; see the progress note below
+    let byClock = 0;
     for (let iter = 0; iter < maxIters; iter++) {
-      if (deadline !== Infinity && iter % DEADLINE_CHECK === 0 && Date.now() > deadline) return false;
+      if (deadline !== Infinity && iter % DEADLINE_CHECK === 0) {
+        const now = Date.now();
+        if (now > deadline) return false;
+        byClock = (now - began) / (deadline - began);
+      }
       let delta = 0;
       for (let i = 0; i < N; i++) {
         if (isGoalIdx[i] === 1) continue;
@@ -160,7 +168,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
       if (report) {
         const remaining = Math.log10(Math.max(delta, tol) / tol);
         if (iter === 0) decades = remaining;
-        // TWO monotone measures, and we report whichever is further along, in permille.
+        // THREE monotone measures, and we report whichever is further along, in permille.
         //
         // The residual measure is the better signal when VI behaves — it tracks actual progress toward
         // an answer. But its resolution collapses when convergence is slow: a stalled solve once
@@ -168,10 +176,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
         // read as a hang. Sweeps burned is crude (VI usually finishes in tens of a 100k budget, so it
         // reads ~0 on a healthy solve) but it always advances. Taking the max means the bar moves on
         // the residual when there IS residual progress, and falls back to "how much budget is gone"
-        // when there isn't — which is exactly the case where the user needs to see something move.
+        // when there isn't — which is exactly the case where the user needs to see something move. The
+        // clock is the third: a big held item's sweeps are slow, so it runs out of time with neither of the
+        // others moving, and its bar stood still for the whole 15 seconds (2026-12-25).
         const byResidual = decades > 0 ? (decades - remaining) / decades : 0;
         const byBudget = (iter + 1) / maxIters;
-        emitSolve(Math.round(pLo + Math.max(byResidual, byBudget) * (pHi - pLo)));
+        emitSolve(Math.round(pLo + Math.max(byResidual, byBudget, byClock) * (pHi - pLo)));
       }
     }
     return false;
@@ -416,6 +426,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
       if (!opts.iterativeEval) {
         settled = evaluateClosedForm(pol, evalCap);
         if (!settled) return false;
+      emitSolve(Math.round(pLo + Math.min(0.98, (round + 1) / ROUNDS) * (pHi - pLo)));
         continue;
       }
       settled = false;
@@ -435,7 +446,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
         }
         if (delta <= tol) { settled = true; break; }
       }
-      if (report) emitSolve(Math.round(pLo + Math.min(0.98, round / 12) * (pHi - pLo)));
+      emitSolve(Math.round(pLo + Math.min(0.98, round / ROUNDS) * (pHi - pLo)));
     }
     return false;
   };

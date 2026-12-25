@@ -164,7 +164,7 @@ export interface MarkovResult {
  * belongs to the caller, not here.
  */
 export interface MarkovProgress {
-  readonly phase: 'actions' | 'compile' | 'solve';
+  readonly phase: 'actions' | 'solve';
   readonly done: number;
   readonly total: number;
 }

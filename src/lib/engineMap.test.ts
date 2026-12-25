@@ -178,10 +178,10 @@ describe('mapRoute — a route from a starting item, for the graph', () => {
   });
   const route = {
     nodes: [
-      node('s', { present: [['c', 'l']], isStart: true, expectedCost: 9, action: { currency: 'desecrate' }, actionCost: 1 }),
-      node('w', { rarity: 'normal', isRestart: true, expectedCost: 13 }),
+      node('1:0:0:0:0:2', { present: [['c', 'l']], isStart: true, expectedCost: 9, action: { currency: 'desecrate' }, actionCost: 1 }),
+      node('0:0:0:0:0:0', { rarity: 'normal', isRestart: true, expectedCost: 13 }),
     ],
-    edges: [{ from: 's', to: 'w', action: { currency: 'desecrate' }, prob: 1, regress: true }],
+    edges: [{ from: '1:0:0:0:0:2', to: '0:0:0:0:0:0', action: { currency: 'desecrate' }, prob: 1, regress: true }],
   } as unknown as Parameters<typeof mapRoute>[1];
   const from = {
     applicable: true, feasible: true, converged: true, bound: 'exact', assumedOdds: false, expectedCost: 13,

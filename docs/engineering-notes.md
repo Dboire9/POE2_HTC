@@ -1316,7 +1316,17 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 
 - **What a big craft holds in memory is its moves, so each is stored once (2026-12-25, `markovCompile.ts`).** A six-modifier Amulet took 3 GB for 80 MB of numbers:
   every move kept a string-keyed table beside its arrays. Tables are dropped as each state is compiled, and `def` and `prob` are shared between all moves with the
-  same ones, so **never write to them**. A move into a state with no number yet keeps its table until `finish`: number a whole class before compiling any of it.
+  same ones, so **never write to them**. Every state is numbered before any move is compiled: a move into a state with no number yet had to keep its table.
+
+- **Building the moves is the solve now, so a roll is worked out once (2026-12-25, `markovRoll.ts`).** With each plan costed outright, about three quarters of a big craft's
+  time goes to building its moves. Where a weighted roll lands depends on which positions are taken, the junk beside them and which sides have room; not on whether a
+  position is filled or blocked, nor on what is locked. So it is remembered by exactly that and shared with every forged class (`ActionSpaceParams.rolls`). Add to
+  the key anything new a roll reads: `markovRoll.test.ts` compares every state with rolls worked out afresh. Two more things paid: two moves are compared by their
+  outcomes, not by a sorted string of them (`sameMove`), and a state's key is read by hand. The biggest crafts take half the time, every answer the same.
+
+- **The bar is weighted by how a craft is solved (2026-12-25, `MDP_SPAN` in solve.ts).** A craft that can be started over is nearly all building; a held item that
+  cannot be is mostly sweeping, and follows its clock when nothing else moves. One old set of weights for both, and no report at all from the locked items, left
+  the bar at 91% for 21 of a six-modifier Amulet's 37 seconds. Measure the shares again whenever a phase gets much faster.
 
 - **The chain is solved loop by loop, outright (2026-12-25, `markovChain.ts`).** The restart-absorbing chain was still swept until it
   stopped moving: 5,000 to 10,000 passes a round, 86% of a five-modifier Amulet's solve, because an Annul and an Exalt that undo each other form a
@@ -1492,7 +1502,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   an alternative). Otherwise it never places the carved mod, and the answer is the solve's own. **The guessed seed alone does NOT do this**: `heuristicSeed` on the same crafts
   was never faster and lost Body Armour and Wands 5×T2 outright. If the seeded solve still runs out, the
   plan without bones answers as a CEILING (`lowerCeiling`, `withoutBones`): playable, so bones can only
-  lower it. Its clock is its own, the same as the solve with bones, and the bar gives it the first 75%
+  lower it. Its clock is its own, the same as the solve with bones, and the bar gives it the first 18%
   of the model's span ("Solving it without Desecration first…").
   **The solve with bones gets a longer clock, but only with that ceiling in hand** (2026-12-10, TODO 34,
   `BoneFreeOptions.withBonesMillis`, `EffortLimits.withBonesMillis`): the five-top-tier Wand needs ~15 s
@@ -1504,7 +1514,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   end in no number after a minute. A craft that settles sooner is not slowed: the solver stops when it
   settles. The sweep cap does not bind (Standard's 100,000 sweeps; the Wand settles in 6,557 states with
   the same answer at 20 M). Quick and Exhaustive keep their clocks (`withBonesMillis` = `maxMillis`).
-  The progress bar is not clock-based, so it keeps its meaning when the clock is longer.
+  The bar follows the moves built and the rounds of plans here, not the clock, so it keeps its meaning when the clock is longer.
 
 - **A big from-white craft is BUILT UP from its smaller crafts, never solved unseeded** (2026-11-13,
   `markovBuildUp.ts`, TODO 20). A plan for the craft with one slot group fewer is a proper plan here

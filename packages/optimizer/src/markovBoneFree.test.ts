@@ -172,12 +172,12 @@ describe('a craft with a carved target, solved from the craft without it', () =>
     expect(r).toMatchObject({ feasible: true, bound: 'exact', bones: 'required' });
     expect(r.withoutBones).toBeUndefined();
     expect(Math.abs(r.expectedCost - plain.expectedCost) / plain.expectedCost).toBeLessThan(1e-9);
-    // Seeded: the plan settles straight from the seed, so the bar only ever reads "done".
-    expect(events).toEqual([1000]);
+    // Seeded: it goes straight to rounds of plans, a tenth of the bar each…
+    expect(events).toEqual([...events.slice(1).map((_, i) => 100 * (i + 1)), 1000]);
     // …where the two-phase solve climbs through phase A first.
     const twoPhase: number[] = [];
     markovFromItem(data, prices, white, needs, { ...fromWhite, heuristicSeed: false, onProgress: (p) => { if (p.phase === 'solve') twoPhase.push(p.done); } });
-    expect(twoPhase.length).toBeGreaterThan(1);
+    expect(twoPhase.some((e) => e % 100 !== 0)).toBe(true);
   });
 
   it('answers without a seed when the craft without the carved target does not settle', () => {

@@ -2077,5 +2077,5 @@ T1" plus a Flux. Settle the text in game first.
 
 ## 46. A six-modifier Amulet needed 3 GB — DONE 2026-12-25
 
-Now under 0.9 GB (`markovCompile.ts`; validation.md, "A six-modifier Amulet's memory"). What is left on the biggest crafts is time: of 39 s, 28 go to building the
-moves, two thirds of that for the locked items a Fracturing Orb makes.
+Now under 0.9 GB (`markovCompile.ts`; validation.md, "A six-modifier Amulet's memory"). Its time halved the same day, 37 to 17 s (validation.md,
+"Building the biggest crafts"). What is left there is mostly state keys: they are strings, written and looked up once for each of 7 million outcomes.

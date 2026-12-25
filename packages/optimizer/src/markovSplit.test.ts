@@ -35,6 +35,9 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // (markovChain.ts). No move changed; the numbers did by up to 8 in 10,000 (validation.md, "Loops solved outright"). The craft
 // on `exactEvaluation` left with the option: every solve is that now, and it agreed with the new numbers to 12 digits.
 //
+// Re-recorded 2026-12-25, the progress events alone: the bar's phases changed ("Building the biggest crafts"). The answer and the
+// events have a hash each since, and the answers recorded on the code before that change are these, to the byte.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 
@@ -44,7 +47,7 @@ const FIXTURE = join(import.meta.dirname, '__fixtures__', 'pre-split-markov.json
 
 /** Everything in the result, as JSON: Maps and Sets as entry lists, typed arrays as plain arrays. */
 function fingerprint(r: MarkovResult, events: MarkovProgress[]): unknown {
-  const json = JSON.stringify({ r, events }, (k, v: unknown) => {
+  const hashOf = (what: unknown): string => createHash('sha256').update(JSON.stringify(what, (k, v: unknown) => {
     // Added to `ObstacleMasks` on 2026-12-22, after the recording: with it left out, every craft below is
     // still byte-identical, so no answer moved.
     if (k === 'onPrefix') return undefined;
@@ -53,11 +56,11 @@ function fingerprint(r: MarkovResult, events: MarkovProgress[]): unknown {
     if (ArrayBuffer.isView(v)) return { typed: Array.from(v as unknown as ArrayLike<number>) };
     if (typeof v === 'number' && !Number.isFinite(v)) return { num: String(v) };
     return v;
-  });
+  })).digest('hex');
   return {
     feasible: r.feasible, reason: r.reason ?? null, bound: r.bound,
     expectedCost: Number.isFinite(r.expectedCost) ? r.expectedCost : String(r.expectedCost),
-    routes: r.routes !== undefined, sha256: createHash('sha256').update(json).digest('hex'),
+    routes: r.routes !== undefined, answer: hashOf(r), progress: hashOf(events),
   };
 }
 

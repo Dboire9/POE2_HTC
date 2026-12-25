@@ -443,7 +443,7 @@ export function checkItemMethod(
   const { onProgress: _solveProgress, ...model } = opts;
   // Rebuilding reports per lattice: a second one (when the first is not the solve's) starts the bar over.
   const building: MarkovOptions = report
-    ? { ...model, onProgress: (p) => { report('rebuild', p.phase === 'actions' ? 0.9 * p.done / p.total : p.phase === 'compile' ? 0.9 + 0.1 * p.done / p.total : 1); } }
+    ? { ...model, onProgress: (p) => { report('rebuild', p.phase === 'actions' ? p.done / p.total : 1); } }
     : model;
   // The crafts the solve could have settled on, likeliest first.
   const kinds: { readonly targets: readonly TierTarget[]; readonly withoutBones: boolean }[] = [];

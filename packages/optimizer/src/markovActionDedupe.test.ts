@@ -24,7 +24,7 @@ import type { Dist, McState, McTarget } from './markovState.ts';
 const real = loadPatch('data/patches/0.5.0');
 const rp = loadPrices('data/patches/0.5.0');
 
-/** Outcome-distribution fingerprint — `signatureOf`'s equality minus the restart bit and the reroll,
+/** Outcome-distribution fingerprint — `sameMove`'s equality minus the restart bit and the reroll,
  *  which the callers add: an Echoes-omened draw shares its plain twin's distribution by design. */
 const distKey = (d: Dist): string => [...d].map(([k, p]) => `${k}=${p}`).sort().join(';');
 
@@ -62,7 +62,7 @@ describe('the action space never offers two spellings of one move', () => {
           const acts = actionsOf(s);
           const seen = new Map<string, ActionDef>();
           for (const a of acts) {
-            // Restart is deliberately excluded from the fold; see the `isRestart` note on `signatureOf`.
+            // Restart is deliberately excluded from the fold; see the `isRestart` note on `sameMove`.
             if (a.action.currency === 'restart') continue;
             const k = `${a.offer ?? 1}|${a.reroll ? 1 : 0}|${distKey(a.dist)}`;
             const prev = seen.get(k);
@@ -123,7 +123,7 @@ describe('the action space never offers two spellings of one move', () => {
    *
    * Two actions with the same outcome distribution but different offer counts are NOT the same move —
    * `E[min of three draws]` is not `E[one draw]` — so folding them would be wrong. Mutation-testing the
-   * `offer` term out of `signatureOf` changes nothing on the shipped data, and this is the reason: the
+   * `offer` term out of `sameMove` changes nothing on the shipped data, and this is the reason: the
    * only action with `offer > 1` is a Desecration, and a Desecration is the only thing that FLAGS what
    * it placed. Every one of its outcomes therefore differs from every unflagged action's outcome in the
    * state key itself, so the collision the term guards against cannot arise.

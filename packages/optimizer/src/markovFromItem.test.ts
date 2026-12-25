@@ -960,6 +960,22 @@ describe('markovFromItem — the heuristic seed gives the same answer as phase A
     expect(Math.abs(seeded.expectedCost - generous.expectedCost) / generous.expectedCost).toBeLessThan(1e-3);
   });
 
+  it('moves the bar with the clock where a held item runs out of it before its values settle', () => {
+    const now = vi.spyOn(Date, 'now');
+    let t = 0;
+    now.mockImplementation(() => t++);
+    try {
+      const seen: number[] = [];
+      // Read once every 32 sweeps, so ten milliseconds are 320 sweeps of the 100,000 allowed: nothing on that count.
+      const r = markovFromItem(real, rp, { ...white(), rarity: 'rare' }, crafts[0]![1],
+        { maxMillis: 10, tolerance: 1e-200, onProgress: (p) => { if (p.phase === 'solve') seen.push(p.done / p.total); } });
+      expect(r).toMatchObject({ converged: false, bound: 'lower' });
+      expect(seen.at(-1)).toBe(1);
+      expect(seen.at(-2)).toBeGreaterThan(0.85);
+      expect(seen.filter((f) => f > 0.15 && f < 0.85).length).toBeGreaterThan(5);
+    } finally { now.mockRestore(); }
+  });
+
   it('gives a ceiling, never nothing, once it has costed one plan and the clock runs out', () => {
     // A clock that moves 1 ms each time it is read, so where it runs out does not depend on the machine.
     const targets = crafts[0]![1];

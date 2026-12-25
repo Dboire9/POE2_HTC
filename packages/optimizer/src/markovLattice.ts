@@ -17,6 +17,9 @@ import type { McProblem, Refuse } from './markovProblem.ts';
 /** How often the O(states) loops report. Frequent enough to animate, rare enough to cost nothing. */
 const PROGRESS_STRIDE = 64;
 
+/** The share of the building that finding the forged classes takes, where there are any: about a tenth on a six-modifier Amulet. */
+const FORGING_SHARE = 0.1;
+
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const {
     data, start, prices, level, limits, spare, pools, list, n, siblings, desecratedBit, conflicts, side,
@@ -37,11 +40,11 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
       ? {}
       : { restart: { cost: opts.restartCost, dist: new Map([[restartKey, 1]]) } }),
   };
-  const { actionsOf } = createActionSpace({ ...spaceParams, encode });
+  const { actionsOf, rolls } = createActionSpace({ ...spaceParams, encode });
   // Built only where a Forgemark or a Fracturing Orb is in play, so every other craft keeps its lattice to the state.
   const material = forgemarkMaterialFor(start.base.category);
   const forge = (forgemarkGrades.length === 0 && !fracturing) || material === undefined ? undefined
-    : createForgemark({ ...spaceParams, grades: forgemarkGrades, material,
+    : createForgemark({ ...spaceParams, rolls, grades: forgemarkGrades, material,
       twoMarks: loopSides(remover, opts.fullSideRules, spare, list) });
 
   // Only enumerate the rarities the craft can actually occupy. A from-item craft is Rare throughout,
@@ -104,43 +107,42 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     [...goalKeys].filter((k) => (decodeState(k).rarity === 'magic') === magic)) as [StateKey[], StateKey[]];
   const magicGoalKey = barest(magicGoals);
   const goalKey = (barest(rareGoals) ?? magicGoalKey)!;
-  // The dominant cost of the whole solve: one full action set, with its outcome distribution, per
-  // state. `allStates.length` is known before the loop, so progress here is genuinely linear.
   const report = opts.onProgress;
   const idxOfState = new Map<StateKey, number>();
   for (let i = 0; i < unforgedCount; i++) idxOfState.set(allStates[i]!, i);
-  const compiler = createCompiler(idxOfState);
-  const forging: ActionDef[] = []; // what leads to a forged item, to find which forged classes there are
-  for (let i = 0; i < unforgedCount; i++) {
-    const key = allStates[i]!;
-    if (goalKeys.has(key)) { compiler.add(i, key, []); continue; }
-    const s = decodeState(key);
-    compiler.add(i, key, actionsOf(s));
-    if (forge) {
-      const defs = [...forge.forgemarkActions(s), ...(fracturing ? fractureActions(s, list, prices, opts.restartCost !== undefined) : [])];
-      compiler.add(i, key, defs);
-      forging.push(...defs);
-    }
-    if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: i, total: unforgedCount });
-  }
+
+  // Every forged class a reveal or a Fracturing Orb reaches is numbered whole BEFORE any move is compiled: a move then always
+  // knows where it leads, and how much there is to build is known when the building starts, which is what lets the bar move
+  // evenly through it. A class is closed — a fractured mod never leaves — so nothing in one leads anywhere but itself and a restart.
+  const forging: (ActionDef[] | undefined)[] = []; // by unforged state: its moves that lock a modifier, added after its others
+  const classes: { readonly first: number; readonly end: number; readonly actionsOf: (s: McState) => ActionDef[] }[] = [];
+  let brickAt = -1;
   if (forge) {
-    // Every forged class a reveal or a Fracturing Orb reaches, whole: its states, its goals and its moves. A class is closed — a
-    // fractured mod never leaves — so nothing in one leads anywhere but itself and a restart.
     const perSlot = opts.fillOnFinish ? exaltPrice ?? 0 : 0;
     const tags = new Map<string, ForgeTag>();
     let brick = false;
-    for (const def of forging) {
-      for (const k of def.dist.keys()) {
-        const t = decodeState(k).forge!;
-        if (t.fp < 0) brick = true;
-        else tags.set(`${t.fp}.${t.fjp}.${t.fjs}`, t);
+    for (let i = 0; i < unforgedCount; i++) {
+      // How many forged states there will be is what this finds out, so until then the bar is given a fixed share.
+      if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: FORGING_SHARE * i, total: unforgedCount });
+      const key = allStates[i]!;
+      if (goalKeys.has(key)) continue;
+      const s = decodeState(key);
+      const defs = [...forge.forgemarkActions(s), ...(fracturing ? fractureActions(s, list, prices, opts.restartCost !== undefined) : [])];
+      if (defs.length === 0) continue;
+      forging[i] = defs;
+      for (const def of defs) {
+        for (const k of def.dist.keys()) {
+          const t = decodeState(k).forge!;
+          if (t.fp < 0) brick = true;
+          else tags.set(`${t.fp}.${t.fjp}.${t.fjs}`, t);
+        }
       }
     }
     // A class with no finished item in it (fractured junk where the target leaves no free slot) is kept, not
     // folded into the BRICK it is worth: measured 2026-12-20, folding it made the solve no faster.
     for (const tag of tags.values()) {
       const cls = forge.classOf(tag);
-      const first = allStates.length; // numbered whole before any move is compiled, so none has to wait
+      const first = allStates.length;
       for (const base of enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, cls.limits)) {
         const st = decodeState(base);
         if ((st.present & tag.fp) !== tag.fp || (st.blocked & tag.fp) !== 0) continue;
@@ -151,30 +153,41 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
         const goal = popcount(s.present & carvedMask) <= 1 && isGoal(s);
         if (goal) { goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
       }
-      for (let i = first; i < allStates.length; i++) {
-        const key = allStates[i]!;
-        compiler.add(i, key, goalKeys.has(key) ? [] : cls.actionsOf(decodeState(key)));
-      }
+      classes.push({ first, end: allStates.length, actionsOf: cls.actionsOf });
     }
     if (brick) {
-      const i = allStates.length;
-      idxOfState.set(BRICK_KEY, i);
+      brickAt = allStates.length;
+      idxOfState.set(BRICK_KEY, brickAt);
       allStates.push(BRICK_KEY);
-      compiler.add(i, BRICK_KEY, opts.restartCost === undefined ? []
-        : [{ action: { currency: 'restart', cost: opts.restartCost }, cost: opts.restartCost, dist: new Map([[restartKey, 1]]) }]);
     }
   }
-  report?.({ phase: 'actions', done: allStates.length, total: allStates.length });
 
-  // Every state is numbered now, so the moves that waited for a forged one can be compiled (markovCompile.ts).
+  // The dominant cost of building: one full action set, with its outcome distribution, per state.
   const N = allStates.length;
-  for (let i = 0; i < N; i++) {
-    const wrong = compiler.finish(i, allStates[i]!);
-    if (wrong) return fail(wrong);
-    if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'compile', done: i, total: N });
+  const compiler = createCompiler(idxOfState);
+  const found = forge ? FORGING_SHARE : 0;
+  const build = (first: number, end: number, movesOf: (s: McState, i: number) => ActionDef[]): string | undefined => {
+    for (let i = first; i < end; i++) {
+      const key = allStates[i]!;
+      const wrong = compiler.add(i, key, goalKeys.has(key) ? [] : movesOf(decodeState(key), i));
+      if (wrong) return wrong;
+      if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: found * N + (1 - found) * i, total: N });
+    }
+    return undefined;
+  };
+  let wrong = build(0, unforgedCount, (s, i) => {
+    const locking = forging[i];
+    forging[i] = undefined; // each holds a table of outcomes: not kept once compiled
+    return locking ? [...actionsOf(s), ...locking] : actionsOf(s);
+  });
+  for (const c of classes) wrong ??= build(c.first, c.end, c.actionsOf);
+  if (brickAt >= 0) {
+    wrong ??= build(brickAt, N, () => (opts.restartCost === undefined ? []
+      : [{ action: { currency: 'restart', cost: opts.restartCost }, cost: opts.restartCost, dist: new Map([[restartKey, 1]]) }]));
   }
+  if (wrong) return fail(wrong);
   const { compiled, cheapestAction, widestOffer } = compiler.result();
-  report?.({ phase: 'compile', done: N, total: N });
+  report?.({ phase: 'actions', done: N, total: N });
 
   // ── Can the goal actually be reached? ───────────────────────────────────────
   // Computed BEFORE value iteration, because VI cannot discover it and is actively harmed by it. A

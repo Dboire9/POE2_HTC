@@ -212,17 +212,23 @@ export const BRICK_KEY: StateKey = forgedKey(encodeState(0, 0, 0, 0, FLAG_NONE, 
  */
 export type StateEncoder = typeof encodeState;
 
+/** Read by hand, not with `split` and `Number`: a solve decodes millions of keys. */
 export const decodeState = (k: StateKey): McState => {
-  const parts = k.split(':');
-  const [present, blocked, jp, js, flagged, rar] = parts.slice(0, 6).map(Number);
-  const forge = parts[6];
+  const f = [0, 0, 0, 0, 0, 0, 0, 0, 0]; // present, blocked, jp, js, flagged, rarity; then a forge tag's fp, fjp, fjs
+  let at = 0;
+  let value = 0;
+  let negative = false;
+  for (let i = 0; i < k.length; i++) {
+    const c = k.charCodeAt(i);
+    if (c >= 48 && c <= 57) value = value * 10 + c - 48;
+    else if (c === 45) negative = true; // '-'
+    else if (c === 58 || c === 46) { f[at++] = negative ? -value : value; value = 0; negative = false; } // ':' or '.'
+  }
+  f[at] = negative ? -value : value;
   const base: McState = {
-    present: present!, blocked: blocked!, jp: jp!, js: js!,
-    flagged: flagged!, rarity: RARITY_BY_CODE[rar!]!,
+    present: f[0]!, blocked: f[1]!, jp: f[2]!, js: f[3]!, flagged: f[4]!, rarity: RARITY_BY_CODE[f[5]!]!,
   };
-  if (forge === undefined) return base;
-  const [fp, fjp, fjs] = forge.slice(1).split('.').map(Number);
-  return { ...base, forge: { fp: fp!, fjp: fjp!, fjs: fjs! } };
+  return at < 6 ? base : { ...base, forge: { fp: f[6]!, fjp: f[7]!, fjs: f[8]! } };
 };
 
 /** A state's key — `encodeState` on its fields, with its forge suffix when it carries one. */

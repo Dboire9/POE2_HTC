@@ -34,12 +34,14 @@ const white: ItemState = { base, level: 82, rarity: 'normal', prefixes: [], suff
 const noBones = { excluded: new Set<string>(BONE_KEYS) };
 const fromWhite: MarkovOptions = { restartCost: 0, solver: 'policy', tolerance: 1e-9, policy: noBones };
 
-/** A solve with its own `solve` progress: a seeded one settles from the seed, so it only reads "done". */
+/** A solve with its own `solve` progress. A seeded one goes straight to rounds of plans, a tenth of the bar each (`onlyRounds`);
+ *  a two-phase one sweeps through phase A first, in steps of any size. */
 const withEvents = (run: (opts: MarkovOptions) => MarkovResult, opts: MarkovOptions = fromWhite) => {
   const events: number[] = [];
   const r = run({ ...opts, onProgress: (p) => { if (p.phase === 'solve') events.push(p.done); } });
   return { r, events };
 };
+const onlyRounds = (events: readonly number[]): number[] => [...events.slice(1).map((_, i) => 100 * (i + 1)), 1000];
 const plain = withEvents((o) => markovFromItem(data, prices, white, targets, { ...o, keepRoutes: true, heuristicSeed: false }));
 const rel = (a: number, b: number): number => Math.abs(a - b) / b;
 /** The options of every solve since the last reset, in order. */
@@ -52,15 +54,14 @@ describe('a big craft built up from smaller ones', () => {
     expect(plain.r).toMatchObject({ feasible: true, bound: 'exact' });
     expect(slotIndexGroups(targets)).toHaveLength(BUILD_UP_MIN_GROUPS);
     // The two-phase solve climbs through phase A first.
-    expect(plain.events.length).toBeGreaterThan(1);
+    expect(plain.events).not.toEqual(onlyRounds(plain.events));
 
     const onLevel = vi.fn();
     const { r, events } = withEvents((o) => markovBuiltUp(data, prices, white, targets, o, { onLevel }));
     expect(r).toMatchObject({ feasible: true, bound: 'exact' });
     expect(rel(r.expectedCost, plain.r.expectedCost)).toBeLessThan(1e-9);
-    // Seeded: the plan settles straight from the seed, so the bar only ever reads "done" — and only the
-    // full craft reports through the caller's `onProgress`.
-    expect(events).toEqual([1000]);
+    // Seeded, and only the full craft reports through the caller's `onProgress`.
+    expect(events).toEqual(onlyRounds(events));
     // Four groups alone, then the levels of two and three groups (level one is the cheapest solo).
     expect(onLevel.mock.calls).toEqual([[1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6]]);
   });
@@ -117,7 +118,7 @@ describe('a big craft built up from smaller ones', () => {
     expect(solves).toHaveBeenCalledTimes(7);
     expect(callOpts()[6]!.seedFrom).toBe(results()[4]!.routes);
     expect(rel(r.expectedCost, plain.r.expectedCost)).toBeLessThan(1e-9);
-    expect(events).toEqual([1000]);
+    expect(events).toEqual(onlyRounds(events));
   });
 
   it('gives the smaller crafts a quarter of the caller’s clock, and the full craft all of it', () => {

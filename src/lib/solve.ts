@@ -249,22 +249,15 @@ function within(span: Span, done: number, total: number): number {
 }
 
 /**
- * Wall-clock share of each MDP phase. Measured — and the measurement does not hold still, which is the
- * point of this note:
+ * Wall-clock share of each MDP phase, by how the craft is solved (measured 2026-12-25 on 24 crafts, docs/validation.md
+ * "Building the biggest crafts"):
  *
- *   3-target Wand craft   actions ~89%   VI ~11%   (VI converges in tens of sweeps)
- *   5-target Wand craft   actions  0.2%  VI ~99%   (54ms vs 24.4s — VI never converges, burning its
- *                                                   whole sweep budget)
- *
- * So the split depends on whether value iteration converges, which is not knowable before running it.
- * The old weights came from the first craft alone and gave `actions` 85% of the bar; on the second the
- * bar reached 85% in 54ms and then crawled for 24 seconds, which reads as a hang. These weights are a
- * compromise: neither craft sprints-then-stalls, and neither stalls-then-sprints.
+ *   costed   the craft can be started over, so each plan is costed outright: building the moves is about three quarters
+ *   swept    a held item that cannot be: values are swept until they settle. 4-45% builds, and a hard one sweeps to its clock
  */
-const MDP_SPAN: Record<MarkovProgress['phase'], Span> = {
-  actions: [0, 0.4],
-  compile: [0.4, 0.45],
-  solve: [0.45, 1],
+const MDP_SPAN: Record<'costed' | 'swept', Record<MarkovProgress['phase'], Span>> = {
+  costed: { actions: [0, 0.8], solve: [0.8, 1] },
+  swept: { actions: [0, 0.2], solve: [0.2, 1] },
 };
 
 /**
@@ -272,8 +265,8 @@ const MDP_SPAN: Record<MarkovProgress['phase'], Span> = {
  * the step planner against an MDP that runs to its cap (15s at the Standard effort). The step planner
  * used to report nothing at all, so the bar sat motionless through its share.
  */
-const ITEM_PLAN: Span = [0, 0.2];
-const ITEM_MDP: Span = [0.2, 1];
+const ITEM_PLAN: Span = [0, 0.1];
+const ITEM_MDP: Span = [0.1, 1];
 /** Share of the effort budget the ITEM tab's step planner may spend before the MDP takes the rest.
  *  The lab's step planner takes the whole clock as a CEILING and normally finishes far inside it, so
  *  the model gets the remainder (`clockLeft`) rather than a fixed share. */
@@ -319,9 +312,10 @@ const PLAYOUT_MILLIS = 4_000;
 const MODEL_BEFORE_PLAYOUT = 0.5;
 /**
  * The model's share of the bar the solve without bones takes, when a craft is solved that way first
- * (markovBoneFree.ts): measured at 75–90% of the pair's time, the seeded solve with bones the rest.
+ * (markovBoneFree.ts): 11–35% of the pair's time, least on the big crafts (2026-12-25). It was 75–90% until a plan was costed
+ * outright; what is left is building the moves, and a bone's mark on the item makes those many more.
  */
-const BONE_FREE_SHARE = 0.75;
+const BONE_FREE_SHARE = 0.18;
 /**
  * The model's share of the bar the smaller crafts take, when a big craft is built up from them first
  * (markovBuildUp.ts). A thin slice at the front: each is normally solved in a fraction of a second,
@@ -339,8 +333,8 @@ const SMALLER_SHARE = 0.1;
 // only when a budget is set — the near-miss search. The model is the slow one when there is no budget,
 // so it owns most of the bar there; with a budget the search still dominates by two orders of magnitude
 // (~64ms planning against ~7.3s searching at 6 targets).
-const LAB_PLAN_ALONE: Span = [0, 0.3];
-const LAB_MDP_ALONE: Span = [0.3, 1];
+const LAB_PLAN_ALONE: Span = [0, 0.05];
+const LAB_MDP_ALONE: Span = [0.05, 1];
 const LAB_PLAN_THEN_SEARCH: Span = [0, 0.05];
 const LAB_MDP_THEN_SEARCH: Span = [0.05, 0.35];
 const LAB_SEARCH: Span = [0.35, 1];
@@ -357,8 +351,8 @@ const METHOD_SPANS: Record<'best' | 'check', Record<MethodPhase | 'playMethod', 
 };
 
 /** Map the MDP's raw counts onto one monotone 0–1 fraction. */
-export function toFraction(p: MarkovProgress): number {
-  return within(MDP_SPAN[p.phase], p.done, p.total);
+export function toFraction(p: MarkovProgress, how: 'costed' | 'swept' = 'costed'): number {
+  return within(MDP_SPAN[how][p.phase], p.done, p.total);
 }
 
 /**
@@ -504,10 +498,10 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     const again = req.another !== undefined;
     let furthest = 0;
     const stage = (from: number, to: number) => (p: MarkovProgress): void => {
-      furthest = Math.max(furthest, from + (to - from) * toFraction(p));
+      furthest = Math.max(furthest, from + (to - from) * toFraction(p, again ? 'costed' : 'swept'));
       onProgress?.({ phase: p.phase, fraction: within(mdpSpan, furthest, 1) });
     };
-    const mdpReport = onProgress ? { onProgress: stage(again ? 0.6 : 0, 1) } : {};
+    const mdpReport = onProgress ? { onProgress: stage(again ? 0.3 : 0, 1) } : {};
     const playOut = req.playOut ? { replay: {
       runs: REPLAY_RUNS, seed: 1, watch: [], maxMillis: PLAYOUT_MILLIS,
       onProgress: (fraction: number): void => onProgress?.({ phase: 'playout', fraction: within([mdpSpan[1], ITEM_MDP[1]], fraction, 1) }),
@@ -524,8 +518,8 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
       ...(remaining === undefined ? {} : { maxMillis: remaining }),
       ...(eff?.withBonesMillis === undefined ? {} : { withBonesMillis: Math.max(2_000, eff.withBonesMillis - (Date.now() - started)) }),
       ...(onProgress ? {
-        onProgress: stage(0.2, 0.6),
-        smaller: { onLevel: (done: number, of: number): void => stage(0, 0.2)({ phase: 'solve', done, total: of }) },
+        onProgress: stage(0.1, 0.3),
+        smaller: { onLevel: (done: number, of: number): void => stage(0, 0.1)({ phase: 'solve', done, total: of }) },
       } : {}),
     } : undefined;
     const markov = markovOrReason(() => optimizeItemMarkov(eng, runed(req.item), req.targets,
@@ -631,7 +625,7 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
   let lastPhase: SolvePhase = 'solve';
   const report = (phase: SolvePhase, span: Span, pr: MarkovProgress): void => {
     lastPhase = phase;
-    onProgress?.({ phase, fraction: within(span, toFraction(pr) * 1000, 1000) });
+    onProgress?.({ phase, fraction: within(span, toFraction(pr, fromWhite || req.rebuyable ? 'costed' : 'swept'), 1) });
   };
   const mdpClock = clockLeft();
   // What is left of the longer clock, counted from the same start as `mdpClock` (the budget search, if

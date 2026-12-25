@@ -11,7 +11,7 @@
 //  - It has 119 different `def`s and 41,000 different sets of odds, so each is stored once and shared: never write to one.
 //  - `to` is a plain array. A typed array of five numbers takes about 200 bytes, a plain one 90, and it reads as fast.
 
-import type { ActionDef } from './markovActions.ts';
+import type { ActionDef, McAction } from './markovActions.ts';
 import type { StateKey } from './markovState.ts';
 
 /** One action, ready for the solver: its self-loop hoisted out and outcomes as parallel arrays. */
@@ -61,12 +61,26 @@ export function oddsPool(): (prob: readonly number[]) => Float64Array {
   };
 }
 
-/** Compiles moves against `idxOfState`, which may still grow: a move into a state not numbered yet waits for `finish`. */
+/** The same action, field by field: every field is a plain value but `material`, one object a base. */
+function sameAction(a: McAction, b: McAction): boolean {
+  if (a === b) return true;
+  let fields = 0;
+  for (const k in a) { if (a[k as keyof McAction] !== b[k as keyof McAction]) return false; fields++; }
+  for (const _ in b) fields--;
+  return fields === 0;
+}
+
+/** Everything but the outcomes. Compared rather than spelt out: a string for each of a million moves took a second. */
+function sameDef(a: CompiledAction['def'], b: CompiledAction['def']): boolean {
+  return a.cost === b.cost && a.offer === b.offer && a.reroll?.cost === b.reroll?.cost && sameAction(a.action, b.action)
+    && (a.aliases?.length ?? 0) === (b.aliases?.length ?? 0) && (a.aliases ?? []).every((x, i) => sameAction(x, b.aliases![i]!));
+}
+
+/** Compiles moves against `idxOfState`, which must number every state they lead to (`buildLattice` numbers them all first). */
 export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
   const compiled: CompiledAction[][] = [];
-  const waiting = new Map<number, { readonly k: number; readonly def: ActionDef }[]>();
   const share = oddsPool();
-  const defs = new Map<string, CompiledAction['def']>();
+  const defs = new Map<number, CompiledAction['def'][]>(); // by cost
   let cheapestAction = Infinity;
   let widestOffer = 0; // biggest outcome count among offer actions, to size the sort scratch once
 
@@ -93,33 +107,22 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
     // the factor that repairs the seed. Restart is left out because it is not in phase A, and because
     // a white base is free: a zero would make both meaningless.
     if (!isRestart && def.cost > 0 && def.cost < cheapestAction) cheapestAction = def.cost;
-    const { dist: _dist, ...rest } = def;
-    const id = JSON.stringify(rest);
-    let kept = defs.get(id);
-    if (!kept) { kept = rest; defs.set(id, kept); }
+    let priced = defs.get(def.cost);
+    if (!priced) defs.set(def.cost, priced = []);
+    let kept = priced.find((d) => sameDef(d, def));
+    if (!kept) { const { dist: _dist, ...rest } = def; priced.push(kept = rest); }
     return {
       def: kept, cost: def.cost, selfProb, selfAt, offer, rerollCost: def.reroll?.cost ?? Infinity, isRestart,
       to: to.slice(), prob: share(prob), // `slice`: a pushed-to array keeps room to grow
       order: offer > 1 ? Int32Array.from(to, (_, j) => j) : NO_ORDER,
     };
   };
-  const placeholder = {} as CompiledAction; // stands in a waiting move's position, so the order never changes
 
   return {
-    /** The next moves of state `i`, after any already added. */
-    add(i: number, key: StateKey, defs: readonly ActionDef[]): void {
-      const out = (compiled[i] ??= []);
+    /** The moves of state `i`, in this order. Says what is wrong if one leads to no state there is. */
+    add(i: number, key: StateKey, defs: readonly ActionDef[]): string | undefined {
+      const out: CompiledAction[] = (compiled[i] = []);
       for (const def of defs) {
-        const c = compile(key, def);
-        if (typeof c !== 'string') { out.push(c); continue; }
-        const w = waiting.get(i);
-        if (w) w.push({ k: out.length, def }); else waiting.set(i, [{ k: out.length, def }]);
-        out.push(placeholder);
-      }
-    },
-    /** Once every state is numbered: the waiting moves of state `i`. Says what is wrong if one still leads nowhere. */
-    finish(i: number, key: StateKey): string | undefined {
-      for (const { k, def } of waiting.get(i) ?? []) {
         const c = compile(key, def);
         // The lattice must be CLOSED under the action space. It always was, but the assertion was a
         // `!` — and `Int32Array.from([undefined])` is 0, so an action escaping the lattice would have
@@ -134,9 +137,8 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
         // exactly. They are built from the same function for that reason — and if they ever stop
         // agreeing, the very next outcome lands here rather than on a state that merely looks fine.
         if (typeof c === 'string') return `internal: ${def.action.currency} from ${key} leads to ${c}, which is not in the lattice`;
-        compiled[i]![k] = c;
+        out.push(c);
       }
-      waiting.delete(i);
       return undefined;
     },
     result: () => ({ compiled, cheapestAction, widestOffer }),

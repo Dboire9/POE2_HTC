@@ -30,15 +30,15 @@ import {
   occupiedFamilies, perSideCap, popcount, prefUsed, representative, succWeightOf, sufUsed,
 } from './markovState.ts';
 
-import type { CatalystTag, CatalystWeights } from './markovCatalyst.ts';
-import { catalystWeights, usefulTags } from './markovCatalyst.ts';
+import type { CatalystTag } from './markovCatalyst.ts';
+import { usefulTags } from './markovCatalyst.ts';
+import type { Rolls } from './markovRoll.ts';
+import { createRolls } from './markovRoll.ts';
 
 export type { ActionDef, ExaltStrength, McAction } from './markovActionTypes.ts';
 export {
   REACHABLE_FLOORS, actionCostOf, actionPriceParts, allowsAction, forgemarkCount, pricedStepOf,
 } from './markovActionTypes.ts';
-
-const NO_EXTRA = { succ: 0, any: 0 } as const;
 
 /** Everything the distribution builders close over — resolved once per solve. */
 export interface ActionSpaceParams {
@@ -117,6 +117,8 @@ export interface ActionSpaceParams {
   readonly alchemy?: boolean;
   /** Catalysed Exalts (markovCatalyst.ts): the tags on offer, and how many times likelier each makes its modifiers. */
   readonly catalysts?: { readonly tags: readonly CatalystTag[]; readonly times: number };
+  /** Another space's rolls (`createRolls`), where the two differ only in what is fractured and how much a side holds. */
+  readonly rolls?: Rolls;
   /** An Essence that only fills a free position (`fillerOutcomes`), per side. Built by `essenceFillers`. */
   readonly fillers?: EssenceFillers;
 }
@@ -129,6 +131,8 @@ export function createActionSpace(params: ActionSpaceParams): {
   actionsOf: (s: McState) => ActionDef[];
   /** One weighted add at `floor`, both sides — the draw a Forgemark reveal repeats (markovForgemark.ts). */
   addOutcomes: (s: McState, floor: number) => Dist;
+  /** For another space's `rolls`. */
+  rolls: Rolls;
 } {
   const {
     data, prices, level, pools, list, side, desecratable, policy, bossTargetable, restart,
@@ -146,22 +150,12 @@ export function createActionSpace(params: ActionSpaceParams): {
   // the interchangeability test has to ask through the same function.
   const succWeight = (t: McTarget, floor: number): number => succWeightOf(t, floor, level);
   const anyWeight = (t: McTarget, floor: number): number => anyWeightOf(t, floor, level);
-  // Only mods in the NORMAL pool can be exalted/chaosed on. A desecrated target carries its own tier
-  // weight, but it is absent from poolTotalWeight's denominator — counting it in the numerator would
-  // let an Exalt conjure a desecrated mod and break the distribution's sum.
-  const rollable = (t: McTarget): boolean => representative(t).source === 'normal';
   const sameSide = params.siblings?.sameSide ?? [];
   const blocks = params.siblings?.blocks ?? new Map<string, number>();
-  /**
-   * Weight at `floor` of the mods that would land position `i` as BLOCKED without being it — its
-   * same-side family siblings (markovSiblings.ts). Normal-pool ones for an Exalt-like roll; a Desecration
-   * draws from both pools, so `withDesecrated` adds the carved ones. Zero for every position with none.
-   */
-  const siblingWeight = (i: number, floor: number, withDesecrated: boolean): number => {
-    let w = 0;
-    for (const m of sameSide[i] ?? []) if (withDesecrated || m.source === 'normal') w += modTierWeight(m, floor, level);
-    return w;
-  };
+  /** Weight at `floor` of the mods a bone could land that would leave position `i` BLOCKED without being it: its same-side
+   *  family siblings, from both pools (markovSiblings.ts). An Exalt-like roll reads its own (markovRoll.ts). */
+  const siblingWeight = (i: number, floor: number): number =>
+    (sameSide[i] ?? []).reduce((w, m) => w + modTierWeight(m, floor, level), 0);
 
   // Strengths/omens available on the price sheet (base always; the rest only if listed) AND not
   // excluded by the player. Pruning here rather than only in `push` keeps the solver from building
@@ -172,7 +166,6 @@ export function createActionSpace(params: ActionSpaceParams): {
     .filter((s) => s === 'base' || prices.currency[strengthPriceKey(s)] !== undefined)
     .filter((s) => notExcluded(strengthPriceKey(s)));
   const catalysts = params.catalysts?.tags ?? [];
-  const catalysed = new Map(catalysts.map((tag) => [tag, catalystWeights(data, level, tag, params.catalysts!.times)]));
   const omenOk = (id: string): boolean => prices.omens[id] !== undefined && notExcluded(id);
   const sinistralExaltOk = omenOk('OmenofSinistralExaltation');
   const dextralExaltOk = omenOk('OmenofDextralExaltation');
@@ -203,6 +196,9 @@ export function createActionSpace(params: ActionSpaceParams): {
   // started over on is cleaned and rolled again, so its junk is not the last roll's: `looped`.
   const junkTakesOut = createJunk(data, pools, level, occupiedFamilies((1 << n) - 1, 0, list));
   const looped = (s: McState): boolean => restart === undefined && s.rarity === 'rare';
+  const rolls = params.rolls ?? createRolls({
+    data, pools, level, list, sameSide, junkTakesOut: params.junkFamilies ? junkTakesOut : undefined, catalysts: params.catalysts,
+  });
 
   /** The add-distribution from a state at ilvl `floor`, optionally constrained to one side (side omen).
    *  A weighted add lands a target at tier (→ present), the target below tier (→ blocked), or foreign
@@ -212,75 +208,17 @@ export function createActionSpace(params: ActionSpaceParams): {
     /** Rarity the item ends at. Same as it started for an Exalt/Augment; 'magic' for a Transmute,
      *  'rare' for a Regal — those two convert as they add, which is also what opens the extra slots. */
     into: McRarity = s.rarity,
-    /** What a catalyst adds to its tag's weights (markovCatalyst.ts). */
-    boost?: CatalystWeights,
+    /** The catalyst whose tag is made likelier (markovCatalyst.ts). */
+    catalyst?: CatalystTag,
   ): Dist => {
-    const prefixOpen = constrainTo !== 'suffix' && prefixOpenIn(s, into);
-    const suffixOpen = constrainTo !== 'prefix' && suffixOpenIn(s, into);
-    const occ = occupiedFamilies(s.present, s.blocked, list);
-    // What the positions could draw on each side: their own weight and their siblings'. The rest of the
-    // side is junk — which, with `junkFamilies`, the junk already on the item has made smaller.
-    const positionWeight = { prefix: 0, suffix: 0 };
-    const positionExtra = { prefix: 0, suffix: 0 };
-    const siblingExtra = (i: number): number => boost?.extraOfSiblings(sameSide[i], floor) ?? 0;
-    for (let i = 0; i < n; i++) {
-      if (has(s.present, i) || has(s.blocked, i)) continue;
-      const t = list[i]!;
-      if (excluded(representative(t), occ)) continue;
-      positionWeight[t.type] += (rollable(t) ? anyWeight(t, floor) : 0) + siblingWeight(i, floor, false);
-      if (boost) positionExtra[t.type] += (rollable(t) ? boost.extraOf(t, floor).any : 0) + siblingExtra(i);
-    }
-    const whole = (sd: 'prefix' | 'suffix', open: boolean): number =>
-      (open ? poolTotalWeight(data, sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, floor, level, occ) : 0);
-    // Never below what the positions draw on: the correction only ever shrinks the junk share.
-    const withoutJunk = (sd: 'prefix' | 'suffix', total: number, other: number, junkHeld: number): number => {
-      if (!params.junkFamilies || junkHeld === 0 || total === 0) return total;
-      const junk = Math.max(0, total - positionWeight[sd]);
-      return total - Math.min(junk, junkTakesOut({
-        side: sd, floor, held: junkHeld, carved: s.flagged === flagJunkSide(sd), grand: total + other, looped: looped(s),
-      }));
-    };
-    const wholeSuffix = whole('suffix', suffixOpen);
-    const wholePrefix = whole('prefix', prefixOpen);
-    const plainPref = withoutJunk('prefix', wholePrefix, wholeSuffix, s.jp + fixedJunk.prefix);
-    const plainSuf = withoutJunk('suffix', wholeSuffix, plainPref, s.js + fixedJunk.suffix);
-    // With a catalyst: the junk on the item has taken out the same SHARE of the tagged junk as of the rest.
-    const lifted = (sd: 'prefix' | 'suffix', total: number, full: number): number => {
-      if (!boost || full === 0) return total;
-      const junk = full - positionWeight[sd];
-      const left = junk > 0 ? (total - positionWeight[sd]) / junk : 1;
-      const extra = boost.extraOfPool(sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, floor, occ);
-      return total + positionExtra[sd] + Math.max(0, extra - positionExtra[sd]) * left;
-    };
-    const prefTotal = lifted('prefix', plainPref, wholePrefix);
-    const sufTotal = lifted('suffix', plainSuf, wholeSuffix);
-    const grand = prefTotal + sufTotal;
     const out: Dist = new Map();
-    if (grand <= 0) return out;
-    let anyPref = 0; // Σ whole-family weight of the free positions on the prefix side (the non-junk share)
-    let anySuf = 0;
-    for (let i = 0; i < n; i++) {
-      if (has(s.present, i) || has(s.blocked, i)) continue; // family already occupied
-      const t = list[i]!;
-      if (excluded(representative(t), occ)) continue; // defensive (validated distinct upstream)
-      const open = t.type === 'prefix' ? prefixOpen : suffixOpen;
-      if (!open) continue;
-      // An Exalt can't produce a desecrated or essence-only mod — but it can still roll one of that
-      // position's same-side siblings, which blocks it all the same.
-      const more = boost && rollable(t) ? boost.extraOf(t, floor) : NO_EXTRA;
-      const succ = rollable(t) ? succWeight(t, floor) + more.succ : 0;
-      const any = rollable(t) ? anyWeight(t, floor) + more.any : 0;
-      const sib = siblingWeight(i, floor, false) + siblingExtra(i);
-      if (succ > 0) addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, s.flagged, into), succ / grand);
-      const below = any - succ + sib;
-      if (below > 0) addTo(out, encodeState(s.present, s.blocked | bit(i), s.jp, s.js, s.flagged, into), below / grand);
-      if (t.type === 'prefix') anyPref += any + sib; else anySuf += any + sib;
+    const carved = s.flagged === FLAG_JUNK_PREFIX ? 'prefix' : s.flagged === FLAG_JUNK_SUFFIX ? 'suffix' : undefined;
+    const open = { prefix: constrainTo !== 'suffix' && prefixOpenIn(s, into), suffix: constrainTo !== 'prefix' && suffixOpenIn(s, into) };
+    const junk = { prefix: s.jp + fixedJunk.prefix, suffix: s.js + fixedJunk.suffix };
+    for (const { as, i, p } of rolls({ taken: s.present | s.blocked, junk, carved, looped: looped(s), floor, open, catalyst })) {
+      addTo(out, encodeState(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
+        as === 'prefix' ? s.jp + 1 : s.jp, as === 'suffix' ? s.js + 1 : s.js, s.flagged, into), p);
     }
-    // Everything else the add can produce is foreign junk on its side: a family no position is in.
-    const junkPref = Math.max(0, prefTotal - anyPref);
-    const junkSuf = Math.max(0, sufTotal - anySuf);
-    if (junkPref > 0) addTo(out, encodeState(s.present, s.blocked, s.jp + 1, s.js, s.flagged, into), junkPref / grand);
-    if (junkSuf > 0) addTo(out, encodeState(s.present, s.blocked, s.jp, s.js + 1, s.flagged, into), junkSuf / grand);
     return out;
   };
 
@@ -516,7 +454,7 @@ export function createActionSpace(params: ActionSpaceParams): {
       if (excluded(representative(t), occ)) continue;
       if (!(t.type === 'prefix' ? prefixOpen : suffixOpen)) continue;
       landing.push(i);
-      claimed[t.type] += anyWeight(t, floor) + siblingWeight(i, floor, true);
+      claimed[t.type] += anyWeight(t, floor) + siblingWeight(i, floor);
     }
     // With `junkFamilies`, the junk already on the item has taken its families out of the normal pool —
     // on average, as in `addOutcomes`; never more than the side's junk.
@@ -538,7 +476,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     for (const i of landing) {
       const t = list[i]!;
       const succ = succWeight(t, floor);
-      const below = anyWeight(t, floor) - succ + siblingWeight(i, floor, true);
+      const below = anyWeight(t, floor) - succ + siblingWeight(i, floor);
       if (succ > 0) addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, flagTarget(i), s.rarity), succ / grand);
       if (below > 0) addTo(out, encodeState(s.present, s.blocked | bit(i), s.jp, s.js, flagTarget(i), s.rarity), below / grand);
     }
@@ -809,7 +747,7 @@ export function createActionSpace(params: ActionSpaceParams): {
    * resolved in. That is also the answer the player wants — the unomened action is pushed first
    * everywhere, so it is the one that survives: same odds, same cost, one fewer thing they must own.
    *
-   * `isRestart` is part of the signature and MUST stay there. Phase A of the solve runs push-forward
+   * Being a restart is part of `sameMove` and MUST stay there. Phase A of the solve runs push-forward
    * only, so it skips restarts; an Annulment that empties a one-mod item lands on the start state with
    * P=1 exactly as a restart does, and folding those two together would leave phase A with no action at
    * all at that state — an Infinity where a real value belongs, and a different seed for phase B.
@@ -817,9 +755,12 @@ export function createActionSpace(params: ActionSpaceParams): {
    * The reroll is in it too: an Echoes-omened offer shares its plain twin's draw exactly and is worth
    * more, so should the two ever be offered side by side they are different moves.
    */
-  const signatureOf = (action: McAction, dist: Dist, offer: number, reroll: boolean): string =>
-    `${action.currency === 'restart'}|${offer}|${reroll ? 1 : 0}|`
-    + [...dist].map(([k, p]) => `${k}=${p}`).sort().join(';');
+  const sameMove = (a: ActionDef, b: ActionDef): boolean => {
+    if ((a.action.currency === 'restart') !== (b.action.currency === 'restart') || (a.offer ?? 1) !== (b.offer ?? 1)
+      || (a.reroll === undefined) !== (b.reroll === undefined) || a.dist.size !== b.dist.size) return false;
+    for (const [k, p] of a.dist) if (b.dist.get(k) !== p) return false;
+    return true;
+  };
 
   // The one place an action enters the space, so the one place exclusion has to hold. The `*Ok` gates
   // below also consult the policy, but only to avoid building distributions that would be thrown away
@@ -830,7 +771,7 @@ export function createActionSpace(params: ActionSpaceParams): {
   // caller cannot hold one without the other, and `actionsOf` gets a `push` that reads exactly as it
   // did before the fold existed.
   const pusher = (acts: ActionDef[]) => {
-    const seen = new Map<string, number>(); // outcome signature → its slot in `acts`
+    const seen = new Map<number, number[]>(); // the likeliest outcome's chance → the slots in `acts` with exactly that
     return (action: McAction, dist: Dist, offer?: number, reroll?: { readonly cost: number }): void => {
       if (dist.size === 0) return;
       if (!allowsAction(policy, action)) return;
@@ -841,8 +782,10 @@ export function createActionSpace(params: ActionSpaceParams): {
       const def: ActionDef = {
         action, cost, dist, ...(offer === undefined ? {} : { offer }), ...(reroll ? { reroll } : {}),
       };
-      const sig = signatureOf(action, dist, offer ?? 1, reroll !== undefined);
-      const at = seen.get(sig);
+      let likeliest = 0;
+      for (const p of dist.values()) if (p > likeliest) likeliest = p;
+      const near = seen.get(likeliest);
+      const at = near?.find((k) => sameMove(acts[k]!, def));
       // Replace IN PLACE rather than appending, so the survivor keeps the earlier slot and the solver
       // still sees the push order the tie-breaks above rely on.
       if (at !== undefined) {
@@ -852,7 +795,7 @@ export function createActionSpace(params: ActionSpaceParams): {
         else acts[at] = { ...kept, aliases: [action] };
         return;
       }
-      seen.set(sig, acts.length);
+      if (near) near.push(acts.length); else seen.set(likeliest, [acts.length]);
       acts.push(def);
     };
   };
@@ -917,7 +860,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     for (const catalyst of usefulTags(catalysts, list, s.present, s.blocked)) {
       for (const strength of strengths) {
         push({ currency: 'exalt', strength, catalyst },
-          addOutcomes(s, CURRENCY_FLOOR.exalt[strength], undefined, s.rarity, catalysed.get(catalyst)));
+          addOutcomes(s, CURRENCY_FLOOR.exalt[strength], undefined, s.rarity, catalyst));
       }
     }
     for (const constrainTo of [undefined, 'prefix', 'suffix'] as const) {
@@ -993,5 +936,5 @@ export function createActionSpace(params: ActionSpaceParams): {
     return acts;
   };
 
-  return { actionsOf, addOutcomes: (s, floor) => addOutcomes(s, floor, undefined, s.rarity) };
+  return { actionsOf, addOutcomes: (s, floor) => addOutcomes(s, floor, undefined, s.rarity), rolls };
 }

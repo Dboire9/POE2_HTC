@@ -379,26 +379,41 @@ describe('progress reporting', () => {
     expect(seen[seen.length - 1]!.fraction).toBe(1);
   });
 
-  // The phases are weighted because they are nowhere near equal — but WHICH one dominates depends on
-  // the craft, and the old weights were fitted to one of them. A 3-target craft spends ~89% building
-  // actions (VI converges in tens of sweeps); a 5-target craft spends 0.2% there and ~99% in VI, which
-  // never converges. Under the old 0.85 weight that second craft filled 85% of the bar in 54ms and
-  // then crawled for 24 seconds. The assertion is on the ORDERING and the endpoints, plus the one
-  // property that matters — no single phase owns most of the bar — rather than on fitted constants.
-  it('weights the phases without letting any one of them own the bar', () => {
-    const actions = toFraction({ phase: 'actions', done: 100, total: 100 });
-    const compile = toFraction({ phase: 'compile', done: 100, total: 100 });
-    expect(toFraction({ phase: 'actions', done: 0, total: 100 })).toBe(0);
-    expect(actions).toBeGreaterThan(0);
-    expect(compile).toBeGreaterThan(actions);
-    expect(toFraction({ phase: 'solve', done: 1, total: 1 })).toBe(1);
-    // Neither end of the bar may be a cliff: whichever phase turns out to dominate, there is room left.
-    expect(actions).toBeLessThanOrEqual(0.5);
-    expect(compile).toBeLessThanOrEqual(0.6);
+  // The phases are weighted by the time they take, and that depends on how the craft is solved: one that can be started over
+  // is nearly all building, a held item that cannot be is mostly sweeping. One set of weights for both left the bar standing
+  // still for 21 s of a 36 s solve (2026-12-25). The ordering, the endpoints and room at both ends, not the constants.
+  it('weights the phases by how the craft is solved, and leaves neither one a cliff', () => {
+    const built = (['costed', 'swept'] as const).map((how) => {
+      expect(toFraction({ phase: 'actions', done: 0, total: 100 }, how)).toBe(0);
+      expect(toFraction({ phase: 'solve', done: 1, total: 1 }, how)).toBe(1);
+      return toFraction({ phase: 'actions', done: 100, total: 100 }, how);
+    });
+    expect(built[0]).toBeGreaterThan(0.5);
+    expect(built[0]).toBeLessThanOrEqual(0.9);
+    expect(built[1]).toBeLessThan(0.5);
+    expect(built[1]).toBeGreaterThan(0);
+  });
+
+  // The whole bar of a craft with every kind of work in it, against the solver's own steps: smaller crafts, the solve without
+  // bones, a Fracturing Orb's locked items, then each plan costed. The longest jump is what a player sees as standing still.
+  it('moves in small steps through a craft whose items can be locked', () => {
+    const wand = eng.data.bases.get('Wands')!.pools.normal;
+    const seen: SolveProgress[] = [];
+    runSolve({ data: eng.data, prices: { ...loadFrozenPrices(), currency: { ...loadFrozenPrices().currency, fracture: 50 } } }, {
+      kind: 'lab', from: { baseId: 'Wands', level: 82 },
+      targets: [wand.prefixes[0]!, wand.prefixes[1]!, wand.suffixes[0]!].map((modId) => ({ modId, tierDisplay: 2 })),
+      effort: { maxMillis: 60_000, maxNodes: 100, maxSweeps: 100_000, solver: 'policy' },
+    }, (p) => seen.push(p));
+    const shown = seen.map((p) => p.fraction).filter((f, i, all) => f !== all[i - 1]);
+    const steps = shown.map((f, i) => f - (shown[i - 1] ?? 0));
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...steps.slice(0, -1))).toBeLessThan(0.05);
+    expect(steps.at(-1)).toBeLessThan(0.15); // how many rounds of plans it takes is known only once nothing is left to gain
+    expect(new Set(seen.map((p) => p.phase))).toEqual(new Set(['plan', 'withoutBones', 'actions', 'solve']));
   });
 
   it('never divides by zero when a phase has nothing to do', () => {
-    for (const phase of ['actions', 'compile', 'solve'] as const) {
+    for (const phase of ['actions', 'solve'] as const) {
       const f = toFraction({ phase, done: 0, total: 0 } satisfies MarkovProgress);
       expect(Number.isFinite(f)).toBe(true);
     }
@@ -459,7 +474,7 @@ describe('progress reporting', () => {
     }, (p) => seen.push(p));
     const replayed = seen.filter((p) => p.phase === 'replay');
     expect(replayed.length).toBeGreaterThan(10);
-    for (const p of seen.filter((q) => q.phase === 'actions' || q.phase === 'compile' || q.phase === 'solve')) {
+    for (const p of seen.filter((q) => q.phase === 'actions' || q.phase === 'solve')) {
       expect(p.fraction).toBeLessThanOrEqual(0.4);
     }
     expect(replayed[0]!.fraction).toBeLessThan(0.5);

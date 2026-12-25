@@ -4,10 +4,8 @@ import { createCompiler, forEachOutcome, oddsPool } from './markovCompile.ts';
 import { loadShippedPatch } from '../../engine/src/loadPatch.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 import { markovFromItem } from './markovFromItem.ts';
-import { forgeSuffixOf, type StateKey } from './markovState.ts';
+import type { StateKey } from './markovState.ts';
 
-/** Every move handed to the compiler for real, with whether a state it leads to had no number yet. */
-const adds = vi.hoisted(() => [] as { from: StateKey; early: boolean }[]);
 const made = vi.hoisted(() => [] as { result: () => { compiled: { def: object; prob: Float64Array }[][] } }[]);
 vi.mock('./markovCompile.ts', async (original) => {
   const real = await original<typeof import('./markovCompile.ts')>();
@@ -16,14 +14,11 @@ vi.mock('./markovCompile.ts', async (original) => {
     createCompiler: (idx: ReadonlyMap<StateKey, number>) => {
       const c = real.createCompiler(idx);
       made.push(c);
-      return { ...c, add: (i: number, from: StateKey, defs: readonly ActionDef[]) => {
-        for (const d of defs) adds.push({ from, early: [...d.dist.keys()].some((k) => !idx.has(k)) });
-        c.add(i, from, defs);
-      } };
+      return c;
     },
   };
 });
-beforeEach(() => { adds.length = 0; made.length = 0; });
+beforeEach(() => { made.length = 0; });
 
 const key = (name: string): StateKey => name as unknown as StateKey;
 const numbered = (o: Record<string, number>): Map<StateKey, number> => new Map(Object.entries(o).map(([k, i]) => [key(k), i]));
@@ -56,21 +51,30 @@ describe('a move compiled', () => {
     expect(c.result().widestOffer).toBe(2);
   });
 
-  it('waits for a state numbered later, in its own place, and says so when there is none', () => {
-    const grows = numbered({ a: 0 });
-    const c = createCompiler(grows);
-    c.add(0, key('a'), [annul([['late', 1]]), annul([['a', 1]], { cost: 1 })]);
-    c.add(0, key('a'), [annul([['never', 1]], { cost: 3 })]);
-    grows.set(key('late'), 1);
-    expect(c.finish(0, key('a'))).toContain('annul from a leads to never');
-    grows.set(key('never'), 2);
-    expect(c.finish(0, key('a'))).toBeUndefined();
-    expect(c.result().compiled[0]!.map((a) => [a.cost, [...a.to]])).toEqual([[2, [1]], [1, []], [3, [2]]]);
-    expect(c.result().cheapestAction).toBe(1);
+  it('says so when it leads to a state there is none of', () => {
+    const c = createCompiler(idx);
+    expect(c.add(0, key('a'), [annul([['b', 1]], { cost: 1 })])).toBeUndefined();
+    expect(c.add(1, key('b'), [annul([['a', 0.5], ['never', 0.5]])])).toContain('annul from b leads to never');
   });
 });
 
 describe('what is stored once', () => {
+  it('is the same move at the same price, and no other', () => {
+    const exalt = (more: object = {}) => ({ currency: 'exalt', strength: 'base', ...more }) as ActionDef['action'];
+    const moves: Partial<ActionDef>[] = [
+      { action: exalt() }, { action: exalt({ side: 'prefix' }) }, { action: exalt({ side: 'suffix' }) }, { action: exalt(), cost: 3 },
+      { action: exalt(), offer: 3 }, { action: exalt(), offer: 3, reroll: { cost: 1 } }, { action: exalt(), offer: 3, reroll: { cost: 2 } },
+      { action: exalt(), aliases: [exalt({ side: 'prefix' })] }, { action: exalt(), aliases: [exalt({ side: 'suffix' })] },
+    ];
+    const c = createCompiler(numbered({ a: 0, b: 1 }));
+    c.add(0, key('a'), moves.map((m) => annul([['b', 1]], m)));
+    c.add(1, key('b'), moves.map((m) => annul([['a', 1]], structuredClone(m))));
+    const [first, second] = c.result().compiled.map((acts) => acts.map((a) => a.def));
+    expect(new Set(first).size).toBe(moves.length);
+    for (const [k, d] of second!.entries()) expect(d).toBe(first![k]);
+    for (const [k, d] of first!.entries()) expect(d).toEqual({ cost: 2, ...moves[k] });
+  });
+
   it('is the same odds in the same order, and nothing else', () => {
     const share = oddsPool();
     const first = share([0.25, 0.75]);
@@ -93,7 +97,7 @@ describe('a real craft with a Fracturing Orb in play', () => {
   const base = data.bases.get('Amulets')!;
   const target = (id: string) => ({ modId: id, minTierIndex: data.mods.get(id)!.tiers.length - 1 });
 
-  it('holds no outcome table, shares its odds and moves, and makes no move of a forged item wait', () => {
+  it('holds no outcome table, and shares its odds and moves', () => {
     const r = markovFromItem(data, { ...prices, currency: { ...prices.currency, fracture: 50 } },
       { base, level: 82, rarity: 'normal', prefixes: [], suffixes: [] },
       [target(base.pools.normal.prefixes[0]!), target(base.pools.normal.suffixes[0]!)], { restartCost: 0, solver: 'policy' });
@@ -103,10 +107,5 @@ describe('a real craft with a Fracturing Orb in play', () => {
     expect(moves.some((m) => 'dist' in m.def)).toBe(false);
     expect(new Set(moves.map((m) => m.def)).size).toBeLessThan(moves.length / 10);
     expect(new Set(moves.map((m) => m.prob)).size).toBeLessThan(moves.length / 2);
-    // Waiting keeps the table: every move of a forged item once did, and that was 1 GB of the six-modifier Amulet.
-    const forged = adds.filter((a) => forgeSuffixOf(a.from) !== '');
-    expect(forged.length).toBeGreaterThan(100);
-    expect(forged.some((a) => a.early)).toBe(false);
-    expect(adds.some((a) => a.early)).toBe(true); // the Fracturing Orb itself, from a plain item
   });
 });

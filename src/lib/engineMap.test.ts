@@ -5,6 +5,7 @@ import type { EngineMarkovResult } from './engineTypes';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import { runSolve } from './solve';
+import { outcomeOf } from './craftCounts';
 import { stepFor } from './engine';
 import { outcomeWords } from './stateWords';
 import { STARTER_RECIPES, targetsAt } from './starterRecipes';
@@ -203,6 +204,22 @@ describe('mapRoute — a route from a starting item, for the graph', () => {
     expect(out.restartCost).toBe(3);
     expect([out.routes, out.holdings, out.bareCost]).toEqual([undefined, undefined, undefined]);
   });
+});
+
+/** The solver's own limit is not a rule of the game: what it refuses must not be shown, or counted, as impossible. */
+it('a craft with more modifiers than the solver takes says so, from the solver to the counts', () => {
+  const data = loadShippedPatch(SHIPPED_PATCH_DIR);
+  const amulet = data.bases.get('Amulets')!;
+  const targets = [
+    ...amulet.pools.normal.prefixes.slice(0, 10).map((modId) => ({ modId, tierDisplay: 1, slot: 0 })),
+    ...amulet.pools.normal.suffixes.slice(0, 1).map((modId) => ({ modId, tierDisplay: 1, slot: 1 })),
+  ];
+  const res = runSolve({ data, prices: loadFrozenPrices() }, {
+    kind: 'lab', from: { baseId: 'Amulets', level: 82 }, targets,
+  });
+  expect(res.markov).toMatchObject({ feasible: false, tooMany: true });
+  expect(res.markov.reason).toBe('this craft names 11 modifiers, counting every “or” choice, and the solver takes 9 at most — take 2 out to get a cost');
+  expect(outcomeOf(res)).toEqual({ outcome: 'toomany', cost: null });
 });
 
 /** Nobody has published what a catalyst does to the odds, so every plan that plays one says so. */

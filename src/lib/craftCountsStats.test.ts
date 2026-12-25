@@ -16,8 +16,8 @@ const texts = (now: Totals, ready = none, before: Totals | null = null): string[
 
 describe('the figures', () => {
   it('sorts endings into an exact cost, a bound and no answer', () => {
-    const ends = ['solved', 'bound', 'ranout', 'impossible', 'failed', 'cancelled'].map((outcome) => ({ outcome, count: 2 }));
-    expect(splitOf(ends)).toEqual({ exact: 2, bound: 2, none: 8 });
+    const ends = ['solved', 'bound', 'ranout', 'toomany', 'impossible', 'failed', 'cancelled'].map((outcome) => ({ outcome, count: 2 }));
+    expect(splitOf(ends)).toEqual({ exact: 2, bound: 2, none: 10 });
   });
 
   it('counts a craft once for a name it holds twice', () => {
@@ -101,9 +101,9 @@ describe('what stands out', () => {
   });
 
   it('puts what to fix before what to know', () => {
-    const f = findingsOf(totals([craft('Rings', 'solved', 60), craft('Bows', 'impossible', 20), craft('Belts', 'cancelled', 20)]), none, null, '');
+    const f = findingsOf(totals([craft('Rings', 'solved', 60), craft('Bows', 'impossible', 20), craft('Belts', 'cancelled', 20), craft('Boots', 'toomany', 25)]), none, null, '');
     const kinds = f.map((x) => x.fix === true);
     expect(kinds).toEqual([...kinds].sort((a, b) => Number(b) - Number(a)));
-    expect(f.map((x) => x.text)).toEqual(expect.arrayContaining(['20% ask for something that can’t be made.', '20% are cancelled before the answer.']));
+    expect(f.map((x) => x.text)).toEqual(expect.arrayContaining(['16% ask for something that can’t be made.', '16% are cancelled before the answer.', '20% name more modifiers than the solver takes.']));
   });
 });

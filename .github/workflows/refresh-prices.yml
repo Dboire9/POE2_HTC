@@ -54,9 +54,9 @@ on:
     # default branch, which is what the PR targets. GitHub may start a scheduled run some minutes
     # late under load, which only matters to the 1-hour new-league hold by making it one run longer.
     #
-    # It still costs poe.ninja almost nothing: one run is EIGHT requests (/leagues, then the Currency,
-    # Abyss, Forgemarks, Essences, Verisium, Runes and Ritual overviews), from one runner, with a descriptive
-    # User-Agent — 192 a day now, from one machine. Their stated ask — quoted in prices.mjs's header —
+    # It still costs poe.ninja almost nothing: one run is NINE requests (/leagues, then the Currency,
+    # Abyss, Breach, Forgemarks, Essences, Verisium, Runes and Ritual overviews), from one runner, with a descriptive
+    # User-Agent — 216 a day now, from one machine. Their stated ask — quoted in prices.mjs's header —
     # is that clients not call the endpoints from end-user machines; the committed-snapshot design
     # already honours that, and a thousand players still generate zero requests.
     #

@@ -41,7 +41,7 @@ import type { McAction } from './markovActions.ts';
 import type { PolicyEdge, PolicyNode, RouteTable } from './markovRoute.ts';
 import type { Holding } from './markovStarts.ts';
 import type { ReplayOptions, ReplayReport } from './markovReplay.ts';
-import type { Answer } from './markovProblem.ts';
+import type { Answer, Why } from './markovProblem.ts';
 import { resolveProblem } from './markovProblem.ts';
 import { buildLattice } from './markovLattice.ts';
 import { solveLattice } from './markovSolve.ts';
@@ -69,6 +69,8 @@ export interface MarkovResult {
    * about the target itself, and trying harder changes nothing.
    */
   readonly stoppedEarly?: true;
+  /** Set when there is no number because the craft names more modifiers than the solver takes — its limit, not the game's. */
+  readonly tooMany?: true;
   /**
    * Whether a Desecration was in the model, and why. `required`: the craft needs a bone — a desecrated
    * target, or a carved mod already on the item. `optional`: only a priced bone put it there, so the same
@@ -403,11 +405,11 @@ export function markovFromItem(
   // Said on every answer, a failure's too, so a caller can tell a craft that could be planned without
   // bones from one that needs them.
   const bones = boneRole(data, rawPrices, start, targets, opts.policy);
-  const fail = (reason: string, why: { stoppedEarly?: true } = {}): MarkovResult => ({
+  const fail = (reason: string, why: Why = {}): MarkovResult => ({
     expectedCost: Infinity, feasible: false, converged: true, bound: 'exact',
     reason, nodes: [], edges: [], policy: new Map(), ...why, ...(bones ? { bones } : {}),
   });
-  const refuse = (reason: string, why: { stoppedEarly?: true } = {}): Answer => ({ answer: fail(reason, why) });
+  const refuse = (reason: string, why: Why = {}): Answer => ({ answer: fail(reason, why) });
 
   // Four phases, each reading the last one's output (the header has the map). Any of them may answer
   // outright — a refusal by name, or an item that is already finished.

@@ -96,6 +96,15 @@ describe('family siblings — a different mod of the target’s family blocks it
     expect(Math.abs(rp.meanCost - r.expectedCost)).toBeLessThan(3 * rp.stdErr);
   });
 
+  it('past nine positions it refuses, and says the limit is the solver’s', () => {
+    const families = Array.from({ length: 8 }, (_, i) => `F${i}`);
+    const { data, base } = synthetic([fam('T', 'prefix', families, 1)], [...families.map((f, i) => fam(`U${i}`, 'suffix', [f], 1)), fam('B', 'suffix', ['G'], 1)]);
+    const r = markovFromItem(data, orbs, whiteItem(base, 100), [{ modId: 'T' }, { modId: 'B' }], { restartCost: 0.5 });
+    expect(r).toMatchObject({ feasible: false, tooMany: true });
+    expect(r.stoppedEarly).toBeUndefined(); // trying longer changes nothing
+    expect(r.reason).toMatch(/also roll 8 other modifiers that can block the ones you want, and the solver takes 9 in all/);
+  });
+
   it('an item already holding a sibling starts with the target BLOCKED, not with junk', () => {
     const { data, base } = synthetic([fam('T', 'prefix', ['F'], 1), fam('S', 'prefix', ['F'], 2)], [fam('B', 'suffix', ['G'], 1)]);
     const held: ItemState = { base, level: 100, rarity: 'rare', prefixes: [{ modId: 'S', tierName: 'S1' }], suffixes: [] };

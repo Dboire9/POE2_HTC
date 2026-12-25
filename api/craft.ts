@@ -23,7 +23,7 @@
  */
 
 export const TABS = ['plan', 'item', 'tablets'] as const;
-export const OUTCOMES = ['solved', 'bound', 'ranout', 'impossible', 'failed', 'cancelled'] as const;
+export const OUTCOMES = ['solved', 'bound', 'ranout', 'toomany', 'impossible', 'failed', 'cancelled'] as const;
 export const COSTS = ['none', 'under 1', '1 to 10', '10 to 100', '100 to 1k', '1k to 10k', '10k to 100k', 'over 100k'] as const;
 export const TIMES = ['under 1 s', '1 to 5 s', '5 to 30 s', '30 s to 2 min', 'over 2 min'] as const;
 

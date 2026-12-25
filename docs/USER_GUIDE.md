@@ -194,7 +194,7 @@ Each row then has:
 |---|---|
 | **Already fractured on my base** | The base has this modifier locked on. It is never removed or rerolled, and the plan starts from a Rare. Tick every one your base has: a Fracturing Orb locks one modifier, a [Forgemark](#forgemarks) reveal can lock several |
 | **Must have (for the budget)** | Shown once you type a Budget. The budget search never swaps or drops it |
-| **Or another modifier…** | Adds an alternative: the place counts as filled by whichever one lands. It can cut the cost by a lot |
+| **Or another modifier…** | Adds an alternative: the place counts as filled by whichever one lands. It can cut the cost by a lot. The average cost takes 9 modifiers at most, alternatives included |
 
 **Any prefix will do / Any suffix will do** is the last line of each list. It is a place on the finished item
 whose content you do not care about: the craft is done with *anything* in it, and equally with *nothing* in it

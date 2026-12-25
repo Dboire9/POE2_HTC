@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseNote, parseUses } from '../../api/craft';
+import { OUTCOMES, parseNote, parseUses } from '../../api/craft';
 import {
-  COUNTING_STORAGE_KEY, countCraft, countUse, forgetCounting, getCounting, newVisit, outcomeOf, setCounting,
+  COUNTING_STORAGE_KEY, countCraft, countUse, forgetCounting, getCounting, newVisit, outcomeOf, setCounting, type CraftOutcome,
 } from './craftCounts';
 import type { SolveRequest, SolveResult } from './solve';
 
@@ -125,7 +125,13 @@ describe('how a craft ended', () => {
     expect(outcomeOf(lab({}))).toEqual({ outcome: 'solved', cost: 50 });
     expect(outcomeOf(lab({ bound: 'upper' }))).toEqual({ outcome: 'bound', cost: 50 });
     expect(outcomeOf(lab({ feasible: false, stoppedEarly: true, expectedCost: Infinity }))).toEqual({ outcome: 'ranout', cost: null });
+    expect(outcomeOf(lab({ feasible: false, tooMany: true, expectedCost: Infinity }))).toEqual({ outcome: 'toomany', cost: null });
     expect(outcomeOf(lab({ feasible: false, expectedCost: Infinity }))).toEqual({ outcome: 'impossible', cost: null });
+  });
+
+  it('uses only endings the server takes: it drops a note with any other', () => {
+    const all: Record<CraftOutcome, true> = { solved: true, bound: true, ranout: true, toomany: true, impossible: true, failed: true, cancelled: true };
+    expect(Object.keys(all).sort()).toEqual([...OUTCOMES].sort());
   });
 
   it('gives no cost where the numbers are not prices', () => {

@@ -42,7 +42,7 @@ import { BONE_KEYS, boneRole } from './markovFromItem.ts';
 import type { CompiledAction, McLattice } from './markovLattice.ts';
 import { buildLattice } from './markovLattice.ts';
 import { offerValuer, type OfferValuer } from './markovOffer.ts';
-import type { McProblem } from './markovProblem.ts';
+import type { McProblem, Why } from './markovProblem.ts';
 import { resolveProblem } from './markovProblem.ts';
 import { planTable, tableFrame } from './markovReadout.ts';
 import type { ReplayOptions, ReplayReport } from './markovReplay.ts';
@@ -305,7 +305,7 @@ export function bestValues(
   onProgress?: MarkovOptions['onProgress'],
 ): { readonly V: Float64Array; readonly bound: 'exact' | 'lower' | 'upper'; readonly reused: boolean } | { readonly refused: string } {
   if (best && sameLattice(best.routes, craft.lattice)) return { V: best.routes.value, bound: best.bound, reused: true };
-  const refuse = (reason: string, why: { stoppedEarly?: true } = {}): { answer: MarkovResult } => ({
+  const refuse = (reason: string, why: Why = {}): { answer: MarkovResult } => ({
     answer: { expectedCost: Infinity, feasible: false, converged: true, bound: 'exact', reason, ...why, nodes: [], edges: [], policy: new Map() },
   });
   const { onProgress: _built, ...opts } = craft.opts;

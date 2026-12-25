@@ -1434,7 +1434,9 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   vanishing**, with a one-click **Compute again at {`nextEffort(ranAt)`}** — stepped from the effort the
   solve RAN at, not the dropdown, and passed into `compute(effortId)` rather than read from its closure.
   A solve that ran out of clock or sweeps before it had any number carries `stoppedEarly`, so the panel
-  never string-matches `reason`; every other failure is about the target, and the panel stays silent.
+  never string-matches `reason`. One refused for naming more modifiers than the solver takes (`MAX_CANDIDATES`) carries `tooMany`
+  (2026-12-25): the craft counts filed it under "Can't be made", which was false of 2 of the first 3. Every other failure is about
+  the target, and the panel stays silent.
   The case is common: three T1 prefixes on a Wand returns `bound: 'lower'` at Standard. Raising effort
   IS the fix — that craft needs **~2.3M value-iteration sweeps and ~262 s**, inside Exhaustive's
   20M/900s cap and far outside Standard's 100k. And the floor is not a usable estimate: **5.08e6

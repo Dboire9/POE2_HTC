@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   where it pays: mostly on expensive crafts with one very rare modifier. The caster Amulet among the ready crafts fell from 22,269 to 19,942 ex; the other
   fourteen did not change, since the orb itself costs about 840 ex. To plan without it, tick it under *Currency I don't have*.
 
+### Changed
+
+- **A craft with too many modifiers says what to do.** The average cost takes 9 at most, counting every "or" choice. Past that the page now
+  says how many you picked and how many to take out, instead of "target names more than 9 candidate mods".
+
 ## [1.6.0] - 2026-12-25
 
 All eight Precursor Tablets, an Essence rule put right, and trade searches that ask for the right modifier.

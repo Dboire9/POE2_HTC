@@ -475,6 +475,8 @@ export interface EngineMarkovResult {
   /** Set when there is no number because the solve ran out of clock or sweeps — the one failure a
    *  higher Search effort can fix. See MarkovResult.stoppedEarly. */
   readonly stoppedEarly?: true;
+  /** Set when there is no number because the craft names more modifiers than the solver takes. See MarkovResult.tooMany. */
+  readonly tooMany?: true;
   /** The cost is the best plan WITHOUT Desecration's, given because the solve with it ran out: a ceiling
    *  (`bound: 'upper'`), since bones can only make the craft cheaper. See MarkovResult.withoutBones. */
   readonly withoutBones?: true;

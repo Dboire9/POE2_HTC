@@ -30,7 +30,9 @@ import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
 /** A phase that answers outright: a refusal, or an item that is already finished. */
 export interface Answer { readonly answer: MarkovResult }
 /** A refusal, carrying what every answer carries (`bones`) — built by the caller. */
-export type Refuse = (reason: string, why?: { stoppedEarly?: true }) => Answer;
+export type Refuse = (reason: string, why?: Why) => Answer;
+/** What kind of refusal it is, when it is not the target that is wrong — see the same names in `MarkovResult`. */
+export interface Why { readonly stoppedEarly?: true; readonly tooMany?: true }
 const answered = (answer: MarkovResult): Answer => ({ answer });
 
 /**
@@ -206,7 +208,8 @@ export function resolveProblem(
   cands.push(...fitted.cands);
   if (cands.length === 0) return fail('no target mods');
   if (cands.length > MAX_CANDIDATES) {
-    return fail(`target names more than ${MAX_CANDIDATES} candidate mods`);
+    return fail(`this craft names ${cands.length} modifiers, counting every “or” choice, and the solver takes `
+      + `${MAX_CANDIDATES} at most — take ${cands.length - MAX_CANDIDATES} out to get a cost`, { tooMany: true });
   }
 
   /*
@@ -237,8 +240,8 @@ export function resolveProblem(
   const list = siblings.list;
   const n = list.length;
   if (n > MAX_CANDIDATES) {
-    return fail(`these targets share a family with ${n - merged.targets.length} other mods this base can roll, `
-      + `which puts the model past the ${MAX_CANDIDATES} it can afford — drop a target and try again`);
+    return fail(`this base can also roll ${n - merged.targets.length} other modifiers that can block the ones you `
+      + `want, and the solver takes ${MAX_CANDIDATES} in all, those included — take one of yours out to get a cost`, { tooMany: true });
   }
   const slotMasks = slotMasksOf(slots);
   const idsOf = (t: McTarget): string[] => t.mods.map((m) => m.mod.id);

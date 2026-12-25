@@ -24,7 +24,7 @@ export interface CountAs {
   readonly ready?: boolean;
 }
 
-export type CraftOutcome = 'solved' | 'bound' | 'ranout' | 'impossible' | 'failed' | 'cancelled';
+export type CraftOutcome = 'solved' | 'bound' | 'ranout' | 'toomany' | 'impossible' | 'failed' | 'cancelled';
 
 /** The ranges, lowest first: `[below, name]`. The server takes these names only; a test pins the two together. */
 export const COST_RANGES = [
@@ -42,6 +42,7 @@ export function outcomeOf(res: SolveResult): { readonly outcome: CraftOutcome; r
   if (res.kind === 'method') return { outcome: 'solved', cost: null };
   const m = res.markov;
   if (m.stoppedEarly) return { outcome: 'ranout', cost: null };
+  if (m.tooMany) return { outcome: 'toomany', cost: null };
   if (!m.applicable || !m.feasible || !Number.isFinite(m.expectedCost)) return { outcome: 'impossible', cost: null };
   // On the found sheet a cost is a scarcity weight, not exalts.
   const found = res.kind === 'lab' && res.basis?.found === true;

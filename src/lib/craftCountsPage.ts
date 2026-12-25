@@ -22,6 +22,7 @@ export type Days = Readonly<Record<string, DayTotals>>;
 const TAB_WORDS: Readonly<Record<string, string>> = { plan: 'Plan from scratch', item: 'I have an item', tablets: 'Tablets' };
 const OUTCOME_WORDS: Readonly<Record<string, string>> = {
   solved: 'Exact cost', bound: 'Only “at least” or “at most”', ranout: 'Stopped before an answer',
+  toomany: 'More modifiers than the solver takes',
   impossible: 'Can’t be made', failed: 'An error', cancelled: 'Cancelled by the player',
 };
 const COST_WORDS: Readonly<Record<string, string>> = { none: 'No cost shown' };

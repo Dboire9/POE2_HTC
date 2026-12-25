@@ -129,7 +129,10 @@ export function findingsOf(now: Totals, ready: Totals, before: Totals | null, be
     out.push({ fix: true, text: `${w.name}: ${pct(w.k, w.n)} take over 5 seconds.`, why: `${num(w.k)} of ${num(w.n)}, against ${pct(countOf(now.runs.filter(isSlow)), countOf(now.runs))} over all bases` });
   }
   const ended = (o: string): number => countOf(now.ends.filter((e) => e.outcome === o));
-  const [cannot, left] = [ended('impossible'), ended('cancelled')];
+  const [cannot, left, many] = [ended('impossible'), ended('cancelled'), ended('toomany')];
+  if (many / now.crafts >= 0.05) {
+    out.push({ fix: true, text: `${pct(many, now.crafts)} name more modifiers than the solver takes.`, why: `${num(many)} of ${num(now.crafts)}, counting every “or” choice` });
+  }
   if (cannot / now.crafts >= 0.05) {
     const [most] = tally(now.wanted.filter((c) => c.outcome === 'impossible'), (c) => [`${baseWords(c.base)}, ${craftWords(c)}`]);
     out.push({ fix: true, text: `${pct(cannot, now.crafts)} ask for something that can’t be made.`, why: `${num(cannot)} of ${num(now.crafts)}${most ? `; most often ${most[0]}` : ''}` });

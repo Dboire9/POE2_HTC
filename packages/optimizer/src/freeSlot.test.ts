@@ -246,7 +246,9 @@ describe('a free slot on real data — the Sceptre this was built for', () => {
     const asAlternatives = markovFromItem(real, realPrices, white,
       [...five, ...rest.map((id) => ({ modId: id, slot: 9 }))], { solver: 'policy', restartCost: 0 });
     expect(asAlternatives.feasible).toBe(false);
-    expect(asAlternatives.reason).toMatch(/more than 9 candidate mods/);
+    expect(asAlternatives.reason).toMatch(/names 17 modifiers, counting every “or” choice, and the solver takes 9 at most — take 8 out/);
+    // The solver's limit, not the game's: the counts and the page must not call this one impossible.
+    expect(asAlternatives.tooMany).toBe(true);
   });
 
   /**

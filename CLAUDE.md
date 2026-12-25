@@ -51,7 +51,7 @@ code is two functions: `api/feedback.ts`, and `api/craft.ts` (counts which craft
 - `npm run dev` · `npm run build` (the static site, into `dist/`) · `npm run preview`
 - `npm run update-data` (game data, via `tools/refresh/run.sh`) · `npm run update-prices` (poe.ninja)
 - `npm run test:engine` / `npm run test:optimizer` — scoped test runs.
-- `npm run craft-counts` — which crafts players looked for, the last 7 days (asks once for the store's address and read-only key, then keeps them in the desktop's keyring).
+- `npm run craft-counts` — which crafts players looked for, the last 7 days and today so far (asks once for the store's address and read-only key, then keeps them in the desktop's keyring).
 - `npm run random-crafts -- --seed 20261224 --count 60` — random crafts solved, played out and compared; `--only 17`
   runs one again. `random-crafts.yml` does 300 every night.
 

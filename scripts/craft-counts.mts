@@ -1,8 +1,8 @@
 // Which crafts players looked for: reads the totals `/api/craft` kept, prints the lists and saves a copy.
 //
-//   npm run craft-counts                 # the last 7 full days, the real site
+//   npm run craft-counts                 # the last 7 days and today so far, the real site
 //   npm run craft-counts -- --days 30
-//   npm run craft-counts -- --beta       # today included, beta's own totals
+//   npm run craft-counts -- --beta       # beta's own totals
 //   npm run craft-counts -- --forget     # take the two values out of the keyring
 //
 // It asks for two values from Vercel (Settings > Environment Variables): KV_REST_API_URL and
@@ -11,7 +11,7 @@
 // not asked for again; never in a file. Without `secret-tool` (Debian: libsecret-tools) they are asked for every time.
 // Set in the environment under the same names, they come from there and are not kept.
 //
-// The copy goes to ~/.local/share/poe2htc/, outside the project, whose repository is public. It is the only one
+// The copy, of full days only, goes to ~/.local/share/poe2htc/, outside the project, whose repository is public. It is the only one
 // left once the store drops a day (90 days).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -64,9 +64,9 @@ const url = (await ask(NAMES[0])).replace(/\/+$/, '');
 const token = await ask(NAMES[1]);
 if (!url.startsWith('https://') || token === '') { console.error('Both values are needed, and the address starts with https://'); process.exit(1); }
 
-// Full days for the site; beta is for trying things out, so today is what one wants to see.
-const first = beta ? 0 : 1;
-const dates = Array.from({ length: days }, (_, i) => new Date(Date.now() - (i + first) * 86_400_000).toISOString().slice(0, 10)).reverse();
+// Days are UTC, as the store keeps them. Today is counted up to now.
+const dates = Array.from({ length: days + 1 }, (_, i) => new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10)).reverse();
+const today = dates[days]!;
 const res = await fetch(`${url}/pipeline`, {
   method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   body: JSON.stringify(dates.map((d) => ['HGETALL', `crafts:${beta ? 'beta' : 'site'}:${d}`])),
@@ -85,15 +85,17 @@ const byDay: Record<string, DayTotals> = Object.fromEntries(dates.map((d, i) => 
   return [d, Object.fromEntries(flat.flatMap((f, j) => (j % 2 === 0 ? [[f, Number(flat[j + 1])] as const] : [])))];
 }));
 
-const r = reportOf(loadShippedPatch(SHIPPED_PATCH_DIR), addDays(Object.values(byDay)));
+const patch = loadShippedPatch(SHIPPED_PATCH_DIR);
+const r = reportOf(patch, addDays(Object.values(byDay)));
 const show = (title: string, rows: readonly Row[], most = 15): void => {
   if (rows.length === 0) return;
   console.log(`\n${title}`);
   for (const x of rows.slice(0, most)) console.log(`${String(x.count).padStart(7)}  ${x.name}`);
   if (rows.length > most) console.log(`         and ${rows.length - most} more`);
 };
-console.log(`\n${beta ? 'Beta' : 'poe2htc.com'}, ${dates[0]} to ${dates[dates.length - 1]}: ${r.crafts} crafts`
+console.log(`\n${beta ? 'Beta' : 'poe2htc.com'}, ${dates[0]} to ${today}, today so far: ${r.crafts} crafts`
   + ` (${r.ready} ready-made ones apart, ${r.unknown} counts left out as unknown)`);
+console.log(`Today: ${reportOf(patch, byDay[today] ?? {}).crafts} crafts`);
 show('By tab', r.tabs);
 show('How they ended', r.outcomes);
 show('Time taken', r.times);
@@ -105,6 +107,6 @@ show('Without an exact answer', r.trouble, 25);
 
 const dir = join(homedir(), '.local', 'share', 'poe2htc');
 mkdirSync(dir, { recursive: true });
-const file = join(dir, `crafts-${beta ? 'beta-' : ''}${dates[0]}-to-${dates[dates.length - 1]}.json`);
-writeFileSync(file, `${JSON.stringify(byDay, null, 1)}\n`);
+const file = join(dir, `crafts-${beta ? 'beta-' : ''}${dates[0]}-to-${dates[days - 1]}.json`);
+writeFileSync(file, `${JSON.stringify(Object.fromEntries(Object.entries(byDay).filter(([d]) => d !== today)), null, 1)}\n`);
 console.log(`\nSaved: ${file}`);

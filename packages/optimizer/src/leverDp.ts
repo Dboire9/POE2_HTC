@@ -82,7 +82,7 @@ export const MAX_FRONTIER = 256;
  * before the DP starts rather than being carried through it. On the live sheet this routinely collapses
  * six options to one, wherever a higher ilvl floor both costs more and lands the target less often.
  */
-function usable(options: readonly StepLever[]): StepLever[] {
+export function usable(options: readonly StepLever[]): StepLever[] {
   return options.filter((a, i) => !options.some((b, j) =>
     j !== i && b.prob >= a.prob && b.cost <= a.cost && (b.prob > a.prob || b.cost < a.cost || j < i)));
 }
@@ -109,9 +109,9 @@ interface Node {
  * more" is the property worth being able to state, and a second tolerance to keep in step with the
  * first is a liability rather than a saving.
  */
-function prune(nodes: Node[]): Node[] {
+export function prune<N extends { readonly t: number; readonly e: number }>(nodes: N[]): N[] {
   nodes.sort((a, b) => a.e - b.e || b.t - a.t);
-  const out: Node[] = [];
+  const out: N[] = [];
   let best = -Infinity;
   for (const n of nodes) {
     if (n.t > best) {
@@ -123,9 +123,9 @@ function prune(nodes: Node[]): Node[] {
 }
 
 /** Thin an over-long frontier, keeping both ends and an even spread between them. */
-function thin(nodes: Node[], keep: number): Node[] {
+export function thin<N>(nodes: N[], keep: number): N[] {
   if (keep <= 1) return nodes.slice(0, 1); // cheapest survives; there is no spread to keep
-  const out: Node[] = [];
+  const out: N[] = [];
   for (let i = 0; i < keep; i++) out.push(nodes[Math.round((i * (nodes.length - 1)) / (keep - 1))]!);
   return [...new Set(out)];
 }
@@ -237,7 +237,7 @@ function narrowInPlace(rows: LeverCandidate[]): void {
 /**
  * Run the lever DP over a list of skeletons and keep what could still reach the frontier.
  *
- * The shape both planners share: enumerate sequence SKELETONS (which mods, in which order, by which
+ * The from-white planner's shape (a held item's routes are searched by item instead, routeStates.ts): enumerate sequence SKELETONS (which mods, in which order, by which
  * currency), then let this decide every step's orb strength and omen. Splitting it that way is what
  * turned a `K! x Π|strengths| x 2^omens` product into a sum — the skeletons are still enumerated, but
  * the levers on them are not.

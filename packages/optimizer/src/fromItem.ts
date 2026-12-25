@@ -7,14 +7,14 @@
 // open slot), the add-half of a Chaos, a Desecration (a desecrated mod, via its boss omen), or a Perfect
 // Essence (which removes one random mod as it adds — a junk mod, or a THROWAWAY rolled right before it
 // for exactly that), or a Forgemark (marks junk and aims each reveal at a missing target, which lands
-// fractured — `forgemarkChoices`), or — for the last mod of a side whose other slots are fractured — a bone
+// fractured), or — for the last mod of a side whose other slots are fractured — a bone
 // that replaces what sits there (`loopUnits.ts`). A MAGIC start is handled by opening with a Regal
 // Orb, which converts to Rare while adding one mod — without that, the commonest starting point in the
 // game (a magic base you are part-way through) had no planner at all. Everything runs at base orb
 // strength; tier targets are honoured and per-exalt /
 // per-perfect-essence side omens are explored.
 
-import type { AffixType, ForgemarkMaterial, ItemState, PatchData } from '../../engine/src/types.ts';
+import type { ItemState, PatchData } from '../../engine/src/types.ts';
 import { FORGEMARK_MAX_LEVEL } from '../../engine/src/types.ts';
 import type { PlanStep } from '../../engine/src/plan.ts';
 import { evaluatePlanFrom } from '../../engine/src/plan.ts';
@@ -23,13 +23,13 @@ import { bossOmenAllowed, desecrationOmenForMod, forgemarkMaterialFor, isEssence
 import { limitsOf } from '../../engine/src/item.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { planExpectedCost, pricesForBase, stepAvailable } from './cost.ts';
-import { combinations, permutations } from './combinatorics.ts';
+import { combinations } from './combinatorics.ts';
 import type { Spare } from './slots.ts';
 import { NO_SPARE, expandSlots, itemLegalCombinations } from './slots.ts';
 import type { OptimizeParetoOptions, ParetoPlan, ParetoResult, TierTarget } from './optimize.ts';
 import { mergeParetoRuns, paretoFrontier } from './optimize.ts';
-import { searchSkeletons } from './leverDp.ts';
-import { withGreaterExaltations } from './doubleExalt.ts';
+import type { RouteOpener, RouteTask } from './routeStates.ts';
+import { searchRoutes } from './routeStates.ts';
 import { loopChoices } from './loopUnits.ts';
 import { removerSides } from './removerPick.ts';
 
@@ -97,133 +97,10 @@ function validateFromItemTarget(
 }
 
 /**
- * Base transform ops (Chaos/Annul/Exalt) for rollable junk↔missing, NOT yet order-permuted: for each
- * count `c` of Chaos swaps (0…min), pick which junk/missing pair up (and their bijection), Annul the
- * leftover junk, Exalt the leftover missing.
- */
-function baseTransforms(
-  junk: readonly string[], missing: readonly string[], tierOf: Map<string, number>,
-): PlanStep[][] {
-  const out: PlanStep[][] = [];
-  const maxC = Math.min(junk.length, missing.length);
-  for (let c = 0; c <= maxC; c++) {
-    for (const jc of combinations(junk, c)) {
-      const restJunk = junk.filter((x) => !jc.includes(x));
-      for (const mc of combinations(missing, c)) {
-        const restMissing = missing.filter((x) => !mc.includes(x));
-        for (const mPerm of permutations(mc)) { // bijection: jc[i] ↔ mPerm[i]
-          const ops: PlanStep[] = [];
-          for (let i = 0; i < c; i++) {
-            ops.push({ currency: 'chaos', remove: jc[i]!, add: mPerm[i]!, minTierIndex: tierOf.get(mPerm[i]!) ?? 0 });
-          }
-          for (const j of restJunk) ops.push({ currency: 'annul', remove: j });
-          for (const y of restMissing) ops.push({ currency: 'exalt', add: y, minTierIndex: tierOf.get(y) ?? 0 });
-          out.push(ops);
-        }
-      }
-    }
-  }
-  return out;
-}
-
-/**
- * Build the transform op-sequences from junk + missing (split into rollable, perfect-essence, and
- * desecrated mods), enumerating every ORDER. A PERFECT-ESSENCE target can only be added by a Perfect
- * Essence, which removes one uniformly-random mod as it adds — so each perfect target is paired with a
- * victim for it to eat: a distinct junk mod, or a THROWAWAY rolled for it (see `victimChoices`); its
- * step scores the odds the random removal hits that victim. A DESECRATED
- * target is added by a Desecration with the boss omen matching its tag (P = 1/N over that boss's slot
- * pool); it needs an open slot but removes nothing, so it's a standalone add like an exalt. The remaining
- * junk + rollable-missing go through the ordinary Chaos/Annul/Exalt transforms. Illegal orders (e.g. an
- * add onto a full side) score 0 and drop.
- */
-function transformSequences(
-  data: PatchData, junk: readonly string[], missingRollable: readonly string[], missingPerfect: readonly string[],
-  missingDesecrated: readonly string[], tierOf: Map<string, number>,
-  /** False on armour, where a Desecration can't be boss-targeted at all — see `bossOmenAllowed`. */
-  bossOk: boolean,
-  /** Junk a Forgemark may mark (`forgemarkMarkable`); empty where no Forgemark is in play. */
-  markable: readonly string[] = [],
-  /** The base's Forgemark material, carried on each step to name it. */
-  material?: ForgemarkMaterial,
-  /** Units already decided (a loop unit, loopUnits.ts), ordered among the rest. */
-  fixedUnits: readonly PlanStep[][] = [],
-): PlanStep[][] {
-  const out: PlanStep[][] = [];
-  // Each desecrated target is a Desecration constrained to its boss — except on armour, where the
-  // boss omens don't apply and the draw spans the base's whole desecrated pool instead.
-  const desecrateOps: PlanStep[] = missingDesecrated.map((add): PlanStep => {
-    const omen = bossOk ? desecrationOmenForMod(resolveMod(data, add)) : undefined;
-    return omen ? { currency: 'desecrate', add, boss: omen } : { currency: 'desecrate', add };
-  });
-  // Each perfect target consumes one victim, eaten by its essence. A throwaway and the essence that
-  // eats it travel as ONE unit through the orderings, because a throwaway lives exactly one step
-  // (`Throwaway`, types.ts); every other op is a unit of one, so with no perfect target this permutes
-  // exactly the list it always did.
-  for (const victims of victimChoices(junk, missingPerfect.length)) {
-    const perfectUnits: PlanStep[][] = missingPerfect.map((add, i): PlanStep[] => {
-      const victim = victims[i]!;
-      if (typeof victim === 'string') return [{ currency: 'perfect-essence', add, remove: victim }];
-      const throwaway = { id: `throwaway:${i}`, side: victim.side, for: add };
-      return [
-        { currency: 'throwaway', orb: 'exalt', throwaway },
-        { currency: 'perfect-essence', add, remove: throwaway.id },
-      ];
-    });
-    const restJunk = junk.filter((j) => !victims.includes(j));
-    for (const forge of forgemarkChoices(restJunk.filter((j) => markable.includes(j)), missingRollable, tierOf, material)) {
-      const leftJunk = forge ? restJunk.filter((j) => !forge.marks.includes(j)) : restJunk;
-      const aimed = forge ? new Set(forge.adds.map((t) => t.modId)) : undefined;
-      const leftMissing = aimed ? missingRollable.filter((m) => !aimed.has(m)) : missingRollable;
-      const forgeUnits = forge ? [[forge]] : [];
-      for (const baseOps of baseTransforms(leftJunk, leftMissing, tierOf)) {
-        const units = [...perfectUnits, ...forgeUnits, ...fixedUnits,
-          ...desecrateOps.map((op) => [op]), ...baseOps.map((op) => [op])];
-        for (const order of permutations(units)) out.push(order.flat());
-      }
-    }
-  }
-  return out;
-}
-
-/**
- * Most marks one Forgemark step of a route spends. A pruning, as `FORGEMARK_MAX_MARKS` is for the true
- * cost: each extra mark multiplies the orderings, and a route that must land two named mods on one reveal
- * is rarely the cheap end of a frontier. Measured in docs/validation.md (2026-12-20).
- */
-export const FORGEMARK_ROUTE_MAX_MARKS = 2;
-
-/**
- * Every Forgemark step a route may spend, plus `undefined` for none (listed first, so a craft with no
- * Forgemark in play enumerates exactly the sequences it always did).
- *
- * A step marks `k` junk mods and aims every one of the `k` reveals at a missing target — as many aims as
- * marks, so what the step lands is exactly what the route names: a reveal that misses leaves FRACTURED
- * junk, which no later step can remove, so a route can only count on a reveal that hits. Only junk is
- * marked: a present target is never marked (the v1 pruning, engineering-notes "Forgemarks").
- */
-function forgemarkChoices(
-  markable: readonly string[], missingRollable: readonly string[], tierOf: Map<string, number>,
-  material: ForgemarkMaterial | undefined,
-): (Extract<PlanStep, { currency: 'forgemark' }> | undefined)[] {
-  const out: (Extract<PlanStep, { currency: 'forgemark' }> | undefined)[] = [undefined];
-  const most = Math.min(FORGEMARK_ROUTE_MAX_MARKS, markable.length, missingRollable.length);
-  for (let k = 1; k <= most; k++) {
-    for (const marks of combinations(markable, k)) {
-      for (const aims of combinations(missingRollable, k)) {
-        const adds = aims.map((modId) => ({ modId, minTierIndex: tierOf.get(modId) ?? 0 }));
-        out.push({ currency: 'forgemark', marks, adds, ...(material ? { material } : {}) });
-      }
-    }
-  }
-  return out;
-}
-
-/**
  * The junk on `start` a Forgemark step could mark, or nothing when no Forgemark is in play: the base takes
  * none, no grade is priced or allowed, or the item already holds a fractured mod (poe2db: never
  * Forgemarked again). A desecrated mod is markable like the rest (the maintainer, 2026-12-24). Gating here keeps
- * every craft without Forgemarks on the very sequence list it had before them; `forgemarkProbability`
+ * every craft without Forgemarks on the very routes it had before them; `forgemarkProbability`
  * still refuses whatever slips through (a basic Forgemark above its item level, a Magic item).
  */
 function forgemarkMarkable(
@@ -235,34 +112,9 @@ function forgemarkMarkable(
   const priced = (['base', 'greater', 'perfect'] as const).some((tier) => start.level <= FORGEMARK_MAX_LEVEL[tier]
     && stepAvailable(prices, policy, { currency: 'forgemark', marks: { length: 1 }, ...(tier === 'base' ? {} : { tier }) }));
   // Speed only: `leverOptions` drops an unpriced or excluded grade anyway, so the frontier is the same
-  // without this line — it saves enumerating orderings no grade could be bought for.
+  // without this line — it saves trying steps no grade could be bought for.
   if (!priced) return [];
   return junk.filter((id) => placed.some((p) => p.modId === id));
-}
-
-/** What a Perfect Essence eats: a junk mod already on the item, or a throwaway rolled onto a side. */
-type Victim = string | { readonly side: AffixType };
-
-/**
- * Every way to give `n` Perfect Essences something to eat, in order.
- *
- * A junk mod feeds at most one of them — it is gone once eaten — while a throwaway can be rolled for
- * any number, one per essence, on either side (the side decides the removal odds, so both are offered
- * and the search picks). Junk choices come first at every position, so the junk-only assignments this
- * planner always made lead the list.
- *
- * The throwaway is what lets a craft with MORE essences than junk be planned at all: it used to throw
- * here, and a player whose Magic Sceptre held only the mods they wanted could get no route for its two
- * Alloys.
- */
-function victimChoices(junk: readonly string[], n: number): Victim[][] {
-  if (n === 0) return [[]];
-  const out: Victim[][] = [];
-  for (const head of [...junk, ...(['prefix', 'suffix'] as const).map((side) => ({ side }))]) {
-    const rest = typeof head === 'string' ? junk.filter((j) => j !== head) : junk;
-    for (const tail of victimChoices(rest, n - 1)) out.push([head, ...tail]);
-  }
-  return out;
 }
 
 /**
@@ -370,7 +222,7 @@ function fromItemForOneCraft(
   // Junk is what the target doesn't want and a currency could take off. A mod in `keep` is one the
   // player's free slot allows to stay, so it drops out of this list and is thereafter indistinguishable
   // from a fractured mod: still on the item, still occupying its slot and family for the engine's math,
-  // simply never removed. Prefixes before suffixes, which is the order the plan enumeration has always
+  // simply never removed. Prefixes before suffixes, which is the order the plan search has always
   // seen and the reason an empty `keep` reproduces it exactly.
   const loose = removableJunk(start, targetIds);
   const junk = [...loose.prefixes, ...loose.suffixes].filter((id) => !keep.has(id));
@@ -410,13 +262,13 @@ function fromItemForOneCraft(
   // needs neither. Nothing here checks which case applies: an exalt on a Magic item scores 0 in
   // `evaluatePlanFrom` and the plan drops, which is the same "offer it and let evaluation prune" rule
   // the desecrate branch relies on rather than duplicating plan.ts's legality.
-  const openers: { steps: PlanStep[]; adds: readonly string[]; perfect?: string }[] = [{ steps: [], adds: [] }];
+  const openers: RouteOpener[] = [{ steps: [], adds: [] }];
   if (start.rarity !== 'rare') {
     const addStep = (currency: 'augment' | 'regal', add: string): PlanStep =>
       ({ currency, add, minTierIndex: tierOf.get(add) ?? 0 });
     // A Magic item holds at most two mods, so an Augmentation only has somewhere to go while it holds
     // fewer. Offering it on a full Magic item would just score 0 — but not offering it keeps the
-    // sequence list smaller, and this one multiplies.
+    // search smaller.
     const room = start.prefixes.length + start.suffixes.length < 2;
     for (const first of missingRollable) {
       openers.push({ steps: [addStep('regal', first)], adds: [first] });
@@ -438,68 +290,56 @@ function fromItemForOneCraft(
         const throwaway = { id: 'throwaway:opener', side, for: add };
         openers.push({
           steps: [{ currency: 'throwaway', orb: 'regal', throwaway }, { currency: 'perfect-essence', add, remove: throwaway.id }],
-          adds: [], perfect: add,
+          adds: [add],
         });
       }
     }
   }
 
   const bossOk = bossOmenAllowed(start.base.category);
-  const markable = forgemarkMarkable(data, prices, policy, start, junk);
-  const sequences: PlanStep[][] = [];
-  for (const opener of openers) {
-    const rest = missingRollable.filter((id) => !opener.adds.includes(id));
-    const perfectLeft = missingPerfect.filter((id) => id !== opener.perfect);
-    for (const seq of transformSequences(data, junk, rest, perfectLeft, missingDesecrated, tierOf, bossOk, markable,
-      forgemarkMaterialFor(start.base.category))) {
-      sequences.push(opener.steps.length > 0 ? [...opener.steps, ...seq] : seq);
-    }
-  }
-  // The bone routes of a loop side, appended: each takes its target (and the junk it uses up) off the
-  // lists and orders the rest as above. A loop side holds fractured mods, so only a Rare has one.
+  // Each desecrated target is a Desecration held to its boss — except on armour, where the boss omens don't
+  // apply and the draw spans the base's whole desecrated pool instead.
+  const desecrations = missingDesecrated.map((add) => {
+    const boss = bossOk ? desecrationOmenForMod(resolveMod(data, add)) : undefined;
+    return { currency: 'desecrate' as const, add, ...(boss ? { boss } : {}) };
+  });
+  const craft: RouteTask = {
+    start, junk, missingRollable, missingPerfect, desecrations, tierOf, openers,
+    markable: forgemarkMarkable(data, prices, policy, start, junk), material: forgemarkMaterialFor(start.base.category),
+  };
+  // …and one search per bone route of a loop side: it takes its target (and the junk it uses up) off the
+  // lists and plays its own unit somewhere among the rest. A loop side holds fractured mods, so only a Rare has one.
   const loops = start.rarity === 'rare'
     ? loopChoices({ data, prices, policy, start, missing, junk, tierOf, bossOk, removable })
     : [];
-  for (const loop of loops) {
-    const without = (ids: readonly string[]): string[] => ids.filter((id) => id !== loop.target);
-    const leftJunk = junk.filter((id) => id !== loop.junk);
-    for (const seq of transformSequences(data, leftJunk, without(missingRollable), missingPerfect,
-      without(missingDesecrated), tierOf, bossOk, markable.filter((id) => id !== loop.junk),
-      forgemarkMaterialFor(start.base.category), [loop.unit])) {
-      sequences.push(seq);
-    }
-  }
+  const tasks: RouteTask[] = [craft, ...loops.map((loop): RouteTask => ({
+    ...craft,
+    junk: junk.filter((id) => id !== loop.junk),
+    missingRollable: missingRollable.filter((id) => id !== loop.target),
+    desecrations: desecrations.filter((d) => d.add !== loop.target),
+    markable: craft.markable.filter((id) => id !== loop.junk),
+    fixed: loop.unit,
+  }))];
 
-  // This loop used to be unbounded and silent: it read nothing from `opts` but `policy`, so the
-  // player's Search-effort setting reached it and did nothing, and the progress bar showed no movement
-  // for its whole run. The lever is the WALL CLOCK — `maxPlans` selects an orb-strength *depth* in the
-  // from-white planner, and there is no depth to select on either path any more: the lever DP searches
-  // every strength on every step and proves the losers cannot win, rather than trading breadth for
-  // time. So `maxMillis` stays absent unless the caller passes it, exactly as the MDP's does, and
-  // tests stay deterministic.
-  //
-  // WHAT CHANGED, AND WHY THE COUNTS MOVED. Each sequence used to be expanded into its omen power set
-  // (2^k plans) and every one of them scored. `searchSkeletons` now hands each to the lever DP, which
-  // decides orb strength AND omen for every step in one backward pass. That adds an axis this planner
-  // never had — `baseTransforms` sets no `tier`, so every add was a base-strength orb and the badge
-  // said so — while evaluating a small fraction of the assignments it now stands for.
-  const found = searchSkeletons(data, prices, start, withGreaterExaltations(prices, sequences), {
+  // The clock is the caller's: absent in tests, so they stay deterministic. A full Rare with nothing wanted on it is
+  // about a thousand items to work out (routeStates.ts), so it rarely binds.
+  const deadline = opts.maxMillis === undefined ? undefined : Date.now() + opts.maxMillis;
+  const found = tasks.map((task, i) => searchRoutes(data, prices, task, {
     ...(policy ? { policy } : {}),
-    ...(opts.maxMillis === undefined ? {} : { maxMillis: opts.maxMillis }),
-    ...(opts.onProgress ? { onProgress: opts.onProgress } : {}),
-  });
+    ...(deadline === undefined ? {} : { maxMillis: Math.max(0, deadline - Date.now()) }),
+    ...(opts.onProgress ? { onProgress: (done, total) => { opts.onProgress!(i * total + done, tasks.length * total); } } : {}),
+  }));
 
   // Re-scored through the same functions every other planner uses: the DP only RANKS.
-  const plans = found.candidates.map((c): ParetoPlan => {
+  const plans = found.flatMap((f) => f.candidates).map((c): ParetoPlan => {
     const result = evaluatePlanFrom(data, start, c.steps);
     return { steps: c.steps, result, cost: planExpectedCost(prices, result, c.steps), probability: result.total };
   });
 
   return {
     frontier: paretoFrontier(plans),
-    // The assignments this search stands for, not the handful it scored — the DP rules the rest out by
-    // proof rather than by evaluation, and a count that omitted them would understate the search.
-    plansEvaluated: found.searched,
-    ...(found.truncated ? { truncated: true } : {}),
+    // The assignments this search stands for, not the handful it scored: the rest are ruled out by proof.
+    plansEvaluated: found.reduce((n, f) => n + f.searched, 0),
+    ...(found.some((f) => f.truncated) ? { truncated: true } : {}),
   };
 }

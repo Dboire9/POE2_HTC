@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The biggest crafts take a third of the memory.** A six-modifier Amulet needed 3 GB, which a phone may not have to give; it now needs under 0.9 GB.
 - **The biggest crafts take half the time, and the bar keeps moving.** A six-modifier Amulet went from 37 to 17 seconds on our machine. The progress bar used to
   stop at 91% for more than half of that; it now moves the whole way, and so does the one for an item you hold.
+- **A held item full of modifiers you don't want no longer crashes the page.** With six to take off and four to put on, the fixed step lists tried
+  every order at once and ran out of memory. They now take 2 seconds, and a fractured modifier that rules the craft out is said at once.
 - **A craft with too many modifiers says what to do.** The average cost takes 9 at most, counting every "or" choice. Past that the page now
   says how many you picked and how many to take out, instead of "target names more than 9 candidate mods".
 

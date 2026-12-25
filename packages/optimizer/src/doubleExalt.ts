@@ -26,7 +26,7 @@ import type { Prices } from './cost.ts';
 export const GREATER_EXALTATION_OMEN = 'OmenofGreaterExaltation';
 
 /** The two-mod step that replaces `a` and `b`, or undefined if that pair is not fusible. */
-function fuse(a: PlanStep, b: PlanStep): PlanStep | undefined {
+export function fuse(a: PlanStep, b: PlanStep): PlanStep | undefined {
   if (a.currency !== 'exalt' || b.currency !== 'exalt') return undefined;
   // `constrainTo` is a Sinistral/Dextral Exaltation — a second omen on the same orb, which no traced
   // rule allows. Skeletons carry none (side omens are levers, applied later), so this is a guard on

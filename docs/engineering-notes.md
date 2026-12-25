@@ -517,7 +517,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     ones, fractured; `classifyStart(…, forged)` reads them back as the tag. The method editor names no
     Forgemark yet (`specOf` → undefined).
 - **In the held-item step routes** (`fromItem.ts`, 2026-12-20). One Forgemark step per route marks `k` junk mods
-  and aims all `k` reveals at missing targets (`forgemarkChoices`) — as many aims as marks, because a reveal
+  and aims all `k` reveals at missing targets (`forgesOf`, routeStates.ts) — as many aims as marks, because a reveal
   that misses leaves fractured junk no later step can remove, so a fixed route can count only on reveals it
   names. Its grade is a lever like an orb's strength (`atStrength`), so the lever DP picks it. Up to two
   marks (`FORGEMARK_ROUTE_MAX_MARKS`): on a held Belt the two-mark step lifts the best chance per attempt
@@ -1632,6 +1632,11 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 
 `optimize.ts`, `fromItem.ts`, `alternatives.ts`, `leverDp.ts`.
 
+- **A held item's routes are searched by ITEM, never by order** (2026-12-25, `routeStates.ts`). The planner wrote out every order of the
+  removals and adds: over 20 million for a full Rare with six modifiers to take off and four to put on, 2 GB before the search (and its clock) began,
+  so the browser tab died. What is left to pay depends only on what is on the item now, so each item is solved once: about a thousand of them. Same routes,
+  same plan count, 4 to 15 times faster on small crafts. **A new kind of step must put in the key (`solve`) anything it leaves on the item that the modifiers left to
+  remove and add do not say**, as a Forgemark does (it locks what it reveals). From white the orders are still listed: six modifiers at most, 720 orders.
 - **An alternative that cannot start is dropped, not thrown** (2026-12-22). `withEssenceTwins` offers a rolled
   target's Essence in the same slot, and `optimizePareto` runs one search per combination. The one that takes the
   Essence alone has no rolled mod to make the item Magic, so `paretoForOneCraft` throws, and the merge let that

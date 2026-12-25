@@ -90,6 +90,7 @@ POE2_HTC/
 │   └── optimizer/src/                # Cost + search on top of the engine
 │       ├── optimize.ts               # optimizePareto, optimizePlan, sequence generation
 │       ├── fromItem.ts               # optimizeFromItem — transform an item you already hold
+│       ├── routeStates.ts            #   …its routes, searched by item instead of by order
 │       ├── alternatives.ts           # budget-constrained near-miss targets
 │       ├── combinatorics.ts          # permutations / combinations helpers
 │       ├── markovFromItem.ts         # the from-item MDP: public types + the four phases wired

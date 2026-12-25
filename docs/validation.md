@@ -6494,3 +6494,19 @@ moves and the first plan 57 to 82%, the rest of the plans 1 to 7%. A held item t
 | Amulet, six T2 | 20.7 s of 37 | 1.1 s of 18 |
 | Ring, five T1 | 6.6 s of 12 | 0.3 s of 6 |
 | A held Wand that runs out of its 15 s | 15.0 s | 1.3 s |
+
+## A full held item, and the crafts players asked for (2026-12-25)
+
+Every craft in the counts of the first day, 88 of them, solved again from a white base at Standard: 86 exact, 2 name more than 9 modifiers. 60 take under 5 s, the slowest 45 s
+(two at a time on one machine). Four of the "can't be made" ones could be made from white; of ten held items tried with two
+of them, only those with a fractured modifier in the way were refused.
+
+Trying them on held items found the crash. A Two Hand Mace with six unwanted modifiers, four wanted:
+
+| | Before | After |
+|---|---|---|
+| Six to take off | out of memory at 2 GB | 2 s for the step lists, under 200 MB |
+| Five to take off | 19 s, 1.9 GB | about 1 s |
+
+The new search (`routeStates.ts`) against the old one, on 2,195 random held items small enough for the old: 0 differ in odds, cost or plan count, and 19 name another route at the same
+cost and odds. 70 s of old search became 11 s.

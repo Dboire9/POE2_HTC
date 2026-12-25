@@ -287,7 +287,7 @@ function addMod(
 }
 
 /** Apply `step`'s outcome to `state`, returning the next state. */
-function applyStep(data: PatchData, state: ItemState, step: PlanStep): ItemState {
+export function applyStep(data: PatchData, state: ItemState, step: PlanStep): ItemState {
   switch (step.currency) {
     // Placed under its placeholder id, which the removing step's `remove` names. No tier: whatever
     // landed is gone one step later, so nothing ever reads one.

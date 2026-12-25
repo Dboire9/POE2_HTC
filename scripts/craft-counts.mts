@@ -1,8 +1,8 @@
-// Which crafts players looked for: reads the totals `/api/craft` kept, prints the lists and saves a copy.
+// Which crafts players looked for: reads the totals `/api/craft` kept, and opens them as a page in the browser.
 //
-//   npm run craft-counts                 # the last 7 days and today so far, the real site
-//   npm run craft-counts -- --days 30
+//   npm run craft-counts                 # poe2htc.com
 //   npm run craft-counts -- --beta       # beta's own totals
+//   npm run craft-counts -- --no-open    # write the page, open nothing
 //   npm run craft-counts -- --forget     # take the two values out of the keyring
 //
 // It asks for two values from Vercel (Settings > Environment Variables): KV_REST_API_URL and
@@ -11,22 +11,20 @@
 // not asked for again; never in a file. Without `secret-tool` (Debian: libsecret-tools) they are asked for every time.
 // Set in the environment under the same names, they come from there and are not kept.
 //
-// The copy, of full days only, goes to ~/.local/share/poe2htc/, outside the project, whose repository is public. It is the only one
-// left once the store drops a day (90 days).
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Both files go to ~/.local/share/poe2htc/, outside the project, whose repository is public: the page, and the totals
+// of every full day read so far. The store drops a day after 90; that file keeps it, and the page reads from both.
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
-import { addDays, reportOf, type DayTotals, type Row } from '../src/lib/craftCountsReport.ts';
+import { countsPage, datesBetween } from '../src/lib/craftCountsPage.ts';
+import { keepDays, readKept, reportOf, type DayTotals } from '../src/lib/craftCountsReport.ts';
 
 const args = process.argv.slice(2);
 const beta = args.includes('--beta');
-const at = args.indexOf('--days');
-const days = at < 0 ? 7 : Number(args[at + 1]);
-if (!Number.isInteger(days) || days < 1 || days > 90) { console.error('--days takes a whole number from 1 to 90'); process.exit(1); }
 
 const NAMES = ['KV_REST_API_URL', 'KV_REST_API_READ_ONLY_TOKEN'] as const;
 /** The desktop's keyring, through `secret-tool`. The value goes in by its input, never as an argument others can list. */
@@ -65,8 +63,8 @@ const token = await ask(NAMES[1]);
 if (!url.startsWith('https://') || token === '') { console.error('Both values are needed, and the address starts with https://'); process.exit(1); }
 
 // Days are UTC, as the store keeps them. Today is counted up to now.
-const dates = Array.from({ length: days + 1 }, (_, i) => new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10)).reverse();
-const today = dates[days]!;
+const today = new Date().toISOString().slice(0, 10);
+const dates = datesBetween(new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10), today);
 const res = await fetch(`${url}/pipeline`, {
   method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   body: JSON.stringify(dates.map((d) => ['HGETALL', `crafts:${beta ? 'beta' : 'site'}:${d}`])),
@@ -85,28 +83,28 @@ const byDay: Record<string, DayTotals> = Object.fromEntries(dates.map((d, i) => 
   return [d, Object.fromEntries(flat.flatMap((f, j) => (j % 2 === 0 ? [[f, Number(flat[j + 1])] as const] : [])))];
 }));
 
-const patch = loadShippedPatch(SHIPPED_PATCH_DIR);
-const r = reportOf(patch, addDays(Object.values(byDay)));
-const show = (title: string, rows: readonly Row[], most = 15): void => {
-  if (rows.length === 0) return;
-  console.log(`\n${title}`);
-  for (const x of rows.slice(0, most)) console.log(`${String(x.count).padStart(7)}  ${x.name}`);
-  if (rows.length > most) console.log(`         and ${rows.length - most} more`);
-};
-console.log(`\n${beta ? 'Beta' : 'poe2htc.com'}, ${dates[0]} to ${today}, today so far: ${r.crafts} crafts`
-  + ` (${r.ready} ready-made ones apart, ${r.unknown} counts left out as unknown)`);
-console.log(`Today: ${reportOf(patch, byDay[today] ?? {}).crafts} crafts`);
-show('By tab', r.tabs);
-show('How they ended', r.outcomes);
-show('Time taken', r.times);
-show('Average cost, in Exalted Orbs', r.costs);
-show('Bases', r.bases);
-show('Modifiers', r.mods, 25);
-show('Crafts', r.combinations, 25);
-show('Without an exact answer', r.trouble, 25);
-
 const dir = join(homedir(), '.local', 'share', 'poe2htc');
 mkdirSync(dir, { recursive: true });
-const file = join(dir, `crafts-${beta ? 'beta-' : ''}${dates[0]}-to-${dates[days - 1]}.json`);
-writeFileSync(file, `${JSON.stringify(Object.fromEntries(Object.entries(byDay).filter(([d]) => d !== today)), null, 1)}\n`);
-console.log(`\nSaved: ${file}`);
+/** Written beside and moved over, so that a run cut short leaves the last good file. */
+const write = (name: string, text: string): string => {
+  const file = join(dir, name);
+  writeFileSync(`${file}.new`, text);
+  renameSync(`${file}.new`, file);
+  return file;
+};
+const site = beta ? 'beta' : 'site';
+const keptFile = join(dir, `craft-totals-${site}.json`);
+const kept = existsSync(keptFile) ? readKept(readFileSync(keptFile, 'utf8')) : {};
+if (kept === null) { console.error(`Cannot read ${keptFile}. Nothing was changed: move it away to start a new one.`); process.exit(1); }
+const full = keepDays(kept, byDay, today);
+write(`craft-totals-${site}.json`, `${JSON.stringify(full, null, 1)}\n`);
+
+const patch = loadShippedPatch(SHIPPED_PATCH_DIR);
+const page = write(`craft-counts-${site}.html`, countsPage(patch, {
+  days: { ...full, [today]: byDay[today] ?? {} }, today, beta,
+  readAt: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
+}));
+console.log(`${beta ? 'Beta' : 'poe2htc.com'}, today so far: ${reportOf(patch, byDay[today] ?? {}).crafts} crafts. The page: ${page}`);
+if (!args.includes('--no-open')) {
+  spawn('xdg-open', [page], { detached: true, stdio: 'ignore' }).on('error', () => { console.log('Open it in your browser.'); }).unref();
+}

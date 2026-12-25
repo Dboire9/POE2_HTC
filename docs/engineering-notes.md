@@ -2279,6 +2279,9 @@ is under Data pipeline and what ships.
   - **No SDK and no import between functions**: the store is two headers and a JSON body over REST, and a relative import
     in `api/` depends on how Vercel compiles each file. So the ranges and the outcome names exist twice, pinned by
     `craftFunction.test.ts`. That test is not in `api/` because Vercel builds every file there.
+  - **They are read as a page on the maintainer's own disk** (`npm run craft-counts`, `craftCountsPage.ts`, 2026-12-25), not at an
+    address of the site: that would need a login to keep it private. The page has no script and a policy that forbids any request,
+    because its rows come from a route anybody can post to. The totals of full days are kept beside it, past the store's 90 days.
   - **The server cannot tell a real modifier from an invented one** (the data would have to ship with it), so the
     report drops what the data does not know, and a day holds at most `MAX_FIELDS` different totals: past it, only the
     fixed few are added to, and the database cannot be filled.

@@ -22,6 +22,7 @@ import {
 } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { McAction } from './markovActions.ts';
+import { FRACTURE_MIN_MODS } from './markovFracture.ts';
 import type { McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
 import { BRICK_KEY, bit, classifyStart, encodeState as encodeStateRaw, forgedKey, isBrick } from './markovState.ts';
 import { mulberry32 } from './simulate.ts';
@@ -180,10 +181,10 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   /** The mod a Desecration placed: marked by the bone, or from the desecrated pool (`classifyStart`'s rule). */
   const isFlagged = (p: PlacedMod): boolean => p.desecrated === true || data.mods.get(p.modId)?.source === 'desecrated';
   /**
-   * The item's state and the key the policy files it under. A plan that can Forgemark began with nothing
-   * fractured, so a fractured mod is a reveal's: its state carries the tag, spelt raw as the forged classes are.
+   * The item's state and the key the policy files it under. A plan that can Forgemark or use a Fracturing Orb began with nothing
+   * fractured, so a fractured mod is one of theirs: its state carries the tag, spelt raw as the forged classes are.
    */
-  const forging = [...policy.values()].some((a) => a.currency === 'forgemark');
+  const forging = [...policy.values()].some((a) => a.currency === 'forgemark' || a.currency === 'fracture');
   const stateOf = (item: ItemState): McState => classifyStart(data, item, list, idxOf, blocks, forging);
   const keyOf = (s: McState): StateKey => (s.forge === undefined
     ? encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity)
@@ -223,6 +224,15 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
       it = next;
     }
     return it;
+  };
+  /** A Fracturing Orb (`fractureActions`): one of four or more modifiers no bone placed, evenly, is locked. */
+  const fracture = (item: ItemState): ItemState | undefined => {
+    const all = [...item.prefixes, ...item.suffixes];
+    const open = all.filter((p) => !isFlagged(p));
+    if (item.rarity !== 'rare' || all.some((p) => p.fractured) || open.length < FRACTURE_MIN_MODS) return undefined;
+    const hit = open[Math.floor(rng() * open.length)]!;
+    const lock = (arr: readonly PlacedMod[]): PlacedMod[] => arr.map((p) => (p === hit ? { ...p, fractured: true } : p));
+    return { ...item, prefixes: lock(item.prefixes), suffixes: lock(item.suffixes) };
   };
   const desPool = start.base.pools.desecrated;
   const normalPool = start.base.pools.normal;
@@ -349,6 +359,8 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
         return start;
       case 'forgemark':
         return forgemark(action, item);
+      case 'fracture':
+        return fracture(item);
       case 'essence': {
         // A regular Essence forces its mod at the level bought and turns the Magic item Rare (`essenceOutcomes`).
         const mod = resolveMod(data, action.target);

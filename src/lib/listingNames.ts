@@ -6,7 +6,7 @@ import { forgemarkName, omenLabel } from './engineMap.ts';
 
 const ORB: Readonly<Record<string, string>> = {
   transmute: 'Orb of Transmutation', augment: 'Orb of Augmentation', regal: 'Regal Orb', exalt: 'Exalted Orb',
-  alchemy: 'Orb of Alchemy', chaos: 'Chaos Orb', annul: 'Orb of Annulment', divine: 'Divine Orb',
+  alchemy: 'Orb of Alchemy', chaos: 'Chaos Orb', annul: 'Orb of Annulment', fracture: 'Fracturing Orb', divine: 'Divine Orb',
 };
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

@@ -4,6 +4,7 @@
 import type { PricePart } from '../../packages/optimizer/src/cost.ts';
 import type { CurrencyTier } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
+import type { PricedStep } from '../../packages/optimizer/src/cost.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
 import type { Method, NotPossibleWhy } from '../../packages/optimizer/src/markovMethod.ts';
 
@@ -271,7 +272,7 @@ export interface CraftGoal {
 
 /** One currency's outcome on the current item: the exact per-use probability, plus feasibility. */
 export interface CurrencyAction {
-  readonly currency: PlanStep['currency'];
+  readonly currency: PricedStep['currency'];
   readonly label: string;
   /** Human description of the outcome, e.g. "removes X, adds Y" or "adds Y to an open suffix". */
   readonly detail: string;
@@ -369,7 +370,7 @@ export interface EnginePolicyNode {
   /** Set when the mod a Desecration placed is JUNK, naming the side it sits on. It blocks
    *  re-desecrating until it's removed. */
   readonly desecratedJunk?: 'prefix' | 'suffix';
-  /** What a Forgemark reveal fractured here: wanted mods kept for good, and junk locked on each side (not
+  /** What a Forgemark reveal or a Fracturing Orb fractured here: wanted mods kept for good, and junk locked on each side (not
    *  in `junkPrefixes` / `junkSuffixes`). `brick`: a wanted mod fractured below its tier — start over. */
   readonly fractured?: {
     readonly mods: readonly string[]; readonly junkPrefixes: number; readonly junkSuffixes: number; readonly brick?: true;

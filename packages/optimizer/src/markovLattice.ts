@@ -8,6 +8,7 @@ import { createActionSpace } from './markovActions.ts';
 import type { ForgeTag, McRarity, McState, StateKey } from './markovState.ts';
 import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, popcount } from './markovState.ts';
 import { createForgemark, loopSides } from './markovForgemark.ts';
+import { fractureActions } from './markovFracture.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
 
@@ -38,7 +39,7 @@ export interface CompiledAction {
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const {
     data, start, prices, level, limits, spare, pools, list, n, siblings, desecratedBit, conflicts, side,
-    fillCostOf, encode, isGoal, onlyCanonical, restartKey, desecratable, forgemarkGrades, exaltPrice, remover, fillers,
+    fillCostOf, encode, isGoal, onlyCanonical, restartKey, desecratable, forgemarkGrades, fracturing, exaltPrice, remover, fillers,
   } = p;
   const spaceParams = {
     data, prices, level, pools, list, side, desecratable, limits, siblings,
@@ -55,9 +56,9 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
       : { restart: { cost: opts.restartCost, dist: new Map([[restartKey, 1]]) } }),
   };
   const { actionsOf } = createActionSpace({ ...spaceParams, encode });
-  // Built only where a Forgemark is in play, so every other craft keeps its lattice to the state.
+  // Built only where a Forgemark or a Fracturing Orb is in play, so every other craft keeps its lattice to the state.
   const material = forgemarkMaterialFor(start.base.category);
-  const forge = forgemarkGrades.length === 0 || material === undefined ? undefined
+  const forge = (forgemarkGrades.length === 0 && !fracturing) || material === undefined ? undefined
     : createForgemark({ ...spaceParams, grades: forgemarkGrades, material,
       twoMarks: loopSides(remover, opts.fullSideRules, spare, list) });
 
@@ -129,18 +130,21 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     const key = allStates[i]!;
     if (goalKeys.has(key)) { actionCache.set(key, []); continue; }
     const s = decodeState(key);
-    actionCache.set(key, forge ? [...actionsOf(s), ...forge.forgemarkActions(s)] : actionsOf(s));
+    actionCache.set(key, forge ? [
+      ...actionsOf(s), ...forge.forgemarkActions(s),
+      ...(fracturing ? fractureActions(s, list, prices, opts.restartCost !== undefined) : []),
+    ] : actionsOf(s));
     if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: i, total: unforgedCount });
   }
   if (forge) {
-    // Every forged class a reveal reaches, whole: its states, its goals and its moves. A class is closed — a
+    // Every forged class a reveal or a Fracturing Orb reaches, whole: its states, its goals and its moves. A class is closed — a
     // fractured mod never leaves — so nothing in one leads anywhere but itself and a restart.
     const perSlot = opts.fillOnFinish ? exaltPrice ?? 0 : 0;
     const tags = new Map<string, ForgeTag>();
     let brick = false;
     for (let i = 0; i < unforgedCount; i++) {
       for (const def of actionCache.get(allStates[i]!)!) {
-        if (def.action.currency !== 'forgemark') continue;
+        if (def.action.currency !== 'forgemark' && def.action.currency !== 'fracture') continue;
         for (const k of def.dist.keys()) {
           const t = decodeState(k).forge!;
           if (t.fp < 0) brick = true;

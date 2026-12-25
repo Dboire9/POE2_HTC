@@ -17,6 +17,9 @@ import type { EngineMarkovResult, EnginePolicyEdge, EnginePolicyNode, PolicyMod 
 /** The label of the move that bins the item for a fresh base (engineMap's `actionLabel`). */
 export const START_OVER = 'Start over with a new base';
 
+/** The label of a Fracturing Orb, whose outcomes are worded apart (stateWords.ts): it locks what is there. */
+export const FRACTURING_ORB = 'Fracturing Orb';
+
 export interface MainLineStep {
   /** The state you are in when you take this action. */
   readonly node: EnginePolicyNode;

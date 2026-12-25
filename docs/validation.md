@@ -6370,3 +6370,21 @@ Episodes 2 to 4 of a zero-to-mirror series (game version 1.0; transcripts only).
 The dagger and sword weights are the inferred ones, so that agreement is worth having. The cycle confirms two rulings again: a Perfect
 Essence adding to a full side takes from that side, and a bone with a Necromancy omen replaces there. No rule bug found. "Immune to Chill" on boots, which our
 pools lack, is a Bloodmark's (poe2db). What the planner can't do: TODO 42, 44 and 45.
+
+## The Fracturing Orb in the true cost (2026-12-25)
+
+`markovFracture.ts` on the shipped 1.0.0 data, item level 82, from white, the orb at 839.9 ex (poe.ninja, that day). First the solver alone, with no Essence twins, then
+the plan played out on real items (1,500 crafts, one seed):
+
+| Craft | Without | With | Orbs a craft | Replay |
+|---|---|---|---|---|
+| Amulet: +3 Projectile, Spirit T2 | 6,971 | 6,140 (−12%) | 3.6 | 6,148 ± 110 |
+| Amulet: +3 Projectile, Spirit T2, Rarity T1 | 43,651 | 29,720 (−32%) | 3.9 | 30,044 ± 643 |
+| Two-handed sword: % Physical T2, flat Physical T2, Attack Speed T3 | 35,121 | 34,841 (−1%) | 0.5 | 33,193 ± 3,493 |
+| Boots: Movement Speed T1, Life T1, Armour to Elemental T1 | 1,515 | 1,515 | 0 | 1,501 ± 38 |
+
+The amulet's estimate by hand had said −33%. The sword's −22% was not borne out: prices had moved, and the plan without the orb was cheaper than the one the estimate used.
+
+**Through the app (`runSolve`, Lab, Standard)**, orb excluded → allowed, all exact: of the fifteen ready crafts, the caster Amulet fell 22,269 → 19,942 ex
+(−10%) and fourteen did not move. Nor did a four-modifier amulet, or the three-modifier amulet, the sword and the boots above: with Essences and bones in play the app already had cheaper plans
+(4,777 ex for the three-modifier amulet). Solve times: 0.6 to 10.3 s without, 0.6 to 8.8 s with, no craft more than 0.6 s slower.

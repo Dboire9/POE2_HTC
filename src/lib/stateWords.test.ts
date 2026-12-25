@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import type { EnginePolicyEdge, EnginePolicyNode, PolicyMod } from './engineTypes';
 import { describeItem, outcomeWords } from './stateWords';
+import type { PatchData } from '../../packages/engine/src/types.ts';
+import { actionLabel } from './engineMap';
+import { orbName } from './orbNames';
 
 const mod = (text: string, type: 'prefix' | 'suffix' = 'prefix'): PolicyMod => ({ text, type });
 const node = (over: Partial<EnginePolicyNode> = {}): EnginePolicyNode => ({
@@ -66,5 +69,22 @@ describe('a desecrated mod the junk counts already speak for', () => {
     expect(outcomeWords(node({ junkPrefixes: 1, desecratedJunk: 'prefix' }),
       next({ junkPrefixes: 1, desecratedJunk: 'prefix', junkSuffixes: 1 }), edge('n')))
       .toBe('A suffix you did not ask for lands');
+  });
+});
+
+describe('a Fracturing Orb, in words', () => {
+  const orb = (to: string): EnginePolicyEdge => ({ ...edge(to), action: actionLabel({ mods: new Map() } as unknown as PatchData, { currency: 'fracture' }) });
+  const here = node({ present: [mod('Spell Damage')], junkPrefixes: 1, junkSuffixes: 2 });
+  const after = (fractured: NonNullable<EnginePolicyNode['fractured']>, over: Partial<EnginePolicyNode> = {}) =>
+    outcomeWords(here, node({ key: 'n', present: [mod('Spell Damage')], junkPrefixes: 1, junkSuffixes: 2, fractured, ...over }), orb('n'));
+  it('says which modifier it locked, never that one landed or left', () => {
+    expect(orb('n').action).toBe('Fracturing Orb');
+    expect(orbName(orb('n').action)).toEqual({ name: 'Fracturing Orb', omens: [] });
+    expect(after({ mods: ['Spell Damage'], junkPrefixes: 0, junkSuffixes: 0 })).toBe('Spell Damage is fractured: nothing can remove it');
+    // The locked one leaves the count of unwanted modifiers a removal can take.
+    expect(after({ mods: [], junkPrefixes: 0, junkSuffixes: 1 }, { junkSuffixes: 1 }))
+      .toBe('A suffix you did not ask for is fractured: nothing can remove it');
+    expect(after({ mods: [], junkPrefixes: 0, junkSuffixes: 0, brick: true }))
+      .toBe('A modifier in the way of a wanted one is fractured — start over');
   });
 });

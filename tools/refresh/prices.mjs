@@ -70,6 +70,7 @@ const CURRENCY = {
   exalt_greater: 'greater-exalted-orb',
   exalt_perfect: 'perfect-exalted-orb',
   annul: 'annul',
+  fracture: 'fracturing-orb',
   vaal: 'vaal',
   divine: 'divine',
 };

@@ -265,6 +265,11 @@ export interface MarkovOptions {
    */
   readonly forgemarks?: boolean;
   /**
+   * Offer a Fracturing Orb (markovFracture.ts) where the sheet prices it. ON unless `false`, which keeps the
+   * lattice a craft had before it, for measuring.
+   */
+  readonly fracturing?: boolean;
+  /**
    * Cost each policy by solving its chain outright (dense elimination) rather than by sweeping it, when
    * the chain has at most `DIRECT_MAX_STATES` states. Exact where sweeping only looks settled — see
    * `evaluateClosedForm`. The Tablets tab sets it: a tablet's lattice is a few hundred states, and its

@@ -1860,8 +1860,8 @@ each to measure before building:
   the odds are unpublished. The loop never uses it, but a craft that ASKS for the Mark and then plays a bone, or
   a held item carrying it, still treats it as any modifier.
 - **Marking before a Fracturing Orb** (a player's video, 2026-12-24): an item can be marked, fractured, then revealed, and so
-  end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, and no Fracturing Orb is
-  played at all. An item already in that shape is planned right.
+  end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, so no plan does
+  it. An item already in that shape is planned right.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
 ## 38. Streamer gear, done ourselves — OPEN, tab removed 2026-12-21
@@ -2055,9 +2055,9 @@ revealed. Three screenshots so far:
 
 - **"One choice is always desecrated-only" is not true as written:** two reveals have none. Our data has no desecrated-only prefix on boots, so
   "always one, where the side has any" is still possible.
-- **One side only is what all three show.** With both sides open we would mix them: three on one side comes up 38% of the time on those boots and
-  26% on daggers, so 4% for all three. It proves nothing until we know that a suffix was open too. **Needed: reveals where the item, seen just
-  before the bone, has a free prefix and a free suffix.** One reveal mixing the sides disproves it.
+- **All three show one side only, which proves nothing.** The boots and the dagger, seen whole on later screenshots, already had three suffixes, so only a
+  prefix could land. **Needed: a reveal where the item, just before the bone, has a free prefix and a free suffix** (one mixing the sides disproves "one
+  side"), and reveals on a side that has desecrated-only modifiers, such as the amulet ones in the last episode (one with none disproves "always one").
 
 **How to settle it:** about ten plain bones (no boss omen) on Rare items of item level 65 or more. For each, note how many of the three are
 desecrated-only, and whether all three are on one side. One reveal with none disproves the rule; ten with at least one each has about a 1 in 3,600
@@ -2067,26 +2067,14 @@ every bone would also help.
 **If it holds:** the model changes, not only a weight: the three choices stop being independent, so `keepWeights` (`markovOffer.ts`), `desecrationOffered`,
 the replay and `ruleOracleRules.ts` all change, and `DESECRATED_ASSUMED_WEIGHT` goes.
 
-## 44. The Fracturing Orb — OPEN, found missing 2026-12-25
+## 44. The Fracturing Orb — in the true cost since 2026-12-25; the rest OPEN
 
-No planner plays it. A held item with a fractured modifier is planned right, but nothing tells the player to make one. It "fractures a random
-modifier" on a Rare with four or more, once per item. Three episodes of a profit-crafting series open nearly every amulet, boots, helmet and sword with it: get the
-rare modifier, fill to four, fracture, start over on a miss.
+The true cost plays it (`markovFracture.ts`; engineering-notes "The Fracturing Orb"; measured in docs/validation.md). Left out, to build if players ask:
 
-**Worth it on hard crafts, measured by hand** (item level 82, shipped sheet of that day, orb at 2.67 div = 831 ex from poe.ninja, which lists it as `fracturing-orb`).
-The estimate is 4 × (cost of the hardest modifier alone + the orb) + the cost of finishing once it is locked, so one in four and a new base on each miss:
-
-| Craft | Today | With the orb |
-|---|---|---|
-| Amulet: +3 Projectile, Spirit T2, Rarity T1 | 47,654 ex | about 32,000 (−33%) |
-| Two-handed sword: % Physical T2, flat Physical T2, Attack Speed T3 | 48,074 ex | about 37,400 (−22%) |
-| Boots: Movement Speed T1, Life T1, Armour to Elemental T1 | 2,227 ex | dearer |
-
-It understates the orb: the player fills with a second wanted modifier (Greater Essence of Opulence), which makes it one in two, and keeps some misses.
-
-**To build:** the price in `prices.mjs`; an action on a Rare with four modifiers or more and none fractured, one outcome per modifier that can be fractured (never a
-desecrated one, poe2db). The forged classes of `markovForgemark.ts` (`ForgeTag`) already carry "this position is locked" through the lattice, so the outcome lands
-in states that exist. Then the replay, the words, Craft along. Watch the state count: today a class exists only where a reveal reaches it.
+- **The fixed step lists** (`optimize.ts`, `fromItem.ts`): a list that counts on locking a named modifier has a one-in-four step in it.
+- **Check my method** names no Fracturing Orb.
+- **Odds of one orb** has no row for it. The answer is 1 in the number of modifiers it can lock.
+- **Marking before fracturing** (TODO 37).
 
 ## 45. Fluxes — OPEN, found missing 2026-12-25
 

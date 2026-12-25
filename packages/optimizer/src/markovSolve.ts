@@ -121,7 +121,8 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
    * the push-forward start never reaches without a restart behind it.
    */
   const forgedInA = new Uint8Array(N);
-  if (canRestart) for (let i = 0; i < N; i++) if (forgeSuffixOf(allStates[i]!) !== '') forgedInA[i] = 1;
+  // Never a goal: no sweep writes one, so pinned here it stayed at Infinity and no forged item could ever finish.
+  if (canRestart) for (let i = 0; i < N; i++) if (isGoalIdx[i] !== 1 && forgeSuffixOf(allStates[i]!) !== '') forgedInA[i] = 1;
   const iterate = (withRestart: boolean, pLo: number, pHi: number): boolean => {
     let decades = 0; // log-distance the first sweep had left to travel; see the progress note below
     for (let iter = 0; iter < maxIters; iter++) {

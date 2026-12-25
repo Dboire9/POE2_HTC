@@ -539,6 +539,21 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **Deferred**: Bloodvials (Bloodmarks — 70 Bloodforged suffixes, no weights published), the Sanguar
   "Upgrading Forgemarks" (Acts 1–2, item level ≤ 35; maybe never), Raw Bloodstone.
 
+## Game mechanics: the Fracturing Orb
+
+- **The rule** (poe2db's item text, read 2026-12-25): *"Fracture a random modifier on a rare item with at least 4 Fracturable modifiers,
+  locking it in place."* *"Cannot be used on Fractured items."* *"Desecrated Modifiers cannot be Fractured."* Read together: a desecrated
+  modifier is neither picked nor counted among the four. A crafted (Essence) one can be: a player's video shows a "fractured crafted" Rarity. It
+  goes on counting as the crafted modifier (unstated; the cautious reading). No source gives the pick any odds, so it is even.
+- **In the true cost only** (`markovFracture.ts`, 2026-12-25). It adds and removes nothing, so its outcomes are the forged classes one Forgemark
+  already reaches (`ForgeTag`), built by `createForgemark`'s `classOf`. Same gates: priced, not excluded, nothing fractured, positions not
+  interchangeable, and gear only: nothing read says it works on a Precursor Tablet, and there is no fallback for a new kind of base. Same brick rule: locking a modifier that blocks a wanted one is a start over, and a held item is never offered the risk.
+- **Not played**: the fixed step lists, Check my method (`specOf` → undefined), the Quick check, and marking before fracturing (TODO 37).
+- **Value iteration never finished on a fractured item until this was built.** Phase A pins forged states at Infinity, and the finished ones were
+  pinned with them; no sweep writes a goal, so they stayed there. Every plan through a reveal or the orb read as worthless, and the wrong cost was
+  called exact (2,075 against 355 on a small craft). The app always solves by policy iteration, which was right; `solver: 'value'` is the
+  default for scripts and tests. A forged craft is now held to the same cost both ways (`markovFracture.test.ts`).
+
 ## Data pipeline and what ships
 
 `tools/refresh/`, `data/patches/`, `shipMods.ts`, `vite.config.ts`.

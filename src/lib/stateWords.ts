@@ -5,7 +5,7 @@
 
 import type { EnginePolicyEdge, EnginePolicyNode } from './engineTypes';
 import { modWords } from './modWords';
-import { changesBetween } from './policyPath';
+import { FRACTURING_ORB, changesBetween } from './policyPath';
 
 export { START_OVER } from './policyPath';
 
@@ -38,11 +38,11 @@ export function describeItem(n: EnginePolicyNode, plain: string, blockers = true
   return [item, ...stuck, carved, fracturedWords(n)].filter(Boolean).join('; ');
 }
 
-/** What a Forgemark reveal locked on the item, or '' — the fractured junk is outside the junk counts. */
+/** What a Forgemark reveal or a Fracturing Orb locked on the item, or '' — the fractured junk is outside the junk counts. */
 function fracturedWords(n: EnginePolicyNode): string {
   const f = n.fractured;
   if (!f) return '';
-  if (f.brick) return 'a wanted modifier is fractured below the tier you asked';
+  if (f.brick) return 'a modifier in the way of a wanted one is fractured';
   const locked = [...f.mods.map(modWords), f.junkPrefixes ? count(f.junkPrefixes, 'prefix') : '', f.junkSuffixes ? count(f.junkSuffixes, 'suffix') : '']
     .filter(Boolean).join(' + ');
   return locked ? `fractured: ${locked}` : '';
@@ -85,6 +85,13 @@ export function desecratedChange(
  */
 export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | undefined, edge: EnginePolicyEdge): string {
   if (!next || next.key === node.key) return 'Nothing that helps — the item counts the same as before';
+  // A Fracturing Orb adds and removes nothing: it locked one of the modifiers the item already had.
+  if (edge.action === FRACTURING_ORB && next.fractured) {
+    const f = next.fractured;
+    if (f.brick) return 'A modifier in the way of a wanted one is fractured — start over';
+    const what = f.mods.length > 0 ? f.mods.map(modWords).join(' and ') : `${f.junkPrefixes > 0 ? 'a prefix' : 'a suffix'} you did not ask for`;
+    return cap(`${what} is fractured: nothing can remove it`);
+  }
   // A Forgemark reveal: what it fractured is the whole story — the marked mods are what it replaced.
   if (next.fractured && !node.fractured) {
     const f = next.fractured;

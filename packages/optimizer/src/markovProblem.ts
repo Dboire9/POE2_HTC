@@ -12,6 +12,7 @@ import { pricesForBase } from './cost.ts';
 import { cheapestRemover, removerSides } from './removerPick.ts';
 import { essenceFillers } from './essenceFillers.ts';
 import { FORGEMARK_GRADES } from './markovForgemark.ts';
+import { FRACTURE_KEY } from './markovFracture.ts';
 import type { TierTarget } from './optimize.ts';
 import { NO_SPARE, slotIndexGroups } from './slots.ts';
 import type { ResolvedCandidate } from './markovSymmetry.ts';
@@ -181,6 +182,11 @@ export function resolveProblem(
     || forgemarkMaterialFor(start.base.category) === undefined ? []
     : FORGEMARK_GRADES.filter((g) => start.level <= FORGEMARK_MAX_LEVEL[g.strength] && prices.currency[g.key] !== undefined && !opts.policy?.excluded.has(g.key))
       .map((g) => g.strength);
+  // …and a Fracturing Orb (markovFracture.ts): the sheet prices it, the player has it, nothing is fractured yet. On
+  // the gear that takes a Forgemark only: nothing read says the orb works on a Precursor Tablet.
+  const fracturing = opts.fracturing !== false && fracturedIds.size === 0
+    && forgemarkMaterialFor(start.base.category) !== undefined
+    && prices.currency[FRACTURE_KEY] !== undefined && !opts.policy?.excluded.has(FRACTURE_KEY);
   /*
    * ESSENCE TWINS are offered, not asked for (essenceTwins.ts). Each costs a position, and a craft whose
    * named targets and their siblings already fill the model must not be refused for an offer the player
@@ -563,6 +569,8 @@ export function resolveProblem(
     // Not where positions are interchangeable: a mark names a position, and the canonical spelling of a
     // state may hold a different one than the real item (markovSymmetry.ts) — the replay could not follow.
     forgemarkGrades: encode === encodeState ? forgemarkGrades : [],
+    // Nor a Fracturing Orb there: the locked position is spelled raw for the same reason.
+    fracturing: encode === encodeState && fracturing,
   };
 }
 

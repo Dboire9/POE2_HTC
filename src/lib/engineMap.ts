@@ -14,6 +14,7 @@ import type { Alternative, AlternativeTarget, AlternativesResult, SlotChange } f
 import type { MarkovResult, McAction, PolicyEdge, PolicyNode } from '../../packages/optimizer/src/markovFromItem.ts';
 import type { MarkovUses } from '../../packages/optimizer/src/markovUses.ts';
 import { stepPriceParts, type Prices } from '../../packages/optimizer/src/cost.ts';
+import { FRACTURING_ORB } from './policyPath.ts';
 import type { ReplayResult } from '../../packages/optimizer/src/markovReplay.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
 import { stepFrom } from '../../packages/optimizer/src/markovRoute.ts';
@@ -516,6 +517,7 @@ export function actionLabel(data: PatchData, action: McAction): string {
     ].filter((x) => x !== '');
     return marks.length > 0 ? `${name} · mark ${marks.join(' + ')}, reveal` : name;
   }
+  if (action.currency === 'fracture') return FRACTURING_ORB;
   if (action.currency === 'chaos' && action.whittling) return 'Chaos + Omen of Whittling';
   return 'Chaos';
 }

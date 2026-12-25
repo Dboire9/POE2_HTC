@@ -668,7 +668,7 @@ Because ticking members narrows rather than widens, unticking your last member w
 out to the whole group. Every marked row states its effect in words underneath, so you can always read
 what you've actually said.
 
-Groups available: *Chaos Orbs*, *Exalted Orbs*, *Orbs of Annulment*, *Orbs of Alchemy*, *Regal Orbs*,
+Groups available: *Chaos Orbs*, *Exalted Orbs*, *Orbs of Annulment*, *Orbs of Alchemy*, *Fracturing Orbs*, *Regal Orbs*,
 *Orbs of Transmutation*, *Orbs of Augmentation*, *Essences* (Lesser / Normal / Greater / Perfect),
 *Desecration (bones)* (Preserved / Ancient), *Forgemarks* (Basic / Greater / Perfect), *Greater and Perfect orbs and essences* (every strength in one row), and *Omens*
 — all of which are listed individually by name.
@@ -867,9 +867,10 @@ a warning; a boss-omened one is count-uniform, ignores weights entirely, and sta
 
 Checking a player's video against the app is one of the best ways to find what the app gets wrong. These led to a fix or a new tool:
 
-- **[xthefarmerx](https://www.youtube.com/@XTheFarmerX_POE2)**, two videos. One showed that Greater and Perfect orbs
-  gave odds that were too good. The other, on gloves with +2 to Level of all Projectile Skills, showed that modifiers
+- **[xthefarmerx](https://www.youtube.com/@XTheFarmerX_POE2)**, five videos. One showed that Greater and Perfect orbs
+  gave odds that were too good. Another, on gloves with +2 to Level of all Projectile Skills, showed that modifiers
   from a rune were read at their worst tier and all counted as equally likely.
+  Three more, on taking an item from nothing to a mirror's worth, are why plans can now use a [Fracturing Orb](#fracturing-orb).
 - **[Vascor](https://www.youtube.com/@vasc0r)**, on tablets: what a missed tablet sells for changes how you should craft them.
 - **[CaptainLance9](https://www.youtube.com/@CaptainLance9)** and **[SaVeQ](https://www.youtube.com/@saveqm)**, on
   reforging one bought item after another: that is now "Another like it costs", and **Reforge odds**.
@@ -960,10 +961,10 @@ routes possible.
 | **Alloys** | Guarantee a specific modifier on a Rare, like a Perfect Essence ([below](#alloys)) |
 | **Bone offerings (Desecration)** | Place a desecrated modifier |
 | **Forgemarks (reforging)** | Mark modifiers, then reveal them all as new **fractured** modifiers ([below](#forgemarks)) |
+| **Fracturing Orb** | Locks one modifier of a Rare for good, picked at random ([below](#fracturing-orb)) |
 
-**Not modelled yet:** the Fracturing Orb, catalysts (with the Omen of Catalysing Exaltation), Bloodvials and Fluxes. A plan never tells you to use
-one, so a craft that needs them may cost less than the app says. If you locked a modifier with a Fracturing Orb yourself, tick
-**Already fractured on my base** and the plan starts from there.
+**Not modelled yet:** catalysts (with the Omen of Catalysing Exaltation), Bloodvials and Fluxes. A plan never tells you to use
+one, so a craft that needs them may cost less than the app says.
 
 **Strengths.** Transmutation, Augmentation, Regal, Exalted and Chaos all come in **Basic**, **Greater**
 and **Perfect**. A stronger orb raises the *minimum modifier level* the roll draws from: 35 for a Greater
@@ -1013,6 +1014,18 @@ are Alloys rather than Perfect Essences.
 >
 > **A socketed *Astrid's Creativity* allows a second** ([Runes](#runes)), which is how a real item
 > carries two Alloys at once. Tick it and the planner will aim at both.
+
+### Fracturing Orb
+
+Locks one modifier of a Rare item for good. You don't choose which: with four modifiers on the item, the one you want is locked one
+time in four. The game asks for at least four modifiers, not counting a desecrated one, and an item with a fractured modifier takes no other.
+No source gives the odds of the pick, so the app takes every modifier as equally likely.
+
+It pays on expensive crafts with one very rare modifier: get that one, fill the item to four, use the orb, and start over on a miss. Once it is locked, no
+Chaos Orb or Annulment can take it. **Average cost** plays it where that is cheaper. The [fixed step lists](#fixed-step-lists),
+**Check my method** and **Odds of one orb** leave it out for now.
+
+If you locked a modifier yourself, tick **Already fractured on my base** and the plan starts from there.
 
 ### Forgemarks
 

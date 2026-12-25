@@ -75,6 +75,8 @@ export type McAction =
     /** Which Forgemark the base takes — read only to NAME it (the price is `pricesForBase`'s). */
     readonly material: ForgemarkMaterial;
   }
+  // A Fracturing Orb (markovFracture.ts): one modifier of a Rare with four or more, picked at random, is locked for good.
+  | { readonly currency: 'fracture' }
   // Scrap what you have and buy another base. NOT a currency — it carries its own cost because the
   // price is a property of the craft (which base), not of the currency sheet. Offered only when the
   // caller says starting over is actually possible; a specific Rare in your stash cannot be rebought.
@@ -167,6 +169,8 @@ export function pricedStepOf(action: McAction): PricedStep {
       return { currency: action.currency, tier: action.strength };
     case 'alchemy':
       return { currency: 'alchemy' };
+    case 'fracture':
+      return { currency: 'fracture' };
     case 'chaos':
       // Both the omen and its stand-in are priced as the omen: Chaos Orb + Omen of Whittling.
       return action.whittling ? { currency: 'chaos', omen: 'whittling' } : { currency: 'chaos' };

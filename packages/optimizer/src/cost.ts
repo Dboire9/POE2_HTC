@@ -46,7 +46,8 @@ export const ECHOES_OMEN = 'OmenofAbyssalEchoes';
  * the essence currencies read `add`; everything else still ignores mod ids entirely.
  */
 export interface PricedStep {
-  readonly currency: PlanStep['currency'];
+  /** A step's currency, or the Fracturing Orb: only the true-cost solve plays it, so no `PlanStep` names it. */
+  readonly currency: PlanStep['currency'] | 'fracture';
   /**
    * Orb strength — transmute/augment/regal/exalt **and chaos**.
    *

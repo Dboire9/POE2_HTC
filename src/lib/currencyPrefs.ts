@@ -52,6 +52,7 @@ export const CURRENCY_GROUPS: readonly CurrencyGroup[] = [
   { id: 'exalt', label: 'Exalted Orbs', members: strengths('exalt') },
   { id: 'annul', label: 'Orbs of Annulment', members: [], keys: ['annul'] },
   { id: 'alchemy', label: 'Orbs of Alchemy', members: [], keys: ['alchemy'] },
+  { id: 'fracture', label: 'Fracturing Orbs', members: [], keys: ['fracture'] },
   { id: 'regal', label: 'Regal Orbs', members: strengths('regal') },
   { id: 'transmute', label: 'Orbs of Transmutation', members: strengths('transmute') },
   { id: 'augment', label: 'Orbs of Augmentation', members: strengths('augment') },

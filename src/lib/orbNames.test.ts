@@ -31,6 +31,8 @@ describe('orbName — the solver’s labels in the game’s own words', () => {
   it('keeps what a label adds after a dot, and gives back what it does not know', () => {
     expect(orbText('Desecrate (Dextral) · replaces a suffix')).toBe('Preserved bone with Omen of Dextral Necromancy · replaces a suffix');
     expect(orbText('Greater Essence of Haste')).toBe('Greater Essence of Haste');
+    expect(orbText('Exalt (Perfect, Flesh Catalyst, Omen of Catalysing Exaltation)'))
+      .toBe('Perfect Exalted Orb with 20% quality from Flesh Catalysts and Omen of Catalysing Exaltation');
     expect(orbText('Start over with a new base')).toBe('Start over with a new base');
   });
 

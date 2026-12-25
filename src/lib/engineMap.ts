@@ -13,13 +13,15 @@ import type { TierTarget, ParetoResult } from '../../packages/optimizer/src/opti
 import type { Alternative, AlternativeTarget, AlternativesResult, SlotChange } from '../../packages/optimizer/src/alternatives.ts';
 import type { MarkovResult, McAction, PolicyEdge, PolicyNode } from '../../packages/optimizer/src/markovFromItem.ts';
 import type { MarkovUses } from '../../packages/optimizer/src/markovUses.ts';
-import { stepPriceParts, type Prices } from '../../packages/optimizer/src/cost.ts';
+import { CATALYSING_OMEN, stepPriceParts, type Prices } from '../../packages/optimizer/src/cost.ts';
+import { catalystName, catalystOfKey } from './catalysts.ts';
 import { FRACTURING_ORB } from './policyPath.ts';
 import type { ReplayResult } from '../../packages/optimizer/src/markovReplay.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
 import { stepFrom } from '../../packages/optimizer/src/markovRoute.ts';
 import { decodeState } from '../../packages/optimizer/src/markovState.ts';
 import type {
+  AssumedFrom,
   EngineMod, EngineTier, EngineResult, EnginePlan, EngineStep, EngineSlot, EngineAlternative,
   EngineAlternatives, EngineMarkovResult, EnginePolicyEdge, EnginePolicyNode, ExistingItem, PolicyMod,
   TargetInput, AltTargetInput,
@@ -447,6 +449,7 @@ export function actionLabel(data: PatchData, action: McAction): string {
   if (action.currency === 'exalt') {
     const sideLabel = action.side === 'prefix' ? 'Sinistral' : action.side === 'suffix' ? 'Dextral' : null;
     const strengthLabel = action.strength === 'base' ? null : action.strength === 'greater' ? 'Greater' : 'Perfect';
+    if (action.catalyst) return `Exalt (${[...(strengthLabel ? [strengthLabel] : []), catalystName(action.catalyst), omenLabel(CATALYSING_OMEN)].join(', ')})`;
     if (sideLabel && strengthLabel) return `Exalt (${sideLabel}, ${strengthLabel})`;
     if (sideLabel) return `Exalt (${sideLabel})`;
     if (strengthLabel) return `Exalt (${strengthLabel})`;
@@ -677,8 +680,12 @@ const leansOnAssumedOdds = (actions: Iterable<McAction>): boolean =>
   [...actions].some((a) => a.currency === 'desecrate' && a.boss === undefined);
 
 /** Which assumption a result rests on, for the note that has to name it. Both can apply at once. */
-const assumedFromOf = (pool: boolean, desecrate: boolean): EngineResult['assumedFrom'] =>
+const assumedFromOf = (pool: boolean, desecrate: boolean): Exclude<AssumedFrom, 'catalyst'> | undefined =>
   pool && desecrate ? 'both' : pool ? 'rune-pool' : desecrate ? 'desecration' : undefined;
+
+/** Whether a plan plays a catalysed Exalt, whose boost is an estimate (`CATALYST_TIMES`). */
+const playsCatalyst = (actions: Iterable<McAction>): boolean =>
+  [...actions].some((a) => a.currency === 'exalt' && a.catalyst !== undefined);
 
 /** A planner's reason with every modifier id in it replaced by the modifier's own words. */
 export const inModWords = (data: PatchData, reason: string): string =>
@@ -716,13 +723,15 @@ export function mapMarkov(
     });
   };
   const desecrateAssumed = leansOnAssumedOdds(res.policy.values());
+  const catalysed = playsCatalyst(res.policy.values());
   const after = outcomeOfEach(res.nodes, res.edges);
-  const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed);
+  const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed) ?? (catalysed ? 'catalyst' : undefined);
   return {
     applicable: true, feasible: res.feasible, expectedCost: res.expectedCost,
     converged: res.converged, bound: res.bound,
-    assumedOdds: poolAssumed || desecrateAssumed,
+    assumedOdds: poolAssumed || desecrateAssumed || catalysed,
     ...(assumedFrom ? { assumedFrom } : {}),
+    ...(catalysed ? { catalysed: true as const } : {}),
     nodes: res.nodes.map((nd) => mapNode(data, nd, askedTierOf(targets), name, after.get(nd.key))),
     edges: res.edges.map((e) => mapEdge(data, e)),
     ...(res.bareCost !== undefined ? { bareCost: res.bareCost } : {}),
@@ -739,7 +748,7 @@ export function mapMarkov(
     ...(uses ? {
       uses: uses.uses.map((u) => ({
         key: u.key, kind: u.kind, count: u.count, price: u.price,
-        label: u.action ? actionLabel(data, u.action) : omenLabel(u.key),
+        label: u.action ? actionLabel(data, u.action) : catalystOfKey(u.key) ?? omenLabel(u.key),
       })),
       restarts: uses.restarts,
     } : {}),
@@ -789,10 +798,13 @@ export function mapRoute(
     for (const p of [...n.present, ...n.blocked]) if (p.tier !== undefined) tierByText.set(p.text, p.tier);
   }
   const after = outcomeOfEach(route.nodes, route.edges);
+  const moves = route.nodes.flatMap((nd) => (nd.action ? [nd.action] : []));
+  const catalysed = playsCatalyst(moves);
   return {
     applicable: from.applicable, feasible: from.feasible, converged: from.converged, bound: from.bound,
     expectedCost: route.nodes[0]!.expectedCost,
-    assumedOdds: leansOnAssumedOdds(route.nodes.flatMap((nd) => (nd.action ? [nd.action] : []))),
+    assumedOdds: leansOnAssumedOdds(moves) || catalysed,
+    ...(catalysed ? { catalysed: true as const } : {}),
     /**
      * Labelled from the craft's OWN graph rather than from a target list this function was never given.
      *

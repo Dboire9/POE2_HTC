@@ -170,6 +170,22 @@ describe('PriceBasisNote — which assumption it names', () => {
     expect(text).not.toMatch(/every other probability here is exact/i);
   });
 
+  it('says a catalyst’s boost is an estimate, alone or beside a Desecration', () => {
+    const alone = textOf(<PriceBasisNote basis={basis} exactOdds={false} assumedFrom="catalyst" catalysed />);
+    expect(alone).toMatch(/How much a catalyst helps is published nowhere/);
+    expect(alone.match(/catalyst helps/g)).toHaveLength(1);
+    expect(alone).toMatch(/4 times likelier/);
+    expect(alone).not.toMatch(/Desecration/i);
+  });
+
+  it('adds the catalyst to a Desecration’s own sentence', () => {
+    const both = textOf(<PriceBasisNote basis={basis} exactOdds={false} assumedFrom="desecration" catalysed />);
+    expect(both).toMatch(/Desecration without a boss omen/i);
+    expect(both).toMatch(/How much a catalyst helps is published nowhere/);
+    // The sentence it follows must not have just called everything else exact.
+    expect(both).not.toMatch(/every other probability here is exact/i);
+  });
+
   /** The default is deliberate: it is what every caller meant before a second assumption existed, so
    *  an older result with no `assumedFrom` keeps describing itself correctly. */
   it('falls back to the desecration wording when no reason is given', () => {

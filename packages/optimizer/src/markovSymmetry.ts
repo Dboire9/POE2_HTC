@@ -196,6 +196,8 @@ export interface SymmetryContext {
    * without the omen always had.
    */
   readonly whittling?: boolean;
+  /** The catalyst tags on offer (markovCatalyst.ts). Absent ⇒ no catalyst is. */
+  readonly catalysts?: readonly string[];
 }
 
 /**
@@ -263,6 +265,17 @@ export function permutationClasses(
     for (const floor of REACHABLE_FLOORS) {
       parts.push(succWeightOf(t, floor, level), anyWeightOf(t, floor, level));
       for (const ids of poolLists) parts.push(poolTotalWeight(data, ids, floor, level, occ));
+    }
+    // A catalyst weighs a tagged modifier apart, on the item and in every pool.
+    for (const tag of ctx.catalysts ?? []) {
+      const tagged = (m: Mod): boolean => m.tags.includes(tag);
+      const own = { ...t, mods: t.mods.filter((m) => tagged(m.mod)) };
+      for (const floor of REACHABLE_FLOORS) {
+        parts.push(succWeightOf(own, floor, level), anyWeightOf(own, floor, level));
+        for (const ids of [pools.normal.prefixes, pools.normal.suffixes]) {
+          parts.push(poolTotalWeight(data, ids.filter((id) => tagged(data.mods.get(id)!)), floor, level, occ));
+        }
+      }
     }
     for (const ids of bossLists) {
       parts.push(ids.filter((id) => excluded(data.mods.get(id)!, occ)).length);

@@ -554,6 +554,23 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   called exact (2,075 against 355 on a small craft). The app always solves by policy iteration, which was right; `solver: 'value'` is the
   default for scripts and tests. A forged craft is now held to the same cost both ways (`markovFracture.test.ts`).
 
+## Game mechanics: catalysts
+
+- **The rule**: a catalyst puts quality of one kind "on a ring or amulet" and replaces any other kind (RePoE's texts, 13 of them, read 2026-12-25); the
+  Refined ones are for Jewels. The Omen of Catalysing Exaltation makes the next Exalted Orb spend all of it to make modifiers of that kind likelier.
+- **How much likelier is a judgement** (`CATALYST_TIMES` = 4 at 20%). No official number exists. A player's video counted ×4 over a few hundred rings; Craft of
+  Exile's calculator is reported to use 1 + 0.2 × quality, ×5. The lower one is used, so a plan never looks cheaper than either says. A real count would replace it: one number.
+- **About 13.6 catalysts to 20%** (`CATALYSTS_TO_FULL`): 1% or 2% each (the maintainer, 2026-12-24), taken as even odds.
+- **In the true cost only** (`markovCatalyst.ts`, 2026-12-25), as ONE move: the catalysts, the omen and the Exalt. The omen spends all the quality, so an item with
+  some on is never a state worth having. Offered for each kind a still-missing wanted modifier has, at each Exalt strength. The weights of that kind are multiplied in the
+  pool, in the wanted modifiers and in what blocks them; the junk already on the item takes out the same share of the kind as of the rest.
+- **Interchangeable positions must agree on the kind too** (`permutationClasses`): two modifiers of equal weight stop being one situation when a catalyst helps only one.
+- **Never beside another Exaltation omen.** One forum post reports 0 hits in 3 with a second omen; nothing else read says either way.
+- **Not played**: always 20%, never less; the 40% cap of a Breach Ring or of the "+20% to Maximum Quality" Essence; quality already on a held item; the step lists,
+  Check my method (`specOf` → undefined), the Quick check.
+- **It pays less than the odds suggest.** From white, most wanted modifiers are rolled on a cheap Magic item, where no Exalt is used; on a held item a bone with an Omen of Light
+  can be far cheaper (29,039 against 453,071 ex on one amulet), since a miss can be taken off for certain.
+
 ## Data pipeline and what ships
 
 `tools/refresh/`, `data/patches/`, `shipMods.ts`, `vite.config.ts`.

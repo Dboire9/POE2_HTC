@@ -30,10 +30,15 @@ import {
   occupiedFamilies, perSideCap, popcount, prefUsed, representative, succWeightOf, sufUsed,
 } from './markovState.ts';
 
+import type { CatalystTag, CatalystWeights } from './markovCatalyst.ts';
+import { catalystWeights, usefulTags } from './markovCatalyst.ts';
+
 export type { ActionDef, ExaltStrength, McAction } from './markovActionTypes.ts';
 export {
   REACHABLE_FLOORS, actionCostOf, actionPriceParts, allowsAction, forgemarkCount, pricedStepOf,
 } from './markovActionTypes.ts';
+
+const NO_EXTRA = { succ: 0, any: 0 } as const;
 
 /** Everything the distribution builders close over — resolved once per solve. */
 export interface ActionSpaceParams {
@@ -110,6 +115,8 @@ export interface ActionSpaceParams {
   };
   /** Offer the Orb of Alchemy below Rare (`alchemyOutcomes`): set unless the item holds a fractured mod. */
   readonly alchemy?: boolean;
+  /** Catalysed Exalts (markovCatalyst.ts): the tags on offer, and how many times likelier each makes its modifiers. */
+  readonly catalysts?: { readonly tags: readonly CatalystTag[]; readonly times: number };
   /** An Essence that only fills a free position (`fillerOutcomes`), per side. Built by `essenceFillers`. */
   readonly fillers?: EssenceFillers;
 }
@@ -164,6 +171,8 @@ export function createActionSpace(params: ActionSpaceParams): {
   const strengths: ExaltStrength[] = (['base', 'greater', 'perfect'] as const)
     .filter((s) => s === 'base' || prices.currency[strengthPriceKey(s)] !== undefined)
     .filter((s) => notExcluded(strengthPriceKey(s)));
+  const catalysts = params.catalysts?.tags ?? [];
+  const catalysed = new Map(catalysts.map((tag) => [tag, catalystWeights(data, level, tag, params.catalysts!.times)]));
   const omenOk = (id: string): boolean => prices.omens[id] !== undefined && notExcluded(id);
   const sinistralExaltOk = omenOk('OmenofSinistralExaltation');
   const dextralExaltOk = omenOk('OmenofDextralExaltation');
@@ -203,6 +212,8 @@ export function createActionSpace(params: ActionSpaceParams): {
     /** Rarity the item ends at. Same as it started for an Exalt/Augment; 'magic' for a Transmute,
      *  'rare' for a Regal — those two convert as they add, which is also what opens the extra slots. */
     into: McRarity = s.rarity,
+    /** What a catalyst adds to its tag's weights (markovCatalyst.ts). */
+    boost?: CatalystWeights,
   ): Dist => {
     const prefixOpen = constrainTo !== 'suffix' && prefixOpenIn(s, into);
     const suffixOpen = constrainTo !== 'prefix' && suffixOpenIn(s, into);
@@ -210,11 +221,14 @@ export function createActionSpace(params: ActionSpaceParams): {
     // What the positions could draw on each side: their own weight and their siblings'. The rest of the
     // side is junk — which, with `junkFamilies`, the junk already on the item has made smaller.
     const positionWeight = { prefix: 0, suffix: 0 };
+    const positionExtra = { prefix: 0, suffix: 0 };
+    const siblingExtra = (i: number): number => boost?.extraOfSiblings(sameSide[i], floor) ?? 0;
     for (let i = 0; i < n; i++) {
       if (has(s.present, i) || has(s.blocked, i)) continue;
       const t = list[i]!;
       if (excluded(representative(t), occ)) continue;
       positionWeight[t.type] += (rollable(t) ? anyWeight(t, floor) : 0) + siblingWeight(i, floor, false);
+      if (boost) positionExtra[t.type] += (rollable(t) ? boost.extraOf(t, floor).any : 0) + siblingExtra(i);
     }
     const whole = (sd: 'prefix' | 'suffix', open: boolean): number =>
       (open ? poolTotalWeight(data, sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, floor, level, occ) : 0);
@@ -227,8 +241,19 @@ export function createActionSpace(params: ActionSpaceParams): {
       }));
     };
     const wholeSuffix = whole('suffix', suffixOpen);
-    const prefTotal = withoutJunk('prefix', whole('prefix', prefixOpen), wholeSuffix, s.jp + fixedJunk.prefix);
-    const sufTotal = withoutJunk('suffix', wholeSuffix, prefTotal, s.js + fixedJunk.suffix);
+    const wholePrefix = whole('prefix', prefixOpen);
+    const plainPref = withoutJunk('prefix', wholePrefix, wholeSuffix, s.jp + fixedJunk.prefix);
+    const plainSuf = withoutJunk('suffix', wholeSuffix, plainPref, s.js + fixedJunk.suffix);
+    // With a catalyst: the junk on the item has taken out the same SHARE of the tagged junk as of the rest.
+    const lifted = (sd: 'prefix' | 'suffix', total: number, full: number): number => {
+      if (!boost || full === 0) return total;
+      const junk = full - positionWeight[sd];
+      const left = junk > 0 ? (total - positionWeight[sd]) / junk : 1;
+      const extra = boost.extraOfPool(sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, floor, occ);
+      return total + positionExtra[sd] + Math.max(0, extra - positionExtra[sd]) * left;
+    };
+    const prefTotal = lifted('prefix', plainPref, wholePrefix);
+    const sufTotal = lifted('suffix', plainSuf, wholeSuffix);
     const grand = prefTotal + sufTotal;
     const out: Dist = new Map();
     if (grand <= 0) return out;
@@ -242,9 +267,10 @@ export function createActionSpace(params: ActionSpaceParams): {
       if (!open) continue;
       // An Exalt can't produce a desecrated or essence-only mod — but it can still roll one of that
       // position's same-side siblings, which blocks it all the same.
-      const succ = rollable(t) ? succWeight(t, floor) : 0;
-      const any = rollable(t) ? anyWeight(t, floor) : 0;
-      const sib = siblingWeight(i, floor, false);
+      const more = boost && rollable(t) ? boost.extraOf(t, floor) : NO_EXTRA;
+      const succ = rollable(t) ? succWeight(t, floor) + more.succ : 0;
+      const any = rollable(t) ? anyWeight(t, floor) + more.any : 0;
+      const sib = siblingWeight(i, floor, false) + siblingExtra(i);
       if (succ > 0) addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, s.flagged, into), succ / grand);
       const below = any - succ + sib;
       if (below > 0) addTo(out, encodeState(s.present, s.blocked | bit(i), s.jp, s.js, s.flagged, into), below / grand);
@@ -885,6 +911,13 @@ export function createActionSpace(params: ActionSpaceParams): {
       for (const strength of strengths) {
         push({ currency: 'exalt', strength, ...(constrainTo ? { side: constrainTo } : {}) },
           addOutcomes(s, CURRENCY_FLOOR.exalt[strength], constrainTo));
+      }
+    }
+    // Never beside a side omen: nothing read says the two work on one Exalt (TODO 42).
+    for (const catalyst of usefulTags(catalysts, list, s.present, s.blocked)) {
+      for (const strength of strengths) {
+        push({ currency: 'exalt', strength, catalyst },
+          addOutcomes(s, CURRENCY_FLOOR.exalt[strength], undefined, s.rarity, catalysed.get(catalyst)));
       }
     }
     for (const constrainTo of [undefined, 'prefix', 'suffix'] as const) {

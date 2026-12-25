@@ -157,6 +157,8 @@ export interface ReplayContext {
   readonly restartCost?: number;
   /** What finishing costs on this real item — its empty slots filled (`MarkovOptions.fillOnFinish`). */
   readonly finishCost?: (item: ItemState) => number;
+  /** How many times likelier a catalysed Exalt makes its tag (markovCatalyst.ts), exactly as the solve had it. */
+  readonly catalystTimes?: number;
   /**
    * An Omen of Abyssal Echoes: its price, and per state the line the plan throws an offer back below
    * (`RouteTable.rerollAbove`). Without it an omened Desecration is played as a plain one.
@@ -165,7 +167,7 @@ export interface ReplayContext {
 }
 
 export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayReport {
-  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll } = ctx;
+  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll, catalystTimes } = ctx;
   const runs = Math.max(1, Math.floor(opts.runs));
   const rng = mulberry32(opts.seed ?? 1);
   const maxActions = opts.maxActions ?? 1_000_000;
@@ -333,7 +335,11 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
       case 'exalt': {
         const into: Rarity = action.currency === 'transmute' || action.currency === 'augment' ? 'magic' : 'rare';
         const side = action.currency === 'exalt' ? action.side : undefined;
-        return add(item, CURRENCY_FLOOR[action.currency][action.strength], side, into) ?? 'nothing-rolls';
+        const catalyst = action.currency === 'exalt' ? action.catalyst : undefined;
+        // The solve's own figure: without it a catalysed Exalt cannot be played, and the replay declines.
+        if (catalyst !== undefined && catalystTimes === undefined) return undefined;
+        return add(item, CURRENCY_FLOOR[action.currency][action.strength], side, into, undefined,
+          catalyst === undefined ? undefined : { tag: catalyst, times: catalystTimes! }) ?? 'nothing-rolls';
       }
       case 'alchemy': {
         // The item's own mods go, then four are rolled one after the other (`alchemyOutcomes`).
@@ -628,6 +634,8 @@ const add = (
   /** A Forgemark reveal: what lands is fractured. The marked mods have left the item, so their families
    *  CAN come back (the maintainer's ruling, 2026-12-21) — the draw is the plain one. */
   reveal?: true,
+  /** A catalysed Exalt: every modifier with the tag weighs this many times as much. */
+  boost?: { readonly tag: string; readonly times: number },
 ): ItemState | undefined => {
   const onItem = [...item.prefixes, ...item.suffixes];
   for (const p of onItem) {
@@ -643,6 +651,7 @@ const add = (
   for (let i = 0; i < poolMods.length; i++) {
     let w = (i < nPrefix ? prefixOpen : suffixOpen) ? weights[i]! : 0;
     if (w > 0) for (const f of poolFams[i]!) if (occupied[f] === 1) { w = 0; break; }
+    if (boost && poolMods[i]!.tags.includes(boost.tag)) w *= boost.times;
     scratch[i] = w;
     total += w;
   }

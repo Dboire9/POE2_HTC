@@ -12,6 +12,7 @@
 // needs to remember *which* narrowing you chose even while the group is toggled off.
 
 import { useSyncExternalStore } from 'react';
+import { CATALYST_KEYS } from './catalysts.ts';
 
 /** One thing inside a group. `keys` are price-sheet keys — the vocabulary the planners exclude by. */
 export interface GroupMember {
@@ -53,6 +54,7 @@ export const CURRENCY_GROUPS: readonly CurrencyGroup[] = [
   { id: 'annul', label: 'Orbs of Annulment', members: [], keys: ['annul'] },
   { id: 'alchemy', label: 'Orbs of Alchemy', members: [], keys: ['alchemy'] },
   { id: 'fracture', label: 'Fracturing Orbs', members: [], keys: ['fracture'] },
+  { id: 'catalyst', label: 'Catalysts', members: [], keys: CATALYST_KEYS },
   { id: 'regal', label: 'Regal Orbs', members: strengths('regal') },
   { id: 'transmute', label: 'Orbs of Transmutation', members: strengths('transmute') },
   { id: 'augment', label: 'Orbs of Augmentation', members: strengths('augment') },
@@ -128,6 +130,7 @@ export const OMEN_GROUP: CurrencyGroup = {
     { id: 'sinExalt', label: 'Sinistral Exaltation', keys: ['OmenofSinistralExaltation'] },
     { id: 'dexExalt', label: 'Dextral Exaltation', keys: ['OmenofDextralExaltation'] },
     { id: 'greaterExalt', label: 'Greater Exaltation', keys: ['OmenofGreaterExaltation'] },
+    { id: 'catalysing', label: 'Catalysing Exaltation', keys: ['OmenofCatalysingExaltation'] },
     { id: 'sinCryst', label: 'Sinistral Crystallisation', keys: ['OmenofSinistralCrystallisation'] },
     { id: 'dexCryst', label: 'Dextral Crystallisation', keys: ['OmenofDextralCrystallisation'] },
     { id: WHITTLING_MEMBER, label: 'Whittling', keys: ['OmenofWhittling'] },

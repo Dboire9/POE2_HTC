@@ -49,6 +49,7 @@ export function orbName(label: string): OrbName {
   for (const part of m?.[2]?.split(', ') ?? []) {
     if (part === 'Greater' || part === 'Perfect') name = `${part} ${name}`;
     else if (part === 'Ancient') name = 'Ancient bone';
+    else if (part.endsWith(' Catalyst')) omens.push(`20% quality from ${part}s`);
     else if (part === 'Sinistral' || part === 'Dextral') omens.push(`Omen of ${part} ${SIDE_OMEN[verb] ?? ''}`.trim());
     else omens.push(part);
   }

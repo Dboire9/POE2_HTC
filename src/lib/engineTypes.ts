@@ -164,6 +164,9 @@ export interface EnginePlan {
   readonly steps: readonly EngineStep[];
 }
 
+/** What a number that is not exact rests on. `catalyst` only when nothing else does. */
+export type AssumedFrom = 'desecration' | 'rune-pool' | 'both' | 'catalyst';
+
 export interface EngineResult {
   readonly frontier: readonly EnginePlan[];
   readonly plansEvaluated: number;
@@ -183,7 +186,7 @@ export interface EngineResult {
   readonly assumedOdds: boolean;
   /** WHICH assumption, so the note can name it. Naming the wrong one is its own false claim: a craft
    *  with a pool rune socketed and no Desecration in it was still told it "uses a Desecration". */
-  readonly assumedFrom?: 'desecration' | 'rune-pool' | 'both';
+  readonly assumedFrom?: AssumedFrom;
 }
 
 /** A modifier currently sitting on an item the user already holds. */
@@ -488,7 +491,9 @@ export interface EngineMarkovResult {
    *  PriceBasisNote's `exactOdds`. */
   readonly assumedOdds: boolean;
   /** WHICH assumption, so the note can name it rather than guessing — see `EngineResult`. */
-  readonly assumedFrom?: 'desecration' | 'rune-pool' | 'both';
+  readonly assumedFrom?: AssumedFrom;
+  /** The plan plays an Exalt with catalysts, whose boost is an estimate (`CATALYST_TIMES`, markovCatalyst.ts). */
+  readonly catalysed?: true;
   /**
    * What the same craft would cost from a BARE item of this rarity — none of the targets, no junk.
    *

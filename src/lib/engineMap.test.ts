@@ -205,6 +205,37 @@ describe('mapRoute — a route from a starting item, for the graph', () => {
   });
 });
 
+/** Nobody has published what a catalyst does to the odds, so every plan that plays one says so. */
+describe('a plan that plays an Exalt with catalysts', () => {
+  const data = { mods: new Map() } as unknown as Parameters<typeof mapMarkov>[0];
+  const exalt = { currency: 'exalt', strength: 'greater', catalyst: 'life' };
+  const solved = (...actions: object[]) => ({
+    expectedCost: 5, feasible: true, converged: true, bound: 'exact', nodes: [], edges: [],
+    policy: new Map(actions.map((a, i) => [String(i), a])),
+  }) as unknown as Parameters<typeof mapMarkov>[1];
+
+  it('is marked as an estimate, and names the other assumption beside it', () => {
+    expect(mapMarkov(data, solved(exalt))).toMatchObject({ assumedOdds: true, assumedFrom: 'catalyst', catalysed: true });
+    expect(mapMarkov(data, solved(exalt, { currency: 'desecrate' }))).toMatchObject({ assumedFrom: 'desecration', catalysed: true });
+    const plain = mapMarkov(data, solved({ currency: 'exalt', strength: 'greater' }));
+    expect([plain.assumedOdds, plain.assumedFrom, plain.catalysed]).toEqual([false, undefined, undefined]);
+  });
+
+  it('counts the catalysts by name', () => {
+    const uses = { uses: [{ key: 'catalyst_life', kind: 'orb', count: 13.6, price: 2 }], restarts: 0, restartCost: 0, expectedCost: 5 };
+    expect(mapMarkov(data, solved(exalt), false, [], uses as unknown as Parameters<typeof mapMarkov>[4]).uses?.[0]?.label).toBe('Flesh Catalyst');
+  });
+
+  it('is marked on a route from a bought item too', () => {
+    const node = {
+      key: 's', present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'rare', isStart: true, isGoal: false,
+      expectedCost: 9, visitRate: 0, depth: 0, action: exalt, actionCost: 1,
+    };
+    const from = { applicable: true, feasible: true, converged: true, bound: 'exact', nodes: [], edges: [] } as unknown as EngineMarkovResult;
+    expect(mapRoute(data, { nodes: [node], edges: [] } as unknown as Parameters<typeof mapRoute>[1], from)).toMatchObject({ assumedOdds: true, catalysed: true });
+  });
+});
+
 /** A mod in the way of a target (markovSiblings.ts) is named like any position, with its side from the data. */
 describe('mapMarkov — a mod in the way of a target', () => {
   it('names each obstacle on a node, and leaves nodes without one alone', () => {

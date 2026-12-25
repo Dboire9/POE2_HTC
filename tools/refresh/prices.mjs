@@ -111,6 +111,17 @@ const FORGEMARKS = {
 };
 
 /**
+ * Catalysts, by the modifier tag each makes likelier → poe.ninja's id in `type=Breach` (found 2026-12-24). The "Refined"
+ * ones there are for Jewels, which no planner crafts. Keyed `catalyst_<tag>` on the sheet (`catalystKey`, cost.ts).
+ */
+const CATALYSTS = {
+  life: 'flesh-catalyst', mana: 'neural-catalyst', defences: 'carapace-catalyst', physical: 'uul-netols-catalyst',
+  fire: 'xophs-catalyst', cold: 'tuls-catalyst', lightning: 'eshs-catalyst', chaos: 'chayulas-catalyst',
+  attack: 'reaver-catalyst', caster: 'sibilant-catalyst', speed: 'skittering-catalyst', attribute: 'adaptive-catalyst',
+  minion: 'necrotic-catalyst',
+};
+
+/**
  * **Omens ARE fetched, from `type=Ritual`** (2026-09-02). They were hand-transcribed for months on the
  * belief that poe.ninja does not serve them, and that belief was half right: `type=Omens` really does
  * return byte-identical output to `type=NonsenseXYZ`, and the Omens *page* really is client-rendered
@@ -402,6 +413,34 @@ async function main() {
   } catch (e) {
     console.warn(`  WARNING the Forgemarks feed failed (${e instanceof Error ? e.message : e}); keeping the previous block`);
   }
+  // ── Catalysts: from the Breach feed ──
+  // Like a Forgemark: a thin one keeps its previous price and never holds up the rest, and a feed that fails leaves the
+  // keys as they were. On a new league those are the old economy's, so there they go (UNAVAILABLE).
+  const catalystKeys = Object.keys(CATALYSTS).map((tag) => `catalyst_${tag}`);
+  const catalystPrev = newLeaguePrevious(Object.fromEntries(catalystKeys.filter((k) => prev.prices[k] !== undefined).map((k) => [k, prev.prices[k]])), newLeague) ?? {};
+  let catalystTaken = { prices: catalystPrev, kept: [], unbacked: [] };
+  const catalystFresh = {};
+  try {
+    const feed = await getJson(`${API}/exchange/current/overview?league=${encodeURIComponent(league)}&type=Breach`);
+    if (feed.lines.length === 0) throw new Error('it lists nothing');
+    const byId = new Map(feed.lines.map((l) => [l.id, l.primaryValue / exalt]));
+    const wanted = Object.entries(CATALYSTS).map(([tag, id]) => [`catalyst_${tag}`, id]);
+    for (const [key, id] of wanted) {
+      const v = byId.get(id);
+      if (v === undefined) { console.warn(`  WARNING no ${id} in the Breach feed`); continue; }
+      catalystFresh[key] = Number(v.toPrecision(4));
+    }
+    const thinOnes = suspectsIn(depthIndex(feed.lines), wanted, 'catalyst');
+    catalystTaken = keepPreviousIfThin(catalystFresh, catalystPrev, new Set(thinOnes.map((x) => x.name)));
+    // One the feed has dropped keeps its last price within a league, as a currency does.
+    catalystTaken = { ...catalystTaken, prices: { ...catalystPrev, ...catalystTaken.prices } };
+  } catch (e) {
+    console.warn(`  WARNING the Breach feed failed (${e instanceof Error ? e.message : e}); keeping the previous catalyst prices`);
+  }
+  for (const k of catalystKeys) delete prices[k];
+  Object.assign(prices, catalystTaken.prices);
+  console.log(`\ncatalysts: ${Object.keys(catalystTaken.prices).length} of ${catalystKeys.length} priced from type=Breach`);
+
   // The grade choice only holds while every desecrated mod is ilvl 65; say so if that changes.
   const modsFile = JSON.parse(readFileSync(join(ROOT, `data/patches/${PATCH}/mods.json`), 'utf8'));
   const modList = Array.isArray(modsFile) ? modsFile : (modsFile.mods ?? Object.values(modsFile).find(Array.isArray));
@@ -538,9 +577,10 @@ async function main() {
     ...curTaken.kept.map((k) => `${k} (${curFresh[k]} quoted, kept ${prices[k]})`),
     ...boneTaken.kept.map((k) => `${k} (${boneFresh[k]} quoted, kept ${bones[k]})`),
     ...forgemarkTaken.kept.map((k) => `forgemark ${k} (${forgemarkFresh[k]} quoted, kept ${forgemarks[k]})`),
+    ...catalystTaken.kept.map((k) => `${k} (${catalystFresh[k]} quoted, kept ${catalystTaken.prices[k]})`),
   ];
   if (thinKept.length) console.warn(`  WARNING too thin to trust, kept the previous price: ${thinKept.join(', ')}`);
-  const thinTaken = [...curTaken.unbacked, ...boneTaken.unbacked, ...forgemarkTaken.unbacked.map((k) => `forgemark ${k}`)];
+  const thinTaken = [...curTaken.unbacked, ...boneTaken.unbacked, ...forgemarkTaken.unbacked.map((k) => `forgemark ${k}`), ...catalystTaken.unbacked];
   if (thinTaken.length) console.warn(`  WARNING too thin to trust but no previous price to keep, took the thin quote: ${thinTaken.join(', ')}`);
 
   // The gate the CI workflow reads. See DEPTH (priceDepth.mjs) for what holds the PR and what does

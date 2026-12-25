@@ -196,6 +196,7 @@ export function readOut(
       ...(opts.fillOnFinish ? { finishCost: (item: ItemState) =>
         ((baseLimits.prefixes - item.prefixes.length) + (baseLimits.suffixes - item.suffixes.length)) * exaltPrice! } : {}),
       costOf: (a) => actionCostOf(prices, a),
+      ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}),
       // An omened Desecration rerolls where the plan does, at the line the table records.
       ...(prices.omens[ECHOES_OMEN] !== undefined ? { reroll: {
         cost: prices.omens[ECHOES_OMEN],

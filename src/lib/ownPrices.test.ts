@@ -93,6 +93,8 @@ describe('listings', () => {
     expect(listingName(data, `essence:greater:${essence.id}`)).toBe(greater);
     expect(listingName(data, 'exalt_perfect')).toBe('Perfect Exalted Orb');
     expect(listingName(data, 'annul')).toBe('Orb of Annulment');
+    expect(listingName(data, 'catalyst_cold')).toBe('Tul’s Catalyst');
+    expect(listingName(data, 'OmenofCatalysingExaltation')).toBe('Omen of Catalysing Exaltation');
     expect(listingName(data, 'bone:jawbone')).toBe('Preserved Jawbone');
     expect(listingName(data, 'bone:rib_ancient')).toBe('Ancient Rib');
     expect(listingName(data, 'OmenofSinistralExaltation')).toBe('Omen of Sinistral Exaltation');

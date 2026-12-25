@@ -668,7 +668,7 @@ Because ticking members narrows rather than widens, unticking your last member w
 out to the whole group. Every marked row states its effect in words underneath, so you can always read
 what you've actually said.
 
-Groups available: *Chaos Orbs*, *Exalted Orbs*, *Orbs of Annulment*, *Orbs of Alchemy*, *Fracturing Orbs*, *Regal Orbs*,
+Groups available: *Chaos Orbs*, *Exalted Orbs*, *Orbs of Annulment*, *Orbs of Alchemy*, *Fracturing Orbs*, *Catalysts*, *Regal Orbs*,
 *Orbs of Transmutation*, *Orbs of Augmentation*, *Essences* (Lesser / Normal / Greater / Perfect),
 *Desecration (bones)* (Preserved / Ancient), *Forgemarks* (Basic / Greater / Perfect), *Greater and Perfect orbs and essences* (every strength in one row), and *Omens*
 — all of which are listed individually by name.
@@ -962,8 +962,9 @@ routes possible.
 | **Bone offerings (Desecration)** | Place a desecrated modifier |
 | **Forgemarks (reforging)** | Mark modifiers, then reveal them all as new **fractured** modifiers ([below](#forgemarks)) |
 | **Fracturing Orb** | Locks one modifier of a Rare for good, picked at random ([below](#fracturing-orb)) |
+| **Catalysts** | On a Ring or an Amulet, make the next Exalted Orb likelier to add one kind of modifier ([below](#catalysts)) |
 
-**Not modelled yet:** catalysts (with the Omen of Catalysing Exaltation), Bloodvials and Fluxes. A plan never tells you to use
+**Not modelled yet:** Bloodvials and Fluxes. A plan never tells you to use
 one, so a craft that needs them may cost less than the app says.
 
 **Strengths.** Transmutation, Augmentation, Regal, Exalted and Chaos all come in **Basic**, **Greater**
@@ -976,8 +977,8 @@ below that level. The engine searches all three and picks per step.
 
 **Omens** modify the currency used with them — the ones the engine models are Sinistral (prefix side),
 Dextral (suffix side), Light, Crystallisation, Necromancy, the Blackblooded, the Liege, the Sovereign,
-**Abyssal Echoes** (reroll a Desecration's three offered modifiers once — spent only if you do), **Whittling** (a Chaos Orb removes your lowest-level modifier instead of a random one) and **Greater
-Exaltation** (one Exalted Orb adds two modifiers).
+**Abyssal Echoes** (reroll a Desecration's three offered modifiers once — spent only if you do), **Whittling** (a Chaos Orb removes your lowest-level modifier instead of a random one), **Greater
+Exaltation** (one Exalted Orb adds two modifiers) and **Catalysing Exaltation** ([Catalysts](#catalysts)).
 A *Dextral Exaltation* constrains an Exalt to add a **suffix**; a *Dextral Annulment* constrains an
 Annulment to remove one; a *Dextral Crystallisation* constrains a Perfect Essence's removal. They are
 different omens for different currencies — check what the plan step actually names before buying.
@@ -1026,6 +1027,21 @@ Chaos Orb or Annulment can take it. **Average cost** plays it where that is chea
 **Check my method** and **Odds of one orb** leave it out for now.
 
 If you locked a modifier yourself, tick **Already fractured on my base** and the plan starts from there.
+
+### Catalysts
+
+A catalyst adds quality of one kind to a Ring or an Amulet: Flesh for Life, Adaptive for attributes, Necrotic for minions, and so on, thirteen in all.
+With an **Omen of Catalysing Exaltation** active, the next Exalted Orb spends that quality to make modifiers of that kind likelier.
+
+**How much likelier is published nowhere, so treat these steps as an estimate.** The app counts them as 4 times likelier at 20% quality, the lower of the two
+figures players report (4 and 5). Each catalyst adds 1% or 2%, so it counts about 14 of them to reach 20%.
+
+**Average cost** plays this where it is cheaper: mostly for the last modifiers of an expensive Ring or Amulet, when a kind of modifier you want is
+rare. The plan then says *odds assumed* or *odds estimated*. It never uses a second Exaltation omen on the same orb, because nobody has shown the two work
+together. The Exalted Orb can still add something else, and all the quality is gone either way.
+
+Some modifiers have no catalyst, such as Spirit and Rarity of Items found. The [fixed step lists](#fixed-step-lists), **Check my method** and
+**Odds of one orb** leave catalysts out for now. To plan without them, tick *Catalysts* under *Currency I don't have*.
 
 ### Forgemarks
 

@@ -74,6 +74,8 @@ export interface PricedStep {
   readonly echoes?: boolean;
   /** The mod an essence forces. Read ONLY for essence pricing — see the note above. */
   readonly add?: string;
+  /** The tag of the catalysts an Exalt is played with, under an Omen of Catalysing Exaltation (markovCatalyst.ts). */
+  readonly catalyst?: string;
   /** The orb a THROWAWAY step spends (`ThrowawayStep`, plan.ts) — what it is priced as. */
   readonly orb?: 'regal' | 'exalt';
   /**
@@ -87,6 +89,20 @@ export interface PricedStep {
 function orbCount(step: PricedStep): number {
   return step.currency === 'forgemark' ? Math.max(1, step.marks?.length ?? 1) : 1;
 }
+
+/** The omen a catalysed Exalt spends. */
+export const CATALYSING_OMEN = 'OmenofCatalysingExaltation';
+/** The key one catalyst is priced and excluded under. */
+export const catalystKey = (tag: string): string => `catalyst_${tag}`;
+/**
+ * How many catalysts take an item from no quality to 20%: each adds 1% or 2% (the maintainer, 2026-12-24), taken here as
+ * even odds. The last one can overshoot, so it is a little over 20 / 1.5.
+ */
+export const CATALYSTS_TO_FULL = ((): number => {
+  const left = [0];
+  for (let q = 1; q <= 20; q++) left[q] = 1 + (left[q - 1]! + left[Math.max(0, q - 2)]!) / 2;
+  return left[20]!;
+})();
 
 /** Where a price sheet came from — carried so the UI can be honest about how firm the numbers are. */
 export interface PricesMeta {
@@ -215,6 +231,7 @@ export function currencyKey(step: PricedStep): string {
 export function stepOmenIds(step: PricedStep): string[] {
   switch (step.currency) {
     case 'exalt':
+      if (step.catalyst !== undefined) return [CATALYSING_OMEN];
       if (step.constrainTo === 'prefix') return ['OmenofSinistralExaltation'];
       if (step.constrainTo === 'suffix') return ['OmenofDextralExaltation'];
       return [];
@@ -366,6 +383,7 @@ export function allowsStep(policy: CurrencyPolicy | undefined, step: PricedStep)
   // excluded by LEVEL (`essence_greater`, currencyPrefs.ts). Both name the step, so either keeps it out —
   // until 2026-11-13 only the per-essence key was read, and excluding a level excluded nothing.
   if (key.startsWith('essence:') && policy.excluded.has(legacyEssenceKey(step))) return false;
+  if (step.catalyst !== undefined && policy.excluded.has(catalystKey(step.catalyst))) return false;
   return !stepOmenIds(step).some((id) => policy.excluded.has(id));
 }
 
@@ -383,7 +401,7 @@ export function stepIsPriced(prices: Prices, step: PricedStep): boolean {
   const key = currencyKey(step);
   const orb = prices.currency[key] !== undefined
     || (key.startsWith('essence:') && prices.currency[legacyEssenceKey(step)] !== undefined);
-  return orb && stepOmenIds(step).every((id) => prices.omens[id] !== undefined);
+  return orb && (step.catalyst === undefined || prices.currency[catalystKey(step.catalyst)] !== undefined) && stepOmenIds(step).every((id) => prices.omens[id] !== undefined);
 }
 
 /** A step a planner may offer: priced on this sheet, and not excluded by the player's policy. */
@@ -467,7 +485,8 @@ export function stepCost(prices: Prices, step: PricedStep): number {
   const base = orbPrice(prices, step, currencyKey(step)) * orbCount(step);
   // Up front only: the Echoes omen is paid on a reroll, if one happens — see ECHOES_OMEN.
   const omens = stepOmenIds(step).reduce((sum, id) => (id === ECHOES_OMEN ? sum : sum + (prices.omens[id] ?? 0)), 0);
-  return base + omens;
+  const catalysts = step.catalyst === undefined ? 0 : (prices.currency[catalystKey(step.catalyst)] ?? 0) * CATALYSTS_TO_FULL;
+  return base + omens + catalysts;
 }
 
 /** One thing a step spends, by its sheet key, and what the sheet charges for it. */
@@ -476,6 +495,8 @@ export interface PricePart {
   readonly key: string;
   readonly kind: 'orb' | 'omen';
   readonly price: number;
+  /** How many of it one play spends, where that is not one: the catalysts of a catalysed Exalt, on average. */
+  readonly count?: number;
 }
 
 /**
@@ -491,6 +512,10 @@ export function stepPriceParts(prices: Prices, step: PricedStep): PricePart[] {
   // One part per orb SPENT, so a two-mark Forgemark counts two Forgemarks wherever parts are counted.
   const parts: PricePart[] = Array.from({ length: orbCount(step) }, () => ({ key, kind: 'orb' as const, price: orbPrice(prices, step, key) }));
   for (const id of stepOmenIds(step)) if (id !== ECHOES_OMEN) parts.push({ key: id, kind: 'omen', price: prices.omens[id] ?? 0 });
+  if (step.catalyst !== undefined) {
+    const catalyst = catalystKey(step.catalyst);
+    parts.push({ key: catalyst, kind: 'orb', price: prices.currency[catalyst] ?? 0, count: CATALYSTS_TO_FULL });
+  }
   return parts;
 }
 

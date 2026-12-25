@@ -8,7 +8,8 @@ import { excluded, familiesOf, modTierWeight, resolveMod } from '../../engine/sr
 import { carvedInReach, essenceRivals, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
-import { pricesForBase } from './cost.ts';
+import { CATALYSING_OMEN, catalystKey, pricesForBase } from './cost.ts';
+import { CATALYST_TAGS, CATALYST_TIMES, takesCatalysts } from './markovCatalyst.ts';
 import { cheapestRemover, removerSides } from './removerPick.ts';
 import { essenceFillers } from './essenceFillers.ts';
 import { FORGEMARK_GRADES } from './markovForgemark.ts';
@@ -187,6 +188,12 @@ export function resolveProblem(
   const fracturing = opts.fracturing !== false && fracturedIds.size === 0
     && forgemarkMaterialFor(start.base.category) !== undefined
     && prices.currency[FRACTURE_KEY] !== undefined && !opts.policy?.excluded.has(FRACTURE_KEY);
+  // …and catalysed Exalts (markovCatalyst.ts), for the tags the sheet prices and a target carries.
+  const tags = opts.catalysts === false || !takesCatalysts(start.base.category) || prices.omens[CATALYSING_OMEN] === undefined
+    || opts.policy?.excluded.has(CATALYSING_OMEN) ? []
+    : CATALYST_TAGS.filter((tag) => prices.currency[catalystKey(tag)] !== undefined && !opts.policy?.excluded.has(catalystKey(tag))
+      && targets.some((t) => { const m = resolveMod(data, t.modId); return m.source === 'normal' && m.tags.includes(tag); }));
+  const catalysts = tags.length === 0 ? undefined : { tags, times: opts.catalysts === undefined || opts.catalysts === false ? CATALYST_TIMES : opts.catalysts };
   /*
    * ESSENCE TWINS are offered, not asked for (essenceTwins.ts). Each costs a position, and a craft whose
    * named targets and their siblings already fill the model must not be refused for an offer the player
@@ -424,7 +431,8 @@ export function resolveProblem(
    * nothing — not even a branch.
    */
   const classes = permutationClasses(
-    { data, pools, level, sameSide: siblings.sameSide, whittling: opts.whittling === true }, list, slots,
+    { data, pools, level, sameSide: siblings.sameSide, whittling: opts.whittling === true, ...(catalysts ? { catalysts: catalysts.tags } : {}) },
+    list, slots,
   );
   const encode = encoderFor(classes);
   /*
@@ -562,7 +570,7 @@ export function resolveProblem(
   });
 
   return {
-    remover, fillers,
+    remover, fillers, catalysts,
     data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
     restartKey, isGoal, desecratable,

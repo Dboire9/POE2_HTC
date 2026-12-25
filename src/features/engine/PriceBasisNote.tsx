@@ -1,9 +1,17 @@
 import React from 'react';
 import type { EnginePriceBasis } from '../../lib/engine';
+import type { AssumedFrom } from '../../lib/engineTypes';
+import { CATALYST_TIMES } from '../../../packages/optimizer/src/markovCatalyst';
 import { Chip } from '../../components/ui/chip';
 
 /** The assumed weight a plan leans on, said beside estimated odds. */
-export const alsoAssumedLine = (from: 'desecration' | 'rune-pool' | 'both' = 'desecration'): string =>
+export const alsoAssumedLine = (from: AssumedFrom = 'desecration', catalysed = false): string =>
+  [...(from === 'catalyst' ? [] : [otherLine(from)]), ...(catalysed || from === 'catalyst' ? [CATALYST_LINE] : [])].join(' ');
+
+/** What the app takes a catalyst to do, and that nobody has published it. */
+const CATALYST_LINE = `How much a catalyst helps is published nowhere: the app counts its modifiers as ${CATALYST_TIMES} times likelier at 20% quality, and each catalyst as 1% or 2%.`;
+
+const otherLine = (from: Exclude<AssumedFrom, 'catalyst'>): string =>
   (from === 'rune-pool' ? 'The weights of the socketed rune’s modifiers come from players, not from the game’s data.'
     : from === 'both' ? 'The spawn weight of desecrated modifiers is assumed too, and those of the socketed rune’s modifiers come from players.'
     : 'A Desecration without a boss omen also rests on an assumed spawn weight for desecrated mods.');
@@ -44,7 +52,9 @@ const PriceBasisNote: React.FC<{
   basis: EnginePriceBasis; className?: string; exactOdds?: boolean;
   /** WHICH assumption the odds rest on, when `exactOdds` is false. Defaults to the desecrated weight,
    *  which was the only one that existed when this note was written. */
-  assumedFrom?: 'desecration' | 'rune-pool' | 'both';
+  assumedFrom?: AssumedFrom;
+  /** The plan also plays an Exalt with catalysts, whose boost is an estimate. */
+  catalysed?: boolean;
   /**
    * The base's own weights are partly estimates (`EstimatedOddsNote` says which). Then "the odds are
    * exact" would be false whatever else holds, so it is replaced — never added to — and any other assumption
@@ -58,16 +68,18 @@ const PriceBasisNote: React.FC<{
    * estimated" beside "odds assumed" read as two different warnings.
    */
   estimatedBeside?: boolean;
-}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', oddsEstimated = false, estimatedBeside = false }) => {
+}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', catalysed = false, oddsEstimated = false, estimatedBeside = false }) => {
   // Three whole sentences rather than one frame with the cause spliced in, because the TAIL differs
   // too. An unomened Desecration qualifies its own steps and leaves every other probability exact; a
   // socketed pool rune changes the denominator of every weighted draw, so nothing in the craft is
   // left exact and saying otherwise would be the more comfortable lie.
-  const alsoAssumed = exactOdds ? null : <> {alsoAssumedLine(assumedFrom)}</>;
+  const alsoAssumed = exactOdds ? null : <> {alsoAssumedLine(assumedFrom, catalysed)}</>;
   const oddsLine = oddsEstimated ? (
     <>The <strong>odds are estimates</strong>, not exact — see the note on this base.{alsoAssumed}</>
   ) : exactOdds ? (
     <>The <strong>odds are exact</strong> — use costs to compare plans, not to budget precisely.</>
+  ) : assumedFrom === 'catalyst' ? (
+    <>{CATALYST_LINE} Treat those steps as an estimate; every other probability here is exact.</>
   ) : assumedFrom === 'rune-pool' ? (
     <>A <strong>rune's own modifiers</strong> can roll here. The game's data publishes no spawn weight
       for them, so theirs come from <strong>players' tests</strong>. They count in the odds of{' '}
@@ -79,8 +91,9 @@ const PriceBasisNote: React.FC<{
       rune's count in <strong>every</strong> random step in this craft — treat the odds as estimates.</>
   ) : (
     <>This plan uses a <strong>Desecration without a boss omen</strong>, whose odds rest on an{' '}
-      <strong>assumed</strong> spawn weight for desecrated mods — the data source publishes none. Treat
-      those steps as an estimate; every other probability here is exact.</>
+      <strong>assumed</strong> spawn weight for desecrated mods — the data source publishes none. {catalysed
+        ? <>{CATALYST_LINE} Treat those steps as estimates.</>
+        : <>Treat those steps as an estimate; every other probability here is exact.</>}</>
   );
   const group = `inline-flex flex-wrap items-center gap-1.5 ${className ?? ''}`;
   // The found sheet: the plan counts what it uses and prices nothing, so the note says where the plan
@@ -103,7 +116,9 @@ const PriceBasisNote: React.FC<{
   const oddsWord = oddsEstimated && !estimatedBeside ? 'odds estimated' : 'odds assumed';
   const oddsSaid = !basis.estimated ? !exactOdds || oddsEstimated : true;
   const odds = oddsChip && (
-    <Chip text={oddsWord} tip="About the odds" tone="info">{oddsLine}</Chip>
+    <Chip text={oddsWord} tip="About the odds" tone="info">
+      {oddsLine}{catalysed && !oddsEstimated && (assumedFrom === 'rune-pool' || assumedFrom === 'both') && <> {CATALYST_LINE}</>}
+    </Chip>
   );
   // The odds sentence goes in the prices ⓘ when no chip of its own carries it.
   const oddsInPrices = oddsSaid && !oddsChip ? <p>{oddsLine}</p> : null;

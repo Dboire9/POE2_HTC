@@ -7,6 +7,7 @@ import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import { ANCIENT_BONE_FLOOR } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, PricePart, Prices, PricedStep } from './cost.ts';
 import { allowsStep, stepCost, stepPriceParts } from './cost.ts';
+import type { CatalystTag } from './markovCatalyst.ts';
 import type { Dist } from './markovState.ts';
 import { popcount } from './markovState.ts';
 import type { WhittlingChoice } from './markovWhittling.ts';
@@ -15,7 +16,7 @@ export type ExaltStrength = 'base' | 'greater' | 'perfect';
 
 /** Every currency+omen the MDP can play. Exalts fan out over {side} × {strength}. */
 export type McAction =
-  | { readonly currency: 'exalt'; readonly strength: ExaltStrength; readonly side?: 'prefix' | 'suffix' }
+  | { readonly currency: 'exalt'; readonly strength: ExaltStrength; readonly side?: 'prefix' | 'suffix'; readonly catalyst?: CatalystTag }
   // `light` = Omen of Light: removes the item's desecrated mod outright (P=1) instead of rolling the
   // uniform 1/N. Mutually exclusive with a side omen — Light already names its target exactly.
   | { readonly currency: 'annul'; readonly side?: 'prefix' | 'suffix'; readonly light?: true }
@@ -132,7 +133,7 @@ export function pricedStepOf(action: McAction): PricedStep {
     side === 'prefix' ? 'sinistral' : side === 'suffix' ? 'dextral' : undefined;
   switch (action.currency) {
     case 'exalt':
-      return { currency: 'exalt', tier: action.strength, ...(action.side ? { constrainTo: action.side } : {}) };
+      return { currency: 'exalt', tier: action.strength, ...(action.side ? { constrainTo: action.side } : {}), ...(action.catalyst ? { catalyst: action.catalyst } : {}) };
     case 'annul': {
       // Light names its target outright, so it is never combined with a side omen (see McAction).
       const omen = action.light ? 'light' : asOmen(action.side);

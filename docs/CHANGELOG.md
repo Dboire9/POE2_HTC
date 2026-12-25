@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Plans can use catalysts on Rings and Amulets.** Filled to 20% quality and used with an Omen of Catalysing Exaltation, they make an Exalted Orb likelier to
+  add one kind of modifier. How much likelier is published nowhere, so the app takes the lower of the two figures players report, 4 times, and marks the
+  plan as an estimate. The caster Amulet among the ready crafts fell from 20,373 to 17,221 ex; the other four ready Rings and Amulets did not change. To plan without
+  them, tick *Catalysts* under *Currency I don't have*.
 - **Plans can use a Fracturing Orb.** It locks one modifier of a Rare with four or more, picked at random. *Average cost* now plays it
   where it pays: mostly on expensive crafts with one very rare modifier. The caster Amulet among the ready crafts fell from 22,269 to 19,942 ex; the other
   fourteen did not change, since the orb itself costs about 840 ex. To plan without it, tick it under *Currency I don't have*.

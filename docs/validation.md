@@ -6388,3 +6388,25 @@ The amulet's estimate by hand had said −33%. The sword's −22% was not borne 
 **Through the app (`runSolve`, Lab, Standard)**, orb excluded → allowed, all exact: of the fifteen ready crafts, the caster Amulet fell 22,269 → 19,942 ex
 (−10%) and fourteen did not move. Nor did a four-modifier amulet, or the three-modifier amulet, the sword and the boots above: with Essences and bones in play the app already had cheaper plans
 (4,777 ex for the three-modifier amulet). Solve times: 0.6 to 10.3 s without, 0.6 to 8.8 s with, no craft more than 0.6 s slower.
+
+## Catalysts in the true cost (2026-12-25)
+
+`markovCatalyst.ts` through the app (`runSolve`, Standard) on the shipped 1.0.0 data and that day's prices, ×4 at 20%, all exact. The play-outs are on real items.
+
+| Craft, from white | Without | With | Played |
+|---|---|---|---|
+| Amulet: Spirit T2, Life T3, Spell levels T1, Cast Speed T3 | 24,569 | 19,132 (−22%) | 19,727 ± 1,215 |
+| The ready caster Amulet | 20,373 | 17,221 (−15%) | 16,618 ± 336 |
+| Amulet: Melee levels T1, Life T2, Spirit T2 | 17,797 | 15,645 (−12%) | 15,759 ± 111 |
+| Amulet: Spirit T2, all Attributes T2, Minion levels T1 | 23,483 | 23,225 (−1%) | 23,791 ± 737 |
+| The four other ready Rings and Amulets | 238 to 2,783 | unchanged | |
+
+The Melee amulet's first play-out (601 crafts) read 9.6% over, three standard errors; 9,003 crafts put it at +0.7% ± 0.7, against +0.6% without catalysts (9,251). The dice.
+
+**Already held** (first build, prices of the same afternoon): four of seven did not move, and three ended on "at least" figures 17 to 26% lower, which bound nothing exactly. An amulet with
+Spirit and Melee levels wanting Life costs 29,039 ex either way; without bones, 560,134 → 453,071.
+
+**At ×5** instead of ×4 (first build), the first and the third amulet cost a further 8% and 5% less.
+
+Solve times on those crafts: 0.4 to 8.9 s without; with, 0.5 to 7.9 s before the 4 s play-out.
+

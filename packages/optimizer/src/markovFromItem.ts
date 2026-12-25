@@ -270,6 +270,12 @@ export interface MarkovOptions {
    */
   readonly fracturing?: boolean;
   /**
+   * Exalts with catalysts on a Ring or an Amulet (markovCatalyst.ts): how many times likelier a full 20% makes the
+   * modifiers of its tag. `CATALYST_TIMES` unless said; `false` offers none. Only where the sheet prices the omen and
+   * the catalyst.
+   */
+  readonly catalysts?: number | false;
+  /**
    * Cost each policy by solving its chain outright (dense elimination) rather than by sweeping it, when
    * the chain has at most `DIRECT_MAX_STATES` states. Exact where sweeping only looks settled — see
    * `evaluateClosedForm`. The Tablets tab sets it: a tablet's lattice is a few hundred states, and its

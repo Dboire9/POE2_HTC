@@ -702,6 +702,7 @@ function replayMethod(
     ...(mo.fillOnFinish ? { finishCost: (item: ItemState) =>
       ((p.baseLimits.prefixes - item.prefixes.length) + (p.baseLimits.suffixes - item.suffixes.length)) * p.exaltPrice! } : {}),
     costOf: (a) => actionCostOf(p.prices, a),
+    ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}),
     ...(echoes !== undefined ? { reroll: { cost: echoes, above: (key: StateKey) => reroll.get(key) } } : {}),
   }, opts);
 }
@@ -748,6 +749,10 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
     case 'restart': return { currency: 'restart' };
     case 'chaos': return a.whittling ? undefined : { currency: 'chaos' };
     case 'forgemark': case 'fracture': return undefined; // no rule names either yet (v1)
+    case 'exalt': { // nor a catalysed Exalt
+      if (a.catalyst !== undefined) return undefined;
+      return { currency: 'exalt', strength: a.strength, ...(a.side ? { side: a.side } : {}) };
+    }
     case 'essence': { const slot = slotOfMod(a.target); return slot < 0 ? undefined : { currency: 'essence', slot }; }
     case 'perfect-essence': {
       const slot = slotOfMod(a.target);

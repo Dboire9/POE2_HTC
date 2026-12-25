@@ -10,6 +10,7 @@ export const omenId = (key) =>
 export const OMEN_KEYS = [
   'OmenofSinistralAnnulment', 'OmenofDextralAnnulment', 'OmenofLight',
   'OmenofSinistralExaltation', 'OmenofDextralExaltation', 'OmenofGreaterExaltation',
+  'OmenofCatalysingExaltation',
   'OmenofSinistralCrystallisation', 'OmenofDextralCrystallisation',
   'OmenofSinistralNecromancy', 'OmenofDextralNecromancy', 'OmenofAbyssalEchoes',
   'OmenoftheBlackblooded', 'OmenoftheLiege', 'OmenoftheSovereign',

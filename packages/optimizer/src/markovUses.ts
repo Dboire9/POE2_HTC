@@ -269,7 +269,8 @@ export function markovUses(
     const a = actions[act[i]!]!;
     if (a.currency === 'restart') { restarts += visits; restartCost = a.cost; continue; }
     for (const part of actionPriceParts(prices, a)) {
-      add(part.key, part.kind, part.price, visits, part.kind === 'orb' ? orbOf(a) : undefined);
+      // A catalyst is named by its key: the move's own name is its orb's.
+      add(part.key, part.kind, part.price, visits * (part.count ?? 1), part.kind === 'orb' && part.count === undefined ? orbOf(a) : undefined);
     }
     // The Echoes omen is paid on a reroll only, at the chance this state rerolls: the table's per-play
     // cost is the up-front price plus exactly that expected spend (`published`, markovReadout.ts).
@@ -290,7 +291,7 @@ export function markovUses(
 /** What a move charges up front — `actionCostOf` — read through the same parts this file counts. */
 function upFront(prices: Prices, a: McAction): number {
   let c = 0;
-  for (const part of actionPriceParts(prices, a)) c += part.price;
+  for (const part of actionPriceParts(prices, a)) c += part.price * (part.count ?? 1);
   return c;
 }
 

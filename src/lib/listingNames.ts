@@ -2,6 +2,7 @@
 
 import type { ForgemarkMaterial, PatchData } from '../../packages/engine/src/types.ts';
 import { essenceLevelOf } from '../../packages/optimizer/src/cost.ts';
+import { catalystOfKey } from './catalysts.ts';
 import { forgemarkName, omenLabel } from './engineMap.ts';
 
 const ORB: Readonly<Record<string, string>> = {
@@ -14,6 +15,8 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** The name of a listing (`listingOf`, packages/optimizer/src/ownPrices.ts): "Greater Regal Orb", "Preserved Jawbone". */
 export function listingName(data: PatchData, listing: string): string {
   if (listing.startsWith('Omen')) return omenLabel(listing);
+  const catalyst = catalystOfKey(listing);
+  if (catalyst !== undefined) return catalyst;
   const essence = /^essence:([a-z]+):(.+)$/.exec(listing);
   if (essence) {
     const [, level = '', modId = ''] = essence;

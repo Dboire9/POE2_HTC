@@ -17,6 +17,7 @@ the tour.
 The short list. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour.
 
+- **Plans can use catalysts** on Rings and Amulets, with the odds marked as an estimate. See [Catalysts](USER_GUIDE.md#catalysts).
 - **Plans can use a Fracturing Orb,** where locking a rare modifier is worth its price. See
   [Fracturing Orb](USER_GUIDE.md#fracturing-orb).
 - **All eight Precursor Tablets.** Irradiated, Breach, Delirium, Abyss and Expedition joined, with odds marked "estimated". See

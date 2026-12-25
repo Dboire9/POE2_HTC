@@ -229,7 +229,8 @@ describe('mapMarkov — a mod in the way of a target', () => {
  * A position standing for a permutation class reads as the whole class (`namerFor`).
  *
  * The solve spells interchangeable positions one way (`encoderFor`): on a hard-hitting Bow at item level
- * 16, flat Fire and flat Cold weigh the same, so an item holding Cold is stored as holding Fire. Named by
+ * 16 made without Essences, flat Fire and flat Cold weigh the same, so an item holding Cold is stored as
+ * holding Fire. (With them, each excludes its own Essence's modifier and the two are told apart.) Named by
  * its canonical member, a Transmute's "Adds # to # Fire Damage lands" carried Cold's odds too, and a
  * pasted bow with Cold Damage read as holding Fire.
  */
@@ -242,7 +243,7 @@ describe('mapMarkov — a permutation class names all its members', () => {
   it('in Craft along’s outcomes and states, on a starter recipe counted in what drops', () => {
     const eng = { data, prices: loadFrozenPrices() };
     const bow = STARTER_RECIPES.find((r) => r.weapon === 'Bow' && r.grade === 'easy')!;
-    const res = runSolve(eng, { kind: 'lab', priceBasis: 'found', from: { baseId: 'Bows', level: 16 }, targets: targetsAt(data, bow, 16)!.targets });
+    const res = runSolve(eng, { kind: 'lab', priceBasis: 'found', excluded: ['essence', 'essence_lesser', 'essence_greater'], from: { baseId: 'Bows', level: 16 }, targets: targetsAt(data, bow, 16)!.targets });
     if (res.kind !== 'lab') throw new Error('not lab');
     const m = res.markov;
     const fireOrCold = `${text('Bows/LocalFireDamage')} or ${text('Bows/LocalColdDamage')}`;

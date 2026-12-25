@@ -112,8 +112,8 @@ describe('crafted modifiers resolve from the game’s own id', () => {
   /**
    * And it RE-POINTS a line the stats did resolve, which is the half worth stating outright. An Essence
    * of Opulence forces the ordinary rarity modifier, so poe.ninja sends `ItemFoundRarityIncrease3` —
-   * a normal mod's id — filed under `crafted`. Only the essence-pool mod occupies the crafted slot and
-   * sits in the crafted family namespace, so reading it as the rolled one understates the item.
+   * a normal mod's id — filed under `crafted`. Only the essence-pool mod occupies the crafted slot,
+   * so reading it as the rolled one understates the item.
    */
   it('reads an essence-forced ordinary modifier as the essence, not as a rolled mod', () => {
     const r = resolveProfileItems(data, [{

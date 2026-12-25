@@ -180,6 +180,6 @@ export function withoutTrailingDigits(id: string): string {
   return id.slice(0, end);
 }
 
-/** Through `familiesOf` rather than re-derived: crafted modifiers are namespaced there, and a second
+/** Through `familiesOf` rather than re-derived: what excludes what is decided there, and a second
  *  copy of that rule is how a reader comes to disagree with the engine about what collides. */
 const familiesOfId = (data: PatchData, id: string): readonly string[] => familiesOf(resolveMod(data, id));

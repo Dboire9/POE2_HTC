@@ -126,10 +126,10 @@ describe('the whole plan, or its first moves', () => {
   });
 
   it('a plan no rules can say exactly is never filled in whole, however short', () => {
-    // Spell Damage, or its Essence, fills the second slot: two of the plan's items read alike to every rule.
+    // Spell Damage or Gained as Fire fills the second slot: two of the plan's items read alike to every rule.
     const twin = player([
       any('Wands/IncreasedMana', 0), any('Wands/WeaponSpellDamage', 1), any('Wands/Intelligence', 2),
-      { ...any('Wands/Essence_WeaponCasterDamagePrefix', 1), essenceTwin: true },
+      any('Wands/DamageGainedAsFire', 1),
     ], TIGHT);
     const whole = methodFromBest(twin);
     expect(whole.faithful).toBe(false);

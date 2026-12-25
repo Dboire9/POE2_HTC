@@ -30,6 +30,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An Essence's modifier and a rolled one of the same kind no longer share an item.** The app let an Essence's Cast Speed sit
+  beside a rolled Cast Speed. The game keeps one modifier of each family, whatever put it there: the pickers now refuse the pair, and
+  the odds and plans leave it out. Of the 15 ready crafts, twelve keep their cost to 0.2%, and three move, from 9% cheaper (the Essence's
+  modifier now keeps its kind from landing beside it) to 3% dearer.
+- **The text behind an ⓘ stays on the screen.** Near the bottom of the page it opened below it, where it couldn't be read.
 - **Essence of the Breach locks its modifier.** "+20% to Maximum Quality" lands fractured in the game, so nothing removes it and
   the item takes no Forgemark after it. The app treated it as a modifier an Annulment or a Chaos Orb could take off. A
   +3 Melee amulet that needed the essence and Life on top reads about 2% cheaper; from a white base we saw no cost change.

@@ -48,12 +48,12 @@
   "sha256": "7b0ae58cba2c38822f29ab2260f8391c6de431bfd64d594dd312e77180b933e9"
  },
  "wands, white, regular essence": {
-  "expectedCost": 15.314559236994114,
+  "expectedCost": 15.314558414221716,
   "bound": "exact",
-  "bareCost": 15.314559236994114,
-  "nodes": 5,
-  "edges": 6,
-  "sha256": "f2152a88e2717199d25481c440d219c3fc90f5c5f2bcc684217b085ed662f15c"
+  "bareCost": 15.314558414221716,
+  "nodes": 6,
+  "edges": 8,
+  "sha256": "41f1d23952a9b3f349832777573ed4acbca868cd3307fbae42593a8558109821"
  },
  "wands, held rare, perfect essence": {
   "expectedCost": 90.73,

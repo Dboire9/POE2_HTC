@@ -24,8 +24,8 @@ const INT = mod('int', 'suffix', 'Int');
 const DES = mod('des', 'prefix', 'Desecrated', 'desecrated');
 const DES2 = mod('des2', 'suffix', 'Desecrated2', 'desecrated');
 const DES3 = mod('des3', 'prefix', 'Desecrated3', 'desecrated'); // carved PREFIX, so it can join DES's slot
-// Crafted siblings of FIRE/COLD: same family, but a currency forces them on rather than a roll landing
-// them, which is its own exclusion group (`modFamilies`).
+// Crafted siblings of FIRE/COLD: a currency forces them on rather than a roll landing them, and they are of
+// the same family all the same (`modFamilies`).
 const COLD_ALLOY = mod('coldAlloy', 'prefix', 'WeaponDamageTypePrefix', 'alloy');
 const COLD_ESSENCE = mod('coldEssence', 'prefix', 'WeaponDamageTypePrefix', 'essence');
 const modById = new Map(
@@ -93,15 +93,12 @@ describe('whyNotAdd — adding a NEW slot', () => {
     expect(whyNotAdd(COLD, [t('fire')], modById)).toMatch(/one item with “(fire|coldAlloy)”/);
   });
 
-  /**
-   * …but a CRAFTED modifier is not in that family for exclusion purposes. Real items carry a rolled
-   * and a crafted modifier of one family together — Steelmage's jacket holds two Lightning Resistances,
-   * one of each (poe.ninja, 2026-09-15) — so the picker has to allow the pair. `modFamilies` gives a
-   * crafted mod its own namespace, which is what both tabs decide through.
-   */
-  it('allows a crafted modifier beside a rolled one of the same family', () => {
-    expect(whyNotAdd(COLD_ALLOY, [t('fire')], modById)).toBeNull();
-    expect(whyNotAdd(FIRE, [t('coldAlloy')], modById)).toBeNull();
+  // An Essence's or an Alloy's modifier is of its family like any other (the maintainer's call, 2026-12-25,
+  // against 2026-09-16's: docs/copy-audit.md). As alternatives of one slot the pair stays fine.
+  it('refuses a crafted modifier beside a rolled one of the same family, whichever is there first', () => {
+    expect(whyNotAdd(COLD_ALLOY, [t('fire')], modById)).toMatch(/one item with “fire”/);
+    expect(whyNotAdd(FIRE, [t('coldAlloy')], modById)).toMatch(/one item with “coldAlloy”/);
+    expect(whyNotAdd(COLD_ESSENCE, [t('fire', 0)], modById, { intoSlot: 0 })).toBeNull();
   });
 
   it('still refuses a second crafted modifier of that family', () => {

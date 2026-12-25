@@ -176,8 +176,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
     side's one removable mod is the desecrated one, so the crafted one has left. It used to switch the loop off,
     and planning again from the item right after its Alloy cost 80 times too much. **Never the Perfect Essence of
     the Abyss**: a bone does something special to its Mark (docs/validation.md). The crafted
-    junk's family then counts against later rolls like any junk (the `junkFamilies` mean field), slightly
-    pessimistic since a crafted family blocks only crafted mods.
+    junk's family counts against later rolls like any junk (the `junkFamilies` mean field), and the remover is
+    never of a target's family.
   - **In the held-item step routes** (`loopUnits.ts`): on a side with exactly ONE loose slot and one missing target, a
     route may bone the empty slot, replace the junk in it, or play the Alloy then the replace. Only there, because
     the true cost offers the replace only where the removal is certain, and a route must never read cheaper than the
@@ -292,8 +292,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   gives the tier is under the item level, priced and not excluded; never when the slots already need as
   many crafted mods as the base holds; only on an item a regular Essence can still go on (Normal or Magic,
   no crafted mod held — `twinsFor`, engine.ts). **A twin is its own position, never merged with the rolled
-  mod**: a crafted mod's family is `crafted:<family>` (above), so the two can sit on one item, and merging
-  would hide that. Three consequences: twins do not count toward the crafted cap (`markovProblem.ts`; a twin
+  mod**: the two exclude each other (they share a family), but only the twin is a crafted mod, which an item holds one
+  of. Three consequences: twins do not count toward the crafted cap (`markovProblem.ts`; a twin
   is an alternative to a rolled mod, and only one regular Essence ever lands — every NAMED crafted position
   still counts, since two named Perfect Essences could be stacked) and the step planners drop expansions holding two crafted mods
   (`itemLegalCombinations`); twins that would pass `MAX_POSITIONS` are DROPPED, rarest roll kept first
@@ -319,7 +319,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   that keep it exact and safe — each mutation-tested in `throwaway.test.ts`:
   - **It lives exactly one step.** `stepProbability` scores 0 for every step on an item holding one
     except the Perfect Essence naming it. That is WHY the odds are exact rather than bounded: the one
-    step that sees it counts mods and adds a crafted mod no rolled family can block. Let a throwaway
+    step that sees it counts mods, and the draw leaves out the family that step adds (`Throwaway.for`: one of those
+    would refuse the Essence, so landing it is a miss). Let a throwaway
     linger and a second throwaway draw would be OPTIMISTIC (the first one's family, ignored, really
     shrinks the "anything else" pool) — do not relax the rule without re-deriving that.
   - **Its currency is `'throwaway'`, its orb is `orb`.** Two members sharing `currency: 'exalt'` make TS
@@ -420,12 +421,18 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   not the 0.064 the feed's raw `primaryValue` shows — that field is denominated in divine and must be
   divided by the Exalted Orb's own primary value, exactly as every other line is.
 
-- **A CRAFTED MODIFIER EXCLUDES ONLY OTHER CRAFTED MODIFIERS.** `familiesOf` (pool.ts) returns
-  `crafted:<family>` for the essence and perfect-essence sources, so a rolled and a crafted resistance
-  of one family coexist — as they do on three real uncorrupted items (Steelmage's jacket and sandals,
-  xthefarmerx's ring, 2026-09-15). Namespacing the GROUP is what makes that true everywhere at once,
-  since every exclusion in the engine is decided through that one function. Two crafted mods of one
-  family still collide: untraced, so it stays refused.
+- **A CRAFTED MODIFIER IS OF ITS FAMILY LIKE ANY OTHER** (the maintainer, 2026-12-25). `familiesOf` (pool.ts) reads the
+  plain family off every source, so a rolled and a crafted Cast Speed never share an item, whichever is there first.
+  From 2026-09-16 to that day it returned `crafted:<family>` for essence mods, on three uncorrupted items recorded on
+  2026-09-15 (0.5.0) that carried a rolled and a crafted resistance of one family. Trade-site searches of the 1.0 league
+  found no item with both, and three player guides say an Essence fails on an item holding its family; no official source
+  settles it, nor explains those three. If it has to be undone, undo it there: every exclusion is decided through that function.
+  - **What a Perfect Essence does when the modifier it would REMOVE is the one of its family is untraced.** Its odds are 0
+    on any item holding the family, checked before the removal: a plan never counts on it.
+  - **"Rolled, or the Essence's" in one slot is two positions of one family.** What takes the family is written on the
+    rolled one (`oneBlock`, `resolveSiblings`), so a twin's position is never blocked and the lattice stays as small.
+  - **Fire and Cold Damage are no longer interchangeable where their Essences are in play**: each excludes its own
+    Essence's modifier, so they form no permutation class.
 
 ## Game mechanics: Forgemarks (reforging)
 

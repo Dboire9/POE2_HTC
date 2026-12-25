@@ -435,10 +435,10 @@ describe('what a rule reads', () => {
   it('a best plan whose states rules cannot tell apart is said not to be faithful', () => {
     // Rules read slots, junk, rarity and where a Desecration's mark sits — not which wanted mod it marked,
     // nor which of a slot's alternatives landed. Two states that read alike but get different moves from
-    // the plan cannot both be written out. Spell Damage, or its Essence, fills the second slot here.
+    // the plan cannot both be written out. Spell Damage or Gained as Fire fills the second slot here.
     const twin = setup(white, [
       { modId: PRE[0]!, minTierIndex: 0, slot: 0 }, { modId: 'Wands/WeaponSpellDamage', minTierIndex: 0, slot: 1 },
-      { modId: SUF[0]!, minTierIndex: 0, slot: 2 }, { modId: 'Wands/Essence_WeaponCasterDamagePrefix', minTierIndex: 0, slot: 1, essenceTwin: true },
+      { modId: SUF[0]!, minTierIndex: 0, slot: 2 }, { modId: 'Wands/DamageGainedAsFire', minTierIndex: 0, slot: 1 },
     ], { ...FROM_WHITE, policy: { excluded: new Set(['desecrate', 'desecrate_ancient']) } });
     const t = twin.routes;
     const reading = (i: number): string => JSON.stringify(methodFromPlan(t, [t.keys[i]!]).method.rules[0]?.when);

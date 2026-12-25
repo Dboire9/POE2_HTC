@@ -25,10 +25,16 @@ const targets = [anyTier('Wands/IncreasedMana'), anyTier('Wands/WeaponSpellDamag
 const req: LabRequest = { kind: 'lab', from: { baseId: 'Wands', level: 82 }, targets, baseCost: 1 };
 const markov = (runSolve(engine, req) as { markov: EngineMarkovResult }).markov;
 /**
- * What the worker answers to "Start from the best plan" on this craft: two of its plan's items read alike
- * to every rule, so only its first moves, unchecked (methodCheck.test.ts).
+ * The same craft with Spell Damage or Gained as Fire in the second slot: which of the two it is, no rule can
+ * ask, so two of its plan's items read alike and "Start from the best plan" answers with its first moves
+ * only, unchecked (methodCheck.test.ts).
  */
-const fromBest = runSolve(engine, methodRequest(req, 'best', markov));
+const eitherReq: LabRequest = {
+  ...req,
+  targets: [...targets.map((t, slot) => ({ ...t, slot })), { ...anyTier('Wands/DamageGainedAsFire'), slot: 1 }],
+};
+const eitherMarkov = (runSolve(engine, eitherReq) as { markov: EngineMarkovResult }).markov;
+const fromBest = runSolve(engine, methodRequest(eitherReq, 'best', eitherMarkov));
 
 /** The next check the panel sends: answer it, fail it, or watch it be cancelled. */
 function nextCheck() {
@@ -63,6 +69,7 @@ const ok: EngineMethodResult = {
 };
 
 const props = { engine, markov, req, run: 1, busy: false, rates: undefined };
+const eitherProps = { ...props, markov: eitherMarkov, req: eitherReq };
 /** The comparison as read: each term with its figure. */
 const compared = (): string => [...document.querySelectorAll('[data-compare] dt')]
   .map((dt) => `${dt.textContent} ${dt.nextElementSibling!.textContent}`).join(' | ');
@@ -90,13 +97,13 @@ describe('Check my method', () => {
   it('starts from the best plan: the worker writes its rules, they fill in, checked at once on the solve’s craft', async () => {
     const user = userEvent.setup();
     const check = nextCheck();
-    render(<CheckMyMethod {...props} />);
+    render(<CheckMyMethod {...eitherProps} />);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
 
     await waitFor(() => expect(mocks.solve).toHaveBeenCalledTimes(1));
     expect(sent()).toMatchObject({
-      kind: 'method', from: req.from, targets, baseCost: 1, method: 'best',
-      best: { routes: markov.routes, bound: markov.bound },
+      kind: 'method', from: eitherReq.from, targets: eitherReq.targets, baseCost: 1, method: 'best',
+      best: { routes: eitherMarkov.routes, bound: eitherMarkov.bound },
     });
     expect(screen.getByRole('status')).toHaveTextContent('Working…');
     expect(screen.getByRole('button', { name: 'Check my method' })).toBeDisabled();
@@ -105,7 +112,7 @@ describe('Check my method', () => {
     check.answer(ok, { kind: 'whole', method: pre.method, complete: true });
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
     // Saved for this craft as soon as it is written.
-    expect(readMethod(methodSig(req))).toEqual(pre.method);
+    expect(readMethod(methodSig(eitherReq))).toEqual(pre.method);
     expect(screen.getByText('as good as the best plan')).toBeInTheDocument();
     expect(screen.queryByText('not fully shortened')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'About these rules' }));
@@ -134,7 +141,7 @@ describe('Check my method', () => {
     // (and no red "never finishes"); an earlier result is cleared.
     const user = userEvent.setup();
     const before = nextCheck();
-    render(<CheckMyMethod {...props} />);
+    render(<CheckMyMethod {...eitherProps} />);
     await user.click(screen.getByRole('button', { name: 'Check my method' }));
     before.answer(ok);
     await screen.findByText('Your rules');
@@ -154,7 +161,7 @@ describe('Check my method', () => {
     expect(screen.queryByText('Your rules')).toBeNull();
     expect(screen.queryByText('Your method could not be costed')).toBeNull();
     expect(screen.queryByText('as good as the best plan')).toBeNull();
-    expect(readMethod(methodSig(req))).toEqual(pre.method);
+    expect(readMethod(methodSig(eitherReq))).toEqual(pre.method);
 
     // The player presses Check: the rules as filled in are what is checked, and the answer shows.
     const check = nextCheck();
@@ -208,12 +215,12 @@ describe('Check my method', () => {
     // A player's report (2026-11-26): the mark sat on Rule 1 whatever rule was changed.
     const user = userEvent.setup();
     const filled = nextCheck();
-    render(<CheckMyMethod {...props} />);
+    render(<CheckMyMethod {...eitherProps} />);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
     const pre = fromBest.prefilled!;
     filled.raw(fromBest);
     await waitFor(() => expect(rules()).toHaveLength(pre.method.rules.length));
-    // This craft's Essence twin lets two of the plan's items read alike (methodCheck.test.ts): first moves.
+    // Its two-modifier slot lets two of the plan's items read alike (methodCheck.test.ts): first moves.
     expect(screen.getByText(FIRST_MOVES_NEXT)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Why only its first moves' }));
     expect(screen.getByRole('note', { name: 'Why only its first moves' })).toHaveTextContent(FIRST_MOVES_SAID['in-part']);
@@ -228,7 +235,7 @@ describe('Check my method', () => {
     const changed = (sent() as Extract<SolveRequest, { kind: 'method' }>).method as Method;
     expect(changed.rules.map((x) => x.move.currency)).toEqual(pre.method.rules.map((x, k) => (k === r ? 'annul' : x.move.currency)));
     // The worker's own answer to that method.
-    check.raw(runSolve(engine, methodRequest(req, changed, markov)));
+    check.raw(runSolve(engine, methodRequest(eitherReq, changed, eitherMarkov)));
 
     expect(await screen.findByText(/^Your method never finishes: Rule \d+ plays Annul/)).toBeInTheDocument();
     const flagged = screen.getByText('check stopped here');
@@ -308,7 +315,7 @@ describe('Check my method', () => {
   it('rules whose shortening ran out of time say so, as a chip beside the rules', async () => {
     const user = userEvent.setup();
     const check = nextCheck();
-    render(<CheckMyMethod {...props} />);
+    render(<CheckMyMethod {...eitherProps} />);
     await user.click(screen.getByRole('button', { name: 'Start from the best plan' }));
     const pre = fromBest.prefilled!;
     check.answer(ok, { kind: 'whole', method: pre.method, complete: false });

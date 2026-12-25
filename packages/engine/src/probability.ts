@@ -1,6 +1,6 @@
 import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './types.ts';
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR, FORGEMARK_MAX_LEVEL, TABLET_CATEGORY } from './types.ts';
-import { CRAFTED_SOURCES, familiesOf, familyAvailable, itemFamilies, modTierWeight, poolTotalWeight, resolveMod } from './pool.ts';
+import { CRAFTED_SOURCES, excluded, familiesOf, familyAvailable, itemFamilies, modTierWeight, poolTotalWeight, resolveMod } from './pool.ts';
 import { limitsOf, prefixCount, prefixesFull, suffixCount, suffixesFull, whiteItem } from './item.ts';
 
 export interface AddAffixOptions {
@@ -186,15 +186,17 @@ export function exaltProbability(data: PatchData, item: ItemState, desiredModId:
  * own Exaltation omen it is exactly 1 wherever that side has room.
  *
  * Every modifier on the side counts, a target's included, and at any tier: the next step removes the
- * throwaway whatever it turned out to be, so neither which mod nor how well it rolled can matter.
+ * throwaway whatever it turned out to be, so neither which mod nor how well it rolled can matter. All but
+ * one kind: a mod of the family that Essence adds (`forMod`) would keep the Essence off the item.
  */
 export function throwawayProbability(
-  data: PatchData, item: ItemState, currency: 'regal' | 'exalt', side: AffixType,
+  data: PatchData, item: ItemState, currency: 'regal' | 'exalt', side: AffixType, forMod: string,
   opts: Pick<CurrencyOptions, 'currencyTier' | 'constrainTo'> = {},
 ): number {
   const pool = side === 'prefix' ? item.base.pools.normal.prefixes : item.base.pools.normal.suffixes;
+  const kept = new Set(familiesOf(resolveMod(data, forMod)));
   let p = 0;
-  for (const id of pool) p += addNormalAffixProbability(data, item, currency, id, opts);
+  for (const id of pool) if (!excluded(resolveMod(data, id), kept)) p += addNormalAffixProbability(data, item, currency, id, opts);
   return p;
 }
 
@@ -797,7 +799,7 @@ export function bossOmenAllowed(category: string): boolean {
  * caller counts with THIS, and phrases its own rejection message.
  */
 export function isEssenceMod(mod: Mod): boolean {
-  // Through `CRAFTED_SOURCES` (pool.ts), which `familiesOf` reads too: the cap that counts these mods
+  // Through `CRAFTED_SOURCES` (pool.ts): the cap that counts these mods
   // and the exclusion group that separates them have to agree on which sources are crafted.
   return CRAFTED_SOURCES.has(mod.source);
 }

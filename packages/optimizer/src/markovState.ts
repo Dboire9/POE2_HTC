@@ -76,7 +76,7 @@ export interface McTarget {
    */
   readonly obstacle?: true;
   /** An essence twin's position (`TierTarget.essenceTwin`): at most one is ever on the item, and never
-   *  blocked — nothing but its own Essence can occupy a crafted family. Absent on every other position. */
+   *  blocked — what takes its family is written on the rolled mod it stands for. Absent on every other position. */
   readonly twin?: true;
 }
 

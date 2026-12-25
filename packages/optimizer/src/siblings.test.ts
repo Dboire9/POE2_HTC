@@ -21,6 +21,8 @@ describe('family siblings — crafts that have none are untouched', () => {
   // roll shares its family — so the fix has nothing to act on, and anything it moved would be a leak.
   // Re-recorded 2026-12-23: a minimum modifier level no longer removes a mod entirely (`floorFor`, pool.ts), which moves
   // nearly every craft from white on purpose. Up to that one change every craft here still matched the first recording.
+  // Re-recorded 2026-12-25, "wands, white, regular essence" only: an Essence's modifier now excludes the rolled ones of
+  // its family, so that craft does have siblings (no plain Essence of a Wand is without). The others matched to the byte.
   const recorded = JSON.parse(readFileSync(
     join(import.meta.dirname, '__fixtures__', 'pre-sibling-markov.json'), 'utf8')) as Record<string, unknown>;
 

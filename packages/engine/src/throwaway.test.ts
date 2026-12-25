@@ -4,8 +4,8 @@ import { evaluatePlanFrom, heldThrowaway, itemFamilies, planStates, stepProbabil
 
 // A THROWAWAY is a Regal or an Exalt spent on landing anything on one side, so the Perfect Essence
 // right after it has something to eat. It lives exactly one step, and that is what keeps a route's
-// odds exact: the only step that ever sees it counts mods, and adds a crafted mod no rolled family
-// can block. These pin the three halves of that — the odds of landing one, what it leaves on the
+// odds exact: the only step that ever sees it counts mods, and what lands is never of the family that
+// step adds. These pin the three halves of that — the odds of landing one, what it leaves on the
 // item, and the rule that nothing but its essence may follow it.
 //
 // Synthetic base, every number below countable by hand:
@@ -38,33 +38,39 @@ const item = (rarity: ItemState['rarity'], pre: string[], suf: string[]): ItemSt
   ({ base, level: 82, rarity, prefixes: pre.map(on), suffixes: suf.map(on) });
 
 const exaltThrowaway = (side: 'prefix' | 'suffix', extra: Partial<PlanStep> = {}): PlanStep =>
-  ({ currency: 'throwaway', orb: 'exalt', throwaway: { id: 'throwaway:0', side }, ...extra } as PlanStep);
+  ({ currency: 'throwaway', orb: 'exalt', throwaway: { id: 'throwaway:0', side, for: 'PE' }, ...extra } as PlanStep);
 
 describe('the odds of landing a throwaway', () => {
   // Rare [P1 |]: P1's family is taken, so the draw is P2 (10) against S1+S2+S3 (90), both sides open.
   it('is the side’s share of the open pool', () => {
     const rare = item('rare', ['P1'], []);
-    expect(throwawayProbability(data, rare, 'exalt', 'suffix')).toBeCloseTo(90 / 100, 15);
-    expect(throwawayProbability(data, rare, 'exalt', 'prefix')).toBeCloseTo(10 / 100, 15);
+    expect(throwawayProbability(data, rare, 'exalt', 'suffix', 'PE')).toBeCloseTo(90 / 100, 15);
+    expect(throwawayProbability(data, rare, 'exalt', 'prefix', 'PE')).toBeCloseTo(10 / 100, 15);
   });
 
   it('is certain with the side’s own Exaltation omen, and impossible with the other', () => {
     const rare = item('rare', ['P1'], []);
-    expect(throwawayProbability(data, rare, 'exalt', 'suffix', { constrainTo: 'suffix' })).toBeCloseTo(1, 15);
-    expect(throwawayProbability(data, rare, 'exalt', 'suffix', { constrainTo: 'prefix' })).toBe(0);
+    expect(throwawayProbability(data, rare, 'exalt', 'suffix', 'PE', { constrainTo: 'suffix' })).toBeCloseTo(1, 15);
+    expect(throwawayProbability(data, rare, 'exalt', 'suffix', 'PE', { constrainTo: 'prefix' })).toBe(0);
   });
 
   it('is zero on a full side, and certain when that is the only side left', () => {
     const suffixesFull = item('rare', ['P1'], ['S1', 'S2', 'S3']);
-    expect(throwawayProbability(data, suffixesFull, 'exalt', 'suffix')).toBe(0);
-    expect(throwawayProbability(data, suffixesFull, 'exalt', 'prefix')).toBeCloseTo(1, 15);
+    expect(throwawayProbability(data, suffixesFull, 'exalt', 'suffix', 'PE')).toBe(0);
+    expect(throwawayProbability(data, suffixesFull, 'exalt', 'prefix', 'PE')).toBeCloseTo(1, 15);
   });
 
   // The Regal turns a full Magic [P1 | S1] Rare as it adds, so the Rare caps apply: P2 (10) against S2+S3 (70).
   it('lets a Regal land one on a full Magic item, and refuses an Exalt there', () => {
     const magic = item('magic', ['P1'], ['S1']);
-    expect(throwawayProbability(data, magic, 'regal', 'suffix')).toBeCloseTo(70 / 80, 15);
-    expect(throwawayProbability(data, magic, 'exalt', 'suffix')).toBe(0);
+    expect(throwawayProbability(data, magic, 'regal', 'suffix', 'PE')).toBeCloseTo(70 / 80, 15);
+    expect(throwawayProbability(data, magic, 'exalt', 'suffix', 'PE')).toBe(0);
+  });
+
+  // The essence is refused while a mod of its family is on the item, so landing one of those is a miss.
+  it('does not count a modifier of the family the next step adds', () => {
+    const d: PatchData = { ...data, mods: new Map([...data.mods, ['S2', { ...data.mods.get('S2')!, family: 'FPE' }]]) };
+    expect(throwawayProbability(d, item('rare', ['P1'], []), 'exalt', 'suffix', 'PE')).toBeCloseTo(50 / 100, 15); // S1 + S3 of 100
   });
 
   // A Greater Exalt's floor of ilvl 35 leaves S3 as the only eligible mod on either side.
@@ -73,8 +79,8 @@ describe('the odds of landing a throwaway', () => {
     // S1 with a high tier (w5) loses its low one (w20): P2 10 against S1 5 + S2 40 + S3 30.
     const S1 = { ...data.mods.get('S1')!, tiers: [...data.mods.get('S1')!.tiers, { name: 'S1-t2', ilvl: 60, weight: 5, ranges: [] }] };
     const d: PatchData = { ...data, mods: new Map([...data.mods, ['S1', S1]]) };
-    expect(throwawayProbability(d, rare, 'exalt', 'suffix', { currencyTier: 'greater' })).toBeCloseTo(75 / 85, 15);
-    expect(throwawayProbability(d, rare, 'exalt', 'prefix', { currencyTier: 'greater' })).toBeCloseTo(10 / 85, 15);
+    expect(throwawayProbability(d, rare, 'exalt', 'suffix', 'PE', { currencyTier: 'greater' })).toBeCloseTo(75 / 85, 15);
+    expect(throwawayProbability(d, rare, 'exalt', 'prefix', 'PE', { currencyTier: 'greater' })).toBeCloseTo(10 / 85, 15);
   });
 });
 
@@ -83,7 +89,7 @@ describe('what a throwaway leaves on the item', () => {
 
   it('places a placeholder under its id, on its side, and a Regal makes the item Rare', () => {
     const [, after] = planStates(data, item('magic', ['P1'], []),
-      [{ currency: 'throwaway', orb: 'regal', throwaway: { id: 'throwaway:0', side: 'suffix' } }, eat]);
+      [{ currency: 'throwaway', orb: 'regal', throwaway: { id: 'throwaway:0', side: 'suffix', for: 'PE' } }, eat]);
     expect(after!.rarity).toBe('rare');
     expect(after!.suffixes).toEqual([{ modId: 'throwaway:0', tierName: '', throwaway: true }]);
     expect(heldThrowaway(after!)).toBe('throwaway:0');

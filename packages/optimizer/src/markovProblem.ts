@@ -217,7 +217,10 @@ export function resolveProblem(
    */
   const rivals = [...new Set(cands.filter((c) => c.mod.source === 'perfect_essence')
     .flatMap((c) => essenceRivals(data, pools.essence, c.mod)))];
-  const siblings = resolveSiblings(data, pools, merged.targets, desecratable, rivals);
+  // A crafted mod the item starts with blocks a target of its family too, and no pool offers it.
+  const heldCrafted = [...start.prefixes, ...start.suffixes].filter((p) => p.fractured !== true)
+    .map((p) => resolveMod(data, p.modId)).filter(isEssenceMod);
+  const siblings = resolveSiblings(data, pools, merged.targets, desecratable, rivals, heldCrafted);
   const list = siblings.list;
   const n = list.length;
   if (n > MAX_CANDIDATES) {
@@ -419,20 +422,21 @@ export function resolveProblem(
   );
   const encode = encoderFor(classes);
   /*
-   * …and an essence twin's position is never blocked (only its own Essence can occupy a crafted family)
-   * and at most one is ever present, on a Rare (an Essence needs a Magic item, and leaves it Rare). The
+   * …and an essence twin's position is never blocked (what takes its family is written on the rolled mod it
+   * stands for: markovSiblings.ts) and at most one is ever present, on a Rare (an Essence needs a Magic item,
+   * and leaves it Rare). The
    * states that break those rules are unreachable, and `actionsOf` is the cost of every state built. Only
    * twins are pruned, so a craft without them keeps its lattice exactly.
    */
   const twinMask = list.reduce((m, t, i) => (t.twin ? m | bit(i) : m), 0);
   const canonical = canonicalFilterFor(classes);
-  // The other attributes of a wanted Essence (`rivals`) are crafted too: never blocked, never past the cap.
+  // The other attributes of a wanted Essence (`rivals`) are crafted too: never past the cap.
   const isRival = (t: McTarget): boolean => t.obstacle === true && isEssenceMod(representative(t));
   const rivalMask = list.reduce((m, t, i) => (isRival(t) ? m | bit(i) : m), 0);
   const craftedMask = rivalMask === 0 ? 0 : list.reduce((m, t, i) => (isEssenceMod(representative(t)) ? m | bit(i) : m), 0);
   const onlyCanonical = twinMask === 0 && rivalMask === 0 ? canonical
     : (present: number, blocked: number, rarity: McRarity): boolean =>
-      (blocked & (twinMask | rivalMask)) === 0 && popcount(present & twinMask) <= (rarity === 'rare' ? 1 : 0)
+      (blocked & twinMask) === 0 && popcount(present & twinMask) <= (rarity === 'rare' ? 1 : 0)
       && popcount(present & craftedMask) <= limits.crafted
       && (canonical ? canonical(present, blocked) : true);
 
@@ -526,13 +530,14 @@ export function resolveProblem(
 
   /*
    * The essence-cycle loop's remover (markovActions.ts `removerOutcomes`): per side, `cheapestRemover`
-   * (removerPick.ts, shared with the step routes) among the mods no target wants. Only where
+   * (removerPick.ts, shared with the step routes) among the mods of no target's family. Only where
    * a bone can be spent, and on the sides `removerSides` allows: the move lands a crafted mod, and an item
    * holds one at a time (`limits.crafted` is never below one).
    */
+  const listFamilies = new Set(list.flatMap((t) => [...familiesOfTarget(t)]));
   const removable = removerSides(data, start, list.some((t) => t.twin === true || isEssenceMod(representative(t))));
   const removerOn = (sd: 'prefix' | 'suffix'): string | undefined => !removable[sd] ? undefined : cheapestRemover(data, prices, opts.policy,
-    pools.essence[sd === 'prefix' ? 'prefixes' : 'suffixes'].filter((id) => !list.some((t) => t.mods.some((x) => x.mod.id === id))),
+    pools.essence[sd === 'prefix' ? 'prefixes' : 'suffixes'].filter((id) => !excluded(resolveMod(data, id), listFamilies)),
     level);
   const removerMods = desecratable ? { prefix: removerOn('prefix'), suffix: removerOn('suffix') } : {};
   const remover = removerMods.prefix === undefined && removerMods.suffix === undefined ? undefined : {

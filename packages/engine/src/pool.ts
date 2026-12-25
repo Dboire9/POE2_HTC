@@ -65,20 +65,15 @@ export function poolTotalWeight(
  * An empty family means "no exclusion group" and yields none, so unrelated blank-family mods can
  * never collide.
  */
-export const CRAFTED_SOURCES: ReadonlySet<Mod['source']> = new Set(['essence', 'perfect_essence']);
-
 export function familiesOf(mod: Mod): readonly string[] {
-  const own = mod.families && mod.families.length > 0 ? mod.families : mod.family ? [mod.family] : [];
-  // A CRAFTED modifier — Essence, Perfect Essence or Alloy — excludes only other crafted modifiers.
-  // Real items carry a rolled and a crafted modifier of one family side by side: Steelmage's jacket
-  // holds +28% Lightning Resistance rolled beside +34% crafted, his sandals two Fire Resistances, and
-  // xthefarmerx's ring another pair (poe.ninja, 2026-09-15; none of the three corrupted).
-  //
-  // Namespacing the GROUP is what makes that legal everywhere at once, because every exclusion in the
-  // engine is decided through this function: pool denominators, the lattice's blocked bits, both
-  // pickers. Two crafted mods of one family still collide — untraced, so it stays refused.
-  return CRAFTED_SOURCES.has(mod.source) ? own.map((f) => `crafted:${f}`) : own;
+  // Whatever put the mod on the item. A CRAFTED modifier (Essence, Perfect Essence or Alloy) had groups of its own
+  // from 2026-09-16 to 2026-12-25, because three real items carried a rolled and a crafted modifier of one family;
+  // no item of the 1.0 league does (docs/engineering-notes.md).
+  return mod.families && mod.families.length > 0 ? mod.families : mod.family ? [mod.family] : [];
 }
+
+/** The sources of a CRAFTED modifier: what an item's crafted cap counts (`isEssenceMod`, probability.ts). */
+export const CRAFTED_SOURCES: ReadonlySet<Mod['source']> = new Set(['essence', 'perfect_essence']);
 
 /**
  * Does `mod` collide with a set of already-occupied families? True if ANY of its groups is taken.
@@ -94,8 +89,8 @@ export function excluded(mod: Mod, occupied: ReadonlySet<string>): boolean {
 export function itemFamilies(data: PatchData, item: ItemState): Set<string> {
   const fams = new Set<string>();
   for (const p of [...item.prefixes, ...item.suffixes]) {
-    // A throwaway names no mod, so it has no family to contribute — and none is needed: the only step
-    // that ever sees one adds a CRAFTED mod, whose groups no rolled family can share (see `Throwaway`).
+    // A throwaway names no mod, so it has no family to contribute — and none is needed: it is never of the
+    // family the one step that sees it adds (`Throwaway.for`).
     if (p.throwaway) continue;
     for (const f of familiesOf(resolveMod(data, p.modId))) fams.add(f);
   }

@@ -327,7 +327,7 @@ function buildParetoSteps(
       // Afterwards the item is what the branch above leaves: Rare, `id` placed, the throwaway gone.
       const orb = rarity === 'rare' ? 'exalt' : rarity === 'magic' ? 'regal' : undefined;
       const fed = orb === undefined ? [] : (['prefix', 'suffix'] as const).map((side) => {
-        const throwaway = { id: `throwaway:${k}`, side };
+        const throwaway = { id: `throwaway:${k}`, side, for: id };
         const tail: PlanStep[] = [
           ...steps,
           { currency: 'throwaway', orb, throwaway },

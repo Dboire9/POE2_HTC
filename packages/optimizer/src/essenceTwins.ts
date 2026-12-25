@@ -11,9 +11,9 @@
 // is the slot machinery every planner already has (slots.ts), so nothing new solves it. Two things keep
 // it from being an ordinary alternative, and both live here so the planners cannot disagree on them:
 //
-//   - A twin is a CRAFTED modifier, which sits in a family namespace of its own (`crafted:<family>`,
-//     pool.ts): an item can carry a rolled and a crafted Fire Resistance together. So it is a separate
-//     position, never merged with the rolled mod, and the item's one crafted modifier is spent on it.
+//   - A twin is a CRAFTED modifier: it spends the item's one, and an Essence puts it there, not a roll. So it
+//     is a separate position, never merged with the rolled mod, though the two share a family and an item
+//     holds one or the other.
 //   - Nobody asked for it. A twin that does not fit the model is dropped (`fitTwins`), never a reason to
 //     refuse the craft — and at most one ever lands, since a regular Essence needs a Magic item and
 //     leaves it Rare.
@@ -117,7 +117,7 @@ function rollWeight(cands: readonly ResolvedCandidate[], members: readonly numbe
  * Keep the twins that fit the model — rarest roll first — and drop the rest.
  *
  * The named targets and their siblings take the positions they need regardless (`resolveSiblings`; a
- * twin's crafted family adds no sibling, so this count does not depend on which twins stay). What is
+ * twin's family is its rolled mod's, so it adds no sibling and this count does not depend on which stay). What is
  * left of `MAX_POSITIONS`, and of the candidate cap, goes to twins in order of how rare the roll they
  * replace is. A list with no twins comes back as given.
  */

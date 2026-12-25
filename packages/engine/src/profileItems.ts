@@ -222,8 +222,7 @@ export function resolveProfileItems(data: PatchData, source: readonly SourceItem
         // it at all: an Essence or Alloy mod carries no stats here. Nine such lines went unresolved on
         // five real characters. It also RE-POINTS lines the stats did resolve, and that is the point —
         // an Essence of Opulence forces the ordinary rarity modifier, so `ItemFoundRarityIncrease3`
-        // arrives filed under `crafted`, and only the essence-pool mod occupies the crafted slot and
-        // sits in the crafted family namespace (`familiesOf`, pool.ts).
+        // arrives filed under `crafted`, and only the essence-pool mod occupies the crafted slot.
         const hit = category === 'crafted' && entry.id !== undefined ? codes.get(entry.id) : undefined;
         if (hit) {
           mods.push({

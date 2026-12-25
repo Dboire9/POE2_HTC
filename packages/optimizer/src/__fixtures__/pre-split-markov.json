@@ -51,9 +51,9 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 15.314559236994114,
+  "expectedCost": 15.314558414221716,
   "routes": true,
-  "sha256": "bf7c362ccb62a6622d18b6e9591f1b4db52eedcbfd55aff0549ff91a985889c3"
+  "sha256": "bbae0774f4b485059facb096ed22279627036248460f63129580ddc0f2379eed"
  },
  "identity: wands, held rare, perfect essence": {
   "feasible": true,

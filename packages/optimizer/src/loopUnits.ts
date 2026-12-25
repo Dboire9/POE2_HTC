@@ -9,7 +9,7 @@
 
 import type { AffixType, ItemState, PatchData, PlacedMod } from '../../engine/src/types.ts';
 import type { PlanStep } from '../../engine/src/plan.ts';
-import { resolveMod } from '../../engine/src/pool.ts';
+import { excluded, familiesOf, itemFamilies, resolveMod } from '../../engine/src/pool.ts';
 import { desecrationOmenForMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
@@ -84,9 +84,12 @@ export function loopChoices(input: LoopInput): LoopChoice[] {
     }
     // The true cost offers the remover only on the side with the MOST fractured slots (`removerSide`).
     if (!input.removable[side] || lockedOn(side) <= lockedOn(side === 'prefix' ? 'suffix' : 'prefix')) continue;
-    // No crafted mod is on the item here, so none of the pool's families is taken.
+    // Never of a family on the item, nor of the one the next bone aims for: it could not go on, or would block it.
+    const taken = itemFamilies(data, start);
+    for (const f of familiesOf(mod)) taken.add(f);
     const remover = cheapestRemover(data, prices, policy,
-      start.base.pools.essence[side === 'prefix' ? 'prefixes' : 'suffixes'], start.level);
+      start.base.pools.essence[side === 'prefix' ? 'prefixes' : 'suffixes'].filter((id) => !excluded(resolveMod(data, id), taken)),
+      start.level);
     if (remover === undefined) continue;
     offer([
       { currency: 'perfect-essence', add: remover, remove: held.modId },

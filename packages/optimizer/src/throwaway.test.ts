@@ -193,11 +193,11 @@ describe('the odds of a route with a throwaway are exact', () => {
 
 describe('the pieces a throwaway flows through', () => {
   const rare: ItemState = { base: sceptre, level: 82, rarity: 'rare', prefixes: [best(ALLY_DAMAGE)], suffixes: [] };
-  const exaltOne: PlanStep = { currency: 'throwaway', orb: 'exalt', throwaway: { id: 'throwaway:0', side: 'suffix' } };
+  const exaltOne: PlanStep = { currency: 'throwaway', orb: 'exalt', throwaway: { id: 'throwaway:0', side: 'suffix', for: ALLOY_STACKS } };
 
   // Its currency is its own name, which is no listing — priced by it, the step would be FREE.
   it('is priced, and excluded, as the orb it spends', () => {
-    const regalOne: PlanStep = { currency: 'throwaway', orb: 'regal', throwaway: { id: 'throwaway:0', side: 'suffix' } };
+    const regalOne: PlanStep = { currency: 'throwaway', orb: 'regal', throwaway: { id: 'throwaway:0', side: 'suffix', for: ALLOY_STACKS } };
     expect(stepCost(prices, exaltOne)).toBe(stepCost(prices, { currency: 'exalt', add: MINION_LEVEL }));
     expect(stepCost(prices, { ...exaltOne, tier: 'greater' })).toBe(prices.currency['exalt_greater']);
     expect(stepCost(prices, regalOne)).toBe(prices.currency['regal']);

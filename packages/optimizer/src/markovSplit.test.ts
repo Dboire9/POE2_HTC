@@ -28,6 +28,9 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // Re-recorded 2026-12-24, the two held Rares only: the junk on an item that can't be replaced is what a clean-up leaves
 // (`looped`, markovJunk.ts). Every other craft came back byte-identical.
 //
+// Re-recorded 2026-12-25, "wands, white, regular essence" only: an Essence's modifier and a rolled one of its family
+// no longer share an item (`familiesOf`, pool.ts), which moves it on purpose. Every other craft came back byte-identical.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 

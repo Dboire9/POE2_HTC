@@ -399,7 +399,8 @@ Adds 2 to 3 Cold Damage
     return screen.getByRole('region', { name: 'Craft along' });
   }
 
-  it('names a pasted Cold Damage as the class it stands for, not as Fire', async () => {
+  // Named as Fire once, when the solve stored the two alike (`namerFor`; engineMap.test.ts names the class).
+  it('names a pasted Cold Damage as itself, not as Fire', async () => {
     const user = userEvent.setup();
     await loaded();
     await typeLevel(user, 16);
@@ -412,7 +413,8 @@ Crude Bow of Frost
 Item Level: 16
 --------
 Adds 2 to 3 Cold Damage`);
-    expect(panel).toHaveTextContent('Your item: Magic · Adds Fire Damage or Adds Cold Damage');
+    expect(panel).toHaveTextContent('Your item: Magic · Adds Cold Damage');
+    expect(panel).not.toHaveTextContent('Adds Fire Damage');
     expect(panel).not.toHaveTextContent('Your weapon is done.');
   });
 

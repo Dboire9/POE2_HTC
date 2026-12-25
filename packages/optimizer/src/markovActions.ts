@@ -7,8 +7,8 @@
 // off-tier trap), side-constrained exalts and annuls (Omen of Sinistral/Dextral), and Chaos. A strength
 // or omen with no price is NOT offered, so a missing price can't mint a free super-orb.
 
-import { CURRENCY_FLOOR, type ItemBase, type PatchData } from '../../engine/src/types.ts';
-import { excluded, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
+import { CURRENCY_FLOOR, type ItemBase, type Mod, type PatchData } from '../../engine/src/types.ts';
+import { excluded, familiesOf, modTierWeight, poolTotalWeight, resolveMod } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import {
   ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, isEssenceMod,
@@ -597,7 +597,9 @@ export function createActionSpace(params: ActionSpaceParams): {
   const perfectEssenceOutcomes = (s: McState, i: number, constrainTo?: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
     const t = list[i]!;
-    if (has(s.present, i) || has(s.blocked, i)) return out; // its family is already occupied
+    if (has(s.present, i) || has(s.blocked, i)) return out;
+    // …or another position holds its family (the rolled mod it is an alternative to).
+    if (excluded(representative(t), occupiedFamilies(s.present, s.blocked, list))) return out;
     const sideOpen = t.type === 'prefix' ? prefixOpenIn(s) : suffixOpenIn(s);
     // On a FULL side the essence removes from that side only (the maintainer's ruling, 2026-12-21) — what a
     // matching Crystallisation omen does. An omen pointing at the other side would free no room: not offered.
@@ -618,7 +620,8 @@ export function createActionSpace(params: ActionSpaceParams): {
     // The essence's own mod is never flagged; the removal half may well have cleared a flag, which
     // `removeOutcomes` has already recorded in each mid-state.
     for (const { mid, p } of mids) {
-      const gives = [i, ...rivalsAt(i).filter((j) => !has(mid.present, j))];
+      const occ = occupiedFamilies(mid.present, mid.blocked, list);
+      const gives = [i, ...rivalsAt(i).filter((j) => !has(mid.present, j) && !excluded(representative(list[j]!), occ))];
       for (const j of gives) {
         addTo(out, encodeState(mid.present | bit(j), mid.blocked, mid.jp, mid.js, mid.flagged, s.rarity), p / gives.length);
       }
@@ -631,9 +634,9 @@ export function createActionSpace(params: ActionSpaceParams): {
    * The mirror of `essenceForcedProbability` (packages/engine/src/probability.ts), condition for
    * condition, because the two planners must agree on when a step is legal as well as what it costs —
    * that is the D8 lesson. One outcome at P=1 — except an Essence that picks an attribute at random
-   * (`essenceRivals`): each one equally likely, landing on its own position when it has one and as junk
-   * otherwise. Not offered at a level too low for another attribute the craft also wants from it: that
-   * attribute's own action buys a level good for both.
+   * (`essenceRivals`): each one the item can still take equally likely, landing on its own position when it has
+   * one and as junk otherwise. Not offered at a level too low for another attribute the craft also wants from
+   * it: that attribute's own action buys a level good for both.
    *
    * The side-room check is against the RARE cap, not the Magic one, exactly as a Regal's is: the
    * essence converts as it adds, so the slot it needs is a slot on the item it produces. Checking the
@@ -641,6 +644,26 @@ export function createActionSpace(params: ActionSpaceParams): {
    *
    * WHICH LEVEL is not this function's choice — see `essenceTargets` below.
    */
+  /**
+   * How often such an Essence picks the mod wanted (`own`) and each of its `rivals`, on a Magic item holding
+   * `junk` unwanted modifiers on that side: one at most, and if it is a rolled attribute the Essence cannot give
+   * that one. Which it is, is the odds of a roll at base strength.
+   */
+  const pickOdds = (rivals: readonly Mod[], junk: number, occ: ReadonlySet<string>): { own: number; each: number[] } => {
+    const even = 1 / (1 + rivals.length);
+    if (rivals.length === 0 || junk === 0) return { own: even, each: rivals.map(() => even) };
+    const ids = pools.normal[rivals[0]!.type === 'prefix' ? 'prefixes' : 'suffixes'];
+    const mine = occupiedFamilies((1 << n) - 1, 0, list);
+    const could = ids.filter((id) => { const m = resolveMod(data, id); return !excluded(m, occ) && !excluded(m, mine); });
+    const all = poolTotalWeight(data, could, 0, level);
+    const share = rivals.map((r) => {
+      const fams = new Set(familiesOf(r));
+      return all === 0 ? 0 : poolTotalWeight(data, could.filter((id) => excluded(resolveMod(data, id), fams)), 0, level) / all;
+    });
+    const gone = share.reduce((a, b) => a + b, 0);
+    const oneLess = 1 / rivals.length;
+    return { own: (1 - gone) * even + gone * oneLess, each: share.map((x) => (1 - gone) * even + (gone - x) * oneLess) };
+  };
   const essencePositions = list.reduce((m, t, i) => (representative(t).source === 'essence' ? m | bit(i) : m), 0);
   const essenceOutcomes = (s: McState, i: number, tierIndex: number): Dist => {
     const out: Dist = new Map();
@@ -658,10 +681,11 @@ export function createActionSpace(params: ActionSpaceParams): {
     if (!open) return out;
     const tier = mod.tiers[tierIndex];
     if (tier === undefined || tier.ilvl > level) return out;  // the level outranks the item
-    const rivals = essenceRivals(data, pools.essence, mod);
-    const p = 1 / (1 + rivals.length);
-    addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, s.flagged, 'rare'), p);
-    for (const r of rivals) {
+    const rivals = essenceRivals(data, pools.essence, mod).filter((r) => !excluded(r, occ));
+    const { own, each } = pickOdds(rivals, mod.type === 'prefix' ? s.jp : s.js, occ);
+    addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, s.flagged, 'rare'), own);
+    for (const [k, r] of rivals.entries()) {
+      const p = each[k]!;
       const j = list.findIndex((x) => representative(x).id === r.id);
       if (j < 0) {
         const pre = r.type === 'prefix' ? 1 : 0;
@@ -694,13 +718,14 @@ export function createActionSpace(params: ActionSpaceParams): {
   // The mod is certain and so is its side, where a Regal's is neither: a Magic item holding everything asked
   // for, with one free position left, is finished by it. It lands as junk, and junk counts do not say that the
   // mod is a crafted one, so it is played where that cannot matter: where it FINISHES the item, or in a craft
-  // where nothing else ever lands a crafted mod (`EssenceFillers.anywhere`).
+  // where nothing else ever lands a crafted mod (`EssenceFillers.anywhere`). Never beside junk on its side: the
+  // counts do not say which mod that is, and one of the filler's family would refuse it.
   const fillers = params.fillers;
   const fillerOutcomes = (s: McState, sd: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
     const f = fillers!;
     if (s.rarity !== 'magic' || (craftedPositions & s.present) !== 0) return out; // one crafted mod an item
-    if ((sd === 'prefix' ? s.jp : s.js) >= (sd === 'prefix' ? f.spare.prefixes : f.spare.suffixes)) return out;
+    if ((sd === 'prefix' ? s.jp : s.js) > 0) return out;
     if (!(sd === 'prefix' ? prefixOpenIn(s, 'rare') : suffixOpenIn(s, 'rare'))) return out;
     const to: McState = { ...s, jp: s.jp + (sd === 'prefix' ? 1 : 0), js: s.js + (sd === 'suffix' ? 1 : 0), rarity: 'rare' };
     if (!f.anywhere && !f.isGoal(to)) return out;

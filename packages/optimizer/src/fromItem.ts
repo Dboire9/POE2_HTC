@@ -164,7 +164,7 @@ function transformSequences(
     const perfectUnits: PlanStep[][] = missingPerfect.map((add, i): PlanStep[] => {
       const victim = victims[i]!;
       if (typeof victim === 'string') return [{ currency: 'perfect-essence', add, remove: victim }];
-      const throwaway = { id: `throwaway:${i}`, side: victim.side };
+      const throwaway = { id: `throwaway:${i}`, side: victim.side, for: add };
       return [
         { currency: 'throwaway', orb: 'exalt', throwaway },
         { currency: 'perfect-essence', add, remove: throwaway.id },
@@ -435,7 +435,7 @@ function fromItemForOneCraft(
     // only mods you want has — there is nothing else on it for the essence to take.
     for (const add of missingPerfect) {
       for (const side of ['prefix', 'suffix'] as const) {
-        const throwaway = { id: 'throwaway:opener', side };
+        const throwaway = { id: 'throwaway:opener', side, for: add };
         openers.push({
           steps: [{ currency: 'throwaway', orb: 'regal', throwaway }, { currency: 'perfect-essence', add, remove: throwaway.id }],
           adds: [], perfect: add,

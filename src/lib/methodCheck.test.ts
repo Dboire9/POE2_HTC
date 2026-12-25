@@ -136,7 +136,17 @@ describe('a method that never finishes, in words', () => {
   });
 });
 
-// A craft whose states every rule can tell apart (no Essence twin sharing a slot with a rolled mod).
+// A craft whose plan no rules say exactly: Spell Damage or Gained as Fire fills the second slot, and no rule
+// asks which of the two it is. (Spell Damage and its own Essence no longer do this: one family, one mod.)
+const inSlot = (id: string, slot: number): TargetInput => ({ ...any(id), slot });
+const either = [
+  inSlot('Wands/IncreasedMana', 0), inSlot('Wands/WeaponSpellDamage', 1), inSlot('Wands/Intelligence', 2),
+  inSlot('Wands/DamageGainedAsFire', 1),
+];
+const eitherLab = runSolve(eng, { kind: 'lab', from, targets: either, baseCost: 1 });
+const eitherBest = { routes: eitherLab.markov.routes!, bound: eitherLab.markov.bound };
+
+// A craft whose states every rule can tell apart (no slot that two modifiers can fill).
 const plain = [any('Wands/IncreasedMana'), any('Wands/Intelligence'), any('Wands/IncreasedCastSpeed')];
 const plainLab = runSolve(eng, { kind: 'lab', from, targets: plain, baseCost: 1 });
 const plainBest = { routes: plainLab.markov.routes!, bound: plainLab.markov.bound };
@@ -163,7 +173,7 @@ describe('Start from the best plan', () => {
   it('where two of the plan’s items read alike to every rule, it writes only the first moves, and checks nothing', () => {
     // The maintainer's call (2026-11-30): a plan no rules say exactly is filled in as its first moves, and
     // the player presses Check once they have added their own — first moves alone rarely finish a craft.
-    const got = runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: 'best', best });
+    const got = runSolve(eng, { kind: 'method', from, targets: either, baseCost: 1, method: 'best', best: eitherBest });
     expect(got.method).toBeUndefined();
     const pre = got.prefilled!;
     if (pre.kind !== 'first-moves') throw new Error('filled in whole');
@@ -172,7 +182,7 @@ describe('Start from the best plan', () => {
     expect(pre.method.rules.length).toBeLessThanOrEqual(FIRST_MOVES_MAX);
     expect(pre.method.rules[0]).toMatchObject({ when: [{ kind: 'rarity', is: 'normal' }] });
     // Those rules, checked as written: the check answers (whatever it finds).
-    expect(runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: pre.method, best }).method).toBeDefined();
+    expect(runSolve(eng, { kind: 'method', from, targets: either, baseCost: 1, method: pre.method, best: eitherBest }).method).toBeDefined();
   });
 
   it('one later rule changed so every craft ends in a start over: the check names that rule, not Rule 1', () => {
@@ -180,11 +190,11 @@ describe('Start from the best plan', () => {
     // white base (Rule 1 plays Transmute (Greater) there)" — the start is the first state of any method
     // where nothing finishes. The rule that Annuls the Magic item the Essence would have made Rare is.
     // Since 2026-11-30 this craft's plan fills in as its first moves; the player changes one and checks.
-    const pre = runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: 'best', best }).prefilled!;
+    const pre = runSolve(eng, { kind: 'method', from, targets: either, baseCost: 1, method: 'best', best: eitherBest }).prefilled!;
     const r = pre.method.rules.findIndex((x) => x.move.currency === 'essence');
     expect(r).toBeGreaterThan(0);
     const changed: Method = { ...pre.method, rules: pre.method.rules.map((x, k) => (k === r ? { ...x, move: { currency: 'annul' } } : x)) };
-    const got = runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: changed, best }).method;
+    const got = runSolve(eng, { kind: 'method', from, targets: either, baseCost: 1, method: changed, best: eitherBest }).method;
     if (got.ok) throw new Error('costed a method that never finishes');
     expect(got.stop).toMatchObject({ kind: 'never-finishes', rule: `Rule ${r + 1}`, move: 'Annul' });
     expect(got.stop.message).toMatch(new RegExp(
@@ -208,7 +218,7 @@ describe('a check says what it is doing, and never solves the best plan again', 
 
   it('first moves only: rebuilding, reading the best plan, shortening — and no check', () => {
     const seen: SolveProgress[] = [];
-    runSolve(eng, { kind: 'method', from, targets, baseCost: 1, method: 'best', best }, (p) => seen.push(p));
+    runSolve(eng, { kind: 'method', from, targets: either, baseCost: 1, method: 'best', best: eitherBest }, (p) => seen.push(p));
     expect(stages(seen)).toEqual(['rebuild', 'bestPlan', 'shorten']);
     for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
   });

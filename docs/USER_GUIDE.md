@@ -97,8 +97,8 @@ level 8 base and a level 60 one.
 | Bow, Crossbow | A hard-hitting … (**Easy**) | Adds Physical Damage, and any one of: increased Physical Damage, increased Physical Damage and Accuracy, Adds Fire, Cold or Lightning Damage | 8–64 | 1–4 |
 | Bow, Crossbow | A fast-attacking … (**Better**) | Adds Physical Damage and increased Attack Speed | 8–64 | 3–12 |
 | Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A hard-hitting … (**Easy**) | as the easy Bow | 8–64 | 1–4 |
-| Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A fast-attacking … (**Better**) | as the better Bow | 8–59 | 3–10 |
-| Wand, Staff | A fast-casting … | more Spell Damage (or more Spell Damage and Mana) and increased Cast Speed | 8–65 | 2–9 |
+| Quarterstaff, Spear, One Hand Mace, Two Hand Mace | A fast-attacking … (**Better**) | as the better Bow | 8–59 | 3–11 |
+| Wand, Staff | A fast-casting … | more Spell Damage (or more Spell Damage and Mana) and increased Cast Speed | 8–65 | 2–10 |
 | Sceptre | An ally-boosting Sceptre | increased Spirit (or Spirit and Mana) and Allies in your Presence deal increased Damage | 8–65 | 3–17 |
 
 Start with the **Easy** recipe if you have few bases. The **Better** one makes a stronger weapon and takes
@@ -595,7 +595,8 @@ costs 5–96% less. You don't need to add the Essence yourself. It works from a 
 can't take a regular Essence), and it uses the item's one crafted modifier. On most modifiers the
 Greater Essence is a T3, so a T1 or T2 ask is usually still rolled — but where an Essence does reach
 higher (the Greater Essence of Opulence is the T1 Item Rarity), it is offered there too. Tick the Essence
-levels under *Currency I don't have* and the planner leaves them out.
+levels under *Currency I don't have* and the planner leaves them out. An item never holds both the rolled
+modifier and the Essence's: one modifier per family.
 
 **About the Desecration rows.** A bone **offers three modifiers and you keep one**, so the number
 shown is the chance one of the three is what you asked for — roughly three times the chance of a
@@ -1110,7 +1111,8 @@ tick those.
 ### Families
 
 Modifiers belong to families and an item can hold only one modifier per family. This is why "increased Physical
-Damage" and "increased Physical Damage and Accuracy" can't coexist. The engine enforces it everywhere,
+Damage" and "increased Physical Damage and Accuracy" can't coexist. An Essence's or an Alloy's modifier counts like
+any other: Cast Speed from an Essence never sits beside a rolled Cast Speed. The engine enforces it everywhere,
 the average cost included.
 
 ---
@@ -1182,8 +1184,8 @@ element, and the **Variant** menu next to **Base** (under **Change**) is where y
 **Why does a step route say "any suffix — a throwaway for the next step to remove"?** A Perfect Essence
 or Alloy removes one of the item's modifiers, at random, as it adds its own. When nothing on the item is
 a modifier you don't want, the route rolls one on purpose — a *throwaway*, anything on that side — and
-the essence on the very next step removes it. Which modifier lands never matters, so the odds stay
-exact. Before, a route from scratch let the essence eat one of your *targets* and rolled it again, and a
+the essence on the very next step removes it. The one thing it can't be is the modifier the essence is about to
+add, because an item holds one of each family: the step then says "any suffix except …", and its odds leave that one out. Before, a route from scratch let the essence eat one of your *targets* and rolled it again, and a
 route from an item holding only modifiers you want had no route at all.
 
 ---

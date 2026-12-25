@@ -297,8 +297,12 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     return again ? { item: again.item, extra: reroll!.cost } : 'nothing-rolls';
   };
 
-  /** What an Essence gives: its mod — or, where it picks an attribute, one of those the item can take. */
-  const given = (item: ItemState, mod: Mod, tierIndex: number, into: Rarity): ItemState => {
+  /**
+   * What an Essence gives: its mod — or, where it picks an attribute, one of those the item can take. `undefined`
+   * on an item already holding a mod of its family: no plan may ask that of the game.
+   */
+  const given = (item: ItemState, mod: Mod, tierIndex: number, into: Rarity): ItemState | undefined => {
+    if (!familyAvailable(data, item, mod)) return undefined;
     const others = essenceRivals(data, start.base.pools.essence, mod).filter((m) => familyAvailable(data, item, m));
     const got = others.length === 0 ? mod : [mod, ...others][Math.floor(rng() * (others.length + 1))]!;
     return place(item, got.type, { modId: got.id, tierName: got.tiers[tierIndex]!.name, ...(got.fractures ? { fractured: true } : {}) }, into);

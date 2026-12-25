@@ -2,12 +2,12 @@
 // values into the UI-shaped types (engineTypes.ts), and UI inputs back into engine targets. Kept out of
 // engine.ts so the facade stays a thin public API. Pure — each takes a PatchData, never the memoized Engine.
 
-import { resolveMod, familyAvailable } from '../../packages/engine/src/pool.ts';
+import { excluded, familiesOf, resolveMod, familyAvailable } from '../../packages/engine/src/pool.ts';
 import { limitsOf } from '../../packages/engine/src/item.ts';
 import { isEssenceMod } from '../../packages/engine/src/probability.ts';
 import { withRunes } from '../../packages/engine/src/runes.ts';
 import { gameTierName } from '../../packages/engine/src/tierFit.ts';
-import type { PatchData, ItemState, PlacedMod, CurrencyTier, ForgemarkMaterial, Mod } from '../../packages/engine/src/types.ts';
+import type { PatchData, ItemState, PlacedMod, CurrencyTier, ForgemarkMaterial, Mod, Throwaway } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import type { TierTarget, ParetoResult } from '../../packages/optimizer/src/optimize.ts';
 import type { Alternative, AlternativeTarget, AlternativesResult, SlotChange } from '../../packages/optimizer/src/alternatives.ts';
@@ -291,6 +291,15 @@ export function mapFrontier(
     // A throwaway names no mod, so the step that removes it is labelled by the side it was rolled on.
     const throwaways = new Map(plan.steps.flatMap((s) =>
       (s.currency === 'throwaway' ? [[s.throwaway.id, s.throwaway.side] as const] : [])));
+    /** " except X", where the side can roll a modifier that would keep the Essence's X off the item. */
+    const exceptOf = (t: Throwaway): string => {
+      const sides = t.side === 'prefix' ? 'prefixes' : 'suffixes';
+      const base = [...data.bases.values()].find((b) => b.pools.essence.prefixes.includes(t.for) || b.pools.essence.suffixes.includes(t.for));
+      const want = data.mods.get(t.for);
+      if (!base || !want) return '';
+      const fams = new Set(familiesOf(want));
+      return base.pools.normal[sides].some((id) => excluded(resolveMod(data, id), fams)) ? ` except ${text(t.for)}` : '';
+    };
     const removed = (id: string): string => {
       const side = throwaways.get(id);
       return side === undefined ? text(id) : `the throwaway ${side}`;
@@ -355,7 +364,7 @@ export function mapFrontier(
         : step.currency === 'desecrate' && step.remove !== undefined
           ? `aims for ${text(step.add)} · replaces ${removed(step.remove)}`
         : step.currency === 'annul' ? `removes ${text(step.remove)}`
-        : step.currency === 'throwaway' ? `any ${step.throwaway.side} — a throwaway for the next step to remove`
+        : step.currency === 'throwaway' ? `any ${step.throwaway.side}${exceptOf(step.throwaway)} — a throwaway for the next step to remove`
         : text(sr.target);
       return {
         n: i + 1, currency: step.currency, orb, label, target, prob: sr.prob,

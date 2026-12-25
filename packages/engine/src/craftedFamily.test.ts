@@ -4,24 +4,20 @@ import {
   addNormalAffixProbability, essenceForcedProbability, familiesOf, familyAvailable, itemFamilies,
 } from './index.ts';
 
-// A CRAFTED modifier — Essence, Perfect Essence or Alloy — shares an item with a ROLLED modifier of
-// the same family. Three uncorrupted items on poe.ninja (2026-09-15) carry exactly that: Steelmage's
-// Sleek Jacket has +28% Lightning Resistance rolled beside +34% crafted, his Sekhema Sandals two Fire
-// Resistances, and xthefarmerx's Topaz Ring another pair.
-//
-// `familiesOf` answers it by NAMESPACING a crafted mod's groups (`crafted:FireResistance`), so every
-// exclusion in the engine follows at once — it is the one place collision is decided. What must not
-// follow is the rest: two crafted mods of one family still collide, and desecrated mods are not
-// crafted (0.5.0 separated them), so they keep colliding with rolled mods as before.
+// A CRAFTED modifier — Essence, Perfect Essence or Alloy — is of its family like any other: it cannot sit
+// beside a rolled or a desecrated modifier of that family, whichever is there first. The maintainer's call
+// (2026-12-25), from trade-site searches of the 1.0 league that found no item with both. It undoes the rule
+// of 2026-09-16, which gave crafted modifiers groups of their own on the strength of three items recorded the
+// day before. No official source settles it (docs/copy-audit.md).
 const mk = (id: string, source: Mod['source'], family = 'FireResistance'): Mod => ({
   id, source, type: 'suffix', family, tags: [], text: id,
   tiers: [{ name: 't1', ilvl: 1, weight: 100, ranges: [] }],
 });
 const ROLLED = mk('ROLLED', 'normal');
-const TWIN = mk('TWIN', 'normal'); // ROLLED's own family, for the rule that did NOT change
+const TWIN = mk('TWIN', 'normal'); // ROLLED's own family
 const FILLER = mk('FILLER', 'normal', 'ColdResistance'); // another family, so it never blocks ROLLED
 const ESSENCE = mk('ESSENCE', 'essence');
-const PERFECT = mk('PERFECT', 'perfect_essence'); // an Alloy is this source too — see `alloy`
+const PERFECT = mk('PERFECT', 'perfect_essence'); // an Alloy is this source too
 const CARVED = mk('CARVED', 'desecrated');
 const base: ItemBase = {
   id: 'B', name: 'B', category: 'C',
@@ -40,50 +36,32 @@ const holding = (rarity: ItemState['rarity'], ...ids: string[]): ItemState => ({
   base, level: 100, rarity, prefixes: [], suffixes: ids.map((modId) => ({ modId, tierName: 't1' })),
 });
 
-describe('familiesOf — crafted modifiers have their own groups', () => {
-  it('namespaces an Essence, a Perfect Essence and an Alloy', () => {
-    expect(familiesOf(ESSENCE)).toEqual(['crafted:FireResistance']);
-    expect(familiesOf(PERFECT)).toEqual(['crafted:FireResistance']);
+describe('a family is one group, whatever put the modifier there', () => {
+  it('reads the plain family off every source', () => {
+    for (const m of [ROLLED, ESSENCE, PERFECT, CARVED]) expect(familiesOf(m), m.id).toEqual(['FireResistance']);
+    expect([...itemFamilies(data, holding('rare', 'ESSENCE'))]).toEqual(['FireResistance']);
   });
 
-  it('leaves rolled and desecrated modifiers in the plain group', () => {
-    expect(familiesOf(ROLLED)).toEqual(['FireResistance']);
-    expect(familiesOf(CARVED)).toEqual(['FireResistance']);
-  });
-
-  it('puts both groups on an item holding one of each', () => {
-    expect([...itemFamilies(data, holding('rare', 'ROLLED', 'ESSENCE'))].sort())
-      .toEqual(['FireResistance', 'crafted:FireResistance']);
-  });
-});
-
-describe('a crafted modifier sits beside a rolled one of the same family', () => {
-  it('is available when the rolled one is already there, and the other way round', () => {
-    expect(familyAvailable(data, holding('rare', 'ROLLED'), ESSENCE)).toBe(true);
-    expect(familyAvailable(data, holding('rare', 'PERFECT'), ROLLED)).toBe(true);
-  });
-
-  it('still collides with another crafted modifier of that family', () => {
-    expect(familyAvailable(data, holding('rare', 'ESSENCE'), PERFECT)).toBe(false);
-  });
-
-  it('leaves the desecrated rule alone: carved and rolled still collide', () => {
-    expect(familyAvailable(data, holding('rare', 'CARVED'), ROLLED)).toBe(false);
-    expect(familyAvailable(data, holding('rare', 'ROLLED'), CARVED)).toBe(false);
+  it('makes a crafted modifier and a rolled, crafted or desecrated one exclude each other, both ways', () => {
+    for (const [a, b] of [[ROLLED, ESSENCE], [ROLLED, PERFECT], [CARVED, ESSENCE], [ESSENCE, PERFECT], [ROLLED, CARVED]] as const) {
+      expect(familyAvailable(data, holding('rare', a.id), b), `${b.id} beside ${a.id}`).toBe(false);
+      expect(familyAvailable(data, holding('rare', b.id), a), `${a.id} beside ${b.id}`).toBe(false);
+    }
   });
 });
 
 // The half that matters: a rule the probability math does not read is a rule the app does not have.
 describe('the rule reaches the numbers', () => {
-  it('lets an Exalt roll a family a crafted modifier already holds', () => {
-    // PERFECT occupies `crafted:FireResistance`, which excludes nothing in the normal pool — so all
-    // three suffixes stay rollable and ROLLED takes its equal share of the weight.
-    expect(addNormalAffixProbability(data, holding('rare', 'PERFECT'), 'exalt', 'ROLLED')).toBeCloseTo(1 / 3, 12);
-    // …and the rule that did not change: a rolled modifier still blocks its own family.
-    expect(addNormalAffixProbability(data, holding('rare', 'ROLLED'), 'exalt', 'TWIN')).toBe(0);
+  it('an Exalt cannot roll the family a crafted modifier holds, and the rest share its weight', () => {
+    for (const held of ['ESSENCE', 'PERFECT']) {
+      expect(addNormalAffixProbability(data, holding('rare', held), 'exalt', 'ROLLED')).toBe(0);
+      expect(addNormalAffixProbability(data, holding('rare', held), 'exalt', 'FILLER')).toBe(1);
+    }
   });
 
-  it('lets an Essence force its mod onto an item already holding that family rolled', () => {
-    expect(essenceForcedProbability(data, holding('magic', 'ROLLED'), 'ESSENCE')).toBe(1);
+  it('an Essence cannot force its modifier onto an item holding that family, rolled or carved', () => {
+    expect(essenceForcedProbability(data, holding('magic', 'ROLLED'), 'ESSENCE')).toBe(0);
+    expect(essenceForcedProbability(data, holding('magic', 'CARVED'), 'ESSENCE')).toBe(0);
+    expect(essenceForcedProbability(data, holding('magic', 'FILLER'), 'ESSENCE')).toBe(1);
   });
 });

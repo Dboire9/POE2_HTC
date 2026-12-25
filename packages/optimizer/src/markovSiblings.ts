@@ -16,8 +16,9 @@
 //     an off-tier roll has. Its weight joins the target's below-tier weight and no state changes shape.
 //     A carved hybrid ("+Str +Dex" against a Strength target) qualifies too: its other family touches no
 //     target, and the lattice never tracks a family no target is in — the same approximation it makes
-//     for every junk mod.
-//   - The OTHER side, or TWO targets blocked at once: `blocked` counts a slot on the target's side and
+//     for every junk mod. Several positions of ONE family on that side ("rolled Cast Speed, or the Essence's")
+//     are one case too: it is `blocked` on the first rolled one, and the shared family keeps the rest off.
+//   - The OTHER side, or two targets of DIFFERENT families blocked at once: `blocked` counts a slot on the target's side and
 //     marks one target, so it cannot say this. The sibling becomes a position of its own, an OBSTACLE:
 //     in no slot, never wanted, tracked like a target and conflicting with whatever it blocks.
 //     `isAccepting` treats one on the item as junk.
@@ -25,7 +26,8 @@
 // A third kind of obstacle is no sibling: the other attributes a wanted Perfect Essence of the Infinite can
 // give (`essenceRivals`, passed in as `rivals`). One of them on the item is a crafted mod in the way of the next
 // try, which plain junk could not say. A REGULAR Essence's wrong attribute needs none: that Essence is never
-// played twice on an item, so it lands as junk (markovActions.ts `essenceOutcomes`).
+// played twice on an item, so it lands as junk (markovActions.ts `essenceOutcomes`). A rolled attribute blocks
+// the crafted one of its family, so it is `blocked` on that rival's position, which takes it out of the next pick.
 //
 // Crafts whose targets share a family with nothing the base can roll get no siblings and no obstacles,
 // and every number they produce is unchanged — `siblings.test.ts` holds that to the byte.
@@ -39,7 +41,7 @@ export interface Siblings {
   /** The targets, then any obstacle positions — the list the lattice indexes. */
   readonly list: readonly McTarget[];
   readonly obstacles: ObstacleMasks;
-  /** Per position: the same-side siblings whose roll lands it as `blocked`. Empty for an obstacle. */
+  /** Per position: the same-side siblings whose roll lands it as `blocked`. Empty for an obstacle but a rival. */
   readonly sameSide: readonly (readonly Mod[])[];
   /** Mod id → the position a same-side sibling blocks, for reading a real item and a boss's draw. */
   readonly blocks: ReadonlyMap<string, number>;
@@ -54,10 +56,16 @@ export interface Siblings {
 export function resolveSiblings(
   data: PatchData, pools: ItemBase['pools'], targets: readonly McTarget[], desecratable: boolean,
   rivals: readonly Mod[] = [],
+  /** Mods the item STARTS with that no pool can roll — crafted ones — and that may block a target all the same. */
+  held: readonly Mod[] = [],
 ): Siblings {
-  const members = new Set(targets.flatMap((t) => t.mods.map((m) => m.mod.id)));
+  const members = new Set([...targets.flatMap((t) => t.mods.map((m) => m.mod.id)), ...rivals.map((m) => m.id)]);
   const famsOf = targets.map((t) => familiesOf(representative(t)));
   const sameSide: Mod[][] = targets.map(() => []);
+  /** Rivals no target wants: obstacles in the end, but a rolled mod of a rival's family is told apart (above). */
+  const wantedIds = new Set(targets.flatMap((t) => t.mods.map((m) => m.mod.id)));
+  const loneRivals = rivals.filter((m) => !wantedIds.has(m.id));
+  const rivalBlocks = new Map<string, Mod[]>();
   const blocks = new Map<string, number>();
   // Obstacles are grouped by side, source and their FULL family set: members then exclude each other
   // (they share a family), are removed and re-added by the same actions, and occupy the same families
@@ -68,13 +76,24 @@ export function resolveSiblings(
     ...pools.normal.prefixes, ...pools.normal.suffixes,
     ...(desecratable ? [...pools.desecrated.prefixes, ...pools.desecrated.suffixes] : []),
   ])];
-  for (const id of rollable) {
+  /** The one position to write a block on, when every position it hits shares one family set on one side; else -1. */
+  const oneBlock = (hit: readonly number[]): number => {
+    const key = (i: number): string => `${targets[i]!.type}|${[...famsOf[i]!].sort().join('+')}`;
+    if (hit.some((i) => key(i) !== key(hit[0]!))) return -1;
+    return hit.find((i) => representative(targets[i]!).source === 'normal') ?? hit[0]!;
+  };
+  for (const mod of [...rollable.map((id) => resolveMod(data, id)), ...held]) {
+    const { id } = mod;
     if (members.has(id)) continue;
-    const mod = resolveMod(data, id);
     const fams = familiesOf(mod);
     const hit = famsOf.flatMap((f, i) => (f.some((x) => fams.includes(x)) ? [i] : []));
-    if (hit.length === 0) continue;
-    const only = hit.length === 1 ? hit[0]! : -1;
+    if (hit.length === 0) {
+      const of = loneRivals.filter((m) => m.type === mod.type && familiesOf(m).some((x) => fams.includes(x)));
+      // One that takes two rivals out at once (a carved "+Str +Dex") stays plain junk: a pick slightly too wide.
+      if (of.length === 1) (rivalBlocks.get(of[0]!.id) ?? rivalBlocks.set(of[0]!.id, []).get(of[0]!.id)!).push(mod);
+      continue;
+    }
+    const only = oneBlock(hit);
     if (only >= 0 && mod.type === targets[only]!.type) {
       sameSide[only]!.push(mod);
       blocks.set(id, only);
@@ -84,7 +103,7 @@ export function resolveSiblings(
     (groups.get(key) ?? groups.set(key, []).get(key)!).push(mod);
   }
 
-  for (const mod of rivals) if (!members.has(mod.id)) groups.set(mod.id, [mod]);
+  for (const mod of loneRivals) groups.set(mod.id, [mod]);
 
   const list: McTarget[] = [...targets];
   let prefix = 0;
@@ -93,8 +112,10 @@ export function resolveSiblings(
     const type = mods[0]!.type;
     if (type === 'prefix') prefix |= bit(list.length); else suffix |= bit(list.length);
     // Any tier of an obstacle blocks, so every tier "fills" it: it is present or absent, never blocked.
+    const over = rivalBlocks.get(mods[0]!.id) ?? [];
+    for (const m of over) blocks.set(m.id, list.length);
     list.push({ mods: mods.map((mod) => ({ mod, minIndex: 0 })), type, fractured: false, obstacle: true });
-    sameSide.push([]);
+    sameSide.push(over);
   }
   const onPrefix = list.reduce((m, t, i) => (t.type === 'prefix' ? m | bit(i) : m), 0);
   return { list, obstacles: { prefix, suffix, onPrefix }, sameSide, blocks };

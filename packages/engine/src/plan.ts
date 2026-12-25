@@ -154,7 +154,7 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
   if (held !== undefined && !(step.currency === 'perfect-essence' && step.remove === held)) return 0;
   switch (step.currency) {
     case 'throwaway':
-      return throwawayProbability(data, state, step.orb, step.throwaway.side, {
+      return throwawayProbability(data, state, step.orb, step.throwaway.side, step.throwaway.for, {
         ...(step.tier === undefined ? {} : { currencyTier: step.tier }),
         // Only an Exalt takes a side omen here, so only an Exalt's side constraint counts — see stepOmenIds.
         ...(step.orb === 'exalt' && step.constrainTo !== undefined ? { constrainTo: step.constrainTo } : {}),

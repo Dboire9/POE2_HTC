@@ -172,7 +172,7 @@ describe('from-white perfect essence — sacrifice and re-add', () => {
     expect(likeliest.probability).toBeCloseTo(1 / 6, 12);
     expect(likeliest.steps).toEqual([
       { currency: 'transmute', add: 'NP1', minTierIndex: 0 },
-      { currency: 'throwaway', orb: 'regal', throwaway: { id: 'throwaway:1', side: 'suffix' } },
+      { currency: 'throwaway', orb: 'regal', throwaway: { id: 'throwaway:1', side: 'suffix', for: 'PE1' } },
       { currency: 'perfect-essence', add: 'PE1', remove: 'throwaway:1', omen: 'dextral' },
     ]);
   });

@@ -4218,7 +4218,7 @@ the roll and a hybrid Alloy's two stats need no ordering.
 **It also re-points 18 lines the stats did resolve, and that is the half worth stating.** An Essence
 of Opulence forces the ordinary rarity modifier, so poe.ninja sends `ItemFoundRarityIncrease3` — a
 normal mod's id — filed under `crafted`. Read as the rolled mod it understates the item; read as the
-essence it occupies the crafted slot and sits in the crafted family namespace. Measured before
+essence it occupies the crafted slot and sat in the crafted family namespace (gone since 2026-12-25). Measured before
 committing: **9 newly resolved, 18 re-pointed, 0 items pushed over the one-crafted-modifier cap, 0
 crafted family clashes.** Nothing became unrepresentable, and no real item now falsely demands an
 Astrid's Creativity.
@@ -5074,7 +5074,8 @@ crafted modifier") — now twins do not count (each is an alternative to a rolle
 Essence ever lands), while every crafted position the player names still does; and a twin is an extra
 position, so a six-target Ring with bones (six targets and three obstacles: the model's nine) refused —
 now twins that do not fit are dropped, the one on the rarest roll kept first. A twin is never merged with
-its rolled mod: crafted mods have their own family namespace, so both can sit on one item. The states a
+its rolled mod: crafted mods had their own family namespace then, so both could sit on one item (until
+2026-12-25, when the two came to exclude each other; the measures below are from before). The states a
 twin cannot be in — blocked, two at once, on a Magic item — are pruned: the four-twin Ring went from 8.2 s
 to 1.4 s at Standard.
 

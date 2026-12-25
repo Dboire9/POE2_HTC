@@ -466,7 +466,11 @@ describe('engine facade — perfect essences in the from-item planner (0.5.0)', 
     const side = /any (prefix|suffix)/.exec(throwaway.target)![1]!;
     // Labelled as the orb to buy — never the internal name — and as what it is for.
     expect(throwaway.label).toMatch(/^Exalted/);
-    expect(throwaway.target).toBe(`any ${side} — a throwaway for the next step to remove`);
+    // An Essence is refused while its own family is on the item, so the throwaway cannot be one of those.
+    const own = listMods(eng050.data, 'Wands')[side === 'prefix' ? 'prefixes' : 'suffixes']
+      .some((m) => m.source === 'normal' && m.family === pe.family);
+    if (own) expect(throwaway.target).toMatch(new RegExp(`^any ${side} except [^—]+ — a throwaway for the next step to remove$`));
+    else expect(throwaway.target).toBe(`any ${side} — a throwaway for the next step to remove`);
     // …and the essence right after it names what it takes, by side, not by a placeholder id.
     expect(steps[i + 1]!.currency).toBe('perfect-essence');
     expect(steps[i + 1]!.target).toBe(`+${pe.text}  −the throwaway ${side} (random)`);

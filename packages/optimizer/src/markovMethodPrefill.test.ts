@@ -101,12 +101,12 @@ describe('a craft whose white base costs nothing', () => {
 
 describe('where two states read alike to every rule', () => {
   it('says it is not faithful, and loses only where a state reads like one the plan plays differently', () => {
-    // Spell Damage, or its Essence, fills the second slot: a Rare can hold the Essence's mod while a
-    // rolled Spell Damage below the asked tier blocks the same slot, and reads just like the Rare that
-    // holds it at tier — the plan starts one over and Exalts the other.
+    // Spell Damage or Gained as Fire fills the second slot, and no rule asks which of the two it is: the
+    // plan plays the one differently from the other. (Spell Damage and its own Essence share a family, so
+    // neither can sit beside the other, and that craft reads exactly.)
     const pl = player([
       any('Wands/IncreasedMana', 0), any('Wands/WeaponSpellDamage', 1), any('Wands/Intelligence', 2),
-      { ...any('Wands/Essence_WeaponCasterDamagePrefix', 1), essenceTwin: true },
+      any('Wands/DamageGainedAsFire', 1),
     ], TIGHT);
     const pre = methodFromBest(pl);
     expect(pre.faithful).toBe(false);

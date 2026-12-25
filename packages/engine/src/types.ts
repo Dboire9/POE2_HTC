@@ -192,13 +192,15 @@ export interface PlacedMod {
  *
  * It LIVES EXACTLY ONE STEP — `stepProbability` scores every other step 0 on an item holding one —
  * and that is what keeps a route's odds exact rather than approximate. The one step that sees it is
- * a Perfect Essence, whose removal odds count mods (`perfectEssenceProbability`) and whose add is
- * crafted, so no rolled family can block it (`familiesOf`). Which mod landed therefore never changes
- * a number, and after that step it is gone.
+ * a Perfect Essence, whose removal odds count mods (`perfectEssenceProbability`), and whose own mod no
+ * throwaway blocks: one that would (a mod of its family) is a miss (`for`). Which mod landed therefore
+ * never changes a number, and after that step it is gone.
  */
 export interface Throwaway {
   readonly id: string;
   readonly side: AffixType;
+  /** The mod the Essence after it adds. Landing one of ITS family is no throwaway: the Essence could not add beside it. */
+  readonly for: string;
 }
 
 /** Mutable item being crafted. Max 3 prefixes + 3 suffixes. */

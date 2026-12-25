@@ -4,7 +4,8 @@
 // IDENTITY crafts name only LONELY mods: no other mod in the base's normal or desecrated pool shares a
 // family with any target. The fix only ever changes what happens when such a sibling rolls, so these
 // must come back byte-identical — cost, bound, the route's states, actions and odds, the starting-item
-// table. They span the paths a change to the action space could disturb: from white with and without a
+// table. (The regular Essence's modifier has rolled kin since 2026-12-25, when the two came to exclude each other: that
+// craft was recorded again, alone.) They span the paths a change to the action space could disturb: from white with and without a
 // paid restart, a held Rare with junk, a Magic start, a tier target, excluded currencies, a desecrated
 // target, a regular and a Perfect Essence, a free slot, a fractured mod, and cross-family alternatives
 // (the symmetry path).

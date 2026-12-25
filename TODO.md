@@ -2016,6 +2016,12 @@ modifiers with the catalyst's tag likelier (its own text). A player's video buil
 - **How much it is used:** in three episodes of a profit-crafting series (2026-12-25) every amulet and ring that takes an Exalt takes it with a catalyst and this
   omen, for attributes or a defence.
 - **Prices:** poe.ninja has all 13 in `type=Breach` and the omen in `type=Ritual` (about 24 ex that day; catalysts 5 to 110 ex each).
+- **Looked for again on 2026-12-25, still no real test.** GGG's text gives no number (poe2db). The only formula is the Craft of Exile one above. On the official forum:
+  3 hits in 3 at 20% with the omen alone, 0 in 3 with a second omen beside it, "around 10" misses in another post, no quality given.
+  The episodes named below read as about 5 hits in 7 on attributes (from transcripts): 4% likely with no boost, 55% at ×4, 66% at ×5. So a boost, its size unknown.
+  Open too: whether both modifiers of a Greater Exaltation get it.
+- **Cost of one try that day:** a side omen aside, a Perfect Exalted Orb 666 ex, 14 Flesh Catalysts about 160, the omen about 24. For Life on an open amulet prefix (10% → 35% at
+  ×5) that is about 6,700 → 2,400 ex a hit. Spirit has no catalyst tag, so nothing helps it.
 - **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
   of 10%; at ×7.4 (40% quality) 45%. Next step: measure whether real Ring and Amulet crafts get cheaper, before any screen.
 
@@ -2038,10 +2044,20 @@ with an 8% chance**, so 84.64 / 14.72 / 0.64% for one, two or three. Nothing is 
     boss-omen crafts may read too cheap.
   - The three choices are all prefixes or all suffixes, the side being settled when the bone is used; we mix both sides.
 
-**A way without playing (2026-12-25): read reveals off videos.** Three episodes of a crafting series show about thirty bones being revealed with
-their three choices on screen (`UHE3bImgax0`, `PGc2pmDroDg`, `rEzKF1S1s4U`, on YouTube). The transcripts name the choices only in part, but one
-already reads against both claims: on boots, at 17:00 of the first, he weighs "tier one strength", "tier three res" and "tier three
-life", so two suffixes and a prefix, and none he calls desecrated. A screenshot of each reveal gives the count below.
+**Read off videos (2026-12-25).** Three episodes of a crafting series (`UHE3bImgax0`, `PGc2pmDroDg`, `rEzKF1S1s4U`, on YouTube) show many bones being
+revealed. Three screenshots so far:
+
+| Item | The three choices | Side | Desecrated-only |
+|---|---|---|---|
+| Boots (armour) | +128 Life; 73% Armour; 29% Armour and +58 Stun Threshold | all prefixes | 0 |
+| Boots (armour) | +118 Life; +88 Mana; 95% Armour | all prefixes | 0 |
+| Dagger | 77 to 112 Fire; 35% Physical and +86 Accuracy; Shades' Life | all prefixes | 1 |
+
+- **"One choice is always desecrated-only" is not true as written:** two reveals have none. Our data has no desecrated-only prefix on boots, so
+  "always one, where the side has any" is still possible.
+- **One side only is what all three show.** With both sides open we would mix them: three on one side comes up 38% of the time on those boots and
+  26% on daggers, so 4% for all three. It proves nothing until we know that a suffix was open too. **Needed: reveals where the item, seen just
+  before the bone, has a free prefix and a free suffix.** One reveal mixing the sides disproves it.
 
 **How to settle it:** about ten plain bones (no boss omen) on Rare items of item level 65 or more. For each, note how many of the three are
 desecrated-only, and whether all three are on one side. One reveal with none disproves the rule; ten with at least one each has about a 1 in 3,600

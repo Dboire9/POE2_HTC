@@ -11,6 +11,7 @@ import { COSTS, OUTCOMES, TIMES } from '../../api/craft.ts';
 import type { PatchData } from '../../packages/engine/src/types.ts';
 import { barRow, bars, card, columns, CSS, esc, grid, legend, lines, num, picks, plural, share, sides, splits, tile, type Bar } from './craftCountsCharts.ts';
 import { addDays, baseWords, readTotals, type Craft, type DayTotals, type Totals } from './craftCountsReport.ts';
+import { formatIn, priceUnits, type Rates } from './currency.ts';
 import { craftLink } from './craftCountsLinks.ts';
 import { combosOf, coresOf, isCombo, type Combo, type Core } from './craftCountsCombos.ts';
 import {
@@ -26,6 +27,26 @@ const OUTCOME_WORDS: Readonly<Record<string, string>> = {
   impossible: 'Can’t be made', failed: 'An error', cancelled: 'Cancelled by the player',
 };
 const COST_WORDS: Readonly<Record<string, string>> = { none: 'No cost shown' };
+/**
+ * A cost range in the other two orbs: "0.76 to 7.6 chaos". The ranges are counted in Exalted Orbs, and players speak of
+ * the bigger crafts in Divine Orbs. An orb the whole range is under one of is left out.
+ */
+function otherOrbs(cost: string, rates: Rates | undefined): string[] {
+  const ends = [...cost.matchAll(/(\d+)(k?)/g)].map(([, n, k]) => Number(n) * (k ? 1_000 : 1));
+  const low = ends[0];
+  if (low === undefined) return [];
+  return priceUnits(rates).filter((u) => u.key !== 'exalt' && ends.at(-1)! / u.perExalt >= 1).map((u) => {
+    const [from, to] = ends.map((x) => formatIn(u, x).replace(` ${u.label}`, ''));
+    return `${cost.startsWith('over') ? 'over ' : cost.startsWith('under') ? 'under ' : ''}${from}${to === undefined ? '' : ` to ${to}`} ${u.label}`;
+  });
+}
+const costIn = (cost: string, rates: Rates | undefined): string => {
+  const others = otherOrbs(cost, rates);
+  return `${cost} ex${others.length === 0 ? '' : ` (${others.join(', ')})`}`;
+};
+/** The rows of a cost list, each range with the other two orbs under it. */
+const costBars = (rows: readonly Bar[], rates: Rates | undefined): Bar[] =>
+  rows.map((b) => ({ ...b, name: said(COST_WORDS, b.name), on: otherOrbs(b.name, rates).join(' · ') || undefined }));
 const USE_WORDS: Readonly<Record<string, string>> = {
   along: 'Craft along', lists: 'Fixed step lists', situations: 'Every situation', headstart: 'Buy a head start', sell: 'Sell it',
   method: 'Check my method', trade: 'Search on trade', share: 'Copy link', prices: 'Typed a price', paste: 'Pasted an item',
@@ -54,6 +75,7 @@ export function datesBetween(first: string, last: string): string[] {
 
 interface Range {
   readonly data: PatchData;
+  readonly rates: Rates | undefined;
   readonly now: Totals;
   readonly ready: Totals;
   /** The days before, of the same length: null when counting had not started by then. */
@@ -87,7 +109,7 @@ const linked = (data: PatchData, t: Tally, crafts: readonly Craft[], keyOf: (c: 
 
 // ---- The views -------------------------------------------------------------------------------------------------------
 
-function overview({ data, now, ready, before, beforeWords, readyBefore, byDay, today }: Range): string {
+function overview({ data, rates, now, ready, before, beforeWords, readyBefore, byDay, today }: Range): string {
   const split = splitOf(now.ends);
   const was = (words: string | null): string => (words === null ? '' : ` · was ${words}`);
   const quick = countOf(now.sizes.filter((s) => !SLOW.has(s.time)));
@@ -126,7 +148,7 @@ function overview({ data, now, ready, before, beforeWords, readyBefore, byDay, t
   const bases = tally(now.bases, (b) => [baseWords(b.base)]);
   const itemOf = itemIn(data);
   const uses = barsOf(tally(now.uses, (u) => [said(USE_WORDS, u.use)]), before && before.uses.length > 0 ? tally(before.uses, (u) => [said(USE_WORDS, u.use)]) : undefined);
-  const combos = combosOf(now.wanted, itemOf).slice(0, 8).map((c) => comboBar(c));
+  const combos = combosOf(now.wanted, itemOf).slice(0, 8).map((c) => comboBar(c, rates));
   return `${tiles}${card('Most wanted combinations', combos.length === 0 ? '' : sides() + bars(combos, countOf(now.wanted.filter(isCombo))), 'At any tier. More under Combinations', ' lead')}${stands}${
     perDay}<div class="two"><div>${card('Top bases', bars(barsOf(bases.slice(0, 5)), countOf(now.bases)))}${
     card('Parts of the site used', bars(uses, 0), 'Visits that used each at least once')}</div><div>${
@@ -134,7 +156,7 @@ function overview({ data, now, ready, before, beforeWords, readyBefore, byDay, t
     weekdays.length === 0 ? '' : card('Crafts by day of the week', bars(weekdays, countOf(weekdays)), 'The average of its full days, UTC')}`;
 }
 
-function baseView({ data, now, before }: Range): string {
+function baseView({ data, rates, now, before }: Range): string {
   const all = countOf(now.bases);
   const crafts = groupBy(now.wanted, (c) => c.base);
   const runs = groupBy(now.runs, (r) => r.base);
@@ -154,7 +176,7 @@ function baseView({ data, now, before }: Range): string {
       part('Crafts', bars(linked(data, whole, its, craftWords, barsOf(whole)), n, 5))}${
       part('How they ended', bars(outcomeBars(its).filter((b) => b.count > 0), n))}${
       part('Item level', bars(barsOf(tally(now.bases.filter((b) => b.base === id), (b) => [b.band])), count))}${
-      part('Average cost, in Exalted Orbs', bars(inOrder(COSTS.slice(1), tally(priced, (r) => [r.cost])).filter((b) => b.count > 0), countOf(priced)))}${
+      part('Average cost, in Exalted Orbs', bars(costBars(inOrder(COSTS.slice(1), tally(priced, (r) => [r.cost])).filter((b) => b.count > 0), rates), countOf(priced)))}${
       part('Time to an answer', bars(inOrder(TIMES, tally(ran, (r) => [r.time])).filter((b) => b.count > 0), countOf(ran)))}</div></details>`;
   });
   const never = [...data.bases.keys()].filter((id) => !asked.some(([a]) => a === id)).map(baseWords).sort();
@@ -185,7 +207,7 @@ function modView({ now, before }: Range): string {
     card('Where the modifiers come from', bars(barsOf(tally(each, (e) => [e.m.from])), countOf(each)))}</div></div>`;
 }
 
-function resultView({ data, now }: Range): string {
+function resultView({ data, now, rates }: Range): string {
   const splitRows = (groups: Map<string, readonly { readonly outcome: string; readonly count: number }[]>): { name: string; split: ReturnType<typeof splitOf> }[] =>
     [...groups].map(([name, g]) => ({ name, split: splitOf(g) }));
   const bySize = splitRows(groupBy(now.wanted, (c) => sizeWords(c.slots.length))).sort((a, b) => a.name.localeCompare(b.name));
@@ -221,7 +243,7 @@ function resultView({ data, now }: Range): string {
     card('By tab', legend() + splits(byTab), 'The share with an exact cost')}</div><div>${
     card('By number of modifiers', legend() + splits(bySize), 'The share with an exact cost')}</div></div>${
     card('By base, worst first', byBase.length === 0 ? '' : legend() + splits(byBase, Math.min(12, Math.max(enough, 5))), `The share with an exact cost, ${share(splitOf(now.ends).exact, now.crafts)} over all. Bases with under 5 crafts come last`)}<div class="two">${
-    card('Average cost, in Exalted Orbs', bars(inOrder(COSTS, tally(now.sizes, (s) => [s.cost])).map((b) => ({ ...b, name: said(COST_WORDS, b.name) })), countOf(now.sizes)))}${
+    card('Average cost, in Exalted Orbs', bars(costBars(inOrder(COSTS, tally(now.sizes, (s) => [s.cost])), rates), countOf(now.sizes)))}${
     card('Time to an answer', bars(inOrder(TIMES, tally(now.sizes, (s) => [s.time])), countOf(now.sizes)))}</div>${
     card('Cost against time', grid('Average cost', TIMES, costTime, false), 'A stronger blue is more crafts')}${runs}${
     card('Without an exact cost', bars(bad, now.crafts), 'What to improve first')}`;
@@ -231,23 +253,23 @@ function resultView({ data, now }: Range): string {
 const itemIn = (data: PatchData) => (base: string): string => baseWords(data.bases.get(base)?.category ?? base);
 const costsOf = (c: Combo): Tally => tally(c.crafts.filter((x) => x.cost !== undefined && x.cost !== 'none'), (x) => [x.cost!]);
 /** The range its crafts cost: the one range, the one most of them fell in, or that there is none. */
-function costWords(c: Combo): string | undefined {
+function costWords(c: Combo, rates: Rates | undefined): string | undefined {
   const costs = costsOf(c);
   const [first] = costs;
   if (!first) return undefined;
   const all = countOf(costs.map(([, count]) => ({ count })));
-  return first[1] === all ? `${first[0]} ex` : first[1] * 2 > all ? `mostly ${first[0]} ex` : 'costs vary';
+  return first[1] === all ? costIn(first[0], rates) : first[1] * 2 > all ? `mostly ${costIn(first[0], rates)}` : 'costs vary';
 }
 /** A combination as a row: its item, its modifiers, and what it costs when that was counted. */
-const comboBar = (c: Combo, item = true, was?: ReadonlyMap<string, number>): Bar => {
-  return { name: item ? c.item : '', parts: c.parts, count: c.count, on: costWords(c), was: was && (was.get(c.key) ?? 0) };
+const comboBar = (c: Combo, rates: Rates | undefined, item = true, was?: ReadonlyMap<string, number>): Bar => {
+  return { name: item ? c.item : '', parts: c.parts, count: c.count, on: costWords(c, rates), was: was && (was.get(c.key) ?? 0) };
 };
 const coreBar = (c: Core, item = true): Bar => ({
   name: item ? c.item : '', parts: c.parts, count: c.count,
   on: `${item ? `in ${share(c.count, c.of)} of ${c.item} crafts` : ''}${c.besides.length === 0 ? '' : `${item ? '; ' : ''}besides: ${c.besides.slice(0, 3).map(([w, n]) => `${w} (${num(n)})`).join(', ')}`}`,
 });
 
-function comboView({ data, now, ready, before, byDay }: Range): string {
+function comboView({ data, rates, now, ready, before, byDay }: Range): string {
   const itemOf = itemIn(data);
   const combos = combosOf(now.wanted, itemOf);
   const had = before && new Map(combosOf(before.wanted, itemOf).map((c) => [c.key, c.count]));
@@ -261,10 +283,10 @@ function comboView({ data, now, ready, before, byDay }: Range): string {
     const costs = costsOf(c);
     const bases = tally(c.crafts, (x) => [baseWords(x.base)]);
     const whole = tally(c.crafts, (x) => [craftKey(x)]);
-    return `<details class="base"><summary>${barRow(comboBar(c, true, had ?? undefined), top, n)}</summary><div class="inside">${
+    return `<details class="base"><summary>${barRow(comboBar(c, rates, true, had ?? undefined), top, n)}</summary><div class="inside">${
       part('Crafts', linked(data, whole, c.crafts, craftKey, craftBars(whole)), c.count)}${
       part('At which tiers', barsOf(tally(c.crafts, (x) => modsOf(x).map((m) => m.label))), c.count)}${
-      part('Average cost, in Exalted Orbs', inOrder(COSTS.slice(1), costs).filter((b) => b.count > 0), countOf(costs.map(([, count]) => ({ count }))))}${
+      part('Average cost, in Exalted Orbs', costBars(inOrder(COSTS.slice(1), costs).filter((b) => b.count > 0), rates), countOf(costs.map(([, count]) => ({ count }))))}${
       part('How they ended', outcomeBars(c.crafts).filter((b) => b.count > 0), c.count)}${
       part('Time to an answer', inOrder(TIMES, tally(timed, (x) => [x.time!])).filter((b) => b.count > 0), countOf(timed))}${
       bases.length < 2 ? '' : part('On which base', barsOf(bases), c.count)}${
@@ -283,7 +305,7 @@ function comboView({ data, now, ready, before, byDay }: Range): string {
     const its = combos.filter((c) => c.item === item);
     const shared = cores.filter((c) => c.item === item);
     return `<details class="base"><summary>${barRow({ name: item, count, on: its.length === 1 ? 'one combination' : `${num(its.length)} combinations` }, byItem[0]![1], n)}</summary><div class="inside wide">${
-      part('Combinations', its.slice(0, 30).map((c) => comboBar(c, false)), count)}${part('What they share', shared.slice(0, 12).map((c) => coreBar(c, false)), count)}</div></details>`;
+      part('Combinations', its.slice(0, 30).map((c) => comboBar(c, rates, false)), count)}${part('What they share', shared.slice(0, 12).map((c) => coreBar(c, false)), count)}</div></details>`;
   }).join('');
   const missed = new Map([...groupBy(ready.wanted, craftKey)].map(([k, its]) => [k, countOf(its.filter((c) => c.outcome !== 'solved'))]));
   const readyRows = tally(ready.wanted, (c) => [craftKey(c)]).map(([k, count]) => {
@@ -300,7 +322,7 @@ function comboView({ data, now, ready, before, byDay }: Range): string {
 /** The most crafts *Latest* lists. Past it the page grows for rows nobody scrolls to. */
 const MOST_LATEST = 300;
 /** What is kept says the day and no more, so the crafts of one day are in no order of time. */
-function latestView({ data, byDay, today }: Range): string {
+function latestView({ data, rates, byDay, today }: Range): string {
   let room = MOST_LATEST;
   let left = 0;
   const cards = [...byDay].reverse().map(({ day, totals }) => {
@@ -313,7 +335,7 @@ function latestView({ data, byDay, today }: Range): string {
     const rows = its.map((same): Bar => {
       const c = same[0]!;
       const ends = [...new Set(same.map((x) => [
-        x.cost === undefined || x.cost === 'none' ? '' : `${x.cost} ex`, x.outcome === 'solved' && x.cost !== 'none' ? '' : said(OUTCOME_WORDS, x.outcome), x.time ?? '',
+        x.cost === undefined || x.cost === 'none' ? '' : costIn(x.cost, rates), x.outcome === 'solved' && x.cost !== 'none' ? '' : said(OUTCOME_WORDS, x.outcome), x.time ?? '',
       ].filter((w) => w !== '').join(', ')))];
       return {
         name: baseWords(c.base), count: countOf(same), href: craftLink(data, c),
@@ -340,9 +362,11 @@ export interface CountsPage {
   readonly today: string;
   readonly readAt: string;
   readonly beta: boolean;
+  /** What a Chaos and a Divine Orb cost, to say each range in those too. */
+  readonly rates?: Rates | undefined;
 }
 
-export function countsPage(data: PatchData, { days, today, readAt, beta }: CountsPage): string {
+export function countsPage(data: PatchData, { days, today, readAt, beta, rates }: CountsPage): string {
   const some = Object.keys(days).filter((d) => Object.keys(days[d]!).length > 0).sort();
   const first = some[0] !== undefined && some[0] < today ? some[0] : today;
   const each = new Map(datesBetween(first, today).map((d) => [d, readTotals(data, days[d] ?? {})]));
@@ -358,7 +382,7 @@ export function countsPage(data: PatchData, { days, today, readAt, beta }: Count
     const old = r.length > 0 && start >= first ? datesBetween(start, back(from, 1)) : null;
     const before = old && added(old);
     const range: Range = {
-      data, now: added(dates), ready: added(dates, true), before, beforeWords: r.beforeWords, readyBefore: old ? added(old, true).crafts : 0, today,
+      data, rates, now: added(dates), ready: added(dates, true), before, beforeWords: r.beforeWords, readyBefore: old ? added(old, true).crafts : 0, today,
       byDay: dates.map((day) => ({ day, totals: each.get(day) ?? none })),
     };
     const { now, ready } = range;

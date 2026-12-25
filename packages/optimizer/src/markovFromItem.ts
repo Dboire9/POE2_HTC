@@ -211,7 +211,8 @@ export interface MarkovOptions {
   readonly iterativeEval?: boolean;
   /**
    * Start policy iteration from a guessed plan instead of computing phase A's optimal push-forward value. ON unless `false`,
-   * for the policy solver on a craft that can start over; a guess that does not hold falls back to phase A.
+   * for the policy solver; a guess that does not hold falls back to phase A. A craft that can start over guesses freely, one
+   * that cannot takes a plan that surely finishes (`surePolicy`, markovSolve.ts).
    *
    * It was off until 2026-12-25: a worse start takes more rounds, and each round swept the whole plan, so a six-target craft
    * went 264 s -> 445 s. A plan is now costed in milliseconds (markovChain.ts), and phase A is what is slow: three-modifier

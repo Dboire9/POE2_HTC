@@ -444,6 +444,15 @@ describe('ItemActions — when there is no average cost', () => {
     expect(await screen.findByText(/^≥\s/, { selector: 'h3 ~ span' })).toBeInTheDocument();
     expect(screen.getByText('at least')).toBeInTheDocument();
   });
+
+  it('renders one cut short with a whole plan in hand as “at most”, and never says it can be several times more', async () => {
+    await computeWith({ ...okMarkov, converged: false, bound: 'upper' });
+    expect(await screen.findByText(/^≤\s/, { selector: 'h3 ~ span' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Why at most' }));
+    expect(screen.getByRole('note', { name: 'Why at most' })).toHaveTextContent('the real cost is at most this');
+    expect(document.querySelector('[data-note="ceiling"]')).toHaveTextContent(/Raise Search effort/);
+    expect(document.body).not.toHaveTextContent(/several times/);
+  });
 });
 
 // Reported as: "I have always the most costly here that are in billions div, and the one true expected

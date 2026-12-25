@@ -98,7 +98,7 @@ POE2_HTC/
 │       ├── markovLattice.ts          #   2 …states, goals, compiled actions, dead ends
 │       ├── markovCompile.ts          #     …each move as arrays, the repeats stored once
 │       ├── markovRoll.ts             #     …where one roll lands, worked out once
-│       ├── markovSolve.ts            #   3 …the cost and its bound (chains: markovChain.ts, offers: markovOffer.ts)
+│       ├── markovSolve.ts            #   3 …the cost and its bound (chains: markovChain.ts, markovLoop.ts; offers: markovOffer.ts)
 │       ├── markovReadout.ts          #   4 …the plan, the route, the starting-item table
 │       ├── markovState.ts            #   …what a crafting state IS (present/blocked/junk)
 │       ├── markovActions.ts          #   …what you can DO from one, and where it lands

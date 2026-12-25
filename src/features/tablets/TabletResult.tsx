@@ -2,6 +2,7 @@ import React from 'react';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
 import { Chip } from '../../components/ui/chip';
+import { OtherUnits } from '../../components/ui/other-units';
 import { Fold } from '../../components/ui/fold';
 import { mainLine } from '../../lib/policyPath';
 import type { EngineMarkovResult } from '../../lib/engineTypes';
@@ -257,6 +258,7 @@ export const TabletResult: React.FC<{
             {/* The figure, then what it includes and how sure it is as chips — the sentences are one tap away. */}
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <strong data-cost="" className="text-3xl font-bold tabular-nums text-primary">{formatIn(unit, cost)}</strong>
+              <OtherUnits unit={unit} exalts={cost} rates={rates} />
               {markov.bound !== 'exact' && (
                 <Chip data-chip="bound" tone="info" text={markov.bound === 'lower' ? 'at least' : 'at most'} />
               )}

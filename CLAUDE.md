@@ -152,8 +152,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **A missing price means UNAVAILABLE.** `stepCost` still reads it as 0, so every planner offers a step
   only through `stepIsPriced` / `stepAvailable` (`cost.ts`); a new step kind goes through them too. Show an
   unpriced currency with no price, never "0 ex". A fixture that wants a free orb prices it at `0`.
-- **Read `bound`, never infer it from `converged`.** A from-item solve truncates upward (≥), a from-white
-  one downward (≤); `formatBoundedCost` is the only renderer. Tables are drawn only when
+- **Read `bound`, never infer it from `converged`.** A solve cut short is ≤ once it has costed a
+  whole plan, held item or white base, and ≥ before that; `formatBoundedCost` is the only renderer. Tables are drawn only when
   `bound === 'exact'`.
 - **Ask the engine, not a constant**: capacity `limitsOf(base)` (never 3/3/1), the essence count
   `isEssenceMod`, exclusion `familiesOf`, a base's prices `pricesForBase`.

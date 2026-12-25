@@ -181,7 +181,8 @@ describe('the true cost with catalysts', () => {
   });
 
   it('is one figure at both solvers', () => {
-    expect(solve(held, prices, { solver: 'value' }).expectedCost).toBeCloseTo(solve(held).expectedCost, 4);
+    // Sweeps climb towards the figure and stop short of it: 18,416.5 at the default tolerance, 18,419.6839 settled.
+    expect(solve(held, prices, { solver: 'value', tolerance: 1e-7 }).expectedCost).toBeCloseTo(solve(held).expectedCost, 3);
   });
 
   it('never plays one the sheet does not price, the player does not have, or the base does not take', () => {

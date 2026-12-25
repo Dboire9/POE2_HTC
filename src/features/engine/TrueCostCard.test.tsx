@@ -24,6 +24,11 @@ describe('the average cost card', () => {
     expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under about 10K ex; 1 in 10 goes over about 18K ex.');
   });
 
+  it('says the cost in chaos and div too, after the figure', () => {
+    card(markov());
+    expect(screen.getByText('Average cost').nextElementSibling!.nextElementSibling).toHaveTextContent(/^= 489 chaos = 18.4 div$/);
+  });
+
   it('says beside the figure whether a white base is counted in it', () => {
     card(markov({ restartCost: 0 }));
     expect(screen.getByText('base free')).toBeInTheDocument();

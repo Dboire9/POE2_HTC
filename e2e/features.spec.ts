@@ -160,6 +160,23 @@ test('an answer is marked once the choices change, and Update replaces it', asyn
   await expect(mark).toHaveCount(0, { timeout: 60_000 });
 });
 
+test('phone: ten modifiers are said to be too many before anything is searched, on both gear tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  // An Amulet whose three slots name ten modifiers between them, as a shared link carries them: [modifier, tier, slot].
+  const t = [
+    ['ChaosResistance', 2, 1], ['ColdResistance', 2, 1], ['FireResistance', 2, 1], ['LightningResistance', 2, 1], ['ItemFoundRarityIncrease', 1, 1],
+    ['AllResistances', 1, 1], ['IncreasedLife', 1, 4], ['MaximumLifeIncreasePercent', 1, 4], ['ItemFoundRarityIncreasePrefix', 1, 4], ['GlobalEnergyShieldPercent', 1, 4],
+  ];
+  const link = (tab: 'p' | 'i'): string => `/?s=${Buffer.from(JSON.stringify({
+    v: 2, m: tab, l: { b: 'Amulets', lv: 81, t, f: [], p: [], bg: '', bc: '' }, i: { b: 'Amulets', lv: 81, r: 'r', px: [], sx: [], sm: 'p', t },
+  })).toString('base64url')}`;
+  for (const tab of ['p', 'i'] as const) {
+    await page.goto(link(tab));
+    await expect(page.getByText('10 modifiers: 9 at most for an average cost').filter({ visible: true })).toBeVisible({ timeout: 60_000 });
+    expect(await sideways(page), tab).toBeLessThanOrEqual(0);
+  }
+});
+
 for (const width of [390, 320]) {
   test(`phone ${width}: no tab scrolls sideways, solved`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

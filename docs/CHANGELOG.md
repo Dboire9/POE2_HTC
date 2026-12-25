@@ -17,8 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   where it pays: mostly on expensive crafts with one very rare modifier. The caster Amulet among the ready crafts fell from 22,269 to 19,942 ex; the other
   fourteen did not change, since the orb itself costs about 840 ex. To plan without it, tick it under *Currency I don't have*.
 
+- **Costs in chaos and div too.** The average cost is written in all three orbs, on every tab: "4,117 ex = 311 chaos = 12.8 div".
+
 ### Changed
 
+- **An item you have only one of gets an exact cost.** Without a price under *Another like it costs*, most crafts from a held item ended on "at least", often
+  far under the truth: an Amulet two modifiers short read "at least 31,014 ex" and costs 225,273. All eighteen we tried, made from crafts players
+  asked for, now get an exact cost, most of them in under 10 seconds. On a slow machine a big one can still end early: it then says "at most", which is what a real plan costs.
+- **Too many modifiers is said as you pick them.** The average cost takes 9 at most, counting every "or" choice. The page now says so beside the
+  button, instead of after 14 seconds of searching. A craft with several "or" choices also stops when its search time is up, not once per choice.
 - **Expensive crafts get an exact cost, and sooner.** Crafts that ended on "at most", or on no cost at all, now settle: an Amulet with
   +Minion levels, Spirit, Attributes, Energy Shield and a quality Essence in about 9 seconds instead of a minute, a Bow with its five best modifiers at 774,798 ex instead of
   "at most 2,426,503". Crafts of three rare modifiers take a second instead of up to 17. Costs that were already exact did not change.

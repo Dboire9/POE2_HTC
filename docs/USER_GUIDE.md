@@ -194,7 +194,7 @@ Each row then has:
 |---|---|
 | **Already fractured on my base** | The base has this modifier locked on. It is never removed or rerolled, and the plan starts from a Rare. Tick every one your base has: a Fracturing Orb locks one modifier, a [Forgemark](#forgemarks) reveal can lock several |
 | **Must have (for the budget)** | Shown once you type a Budget. The budget search never swaps or drops it |
-| **Or another modifier…** | Adds an alternative: the place counts as filled by whichever one lands. It can cut the cost by a lot. The average cost takes 9 modifiers at most, alternatives included |
+| **Or another modifier…** | Adds an alternative: the place counts as filled by whichever one lands. It can cut the cost by a lot. The average cost takes 9 modifiers at most, alternatives included; past that a tag says so beside the button |
 
 **Any prefix will do / Any suffix will do** is the last line of each list. It is a place on the finished item
 whose content you do not care about: the craft is done with *anything* in it, and equally with *nothing* in it
@@ -244,7 +244,7 @@ chance of a clean run) and **Every situation** (the whole plan drawn). The site 
 The **Average cost** is what the craft costs on average if you follow the best plan. The plan does what a
 careful crafter does: after a miss it looks at what you are holding and picks the best move *from there*
 (annul it, chaos it, carry on, or bin the item and start again when that is cheapest). It weighs orb strengths
-and omens too. It is solved exactly, not simulated.
+and omens too. It is solved exactly, not simulated. The same cost follows in the other two orbs, at the price sheet's rates.
 
 The tags beside it say what to be careful about. Each has an ⓘ:
 

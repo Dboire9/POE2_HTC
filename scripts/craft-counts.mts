@@ -20,6 +20,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
+import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { countsPage, datesBetween } from '../src/lib/craftCountsPage.ts';
 import { keepDays, readKept, readTotals, type DayTotals } from '../src/lib/craftCountsReport.ts';
 
@@ -101,7 +102,7 @@ write(`craft-totals-${site}.json`, `${JSON.stringify(full, null, 1)}\n`);
 
 const patch = loadShippedPatch(SHIPPED_PATCH_DIR);
 const page = write(`craft-counts-${site}.html`, countsPage(patch, {
-  days: { ...full, [today]: byDay[today] ?? {} }, today, beta,
+  days: { ...full, [today]: byDay[today] ?? {} }, today, beta, rates: loadPrices(SHIPPED_PATCH_DIR).currency,
   readAt: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
 }));
 console.log(`${beta ? 'Beta' : 'poe2htc.com'}, today so far: ${readTotals(patch, byDay[today] ?? {}).crafts} crafts. The page: ${page}`);

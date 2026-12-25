@@ -1337,7 +1337,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     minion Amulet ran 190 rounds with nothing left to gain. `isCheaper` asks for a real gain.
   - **"No move changed" is not the end.** The ranking of what a Desecration offers is frozen per round, so a round can improve the cost with every
     move the same: a craft stopped at 3,717.85, "exact", where 3,715.75 is right. The last round checks the costs too (`SETTLED`).
-  Loops over `LOOP_MAX_STATES` (3,000) are swept as before. The largest seen has 1,291 states, a Bow's five best modifiers, and
+  Loops over `LOOP_MAX_STATES` (3,000 then, 30,000 since 2026-12-26: see "An item there is only one of") are swept as before. The largest seen has 1,291 states, a Bow's five best modifiers, and
   20,000 sweeps did not settle it. A sweep that runs out now says so; it used to count as settled.
 
 - **`maxIters` is on the effort ladder as `maxSweeps`, and must reach BOTH solve paths.** It was a
@@ -1556,6 +1556,25 @@ modifier below its tier is offered only where a restart exists.
 - **"A new base" was the wrong instruction.** The plan prices another item like theirs; the words would send the player to buy a
   white base. `HeldItem` / `useMoveText` (`heldItem.ts`) reword the move wherever it is shown. The label itself stays: code
   compares it (`START_OVER`).
+
+### An item there is only one of (2026-12-26)
+
+With no restart, only value iteration from zero was left (phase A). It climbs, so out of time it gives "at least", and on the crafts players asked for
+that was as little as a twentieth of the truth. Policy iteration needs a plan that surely finishes to start from, and gets one now:
+
+- **`surePolicy`.** `canReachPushForward` holds the states some plan finishes from with certainty. Every one of them has a move that never leaves them and may
+  come closer to a goal; a plan made of such moves ends. It is absurdly dear (2e10 ex on an Amulet) and right after one or two rounds. The moves that could strand the item have to be
+  left out: a Forgemark reveal is the shortest way to a goal and can lock an unwanted modifier in.
+- **Its loops are huge.** Every miss is undone by hand, so 14,000 states of an Amulet lead back to one another, where a craft with a restart has at most 1,300. A full
+  table of them is 1.5 GB. `markovLoop.ts` keeps rows sparse and takes out the state with the fewest ways in and out first, until what is left is dense enough for a table (under
+  1,100 states): 0.1 to 3 s a loop. Rows as `Map`s were ten times slower.
+- **Ten sweeps DOWN between two costings** (`sweepDown`): 14 rounds became 8, 18 s became 6. They start from a real plan's cost, so V stays a ceiling and the greedy plan stays one that
+  finishes. With a restart they gain nothing (seven crafts, same times), so they are not played there.
+- **What failed:** sweeping up from zero first and taking the greedy plan from there. That plan strands itself in a loop, its cost is Infinity, and the time is lost.
+- **Cut short, it says "at most"**, once one plan has been costed. The two paths agree: with "another" for a billion, which is solved the old way, a Gloves craft reads 208,681.84 both times.
+- **Sweeps stop short.** A held test item read 18,416.53 `exact` by sweeps at the default tolerance and is 18,419.68 (sweeps at 1e-7 say so too).
+
+**A test chain whose states all leave at one rate and cost the same tests nothing**: every state then costs one constant, and the elimination passed with a step taken out. Give each its own.
 
 ### The Orb of Alchemy (2026-12-23)
 

@@ -464,9 +464,9 @@ export function optimizePareto(
     return !sources.includes('essence') || sources.includes('normal');
   });
   const combos = opens.length > 0 ? opens : legal;
-  const one = (t: readonly TierTarget[], onProgress?: (d: number, n: number) => void): ParetoResult =>
-    paretoForOneCraft(data, rawPrices, base, t, { ...opts, ...(onProgress ? { onProgress } : {}) });
-  if (combos.length > 1) return mergeParetoRuns(combos, one, opts.onProgress);
+  const one = (t: readonly TierTarget[], run: OptimizeParetoOptions = {}): ParetoResult =>
+    paretoForOneCraft(data, rawPrices, base, t, { ...opts, ...run });
+  if (combos.length > 1) return mergeParetoRuns(combos, one, opts);
   return one(combos[0] ?? targets);
 }
 
@@ -484,12 +484,16 @@ const COMBO_TICKS = 100;
  * a free slot lets you leave on the item is the other ("annul that suffix, or live with it"). Both are
  * choices a fixed sequence cannot defer, both are answered by running it each way and keeping what
  * survives dominance, and neither needs the merge to know which it is looking at.
+ *
+ * ONE clock for all of them: each gets an even share of what is left, so a quick one leaves its time to the next. Each had
+ * the whole of it before (2026-12-26), and a craft with several "or" choices waited that many times what was promised.
  */
 export function mergeParetoRuns<T>(
   combos: readonly T[],
-  run: (combo: T, onProgress?: (done: number, total: number) => void) => ParetoResult,
-  report?: (done: number, total: number) => void,
+  run: (combo: T, opts: Pick<OptimizeParetoOptions, 'maxMillis' | 'onProgress'>) => ParetoResult,
+  { maxMillis, onProgress: report }: Pick<OptimizeParetoOptions, 'maxMillis' | 'onProgress'> = {},
 ): ParetoResult {
+  const deadline = maxMillis === undefined ? undefined : Date.now() + maxMillis;
   const all: ParetoPlan[] = [];
   let plansEvaluated = 0;
   let truncated = false;
@@ -498,7 +502,10 @@ export function mergeParetoRuns<T>(
     const sub = report
       ? (done: number, total: number) => { report(c * COMBO_TICKS + Math.round((COMBO_TICKS * done) / Math.max(1, total)), ticks); }
       : undefined;
-    const r = run(combos[c]!, sub);
+    const r = run(combos[c]!, {
+      ...(sub ? { onProgress: sub } : {}),
+      ...(deadline === undefined ? {} : { maxMillis: Math.max(0, deadline - Date.now()) / (combos.length - c) }),
+    });
     all.push(...r.frontier);
     plansEvaluated += r.plansEvaluated;
     // The merged result must report the SHALLOWEST orb search any expansion settled for — claiming

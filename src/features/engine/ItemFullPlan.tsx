@@ -16,6 +16,7 @@ import ItemOptions from './ItemOptions';
 import ModPicker from './ModPicker';
 import { PriceField } from './PriceField';
 import RuneHint from './RuneHint';
+import { TooManyChip } from './TooManyChip';
 import { FOCUS_RING, selectCls } from './ui';
 import type { ItemCraft } from './useItemCraft';
 
@@ -283,6 +284,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
       <ItemOptions it={it} />
 
       <div className="space-y-2">
+        <TooManyChip named={target.length} />
         <RunSpot className="flex flex-col gap-1">
           <RunButton onRun={compute} blocked={blockedBy !== null} running={computing}>Find the cheapest craft</RunButton>
           {blockedBy && <span className="text-center text-xs text-muted-foreground">{blockedBy}</span>}

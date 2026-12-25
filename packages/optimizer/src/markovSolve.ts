@@ -90,6 +90,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   const began = Date.now();
   const deadline = opts.maxMillis === undefined ? Infinity : began + opts.maxMillis;
   const DEADLINE_CHECK = 32;
+  const late = (): boolean => deadline !== Infinity && Date.now() > deadline;
   /**
    * …and a state whose value still has more than this to fall is not settled, even with every move unchanged: a
    * Desecration keeps the best of three by the costs of the round before, so the ranking can change where no move does.
@@ -262,7 +263,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     // five-modifier Amulet's solve, and could look settled while it was not: a tablet's four rarest modifiers flipped
     // between two plans forever (598M ↔ 324M ex). `evalCap` and `maxIters` only bind on a loop too large for that.
     const settled = solveChain({ n: N, isTerm, to: wTo, prob: wPr, cost: moveCost }, cOf, qOf, {
-      tol, sweeps: Math.min(evalCap ?? maxIters, maxIters), late: () => deadline !== Infinity && Date.now() > deadline,
+      tol, sweeps: Math.min(evalCap ?? maxIters, maxIters), late,
     });
     if (!settled) return false;
 
@@ -378,6 +379,65 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     return pol;
   };
 
+  /**
+   * A plan that surely finishes WITHOUT starting over, for an item there is only one of.
+   *
+   * `canReachPushForward` holds the states some plan finishes from with certainty, so each has a move that never leaves
+   * them and may lead closer to a goal. Levels are counted along such moves only, and the plan always plays one: every
+   * step may come closer and none can strand it, so it ends. It is often a dear plan, which improvement then puts right.
+   */
+  const surePolicy = (): Int32Array => {
+    const pol = new Int32Array(N).fill(-1);
+    const level = new Int32Array(N).fill(-1);
+    const preds: number[][] = Array.from({ length: N }, () => []);
+    const safe = (a: (typeof compiled)[number][number]): boolean =>
+      !a.isRestart && a.to.every((t, j) => a.prob[j]! <= 0 || canReachPushForward[t] === 1);
+    for (let i = 0; i < N; i++) {
+      if (isGoalIdx[i] === 1 || canReachPushForward[i] !== 1) continue;
+      for (const a of compiled[i]!) if (safe(a)) for (let j = 0; j < a.to.length; j++) if (a.prob[j]! > 0) preds[a.to[j]!]!.push(i);
+    }
+    const queue: number[] = [];
+    for (let i = 0; i < N; i++) if (isGoalIdx[i] === 1) { level[i] = 0; queue.push(i); }
+    for (let head = 0; head < queue.length; head++) {
+      const t = queue[head]!;
+      for (const from of preds[t]!) if (level[from] === -1) { level[from] = level[t]! + 1; queue.push(from); }
+    }
+    for (let i = 0; i < N; i++) {
+      if (isGoalIdx[i] === 1 || level[i]! < 0) continue;
+      // Per exalt spent, the likeliest to come closer: each try costs the move, and it takes 1/closer of them.
+      let best = Infinity;
+      compiled[i]!.forEach((a, k) => {
+        if (!safe(a)) return;
+        let closer = 0;
+        for (let j = 0; j < a.to.length; j++) if (level[a.to[j]!]! < level[i]!) closer += a.prob[j]!;
+        if (closer > 0 && (pol[i]! < 0 || a.cost / closer < best)) { best = a.cost / closer; pol[i] = k; }
+      });
+    }
+    return pol;
+  };
+
+  /**
+   * Sweep DOWN from a plan's exact cost, taking the cheapest move at every state as it goes.
+   *
+   * With no way to start over, a miss is undone by hand, so a plan's loops are thousands of states and each exact costing
+   * takes up to a second where a sweep takes 25 ms. A few sweeps between two costings carry a gain further than one round
+   * of better moves does: a held Amulet settled in 8 rounds, not 14. V stays the cost of a plan or more, and the moves
+   * taken cost no more than V says, so the plan they make still finishes; the next costing checks it all the same.
+   */
+  const SWEEPS_DOWN = 10;
+  const sweepDown = (pol: Int32Array): void => {
+    for (let i = 0; i < N; i++) {
+      if (isGoalIdx[i] === 1 || canReach[i] !== 1) continue;
+      const acts = compiled[i]!;
+      let best = V[i]!;
+      for (let k = 0; k < acts.length; k++) {
+        const v = valueOf(acts[k]!);
+        if (isCheaper(v, best)) { best = v; pol[i] = k; }
+      }
+      V[i] = best;
+    }
+  };
+
   const iteratePolicy = (pLo: number, pHi: number, seedPol?: Int32Array, evalCap?: number): boolean => {
     const pol = seedPol ?? new Int32Array(N).fill(-1);
     let evaluated = 0;
@@ -419,6 +479,8 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
       // The certificate. Not "the numbers stopped moving" — no action anywhere improves on the policy, nor does re-ranking
       // what a Desecration offers, which for a finite MDP means this is the optimal policy exactly.
       if (round > 0 && changed === 0 && settled) return true;
+      // Only without a start over: with one the loops are small and a costing is as quick as the sweeps.
+      if (!canRestart && !opts.iterativeEval) for (let k = 0; k < SWEEPS_DOWN && !late(); k++) sweepDown(pol);
 
       // ── evaluate ─────────────────────────────────────────────────────────────
       // Closed form by default; the iterative path stays reachable so the two can be diffed. See
@@ -484,9 +546,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     }
     return pol;
   };
-  const seedPol = canRestart && opts.solver === 'policy' && !opts.iterativeEval
-    ? (opts.seedFrom ? seededPolicy(opts.seedFrom) : opts.heuristicSeed !== false ? heuristicPolicy() : undefined)
-    : undefined;
+  const guess = (): Int32Array | undefined => {
+    if (canRestart && opts.seedFrom) return seededPolicy(opts.seedFrom);
+    if (opts.heuristicSeed === false) return undefined;
+    return canRestart ? heuristicPolicy() : surePolicy();
+  };
+  const seedPol = opts.solver === 'policy' && !opts.iterativeEval ? guess() : undefined;
   // The cap is a budget for the GUESS, not for the answer: cheap enough that a bad seed costs a
   // fraction of a second, generous enough that a good one settles inside it.
   const fastSeeded = seedPol ? iteratePolicy(0, 1000, seedPol, 20_000) : false;
@@ -497,7 +562,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     converged = true;
     bound = 'exact';
     emitSolve(1000);
-  } else if (costed && deadline !== Infinity && Date.now() > deadline) {
+  } else if (costed && late()) {
     // Out of time part-way down from the guess. What stands in V is a real plan's cost, so it is a ceiling; phase A has no
     // clock left to find a better one.
     converged = false;

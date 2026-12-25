@@ -6510,3 +6510,21 @@ Trying them on held items found the crash. A Two Hand Mace with six unwanted mod
 
 The new search (`routeStates.ts`) against the old one, on 2,195 random held items small enough for the old: 0 differ in odds, cost or plan count, and 19 name another route at the same
 cost and odds. 70 s of old search became 11 s.
+
+## An item there is only one of (2026-12-26)
+
+The crafts players asked for, every fourth one with three to nine modifiers, held with all but the two rarest already on the item and no price for another. Standard (15 s for the
+search). The site as it was got through seven in its two minutes, the new solver through twenty:
+
+| Craft | Before | After |
+|---|---|---|
+| Dagger, 4 | ≥ 129,482 in 16.0 s | 129,483 in 1.2 s |
+| Amulet, 5 | ≥ 70,507 in 18.1 s | 533,796 in 7.0 s |
+| Amulet, 6 | ≥ 27,930 in 23.0 s | 573,490 in 21.7 s |
+| Amulet, 3 | 181,179 in 9.1 s | 181,180 in 0.5 s |
+| Amulet, 6 | ≥ 27,593 in 22.5 s | 622,893 in 10.4 s |
+| Amulet, 4 | ≥ 173,681 in 16.0 s | 173,681 in 1.3 s |
+| The other 12 | not reached | all exact, 0.4 to 15.3 s |
+
+(Two more, Maces that already were the target: 0 ex.) The same crafts with another one for a billion ex, solved from the plan that may start over: 208,681.84 against
+208,681.84, 268,743.43 against 268,743.51, 533,778 against 533,796. It can only be lower, and is where a rare bad item is worth a billion to be rid of.

@@ -41,6 +41,7 @@ the spread in one sentence → the next move → the steps. The folds of "More a
 | about 1 in 12, about 7 in 10 | 8.3% onward |
 | modifier | mod (in a sentence; a tight label may keep it) |
 
+- The main cost is in one unit (`pickUnit`), with the same cost in the other two orbs small after it (`OtherUnits`). Nothing else on a screen says a price twice.
 - Orb names come from `orbName` / `orbText`, chances from `chanceWords` (`src/lib/orbNames.ts`), tiers from `tierWords`,
   sides and sources from `SideTag` / `SourceTag` (`src/components/ui/tags.tsx`).
 - What a miss leads to comes from `missesOf` (`src/lib/policyPath.ts`): "start over on a new base", "play it again",

@@ -110,6 +110,15 @@ export function exactExalts(exalts: number): string {
   return `${exalts.toLocaleString('en', { maximumFractionDigits: 2 })} exalt-equivalents`;
 }
 
+/**
+ * One cost in every unit but the view's own: "9,420 chaos", "388 div". Players trade in all three, and the view's one unit
+ * is picked for reading, not for paying. A unit it is under a hundredth of says nothing and is left out.
+ */
+export function inOtherUnits(unit: CostUnit, exalts: number, rates?: Rates): string[] {
+  if (!Number.isFinite(exalts)) return [];
+  return priceUnits(rates).filter((u) => u.key !== unit.key && exalts / u.perExalt >= 0.01).map((u) => formatIn(u, exalts));
+}
+
 /** Convenience for a single number with no sibling values to stay comparable with. */
 export function formatCost(exalts: number, rates?: Rates): string {
   return formatIn(pickUnit(exalts, rates), exalts);

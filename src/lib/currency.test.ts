@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { exactExalts, formatChance, formatCost, formatCount, formatIn, formatOdds, pickUnit } from './currency.ts';
+import { exactExalts, formatChance, formatCost, formatCount, formatIn, formatOdds, inOtherUnits, pickUnit } from './currency.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 
 // Real rates from a real sheet, so the thresholds are exercised against the actual economy rather
@@ -8,6 +8,22 @@ import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 // this reads is real; it is simply always 2026-09-01's. See frozenPrices.ts.
 const sheet = loadFrozenPrices();
 const rates = { chaos: sheet.currency.chaos!, divine: sheet.currency.divine! };
+
+describe('one cost in the other two orbs', () => {
+  const at = { chaos: 15, divine: 400 };
+  const said = (x: number, r = at): string[] => inOtherUnits(pickUnit(x, r), x, r);
+  it('says the two the figure is not in', () => {
+    expect(said(7_340)).toEqual(['489 chaos', '18.4 div']);
+    expect(said(50_000)).toEqual(['50K ex', '125 div']); // shown in chaos
+    expect(said(8_000_000)).toEqual(['8 million ex', '533.3K chaos']);
+  });
+  it('leaves out an orb it is under a hundredth of, one the sheet has no rate for, and a cost that has no end', () => {
+    expect(said(3)).toEqual(['0.2 chaos']);
+    expect(said(0)).toEqual([]);
+    expect(said(7_340, {} as typeof at)).toEqual([]);
+    expect(said(Infinity)).toEqual([]);
+  });
+});
 
 describe('the unit ladder', () => {
   it('reads the real rates: a Divine is worth hundreds of Exalts', () => {

@@ -103,6 +103,21 @@ describe('the craft counts page', () => {
     expect(cards(doc, 'week', 'v-combos', 'Most wanted combinations').textContent).toContain('1 craft of one modifier is not in here');
   });
 
+  it('says each cost range in chaos and div too, leaving out an orb the whole range is under one of', () => {
+    const two = [[[ring[0]!, 1]], [[ring[1]!, 1]]] as const;
+    const notes = COSTS.map((cost) => note({ base: 'Rings', slots: two, cost }));
+    const html = countsPage(data, { days: { [today]: day(...notes) }, today, readAt: 'now', beta: false, rates: { chaos: 10, divine: 400 } });
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    expect(rows(cards(doc, 'today', 'v-ends', 'Average cost, in Exalted Orbs')).map(([name]) => name)).toEqual([
+      'No cost shown', 'under 1', '1 to 10 0.1 to 1 chaos', '10 to 100 1 to 10 chaos', '100 to 1k 10 to 100 chaos · 0.25 to 2.5 div',
+      '1k to 10k 100 to 1,000 chaos · 2.5 to 25 div', '10k to 100k 1,000 to 10K chaos · 25 to 250 div', 'over 100k over 10K chaos · over 250 div',
+    ]);
+    const one = countsPage(data, { days: { [today]: day(note({ base: 'Rings', slots: two, cost: '100 to 1k' })) }, today, readAt: 'now', beta: false, rates: { chaos: 10, divine: 400 } });
+    for (const view of ['v-over', 'v-combos', 'v-latest']) {
+      expect(new DOMParser().parseFromString(one, 'text/html').querySelector(`.today .${view}`)!.textContent).toContain('100 to 1k ex (10 to 100 chaos, 0.25 to 2.5 div)');
+    }
+  });
+
   it('says how many visits used a part of the site, in our words', () => {
     const doc = show({ [today]: { ...day(note()), 'use:along': 4, 'use:sell': 1 } });
     expect(rows(cards(doc, 'today', 'v-over', 'Parts of the site used'))).toEqual([['Craft along', '4', ''], ['Sell it', '1', '']]);

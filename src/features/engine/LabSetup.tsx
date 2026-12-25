@@ -8,6 +8,7 @@ import LevelInput from './LevelInput';
 import LabTargets from './LabTargets';
 import LabOptions from './LabOptions';
 import ModPicker from './ModPicker';
+import { TooManyChip } from './TooManyChip';
 import { FOCUS_RING } from './ui';
 import type { LabCraft } from './useLabCraft';
 
@@ -110,6 +111,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
 
       <div className="space-y-2">
+        <TooManyChip named={targets.length} />
         <RunSpot>
           <RunButton onRun={() => compute()} blocked={!canCompute} running={computing}>Find the cheapest craft</RunButton>
         </RunSpot>

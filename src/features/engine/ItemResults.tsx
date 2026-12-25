@@ -116,10 +116,12 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
               still an estimate.
             </p>
           </>}
-          // An unsettled "at least" is not an estimate. Measured on a four-target Wand craft with three
+          // An item there is only one of ends at "at most" once a whole plan was costed (`surePolicy`, markovSolve.ts), and at
+          // "at least" where none was. That one is not an estimate. Measured on a four-target Wand craft with three
           // prefixes, Standard's was 5.08e6 against a settled 2.33e7: out by 4.6x, and it settles at ~2.3M
           // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.
-          boundAbout="The solver stopped before this number settled, so the real cost is at least this and can be several times it."
+          boundAbout={markov.bound === 'lower'
+            ? 'The solver stopped before this number settled, so the real cost is at least this and can be several times it.' : undefined}
           priceList={priceList} own={ownCount} held
           aboveFolds={behind && <ItemWorth markov={markov} rates={rates} />}
           headStart={<>
@@ -156,9 +158,9 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           </>}
           lists={plan && trueCostAnswered ? { best: bestChance(plan.frontier), body: frontier } : undefined}
         >
-          {markov.bound === 'lower' && (
-            <p data-note="floor" className="text-sm text-info">
-              <span>The cost can be several times this. </span>
+          {markov.bound !== 'exact' && (
+            <p data-note={markov.bound === 'lower' ? 'floor' : 'ceiling'} className="text-sm text-info">
+              {markov.bound === 'lower' && <span>The cost can be several times this. </span>}
               <span>{finishAdvice}</span>
             </p>
           )}

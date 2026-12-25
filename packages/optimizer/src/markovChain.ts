@@ -7,11 +7,8 @@
 // is left once in a thousand turns settles once in a thousand turns, and it could look settled while it was not. So:
 //
 //  1. Find the groups (Tarjan). They come out with every group after all those it leads to, which is the order to solve in.
-//  2. Solve each one outright, by eliminating its states one at a time (`eliminate`).
-//
-// THE ELIMINATION NEVER SUBTRACTS (Grassmann, Taksar and Heyman's form): the chance of leaving a state is added up from
-// where it goes, not taken as 1 minus the chance of staying. Every number is a sum of products of positive ones, so a loop
-// left once in a million turns is as accurate as any other.
+//  2. Solve each one outright, by eliminating its states one at a time (`eliminate`, markovLoop.ts).
+import { eliminate } from './markovLoop.ts';
 
 /** One plan's chain. A terminal state's `c` and `q` are already known; every other state has its moves here. */
 export interface Chain {
@@ -30,10 +27,10 @@ export interface ChainLimits {
 }
 
 /**
- * The largest loop eliminated outright; a larger one is swept. States lead to few others, so most steps are skipped: 1,291
- * states, the largest seen (a Bow's five best modifiers), took 0.1 s, where 20,000 sweeps did not settle it.
+ * The largest loop eliminated outright; a larger one is swept. The largest seen is 14,000 states (six modifiers on an Amulet
+ * there is only one of): 1 to 3 s, where sweeping it did not settle in a minute.
  */
-export const LOOP_MAX_STATES = 3_000;
+export const LOOP_MAX_STATES = 30_000;
 
 /**
  * Is a move worth giving up another for? Two that cost the same differ in the last digit, and which one looks cheaper
@@ -82,66 +79,11 @@ export function solveChain(chain: Chain, c: Float64Array, q: Float64Array, limit
       const loop = stack.splice(stack.lastIndexOf(v));
       for (const i of loop) open[i] = 0;
       if (loop.length > 32 && limits.late()) return false;
-      if (loop.length <= LOOP_MAX_STATES) eliminate(chain, loop, at, c, q);
-      else if (!sweep(chain, loop, c, q, limits)) return false;
+      const ok = loop.length <= LOOP_MAX_STATES ? eliminate(chain, loop, at, c, q, limits.late) : sweep(chain, loop, c, q, limits);
+      if (!ok) return false;
     }
   }
   return true;
-}
-
-/** Solve one loop exactly. Its states are taken out from the last to the first, then read back in the other order. */
-function eliminate(chain: Chain, loop: readonly number[], at: Int32Array, c: Float64Array, q: Float64Array): void {
-  const { to, prob, cost } = chain;
-  const m = loop.length;
-  loop.forEach((i, r) => { at[i] = r; });
-  const P = new Float64Array(m * m);
-  const cost1 = new Float64Array(m); // paid from here before the loop is left, plus what comes after it
-  const over = new Float64Array(m);
-  const out = new Float64Array(m); // the chance of leaving the loop
-  for (let r = 0; r < m; r++) {
-    const i = loop[r]!;
-    cost1[r] = cost[i]!;
-    for (let j = 0; j < to[i]!.length; j++) {
-      const t = to[i]![j]!;
-      const p = prob[i]![j]!;
-      if (p <= 0 || t === i) continue; // staying put is what the other chances leave over
-      const col = at[t]!;
-      if (col >= 0) { P[r * m + col] = P[r * m + col]! + p; continue; }
-      out[r] = out[r]! + p;
-      cost1[r] = cost1[r]! + p * c[t]!;
-      over[r] = over[r]! + p * q[t]!;
-    }
-  }
-  const leave = new Float64Array(m);
-  for (let k = m - 1; k >= 0; k--) {
-    let s = out[k]!;
-    for (let j = 0; j < k; j++) s += P[k * m + j]!;
-    leave[k] = s;
-    if (s <= 0) continue; // nothing leads out: see below
-    for (let r = 0; r < k; r++) {
-      const f = P[r * m + k]! / s;
-      if (f === 0) continue;
-      for (let j = 0; j < k; j++) if (j !== r) P[r * m + j] = P[r * m + j]! + f * P[k * m + j]!;
-      out[r] = out[r]! + f * out[k]!;
-      cost1[r] = cost1[r]! + f * cost1[k]!;
-      over[r] = over[r]! + f * over[k]!;
-    }
-  }
-  // A loop with no way out ends nowhere: only its first state is left when that shows.
-  const stuck = leave[0]! <= 0;
-  for (let k = 0; k < m; k++) {
-    const i = loop[k]!;
-    if (stuck) { c[i] = Infinity; q[i] = 1; continue; }
-    let x = cost1[k]!;
-    let y = over[k]!;
-    for (let j = 0; j < k; j++) {
-      const p = P[k * m + j]!;
-      if (p > 0) { x += p * c[loop[j]!]!; y += p * q[loop[j]!]!; }
-    }
-    c[i] = x / leave[k]!;
-    q[i] = y / leave[k]!;
-  }
-  for (const i of loop) at[i] = -1;
 }
 
 /** A loop too large to eliminate: pass over it until nothing moves by more than `tol`. */

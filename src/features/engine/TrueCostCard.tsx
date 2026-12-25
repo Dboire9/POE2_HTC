@@ -17,6 +17,7 @@ import PriceBasisNote, { alsoAssumedLine } from './PriceBasisNote';
 import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
 import { InfoTip } from '../../components/ui/info-tip';
 import { Chip } from '../../components/ui/chip';
+import { OtherUnits } from '../../components/ui/other-units';
 import AnswerTabs, { UnderTabs, type AnswerTab } from './AnswerTabs';
 import { useAnswerView } from '../../lib/answerView';
 import { chanceWords } from '../../lib/orbNames';
@@ -137,6 +138,7 @@ const TrueCostCard: React.FC<{
           <span className="text-3xl font-bold tabular-nums text-primary" title={exactExalts(markov.expectedCost)}>
             {cost}
           </span>
+          <OtherUnits unit={unit} exalts={markov.expectedCost} rates={rates} />
           <div className="flex flex-wrap items-center gap-1.5">
             {bound && (
               <Chip text={bound} tip={`Why ${bound}`} tone="info">

@@ -79,6 +79,16 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
     expect([...withFm.policy.values()].some((a) => a.currency === 'forgemark')).toBe(true);
   });
 
+  // A reveal can lock an unwanted modifier in, and an only item with no free slot is then lost. It is also the shortest way
+  // to a finished item, so the first plan has to pass it by: `maxIters: 1` leaves nothing else to settle on.
+  it('starts an only item on a plan that never takes the reveal that could strand it', () => {
+    const r = markovFromItem(data, prices, held, any, { solver: 'policy', maxIters: 1 });
+    expect(r).toMatchObject({ feasible: true, bound: 'exact' });
+    const { l } = latticeOf(held, any, {});
+    expect(forgemarkMoves(l).some(({ a }) => a.to.some((t) => l.canReachPushForward[t] !== 1))).toBe(true);
+    expect(r.expectedCost).toBeCloseTo(markovFromItem(data, prices, held, any, { tolerance: 1e-10 }).expectedCost, 5);
+  });
+
   it('leaves a craft with no Forgemark price, or a base that takes none, exactly as it was', () => {
     const opts: MarkovOptions = { restartCost: 0.5, spare };
     const off = markovFromItem(data, prices, whiteItem(base, 64), any, { ...opts, forgemarks: false });

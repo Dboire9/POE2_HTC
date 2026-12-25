@@ -195,11 +195,9 @@ export function optimizeFromItem(
     keepSets(start, t.map((x) => x.modId), spare).map((keep) => ({ targets: t, keep })));
   const one = (
     r: { targets: readonly TierTarget[]; keep: ReadonlySet<string> },
-    onProgress?: (d: number, n: number) => void,
-  ): ParetoResult =>
-    fromItemForOneCraft(data, rawPrices, start, r.targets, { ...opts, ...(onProgress ? { onProgress } : {}) },
-      removable, r.keep);
-  if (runs.length > 1) return mergeParetoRuns(runs, one, opts.onProgress);
+    run: OptimizeParetoOptions = {},
+  ): ParetoResult => fromItemForOneCraft(data, rawPrices, start, r.targets, { ...opts, ...run }, removable, r.keep);
+  if (runs.length > 1) return mergeParetoRuns(runs, one, opts);
   return one(runs[0] ?? { targets, keep: new Set() });
 }
 

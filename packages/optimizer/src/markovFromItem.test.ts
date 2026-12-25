@@ -1004,9 +1004,41 @@ describe('markovFromItem — the heuristic seed gives the same answer as phase A
     } finally { now.mockRestore(); }
   });
 
-  // A held item cannot be rebought, so there is no restart action and no phase B — the seed must not
-  // engage at all there, or a from-item craft would be solved by machinery built for a different one.
-  it('leaves a from-item craft, which has no restart, entirely alone', () => {
+  describe('an item there is only one of', () => {
+    const only: ItemState = { ...white(), rarity: 'rare' };
+    const targets = crafts[0]![1];
+
+    it('settles from a plan that surely finishes, on no sweep at all', () => {
+      const r = markovFromItem(real, rp, only, targets, { solver: 'policy', maxIters: 1 });
+      expect(r).toMatchObject({ feasible: true, converged: true, bound: 'exact' });
+      // One sweep is nothing for value iteration, so the figure is the plan's; tight sweeps climb to the same one.
+      const swept = markovFromItem(real, rp, only, targets, { solver: 'value', tolerance: 1e-8, maxIters: 3_000_000 });
+      expect(swept.bound).toBe('exact');
+      expect(r.expectedCost / swept.expectedCost).toBeCloseTo(1, 6);
+    });
+
+    it('is worth at most what the plan in hand costs when the clock runs out part-way', () => {
+      const exact = markovFromItem(real, rp, only, targets, { solver: 'policy' }).expectedCost;
+      const now = vi.spyOn(Date, 'now');
+      try {
+        let cut = 0;
+        for (let ms = 0; ms < 400; ms++) {
+          let t = 0;
+          now.mockImplementation(() => t++);
+          const r = markovFromItem(real, rp, only, targets, { solver: 'policy', maxMillis: ms });
+          if (r.bound === 'exact') break;
+          // Before the first plan was costed there is only what the sweeps climbed to.
+          if (r.bound === 'lower') { expect(cut).toBe(0); expect(r.expectedCost).toBeLessThan(exact); continue; }
+          cut++;
+          expect(r.converged).toBe(false);
+          expect(r.expectedCost).toBeGreaterThanOrEqual(exact * (1 - 1e-9));
+        }
+        expect(cut).toBeGreaterThan(2);
+      } finally { now.mockRestore(); }
+    });
+  });
+
+  it('gives a held item that already is the target its cost of nothing, with no restart to lean on', () => {
     const held: ItemState = {
       base: real.bases.get('Wands')!, level: 82, rarity: 'rare',
       prefixes: [{ modId: 'Wands/IncreasedMana', tierName: real.mods.get('Wands/IncreasedMana')!.tiers[0]!.name }],

@@ -961,6 +961,10 @@ routes possible.
 | **Bone offerings (Desecration)** | Place a desecrated modifier |
 | **Forgemarks (reforging)** | Mark modifiers, then reveal them all as new **fractured** modifiers ([below](#forgemarks)) |
 
+**Not modelled yet:** the Fracturing Orb, catalysts (with the Omen of Catalysing Exaltation), Bloodvials and Fluxes. A plan never tells you to use
+one, so a craft that needs them may cost less than the app says. If you locked a modifier with a Fracturing Orb yourself, tick
+**Already fractured on my base** and the plan starts from there.
+
 **Strengths.** Transmutation, Augmentation, Regal, Exalted and Chaos all come in **Basic**, **Greater**
 and **Perfect**. A stronger orb raises the *minimum modifier level* the roll draws from: 35 for a Greater
 orb and 50 for a Perfect one — except Transmutation and Augmentation, whose Greater and Perfect orbs roll

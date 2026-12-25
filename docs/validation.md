@@ -6353,3 +6353,20 @@ Recorded rolls would settle it. The app marks all 38 "estimated".
 Plain tablets at 20 ex, shipped prices, all `exact`, three replays of up to 8,000 crafts each: Simulacrum Splinters 32.8 ex (−1.9%, −0.5%,
 −1.3%), Mirror Shards 132.1 ex (−0.7%, +1.0%, −1.1%), Abyssal Depths 73.7 ex (−0.1%, +0.3%, −1.3%), Pack Size in Map with Abyssal Depths
 387.6 ex (−0.7%, +1.5%, −0.2%), Logbooks 170.3 ex (−1.5%, −3.1%, +1.3%), Explosive Area with Runic Monster Markers 251.6 ex (+0.8%, −2.5%, −2.0%).
+
+## Three episodes of a crafting series against the engine (2026-12-25)
+
+Episodes 2 to 4 of a zero-to-mirror series (game version 1.0; transcripts only). Every number the player says aloud, against the shipped pools at item level 82:
+
+| He says | The engine |
+|---|---|
+| Dagger, % Physical at T4 or better with a Greater Transmutation: weights 200, 100, 50, "one in every 44 prefixes" of about 16k | 375 of 16,555, 1 in 44.1 |
+| Amulet, Spirit T2 or better: "900 out of" about 72k | 900 of 72,200 |
+| Two-handed sword, % Physical T1: "25 weighting" | 25 |
+| Energy Shield helmet, flat T1 with a Perfect Exalt: "one in 17", T2 or better "one in eight" | 1,000 and 2,000 of 16,400: 1 in 16.4 and 8.2 on an empty item. His already held one, so his real odds were better |
+| Greater Essences: Life T5 and a resistance T3 on a body armour, defences T4, Rarity T1 | the same modifiers and rolls |
+| Essence cycle on an amulet, Spirit T2 or better: "1 in 25 on average", "close to half a div" a try | 30.5 bones, 22.4 div (replay 6,985 against 6,960 ex) |
+
+The dagger and sword weights are the inferred ones, so that agreement is worth having. The cycle confirms two rulings again: a Perfect
+Essence adding to a full side takes from that side, and a bone with a Necromancy omen replaces there. No rule bug found. "Immune to Chill" on boots, which our
+pools lack, is a Bloodmark's (poe2db). What the planner can't do: TODO 42, 44 and 45.

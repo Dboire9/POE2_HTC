@@ -2013,6 +2013,8 @@ modifiers with the catalyst's tag likelier (its own text). A player's video buil
   used has to be marked as estimated.
 - **Quality per catalyst:** 1% or 2% (the maintainer, 2026-12-24), so about 14 for 20% if both are as likely. Whether it is a roll or depends on
   the item level is open. The cap is 20%, 40% on a Breach Ring or with Essence of the Breach.
+- **How much it is used:** in three episodes of a profit-crafting series (2026-12-25) every amulet and ring that takes an Exalt takes it with a catalyst and this
+  omen, for attributes or a defence.
 - **Prices:** poe.ninja has all 13 in `type=Breach` and the omen in `type=Ritual` (about 24 ex that day; catalysts 5 to 110 ex each).
 - **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
   of 10%; at ×7.4 (40% quality) 45%. Next step: measure whether real Ring and Amulet crafts get cheaper, before any screen.
@@ -2036,6 +2038,11 @@ with an 8% chance**, so 84.64 / 14.72 / 0.64% for one, two or three. Nothing is 
     boss-omen crafts may read too cheap.
   - The three choices are all prefixes or all suffixes, the side being settled when the bone is used; we mix both sides.
 
+**A way without playing (2026-12-25): read reveals off videos.** Three episodes of a crafting series show about thirty bones being revealed with
+their three choices on screen (`UHE3bImgax0`, `PGc2pmDroDg`, `rEzKF1S1s4U`, on YouTube). The transcripts name the choices only in part, but one
+already reads against both claims: on boots, at 17:00 of the first, he weighs "tier one strength", "tier three res" and "tier three
+life", so two suffixes and a prefix, and none he calls desecrated. A screenshot of each reveal gives the count below.
+
 **How to settle it:** about ten plain bones (no boss omen) on Rare items of item level 65 or more. For each, note how many of the three are
 desecrated-only, and whether all three are on one side. One reveal with none disproves the rule; ten with at least one each has about a 1 in 3,600
 chance in our model on that helmet. Then a few with a boss omen, counting that boss's modifiers. Any player can do the count. The 0.08 column for
@@ -2043,3 +2050,30 @@ every bone would also help.
 
 **If it holds:** the model changes, not only a weight: the three choices stop being independent, so `keepWeights` (`markovOffer.ts`), `desecrationOffered`,
 the replay and `ruleOracleRules.ts` all change, and `DESECRATED_ASSUMED_WEIGHT` goes.
+
+## 44. The Fracturing Orb — OPEN, found missing 2026-12-25
+
+No planner plays it. A held item with a fractured modifier is planned right, but nothing tells the player to make one. It "fractures a random
+modifier" on a Rare with four or more, once per item. Three episodes of a profit-crafting series open nearly every amulet, boots, helmet and sword with it: get the
+rare modifier, fill to four, fracture, start over on a miss.
+
+**Worth it on hard crafts, measured by hand** (item level 82, shipped sheet of that day, orb at 2.67 div = 831 ex from poe.ninja, which lists it as `fracturing-orb`).
+The estimate is 4 × (cost of the hardest modifier alone + the orb) + the cost of finishing once it is locked, so one in four and a new base on each miss:
+
+| Craft | Today | With the orb |
+|---|---|---|
+| Amulet: +3 Projectile, Spirit T2, Rarity T1 | 47,654 ex | about 32,000 (−33%) |
+| Two-handed sword: % Physical T2, flat Physical T2, Attack Speed T3 | 48,074 ex | about 37,400 (−22%) |
+| Boots: Movement Speed T1, Life T1, Armour to Elemental T1 | 2,227 ex | dearer |
+
+It understates the orb: the player fills with a second wanted modifier (Greater Essence of Opulence), which makes it one in two, and keeps some misses.
+
+**To build:** the price in `prices.mjs`; an action on a Rare with four modifiers or more and none fractured, one outcome per modifier that can be fractured (never a
+desecrated one, poe2db). The forged classes of `markovForgemark.ts` (`ForgeTag`) already carry "this position is locked" through the lattice, so the outcome lands
+in states that exist. Then the replay, the words, Craft along. Watch the state count: today a class exists only where a reveal reaches it.
+
+## 45. Fluxes — OPEN, found missing 2026-12-25
+
+Blazing, Chilling, Crackling and Void Flux turn an item's resistances into Fire, Cold, Lightning or Chaos. Sources differ on whether Void Flux takes every elemental
+resistance or one, and poe2db has no page under those names. On a finished item any resistance would then do for the one wanted, so "Cold T1" could be asked as "any resistance
+T1" plus a Flux. Settle the text in game first.

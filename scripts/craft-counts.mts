@@ -3,13 +3,17 @@
 //   npm run craft-counts                 # the last 7 full days, the real site
 //   npm run craft-counts -- --days 30
 //   npm run craft-counts -- --beta       # today included, beta's own totals
+//   npm run craft-counts -- --forget     # take the two values out of the keyring
 //
 // It asks for two values from Vercel (Settings > Environment Variables): KV_REST_API_URL and
-// KV_REST_API_READ_ONLY_TOKEN. What you type is not shown and never written down. Use the READ-ONLY token: with it
-// this script cannot change or delete a count. Set in the environment under the same names, they are not asked for.
+// KV_REST_API_READ_ONLY_TOKEN. Use the READ-ONLY token: with it this script cannot change or delete a count. What you
+// type is not shown. Once the store has accepted both, they are kept in the desktop's keyring, which is encrypted, and
+// not asked for again; never in a file. Without `secret-tool` (Debian: libsecret-tools) they are asked for every time.
+// Set in the environment under the same names, they come from there and are not kept.
 //
 // The copy goes to ~/.local/share/poe2htc/, outside the project, whose repository is public. It is the only one
 // left once the store drops a day (90 days).
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -24,9 +28,26 @@ const at = args.indexOf('--days');
 const days = at < 0 ? 7 : Number(args[at + 1]);
 if (!Number.isInteger(days) || days < 1 || days > 90) { console.error('--days takes a whole number from 1 to 90'); process.exit(1); }
 
-/** Ask without showing what is typed or pasted. */
+const NAMES = ['KV_REST_API_URL', 'KV_REST_API_READ_ONLY_TOKEN'] as const;
+/** The desktop's keyring, through `secret-tool`. The value goes in by its input, never as an argument others can list. */
+const keyring = (verb: 'lookup' | 'store' | 'clear', name: string, value?: string): string | undefined => {
+  const r = spawnSync('secret-tool', [
+    verb, ...(verb === 'store' ? [`--label=poe2htc craft counts: ${name}`] : []), 'service', 'poe2htc-craft-counts', 'name', name,
+  ], { encoding: 'utf8', ...(value === undefined ? {} : { input: value }) });
+  return r.status === 0 ? r.stdout.trim() : undefined;
+};
+if (args.includes('--forget')) {
+  for (const n of NAMES) keyring('clear', n);
+  const left = NAMES.filter((n) => keyring('lookup', n));
+  console.log(left.length === 0 ? 'Nothing is kept in the keyring any more.' : `Still in the keyring: ${left.join(', ')}`);
+  process.exit(left.length === 0 ? 0 : 1);
+}
+
+/** What was typed this time, to keep once the store has accepted it. */
+const typed = new Map<string, string>();
+/** From the environment, then the keyring; else ask, without showing what is typed or pasted. */
 async function ask(name: string): Promise<string> {
-  const set = process.env[name];
+  const set = process.env[name] || keyring('lookup', name);
   if (set) return set.trim();
   process.stdout.write(`${name} (not shown): `);
   const silent = new Writable({ write(_chunk, _enc, done) { done(); } });
@@ -34,11 +55,13 @@ async function ask(name: string): Promise<string> {
   const answer = await new Promise<string>((res) => { rl.question('', res); });
   rl.close();
   process.stdout.write('\n');
-  return answer.trim().replace(/^["']|["']$/g, '');
+  const value = answer.trim().replace(/^["']|["']$/g, '');
+  typed.set(name, value);
+  return value;
 }
 
-const url = (await ask('KV_REST_API_URL')).replace(/\/+$/, '');
-const token = await ask('KV_REST_API_READ_ONLY_TOKEN');
+const url = (await ask(NAMES[0])).replace(/\/+$/, '');
+const token = await ask(NAMES[1]);
 if (!url.startsWith('https://') || token === '') { console.error('Both values are needed, and the address starts with https://'); process.exit(1); }
 
 // Full days for the site; beta is for trying things out, so today is what one wants to see.
@@ -48,10 +71,14 @@ const res = await fetch(`${url}/pipeline`, {
   method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   body: JSON.stringify(dates.map((d) => ['HGETALL', `crafts:${beta ? 'beta' : 'site'}:${d}`])),
 });
-if (!res.ok) { console.error(`The store answered HTTP ${res.status}. Check both values.`); process.exit(1); }
+if (!res.ok) { console.error(`The store answered HTTP ${res.status}. Check both values; "npm run craft-counts -- --forget" has them asked for again.`); process.exit(1); }
 const answers = (await res.json()) as { result?: string[]; error?: string }[];
 const failed = answers.find((a) => a.error !== undefined);
 if (failed) { console.error(`The store refused: ${failed.error}`); process.exit(1); }
+if (typed.size > 0) {
+  const kept = [...typed].every(([n, v]) => keyring('store', n, v) !== undefined);
+  console.log(kept ? 'Kept in the keyring: not asked for next time.' : 'Not kept: no keyring here (secret-tool), so they will be asked for again.');
+}
 // The store gives a hash as one flat list: field, count, field, count…
 const byDay: Record<string, DayTotals> = Object.fromEntries(dates.map((d, i) => {
   const flat = answers[i]?.result ?? [];

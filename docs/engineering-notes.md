@@ -2311,6 +2311,10 @@ is under Data pipeline and what ships.
   - **What is wanted together is the point of the page** (the maintainer, 2026-12-25). A combination is its modifiers' words on a
     kind of item (`craftCountsCombos.ts`), without tier, source or base: with them, nearly every craft is the only one of its kind.
     *What combinations share* lists groups held by several combinations, the longest where a shorter one is in the same crafts.
+  - **Latest crafts, by day, each with a link** (`latestView`, `craftCountsLinks.ts`, 2026-12-25). The day is as fine as it goes: no time
+    of day is kept (`docs/SECURITY.md` and the guide say what is), so the crafts of one day are in no order of time. A link is the site's own share link
+    (`encodeWorkspace`), at the top item level of the band, with the runes the modifiers cannot do without. An item somebody held opens as a craft from
+    scratch, and a tablet opens the Tablets tab alone: a share link carries no tablet.
   - **Parts of the site used** (`countUse`): ten names, each once a visit, in one note sent when the page is hidden, so a visit costs
     one call however much it does. A new one goes in both `USES` lists and in the guide's FAQ, which says how many there are.
   - **The page concludes only what the count carries** (`findingsOf`, `craftCountsStats.ts`): nothing under 30 crafts, nothing of

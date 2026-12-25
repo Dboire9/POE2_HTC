@@ -1,7 +1,7 @@
 // The craft counts as one page to read (`npm run craft-counts`): written to the maintainer's own disk and opened there.
 //
-// NO SCRIPT AND NO REQUEST: the page is plain HTML and CSS, and its policy forbids both, so what it shows cannot leave
-// the machine and a strange name in the totals cannot run. The days and the views are radio buttons, the figures under
+// NO SCRIPT AND NO REQUEST: the page is plain HTML and CSS, and its policy forbids both, so what it shows leaves the
+// machine only when a craft's "Open" is pressed, and a strange name in the totals cannot run. The days and the views are radio buttons, the figures under
 // a column show on hover and on Tab, and every chart has its figures in words beside it or in a table.
 //
 // Every range is drawn whole for each view, so the figures of one page always agree. What they are is worked out in
@@ -9,8 +9,9 @@
 
 import { COSTS, OUTCOMES, TIMES } from '../../api/craft.ts';
 import type { PatchData } from '../../packages/engine/src/types.ts';
-import { barRow, bars, card, columns, CSS, esc, grid, legend, num, picks, plural, share, sides, splits, tile, type Bar } from './craftCountsCharts.ts';
+import { barRow, bars, card, columns, CSS, esc, grid, legend, lines, num, picks, plural, share, sides, splits, tile, type Bar } from './craftCountsCharts.ts';
 import { addDays, baseWords, readTotals, type Craft, type DayTotals, type Totals } from './craftCountsReport.ts';
+import { craftLink } from './craftCountsLinks.ts';
 import { combosOf, coresOf, isCombo, type Combo, type Core } from './craftCountsCombos.ts';
 import {
   countOf, craftKey, craftWords, ENOUGH, findingsOf, groupBy, modsOf, pairsOf, sizeWords, SLOW, splitOf, sumOf, tally, type Tally,
@@ -77,6 +78,11 @@ const outcomeBars = (rows: Iterable<{ readonly outcome: string; readonly count: 
   inOrder(OUTCOMES, tally(rows, (r) => [r.outcome])).map((b) => ({ ...b, name: said(OUTCOME_WORDS, b.name) }));
 
 const craftBars = (t: Tally, was?: Tally): Bar[] => barsOf(t, was, (key) => key.slice(key.indexOf('\n') + 1), (key) => baseWords(key.slice(0, key.indexOf('\n'))));
+/** Rows of whole crafts, each with its link: `keyOf` is what they were counted by. */
+const linked = (data: PatchData, t: Tally, crafts: readonly Craft[], keyOf: (c: Craft) => string, rows: readonly Bar[]): Bar[] => {
+  const its = new Map(crafts.map((c) => [keyOf(c), c]));
+  return rows.map((b, i) => ({ ...b, href: craftLink(data, its.get(t[i]![0])!) }));
+};
 
 // ---- The views -------------------------------------------------------------------------------------------------------
 
@@ -136,6 +142,7 @@ function baseView({ data, now, before }: Range): string {
   const most = asked[0]?.[1] ?? 0;
   const rows = asked.map(([id, count]) => {
     const its = crafts.get(id) ?? [];
+    const whole = tally(its, (c) => [craftWords(c)]);
     const n = countOf(its);
     const ran = runs.get(id) ?? [];
     const part = (title: string, html: string): string => (html === '' ? '' : `<div><h3>${title}</h3>${html}</div>`);
@@ -143,7 +150,7 @@ function baseView({ data, now, before }: Range): string {
     return `<details class="base"><summary>${
       barRow({ name: baseWords(id), count, was: had ? had.get(id) ?? 0 : undefined }, most, all)}</summary><div class="inside">${
       part('Modifiers wanted', bars(barsOf(tally(its, (c) => modsOf(c).map((m) => m.label))), n, 8))}${
-      part('Crafts', bars(barsOf(tally(its, (c) => [craftWords(c)])), n, 5))}${
+      part('Crafts', bars(linked(data, whole, its, craftWords, barsOf(whole)), n, 5))}${
       part('How they ended', bars(outcomeBars(its).filter((b) => b.count > 0), n))}${
       part('Item level', bars(barsOf(tally(now.bases.filter((b) => b.base === id), (b) => [b.band])), count))}${
       part('Average cost, in Exalted Orbs', bars(inOrder(COSTS.slice(1), tally(priced, (r) => [r.cost])).filter((b) => b.count > 0), countOf(priced)))}${
@@ -177,7 +184,7 @@ function modView({ now, before }: Range): string {
     card('Where the modifiers come from', bars(barsOf(tally(each, (e) => [e.m.from])), countOf(each)))}</div></div>`;
 }
 
-function resultView({ now }: Range): string {
+function resultView({ data, now }: Range): string {
   const splitRows = (groups: Map<string, readonly { readonly outcome: string; readonly count: number }[]>): { name: string; split: ReturnType<typeof splitOf> }[] =>
     [...groups].map(([name, g]) => ({ name, split: splitOf(g) }));
   const bySize = splitRows(groupBy(now.wanted, (c) => sizeWords(c.slots.length))).sort((a, b) => a.name.localeCompare(b.name));
@@ -205,8 +212,10 @@ function resultView({ now }: Range): string {
       card('Time by number of modifiers', grid('Time to an answer', TIMES, byName(byRun('time', TIMES, size, 8)), true), about)}${
       card('Time by base', grid('Time to an answer', TIMES, byRun('time', TIMES, base, 15), true), about)}`;
   const trouble = now.wanted.filter((c) => c.outcome !== 'solved');
-  const bad = barsOf(tally(trouble, (c) => [`${c.outcome}\n${craftKey(c)}`]), undefined, (k) => k.split('\n')[2]!,
-    (k) => `${baseWords(k.split('\n')[1]!)} · ${said(OUTCOME_WORDS, k.split('\n')[0]!)}`);
+  const troubleKey = (c: Craft): string => `${c.outcome}\n${craftKey(c)}`;
+  const missed = tally(trouble, (c) => [troubleKey(c)]);
+  const bad = linked(data, missed, trouble, troubleKey, barsOf(missed, undefined, (k) => k.split('\n')[2]!,
+    (k) => `${baseWords(k.split('\n')[1]!)} · ${said(OUTCOME_WORDS, k.split('\n')[0]!)}`));
   return `<div class="two"><div>${card('How they ended', bars(outcomeBars(now.ends), now.crafts))}${
     card('By tab', legend() + splits(byTab), 'The share with an exact cost')}</div><div>${
     card('By number of modifiers', legend() + splits(bySize), 'The share with an exact cost')}</div></div>${
@@ -250,7 +259,9 @@ function comboView({ data, now, ready, before, byDay }: Range): string {
     const timed = c.crafts.filter((x) => x.time !== undefined);
     const costs = costsOf(c);
     const bases = tally(c.crafts, (x) => [baseWords(x.base)]);
+    const whole = tally(c.crafts, (x) => [craftKey(x)]);
     return `<details class="base"><summary>${barRow(comboBar(c, true, had ?? undefined), top, n)}</summary><div class="inside">${
+      part('Crafts', linked(data, whole, c.crafts, craftKey, craftBars(whole)), c.count)}${
       part('At which tiers', barsOf(tally(c.crafts, (x) => modsOf(x).map((m) => m.label))), c.count)}${
       part('Average cost, in Exalted Orbs', inOrder(COSTS.slice(1), costs).filter((b) => b.count > 0), countOf(costs.map(([, count]) => ({ count }))))}${
       part('How they ended', outcomeBars(c.crafts).filter((b) => b.count > 0), c.count)}${
@@ -285,8 +296,38 @@ function comboView({ data, now, ready, before, byDay }: Range): string {
     ready.crafts === 0 ? '' : card('Ready-made crafts opened', bars(readyRows, countOf(ready.wanted), 15), 'What the site offers. In no other list')}`;
 }
 
+/** The most crafts *Latest* lists. Past it the page grows for rows nobody scrolls to. */
+const MOST_LATEST = 300;
+/** What is kept says the day and no more, so the crafts of one day are in no order of time. */
+function latestView({ data, byDay, today }: Range): string {
+  let room = MOST_LATEST;
+  let left = 0;
+  const cards = [...byDay].reverse().map(({ day, totals }) => {
+    // The same craft from the same tab is one line, whatever its endings.
+    const all = [...groupBy(totals.wanted, (c) => `${c.tab ?? ''}\n${c.band ?? ''}\n${craftKey(c)}`).values()]
+      .sort((a, b) => countOf(b) - countOf(a) || craftKey(a[0]!).localeCompare(craftKey(b[0]!)));
+    const its = all.slice(0, room);
+    room -= its.length;
+    left += all.length - its.length;
+    const rows = its.map((same): Bar => {
+      const c = same[0]!;
+      const ends = [...new Set(same.map((x) => [
+        x.cost === undefined || x.cost === 'none' ? '' : `${x.cost} ex`, x.outcome === 'solved' && x.cost !== 'none' ? '' : said(OUTCOME_WORDS, x.outcome), x.time ?? '',
+      ].filter((w) => w !== '').join(', ')))];
+      return {
+        name: baseWords(c.base), count: countOf(same), href: craftLink(data, c),
+        parts: c.slots.map((s) => ({ words: s.map((m) => m.label).join(' or '), side: s[0]!.side })).sort((a, b) => a.side.localeCompare(b.side)),
+        on: [c.band === undefined ? '' : `Item level ${c.band}`, ...ends, c.tab === undefined || c.tab === 'plan' ? '' : said(TAB_WORDS, c.tab)].filter((w) => w !== '').join(' · '),
+      };
+    });
+    return rows.length === 0 ? '' : card(`${dayWords(day)}${day === today ? ', so far' : ''}`, lines(rows), plural(countOf(totals.wanted), 'craft'), ' lead');
+  }).join('');
+  return `<p class="about">Newest day first. Only the day of a craft is kept, so those of one day are in no order of time.</p>${sides()}${cards}${
+    left === 0 ? '' : `<p class="about end">And ${num(left)} older ones.</p>`}`;
+}
+
 const VIEWS = [
-  { id: 'v-over', label: 'Overview', draw: overview }, { id: 'v-combos', label: 'Combinations', draw: comboView }, { id: 'v-bases', label: 'Bases', draw: baseView },
+  { id: 'v-over', label: 'Overview', draw: overview }, { id: 'v-latest', label: 'Latest', draw: latestView }, { id: 'v-combos', label: 'Combinations', draw: comboView }, { id: 'v-bases', label: 'Bases', draw: baseView },
   { id: 'v-ends', label: 'Results', draw: resultView }, { id: 'v-mods', label: 'Single modifiers', draw: modView },
 ] as const;
 
@@ -340,6 +381,8 @@ ${ranges.map((r) => `<div class="range ${r.id}">${r.html}</div>`).join('\n')}
 <details class="notes"><summary>What these numbers are</summary><ul><li>One visit counts a craft once, on its first ending. Someone who comes back tomorrow counts again, so these are crafts, not players.</li>
 <li>Players who switched counting off, or whose browser asks sites not to share, are not in here.</li>
 <li>A combination is what was asked for, at any tier. For an item a player already holds, its other modifiers are not counted.</li><li>“Was” is the count in the days before, of the same length, shown once those days were counted from start to end. The range still running today compares a little low.</li>
+<li>“Open” shows the craft on poe2htc.com as somebody building it from scratch would see it. Currency they left out, a base cost, free places and what a held item had on it are not kept, so the cost can differ. A tablet craft opens the Tablets tab only.</li>
+<li>A craft you open and solve is counted too, unless you pressed “Don’t count mine” at the foot of the site in that browser.</li>
 <li>“To look at” and “more than before” are said only past what chance does in a count that size, 95 times in 100.</li></ul></details>
 </main></body></html>
 `;

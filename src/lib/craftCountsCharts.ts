@@ -20,6 +20,8 @@ const width = (n: number, of: number): string => `${of === 0 ? 0 : ((100 * n) / 
 export interface Bar {
   readonly name: string; readonly count: number; readonly on?: string | undefined; readonly was?: number | undefined;
   readonly parts?: readonly Part[] | undefined;
+  /** The craft on the site (`craftLink`). */
+  readonly href?: string | undefined;
 }
 
 /** Rows past this many are a tail nobody reads; how many there are is said instead. */
@@ -39,11 +41,19 @@ function folded(rows: readonly string[], first: number): string {
 
 const tags = (parts: readonly Part[]): string => parts.map((p) => ` <span class="mod ${p.side === 'prefix' ? 'pre' : 'suf'}">${esc(p.words)}</span>`).join('');
 export const sides = (): string => '<p class="legend"><span><i class="pre"></i>Prefix</span><span><i class="suf"></i>Suffix</span></p>';
+/** Opens a craft on the site, in another tab. The whole craft is in its name, for a reader who hears the links alone. */
+export const openLink = (href: string, craft: string): string =>
+  ` <a class="open" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`Open ${craft}`)}">Open</a>`;
 const named = (b: Bar): string => `<span class="name">${esc(b.name)}${b.parts ? tags(b.parts) : ''}${b.on ? ` <span class="on">${esc(b.on)}</span>` : ''}${
-  b.was === undefined ? '' : ` <span class="was">${b.was === 0 ? 'new' : `was ${num(b.was)}`}</span>`}</span>`;
+  b.was === undefined ? '' : ` <span class="was">${b.was === 0 ? 'new' : `was ${num(b.was)}`}</span>`}${b.href === undefined ? '' : openLink(b.href, b.name)}</span>`;
 /** With `of` 0 no share is said: the count is of something else than crafts. */
 export const barRow = (b: Bar, most: number, of: number): string => `<span class="row">${named(b)}<span class="n">${num(b.count)}</span><span class="pc">${
   of === 0 ? '' : share(b.count, of)}</span><span class="bar">${b.count === 0 ? '' : `<i style="width:${width(b.count, most)}"></i>`}</span></span>`;
+
+/** A list in time: the craft, then what is said of it and its link. No bar, and a count only where there is more than one. */
+export const lines = (rows: readonly Bar[]): string => `<ol>${rows.map((r) => `<li class="late"><span class="name">${esc(r.name)}${tags(r.parts ?? [])}</span>${
+  r.count > 1 ? ` <span class="was">${num(r.count)} times</span>` : ''}<div class="on">${esc(r.on ?? '')}${
+  r.href === undefined ? '' : openLink(r.href, [r.name, ...(r.parts ?? []).map((p) => p.words)].join(', '))}</div></li>`).join('')}</ol>`;
 
 /** Ranked bars: each count, and its share of `of`. */
 export function bars(rows: readonly Bar[], of: number, first = 10): string {
@@ -125,7 +135,7 @@ h1{font-size:28px;line-height:1.2;margin:0}header p{margin:0;color:var(--soft);f
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}.two>div{min-width:0}
 ol,ul{list-style:none;margin:0;padding:0}.row{display:grid;grid-template-columns:minmax(0,1fr) auto 4.6em;gap:2px 10px;padding:7px 6px;margin:0 -6px;border-radius:7px}
 .row:hover{background:var(--up)}.name{overflow-wrap:anywhere}.was{border:1px solid var(--line);border-radius:99px;padding:0 8px;white-space:nowrap}.n{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
-.pc{text-align:right;font-variant-numeric:tabular-nums;line-height:24px}.bar{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--grid)}
+.pc{text-align:right;font-variant-numeric:tabular-nums;line-height:24px}.late{padding:9px 0;border-top:1px solid var(--grid)}.late:first-child{border:0;padding-top:0}.open{color:var(--gold);font-size:14px;padding:3px 6px;margin-left:2px}.open:focus-visible{outline:2px solid var(--gold);border-radius:5px}.bar{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--grid)}
 .bar>i{display:block;height:100%;min-width:3px;background:var(--exact);border-radius:0 4px 4px 0}.parts{display:flex;gap:2px;background:none}.parts>i{flex:0 0 0;border-radius:2px}
 i.pre{background:#5c6377}i.suf{border:1px solid #8a92a6}.mod{display:inline-block;border:1px solid #5c6377;border-radius:6px;padding:1px 9px;margin:2px 3px 2px 0;line-height:1.45}.mod.pre{background:#3a404d}.lead .name{line-height:1.9}
 i.exact{background:var(--exact)}i.bound{background:var(--bound)}i.none{background:var(--none)}

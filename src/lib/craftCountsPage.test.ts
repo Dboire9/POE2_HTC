@@ -4,6 +4,7 @@ import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/l
 import { topOf } from './craftCountsCharts';
 import { countsPage, datesBetween, kindOf } from './craftCountsPage';
 import { addDays, type DayTotals } from './craftCountsReport';
+import { decodeWorkspace } from './workspace';
 
 const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 const note = (over: Partial<CraftNote> = {}): CraftNote => ({
@@ -113,6 +114,24 @@ describe('the craft counts page', () => {
     expect(doc.querySelector('.today .v-over')!.textContent).toContain('No craft yet');
   });
 
+  it('lists the latest crafts, newest day first, one line for the same craft, each open on the site', () => {
+    const doc = show({
+      '2026-12-24': day(note({ base: 'Bows', slots: [[['Bows/Dexterity', 1]]], outcome: 'ranout', cost: 'none', time: 'over 2 min' })),
+      [today]: day(note(), note({ outcome: 'bound' }), note({ tab: 'tablets' }), note({ ready: true })),
+    });
+    const its = [...doc.querySelectorAll('.week .v-latest .card')].map((c) => [c.querySelector('h2')!.textContent, c.querySelector('.about')!.textContent,
+      ...[...c.querySelectorAll('.late')].map((r) => `${r.querySelector('.on')!.firstChild!.textContent!.trim()} | ${r.querySelector('.was')?.textContent ?? 'once'}`)]);
+    expect(its).toEqual([
+      ['25 Dec, so far', '3 crafts', 'Item level 82+ · 10 to 100 ex, under 1 s · 10 to 100 ex, Only “at least” or “at most”, under 1 s | 2 times',
+        'Item level 82+ · 10 to 100 ex, under 1 s · Tablets | once'],
+      ['24 Dec', '1 craft', 'Item level 82+ · Stopped before an answer, over 2 min | once'],
+    ]);
+    const link = doc.querySelector('.week .v-latest a')!;
+    expect(link.getAttribute('aria-label')).toBe('Open Wands, increased Cast Speed (T1)');
+    expect(decodeWorkspace(new URL(link.getAttribute('href')!).searchParams.get('s')!, data)!.workspace.lab)
+      .toMatchObject({ baseId: 'Wands', level: 82, targets: [{ modId: 'Wands/IncreasedCastSpeed', tierDisplay: 1 }] });
+  });
+
   // Anybody can post to `/api/craft`, so the totals are not trusted: nothing in them may run, and nothing leaves.
   it('runs nothing and asks nothing of the network, whatever the totals hold', () => {
     const evil = '<img src=x onerror=alert(1)>';
@@ -122,7 +141,11 @@ describe('the craft counts page', () => {
     } }, today, readAt: 'now', beta: true });
     expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'");
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    expect(doc.querySelectorAll('script, img, iframe, link, a, form')).toHaveLength(0);
+    expect(doc.querySelectorAll('script, img, iframe, link, form')).toHaveLength(0);
+    // Its only links are the site's own share links, for somebody to press.
+    const links = [...doc.querySelectorAll('a')].map((l) => l.getAttribute('href'));
+    expect(links.length).toBeGreaterThan(0);
+    for (const l of links) expect(l).toMatch(/^https:\/\/poe2htc\.com\/\?s=[A-Za-z0-9_-]+$/);
     expect(doc.body.textContent).toContain(evil); // said as text
   });
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COSTS, fieldsOf, OUTCOMES, TIMES, type CraftNote } from '../../api/craft';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
-import { countsPage, datesBetween, topOf } from './craftCountsPage';
+import { topOf } from './craftCountsCharts';
+import { countsPage, datesBetween, kindOf } from './craftCountsPage';
 import { addDays, type DayTotals } from './craftCountsReport';
 
 const data = loadShippedPatch(SHIPPED_PATCH_DIR);
@@ -18,30 +19,46 @@ const show = (days: Record<string, DayTotals>): Document =>
   new DOMParser().parseFromString(countsPage(data, { days, today, readAt: 'now', beta: false }), 'text/html');
 const tiles = (doc: Document, range: string): string[] => [...doc.querySelectorAll(`.${range} .tile strong`)].map((e) => e.textContent ?? '');
 
+const cards = (doc: Document, range: string, view: string, title: string): Element =>
+  [...doc.querySelectorAll(`.${range} .${view} .card`)].find((c) => c.querySelector('h2')?.textContent === title)!;
+/** The rows of a card: name, figure, share. */
+const rows = (card: Element): string[][] => [...card.querySelectorAll('.row')].map((r) => ['.name', '.n', '.pc'].map((k) => r.querySelector(k)?.textContent ?? ''));
+const ring = [...data.mods.values()].filter((m) => m.id.startsWith('Rings/') && m.source === 'normal').slice(0, 2).map((m) => m.id);
+
 describe('the craft counts page', () => {
   it('counts each range by itself, today in all of them', () => {
     const doc = show({ '2026-10-01': day(note()), '2026-12-10': day(note()), '2026-12-19': day(note()), '2026-12-18': day(note()), [today]: day(note({ outcome: 'ranout' }), note({ ready: true })) });
-    expect(tiles(doc, 'today')).toEqual(['1', '0%', '1']);
-    expect(tiles(doc, 'week')).toEqual(['2', '50%', '1']); // the 19th is the seventh day back, the 18th the eighth
-    expect(tiles(doc, 'month')).toEqual(['4', '75%', '1']);
-    expect(tiles(doc, 'all')).toEqual(['5', '80%', '1']);
+    const three = (range: string): string[] => { const t = tiles(doc, range); return [t[0]!, t[1]!, t[5]!]; }; // crafts, exact, ready-made
+    expect(three('today')).toEqual(['1', '0%', '1']);
+    expect(three('week')).toEqual(['2', '50%', '1']); // the 19th is the seventh day back, the 18th the eighth
+    expect(three('month')).toEqual(['4', '75%', '1']);
+    expect(three('all')).toEqual(['5', '80%', '1']);
   });
 
-  it('draws one column a day, the empty ones too, each with its figure in words and in the table', () => {
-    const doc = show({ '2026-12-20': day(note(), note()) });
+  it('compares with the days before only when they were counted from start to end', () => {
+    // The week before the last is the 12th to the 18th.
+    const about = (first: string): string => show({ [first]: day(note()), '2026-12-18': day(note(), note()), [today]: day(note()) }).querySelector('.week .tile small')!.textContent;
+    expect(about('2026-12-12')).toBe('was 3 in the 7 days before');
+    expect(about('2026-12-13')).toBe('built by players');
+    const doc = show({ '2026-12-01': day(note()), '2026-12-18': day(note(), note()), [today]: day(note(), note({ base: 'Rings', slots: [[[ring[0]!, 1]]] })) });
+    const bases = [...cards(doc, 'week', 'v-bases', 'Bases').querySelectorAll('summary .name')].map((e) => e.textContent);
+    expect(bases).toEqual(['Rings new', 'Wands was 2']);
+  });
+
+  it('draws one column a day, the empty ones too, each with its figures in words and in the table', () => {
+    const doc = show({ '2026-12-20': day(note(), note({ outcome: 'bound' }), note({ outcome: 'cancelled' })) });
     const cols = [...doc.querySelectorAll('.week .col')].map((c) => c.getAttribute('aria-label'));
     expect(cols).toHaveLength(7);
-    expect(cols[1]).toBe('20 Dec: 2 crafts');
-    expect(cols[6]).toBe('25 Dec, so far: 0 crafts');
-    expect(doc.querySelectorAll('.week table tr')).toHaveLength(8);
+    expect(cols[1]).toBe('20 Dec: 3 crafts. Exact cost: 1, “At least” or “at most”: 1, No answer: 1');
+    expect(cols[6]).toMatch(/^25 Dec, so far: 0 crafts/);
+    expect(doc.querySelectorAll('.week .v-over table tr')).toHaveLength(8);
     expect(doc.querySelectorAll('.today .col')).toHaveLength(0);
   });
 
   it('says every word the server can send in ours, costs and times lowest first', () => {
     const notes = [...OUTCOMES.map((outcome) => note({ outcome })), ...[...COSTS].reverse().map((cost) => note({ cost })), ...[...TIMES].reverse().map((time) => note({ time }))];
     const doc = show({ [today]: day(...notes) });
-    const list = (title: string): string[] => [...doc.querySelectorAll('.today .card')]
-      .filter((c) => c.querySelector('h2')?.textContent === title).flatMap((c) => [...c.querySelectorAll('.name')].map((e) => e.textContent ?? ''));
+    const list = (title: string): string[] => rows(cards(doc, 'today', 'v-ends', title)).map(([name]) => name!);
     expect(list('How they ended')).toHaveLength(OUTCOMES.length);
     for (const o of OUTCOMES) expect(list('How they ended')).not.toContain(o);
     expect(list('Average cost, in Exalted Orbs')).toEqual(['No cost shown', ...COSTS.slice(1)]);
@@ -49,20 +66,62 @@ describe('the craft counts page', () => {
     expect(list('Without an exact cost').some((n) => n.includes('Stopped before an answer'))).toBe(true);
   });
 
+  it('crosses cost, time, base and size, and puts the worst base first', () => {
+    const bad = { base: 'Rings', slots: [[[ring[0]!, 1]], [[ring[1]!, 1]]], outcome: 'ranout', cost: 'none', time: 'over 2 min' } as const;
+    const doc = show({ [today]: day(...Array.from({ length: 6 }, () => note()), ...Array.from({ length: 5 }, () => note(bad)), note({ base: 'Bows', slots: [[['Bows/Dexterity', 1]]], outcome: 'ranout' })) });
+    const grid = (title: string): (string | null)[][] => [...cards(doc, 'today', 'v-ends', title).querySelectorAll('tr')].map((r) => [...r.children].map((c) => c.textContent));
+    expect(grid('Cost against time')).toEqual([['Average cost', ...TIMES], ['No cost shown', '0', '0', '0', '0', '5'], ['10 to 100', '7', '0', '0', '0', '0']]);
+    expect(grid('Time by number of modifiers').slice(1)).toEqual([['1 modifier', '7', '0', '0', '0', '0'], ['2 modifiers', '0', '0', '0', '0', '5']]);
+    expect(grid('Cost by base').slice(1).map((r) => r[0])).toEqual(['Wands', 'Bows']); // the Rings got no cost
+    // One Bow of one failed: last, for it says nothing yet.
+    expect(rows(cards(doc, 'today', 'v-ends', 'By base, worst first'))).toEqual([['Rings', '0%', 'of 5'], ['Wands', '100%', 'of 6'], ['Bows', '0%', 'of 1']]);
+  });
+
+  it('says how much of the older days the crossed figures miss', () => {
+    const old = Object.fromEntries(Object.entries(day(note(), note())).filter(([f]) => !f.startsWith('run:')));
+    const words = (days: Record<string, DayTotals>): string => show(days).querySelector('.week .v-ends')!.textContent;
+    expect(words({ '2026-12-24': old })).toContain('No craft in these days was counted this way');
+    expect(words({ '2026-12-24': old, [today]: day(note()) })).toContain('1 of 3 crafts');
+    expect(words({ [today]: day(note()) })).not.toMatch(/ of 1 crafts/);
+  });
+
+  it('keeps ready-made crafts to their own list, even with nothing else counted', () => {
+    const doc = show({ [today]: day(note({ ready: true }), note({ ready: true, outcome: 'ranout' })) });
+    expect(rows(cards(doc, 'today', 'v-crafts', 'Ready-made crafts opened'))).toEqual([['increased Cast Speed (T1) Wands · 1 without an exact cost', '2', '100%']]);
+    expect(doc.querySelector('.today .v-over')!.textContent).toContain('No craft yet');
+  });
+
   // Anybody can post to `/api/craft`, so the totals are not trusted: nothing in them may run, and nothing leaves.
   it('runs nothing and asks nothing of the network, whatever the totals hold', () => {
     const evil = '<img src=x onerror=alert(1)>';
-    const html = countsPage(data, { days: { [today]: { ...day(note()), [`end:${evil}:${evil}`]: 1, [`size:${evil}:${evil}`]: 1, [`mod:${evil}@1`]: 1 } }, today, readAt: 'now', beta: true });
+    const html = countsPage(data, { days: { [today]: {
+      ...day(note()), [`end:${evil}:${evil}`]: 1, 'end:constructor:constructor': 1, [`size:${evil}:${evil}`]: 1, [`mod:${evil}@1`]: 1, [`base:Wands:${evil}`]: 1,
+      [`craft:${evil}:Wands:IncreasedCastSpeed@1`]: 1, [`ready-end:${evil}:${evil}`]: 1, [`run:${evil}:Wands:${evil}:${evil}:${evil}:${evil}`]: 1,
+    } }, today, readAt: 'now', beta: true });
     expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'");
     const doc = new DOMParser().parseFromString(html, 'text/html');
     expect(doc.querySelectorAll('script, img, iframe, link, a, form')).toHaveLength(0);
     expect(doc.body.textContent).toContain(evil); // said as text
   });
 
-  it('with nothing counted yet, says so', () => {
+  it('with nothing counted yet, says so in every view', () => {
     const doc = show({});
-    expect(doc.querySelector('.week')!.textContent).toContain('No craft yet');
+    for (const view of doc.querySelectorAll('.week .view')) expect(view.textContent).toContain('No craft yet');
     expect(doc.body.textContent).not.toMatch(/NaN|undefined|Infinity/);
+  });
+
+  it('writes no broken figure with one craft, or with none that can be named', () => {
+    for (const d of [day(note()), day(note({ outcome: 'impossible', cost: 'none' })), day(note({ base: 'FakeBase', slots: [[['X/Y', 1]]] }))]) {
+      const html = countsPage(data, { days: { [today]: d }, today, readAt: 'now', beta: false });
+      expect(html).not.toMatch(/NaN|undefined|Infinity/);
+    }
+  });
+});
+
+describe('the kind of an item', () => {
+  it('sorts every base, and calls no armour or jewel a weapon', () => {
+    const weapons = [...new Set([...data.bases.values()].map((b) => b.category))].filter((c) => kindOf(c) === 'Weapons').sort();
+    expect(weapons).toEqual(['Bows', 'Crossbows', 'Daggers', 'OneHand_Maces', 'OneHand_Swords', 'Quarterstaves', 'Sceptres', 'Spears', 'Staves', 'TwoHand_Maces', 'TwoHand_Swords', 'Wands']);
   });
 });
 

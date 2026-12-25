@@ -65,7 +65,7 @@ describe('what a note adds to', () => {
   it('adds to the day’s totals, one each', () => {
     expect(fieldsOf(NOTE)).toEqual({
       fixed: ['end:plan:solved', 'size:100 to 1k:1 to 5 s'],
-      open: ['base:Wands:82+', 'mod:Wands/SpellDamage@2', 'mod:Wands/Mana@3', 'craft:solved:Wands:Mana@3+SpellDamage@2'],
+      open: ['base:Wands:82+', 'run:plan:Wands:2:solved:100 to 1k:1 to 5 s', 'mod:Wands/SpellDamage@2', 'mod:Wands/Mana@3', 'craft:solved:Wands:Mana@3+SpellDamage@2'],
     });
   });
 
@@ -145,12 +145,12 @@ describe('POST /api/craft', () => {
     await post(NOTE);
     await post(NOTE);
     const names = (call: number): string[] => sent(call).filter(([c]) => c === 'HINCRBY').map((c) => c[2]!);
-    expect(names(0)).toHaveLength(6);
+    expect(names(0)).toHaveLength(7);
     expect(names(1)).toEqual(fieldsOf(NOTE).fixed);
     size = 1;
     vi.setSystemTime(new Date('2027-03-02T10:00:00Z'));
     await post(NOTE);
-    expect(names(2)).toHaveLength(6);
+    expect(names(2)).toHaveLength(7);
   });
 
   it('reports a store that refuses, whole or one command, without naming its key', async () => {

@@ -101,7 +101,8 @@ export function fieldsOf(n: CraftNote): { readonly fixed: string[]; readonly ope
   const mods = new Set(n.slots.flat().map(([id, t]) => `${p}mod:${id}@${t}`));
   return {
     fixed: [`${p}end:${n.tab}:${n.outcome}`, `${p}size:${n.cost}:${n.time}`],
-    open: [`${p}base:${n.base}:${levelBand(n.level)}`, ...mods, `${p}craft:${n.outcome}:${n.base}:${craft}`],
+    // `run` holds what the note says besides its modifiers, together: which bases are slow, or dear, or fail.
+    open: [`${p}base:${n.base}:${levelBand(n.level)}`, `${p}run:${n.tab}:${n.base}:${n.slots.length}:${n.outcome}:${n.cost}:${n.time}`, ...mods, `${p}craft:${n.outcome}:${n.base}:${craft}`],
   };
 }
 

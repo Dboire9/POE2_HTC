@@ -21,7 +21,7 @@ import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { countsPage, datesBetween } from '../src/lib/craftCountsPage.ts';
-import { keepDays, readKept, reportOf, type DayTotals } from '../src/lib/craftCountsReport.ts';
+import { keepDays, readKept, readTotals, type DayTotals } from '../src/lib/craftCountsReport.ts';
 
 const args = process.argv.slice(2);
 const beta = args.includes('--beta');
@@ -104,7 +104,7 @@ const page = write(`craft-counts-${site}.html`, countsPage(patch, {
   days: { ...full, [today]: byDay[today] ?? {} }, today, beta,
   readAt: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
 }));
-console.log(`${beta ? 'Beta' : 'poe2htc.com'}, today so far: ${reportOf(patch, byDay[today] ?? {}).crafts} crafts. The page: ${page}`);
+console.log(`${beta ? 'Beta' : 'poe2htc.com'}, today so far: ${readTotals(patch, byDay[today] ?? {}).crafts} crafts. The page: ${page}`);
 if (!args.includes('--no-open')) {
   spawn('xdg-open', [page], { detached: true, stdio: 'ignore' }).on('error', () => { console.log('Open it in your browser.'); }).unref();
 }

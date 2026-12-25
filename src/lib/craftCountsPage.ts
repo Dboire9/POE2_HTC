@@ -1,12 +1,19 @@
 // The craft counts as one page to read (`npm run craft-counts`): written to the maintainer's own disk and opened there.
 //
 // NO SCRIPT AND NO REQUEST: the page is plain HTML and CSS, and its policy forbids both, so what it shows cannot leave
-// the machine and a strange name in the totals cannot run. The ranges are radio buttons, the figures under a column
-// show on hover and on Tab, and every chart has its figures in words beside it or in a table.
+// the machine and a strange name in the totals cannot run. The days and the views are radio buttons, the figures under
+// a column show on hover and on Tab, and every chart has its figures in words beside it or in a table.
+//
+// Every range is drawn whole for each view, so the figures of one page always agree. What they are is worked out in
+// `craftCountsStats.ts`; the pieces they are drawn with are in `craftCountsCharts.ts`.
 
 import { COSTS, OUTCOMES, TIMES } from '../../api/craft.ts';
 import type { PatchData } from '../../packages/engine/src/types.ts';
-import { addDays, reportOf, type CraftReport, type DayTotals, type Row } from './craftCountsReport.ts';
+import { barRow, bars, card, columns, CSS, esc, grid, legend, num, picks, plural, share, splits, tile, type Bar } from './craftCountsCharts.ts';
+import { addDays, baseWords, readTotals, type Craft, type DayTotals, type Totals } from './craftCountsReport.ts';
+import {
+  countOf, craftKey, craftWords, ENOUGH, findingsOf, groupBy, modsOf, pairsOf, sizeWords, SLOW, splitOf, sumOf, tally, type Tally,
+} from './craftCountsStats.ts';
 
 export type Days = Readonly<Record<string, DayTotals>>;
 
@@ -16,16 +23,20 @@ const OUTCOME_WORDS: Readonly<Record<string, string>> = {
   impossible: 'Can’t be made', failed: 'An error', cancelled: 'Cancelled by the player',
 };
 const COST_WORDS: Readonly<Record<string, string>> = { none: 'No cost shown' };
+const said = (words: Readonly<Record<string, string>>, key: string): string => (Object.prototype.hasOwnProperty.call(words, key) ? words[key]! : key);
 
-const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const num = (n: number): string => n.toLocaleString('en');
-const plural = (n: number, one: string): string => `${num(n)} ${one}${n === 1 ? '' : 's'}`;
-const share = (n: number, of: number): string => {
-  const p = of === 0 ? 0 : (100 * n) / of;
-  return p > 0 && p < 1 ? 'under 1%' : `${Math.round(p)}%`;
-};
+/** What a base is, for the widest view of what players make. */
+const KINDS: readonly (readonly [string, readonly string[]])[] = [
+  ['Jewellery', ['Amulets', 'Belts', 'Rings']],
+  ['Armour', ['Body_Armours', 'Boots', 'Gloves', 'Helmets']],
+  ['Off-hand', ['Bucklers', 'Crest_Shields', 'Foci', 'Quivers', 'Targes', 'Tower_Shields']],
+  ['Tablets', ['Tablets']],
+];
+export const kindOf = (category: string): string => KINDS.find(([, all]) => all.includes(category))?.[0] ?? 'Weapons';
+
 /** "25 Dec", read as the UTC day it is. */
 const dayWords = (d: string): string => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const back = (from: string, n: number): string => new Date(Date.parse(from) - n * 86_400_000).toISOString().slice(0, 10);
 
 /** The dates from `first` to `last`, both in. */
 export function datesBetween(first: string, last: string): string[] {
@@ -34,94 +45,193 @@ export function datesBetween(first: string, last: string): string[] {
   return out;
 }
 
-const row = (r: Row, most: number, of: number): string => `<li class="row"><span class="name">${esc(r.name)}${
-  r.on === undefined ? '' : ` <span class="on">${esc(r.on)}</span>`}</span><span class="bar"><i style="width:${
-  (100 * r.count / most).toFixed(1)}%"></i></span><span class="n">${num(r.count)}</span><span class="pc">${share(r.count, of)}</span></li>`;
-
-/** A list of bars, its first `first` open and the rest one click away. */
-function bars(title: string, rows: readonly Row[], of: number, first: number, about = ''): string {
-  if (rows.length === 0) return '';
-  const most = Math.max(...rows.map((r) => r.count));
-  const list = (part: readonly Row[]): string => `<ol>${part.map((r) => row(r, most, of)).join('')}</ol>`;
-  const rest = rows.slice(first);
-  return `<section class="card"><h2>${esc(title)}</h2>${about === '' ? '' : `<p class="about">${esc(about)}</p>`}${list(rows.slice(0, first))}${
-    rest.length === 0 ? '' : `<details><summary>${num(rest.length)} more</summary>${list(rest)}</details>`}</section>`;
+interface Range {
+  readonly data: PatchData;
+  readonly now: Totals;
+  readonly ready: Totals;
+  /** The days before, of the same length: null when counting had not started by then. */
+  readonly before: Totals | null;
+  readonly beforeWords: string;
+  /** Ready-made crafts opened in those days. */
+  readonly readyBefore: number;
+  /** Each day of the range by itself. */
+  readonly byDay: readonly { readonly day: string; readonly totals: Totals }[];
+  readonly today: string;
 }
 
-/** Rows named by the server's words, said in ours; in the server's order where that order means something. */
-const said = (rows: readonly Row[], words: Readonly<Record<string, string>>, order?: readonly string[]): Row[] => {
-  const named = order === undefined ? rows : order.flatMap((o) => rows.filter((r) => r.name === o));
-  return named.map((r) => ({ ...r, name: words[r.name] ?? r.name }));
+const barsOf = (t: Tally, was?: Tally, nameOf = (key: string): string => key, onOf = (_key: string): string | undefined => undefined): Bar[] => {
+  const had = was && new Map(was);
+  return t.map(([key, count]) => ({ name: nameOf(key), on: onOf(key), count, was: had && (had.get(key) ?? 0) }));
 };
+/** Every name in its own order, the ones nobody chose too. */
+const inOrder = (names: readonly string[], t: Tally): Bar[] => {
+  const counts = new Map(t);
+  return [...names, ...[...counts.keys()].filter((k) => !names.includes(k))].map((name) => ({ name, count: counts.get(name) ?? 0 }));
+};
+const outcomeBars = (rows: Iterable<{ readonly outcome: string; readonly count: number }>): Bar[] =>
+  inOrder(OUTCOMES, tally(rows, (r) => [r.outcome])).map((b) => ({ ...b, name: said(OUTCOME_WORDS, b.name) }));
 
-/** The top of the axis: the next 1, 2 or 5 of its power of ten, and even, so that its half is whole. */
-export function topOf(most: number): number {
-  const ten = 10 ** Math.floor(Math.log10(Math.max(1, most)));
-  const top = [1, 2, 5, 10].map((k) => k * ten).find((t) => t >= most)!;
-  return top % 2 === 0 ? top : top === 1 ? 2 : top + ten;
-}
+const craftBars = (t: Tally, was?: Tally): Bar[] => barsOf(t, was, (key) => key.slice(key.indexOf('\n') + 1), (key) => baseWords(key.slice(0, key.indexOf('\n'))));
 
-function perDay(days: readonly { readonly day: string; readonly to: string; readonly crafts: number }[], today: string): string {
-  if (days.length < 2) return '';
-  const top = topOf(Math.max(...days.map((d) => d.crafts)));
-  const weekly = days.some((d) => d.day !== d.to);
-  const name = (d: { day: string; to: string }): string =>
-    `${dayWords(d.day)}${d.to === d.day ? '' : ` to ${dayWords(d.to)}`}${d.to === today ? ', so far' : ''}`;
-  const every = Math.ceil(days.length / 8);
-  return `<section class="card"><h2>Crafts per ${weekly ? 'week' : 'day'}</h2><div class="plot"><div class="axis"><span>${num(top)}</span><span>${
-    num(top / 2)}</span><span>0</span></div><div class="cols">${days.map((d, i) => `<div class="col" tabindex="0" aria-label="${
-    esc(name(d))}: ${plural(d.crafts, 'craft')}"><i style="height:${(100 * d.crafts / top).toFixed(1)}%"></i><b class="tip${
-    i > days.length * 0.7 ? ' left' : ''}">${esc(name(d))}<br>${plural(d.crafts, 'craft')}</b></div>`).join('')}</div><div class="days">${
-    days.map((d, i) => `<span${i % (2 * every) === 0 ? '' : ' class="odd"'}>${i % every === 0 ? `<b>${esc(dayWords(d.day))}</b>` : ''}</span>`).join('')}</div></div><details><summary>As a table</summary><table><tr><th>${
-    weekly ? 'Week' : 'Day'}</th><th>Crafts</th></tr>${days.map((d) => `<tr><td>${esc(name(d))}</td><td>${num(d.crafts)}</td></tr>`).join('')}</table></details></section>`;
-}
+// ---- The views -------------------------------------------------------------------------------------------------------
 
-function range(r: CraftReport, columns: string): string {
-  const exact = r.outcomes.find((o) => o.name === 'solved')?.count ?? 0;
-  const tile = (value: string, label: string, about: string): string => `<div class="card tile"><strong>${value}</strong><span>${label}</span><small>${about}</small></div>`;
-  const left = r.unknown === 0 ? '' : `<p class="foot">${plural(r.unknown, 'count')} left out: a base or a modifier that is not in the game data.</p>`;
-  const tiles = `<div class="tiles">${tile(num(r.crafts), r.crafts === 1 ? 'craft' : 'crafts', 'built by players')}${
-    tile(r.crafts === 0 ? '–' : share(exact, r.crafts), 'got an exact cost', `${num(exact)} of ${num(r.crafts)}`)}${
-    tile(num(r.ready), 'ready-made', 'examples opened, in no list below')}</div>`;
-  if (r.crafts === 0) return `${tiles}<section class="card empty"><h2>No craft yet</h2><p>None was counted in these days.</p></section>${left}`;
-  const trouble = r.trouble.map((t) => {
-    const cut = t.name.indexOf(': ');
-    return { ...t, on: `${t.on ?? ''} · ${OUTCOME_WORDS[t.name.slice(0, cut)] ?? t.name.slice(0, cut)}`, name: t.name.slice(cut + 2) };
+function overview({ data, now, ready, before, beforeWords, readyBefore, byDay, today }: Range): string {
+  const split = splitOf(now.ends);
+  const was = (words: string | null): string => (words === null ? '' : ` · was ${words}`);
+  const quick = countOf(now.sizes.filter((s) => !SLOW.has(s.time)));
+  const old = before && before.crafts > 0 ? before : null;
+  const oldSplit = old && splitOf(old.ends);
+  const different = tally(now.wanted, (c) => [craftKey(c)]).length;
+  const tiles = `<div class="tiles">${tile(num(now.crafts), now.crafts === 1 ? 'craft' : 'crafts', before === null ? 'built by players' : `was ${num(before.crafts)} in ${beforeWords}`)}${
+    tile(share(split.exact, now.crafts), 'got an exact cost', `${num(split.exact)} of ${num(now.crafts)}${was(old && oldSplit && share(oldSplit.exact, old.crafts))}`)}${
+    tile(share(split.none, now.crafts), 'got no answer', `${num(split.none)} of ${num(now.crafts)}${was(old && oldSplit && share(oldSplit.none, old.crafts))}`)}${
+    tile(share(quick, countOf(now.sizes)), 'took under 5 seconds', `${num(quick)} of ${num(countOf(now.sizes))}${
+      was(old && share(countOf(old.sizes.filter((s) => !SLOW.has(s.time))), countOf(old.sizes)))}`)}${
+    tile(num(different), different === 1 ? 'different craft' : 'different crafts', `on ${plural(tally(now.bases, (b) => [b.base]).length, 'base')} of ${data.bases.size}`)}${
+    tile(num(ready.crafts), 'ready-made opened', `counted apart${was(before && num(readyBefore))}`)}</div>`;
+
+  const found = findingsOf(now, ready, before, beforeWords);
+  const few = now.crafts < ENOUGH ? `<p class="about">${plural(now.crafts, 'craft')} so far. Under ${ENOUGH}, one or two players move every share here, so read the lists as examples.</p>` : '';
+  const stands = card('What stands out', few + (found.length === 0 ? '' : `<ul class="found">${found.map((f) => `<li><span class="tag${f.fix ? ' fix">To look at' : '">To know'}</span><div><b>${
+    esc(f.text)}</b><small>${esc(f.why)}</small></div></li>`).join('')}</ul>`));
+
+  const size = byDay.length > 92 ? 7 : 1;
+  const cols = Array.from({ length: Math.ceil(byDay.length / size) }, (_, i) => byDay.slice(i * size, (i + 1) * size)).map((g) => {
+    const [first, last] = [g[0]!.day, g[g.length - 1]!.day];
+    return {
+      name: `${dayWords(first)}${last === first ? '' : ` to ${dayWords(last)}`}${last === today ? ', so far' : ''}`,
+      short: dayWords(first), split: splitOf(g.flatMap((d) => d.totals.ends)),
+    };
   });
-  return `${tiles}${columns}<div class="two">${bars('Bases', r.bases, r.crafts, 10)}${bars('Modifiers', r.mods, r.crafts, 10, 'The share of crafts that ask for each')
-  }</div>${bars('Crafts', r.combinations, r.crafts, 10)}${bars('Without an exact cost', trouble, r.crafts, 10, 'What to improve first')
-  }<div class="two">${bars('How they ended', said(r.outcomes, OUTCOME_WORDS, OUTCOMES), r.crafts, 9)}${
-    bars('Average cost, in Exalted Orbs', said(r.costs, COST_WORDS, COSTS), r.crafts, 9)}${
-    bars('Time to an answer', said(r.times, {}, TIMES), r.crafts, 9)}${bars('Tab', said(r.tabs, TAB_WORDS), r.crafts, 9)}</div>${left}`;
+  const perDay = cols.length < 2 ? '' : card(size === 7 ? 'Crafts per week' : 'Crafts per day', columns(cols, size === 7 ? 'Week' : 'Day'));
+
+  const full = byDay.filter((d) => d.day < today);
+  const weekdays = full.length < 14 ? [] : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((name, i) => {
+    const its = full.filter((d) => (new Date(`${d.day}T00:00:00Z`).getUTCDay() + 6) % 7 === i);
+    return { name, on: `${plural(its.length, 'day')}`, count: Math.round(countOf(its.map((d) => ({ count: d.totals.crafts }))) / its.length) };
+  });
+  const kinds = barsOf(tally(now.bases, (b) => [kindOf(data.bases.get(b.base)!.category)]), before ? tally(before.bases, (b) => [kindOf(data.bases.get(b.base)!.category)]) : undefined);
+  const bases = tally(now.bases, (b) => [baseWords(b.base)]);
+  const mods = tally(now.wanted, (c) => modsOf(c).map((m) => m.words));
+  return `${tiles}${stands}${perDay}<div class="two"><div>${card('Top bases', bars(barsOf(bases.slice(0, 5)), countOf(now.bases)))}${
+    card('Kind of item', bars(kinds, countOf(now.bases)))}</div><div>${card('Top modifiers', bars(barsOf(mods.slice(0, 5)), countOf(now.wanted)))}${
+    card('Tab', bars(barsOf(tally(now.ends, (e) => [said(TAB_WORDS, e.tab)]), before ? tally(before.ends, (e) => [said(TAB_WORDS, e.tab)]) : undefined), now.crafts))}</div></div>${
+    weekdays.length === 0 ? '' : card('Crafts by day of the week', bars(weekdays, countOf(weekdays)), 'The average of its full days, UTC')}`;
 }
 
-const CSS = `
-:root{color-scheme:dark;--bg:#16181d;--card:#1f2228;--line:#4b505c;--grid:#33373f;--ink:#f0f1f5;--soft:#bcc1cd;--gold:#e9c26d;--on-gold:#291c07;--mark:#4f9fd6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:1160px;overflow-x:clip;margin:0 auto;padding:28px 20px 60px}header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:18px}
-h1{font-size:28px;line-height:1.2;margin:0}header p{margin:0;color:var(--soft);font-size:14px}h2{font-size:17px;margin:0 0 10px}
-.chip{border:1px solid var(--line);border-radius:99px;padding:1px 10px;font-size:14px;color:var(--soft)}
-.pick{position:absolute;opacity:0;pointer-events:none}.picks{display:inline-flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:18px}
-.picks label{padding:7px 16px;border-radius:7px;cursor:pointer;color:var(--soft)}.picks label:hover{color:var(--ink)}
-.range{display:none}.card{background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:18px 20px;margin-bottom:16px;min-width:0}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tile strong{display:block;font-size:36px;line-height:1.15;font-weight:650}
-.tile span{display:block}.tile small,.about,.on,.pc,.foot{color:var(--soft);font-size:14px}.about{margin:-6px 0 10px}.empty p{margin:0;color:var(--soft)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
-ol{list-style:none;margin:0;padding:0}.row{display:grid;grid-template-columns:1fr auto 5.2em;gap:2px 10px;padding:7px 6px;margin:0 -6px;border-radius:7px}
-.row:hover{background:#292d35}.name{grid-column:1/2;overflow-wrap:anywhere}.on{white-space:normal}.n{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
-.pc{grid-column:3;grid-row:1;text-align:right;font-variant-numeric:tabular-nums;line-height:24px}.bar{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--grid)}
-.bar i{display:block;height:100%;min-width:3px;background:var(--mark);border-radius:0 4px 4px 0}
-summary{cursor:pointer;color:var(--soft);font-size:14px;padding:8px 0 2px}summary:hover{color:var(--ink)}
-.plot{display:grid;grid-template-columns:auto 1fr;gap:0 10px}.axis{display:flex;flex-direction:column;justify-content:space-between;height:180px;margin:-9px 0;padding:0;color:var(--soft);font-size:14px;text-align:right;height:198px;font-variant-numeric:tabular-nums}
-.cols{display:flex;height:180px;border-bottom:1px solid var(--line);background:linear-gradient(var(--grid),var(--grid)) 0 0/100% 1px no-repeat,linear-gradient(var(--grid),var(--grid)) 0 50%/100% 1px no-repeat}
-.col{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;min-width:0}.col i{display:block;width:100%;max-width:24px;background:var(--mark);border-radius:4px 4px 0 0}
-.col:hover,.col:focus{background:#ffffff10;outline:none}.col:focus-visible{outline:2px solid var(--gold)}
-.tip{display:none;position:absolute;z-index:2;top:0;left:100%;white-space:nowrap;background:#292d35;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-weight:400;font-size:14px;pointer-events:none}.tip.left{left:auto;right:100%}
-.col:hover .tip,.col:focus .tip{display:block}.days{grid-column:2;display:flex;color:var(--soft);font-size:14px;height:24px}.days span{flex:1;min-width:0;display:flex;justify-content:center;white-space:nowrap}.days b{font-weight:400}
-table{border-collapse:collapse;font-size:14px;margin-top:6px}td,th{text-align:left;padding:3px 24px 3px 0}td:last-child,th:last-child{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
-label:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:7px}
-@media(max-width:760px){.days .odd b{display:none}.card{padding:14px}.picks label{padding:7px 11px}.row{grid-template-columns:1fr auto 4.6em}.two{grid-template-columns:1fr}.tiles{gap:8px}.tile{padding:12px 10px}.tile strong{font-size:26px}.tile span{font-size:14px}main{padding:18px 12px 40px}}
-`;
+function baseView({ data, now, before }: Range): string {
+  const all = countOf(now.bases);
+  const crafts = groupBy(now.wanted, (c) => c.base);
+  const runs = groupBy(now.runs, (r) => r.base);
+  const had = before && new Map(tally(before.bases, (b) => [b.base]));
+  const asked = tally(now.bases, (b) => [b.base]);
+  const most = asked[0]?.[1] ?? 0;
+  const rows = asked.map(([id, count]) => {
+    const its = crafts.get(id) ?? [];
+    const n = countOf(its);
+    const ran = runs.get(id) ?? [];
+    const part = (title: string, html: string): string => (html === '' ? '' : `<div><h3>${title}</h3>${html}</div>`);
+    const priced = ran.filter((r) => r.cost !== 'none');
+    return `<details class="base"><summary>${
+      barRow({ name: baseWords(id), count, was: had ? had.get(id) ?? 0 : undefined }, most, all)}</summary><div class="inside">${
+      part('Modifiers wanted', bars(barsOf(tally(its, (c) => modsOf(c).map((m) => m.label))), n, 8))}${
+      part('Crafts', bars(barsOf(tally(its, (c) => [craftWords(c)])), n, 5))}${
+      part('How they ended', bars(outcomeBars(its).filter((b) => b.count > 0), n))}${
+      part('Item level', bars(barsOf(tally(now.bases.filter((b) => b.base === id), (b) => [b.band])), count))}${
+      part('Average cost, in Exalted Orbs', bars(inOrder(COSTS.slice(1), tally(priced, (r) => [r.cost])).filter((b) => b.count > 0), countOf(priced)))}${
+      part('Time to an answer', bars(inOrder(TIMES, tally(ran, (r) => [r.time])).filter((b) => b.count > 0), countOf(ran)))}</div></details>`;
+  });
+  const never = [...data.bases.keys()].filter((id) => !asked.some(([a]) => a === id)).map(baseWords).sort();
+  const bands = inOrder(['82+', '75-81', '65-74', 'under 65'], tally(now.bases, (b) => [b.band]));
+  return `${card('Bases', rows.join(''), 'Open one for its modifiers, its crafts and how they ended')}<div class="two">${
+    card('Item level', bars(bands, all))}${
+    never.length === 0 ? '' : card(`Nobody asked for ${plural(never.length, 'base')}`, `<details><summary>Which</summary><p class="names">${esc(never.join('; '))}</p></details>`)}</div>`;
+}
+
+function modView({ now, before }: Range): string {
+  const n = countOf(now.wanted);
+  const words = (c: Craft): string[] => modsOf(c).map((m) => m.words);
+  const on = groupBy(now.wanted.flatMap((c) => modsOf(c).map((m) => ({ words: m.words, base: c.base }))), (m) => m.words);
+  const basesOf = (key: string): string => {
+    const names = [...new Set((on.get(key) ?? []).map((m) => baseWords(m.base)))];
+    return names.length > 2 ? `${names.length} bases` : names.join('; ');
+  };
+  const onBase = (c: Craft): string[] => modsOf(c).map((m) => `${c.base}\n${m.label}`);
+  const each = now.wanted.flatMap((c) => modsOf(c).map((m) => ({ m, count: c.count })));
+  const sizes = tally(now.wanted, (c) => [sizeWords(c.slots.length)]);
+  const either = countOf(now.wanted.filter((c) => c.slots.some((s) => s.length > 1)));
+  return `<div class="two"><div>${card('Modifiers, every base together', bars(barsOf(tally(now.wanted, words), before ? tally(before.wanted, words) : undefined, undefined, basesOf), n, 15), 'The share of crafts that ask for each, at any tier')}${
+    card('Wanted together', bars(barsOf(tally(now.wanted, pairsOf)), n), 'Two modifiers on the same item')}</div><div>${
+    card('Modifiers, base by base', bars(craftBars(tally(now.wanted, onBase), before ? tally(before.wanted, onBase) : undefined), n, 15), 'With the tier asked for')}${
+    card('Modifiers per craft', bars([...sizes].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, count })), n),
+      `${num(either)} of ${num(n)} accept one modifier or another in a place`)}${
+    card('Tier asked for', bars([...tally(each, (e) => [`T${e.m.tier}`])].sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })).map(([name, count]) => ({ name, count })), countOf(each), 6), 'T1 is the best')}${
+    card('Where the modifiers come from', bars(barsOf(tally(each, (e) => [e.m.from])), countOf(each)))}</div></div>`;
+}
+
+function resultView({ now }: Range): string {
+  const splitRows = (groups: Map<string, readonly { readonly outcome: string; readonly count: number }[]>): { name: string; split: ReturnType<typeof splitOf> }[] =>
+    [...groups].map(([name, g]) => ({ name, split: splitOf(g) }));
+  const bySize = splitRows(groupBy(now.wanted, (c) => sizeWords(c.slots.length))).sort((a, b) => a.name.localeCompare(b.name));
+  const byTab = splitRows(groupBy(now.ends, (e) => said(TAB_WORDS, e.tab)));
+  // Worst first, but a base with a handful of crafts would top the list by chance: those come after.
+  const some = (s: { split: ReturnType<typeof splitOf> }): number => (sumOf(s.split) >= 5 ? 0 : 1);
+  const lost = (s: { split: ReturnType<typeof splitOf> }): number => 1 - s.split.exact / sumOf(s.split);
+  const byBase = splitRows(groupBy(now.wanted, (c) => baseWords(c.base))).sort((a, b) => some(a) - some(b) || lost(b) - lost(a) || sumOf(b.split) - sumOf(a.split));
+  const enough = byBase.filter((b) => some(b) === 0).length;
+  const costs = COSTS.filter((c) => c !== 'none');
+  const costTime = COSTS.map((cost) => ({ name: said(COST_WORDS, cost), cells: TIMES.map((time) => countOf(now.sizes.filter((s) => s.cost === cost && s.time === time))) })).filter((r) => r.cells.some((c) => c > 0));
+  const byRun = (what: 'cost' | 'time', names: readonly string[], keyOf: (r: Totals['runs'][number]) => string, most: number): { name: string; cells: number[] }[] =>
+    tally(now.runs, (r) => [keyOf(r)]).slice(0, most).map(([name]) => {
+      const its = now.runs.filter((r) => keyOf(r) === name);
+      return { name, cells: names.map((n) => countOf(its.filter((r) => r[what] === n))) };
+    }).filter((r) => r.cells.some((c) => c > 0));
+  const byName = (rows: { name: string; cells: number[] }[]): { name: string; cells: number[] }[] => rows.sort((a, b) => a.name.localeCompare(b.name));
+  const size = (r: Totals['runs'][number]): string => sizeWords(r.size);
+  const base = (r: Totals['runs'][number]): string => baseWords(r.base);
+  const ran = countOf(now.runs);
+  const about = ran < now.crafts ? `${num(ran)} of ${num(now.crafts)} crafts: this is counted since a later version of the site` : 'A stronger blue is more, row by row';
+  const runs = ran === 0 ? card('Cost and time, by base and by number of modifiers', '<p class="names">No craft in these days was counted this way: it needs the version of the site from after 25 December 2026.</p>')
+    : `${card('Cost by base', grid('In Exalted Orbs', costs, byRun('cost', costs, base, 15), true), about)}${
+      card('Cost by number of modifiers', grid('In Exalted Orbs', costs, byName(byRun('cost', costs, size, 8)), true), about)}${
+      card('Time by number of modifiers', grid('Time to an answer', TIMES, byName(byRun('time', TIMES, size, 8)), true), about)}${
+      card('Time by base', grid('Time to an answer', TIMES, byRun('time', TIMES, base, 15), true), about)}`;
+  const trouble = now.wanted.filter((c) => c.outcome !== 'solved');
+  const bad = barsOf(tally(trouble, (c) => [`${c.outcome}\n${craftKey(c)}`]), undefined, (k) => k.split('\n')[2]!,
+    (k) => `${baseWords(k.split('\n')[1]!)} · ${said(OUTCOME_WORDS, k.split('\n')[0]!)}`);
+  return `<div class="two"><div>${card('How they ended', bars(outcomeBars(now.ends), now.crafts))}${
+    card('By tab', legend() + splits(byTab), 'The share with an exact cost')}</div><div>${
+    card('By number of modifiers', legend() + splits(bySize), 'The share with an exact cost')}</div></div>${
+    card('By base, worst first', byBase.length === 0 ? '' : legend() + splits(byBase, Math.min(12, Math.max(enough, 5))), `The share with an exact cost, ${share(splitOf(now.ends).exact, now.crafts)} over all. Bases with under 5 crafts come last`)}<div class="two">${
+    card('Average cost, in Exalted Orbs', bars(inOrder(COSTS, tally(now.sizes, (s) => [s.cost])).map((b) => ({ ...b, name: said(COST_WORDS, b.name) })), countOf(now.sizes)))}${
+    card('Time to an answer', bars(inOrder(TIMES, tally(now.sizes, (s) => [s.time])), countOf(now.sizes)))}</div>${
+    card('Cost against time', grid('Average cost', TIMES, costTime, false), 'A stronger blue is more crafts')}${runs}${
+    card('Without an exact cost', bars(bad, now.crafts), 'What to improve first')}`;
+}
+
+function craftView({ now, ready, byDay }: Range): string {
+  const key = (c: Craft): string[] => [craftKey(c)];
+  const all = tally(now.wanted, key);
+  const daysOf = new Map<string, number>();
+  for (const d of byDay) for (const k of new Set(d.totals.wanted.map(craftKey))) daysOf.set(k, (daysOf.get(k) ?? 0) + 1);
+  const again = [...daysOf].filter(([, n]) => n > 1).sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+  const once = all.filter(([, n]) => n === 1).length;
+  const missed = new Map([...groupBy(ready.wanted, craftKey)].map(([k, its]) => [k, countOf(its.filter((c) => c.outcome !== 'solved'))]));
+  const opened = tally(ready.wanted, key).map(([k, count]) => {
+    const [b] = craftBars([[k, count]]);
+    return { ...b!, on: `${b!.on}${missed.get(k) ? ` · ${num(missed.get(k)!)} without an exact cost` : ''}` };
+  });
+  return `${card('Most wanted crafts', bars(craftBars(all), countOf(now.wanted), 15), `${num(once)} of ${num(all.length)} were asked for once`)}${
+    again.length === 0 ? '' : card('Asked for on several days', bars(craftBars(again), byDay.length), 'The number of days, and its share of the days shown')}${
+    ready.crafts === 0 ? '' : card('Ready-made crafts opened', bars(opened, countOf(ready.wanted), 15), 'What the site offers. In no other list')}`;
+}
+
+const VIEWS = [
+  { id: 'v-over', label: 'Overview', draw: overview }, { id: 'v-bases', label: 'Bases', draw: baseView }, { id: 'v-mods', label: 'Modifiers', draw: modView },
+  { id: 'v-ends', label: 'Results', draw: resultView }, { id: 'v-crafts', label: 'Crafts', draw: craftView },
+] as const;
+
+// ---- The page --------------------------------------------------------------------------------------------------------
 
 export interface CountsPage {
   readonly days: Days;
@@ -133,29 +243,44 @@ export interface CountsPage {
 
 export function countsPage(data: PatchData, { days, today, readAt, beta }: CountsPage): string {
   const some = Object.keys(days).filter((d) => Object.keys(days[d]!).length > 0).sort();
-  const first = some[0] ?? today;
-  const back = (n: number): string => new Date(Date.parse(today) - (n - 1) * 86_400_000).toISOString().slice(0, 10);
+  const first = some[0] !== undefined && some[0] < today ? some[0] : today;
+  const each = new Map(datesBetween(first, today).map((d) => [d, readTotals(data, days[d] ?? {})]));
+  const none = readTotals(data, {});
+  const added = (dates: readonly string[], ready = false): Totals => readTotals(data, addDays(dates.map((d) => days[d] ?? {})), ready);
   const ranges = [
-    { id: 'today', label: 'Today', from: today }, { id: 'week', label: '7 days', from: back(7) },
-    { id: 'month', label: '30 days', from: back(30) }, { id: 'all', label: 'All', from: first < today ? first : today },
+    { id: 'today', label: 'Today', length: 1, beforeWords: 'all of yesterday' }, { id: 'week', label: '7 days', length: 7, beforeWords: 'the 7 days before' },
+    { id: 'month', label: '30 days', length: 30, beforeWords: 'the 30 days before' }, { id: 'all', label: 'All', length: 0, beforeWords: '' },
   ].map((r) => {
-    const dates = datesBetween(r.from, today);
-    const size = dates.length > 92 ? 7 : 1;
-    const columns = Array.from({ length: Math.ceil(dates.length / size) }, (_, i) => dates.slice(i * size, (i + 1) * size)).map((g) => ({
-      day: g[0]!, to: g[g.length - 1]!, crafts: reportOf(data, addDays(g.map((d) => days[d] ?? {}))).crafts,
-    }));
-    return { ...r, html: range(reportOf(data, addDays(dates.map((d) => days[d] ?? {}))), perDay(columns, today)) };
+    const from = r.length === 0 ? first : back(today, r.length - 1);
+    const dates = datesBetween(from, today);
+    const start = back(from, r.length);
+    const old = r.length > 0 && start >= first ? datesBetween(start, back(from, 1)) : null;
+    const before = old && added(old);
+    const range: Range = {
+      data, now: added(dates), ready: added(dates, true), before, beforeWords: r.beforeWords, readyBefore: old ? added(old, true).crafts : 0, today,
+      byDay: dates.map((day) => ({ day, totals: each.get(day) ?? none })),
+    };
+    const { now, ready } = range;
+    const left = now.unknown === 0 ? '' : `<p class="foot">${plural(now.unknown, 'craft')} left out of the lists: a base or a modifier that is not in the game data.</p>`;
+    const nothing = `<div class="tiles">${tile('0', 'crafts', 'built by players')}${tile(num(ready.crafts), 'ready-made opened', 'counted apart')}</div><section class="card empty"><h2>No craft yet</h2><p>None was counted in these days.</p></section>`;
+    return { ...r, html: `${VIEWS.map((v) => `<div class="view ${v.id}">${now.crafts > 0 || (v.id === 'v-crafts' && ready.crafts > 0) ? v.draw(range) : nothing}</div>`).join('\n')}${left}` };
   });
-  const shown = 'week';
+  const radios = (all: readonly { readonly id: string }[], name: string, on: string): string =>
+    all.map((r) => `<input class="pick" type="radio" name="${name}" id="${r.id}"${r.id === on ? ' checked' : ''}>`).join('');
+  const ring = (id: string): string => `#${id}:focus-visible~.picks label[for=${id}]{outline:2px solid var(--ink);outline-offset:2px}`;
+  const style = ranges.map((r) => `#${r.id}:checked~.${r.id}{display:block}#${r.id}:checked~.picks label[for=${r.id}]{background:var(--gold);color:var(--on-gold);font-weight:600}${ring(r.id)}`).join('')
+    + VIEWS.map((v) => `#${v.id}:checked~.range .${v.id}{display:block}#${v.id}:checked~.picks label[for=${v.id}]{color:var(--ink);font-weight:600;border-color:var(--gold)}${ring(v.id)}`).join('');
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>What players look for</title><style>${CSS}${ranges.map((r) => `#${r.id}:checked~.${r.id}{display:block}#${r.id}:checked~.picks label[for=${
-  r.id}]{background:var(--gold);color:var(--on-gold);font-weight:600}#${r.id}:focus-visible~.picks label[for=${r.id}]{outline:2px solid var(--ink);outline-offset:2px}`).join('')}</style></head>
+<title>What players look for</title><style>${CSS}${style}</style></head>
 <body><main><header><h1>What players look for</h1><span class="chip">${beta ? 'beta' : 'poe2htc.com'}</span><p>Read ${esc(readAt)}. Days are UTC; counting since ${esc(dayWords(first))}.</p></header>
-${ranges.map((r) => `<input class="pick" type="radio" name="range" id="${r.id}"${r.id === shown ? ' checked' : ''}>`).join('')}
-<div class="picks">${ranges.map((r) => `<label for="${r.id}">${r.label}</label>`).join('')}</div>
+${radios(ranges, 'range', 'week')}${radios(VIEWS, 'view', 'v-over')}
+${picks(ranges, 'days-shown')}${picks(VIEWS, 'views')}
 ${ranges.map((r) => `<div class="range ${r.id}">${r.html}</div>`).join('\n')}
+<details class="notes"><summary>What these numbers are</summary><ul><li>One visit counts a craft once, on its first ending. Someone who comes back tomorrow counts again, so these are crafts, not players.</li>
+<li>Players who switched counting off, or whose browser asks sites not to share, are not in here.</li><li>“Was” is the count in the days before, of the same length, shown once those days were counted from start to end. The range still running today compares a little low.</li>
+<li>“To look at” and “more than before” are said only past what chance does in a count that size, 95 times in 100.</li></ul></details>
 </main></body></html>
 `;
 }

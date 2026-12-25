@@ -2282,6 +2282,12 @@ is under Data pipeline and what ships.
   - **They are read as a page on the maintainer's own disk** (`npm run craft-counts`, `craftCountsPage.ts`, 2026-12-25), not at an
     address of the site: that would need a login to keep it private. The page has no script and a policy that forbids any request,
     because its rows come from a route anybody can post to. The totals of full days are kept beside it, past the store's 90 days.
+  - **`run:tab:base:size:outcome:cost:time` holds the note's other parts together** (2026-12-25). Separate totals could say that a
+    fifth of crafts are slow and that Bows are popular, never that Bows are the slow ones. The note did not change, only what it
+    adds to. Older days have no such total, so the page says how many crafts its crossed figures cover.
+  - **The page concludes only what the count carries** (`findingsOf`, `craftCountsStats.ts`): nothing under 30 crafts, nothing of
+    one base under 10, and "worse than the others" or "more than before" only past what chance does 95 times in 100. The days
+    before are compared only when they were counted from start to end. The figures themselves are always drawn.
   - **The server cannot tell a real modifier from an invented one** (the data would have to ship with it), so the
     report drops what the data does not know, and a day holds at most `MAX_FIELDS` different totals: past it, only the
     fixed few are added to, and the database cannot be filled.

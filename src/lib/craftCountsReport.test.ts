@@ -44,10 +44,16 @@ describe('the list read back from the totals', () => {
   });
 
   it('keeps a modifier of two lines on one row', () => {
-    const two = [...data.mods.values()].find((m) => m.id.startsWith('Wands/') && m.text?.includes('\n'))!;
+    const two = [...data.mods.values()].find((m) => m.id.startsWith('Wands/') && m.source === 'normal' && m.text?.includes('\n'))!;
     const r = reportOf(data, day(note({ base: 'Wands', slots: [[[two.id, 1]]] })));
     expect(r.mods[0]!.name).toBe(`Wands: ${two.text!.split('\n').join(', ')} (T1)`);
     expect(r.combinations[0]!.name).not.toContain('\n');
+  });
+
+  it('tells an Essence modifier from a rolled one of the same words', () => {
+    const slots: CraftNote['slots'] = [[['Wands/Essence_IncreasedCastSpeed', 1]], [['Wands/IncreasedCastSpeed', 1]]];
+    const names = reportOf(data, day(note({ base: 'Wands', slots }))).mods.map((m) => m.name).sort();
+    expect(names).toEqual(['Wands: #% increased Cast Speed (Essence, T1)', 'Wands: #% increased Cast Speed (T1)']);
   });
 
   it('is not upset by a field it does not know', () => {

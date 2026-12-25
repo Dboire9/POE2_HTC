@@ -6,6 +6,11 @@
 
 import type { PatchData } from '../../packages/engine/src/types.ts';
 
+/** Said beside a modifier that is not rolled: an Essence's and a rolled one can share their words, and one item. */
+const SOURCE_WORDS: Readonly<Record<string, string>> = {
+  essence: 'Essence, ', perfect_essence: 'Perfect Essence, ', desecrated: 'Desecrated, ',
+};
+
 /** One day's hash, as the store gives it back: field, then count. */
 export type DayTotals = Readonly<Record<string, number>>;
 export interface Row { readonly name: string; readonly count: number }
@@ -49,7 +54,7 @@ export function reportOf(data: PatchData, totals: DayTotals): CraftReport {
     const tier = Number(at.slice(cut + 1));
     const mod = data.mods.get(base === undefined ? id : `${base}/${id}`) ?? data.mods.get(id);
     if (!mod || !(tier >= 1 && tier <= mod.tiers.length)) return null;
-    return `${(mod.text ?? mod.id).replace(/\n/g, ', ')} (T${tier})`;
+    return `${(mod.text ?? mod.id).replace(/\n/g, ', ')} (${SOURCE_WORDS[mod.source] ?? ''}T${tier})`;
   };
   for (const [field, n] of Object.entries(totals)) {
     if (!Number.isFinite(n) || n <= 0) continue;

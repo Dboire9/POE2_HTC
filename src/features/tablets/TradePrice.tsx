@@ -4,6 +4,7 @@ import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import type { PriceEntry, TypedPrice } from '../../lib/tabletPrices';
 import type { CostUnit } from '../../lib/currency';
+import { countUse } from '../../lib/craftCounts';
 import { PriceBox } from '../profit/PriceBox';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -34,6 +35,7 @@ export const TradePrice: React.FC<{
       href={url}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => countUse('trade')}
       className={cn('inline-flex min-h-10 items-center rounded border border-border px-2 text-sm hover:border-primary/60 sm:min-h-8', FOCUS)}
       title={loose ? 'Opens the trade site. This modifier shares its wording with a similar one, so the search may list both.' : 'Opens the trade site with this search filled in'}
     >

@@ -1,6 +1,7 @@
 import React, { createContext } from 'react';
 import { cn } from '../../lib/utils';
 import { setAnswerView, type AnswerView } from '../../lib/answerView';
+import { countUse } from '../../lib/craftCounts';
 import { FOCUS_RING } from './ui';
 
 /** True under the tabs, whose own name already says what the lists are: `FrontierView` draws no heading there. */
@@ -27,7 +28,7 @@ const AnswerTabs: React.FC<{ tabs: readonly AnswerTab[]; view: AnswerView }> = (
   >
     {tabs.map((t) => (
       <button
-        key={t.view} type="button" aria-pressed={view === t.view} onClick={() => setAnswerView(t.view)}
+        key={t.view} type="button" aria-pressed={view === t.view} onClick={() => { setAnswerView(t.view); if (t.view !== 'plan') countUse(t.view); }}
         className={cn(
           'flex min-h-14 flex-col items-start justify-between gap-0.5 rounded-md border px-2 py-2 text-left sm:px-3', FOCUS_RING,
           view === t.view ? 'border-primary bg-primary/10' : 'border-border hover:bg-accent/50',

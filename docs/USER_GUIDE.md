@@ -1128,7 +1128,9 @@ of what was on the page, and page-load timings from about one visit in ten (Sent
 
 **What is counted about my crafts?** When a craft you asked for ends, the site adds 1 to that day's totals for its
 base, item level, modifiers and tiers, for how it ended, and for the range its cost and time fell in ("100 to 1k",
-"1 to 5 s"). No name, no cookie, no address, no price you typed and no pasted text is kept, and nothing links two crafts
+"1 to 5 s"). When you leave the page, it adds 1 for each of ten parts of the site you used: Craft along, Fixed step lists,
+Every situation, Buy a head start, Sell it, Check my method, Search on trade, Copy link, typing a price and pasting an item.
+No name, no cookie, no address, no price you typed and no pasted text is kept, and nothing links two crafts
 to one player. The totals show which crafts to improve first, and are deleted from the store after 90 days; a
 copy of them is kept. To stop it for you, press **Don't count mine** at the bottom of any page: your browser remembers
 it. A browser that sends the Global Privacy Control signal is not counted unless you ask.

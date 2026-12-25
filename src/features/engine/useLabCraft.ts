@@ -23,6 +23,7 @@ import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
 import { gearPriceKey, gearPrices, type PriceEntry, type TypedPrice } from '../../lib/typedPrices';
 import { slotsOfTargets } from '../../lib/gearTrade';
+import { countUse } from '../../lib/craftCounts';
 import { targetsAt, type StarterRecipe } from '../../lib/starterRecipes';
 
 /** What a craft is, as the fields hold it: what `jobFor` builds a solve from. */
@@ -334,6 +335,7 @@ export function useLabCraft(engine: Engine | null) {
   // serialisation, not a second source of truth.
   const share = async () => {
     const url = shareUrl();
+    countUse('share');
     try {
       await navigator.clipboard.writeText(url);
       toast.success('Link copied', { description: 'It reproduces this base, targets, tiers and budget.' });

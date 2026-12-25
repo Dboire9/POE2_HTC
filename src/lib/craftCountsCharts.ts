@@ -1,6 +1,7 @@
 // The pieces `craftCountsPage.ts` is drawn with: rows of bars, columns, a shaded grid and the page's style. HTML and CSS
 // as text, with no script. EVERY WORD GOES THROUGH `esc`: the totals come from a route anybody can post to.
 
+import type { Part } from './craftCountsCombos.ts';
 import { sumOf, type Split } from './craftCountsStats.ts';
 
 export const esc = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -12,8 +13,14 @@ export const share = (n: number, of: number): string => {
 };
 const width = (n: number, of: number): string => `${of === 0 ? 0 : ((100 * n) / of).toFixed(2)}%`;
 
-/** `on` is said after the name, softer. `was` is the count in the days before, when they were counted. */
-export interface Bar { readonly name: string; readonly count: number; readonly on?: string | undefined; readonly was?: number | undefined }
+/**
+ * `on` is said after the name, softer. `was` is the count in the days before, when they were counted. `parts` are the
+ * modifiers of a combination, each drawn as its own tag after the name.
+ */
+export interface Bar {
+  readonly name: string; readonly count: number; readonly on?: string | undefined; readonly was?: number | undefined;
+  readonly parts?: readonly Part[] | undefined;
+}
 
 /** Rows past this many are a tail nobody reads; how many there are is said instead. */
 const MOST_ROWS = 60;
@@ -30,10 +37,13 @@ function folded(rows: readonly string[], first: number): string {
     left > 0 ? `<p class="about end">And ${num(left)} more, asked for less.</p>` : ''}</details>`}`;
 }
 
-const named = (b: Bar): string => `<span class="name">${esc(b.name)}${b.on ? ` <span class="on">${esc(b.on)}</span>` : ''}${
+const tags = (parts: readonly Part[]): string => parts.map((p) => ` <span class="mod ${p.side === 'prefix' ? 'pre' : 'suf'}">${esc(p.words)}</span>`).join('');
+export const sides = (): string => '<p class="legend"><span><i class="pre"></i>Prefix</span><span><i class="suf"></i>Suffix</span></p>';
+const named = (b: Bar): string => `<span class="name">${esc(b.name)}${b.parts ? tags(b.parts) : ''}${b.on ? ` <span class="on">${esc(b.on)}</span>` : ''}${
   b.was === undefined ? '' : ` <span class="was">${b.was === 0 ? 'new' : `was ${num(b.was)}`}</span>`}</span>`;
+/** With `of` 0 no share is said: the count is of something else than crafts. */
 export const barRow = (b: Bar, most: number, of: number): string => `<span class="row">${named(b)}<span class="n">${num(b.count)}</span><span class="pc">${
-  share(b.count, of)}</span><span class="bar">${b.count === 0 ? '' : `<i style="width:${width(b.count, most)}"></i>`}</span></span>`;
+  of === 0 ? '' : share(b.count, of)}</span><span class="bar">${b.count === 0 ? '' : `<i style="width:${width(b.count, most)}"></i>`}</span></span>`;
 
 /** Ranked bars: each count, and its share of `of`. */
 export function bars(rows: readonly Bar[], of: number, first = 10): string {
@@ -117,13 +127,14 @@ ol,ul{list-style:none;margin:0;padding:0}.row{display:grid;grid-template-columns
 .row:hover{background:var(--up)}.name{overflow-wrap:anywhere}.was{border:1px solid var(--line);border-radius:99px;padding:0 8px;white-space:nowrap}.n{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
 .pc{text-align:right;font-variant-numeric:tabular-nums;line-height:24px}.bar{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--grid)}
 .bar>i{display:block;height:100%;min-width:3px;background:var(--exact);border-radius:0 4px 4px 0}.parts{display:flex;gap:2px;background:none}.parts>i{flex:0 0 0;border-radius:2px}
+i.pre{background:#5c6377}i.suf{border:1px solid #8a92a6}.mod{display:inline-block;border:1px solid #5c6377;border-radius:6px;padding:1px 9px;margin:2px 3px 2px 0;line-height:1.45}.mod.pre{background:#3a404d}.lead .name{line-height:1.9}
 i.exact{background:var(--exact)}i.bound{background:var(--bound)}i.none{background:var(--none)}
 .legend{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 12px;color:var(--soft);font-size:14px}.legend i,.tip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
 summary{cursor:pointer;color:var(--soft);font-size:14px;padding:8px 0 2px}summary:hover{color:var(--ink)}
 .found li{display:grid;grid-template-columns:5.6em 1fr;gap:0 12px;padding:9px 0;border-top:1px solid var(--grid)}.found li:first-child{border:0;padding-top:0}.found b{font-weight:600;display:block;overflow-wrap:anywhere}.found small{font-size:14px;color:var(--soft);display:block;overflow-wrap:anywhere}
 .tag{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:0 9px;height:23px;line-height:21px;justify-self:start;color:var(--soft)}.tag.fix{border-color:var(--none);color:var(--ink)}
 .base{border-top:1px solid var(--grid)}.base:first-of-type{border:0}.base>summary{display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 8px;color:var(--ink);font-size:16px;padding:2px 0;list-style:none}.base>summary::-webkit-details-marker{display:none}.base>summary:before{content:"▸";color:var(--soft);line-height:38px}.base[open]>summary:before{content:"▾"}
-.inside{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;padding:8px 0 22px 22px}.inside>div{min-width:0}.inside .row{padding:4px 6px}
+.inside{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;padding:8px 0 22px 22px}.inside>div{min-width:0}.inside .row{padding:4px 6px}.inside.wide{grid-template-columns:minmax(0,1fr)}.days-on{padding-left:22px;margin:-10px 0 18px}
 .plot{display:grid;grid-template-columns:auto 1fr;gap:0 10px}.axis{display:flex;flex-direction:column;justify-content:space-between;margin:-9px 0;color:var(--soft);font-size:14px;text-align:right;height:198px;font-variant-numeric:tabular-nums}
 .cols{display:flex;height:180px;border-bottom:1px solid var(--line);background:linear-gradient(var(--grid),var(--grid)) 0 0/100% 1px no-repeat,linear-gradient(var(--grid),var(--grid)) 0 50%/100% 1px no-repeat}
 .col{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;min-width:0}.stack{display:flex;flex-direction:column-reverse;gap:2px;width:100%;max-width:24px}.stack>i{flex:0 0 0;min-height:1px}.stack>i:last-child{border-radius:4px 4px 0 0}

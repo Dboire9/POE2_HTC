@@ -2,8 +2,9 @@
  * POST /api/craft — counts which crafts players look for, never who looks for them.
  *
  * The page sends one short note when a craft it was asked for ends (`src/lib/craftCounts.ts`): the tab, the base, the
- * item level, the modifiers wanted, how it ended, and the RANGE its cost and time fell in. This function adds 1 to
- * that day's totals and keeps nothing else: no list of notes, no address, no browser string, no time of day.
+ * item level, the modifiers wanted, how it ended, and the RANGE its cost and time fell in. A second note, when the
+ * page is left, names the parts of the site that visit used. This function adds 1 to that day's totals and keeps
+ * nothing else: no address, no browser string, no time of day, and nothing that ties one total to another.
  *
  * OFF unless `VITE_CRAFT_COUNTS` is "on". The page reads the same variable at build time, so one switch in Vercel
  * stops both ends (it needs a redeploy, as every variable there does).
@@ -25,6 +26,10 @@ export const TABS = ['plan', 'item', 'tablets'] as const;
 export const OUTCOMES = ['solved', 'bound', 'ranout', 'impossible', 'failed', 'cancelled'] as const;
 export const COSTS = ['none', 'under 1', '1 to 10', '10 to 100', '100 to 1k', '1k to 10k', '10k to 100k', 'over 100k'] as const;
 export const TIMES = ['under 1 s', '1 to 5 s', '5 to 30 s', '30 s to 2 min', 'over 2 min'] as const;
+
+/** The parts of the site worth knowing the use of. Few on purpose: each is one more command at the store. */
+export const USES = ['along', 'lists', 'situations', 'headstart', 'sell', 'method', 'trade', 'share', 'prices', 'paste'] as const;
+export type Use = typeof USES[number];
 
 /** A modifier wanted: its id in our data, and the tier asked for as the page shows it (1 is the best). */
 export type NotedMod = readonly [id: string, tier: number];
@@ -84,13 +89,23 @@ export function parseNote(raw: unknown): CraftNote | null {
   return { tab, base, level, slots, outcome, cost, time, ready: r.ready === true };
 }
 
+/** The parts one visit used, each once, or null for anything else. */
+export function parseUses(raw: unknown): Use[] | null {
+  const used = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>).used : undefined;
+  if (!Array.isArray(used) || used.length === 0 || used.length > USES.length) return null;
+  const known = USES.filter((u) => used.includes(u));
+  return known.length === used.length ? known : null;
+}
+
 /** Item levels in the bands that change what an item can roll, not one total for each of a hundred. */
 export function levelBand(level: number): string {
   return level >= 82 ? '82+' : level >= 75 ? '75-81' : level >= 65 ? '65-74' : 'under 65';
 }
 
 /**
- * The totals a note adds 1 to. `fixed` ones are few whatever is sent; `open` ones name modifiers, so a day's are capped.
+ * The totals a note adds 1 to. `fixed` ones are few whatever is sent; the `open` one names modifiers, so a day's are capped.
+ * That one holds the whole craft, so that which combinations are dear, slow or fail can be read back, and so that a
+ * craft costs the store few commands: its free plan counts them.
  * A ready-made craft counts under its own names (`ready-…`), so what the site suggests never reads as demand.
  */
 export function fieldsOf(n: CraftNote): { readonly fixed: string[]; readonly open: string[] } {
@@ -98,11 +113,9 @@ export function fieldsOf(n: CraftNote): { readonly fixed: string[]; readonly ope
   const short = (id: string): string => (id.startsWith(`${n.base}/`) ? id.slice(n.base.length + 1) : id);
   // Sorted, so the same craft picked in another order is the same total.
   const craft = n.slots.map((s) => s.map(([id, t]) => `${short(id)}@${t}`).sort().join('|')).sort().join('+');
-  const mods = new Set(n.slots.flat().map(([id, t]) => `${p}mod:${id}@${t}`));
   return {
     fixed: [`${p}end:${n.tab}:${n.outcome}`, `${p}size:${n.cost}:${n.time}`],
-    // `run` holds what the note says besides its modifiers, together: which bases are slow, or dear, or fail.
-    open: [`${p}base:${n.base}:${levelBand(n.level)}`, `${p}run:${n.tab}:${n.base}:${n.slots.length}:${n.outcome}:${n.cost}:${n.time}`, ...mods, `${p}craft:${n.outcome}:${n.base}:${craft}`],
+    open: [`${p}ask:${n.tab}:${n.base}:${levelBand(n.level)}:${n.outcome}:${n.cost}:${n.time}:${craft}`],
   };
 }
 
@@ -155,15 +168,16 @@ export async function POST(request: Request): Promise<Response> {
   if (text.length > MAX_BODY) return reply(413, 'too-large');
   let raw: unknown;
   try { raw = JSON.parse(text); } catch { return reply(400, 'invalid'); }
-  const note = parseNote(raw);
-  if (note === null) return reply(400, 'invalid');
+  const uses = parseUses(raw);
+  const note = uses === null ? parseNote(raw) : null;
+  if (uses === null && note === null) return reply(400, 'invalid');
 
   // Read to limit how many one address may send, never stored or logged.
   const address = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   if (!allow(address, Date.now())) return reply(429, 'too-many');
 
   const key = dayKey(new Date(), process.env.VERCEL_ENV);
-  const { fixed, open } = fieldsOf(note);
+  const { fixed, open } = note === null ? { fixed: (uses ?? []).map((u) => `use:${u}`), open: [] } : fieldsOf(note);
   const fields = fullDay === key ? fixed : [...fixed, ...open];
   try {
     const res = await fetch(`${store.url}/pipeline`, {

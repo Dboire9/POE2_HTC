@@ -13,6 +13,7 @@ import { InfoTip } from '../../components/ui/info-tip';
 import PasteItem from './PasteItem';
 import { movesUnit, NextMove } from './RouteSteps';
 import { usePriceUnit } from '../../lib/priceUnit';
+import { countUse } from '../../lib/craftCounts';
 import { chanceWords, orbText } from '../../lib/orbNames';
 
 /** One outcome as a button: what it did, and how often it happens. */
@@ -98,6 +99,7 @@ const CraftAlong: React.FC<{
   const toFinish = (ex: number): string => (bounded ? formatBoundedCost(markov.bound, ex, rates) : fmt(ex));
   const save = (s: CraftSession): void => { setSession(s); writeSession(tab, s); };
   const open = (): void => {
+    countUse('along');
     const saved = readSession(tab, sig);
     // A saved place in a craft whose states have since changed (new game data) cannot be found again.
     const usable = saved && t.keys.includes(saved.key as (typeof t.keys)[number]) ? saved : undefined;

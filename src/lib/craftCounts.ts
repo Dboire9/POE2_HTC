@@ -2,7 +2,8 @@
 //
 // COUNTED, never followed. No name, no id, no cookie, no price they typed, no pasted text: the tab, the base, the item
 // level, the modifiers wanted, how it ended, and the range its cost and time fell in. The server adds 1 to that day's
-// totals and keeps nothing else (`api/craft.ts`).
+// totals and keeps nothing else (`api/craft.ts`). Leaving the page also says which parts of the site the visit used
+// (`countUse`): names from a short list, each once a visit, in one note.
 //
 // OFF unless `VITE_CRAFT_COUNTS` is "on" at BUILD time, like Sentry's DSN; and off for a player who switches it off
 // (`CraftCounts.tsx`, at the foot of every page) or whose browser asks sites not to share (Global Privacy Control).
@@ -62,8 +63,11 @@ export function craftOfRequest(req: SolveRequest, as: CountAs): Record<string, u
 /** Crafts this visit has counted, and whether the server has said it is not counting. */
 const counted = new Set<string>();
 let refused = false;
+/** Parts of the site this visit used, and those already told. */
+const used = new Set<Use>();
+const told = new Set<Use>();
 /** For tests: a new visit. */
-export function newVisit(): void { counted.clear(); refused = false; }
+export function newVisit(): void { counted.clear(); used.clear(); told.clear(); refused = false; }
 
 /**
  * Count one craft, the first time this visit it ends. A craft solved again (harder, or played out) is the same craft.
@@ -81,14 +85,45 @@ export function countCraft(req: SolveRequest, as: CountAs, end: { readonly outco
       ...craft, outcome: end.outcome, time: rangeOf(TIME_RANGES, ms),
       cost: end.cost === null ? 'none' : rangeOf(COST_RANGES, end.cost),
     };
-    void fetch(CRAFT_PATH, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(note),
-      keepalive: true, // it may outlive the page: a player who leaves on reading the answer still counts
-    })
-      // Not counting (switched off, not set up, or no such route in dev): stop asking until the next visit.
-      .then((res) => { if (!res.ok && res.status !== 429) refused = true; })
-      .catch(() => { refused = true; });
+    send(note);
   } catch { /* a count is never worth an error */ }
+}
+
+function send(note: object): void {
+  void fetch(CRAFT_PATH, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(note),
+    keepalive: true, // it may outlive the page: a player who leaves on reading the answer still counts
+  })
+    // Not counting (switched off, not set up, or no such route in dev): stop asking until the next visit.
+    .then((res) => { if (!res.ok && res.status !== 429) refused = true; })
+    .catch(() => { refused = true; });
+}
+
+// ---- Which parts of the site are used --------------------------------------------------------------------------------
+
+/** Must match `USES` in `api/craft.ts`; `craftFunction.test.ts` pins the two together. */
+export const USES = ['along', 'lists', 'situations', 'headstart', 'sell', 'method', 'trade', 'share', 'prices', 'paste'] as const;
+export type Use = typeof USES[number];
+
+let listening = false;
+/**
+ * This visit used a part of the site. Nothing is sent now: one note goes when the page is hidden or left, so a visit
+ * costs one call however much it does. Hiding is the last thing a phone is sure to say.
+ */
+export function countUse(use: Use): void {
+  if (!countsOn()) return;
+  used.add(use);
+  if (listening) return;
+  listening = true;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') tellUses(); });
+}
+function tellUses(): void {
+  try {
+    const fresh = USES.filter((u) => used.has(u) && !told.has(u));
+    if (fresh.length === 0 || !countsOn() || refused || !getCounting()) return;
+    for (const u of fresh) told.add(u);
+    send({ used: fresh });
+  } catch { /* nor is this */ }
 }
 
 // ---- The player's own switch -----------------------------------------------------------------------------------------

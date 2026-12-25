@@ -21,17 +21,28 @@ describe('the crafts read back from the totals', () => {
   it('adds the days up and names what players looked for', () => {
     const t = readTotals(data, addDays([day(note(), note()), day(note({ tab: 'item', outcome: 'ranout', cost: 'none', slots: [[[life!.id, 1], [mana!.id, 1]]] }))]));
     const [a, b] = [`${modWords(life!.text!)} (T1)`, `${modWords(mana!.text!)} (T1)`];
-    expect(t).toMatchObject({ crafts: 3, unknown: 0, bases: [{ base: 'Rings', band: '82+', count: 3 }] });
+    expect(t).toMatchObject({ crafts: 3, unknown: 0, uses: [] });
+    expect(t.bases.map((b) => [b.base, b.band, b.count])).toEqual([['Rings', '82+', 2], ['Rings', '82+', 1]]);
     const [solved, ranout] = ['solved', 'ranout'].map((o) => t.wanted.find((c) => c.outcome === o)!);
     expect(solved).toMatchObject({ base: 'Rings', count: 2 });
     expect(solved!.slots.map((s) => s.map((m) => m.label)).sort()).toEqual([[a], [b]].sort());
     expect(ranout!.count).toBe(1);
     expect(ranout!.slots).toHaveLength(1);
     expect(ranout!.slots[0]!.map((m) => m.label).sort()).toEqual([a, b].sort());
-    expect(t.runs).toContainEqual({ tab: 'plan', base: 'Rings', size: 2, outcome: 'solved', cost: '10 to 100', time: 'under 1 s', count: 2 });
-    expect(t.runs).toContainEqual({ tab: 'item', base: 'Rings', size: 1, outcome: 'ranout', cost: 'none', time: 'under 1 s', count: 1 });
+    expect(solved).toMatchObject({ tab: 'plan', band: '82+', cost: '10 to 100', time: 'under 1 s' });
+    expect(ranout).toMatchObject({ tab: 'item', cost: 'none' });
+    expect(t.runs).toEqual(t.wanted);
+    expect(new Map(solved!.slots.flat().map((m) => [m.id, m.side]))).toEqual(new Map([[life!.id, life!.type], [mana!.id, mana!.type]]));
     expect(t.ends.reduce((n, e) => n + e.count, 0)).toBe(3);
     expect(t.sizes.reduce((n, e) => n + e.count, 0)).toBe(3);
+  });
+
+  it('reads the first day’s totals too, which kept a craft’s cost and time apart from it', () => {
+    const t = readTotals(data, { 'end:plan:solved': 2, 'size:none:under 1 s': 2, 'base:Rings:82+': 2, [`mod:${life!.id}@1`]: 2, [`craft:solved:Rings:${life!.id.slice(6)}@1`]: 2, 'use:along': 3 });
+    expect(t).toMatchObject({ crafts: 2, unknown: 0, runs: [], bases: [{ base: 'Rings', band: '82+', count: 2 }], uses: [{ use: 'along', count: 3 }] });
+    expect(t.wanted).toHaveLength(1);
+    expect(t.wanted[0]).toMatchObject({ base: 'Rings', outcome: 'solved', count: 2 });
+    expect(t.wanted[0]!.cost).toBeUndefined();
   });
 
   it('reads ready-made crafts apart, by themselves', () => {
@@ -48,7 +59,7 @@ describe('the crafts read back from the totals', () => {
     ));
     expect(t).toMatchObject({ crafts: 2, unknown: 2, wanted: [] });
     expect(t.bases.map((b) => b.base)).toEqual(['Rings']);
-    expect(t.runs.map((r) => r.base)).toEqual(['Rings']);
+    expect(t.runs).toEqual([]);
   });
 
   it('keeps a modifier of two lines in one name', () => {
@@ -62,7 +73,7 @@ describe('the crafts read back from the totals', () => {
   });
 
   it('is not upset by a field it does not know', () => {
-    const t = readTotals(data, { '': 1, 'craft:solved': 2, junk: 3, 'mod:': 1, 'run:': 1, 'end:plan:solved': Number.NaN });
+    const t = readTotals(data, { '': 1, 'craft:solved': 2, junk: 3, 'mod:': 1, 'ask:': 1, 'ask:plan:Rings:82+:solved': 1, 'end:plan:solved': Number.NaN });
     expect(t).toMatchObject({ crafts: 0, wanted: [], runs: [] });
   });
 });

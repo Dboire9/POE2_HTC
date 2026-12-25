@@ -19,6 +19,7 @@ import { useDefaultBase, useEngine } from './useEngine';
 import { useSolveRunner } from './useSolveRunner';
 import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
+import { countUse } from '../../lib/craftCounts';
 import { spreadsItself } from './useLabCraft';
 
 /** Rarity → per-side slot cap (magic = 1 prefix + 1 suffix, rare = 3 + 3). */
@@ -474,6 +475,7 @@ export function useItemCraft() {
   /** A link to this item and what it should become. */
   const share = async () => {
     const url = shareUrl();
+    countUse('share');
     try {
       await navigator.clipboard.writeText(url);
       toast.success('Link copied', { description: 'It reproduces your item and what it should become.' });

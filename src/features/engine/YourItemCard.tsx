@@ -5,6 +5,7 @@ import { SideTag, SourceTag } from '../../components/ui/tags';
 import type { EngineMod } from '../../lib/engine';
 import { modTextAtTier } from '../../lib/engineMap';
 import { importToItem } from '../../lib/importItem';
+import { countUse } from '../../lib/craftCounts';
 import BaseSelect, { BaseOddsHint } from './BaseSelect';
 import LevelInput from './LevelInput';
 import ModPicker from './ModPicker';
@@ -190,7 +191,7 @@ const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
   return (
     <Card className="space-y-3 p-3 sm:p-4">
       <h3 className="text-base font-semibold">Your item</h3>
-      {engine && <PasteItem data={engine.data} onApply={importToItem} bare />}
+      {engine && <PasteItem data={engine.data} onApply={(it) => { countUse('paste'); importToItem(it); }} bare />}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3">
         <h4 className="text-sm font-semibold">Or build it by hand</h4>
         <BaseOddsHint bases={bases} value={baseId} inline />

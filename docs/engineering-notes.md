@@ -2282,9 +2282,15 @@ is under Data pipeline and what ships.
   - **They are read as a page on the maintainer's own disk** (`npm run craft-counts`, `craftCountsPage.ts`, 2026-12-25), not at an
     address of the site: that would need a login to keep it private. The page has no script and a policy that forbids any request,
     because its rows come from a route anybody can post to. The totals of full days are kept beside it, past the store's 90 days.
-  - **`run:tab:base:size:outcome:cost:time` holds the note's other parts together** (2026-12-25). Separate totals could say that a
-    fifth of crafts are slow and that Bows are popular, never that Bows are the slow ones. The note did not change, only what it
-    adds to. Older days have no such total, so the page says how many crafts its crossed figures cover.
+  - **`ask:tab:base:band:outcome:cost:time:craft` holds a whole craft in one total** (2026-12-25). The first day kept its base,
+    modifiers and craft in separate ones, which could say that a fifth of crafts are slow and that Bows are popular, never that
+    Bows are the slow ones. One field is also five commands a craft at the store instead of about ten, and its free plan counts
+    commands (500K a month; Vercel's free plan pauses a site past 1M function calls). `readTotals` still reads the first day's fields.
+  - **What is wanted together is the point of the page** (the maintainer, 2026-12-25). A combination is its modifiers' words on a
+    kind of item (`craftCountsCombos.ts`), without tier, source or base: with them, nearly every craft is the only one of its kind.
+    *What combinations share* lists groups held by several combinations, the longest where a shorter one is in the same crafts.
+  - **Parts of the site used** (`countUse`): ten names, each once a visit, in one note sent when the page is hidden, so a visit costs
+    one call however much it does. A new one goes in both `USES` lists and in the guide's FAQ, which says how many there are.
   - **The page concludes only what the count carries** (`findingsOf`, `craftCountsStats.ts`): nothing under 30 crafts, nothing of
     one base under 10, and "worse than the others" or "more than before" only past what chance does 95 times in 100. The days
     before are compared only when they were counted from start to end. The figures themselves are always drawn.

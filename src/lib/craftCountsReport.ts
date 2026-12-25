@@ -4,7 +4,7 @@
 // THE DATA IS THE FILTER. Anybody can post to that route, and the server cannot tell an id that exists from one that
 // does not, so every base and modifier is looked up here and what is unknown is left out, and counted as left out.
 
-import type { Mod, PatchData } from '../../packages/engine/src/types.ts';
+import type { AffixType, Mod, PatchData } from '../../packages/engine/src/types.ts';
 import { modWords } from './modWords.ts';
 
 /** One day's hash, as the store gives it back: field, then count. */
@@ -28,30 +28,28 @@ export interface Wanted {
   readonly label: string;
   /** Its words alone, the same on every base that has it. */
   readonly words: string;
+  readonly side: AffixType;
   readonly from: ModFrom;
   /** 1 is the best. */
   readonly tier: number;
 }
 export type ModFrom = 'Rolled' | 'Essence' | 'Perfect Essence' | 'Alloy' | 'Desecrated' | 'Rune';
 
-/** The same modifiers on the same base with the same ending, and how many times. */
+/** What was asked for on one base, how it ended, and how many times. */
 export interface Craft {
   readonly base: string;
   readonly outcome: string;
+  /** What else its total says. Undefined for one counted before 2026-12-25's second version, which kept these apart. */
+  readonly tab?: string;
+  readonly band?: string;
+  readonly cost?: string;
+  readonly time?: string;
   /** One entry per position; several modifiers in one are "any one of these". */
   readonly slots: readonly (readonly Wanted[])[];
   readonly count: number;
 }
-/** Crafts of one tab, base and number of positions that ended the same way in the same ranges. */
-export interface Run {
-  readonly tab: string;
-  readonly base: string;
-  readonly size: number;
-  readonly outcome: string;
-  readonly cost: string;
-  readonly time: string;
-  readonly count: number;
-}
+/** A craft whose cost and time were counted with it. */
+export type Run = Craft & { readonly cost: string; readonly time: string };
 export interface Totals {
   /** Every craft, whatever could be read of it. */
   readonly crafts: number;
@@ -60,8 +58,10 @@ export interface Totals {
   readonly bases: readonly { readonly base: string; readonly band: string; readonly count: number }[];
   /** Crafts whose base and modifiers are all in the data. */
   readonly wanted: readonly Craft[];
-  /** Counted since 2026-12-25 only, so fewer than `crafts` over older days. */
+  /** Those of `wanted` whose cost and time are known: fewer over older days. */
   readonly runs: readonly Run[];
+  /** Visits that used a part of the site, by its name. */
+  readonly uses: readonly { readonly use: string; readonly count: number }[];
   /** Crafts naming a base or a modifier that is not in the data. */
   readonly unknown: number;
 }
@@ -103,28 +103,34 @@ export function readTotals(data: PatchData, totals: DayTotals, ready = false): T
     const words = modWords(mod.text ?? mod.id);
     const from = fromOf(mod);
     // An Essence's and a rolled one can share their words, so where it comes from is said unless it is rolled.
-    return { id: mod.id, words, from, tier, label: `${words} (${from === 'Rolled' ? '' : `${from}, `}T${tier})` };
+    return { id: mod.id, words, side: mod.type, from, tier, label: `${words} (${from === 'Rolled' ? '' : `${from}, `}T${tier})` };
   };
   const out = {
     ends: [] as Totals['ends'][number][], sizes: [] as Totals['sizes'][number][], bases: [] as Totals['bases'][number][],
-    wanted: [] as Craft[], runs: [] as Run[],
+    wanted: [] as Craft[], runs: [] as Run[], uses: [] as Totals['uses'][number][],
   };
   let crafts = 0;
   let unknown = 0;
+  const addCraft = (base: string, craft: string, said: Pick<Craft, 'outcome' | 'tab' | 'band' | 'cost' | 'time'>, count: number): Craft | null => {
+    const slots = craft.split('+').map((slot) => slot.split('|').map((m) => wantedOf(m, base)));
+    if (!data.bases.has(base) || slots.some((s) => s.includes(null))) { unknown += count; return null; }
+    const c = { base, ...said, slots: slots as Wanted[][], count };
+    out.wanted.push(c);
+    return c;
+  };
   for (const [field, count] of Object.entries(totals)) {
     if (!Number.isFinite(count) || count <= 0 || field.startsWith('ready-') !== ready) continue;
     const [kind = '', a = '', b = '', ...rest] = (ready ? field.slice('ready-'.length) : field).split(':');
     if (kind === 'end') { crafts += count; out.ends.push({ tab: a, outcome: b, count }); }
     if (kind === 'size') out.sizes.push({ cost: a, time: b, count });
     if (kind === 'base' && data.bases.has(a)) out.bases.push({ base: a, band: b, count });
-    if (kind === 'run' && data.bases.has(b)) {
-      const [size = '', outcome = '', cost = '', time = ''] = rest;
-      out.runs.push({ tab: a, base: b, size: Number(size), outcome, cost, time, count });
-    }
-    if (kind !== 'craft') continue;
-    const slots = rest.join(':').split('+').map((slot) => slot.split('|').map((m) => wantedOf(m, b)));
-    if (!data.bases.has(b) || slots.some((s) => s.includes(null))) { unknown += count; continue; }
-    out.wanted.push({ base: b, outcome: a, slots: slots as Wanted[][], count });
+    if (kind === 'use') out.uses.push({ use: a, count });
+    if (kind === 'craft') addCraft(b, rest.join(':'), { outcome: a }, count);
+    if (kind !== 'ask') continue;
+    const [band = '', outcome = '', cost = '', time = '', ...craft] = rest;
+    if (data.bases.has(b)) out.bases.push({ base: b, band, count });
+    const c = addCraft(b, craft.join(':'), { tab: a, band, outcome, cost, time }, count);
+    if (c) out.runs.push({ ...c, cost, time });
   }
   return { crafts, unknown, ...out };
 }

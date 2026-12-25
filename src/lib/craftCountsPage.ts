@@ -9,8 +9,9 @@
 
 import { COSTS, OUTCOMES, TIMES } from '../../api/craft.ts';
 import type { PatchData } from '../../packages/engine/src/types.ts';
-import { barRow, bars, card, columns, CSS, esc, grid, legend, num, picks, plural, share, splits, tile, type Bar } from './craftCountsCharts.ts';
+import { barRow, bars, card, columns, CSS, esc, grid, legend, num, picks, plural, share, sides, splits, tile, type Bar } from './craftCountsCharts.ts';
 import { addDays, baseWords, readTotals, type Craft, type DayTotals, type Totals } from './craftCountsReport.ts';
+import { combosOf, coresOf, isCombo, type Combo, type Core } from './craftCountsCombos.ts';
 import {
   countOf, craftKey, craftWords, ENOUGH, findingsOf, groupBy, modsOf, pairsOf, sizeWords, SLOW, splitOf, sumOf, tally, type Tally,
 } from './craftCountsStats.ts';
@@ -23,6 +24,10 @@ const OUTCOME_WORDS: Readonly<Record<string, string>> = {
   impossible: 'Can’t be made', failed: 'An error', cancelled: 'Cancelled by the player',
 };
 const COST_WORDS: Readonly<Record<string, string>> = { none: 'No cost shown' };
+const USE_WORDS: Readonly<Record<string, string>> = {
+  along: 'Craft along', lists: 'Fixed step lists', situations: 'Every situation', headstart: 'Buy a head start', sell: 'Sell it',
+  method: 'Check my method', trade: 'Search on trade', share: 'Copy link', prices: 'Typed a price', paste: 'Pasted an item',
+};
 const said = (words: Readonly<Record<string, string>>, key: string): string => (Object.prototype.hasOwnProperty.call(words, key) ? words[key]! : key);
 
 /** What a base is, for the widest view of what players make. */
@@ -81,16 +86,16 @@ function overview({ data, now, ready, before, beforeWords, readyBefore, byDay, t
   const quick = countOf(now.sizes.filter((s) => !SLOW.has(s.time)));
   const old = before && before.crafts > 0 ? before : null;
   const oldSplit = old && splitOf(old.ends);
-  const different = tally(now.wanted, (c) => [craftKey(c)]).length;
+  const different = combosOf(now.wanted, itemIn(data)).length;
   const tiles = `<div class="tiles">${tile(num(now.crafts), now.crafts === 1 ? 'craft' : 'crafts', before === null ? 'built by players' : `was ${num(before.crafts)} in ${beforeWords}`)}${
     tile(share(split.exact, now.crafts), 'got an exact cost', `${num(split.exact)} of ${num(now.crafts)}${was(old && oldSplit && share(oldSplit.exact, old.crafts))}`)}${
     tile(share(split.none, now.crafts), 'got no answer', `${num(split.none)} of ${num(now.crafts)}${was(old && oldSplit && share(oldSplit.none, old.crafts))}`)}${
     tile(share(quick, countOf(now.sizes)), 'took under 5 seconds', `${num(quick)} of ${num(countOf(now.sizes))}${
       was(old && share(countOf(old.sizes.filter((s) => !SLOW.has(s.time))), countOf(old.sizes)))}`)}${
-    tile(num(different), different === 1 ? 'different craft' : 'different crafts', `on ${plural(tally(now.bases, (b) => [b.base]).length, 'base')} of ${data.bases.size}`)}${
+    tile(num(different), different === 1 ? 'combination' : 'different combinations', `on ${plural(tally(now.bases, (b) => [b.base]).length, 'base')} of ${data.bases.size}`)}${
     tile(num(ready.crafts), 'ready-made opened', `counted apart${was(before && num(readyBefore))}`)}</div>`;
 
-  const found = findingsOf(now, ready, before, beforeWords);
+  const found = findingsOf(now, ready, before, beforeWords, combosOf(now.wanted, itemIn(data))[0], coresOf(now.wanted, itemIn(data))[0]);
   const few = now.crafts < ENOUGH ? `<p class="about">${plural(now.crafts, 'craft')} so far. Under ${ENOUGH}, one or two players move every share here, so read the lists as examples.</p>` : '';
   const stands = card('What stands out', few + (found.length === 0 ? '' : `<ul class="found">${found.map((f) => `<li><span class="tag${f.fix ? ' fix">To look at' : '">To know'}</span><div><b>${
     esc(f.text)}</b><small>${esc(f.why)}</small></div></li>`).join('')}</ul>`));
@@ -112,10 +117,13 @@ function overview({ data, now, ready, before, beforeWords, readyBefore, byDay, t
   });
   const kinds = barsOf(tally(now.bases, (b) => [kindOf(data.bases.get(b.base)!.category)]), before ? tally(before.bases, (b) => [kindOf(data.bases.get(b.base)!.category)]) : undefined);
   const bases = tally(now.bases, (b) => [baseWords(b.base)]);
-  const mods = tally(now.wanted, (c) => modsOf(c).map((m) => m.words));
-  return `${tiles}${stands}${perDay}<div class="two"><div>${card('Top bases', bars(barsOf(bases.slice(0, 5)), countOf(now.bases)))}${
-    card('Kind of item', bars(kinds, countOf(now.bases)))}</div><div>${card('Top modifiers', bars(barsOf(mods.slice(0, 5)), countOf(now.wanted)))}${
-    card('Tab', bars(barsOf(tally(now.ends, (e) => [said(TAB_WORDS, e.tab)]), before ? tally(before.ends, (e) => [said(TAB_WORDS, e.tab)]) : undefined), now.crafts))}</div></div>${
+  const itemOf = itemIn(data);
+  const uses = barsOf(tally(now.uses, (u) => [said(USE_WORDS, u.use)]), before && before.uses.length > 0 ? tally(before.uses, (u) => [said(USE_WORDS, u.use)]) : undefined);
+  const combos = combosOf(now.wanted, itemOf).slice(0, 8).map((c) => comboBar(c));
+  return `${tiles}${card('Most wanted combinations', combos.length === 0 ? '' : sides() + bars(combos, countOf(now.wanted.filter(isCombo))), 'At any tier. More under Combinations', ' lead')}${stands}${
+    perDay}<div class="two"><div>${card('Top bases', bars(barsOf(bases.slice(0, 5)), countOf(now.bases)))}${
+    card('Parts of the site used', bars(uses, 0), 'Visits that used each at least once')}</div><div>${
+    card('Kind of item', bars(kinds, countOf(now.bases)))}${card('Tab', bars(barsOf(tally(now.ends, (e) => [said(TAB_WORDS, e.tab)]), before ? tally(before.ends, (e) => [said(TAB_WORDS, e.tab)]) : undefined), now.crafts))}</div></div>${
     weekdays.length === 0 ? '' : card('Crafts by day of the week', bars(weekdays, countOf(weekdays)), 'The average of its full days, UTC')}`;
 }
 
@@ -161,7 +169,7 @@ function modView({ now, before }: Range): string {
   const sizes = tally(now.wanted, (c) => [sizeWords(c.slots.length)]);
   const either = countOf(now.wanted.filter((c) => c.slots.some((s) => s.length > 1)));
   return `<div class="two"><div>${card('Modifiers, every base together', bars(barsOf(tally(now.wanted, words), before ? tally(before.wanted, words) : undefined, undefined, basesOf), n, 15), 'The share of crafts that ask for each, at any tier')}${
-    card('Wanted together', bars(barsOf(tally(now.wanted, pairsOf)), n), 'Two modifiers on the same item')}</div><div>${
+    card('Wanted together', bars(barsOf(tally(now.wanted, pairsOf)), n), 'Two modifiers on the same item, every base together')}</div><div>${
     card('Modifiers, base by base', bars(craftBars(tally(now.wanted, onBase), before ? tally(before.wanted, onBase) : undefined), n, 15), 'With the tier asked for')}${
     card('Modifiers per craft', bars([...sizes].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, count })), n),
       `${num(either)} of ${num(n)} accept one modifier or another in a place`)}${
@@ -187,7 +195,7 @@ function resultView({ now }: Range): string {
       return { name, cells: names.map((n) => countOf(its.filter((r) => r[what] === n))) };
     }).filter((r) => r.cells.some((c) => c > 0));
   const byName = (rows: { name: string; cells: number[] }[]): { name: string; cells: number[] }[] => rows.sort((a, b) => a.name.localeCompare(b.name));
-  const size = (r: Totals['runs'][number]): string => sizeWords(r.size);
+  const size = (r: Totals['runs'][number]): string => sizeWords(r.slots.length);
   const base = (r: Totals['runs'][number]): string => baseWords(r.base);
   const ran = countOf(now.runs);
   const about = ran < now.crafts ? `${num(ran)} of ${num(now.crafts)} crafts: this is counted since a later version of the site` : 'A stronger blue is more, row by row';
@@ -209,26 +217,77 @@ function resultView({ now }: Range): string {
     card('Without an exact cost', bars(bad, now.crafts), 'What to improve first')}`;
 }
 
-function craftView({ now, ready, byDay }: Range): string {
-  const key = (c: Craft): string[] => [craftKey(c)];
-  const all = tally(now.wanted, key);
-  const daysOf = new Map<string, number>();
-  for (const d of byDay) for (const k of new Set(d.totals.wanted.map(craftKey))) daysOf.set(k, (daysOf.get(k) ?? 0) + 1);
-  const again = [...daysOf].filter(([, n]) => n > 1).sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
-  const once = all.filter(([, n]) => n === 1).length;
+/** "Boots" for each of the six kinds of Boots. */
+const itemIn = (data: PatchData) => (base: string): string => baseWords(data.bases.get(base)?.category ?? base);
+const costsOf = (c: Combo): Tally => tally(c.crafts.filter((x) => x.cost !== undefined && x.cost !== 'none'), (x) => [x.cost!]);
+/** The range its crafts cost: the one range, the one most of them fell in, or that there is none. */
+function costWords(c: Combo): string | undefined {
+  const costs = costsOf(c);
+  const [first] = costs;
+  if (!first) return undefined;
+  const all = countOf(costs.map(([, count]) => ({ count })));
+  return first[1] === all ? `${first[0]} ex` : first[1] * 2 > all ? `mostly ${first[0]} ex` : 'costs vary';
+}
+/** A combination as a row: its item, its modifiers, and what it costs when that was counted. */
+const comboBar = (c: Combo, item = true, was?: ReadonlyMap<string, number>): Bar => {
+  return { name: item ? c.item : '', parts: c.parts, count: c.count, on: costWords(c), was: was && (was.get(c.key) ?? 0) };
+};
+const coreBar = (c: Core, item = true): Bar => ({
+  name: item ? c.item : '', parts: c.parts, count: c.count,
+  on: `${item ? `in ${share(c.count, c.of)} of ${c.item} crafts` : ''}${c.besides.length === 0 ? '' : `${item ? '; ' : ''}besides: ${c.besides.slice(0, 3).map(([w, n]) => `${w} (${num(n)})`).join(', ')}`}`,
+});
+
+function comboView({ data, now, ready, before, byDay }: Range): string {
+  const itemOf = itemIn(data);
+  const combos = combosOf(now.wanted, itemOf);
+  const had = before && new Map(combosOf(before.wanted, itemOf).map((c) => [c.key, c.count]));
+  const n = countOf(combos);
+  const top = combos[0]?.count ?? 0;
+  const days = new Map<string, number>();
+  for (const d of byDay) for (const c of combosOf(d.totals.wanted, itemOf)) days.set(c.key, (days.get(c.key) ?? 0) + 1);
+  const part = (title: string, rows: readonly Bar[], of: number): string => (rows.length === 0 ? '' : `<div><h3>${esc(title)}</h3>${bars(rows, of, 8)}</div>`);
+  const opened = (c: Combo): string => {
+    const timed = c.crafts.filter((x) => x.time !== undefined);
+    const costs = costsOf(c);
+    const bases = tally(c.crafts, (x) => [baseWords(x.base)]);
+    return `<details class="base"><summary>${barRow(comboBar(c, true, had ?? undefined), top, n)}</summary><div class="inside">${
+      part('At which tiers', barsOf(tally(c.crafts, (x) => modsOf(x).map((m) => m.label))), c.count)}${
+      part('Average cost, in Exalted Orbs', inOrder(COSTS.slice(1), costs).filter((b) => b.count > 0), countOf(costs.map(([, count]) => ({ count }))))}${
+      part('How they ended', outcomeBars(c.crafts).filter((b) => b.count > 0), c.count)}${
+      part('Time to an answer', inOrder(TIMES, tally(timed, (x) => [x.time!])).filter((b) => b.count > 0), countOf(timed))}${
+      bases.length < 2 ? '' : part('On which base', barsOf(bases), c.count)}${
+      part('From which tab', barsOf(tally(timed.filter((x) => x.tab !== undefined), (x) => [said(TAB_WORDS, x.tab!)])), countOf(timed))}</div>${
+      days.size > 0 && byDay.length > 1 ? `<p class="about end days-on">Asked for on ${plural(days.get(c.key) ?? 0, 'day')} of ${num(byDay.length)}.</p>` : ''}</details>`;
+  };
+  const [first, more] = [combos.slice(0, 20), combos.slice(20, 80)];
+  const again = combos.filter((c) => c.count > 1).length;
+  const list = combos.length === 0 ? '<p class="names">Every craft in these days asks for one modifier only.</p>' : `${sides()}${first.map(opened).join('')}${
+    more.length === 0 ? '' : `<details class="more"><summary>${num(combos.length - 20)} more</summary>${more.map(opened).join('')}${
+      combos.length > 80 ? `<p class="about end">And ${num(combos.length - 80)} more, asked for less.</p>` : ''}</details>`}`;
+  const alone = countOf(now.wanted) - n;
+  const cores = coresOf(now.wanted, itemOf);
+  const byItem = tally(combos, (c) => [c.item]);
+  const items = byItem.map(([item, count]) => {
+    const its = combos.filter((c) => c.item === item);
+    const shared = cores.filter((c) => c.item === item);
+    return `<details class="base"><summary>${barRow({ name: item, count, on: its.length === 1 ? 'one combination' : `${num(its.length)} combinations` }, byItem[0]![1], n)}</summary><div class="inside wide">${
+      part('Combinations', its.slice(0, 30).map((c) => comboBar(c, false)), count)}${part('What they share', shared.slice(0, 12).map((c) => coreBar(c, false)), count)}</div></details>`;
+  }).join('');
   const missed = new Map([...groupBy(ready.wanted, craftKey)].map(([k, its]) => [k, countOf(its.filter((c) => c.outcome !== 'solved'))]));
-  const opened = tally(ready.wanted, key).map(([k, count]) => {
+  const readyRows = tally(ready.wanted, (c) => [craftKey(c)]).map(([k, count]) => {
     const [b] = craftBars([[k, count]]);
     return { ...b!, on: `${b!.on}${missed.get(k) ? ` · ${num(missed.get(k)!)} without an exact cost` : ''}` };
   });
-  return `${card('Most wanted crafts', bars(craftBars(all), countOf(now.wanted), 15), `${num(once)} of ${num(all.length)} were asked for once`)}${
-    again.length === 0 ? '' : card('Asked for on several days', bars(craftBars(again), byDay.length), 'The number of days, and its share of the days shown')}${
-    ready.crafts === 0 ? '' : card('Ready-made crafts opened', bars(opened, countOf(ready.wanted), 15), 'What the site offers. In no other list')}`;
+  return `${now.wanted.length === 0 ? '' : card('Most wanted combinations', list, `The modifiers wanted on one kind of item, at any tier. Open one for its tiers, cost and results.${
+    combos.length === 0 ? '' : ` ${num(again)} of ${num(combos.length)} were asked for more than once.`}${alone > 0 ? ` ${plural(alone, 'craft')} of one modifier ${alone === 1 ? 'is' : 'are'} not in here.` : ''}`, ' lead')}${
+    card('What combinations share', cores.length === 0 ? '' : sides() + bars(cores.slice(0, 40).map((c) => coreBar(c)), 0, 12), 'Modifiers that several different combinations have in common, and what comes with them. A longer group ranks above a pair as common', ' lead')}${
+    card('Item by item', items, 'Open one for its combinations and what they share', ' lead')}${
+    ready.crafts === 0 ? '' : card('Ready-made crafts opened', bars(readyRows, countOf(ready.wanted), 15), 'What the site offers. In no other list')}`;
 }
 
 const VIEWS = [
-  { id: 'v-over', label: 'Overview', draw: overview }, { id: 'v-bases', label: 'Bases', draw: baseView }, { id: 'v-mods', label: 'Modifiers', draw: modView },
-  { id: 'v-ends', label: 'Results', draw: resultView }, { id: 'v-crafts', label: 'Crafts', draw: craftView },
+  { id: 'v-over', label: 'Overview', draw: overview }, { id: 'v-combos', label: 'Combinations', draw: comboView }, { id: 'v-bases', label: 'Bases', draw: baseView },
+  { id: 'v-ends', label: 'Results', draw: resultView }, { id: 'v-mods', label: 'Single modifiers', draw: modView },
 ] as const;
 
 // ---- The page --------------------------------------------------------------------------------------------------------
@@ -263,7 +322,7 @@ export function countsPage(data: PatchData, { days, today, readAt, beta }: Count
     const { now, ready } = range;
     const left = now.unknown === 0 ? '' : `<p class="foot">${plural(now.unknown, 'craft')} left out of the lists: a base or a modifier that is not in the game data.</p>`;
     const nothing = `<div class="tiles">${tile('0', 'crafts', 'built by players')}${tile(num(ready.crafts), 'ready-made opened', 'counted apart')}</div><section class="card empty"><h2>No craft yet</h2><p>None was counted in these days.</p></section>`;
-    return { ...r, html: `${VIEWS.map((v) => `<div class="view ${v.id}">${now.crafts > 0 || (v.id === 'v-crafts' && ready.crafts > 0) ? v.draw(range) : nothing}</div>`).join('\n')}${left}` };
+    return { ...r, html: `${VIEWS.map((v) => `<div class="view ${v.id}">${now.crafts > 0 || (v.id === 'v-combos' && ready.crafts > 0) ? v.draw(range) : nothing}</div>`).join('\n')}${left}` };
   });
   const radios = (all: readonly { readonly id: string }[], name: string, on: string): string =>
     all.map((r) => `<input class="pick" type="radio" name="${name}" id="${r.id}"${r.id === on ? ' checked' : ''}>`).join('');
@@ -279,7 +338,8 @@ ${radios(ranges, 'range', 'week')}${radios(VIEWS, 'view', 'v-over')}
 ${picks(ranges, 'days-shown')}${picks(VIEWS, 'views')}
 ${ranges.map((r) => `<div class="range ${r.id}">${r.html}</div>`).join('\n')}
 <details class="notes"><summary>What these numbers are</summary><ul><li>One visit counts a craft once, on its first ending. Someone who comes back tomorrow counts again, so these are crafts, not players.</li>
-<li>Players who switched counting off, or whose browser asks sites not to share, are not in here.</li><li>“Was” is the count in the days before, of the same length, shown once those days were counted from start to end. The range still running today compares a little low.</li>
+<li>Players who switched counting off, or whose browser asks sites not to share, are not in here.</li>
+<li>A combination is what was asked for, at any tier. For an item a player already holds, its other modifiers are not counted.</li><li>“Was” is the count in the days before, of the same length, shown once those days were counted from start to end. The range still running today compares a little low.</li>
 <li>“To look at” and “more than before” are said only past what chance does in a count that size, 95 times in 100.</li></ul></details>
 </main></body></html>
 `;

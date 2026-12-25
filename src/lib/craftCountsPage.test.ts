@@ -78,16 +78,38 @@ describe('the craft counts page', () => {
   });
 
   it('says how much of the older days the crossed figures miss', () => {
-    const old = Object.fromEntries(Object.entries(day(note(), note())).filter(([f]) => !f.startsWith('run:')));
+    const old = Object.fromEntries(Object.entries(day(note(), note())).flatMap(([f, n]) => (f.startsWith('ask:') ? [[`craft:solved:Wands:IncreasedCastSpeed@1`, n] as const, ['base:Wands:82+', n] as const] : [[f, n] as const])));
     const words = (days: Record<string, DayTotals>): string => show(days).querySelector('.week .v-ends')!.textContent;
     expect(words({ '2026-12-24': old })).toContain('No craft in these days was counted this way');
     expect(words({ '2026-12-24': old, [today]: day(note()) })).toContain('1 of 3 crafts');
     expect(words({ [today]: day(note()) })).not.toMatch(/ of 1 crafts/);
   });
 
+  it('leads with combinations: one row whatever the tier and base, open to both', () => {
+    const [a, b] = ring as [string, string];
+    const boots = (kind: string, tier: number, over: Partial<CraftNote> = {}): CraftNote => note({ base: `Boots_${kind}`, slots: [[[`Boots_${kind}/FireResistance`, tier]], [[`Boots_${kind}/IncreasedLife`, 1]]], ...over });
+    const doc = show({ '2026-12-24': day(boots('str', 1)), [today]: day(boots('str', 2), boots('dex', 1, { cost: '1 to 10' }), note({ base: 'Rings', slots: [[[a, 1]], [[b, 1]]] }), note()) });
+    for (const [view, title] of [['v-over', 'Most wanted combinations'], ['v-combos', 'Most wanted combinations']] as const) {
+      const [first, second] = rows(cards(doc, 'week', view, title));
+      expect(first).toEqual(['Boots maximum Life Fire Resistance mostly 10 to 100 ex', '3', '75%']);
+      if (view === 'v-over') expect(second![0]).toMatch(/^Rings /);
+    }
+    const open = cards(doc, 'week', 'v-combos', 'Most wanted combinations').querySelector('details')!;
+    const part = (title: string): string[][] => rows([...open.querySelectorAll('.inside > div')].find((d) => d.querySelector('h3')!.textContent === title)!);
+    expect(part('At which tiers')).toEqual([['maximum Life (T1)', '3', '100%'], ['Fire Resistance (T1)', '2', '67%'], ['Fire Resistance (T2)', '1', '33%']]);
+    expect(part('On which base').map(([n, k]) => [n, k])).toEqual([['Boots, Armour', '2'], ['Boots, Evasion', '1']]);
+    expect(open.textContent).toContain('Asked for on 2 days of 7.');
+    expect(cards(doc, 'week', 'v-combos', 'Most wanted combinations').textContent).toContain('1 craft of one modifier is not in here');
+  });
+
+  it('says how many visits used a part of the site, in our words', () => {
+    const doc = show({ [today]: { ...day(note()), 'use:along': 4, 'use:sell': 1 } });
+    expect(rows(cards(doc, 'today', 'v-over', 'Parts of the site used'))).toEqual([['Craft along', '4', ''], ['Sell it', '1', '']]);
+  });
+
   it('keeps ready-made crafts to their own list, even with nothing else counted', () => {
     const doc = show({ [today]: day(note({ ready: true }), note({ ready: true, outcome: 'ranout' })) });
-    expect(rows(cards(doc, 'today', 'v-crafts', 'Ready-made crafts opened'))).toEqual([['increased Cast Speed (T1) Wands · 1 without an exact cost', '2', '100%']]);
+    expect(rows(cards(doc, 'today', 'v-combos', 'Ready-made crafts opened'))).toEqual([['increased Cast Speed (T1) Wands · 1 without an exact cost', '2', '100%']]);
     expect(doc.querySelector('.today .v-over')!.textContent).toContain('No craft yet');
   });
 
@@ -96,7 +118,7 @@ describe('the craft counts page', () => {
     const evil = '<img src=x onerror=alert(1)>';
     const html = countsPage(data, { days: { [today]: {
       ...day(note()), [`end:${evil}:${evil}`]: 1, 'end:constructor:constructor': 1, [`size:${evil}:${evil}`]: 1, [`mod:${evil}@1`]: 1, [`base:Wands:${evil}`]: 1,
-      [`craft:${evil}:Wands:IncreasedCastSpeed@1`]: 1, [`ready-end:${evil}:${evil}`]: 1, [`run:${evil}:Wands:${evil}:${evil}:${evil}:${evil}`]: 1,
+      [`craft:${evil}:Wands:IncreasedCastSpeed@1`]: 1, [`ready-end:${evil}:${evil}`]: 1, [`ask:${evil}:Wands:${evil}:${evil}:${evil}:${evil}:IncreasedCastSpeed@1+Mana@1`]: 1, [`use:${evil}`]: 1,
     } }, today, readAt: 'now', beta: true });
     expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'");
     const doc = new DOMParser().parseFromString(html, 'text/html');

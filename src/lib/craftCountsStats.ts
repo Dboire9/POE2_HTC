@@ -5,6 +5,7 @@
 // the figures are still drawn; only the sentence is withheld.
 
 import { TIMES } from '../../api/craft.ts';
+import type { Combo, Core } from './craftCountsCombos.ts';
 import { baseWords, type Craft, type Run, type Totals, type Wanted } from './craftCountsReport.ts';
 
 /** How a craft ended, in the three kinds a player would tell apart. */
@@ -100,7 +101,7 @@ function worseThanAll<T extends { readonly count: number }>(rows: readonly T[], 
 }
 
 /** What the counts say in words, what to fix first. `before` is the days before of the same length, when they were counted. */
-export function findingsOf(now: Totals, ready: Totals, before: Totals | null, beforeWords: string): Finding[] {
+export function findingsOf(now: Totals, ready: Totals, before: Totals | null, beforeWords: string, top?: Combo, core?: Core): Finding[] {
   const out: Finding[] = [];
   const failed = now.wanted.filter((c) => c.outcome === 'failed');
   const errors = countOf(now.ends.filter((e) => e.outcome === 'failed'));
@@ -135,6 +136,9 @@ export function findingsOf(now: Totals, ready: Totals, before: Totals | null, be
   }
   if (left / now.crafts >= 0.1) out.push({ fix: true, text: `${pct(left, now.crafts)} are cancelled before the answer.`, why: `${num(left)} of ${num(now.crafts)}` });
 
+  const joined = (parts: Combo['parts']): string => parts.map((p) => p.words).join(' + ');
+  if (top && top.count >= 3) out.push({ text: `The most wanted combination: ${top.item} with ${joined(top.parts)}.`, why: `Asked for ${num(top.count)} times. If it is not offered ready-made yet, it could be` });
+  if (core && core.count >= ENOUGH_OF_ONE) out.push({ text: `${core.item} are most often built around ${joined(core.parts)}.`, why: `In ${num(core.count)} of ${num(core.of)} ${core.item} crafts` });
   if (before !== null && before.crafts >= ENOUGH) {
     const had = new Map(tally(before.bases, (b) => [baseWords(b.base)]));
     const [n, n0] = [countOf(now.bases), countOf(before.bases)];
@@ -144,16 +148,14 @@ export function findingsOf(now: Totals, ready: Totals, before: Totals | null, be
   const bases = tally(now.bases, (b) => [baseWords(b.base)]);
   const asked = countOf(now.bases);
   let half = 0;
-  const top: string[] = [];
-  for (const [name, k] of bases) { if (half * 2 >= asked) break; half += k; top.push(name); }
-  if (top.length > 0 && top.length <= 6) out.push({ text: `Half of all crafts are on ${top.length === 1 ? 'one base' : `${top.length} bases`}: ${list(top)}.`, why: `${num(half)} of ${num(asked)}; ${bases.length} bases were asked for` });
+  const names: string[] = [];
+  for (const [name, k] of bases) { if (half * 2 >= asked) break; half += k; names.push(name); }
+  if (names.length > 0 && names.length <= 6) out.push({ text: `Half of all crafts are on ${names.length === 1 ? 'one base' : `${names.length} bases`}: ${list(names)}.`, why: `${num(half)} of ${num(asked)}; ${bases.length} bases were asked for` });
   const [mod] = tally(now.wanted, (c) => modsOf(c).map((m) => m.words));
   if (mod && mod[1] >= ENOUGH_OF_ONE) out.push({ text: `The most wanted modifier is ${mod[0]}.`, why: `In ${num(mod[1])} of ${num(seen)} crafts, over every base` });
   const wanted = now.wanted.flatMap((c) => modsOf(c).map((m) => ({ tier: m.tier, count: c.count })));
   const [best, tiers] = [countOf(wanted.filter((w) => w.tier === 1)), countOf(wanted)];
   if (tiers > 0) out.push({ text: `${pct(best, tiers)} of modifiers are asked for at tier 1, the best.`, why: `${num(best)} of ${num(tiers)}` });
-  const [same] = tally(now.wanted, (c) => [craftKey(c)]);
-  if (same && same[1] >= 5) out.push({ text: `One craft came back ${same[1]} times: ${same[0].replace('\n', ', ')}.`, why: 'Worth offering ready-made, if it is not yet' });
   const all = now.crafts + ready.crafts;
   if (ready.crafts / all >= 0.2) out.push({ text: `${pct(ready.crafts, all)} of answers are for a ready-made craft.`, why: `${num(ready.crafts)} of ${num(all)}` });
   return out;

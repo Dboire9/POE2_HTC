@@ -14,8 +14,9 @@ const CraftCounts: React.FC = () => {
     <footer className="container flex flex-wrap items-center justify-center gap-x-2 px-3 pb-24 pt-2 text-xs text-muted-foreground lg:pb-4">
       <span>{on ? 'Crafts are counted, never who makes them' : 'Your crafts are not counted'}</span>
       <InfoTip label="About counting crafts">
-        When a craft ends, the site adds 1 to the day’s totals for its base, item level, modifiers and result. No name, no
-        cookie, no typed prices, no pasted text. It shows which crafts to improve first.
+        When a craft ends, the site adds 1 to the day’s totals for its base, item level, modifiers and result. When you
+        leave, it adds 1 for each part of the site you used, such as Craft along. No name, no cookie, no typed prices, no
+        pasted text. It shows what to improve first.
       </InfoTip>
       <button
         type="button" onClick={() => setCounting(!on)}

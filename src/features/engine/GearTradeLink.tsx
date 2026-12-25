@@ -2,6 +2,7 @@ import React from 'react';
 import type { PatchData } from '../../../packages/engine/src/types';
 import { gearSearch, loadGearTrade, type GearTrade, type WantedMod } from '../../lib/gearTrade';
 import { tradeUrl } from '../../lib/tradeLink';
+import { countUse } from '../../lib/craftCounts';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
 
@@ -43,6 +44,7 @@ export const GearTradeLink: React.FC<{
       href={tradeUrl({ league, rarity, ...search })}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => countUse('trade')}
       aria-label={`Search on trade for ${label}`}
       title={loose
         ? 'Opens the trade site. One of these modifiers has no trade stat, or shares its search with a similar one, so the listings may be looser than this item — check them.'

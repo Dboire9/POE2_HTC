@@ -15,6 +15,7 @@ import TrueCostCard from './TrueCostCard';
 import CraftToSell from './CraftToSell';
 import CheckMyMethod from './CheckMyMethod';
 import { methodSig } from '../../lib/methodRules';
+import { countUse } from '../../lib/craftCounts';
 import { FOCUS_RING } from './ui';
 import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
@@ -267,10 +268,10 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           aboveFolds={closest}
           priceList={priceList} own={Object.keys(solvedReq?.ownPrices ?? {}).length}
           headStart={headStart && (headLine !== undefined) && (
-            <Fold title="Buy a head start" line={headLine}>{headStart}</Fold>
+            <Fold title="Buy a head start" line={headLine} onToggle={(o) => { if (o) countUse('headstart'); }}>{headStart}</Fold>
           )}
           sell={engine && solvedFor && saleKey !== null && (
-            <Fold title="Sell it" line={sellLine(markov, rates, sale?.ex)}>
+            <Fold title="Sell it" line={sellLine(markov, rates, sale?.ex)} onToggle={(o) => { if (o) countUse('sell'); }}>
               <CraftToSell
                 spreading={spreading}
                 engine={engine} markov={markov} solvedFor={solvedFor} rates={rates}
@@ -280,7 +281,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           )}
           // Keyed by the craft: another craft starts from its own saved rules (CheckMyMethod.tsx).
           method={engine && solvedReq?.kind === 'lab' && solvedReq.priceBasis !== 'found' && (
-            <Fold title="Check my method" line="your own rules vs the best plan">
+            <Fold title="Check my method" line="your own rules vs the best plan" onToggle={(o) => { if (o) countUse('method'); }}>
               <CheckMyMethod
                 key={methodSig(solvedReq)} engine={engine} markov={markov} req={solvedReq} run={markovRun}
                 busy={computing} rates={rates} budget={budgetEx} sale={sale?.ex}

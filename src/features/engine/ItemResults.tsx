@@ -4,6 +4,7 @@ import { priceBasis } from '../../lib/engine';
 import { EFFORT_PRESETS, isTopEffort, useEffort } from '../../lib/searchEffort';
 import { slotsOfTargets } from '../../lib/gearTrade';
 import { buyAdvice } from '../../lib/startingItem';
+import { countUse } from '../../lib/craftCounts';
 import { formatIn, pickUnit } from '../../lib/currency';
 import { Fold } from '../../components/ui/fold';
 import AppUpdatedNotice from './AppUpdatedNotice';
@@ -125,6 +126,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
             {(advice || (engine && solvedFor)) && (
               <Fold
                 title="What to buy instead"
+                onToggle={(o) => { if (o) countUse('headstart'); }}
                 line={advice && unit
                   ? markov.bound !== 'exact' ? 'needs a settled cost' : `from a bare base ${formatIn(unit, advice.bare)}`
                   : 'trade search'}

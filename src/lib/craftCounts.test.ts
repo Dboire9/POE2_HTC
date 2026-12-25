@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseNote } from '../../api/craft';
+import { parseNote, parseUses } from '../../api/craft';
 import {
-  COUNTING_STORAGE_KEY, countCraft, forgetCounting, getCounting, newVisit, outcomeOf, setCounting,
+  COUNTING_STORAGE_KEY, countCraft, countUse, forgetCounting, getCounting, newVisit, outcomeOf, setCounting,
 } from './craftCounts';
 import type { SolveRequest, SolveResult } from './solve';
 
@@ -130,5 +130,46 @@ describe('how a craft ended', () => {
 
   it('gives no cost where the numbers are not prices', () => {
     expect(outcomeOf(lab({}, { found: true }))).toEqual({ outcome: 'solved', cost: null });
+  });
+});
+
+describe('which parts of the site a visit used', () => {
+  const see = (state: 'hidden' | 'visible'): void => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+
+  it('says each once, in one note, when the page is hidden and not before', () => {
+    countUse('sell'); countUse('along'); countUse('sell');
+    see('visible');
+    expect(send).not.toHaveBeenCalled();
+    see('hidden');
+    expect(bodies()).toEqual([{ used: ['along', 'sell'] }]);
+    expect(parseUses(bodies()[0])).toEqual(['along', 'sell']);
+    see('visible'); countUse('along'); see('hidden');
+    expect(send).toHaveBeenCalledTimes(1);
+    countUse('trade'); see('hidden');
+    expect(bodies()[1]).toEqual({ used: ['trade'] });
+  });
+
+  it('sends nothing for a visit that used none, or a player who switched counting off since', () => {
+    see('hidden');
+    countUse('along');
+    setCounting(false);
+    see('hidden');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing in a build that does not count, nor once the server has refused', async () => {
+    vi.stubEnv('VITE_CRAFT_COUNTS', '');
+    countUse('along'); see('hidden');
+    vi.stubEnv('VITE_CRAFT_COUNTS', 'on');
+    see('hidden');
+    expect(send).not.toHaveBeenCalled();
+    send.mockResolvedValue(new Response('{}', { status: 503 }));
+    countUse('along'); see('hidden');
+    await settle();
+    countUse('sell'); see('hidden');
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });

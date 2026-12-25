@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Craft, Run, Totals, Wanted } from './craftCountsReport';
 import { atLeast, craftKey, findingsOf, pairsOf, splitOf, tally, wentUp } from './craftCountsStats';
 
-const mod = (words: string, tier = 1): Wanted => ({ id: words, words, tier, from: 'Rolled', label: `${words} (T${tier})` });
+const mod = (words: string, tier = 1): Wanted => ({ id: words, words, side: 'prefix', tier, from: 'Rolled', label: `${words} (T${tier})` });
 const craft = (base: string, outcome: string, count: number, slots: Wanted[][] = [[mod('Mana')]]): Craft => ({ base, outcome, count, slots });
 const totals = (wanted: Craft[], over: Partial<Totals> = {}): Totals => {
   const crafts = wanted.reduce((n, c) => n + c.count, 0);
   return {
-    crafts, wanted, unknown: 0, runs: [], sizes: [{ cost: 'none', time: 'under 1 s', count: crafts }],
+    crafts, wanted, unknown: 0, runs: [], uses: [], sizes: [{ cost: 'none', time: 'under 1 s', count: crafts }],
     ends: wanted.map((c) => ({ tab: 'plan', outcome: c.outcome, count: c.count })), bases: wanted.map((c) => ({ base: c.base, band: '82+', count: c.count })), ...over,
   };
 };
@@ -67,7 +67,7 @@ describe('what stands out', () => {
   });
 
   it('says what is slow, and on which base', () => {
-    const run = (base: string, time: string, count: number): Run => ({ tab: 'plan', base, size: 1, outcome: 'solved', cost: 'none', time, count });
+    const run = (base: string, time: string, count: number): Run => ({ ...craft(base, 'solved', count), cost: 'none', time });
     const now = totals([craft('Rings', 'solved', 80), craft('Bows', 'solved', 20)], {
       sizes: [{ cost: 'none', time: '1 to 5 s', count: 80 }, { cost: 'none', time: '5 to 30 s', count: 20 }],
       runs: [run('Rings', '1 to 5 s', 80), run('Bows', '5 to 30 s', 20)],
@@ -83,13 +83,21 @@ describe('what stands out', () => {
     expect(texts(totals([craft('Rings', 'solved', 180), craft('Bows', 'solved', 20)]), none, before).some((t) => t.includes('more than before'))).toBe(false);
   });
 
-  it('says where half of the crafts go, the most wanted, the tier and what came back', () => {
+  it('says where half of the crafts go, the most wanted and the tier', () => {
     const now = totals([craft('Rings', 'solved', 60), craft('Bows', 'solved', 20, [[mod('Life', 2)]]), craft('Belts', 'solved', 20, [[mod('Life', 3)]])]);
     const said = texts(now, totals([craft('Rings', 'solved', 50)]));
     expect(said).toEqual([
       'Half of all crafts are on one base: Rings.', 'The most wanted modifier is Mana.', '60% of modifiers are asked for at tier 1, the best.',
-      'One craft came back 60 times: Rings, Mana (T1).', '33% of answers are for a ready-made craft.',
+      '33% of answers are for a ready-made craft.',
     ]);
+  });
+
+  it('says the most wanted combination, and what an item is built around, once enough ask for it', () => {
+    const now = totals([craft('Rings', 'solved', 40)]);
+    const parts = [{ words: 'Life', side: 'prefix' }, { words: 'Strength', side: 'suffix' }] as const;
+    const said = (top: number, core: number): string[] => findingsOf(now, none, null, '', { key: '', item: 'Rings', parts, crafts: [], count: top }, { item: 'Boots', parts, count: core, of: 30, besides: [] }).map((f) => f.text);
+    expect(said(3, 10)).toEqual(expect.arrayContaining(['The most wanted combination: Rings with Life + Strength.', 'Boots are most often built around Life + Strength.']));
+    expect(said(2, 9).some((t) => t.includes('Life'))).toBe(false);
   });
 
   it('puts what to fix before what to know', () => {

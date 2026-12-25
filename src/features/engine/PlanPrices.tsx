@@ -8,6 +8,7 @@ import { listingName } from '../../lib/listingNames';
 import { setPriceUnit, unitFor, usePriceUnit } from '../../lib/priceUnit';
 import { clearOwnPrices, setOwnPrice, useOwnPrices } from '../../lib/ownPrices';
 import { sheetAge } from '../../lib/sheetAge';
+import { countUse } from '../../lib/craftCounts';
 import { Chip } from '../../components/ui/chip';
 import { Fold } from '../../components/ui/fold';
 import { Segmented } from '../../components/ui/segmented';
@@ -121,7 +122,7 @@ const PlanPrices: React.FC<{
                     // An empty box starts in the unit on show; one already priced keeps the unit it was typed in.
                     key={`${cleared}|${unit.key}`} unit={typeIn.find((u) => u.key === unit.key) ?? typeIn[0]!}
                     placeholder="yours" units={typeIn}
-                    price={mine} onPrice={(p) => setOwnPrice(listing, p)} label={`Your price for ${name}`}
+                    price={mine} onPrice={(p) => { if (p) countUse('prices'); setOwnPrice(listing, p); }} label={`Your price for ${name}`}
                   />
                 </span>
               )}

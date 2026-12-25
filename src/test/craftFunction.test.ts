@@ -1,8 +1,8 @@
 // Not beside `api/craft.ts`: Vercel builds every file in `api/`, and this one reads the whole game data.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
-import { COST_RANGES, TIME_RANGES } from '../lib/craftCounts';
-import { allow, COSTS, dayKey, fieldsOf, KEEP_DAYS, LIMIT, MAX_FIELDS, parseNote, POST, TIMES, type CraftNote } from '../../api/craft';
+import { COST_RANGES, TIME_RANGES, USES as PAGE_USES } from '../lib/craftCounts';
+import { allow, COSTS, dayKey, fieldsOf, KEEP_DAYS, LIMIT, MAX_FIELDS, parseNote, parseUses, POST, TIMES, USES, type CraftNote } from '../../api/craft';
 
 const URL_ = 'https://store.example.upstash.io';
 const NOTE: CraftNote = {
@@ -61,18 +61,41 @@ describe('what a note may hold', () => {
   });
 });
 
+describe('the parts of the site a visit used', () => {
+  it('takes the page’s own list, each once, and nothing else', () => {
+    expect([...PAGE_USES]).toEqual([...USES]);
+    expect(parseUses({ used: [...USES] })).toEqual([...USES]);
+    expect(parseUses({ used: ['trade', 'along'], email: 'a@b.c' })).toEqual(['along', 'trade']);
+    for (const used of [[], ['along', 'along'], ['admin'], ['along', 'admin'], 'along', [['along']], undefined]) expect(parseUses({ used }), JSON.stringify(used)).toBeNull();
+    for (const raw of [null, 'x', [], NOTE]) expect(parseUses(raw)).toBeNull();
+  });
+
+  it('adds 1 for each, and to nothing about a craft', async () => {
+    expect((await post({ used: ['sell', 'along'] })).status).toBe(200);
+    expect(sent().filter(([c]) => c === 'HINCRBY').map((c) => c[2])).toEqual(['use:along', 'use:sell']);
+    expect((await post({ used: ['admin'] })).status).toBe(400);
+    expect(store).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('what a note adds to', () => {
+  // The store's free plan counts commands: this is what a craft costs of it.
+  it('takes five commands a craft', async () => {
+    await post(NOTE);
+    expect(sent()).toHaveLength(5);
+  });
+
   it('adds to the day’s totals, one each', () => {
     expect(fieldsOf(NOTE)).toEqual({
       fixed: ['end:plan:solved', 'size:100 to 1k:1 to 5 s'],
-      open: ['base:Wands:82+', 'run:plan:Wands:2:solved:100 to 1k:1 to 5 s', 'mod:Wands/SpellDamage@2', 'mod:Wands/Mana@3', 'craft:solved:Wands:Mana@3+SpellDamage@2'],
+      open: ['ask:plan:Wands:82+:solved:100 to 1k:1 to 5 s:Mana@3+SpellDamage@2'],
     });
   });
 
   it('counts the same craft picked in another order as the same craft', () => {
     const craft = (slots: CraftNote['slots']): string => fieldsOf({ ...NOTE, slots }).open.at(-1)!;
     expect(craft([[['Wands/Mana', 3]], [['Wands/SpellDamage', 2]]])).toBe(craft(NOTE.slots));
-    expect(craft([[['Wands/B', 1], ['Wands/A', 1]]])).toBe('craft:solved:Wands:A@1|B@1');
+    expect(craft([[['Wands/B', 1], ['Wands/A', 1]]])).toBe('ask:plan:Wands:82+:solved:100 to 1k:1 to 5 s:A@1|B@1');
   });
 
   it('keeps what the site suggested apart from what players came for', () => {
@@ -145,12 +168,12 @@ describe('POST /api/craft', () => {
     await post(NOTE);
     await post(NOTE);
     const names = (call: number): string[] => sent(call).filter(([c]) => c === 'HINCRBY').map((c) => c[2]!);
-    expect(names(0)).toHaveLength(7);
+    expect(names(0)).toHaveLength(3);
     expect(names(1)).toEqual(fieldsOf(NOTE).fixed);
     size = 1;
     vi.setSystemTime(new Date('2027-03-02T10:00:00Z'));
     await post(NOTE);
-    expect(names(2)).toHaveLength(7);
+    expect(names(2)).toHaveLength(3);
   });
 
   it('reports a store that refuses, whole or one command, without naming its key', async () => {

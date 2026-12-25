@@ -710,28 +710,13 @@ describe('policy iteration answers where value iteration can only bound', () => 
     expect(vi.expectedCost).toBeGreaterThan(pi.expectedCost);
   }, 60_000);
 
-  /**
-   * …and it cannot turn a number into a refusal, which is what makes the swap safe rather than merely
-   * better on average.
-   *
-   * For a craft that is not built up, "no number" comes from PHASE A failing, and phase A is plain value
-   * iteration on both paths — `markovFromItem` returns `fail(...)` before it reads the solver choice. So
-   * a budget too small for phase A refuses identically under both. This ring has four targets, so under
-   * policy iteration it is built up from smaller crafts first (markovBuildUp.ts), and when their seed
-   * holds the full craft does not run phase A at all. At 50 sweeps not even one target alone settles, so
-   * there is no seed, and phase A refuses both.
-   */
-  it('refuses identically when the budget is too small for either', () => {
-    expect(solve(50, 'value').feasible).toBe(false);
-    expect(solve(50, 'policy').feasible).toBe(false);
-  }, 60_000);
-
-  // The build-up's side of it: at 2,000 sweeps phase A still stops value iteration (the test above used to
-  // refuse both here), while the seeded policy solve skips it and settles — on the answer a generous
-  // budget gives, so the seed bought speed and nothing else.
-  it('answers exactly where phase A would refuse, once the craft is built up', () => {
-    expect(solve(2_000, 'value').feasible).toBe(false);
-    const tight = solve(2_000, 'policy');
+  // …and it never refuses where value iteration answers. "No number" comes from phase A running out of sweeps, and policy
+  // iteration has skipped phase A for a craft that can start over since 2026-12-25: from smaller crafts' plan for four
+  // targets like these, else from a guessed one. So 50 sweeps, too few for value iteration to settle even one of them, give the
+  // answer a generous budget gives.
+  it.each([50, 2_000])('answers exactly on %i sweeps, where value iteration refuses', (sweeps) => {
+    expect(solve(sweeps, 'value').feasible).toBe(false);
+    const tight = solve(sweeps, 'policy');
     const generous = solve(100_000, 'policy');
     expect(tight).toMatchObject({ feasible: true, bound: 'exact' });
     expect(generous).toMatchObject({ feasible: true, bound: 'exact' });
@@ -871,13 +856,15 @@ describe('smallLattice — a tablet solved the sure way', () => {
     }
   });
 
-  it('solves the rarest four the usual solve cannot put a number on', () => {
+  it('solves the rarest four, and so does the usual solve since loops are solved outright', () => {
     const rarest = ['MapAdditionalExile', 'MapAdditionalStoneCircle', 'MapAdditionalModifier', 'MapAdditionalUniqueMonsterModifier'];
-    // Basic orbs only, and no Orb of Alchemy. With them, which land these single-tier modifiers too and are cheaper on this
-    // sheet, the usual solve settles, and must agree.
+    // Basic orbs only, and no Orb of Alchemy: the usual solve had no number for this until 2026-12-25 (markovChain.ts). With
+    // them, which land these single-tier modifiers too and are cheaper on this sheet, it always settled.
     const greater = ['alchemy', ...['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((c) => [`${c}_greater`, `${c}_perfect`])];
-    expect(cost(tablet(rarest, false, greater)).feasible).toBe(false);
     const sure = cost(tablet(rarest, true, greater));
+    const usual = cost(tablet(rarest, false, greater));
+    expect(usual.bound).toBe('exact');
+    expect(usual.expectedCost / sure.expectedCost).toBeCloseTo(1, 8);
     const all = cost(tablet(rarest, true));
     expect(Math.abs(cost(tablet(rarest, false)).expectedCost / all.expectedCost - 1)).toBeLessThan(1e-4);
     expect(all.expectedCost).toBeLessThan(sure.expectedCost);

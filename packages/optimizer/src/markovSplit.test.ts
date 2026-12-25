@@ -31,6 +31,10 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // Re-recorded 2026-12-25, "wands, white, regular essence" only: an Essence's modifier and a rolled one of its family
 // no longer share an item (`familiesOf`, pool.ts), which moves it on purpose. Every other craft came back byte-identical.
 //
+// Re-recorded 2026-12-25, the four policy-iteration casters only: each plan's chain is solved loop by loop instead of swept
+// (markovChain.ts). No move changed; the numbers did by up to 8 in 10,000 (validation.md, "Loops solved outright"). The craft
+// on `exactEvaluation` left with the option: every solve is that now, and it agreed with the new numbers to 12 digits.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 
@@ -86,7 +90,7 @@ function crafts(): { name: string; run: Run }[] {
   return [
     ...markovIdentityCrafts(data, prices).map((c) => ({ name: `identity: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),
     ...markovSiblingCrafts(data, prices).map((c) => ({ name: `sibling: ${c.name}`, run: (e: MarkovOptions = {}) => c.run({ keepRoutes: true, ...e }) })),
-    { name: 'caster, policy, routes', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true }) },
+    { name: 'caster, policy, routes', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, heuristicSeed: false }) },
     { name: 'two mods, value iteration, paid base', run: solve(white, TWO, { restartCost: 3, solver: 'value', keepRoutes: true }) },
     { name: 'caster, ceiling (one round)', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, maxRounds: 1 }) },
     { name: 'held rare, floor (two sweeps)', run: solve(heldRare, CASTER, { keepRoutes: true, maxIters: 2 }) },
@@ -94,7 +98,6 @@ function crafts(): { name: string; run: Run }[] {
     { name: 'caster, seeded from its own plan', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', keepRoutes: true, seedFrom: seed }) },
     { name: 'caster, heuristic seed', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', heuristicSeed: true }) },
     { name: 'two mods, iterative evaluation', run: solve(white, TWO, { restartCost: 0, solver: 'policy', iterativeEval: true }) },
-    { name: 'caster, exact evaluation', run: solve(white, CASTER, { restartCost: 0, solver: 'policy', exactEvaluation: true }) },
     { name: 'two mods, fill on finish', run: solve(white, TWO, { restartCost: 0, fillOnFinish: true, keepRoutes: true }) },
     { name: 'two mods, replayed', run: solve(white, TWO, { restartCost: 0, keepRoutes: true, replay: { runs: 2000, seed: 7 } }) },
     { name: 'already finished', run: solve(finished, TWO, { keepRoutes: true }) },
@@ -118,6 +121,14 @@ describe('the split moved code, not answers', () => {
       expect(got[c.name]).toEqual(recorded[c.name]);
     });
   }
+
+  // The last round has to check the costs, not only the moves: re-ranking what a Desecration offers changes the first and
+  // not the second, and the guessed start stopped at 3,717.85, "exact".
+  it('ends on one cost whatever plan it started from', () => {
+    const cost = (name: string): number => (got[name] as { expectedCost: number }).expectedCost;
+    const from = ['caster, policy, routes', 'caster, seeded from its own plan', 'caster, heuristic seed'].map(cost);
+    for (const c of from) expect(c / from[0]!).toBeCloseTo(1, 11);
+  });
 
   it('the recording covers every craft here, and nothing else', () => {
     expect(Object.keys(recorded).sort()).toEqual(list.map((c) => c.name).sort());

@@ -210,23 +210,15 @@ export interface MarkovOptions {
    */
   readonly iterativeEval?: boolean;
   /**
-   * Guess a starting policy instead of computing phase A's optimal push-forward value.
+   * Start policy iteration from a guessed plan instead of computing phase A's optimal push-forward value. ON unless `false`,
+   * for the policy solver on a craft that can start over; a guess that does not hold falls back to phase A.
    *
-   * OFF by default, because measurement says it is a bad trade on exactly the crafts that hurt.
-   * Interleaved medians against the two-phase path:
+   * It was off until 2026-12-25: a worse start takes more rounds, and each round swept the whole plan, so a six-target craft
+   * went 264 s -> 445 s. A plan is now costed in milliseconds (markovChain.ts), and phase A is what is slow: three-modifier
+   * crafts run 2 to 30 times faster without it, none measured is slower, and no cost moved (validation.md, "Loops solved
+   * outright").
    *
-   *   3 tgt T1  (250 states)     2.0s -> 0.6s    3.22x FASTER
-   *   4 tgt T2  (312 states)     4.5s -> 4.1s    1.09x
-   *   5 tgt T2  (1,166 states)  34.4s -> 28.0s   1.23x
-   *   6 tgt T2  (3,963 states)   264s -> 445s    1.7x SLOWER, both reps
-   *
-   * Skipping phase A means policy iteration starts from a worse policy and needs more rounds — small
-   * crafts converge in ≤20, and the big one needs enough that the expensive seed loses. Phase A is
-   * dear but it buys a very good starting point. Saving 1.4s on a two-second craft is not worth
-   * costing three minutes on a four-minute one, so the default stays two-phase.
-   *
-   * Kept, with its tests, because the machinery is sound and the crossover is real — what it lacks is
-   * a principled way to know which side of it a craft falls on. See TODO 3.
+   * `true` also keeps a craft of four or more modifiers from being built up from smaller ones (`markovBuiltUp`).
    */
   readonly heuristicSeed?: boolean;
   /**
@@ -277,13 +269,6 @@ export interface MarkovOptions {
    * the catalyst.
    */
   readonly catalysts?: number | false;
-  /**
-   * Cost each policy by solving its chain outright (dense elimination) rather than by sweeping it, when
-   * the chain has at most `DIRECT_MAX_STATES` states. Exact where sweeping only looks settled — see
-   * `evaluateClosedForm`. The Tablets tab sets it: a tablet's lattice is a few hundred states, and its
-   * rarest four-modifier crafts never settled otherwise. Off elsewhere, so gear keeps its numbers.
-   */
-  readonly exactEvaluation?: boolean;
   /**
    * Wall-clock ceiling in milliseconds, from the player's "how hard should I look?" setting.
    *

@@ -131,9 +131,8 @@ export type SolveRequest =
       /** Fill the finished item's empty slots with Exalts, and charge for them — `MarkovOptions.fillOnFinish`. */
       readonly fillOnFinish?: boolean;
       /**
-       * Solve a SMALL lattice the sure way: policy iteration from the heuristic policy, skipping phase A
-       * (`MarkovOptions.heuristicSeed`), each policy costed exactly (`MarkovOptions.exactEvaluation`).
-       * The Tablets tab's: a tablet's four rarest modifiers never settled otherwise, at any Search effort.
+       * Solve a SMALL lattice in one go, from the guessed plan (`MarkovOptions.heuristicSeed`), never built up from smaller
+       * crafts: a few hundred states settle at once. The Tablets tab's.
        */
       readonly smallLattice?: boolean;
       /**
@@ -652,7 +651,7 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     ...(fromWhite || req.rebuyable ? { restartCost: Math.max(0, baseCost - missSells) } : {}),
     keepRoutes: true,
     ...(req.fillOnFinish ? { fillOnFinish: true } : {}),
-    ...(req.smallLattice ? { heuristicSeed: true, exactEvaluation: true } : {}),
+    ...(req.smallLattice ? { heuristicSeed: true } : {}),
     ...(mdpClock === undefined ? {} : { maxMillis: mdpClock }),
     ...(onProgress
       ? { onProgress: (pr: MarkovProgress): void => report(pr.phase, freeRan ? [split(), mdpSpan[1]] : rest(), pr) }

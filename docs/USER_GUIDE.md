@@ -644,7 +644,7 @@ Under **Options**, with three settings:
 | Setting | Time | Use |
 |---|---|---|
 | **Quick** | a couple of seconds | Likeliest to come back asking for longer instead of an answer |
-| **Standard** | ~25 s on a big budgeted craft; a minute or two on the biggest crafts with Desecration | The default |
+| **Standard** | seconds for most crafts; up to a minute for the biggest, or one with a budget | The default |
 | **Exhaustive** | minutes, over ten on the hardest | For crafts nothing shorter can finish |
 
 Effort is not about accuracy of the maths: every probability shown is exact at every setting. It is about

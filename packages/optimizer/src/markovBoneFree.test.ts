@@ -153,7 +153,7 @@ describe('a craft with bones, solved from the plan without them', () => {
 // plays the Desecration where the smaller plan has no move.
 describe('a craft with a carved target, solved from the craft without it', () => {
   const needs = [...targets.slice(0, 2), carvedTarget];
-  const plain = markovFromItem(data, prices, white, needs, fromWhite);
+  const plain = markovFromItem(data, prices, white, needs, { ...fromWhite, heuristicSeed: false });
   /** The full solve's own `solve` progress, which shows whether phase A ran. */
   const solveEvents = (t: typeof needs, opts = {}, first: Parameters<typeof markovBoneFreeFirst>[5] = {}) => {
     const events: number[] = [];
@@ -175,17 +175,16 @@ describe('a craft with a carved target, solved from the craft without it', () =>
     expect(events).toEqual([1000]);
     // …where the two-phase solve climbs through phase A first.
     const twoPhase: number[] = [];
-    markovFromItem(data, prices, white, needs, { ...fromWhite, onProgress: (p) => { if (p.phase === 'solve') twoPhase.push(p.done); } });
+    markovFromItem(data, prices, white, needs, { ...fromWhite, heuristicSeed: false, onProgress: (p) => { if (p.phase === 'solve') twoPhase.push(p.done); } });
     expect(twoPhase.length).toBeGreaterThan(1);
   });
 
-  it('falls back to the two-phase solve when the craft without the carved target does not settle', () => {
+  it('answers without a seed when the craft without the carved target does not settle', () => {
     // A clock already past: the first solve stops at once, and leaves nothing to seed from.
     const first = vi.fn();
-    const { r, events } = solveEvents(needs, {}, { maxMillis: -1, onProgress: first });
+    const { r } = solveEvents(needs, {}, { maxMillis: -1, onProgress: first });
     expect(r).toMatchObject({ feasible: true, bound: 'exact' });
     expect(Math.abs(r.expectedCost - plain.expectedCost) / plain.expectedCost).toBeLessThan(1e-9);
-    expect(events.length).toBeGreaterThan(1);
   });
 
   it('never answers with the smaller plan when it cannot place the carved target', () => {

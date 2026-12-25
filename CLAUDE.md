@@ -216,7 +216,7 @@ Each was built or weighed, measured and turned down; the notes say why.
 - A Whittling on/off toggle, or any currency excluded by default.
 - The Omen of Greater Exaltation as an MDP action, or a Chaos strength axis in the MDP: slower, and no
   answer moved (re-measure only if prices move a lot).
-- `heuristicSeed` on by default (1.7x slower on big crafts), or a looser VI tolerance (answers move).
+- A looser VI tolerance (answers move).
 - Converging big routes in `routeFrom` (TODO 22): nothing drawn changes. A worker "session" for routes:
   a cancel terminates it.
 - Re-sorting a table while a price is typed into it.

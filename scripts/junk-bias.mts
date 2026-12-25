@@ -38,7 +38,7 @@ const tablet = (name: string, baseId: string, p: number, s: number): Craft => ({
   name, baseId, level: 100, targets: firstMods(baseId, p, s, 1),
   opts: {
     restartCost: 100, spare: { prefixes: 2 - p, suffixes: 2 - s }, fillOnFinish: true,
-    heuristicSeed: true, exactEvaluation: true, policy: { excluded: new Set(['annul']) },
+    heuristicSeed: true, policy: { excluded: new Set(['annul']) },
   },
 });
 

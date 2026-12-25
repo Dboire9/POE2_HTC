@@ -97,20 +97,10 @@ win, the big one needs enough extra rounds to lose badly. **A single before/afte
 craft was unaffected — it was not.** Only interleaved reps on a machine with a documented ~40% spread
 showed it, which is the third time that spread has produced a wrong conclusion in this file.
 
-**Used since 2026-09-23 where the switch is obvious: the Tablets tab** (`smallLattice` = `heuristicSeed`
-+ `exactEvaluation`, a few hundred states — validation.md, "A tablet's rarest four"). Exact evaluation
-by dense solve is what made the seed pay there; on gear it tops out near 1,000 states, so the big crafts
-still need the switch below.
-
-**To make it shippable, the open problem is a principled switch**, not more tuning: something that
-predicts which side of the crossover a craft falls on. State count is the obvious candidate (1,166
-wins, 3,963 loses) but two points either side of a threshold is not a rule.
-
-**The next lever, measured and NOT built: SCC decomposition of policy evaluation.** Under a fixed
-policy the chain is 239 components over 312 states, 236 of them singletons, largest 69 — so
-per-component direct solves would make evaluation exact in one ordered pass instead of Gauss-Seidel.
-Largest SCC runs ~30% of states (92/250, 69/312, 363/1,166), a 0.3-48M-op dense solve. Left unbuilt
-because evaluation is no longer the bottleneck; this is the right tool if it becomes one again.
+**DONE 2026-12-25: the guess is the default, and no switch was needed.** The lever measured here in August and not built (solve each
+strongly connected group of the plan's chain directly) was built, since sweeping had become 86% of a five-modifier Amulet's solve. A round then
+costs milliseconds, the extra rounds stop mattering, and phase A is the slow part. Engineering notes, "The MDP solver"; validation.md,
+"Loops solved outright".
 
 **CLOSED FURTHER 2026-08-27 — the remaining cost was policy EVALUATION, and it is now closed form.**
 Measured first: on hard crafts 99.6-99.8% of the time is the `solve` phase (the standing "VI is ~11%
@@ -1396,9 +1386,7 @@ Every cost both sides give is the identical number. What stays open:
   them ("too long a craft to play out").
 - **Where the built-up and the plain solve disagreed** (one craft), value iteration found the PLAIN one
   wrong: TODO 29.
-- **A seeded solve that runs out throws away a proper plan's value** (`markovSolve.ts`: it resets and runs
-  phase A on no clock). Keeping it as a ceiling needs the closed form to tell "settled" from "hit its
-  sweep cap" (engineering notes, "A ceiling's plan is followable"). Not built: no measured craft needed it.
+- **A seeded solve that runs out keeps its plan's value as a ceiling** since 2026-12-25.
 
 The price gate that kept Desecration off crafts it "could never help" was unsound and is gone
 (docs/validation.md, 2026-09-10), so every craft with bones priced and allowed carries the flag axis.
@@ -2086,3 +2074,10 @@ The true cost plays it (`markovFracture.ts`; engineering-notes "The Fracturing O
 Blazing, Chilling, Crackling and Void Flux turn an item's resistances into Fire, Cold, Lightning or Chaos. Sources differ on whether Void Flux takes every elemental
 resistance or one, and poe2db has no page under those names. On a finished item any resistance would then do for the one wanted, so "Cold T1" could be asked as "any resistance
 T1" plus a Flux. Settle the text in game first.
+
+## 46. A six-modifier Amulet needs 3 GB — OPEN, found 2026-12-25
+
+The first three prefixes and suffixes at tier 2 or better (`scripts/standard-ceiling.mts`, "Amulets x6 T2") peak at 3.1 GB in Node: 2.0 GB before catalysts. Node's
+default limit here (2 GB) kills it; a desktop browser allows a worker about 4 GB, a phone less. What to look at first: every state keeps
+its actions as objects after they are compiled to arrays, and each catalyst adds one per Exalt. Dropping the ones that can never be the best move, or
+building them again only for the plan that is read out, are the two ways.

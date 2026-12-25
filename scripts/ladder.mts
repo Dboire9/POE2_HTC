@@ -34,7 +34,7 @@ for (const baseId of ['Wands', 'Rings', 'Amulets']) {
     const l = ladderFromItem(data, prices, start, targets, { tolerance, maxIters: 50_000_000 });
     const ls = (Date.now() - t) / 1000;
     t = Date.now();
-    const m = markovFromItem(data, prices, start, targets, { tolerance, maxIters: 50_000_000, solver: 'policy', exactEvaluation: true });
+    const m = markovFromItem(data, prices, start, targets, { tolerance, maxIters: 50_000_000, solver: 'policy' });
     const ms = (Date.now() - t) / 1000;
     // Ladder >= MDP, to the solvers' own tolerance (relative).
     const violation = l.feasible && m.feasible && l.expectedCost < m.expectedCost * (1 - 1e-6);

@@ -107,9 +107,9 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3715.7181652417985,
+  "expectedCost": 3715.747547573464,
   "routes": true,
-  "sha256": "c5feafb752bc941f2cb9e09311539a4be396836bc815fd32fb694e46242052eb"
+  "sha256": "6702c08a785855749d3a947d9463d2801dd1da6a38fa09771275c68dcb87545b"
  },
  "two mods, value iteration, paid base": {
   "feasible": true,
@@ -123,9 +123,9 @@
   "feasible": true,
   "reason": null,
   "bound": "upper",
-  "expectedCost": 125681.66797505484,
+  "expectedCost": 125681.66945754344,
   "routes": true,
-  "sha256": "3dea92a1955907ca96cceef17a3e9e3e36d6b70e05c52e7962d07bb89d6f04cd"
+  "sha256": "0d6d4d2b579ea6a4b701dce80db55f260fd1be3f466371999918cad4c4bdc7dd"
  },
  "held rare, floor (two sweeps)": {
   "feasible": true,
@@ -147,17 +147,17 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3715.7181652417985,
+  "expectedCost": 3715.747547573464,
   "routes": true,
-  "sha256": "95df017ed1ea9687c76f9ac9638e006794b4687a38dda613eb3baf275ff49927"
+  "sha256": "8ada4c5a4b33d90e087621ee402ee0e81bc2351160c51e4f011859a51622c287"
  },
  "caster, heuristic seed": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3715.7181652417985,
+  "expectedCost": 3715.747547573464,
   "routes": false,
-  "sha256": "0e39a57d99e446c9e69f1a039b96fd9ebc88f3c40b18895317893442f7da1d58"
+  "sha256": "5857ad7642f8b54226f4d5b99c3be8dcbd8dbac6106e1234851ce67b4b3f3037"
  },
  "two mods, iterative evaluation": {
   "feasible": true,
@@ -166,14 +166,6 @@
   "expectedCost": 45.91205308000385,
   "routes": false,
   "sha256": "909cabaa3868095b6b379129445a342fa0bab2656ff538fce22b38dcbc83df56"
- },
- "caster, exact evaluation": {
-  "feasible": true,
-  "reason": null,
-  "bound": "exact",
-  "expectedCost": 3715.7475475825186,
-  "routes": false,
-  "sha256": "1d230bf05d2ae68959fc8c0c17770c68c3f78d9791456b90c23d33eeaccb3c9c"
  },
  "two mods, fill on finish": {
   "feasible": true,

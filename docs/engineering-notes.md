@@ -1290,17 +1290,15 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   **Phase B only**: PI on a stochastic shortest path is safe only from a PROPER policy, and phase B is
   seeded from phase A's converged value, which is one. Phase A 0-initialises and keeps plain VI.
 
-- **Phase A is 92-98% of a solve, and replacing it with a guessed policy DOES NOT PAY on big crafts.**
-  Once evaluation went closed form the bottleneck inverted — phase B fell to 1-2% and the seed became
-  the cost (6-target T2: 379.6s of 389s). Phase A computes the OPTIMAL push-forward value where phase
-  B only needs `T(V0) <= V0`, which any proper policy's value satisfies — so `heuristicPolicy` guesses
-  one and `evaluateClosedForm` costs it. It exists, it is correct, and it is **opt-in via
-  `heuristicSeed`**, because interleaved medians say the trade is bad where it matters:
-  3 tgt T1 2.0s → 0.6s (3.22x), 5 tgt T2 34.4s → 28.0s, but **6 tgt T2 264s → 445s, 1.7x SLOWER on
-  both reps**. Skipping phase A starts policy iteration from a worse policy and costs more rounds than
-  it saves once the lattice is large. **A single before/after said the big craft was fine; it was not**
-  — only interleaved reps caught it, on a machine with a ~40% spread. Don't flip the default without
-  a principled test for which side of that crossover a craft is on.
+- **Policy iteration starts from a guessed plan, not from phase A (2026-12-25).** Phase A computes the optimal push-forward
+  value where phase B only needs `T(V0) <= V0`, which any plan that finishes satisfies, so `heuristicPolicy` guesses one and
+  `evaluateClosedForm` costs it. It was built in August and left off: a worse start takes more rounds, a round swept the whole
+  plan, and a six-target craft went 264 s → 445 s. With a plan costed in milliseconds the rounds are cheap and phase A is the
+  slow part: a Dagger's three T1 damage modifiers spent 12 to 17 s there and take 0.5 s without it. None of the fourteen crafts of up to
+  three modifiers measured is slower, and no cost moved. Bigger ones already started from smaller crafts (`markovBuildUp.ts`).
+  `heuristicSeed: false` keeps the two-phase solve runnable, to compare against. A guess that never finishes falls back to it.
+- **Out of time part-way down from a guess, the answer is a ceiling.** V is only ever written whole, from a plan that
+  finishes (`costed`), so it is one. Before, it was thrown away for a phase A with no clock left, and the craft gave no number.
 
 - **A fixed policy is costed in CLOSED FORM, not iterated to.** Iterating it was the whole cost of a
   solve, structurally: with a free base ~98% of states restart, so `V(s) = restartCost + V(start)`
@@ -1315,6 +1313,18 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   Offer actions (a Desecration's three draws) reorder by V, so their ordering is FROZEN per evaluation
   and re-sorted by the next improvement round — otherwise c and q are not linear. `iterativeEval: true`
   keeps the old path runnable, and the differential test against it is what licenses the fast one.
+
+- **The chain is solved loop by loop, outright (2026-12-25, `markovChain.ts`).** The restart-absorbing chain was still swept until it
+  stopped moving: 5,000 to 10,000 passes a round, 86% of a five-modifier Amulet's solve, because an Annul and an Exalt that undo each other form a
+  loop left once in a thousand turns. Its strongly connected groups are few and small, and each is eliminated exactly: about 7 ms for the whole chain.
+  Three things had to come with it:
+  - **The elimination never subtracts** (Grassmann, Taksar and Heyman). `1 − P(stay)` loses every digit on a loop left once in a million turns.
+  - **Two equal moves swap forever.** With exact costs they differ in the last digit, and which looks cheaper changes each round: the
+    minion Amulet ran 190 rounds with nothing left to gain. `isCheaper` asks for a real gain.
+  - **"No move changed" is not the end.** The ranking of what a Desecration offers is frozen per round, so a round can improve the cost with every
+    move the same: a craft stopped at 3,717.85, "exact", where 3,715.75 is right. The last round checks the costs too (`SETTLED`).
+  Loops over `LOOP_MAX_STATES` (3,000) are swept as before. The largest seen has 1,291 states, a Bow's five best modifiers, and
+  20,000 sweeps did not settle it. A sweep that runs out now says so; it used to count as settled.
 
 - **`maxIters` is on the effort ladder as `maxSweeps`, and must reach BOTH solve paths.** It was a
   hardcoded 100,000 the ladder could not touch, which made the top preset a lie — on a craft that
@@ -2173,9 +2183,8 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 is under Data pipeline and what ships.
 
 - **A tablet is solved exactly, with no Search effort to pick** (2026-09-23). Its lattice is a few hundred
-  states, so the tab sends `smallLattice` (solve.ts → `heuristicSeed` + `exactEvaluation`): every policy
-  is costed by a dense linear solve of its chain (`denseSolve.ts`, up to `DIRECT_MAX_STATES` = 1,000
-  non-terminal states). The closed-form sweeps alternated forever between two values on a tablet's four
+  states, so the tab sends `smallLattice` (solve.ts → `heuristicSeed`): it starts from the guessed plan and is never built up
+  from smaller crafts. Each plan is costed exactly, as everywhere since 2026-12-25 (`markovChain.ts`); before, sweeping alternated forever between two values on a tablet's four
   rarest modifiers (598M ↔ 324M ex).
 - **Never an Annulment Orb on a tablet** (the maintainer's call, 2026-09-23): the tab adds `annul` to the
   exclusions on every solve. At ~7 Chaos Orbs apiece it pays only on the rarest pairs with dear plain

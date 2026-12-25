@@ -14,7 +14,7 @@ const TOL = 1e-12;
 const ladderOf = (c: MiniCraft, start: ItemState, targets: readonly TierTarget[], more = {}): LadderResult =>
   ladderFromItem(c.data, c.prices, start, targets, { tolerance: TOL, ...more });
 const mdpOf = (c: MiniCraft, start: ItemState, targets: readonly TierTarget[]): MarkovResult =>
-  markovFromItem(c.data, c.prices, start, targets, { tolerance: TOL, solver: 'policy', exactEvaluation: true });
+  markovFromItem(c.data, c.prices, start, targets, { tolerance: TOL, solver: 'policy' });
 
 /** A rung by its locked mods, a case by what else is on the item. */
 function rungAt(r: LadderResult, locked: string[]): LadderRung {

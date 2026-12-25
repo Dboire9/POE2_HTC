@@ -173,8 +173,7 @@ describe('the true cost with catalysts', () => {
   });
 
   it('counts every catalyst the plan spends', () => {
-    // Exact evaluation: the plain solve stops a fraction of a percent short, with or without catalysts.
-    const r = solve(white, prices, { keepRoutes: true, exactEvaluation: true });
+    const r = solve(white, prices, { keepRoutes: true, solver: 'policy' });
     const uses = markovUses(r.routes!, pricesForBase(prices, base))!;
     expect(uses.expectedCost).toBeCloseTo(r.expectedCost, 4);
     const count = (test: (key: string) => boolean): number => uses.uses.filter((u) => test(u.key)).reduce((s, u) => s + u.count, 0);

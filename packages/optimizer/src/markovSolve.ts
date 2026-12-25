@@ -3,7 +3,7 @@
 // form; `bound` says what the number is. Split out of markovFromItem.ts unchanged (2026-11-12); see that
 // file's header and docs/ALGORITHM.md.
 
-import { solveDenseInPlace } from './denseSolve.ts';
+import { isCheaper, solveChain } from './markovChain.ts';
 import type { RouteTable } from './markovRoute.ts';
 import { projectPlan } from './markovSeed.ts';
 import { forgeSuffixOf } from './markovState.ts';
@@ -87,8 +87,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   // a sweep is short enough that the overshoot is irrelevant next to a multi-second budget.
   const deadline = opts.maxMillis === undefined ? Infinity : Date.now() + opts.maxMillis;
   const DEADLINE_CHECK = 32;
-  /** The largest chain `exactEvaluation` solves outright: ~0.3 s an evaluation at the limit. */
-  const DIRECT_MAX_STATES = 1_000;
+  /**
+   * …and a state whose value still has more than this to fall is not settled, even with every move unchanged: a
+   * Desecration keeps the best of three by the costs of the round before, so the ranking can change where no move does.
+   * Stopping on the moves alone called 3,717.85 exact on a craft that costs 3,715.75 (relative).
+   */
+  const SETTLED = 1e-9;
 
   /**
    * Emit only when the number the UI would DISPLAY changes — and across the WHOLE solve, not per
@@ -173,50 +177,8 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     return false;
   };
 
-  /**
-   * The closed form's chain solved outright: for every state `s` not terminal under `pol`,
-   *
-   *     (1 − self(s))·c(s) − Σ p(s→t)·c(t) = cost(s) + Σ p(s→u)·c(u)      t non-terminal, u terminal
-   *
-   * and the same with `q`, whose right side has no cost — one matrix, both solved at once
-   * (`solveDenseInPlace`), which is why it is kept to `DIRECT_MAX_STATES`. Writes `cOf`/`qOf` for those
-   * states; false when the system is singular (a loop with no way out) or the answer is not finite.
-   */
-  const solveChainDirect = (
-    pol: Int32Array, isTerm: Uint8Array, wTo: Int32Array[], wPr: Float64Array[],
-    selfW: Float64Array, spendOf: Float64Array, cOf: Float64Array, qOf: Float64Array,
-  ): boolean => {
-    const row = new Int32Array(N).fill(-1);
-    const states: number[] = [];
-    for (let i = 0; i < N; i++) {
-      if (isTerm[i] === 1) continue;
-      // Only loops back: no progress, as the sweeps read it too.
-      if (1 - selfW[i]! <= 1e-12) { cOf[i] = Infinity; qOf[i] = 1; continue; }
-      row[i] = states.length;
-      states.push(i);
-    }
-    const M = states.length;
-    const A = new Float64Array(M * M);
-    const bc = new Float64Array(M);
-    const bq = new Float64Array(M);
-    for (let r = 0; r < M; r++) {
-      const i = states[r]!;
-      const to = wTo[i]!; const pr = wPr[i]!;
-      A[r * M + r] = 1 - selfW[i]!;
-      bc[r] = compiled[i]![pol[i]!]!.cost + spendOf[i]!;
-      for (let j = 0; j < to.length; j++) {
-        const t = to[j]!;
-        if (t === i) continue; // an offer's self-weight, already in `selfW`
-        const at = row[t]!;
-        if (at >= 0) A[r * M + at] = A[r * M + at]! - pr[j]!;
-        else { bc[r] = bc[r]! + pr[j]! * cOf[t]!; bq[r] = bq[r]! + pr[j]! * qOf[t]!; }
-      }
-    }
-    if (!solveDenseInPlace(A, M, [bc, bq])) return false;
-    for (let r = 0; r < M; r++) { cOf[states[r]!] = bc[r]!; qOf[states[r]!] = bq[r]!; }
-    return true;
-  };
-
+  /** Whether V is the whole cost of a plan that finishes: a ceiling, whatever runs out next. */
+  let costed = false as boolean; // set in the function below, which the type checker does not follow
   /**
    * Cost a FIXED policy exactly, in closed form, instead of iterating a chain that barely contracts.
    *
@@ -258,8 +220,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     // Frozen realized weights per state, against V as it stands right now.
     const wTo: Int32Array[] = new Array<Int32Array>(N);
     const wPr: Float64Array[] = new Array<Float64Array>(N);
-    const selfW = new Float64Array(N);
-    const spendOf = new Float64Array(N); // an Echoes omen's expected spend, frozen with the weights
+    const moveCost = new Float64Array(N); // an Echoes omen's expected spend is in it, frozen with the weights
     const isTerm = new Uint8Array(N);   // goal or "policy restarts here" — the chain stops
     const cOf = new Float64Array(N);
     const qOf = new Float64Array(N);
@@ -278,68 +239,22 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
       const a = compiled[i]![k]!;
       if (a.isRestart) { isTerm[i] = 1; cOf[i] = a.cost; qOf[i] = 1; continue; }
       if (a.offer <= 1) {
-        wTo[i] = a.to; wPr[i] = a.prob; selfW[i] = a.selfProb;
+        wTo[i] = a.to; wPr[i] = a.prob; moveCost[i] = a.cost;
       } else {
-        // `keepWeights`, frozen at V as it stands. Nothing is hoisted for an offer, so a self-outcome
-        // shows up in the weights and is split out below.
+        // `keepWeights`, frozen at V as it stands.
         const w = new Float64Array(a.to.length);
         keepWeights(a, w, true);
-        if (last.throw > 0) spendOf[i] = last.throw * a.rerollCost;
-        let self = 0;
-        for (let j = 0; j < a.to.length; j++) if (a.to[j] === i) self += w[j]!;
-        wTo[i] = a.to; wPr[i] = w; selfW[i] = self;
+        wTo[i] = a.to; wPr[i] = w; moveCost[i] = a.cost + (last.throw > 0 ? last.throw * a.rerollCost : 0);
       }
     }
 
-    // Gauss-Seidel on the absorbing chain. Well-conditioned by construction — no path returns to the
-    // start — so this settles in a handful of sweeps where the looping version needed thousands.
-    // A seeded attempt must be able to FAIL CHEAPLY: if its chain does not settle quickly the policy
-    // was a bad guess, and the two-phase fallback still needs budget left to run. Measured the hard
-    // way — an unbounded first attempt burned 5,000,000 sweeps and the entire deadline, so the
-    // fallback had nothing left and the craft came back infeasible.
-    // NEVER above `maxIters`: that is the caller's budget for the whole solve, and a seed attempt
-    // that quietly spent 100x it would be answering a question nobody asked.
-    const cap = Math.min(evalCap ?? maxIters, maxIters);
-    // …except where a loop OTHER than restart barely contracts: a Chaos reroll among Rare states that
-    // lands the target 1 roll in a million. There the sweeps "settle" — each moves less than `tol` —
-    // while still far from the answer, and policy iteration, comparing plans on those numbers, flips
-    // between two of them forever (a tablet's four rarest modifiers: 598M ↔ 324M ex). `exactEvaluation`
-    // solves such a chain outright instead, when it is small enough (`solveChainDirect`).
-    let spine = 0;
-    if (opts.exactEvaluation) for (let i = 0; i < N; i++) if (isTerm[i] === 0) spine++;
-    if (opts.exactEvaluation && spine <= DIRECT_MAX_STATES) {
-      if (!solveChainDirect(pol, isTerm, wTo, wPr, selfW, spendOf, cOf, qOf)) return false;
-    } else for (let sweep = 0; sweep < cap; sweep++) {
-      if (deadline !== Infinity && sweep % DEADLINE_CHECK === 0 && Date.now() > deadline) return false;
-      let delta = 0;
-      for (let i = 0; i < N; i++) {
-        if (isTerm[i] === 1) continue;
-        const k = pol[i]!;
-        const a = compiled[i]![k]!;
-        const to = wTo[i]!; const pr = wPr[i]!;
-        const denom = 1 - selfW[i]!;
-        if (denom <= 1e-12) { cOf[i] = Infinity; qOf[i] = 1; continue; } // only loops back: no progress
-        let cAcc = a.cost + spendOf[i]!; let qAcc = 0;
-        for (let j = 0; j < to.length; j++) {
-          const t = to[j]!;
-          // Self-weight is divided out below, never summed here. For an ordinary action `to` already
-          // EXCLUDES the self-loop (it lives in `selfProb`), so this only bites for an OFFER, whose
-          // weights hoist nothing. No offer on the shipped data produces a self-outcome — a
-          // Desecration always places a mod, so the state always moves — which means this line is
-          // required by the formula but not exercised by any craft. Mutation-testing does not catch
-          // its removal; that is a statement about the data, not a reason to drop it.
-          if (t === i) continue;
-          cAcc += pr[j]! * cOf[t]!;
-          qAcc += pr[j]! * qOf[t]!;
-        }
-        const cNew = cAcc / denom;
-        const qNew = qAcc / denom;
-        const d = Math.max(Math.abs(cNew - cOf[i]!), Math.abs(qNew - qOf[i]!));
-        cOf[i] = cNew; qOf[i] = qNew;
-        if (d > delta) delta = d;
-      }
-      if (delta <= tol) break;
-    }
+    // Loop by loop, each solved outright (markovChain.ts). Sweeping the whole chain until it stopped moving was 86% of a
+    // five-modifier Amulet's solve, and could look settled while it was not: a tablet's four rarest modifiers flipped
+    // between two plans forever (598M ↔ 324M ex). `evalCap` and `maxIters` only bind on a loop too large for that.
+    const settled = solveChain({ n: N, isTerm, to: wTo, prob: wPr, cost: moveCost }, cOf, qOf, {
+      tol, sweeps: Math.min(evalCap ?? maxIters, maxIters), late: () => deadline !== Infinity && Date.now() > deadline,
+    });
+    if (!settled) return false;
 
     const si = idxOfState.get(restartKey)!;
     const qs = qOf[si]!;
@@ -351,6 +266,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
       if (canReach[i] !== 1) continue;       // stays pinned at Infinity
       V[i] = cOf[i]! + qOf[i]! * lambda;
     }
+    costed = true;
     return true;
   };
 
@@ -486,10 +402,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
           const v = valueOf(acts[k]!);
           if (v < best) { best = v; bestK = k; }
         }
-        if (bestK !== pol[i]) { pol[i] = bestK; changed++; }
+        const held = pol[i]!;
+        if (bestK !== held && (held < 0 || isCheaper(best, valueOf(acts[held]!)))) { pol[i] = bestK; changed++; }
+        else if (!opts.iterativeEval && best < V[i]! * (1 - SETTLED)) changed++; // sweeping only settles to `tol`
       }
-      // The certificate. Not "the numbers stopped moving" — the POLICY stopped moving, which for a
-      // finite MDP means no action anywhere improves on it, i.e. this is the optimal policy exactly.
+      // The certificate. Not "the numbers stopped moving" — no action anywhere improves on the policy, nor does re-ranking
+      // what a Desecration offers, which for a finite MDP means this is the optimal policy exactly.
       if (round > 0 && changed === 0 && settled) return true;
 
       // ── evaluate ─────────────────────────────────────────────────────────────
@@ -556,7 +474,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     return pol;
   };
   const seedPol = canRestart && opts.solver === 'policy' && !opts.iterativeEval
-    ? (opts.seedFrom ? seededPolicy(opts.seedFrom) : opts.heuristicSeed === true ? heuristicPolicy() : undefined)
+    ? (opts.seedFrom ? seededPolicy(opts.seedFrom) : opts.heuristicSeed !== false ? heuristicPolicy() : undefined)
     : undefined;
   // The cap is a budget for the GUESS, not for the answer: cheap enough that a bad seed costs a
   // fraction of a second, generous enough that a good one settles inside it.
@@ -567,6 +485,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   if (fastSeeded) {
     converged = true;
     bound = 'exact';
+    emitSolve(1000);
+  } else if (costed && deadline !== Infinity && Date.now() > deadline) {
+    // Out of time part-way down from the guess. What stands in V is a real plan's cost, so it is a ceiling; phase A has no
+    // clock left to find a better one.
+    converged = false;
+    bound = 'upper';
     emitSolve(1000);
   } else {
   // Phase A CLIMBS from zero, so it is only a lower bound while it runs and only becomes a valid seed

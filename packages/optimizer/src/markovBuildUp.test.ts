@@ -40,7 +40,7 @@ const withEvents = (run: (opts: MarkovOptions) => MarkovResult, opts: MarkovOpti
   const r = run({ ...opts, onProgress: (p) => { if (p.phase === 'solve') events.push(p.done); } });
   return { r, events };
 };
-const plain = withEvents((o) => markovFromItem(data, prices, white, targets, { ...o, keepRoutes: true }));
+const plain = withEvents((o) => markovFromItem(data, prices, white, targets, { ...o, keepRoutes: true, heuristicSeed: false }));
 const rel = (a: number, b: number): number => Math.abs(a - b) / b;
 /** The options of every solve since the last reset, in order. */
 const callOpts = (): MarkovOptions[] => solves.mock.calls.map((c) => c[4]!);
@@ -132,15 +132,14 @@ describe('a big craft built up from smaller ones', () => {
     expect(opts[6]!.maxMillis).toBe(60_000);
   });
 
-  it('falls back to the two-phase solve when the smaller crafts’ clock is spent at once', () => {
+  it('solves the full craft alone when the smaller crafts’ clock is spent at once', () => {
     const onLevel = vi.fn();
-    const { r, events } = withEvents((o) => markovBuiltUp(data, prices, white, targets, o, { maxMillis: -1, onLevel }));
+    const r = markovBuiltUp(data, prices, white, targets, fromWhite, { maxMillis: -1, onLevel });
     // Nothing smaller was solved: the full craft alone, unseeded, with the caller's options.
     expect(solves).toHaveBeenCalledTimes(1);
     expect(callOpts()[0]!.seedFrom).toBeUndefined();
     expect(r).toMatchObject({ feasible: true, bound: 'exact' });
-    expect(r.expectedCost).toBe(plain.r.expectedCost);
-    expect(events.length).toBeGreaterThan(1);
+    expect(rel(r.expectedCost, plain.r.expectedCost)).toBeLessThan(1e-9);
     // The bar the smaller crafts drive still ends full.
     expect(onLevel.mock.calls).toEqual([[6, 6]]);
   });
@@ -202,15 +201,11 @@ describe('an item that can be bought again', () => {
     expect(rel(r.expectedCost, direct.expectedCost)).toBeLessThan(1e-9);
   });
 
-  it('starts its first levels from the guessed policy, and a white base’s do not', () => {
+  it('seeds every level after the first from the craft below', () => {
     markovBuiltUp(data, prices, held, targets, again);
     const opts = callOpts();
-    expect(opts.slice(0, 4).every((o) => o.heuristicSeed === true && o.seedFrom === undefined)).toBe(true);
-    // From there on the seed is the craft below, and never both.
-    expect(opts.slice(4).every((o) => o.heuristicSeed === undefined && o.seedFrom !== undefined)).toBe(true);
-    solves.mockClear();
-    markovBuiltUp(data, prices, white, targets, fromWhite);
-    expect(callOpts().every((o) => o.heuristicSeed === undefined)).toBe(true);
+    expect(opts.slice(0, 4).every((o) => o.seedFrom === undefined)).toBe(true);
+    expect(opts.slice(4).every((o) => o.seedFrom !== undefined)).toBe(true);
   });
 });
 

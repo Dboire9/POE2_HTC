@@ -212,7 +212,7 @@ export function ladderFromItem(
   const extra: { mdpCost?: number; gap?: number; replay?: LadderReplayReport } = {};
   if (opts.withMdp) {
     const m = markovFromItem(data, rawPrices, start, targets, {
-      ...mdpOpts, tolerance: opts.tolerance ?? 1e-10, solver: 'policy', exactEvaluation: true,
+      ...mdpOpts, tolerance: opts.tolerance ?? 1e-10, solver: 'policy',
     });
     if (m.feasible) { extra.mdpCost = m.expectedCost; extra.gap = base.expectedCost - m.expectedCost; }
   }

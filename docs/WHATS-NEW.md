@@ -17,6 +17,7 @@ the tour.
 The short list. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour.
 
+- **Expensive crafts get an exact cost, and sooner,** where the page used to say "at most" or give up.
 - **Plans can use catalysts** on Rings and Amulets, with the odds marked as an estimate. See [Catalysts](USER_GUIDE.md#catalysts).
 - **Plans can use a Fracturing Orb,** where locking a rare modifier is worth its price. See
   [Fracturing Orb](USER_GUIDE.md#fracturing-orb).

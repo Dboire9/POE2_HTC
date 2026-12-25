@@ -90,7 +90,7 @@ export interface EffortLimits {
    * The build-up came later: under PI only, a from-white craft of four or more slot groups is built up
    * from smaller crafts whose plan seeds the full one (markovBuildUp.ts); when that seed holds, the full craft
    * skips phase A, so PI can now answer where phase A would have refused (solve.test.ts: a Ring at 2,000
-   * sweeps). The direction of the claim is unchanged — PI never turns a number into a refusal — but the
+   * sweeps). Since 2026-12-25 every craft that can start over skips it, from a guessed plan (`heuristicSeed`). The direction of the claim is unchanged — PI never turns a number into a refusal — but the
    * no-number counts above may now differ in PI's favour.
    *
    * Where both converge they agree to 1e-6, which is what licenses the swap at all.
@@ -148,7 +148,7 @@ export const EFFORT_PRESETS: readonly EffortPreset[] = [
   {
     id: 'standard',
     label: 'Standard',
-    hint: 'The default — around 25s on a big budgeted craft, a minute or two on the biggest crafts with Desecration.',
+    hint: 'The default. Most crafts take seconds; the biggest, or one with a budget, up to a minute.',
     limits: { maxMillis: 15_000, withBonesMillis: 60_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' },
   },
   {

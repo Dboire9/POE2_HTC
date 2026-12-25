@@ -1,8 +1,6 @@
 // A big craft solved from smaller ones: built up one target at a time, each level seeding the next.
 //
-// A craft that can start over spends nearly all of its two-phase solve in phase A, computing a value
-// to seed policy iteration from — and all phase B needs is SOME proper plan's value (one that
-// finishes). A plan for the same craft with one target fewer is close to one: `projectPlan` reads it in
+// All policy iteration needs to start from is SOME proper plan's value (one that finishes). A plan for the same craft with one target fewer is close to one: `projectPlan` reads it in
 // the bigger lattice, and where it has no move (the extra target not yet placed) the solver's own
 // guessed policy plays. The closed form checks the whole plan finishes before it is used, and an
 // improper or slow seed falls back to the two-phase solve, so the full craft's answer is always the
@@ -40,8 +38,7 @@ export const BUILD_UP_MIN_GROUPS = 4;
  * The same for a craft that starts from an item the player can buy AGAIN (2026-12-24). Its phase A asks what the
  * craft costs if that very item may never be thrown away — a harder question than the one asked, and
  * one that ran out of the clock: an Amulet with three good suffixes, wanting Spirit, gave no number in
- * 34 s and settles in 5 to 12 s built up. So these are built up from the first pair, and the first
- * levels start from the guessed policy (`heuristicSeed`), since nothing smaller has settled yet.
+ * 34 s and settles in 5 to 12 s built up. So these are built up from the first pair.
  */
 export const BUILD_UP_MIN_GROUPS_BOUGHT = 2;
 
@@ -116,7 +113,7 @@ export function markovBuiltUp(
       ...same,
       keepRoutes: true,
       ...(left === undefined ? {} : { maxMillis: left }),
-      ...(seed ? { seedFrom: seed } : isBought(start) ? { heuristicSeed: true } : {}),
+      ...(seed ? { seedFrom: seed } : {}),
     });
     smaller.onLevel?.(++done, of);
     return r;

@@ -1,5 +1,5 @@
-// A dense linear solve, for the one place the optimizer needs an exact answer rather than an iterated
-// one: a policy's chain on a small lattice (`MarkovOptions.exactEvaluation`, markovFromItem.ts).
+// A dense linear solve, for what a solved plan uses (markovUses.ts). The solver's own chains are solved loop by loop
+// (markovChain.ts).
 
 /**
  * Solve `A·x = b` for every right-hand side in `rhs`, IN PLACE: Gaussian elimination with partial

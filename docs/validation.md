@@ -6410,3 +6410,39 @@ Spirit and Melee levels wanting Life costs 29,039 ex either way; without bones, 
 
 Solve times on those crafts: 0.4 to 8.9 s without; with, 0.5 to 7.9 s before the 4 s play-out.
 
+## Loops solved outright (2026-12-25)
+
+A plan's cost is now solved loop by loop instead of swept until it stops moving (`markovChain.ts`), and policy iteration starts from a guessed plan
+instead of phase A. Crafts players looked for on the site (the counts page of that day), through the app (`runSolve`, Standard), shipped data and
+that day's prices, one laptop:
+
+| Craft, from white | Before | s | Now | s |
+|---|---|---|---|---|
+| Amulet: Minion levels T1, Spirit T1, all Attributes T2, Energy Shield % T1, quality Essence | 86,946 on some runs, ≤ 99,125 on others | 63 | 86,946 | 9 |
+| Amulet: Spell levels T1, Crit T2, Cast Speed T2, Spell Damage T2, quality Essence | ≤ 40,317 | 71 | 39,825 | 8 |
+| Bow: Crit, Attack Speed, flat and % Physical, all T1 | ≤ 459,350 | 66 | 351,064 | 3 |
+| Bow: five T1 modifiers | ≤ 2,426,503 | 68 | 774,798 | 8 |
+| Dagger: Cold, Fire and Lightning damage, all T1 | ≤ 376,202 | 19 | 127,928 | 0.5 |
+
+**Same answers.** Every one of these crafts the old solver settled has the same cost. On the recorded crafts (`pre-split-markov.json`), no field but a
+number changed, and against the old exact mode those agree to 2.4e-12.
+
+**The guessed start against phase A,** both on the new chain solver, two runs each in the order A B B A, idle machine. Fourteen crafts of one to three
+modifiers: same cost on all, none slower. The Dagger above 12 to 17 s → 0.5 s; a Bow of three T1 2.7 → 0.7 s; three Amulets 1.5 to 2.4 → 0.7 to
+1.0 s. Crafts of four or more do not change, since they start from smaller ones: seven timed once each within 0.7 s of each other, and
+Wands and Body Armour of six modifiers (side by side) within 0.2 s. In August the guess had cost a six-modifier Wand 264 → 445 s.
+
+**The largest crafts,** `scripts/standard-ceiling.mts --effort standard`, all exact: six T1 modifiers on Wands 24 s, Body Armour 23 s, Rings 51 s, Amulets 61 s;
+the five-T1 Wand 10 s; the two real items 22 and 7 s. They are slower than on 2026-12-10 (6 to 22 s) because the currencies added since make 3.4 to 3.6 times
+the states. Peak memory: TODO 46.
+
+**Played out on real items** (45 s each):
+
+| Craft | Cost | Played |
+|---|---|---|
+| Minion Amulet, seed 1 | 86,946 | 86,549 ± 851 over 5,172 |
+| Minion Amulet, seed 77 | 86,946 | 86,775 ± 823 over 5,281 |
+| Bow, five T1 | 774,798 | 760,175 ± 11,483 over 1,733 |
+| Dagger, three T1 | 127,928 | 118,202 ± 8,682 over 148 |
+
+A first play-out of the minion Amulet read 5.5% under, 2.5 standard errors, over 658 crafts. The dice.

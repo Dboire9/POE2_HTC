@@ -1033,6 +1033,20 @@ grows the lattice; measure that first.
 §5d); it never removes a present target, which the real omen can; the price is held fixed at 5–83 omens a
 finished craft, whatever the market can supply; and a zero row cannot rule out a tiny saving hidden by TODO 29.
 
+**A real craft that shows the size of it (2026-12-26, Fubgun, [video](https://www.youtube.com/watch?v=2XCNx-nGk_o)).** A Bow with its flat Physical fractured at tier 1,
+then tier 1 Physical %, hybrid Physical, +4 Projectile, Surpassing arrows, Attack Speed and Critical Hit Chance, with Serle's Triumph. On screen: about 4,800 Chaos Orbs, about 100 Greater
+Chaos Orbs with Whittling, and 30-odd Omens of Light with bones and Echoes. At our prices that is roughly 470,000 ex, and he was lucky on the whittles; at the averages he quotes, roughly
+750,000. The average cost says "at most 27,796,301 ex" at Standard, and there is no step list. Both sums are read off a transcript: an order of size, not a measurement.
+
+How he plays it, which is what a fix has to be able to say:
+
+- Chaos Orbs until the rarest modifier (1 in 3,900 on our weights; the solver plays this part the same way: 48,117 ex, 3,565 Chaos Orbs).
+- Then fill the **other** side with modifiers of a high level (78 and up), so that the lowest level on the item is always the one to replace.
+- Whittle with a Greater Chaos Orb. A wanted modifier of level 81 or 82 is then never the lowest and cannot be lost; two of the same level are a coin toss.
+- An unwanted modifier from a bone is whittled off too, which costs less than an Omen of Light.
+
+So the state needs "is every kept modifier above every unwanted one", not each level: §27's ladder idea, on the finished item's own levels.
+
 ### 12c. A chaos step's `constrainTo` is inert, and now traceably so — NEW, TIER 3
 
 `PlanStep`'s chaos variant carries `constrainTo`, `addOpts` feeds it to the exalt half, and
@@ -2075,3 +2089,8 @@ with a locked modifier, 264,000 of 359,000 states, which bring the cost down by 
 
 Gloves wanting the Greater Essence's Rarity with Greater Essences ruled out: 9.3 s, then no route. A wanted modifier whose only source is ruled out could be refused before
 the solve, by name.
+
+## 50. A six-modifier Dagger gets no number from white at Standard — OPEN, found 2026-12-26
+
+Item level 75-81: the desecrated double Projectiles, flat Physical T1, Physical % T2, Critical Hit Chance T1, Critical Damage T1 and the Perfect Essence's Corrupted Blood. 20 s, then "the
+solver stopped before it could put a number on this craft". At Exhaustive it was still going when stopped after 560 s (2026-12-26). The player asked from an item they hold, which answered; what is missing there is only the from-scratch comparison.

@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   where it pays: mostly on expensive crafts with one very rare modifier. The caster Amulet among the ready crafts fell from 22,269 to 19,942 ex; the other
   fourteen did not change, since the orb itself costs about 840 ex. To plan without it, tick it under *Currency I don't have*.
 
+- **What it costs from scratch, beside your own item.** Fixing an item you hold is often dearer than starting on a white base: that was so for 22 of the 38 items
+  players asked about on 26 December, six of them by 20 times or more. *I have an item* now says so by itself, a moment after the answer: "cheaper from scratch: 419 ex".
 - **Costs in chaos and div too.** The average cost is written in all three orbs, on every tab: "4,117 ex = 311 chaos = 12.8 div".
 
 ### Changed
@@ -32,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The biggest crafts take a third of the memory.** A six-modifier Amulet needed 3 GB, which a phone may not have to give; it now needs under 0.9 GB.
 - **The biggest crafts take half the time, and the bar keeps moving.** A six-modifier Amulet went from 37 to 17 seconds on our machine. The progress bar used to
   stop at 91% for more than half of that; it now moves the whole way, and so does the one for an item you hold.
+- **Big crafts take less time and memory again.** The Ring that took longest among the crafts players asked for (five modifiers, one of them any of four resistances) went from
+  89 to 64 seconds and from 2.4 to 1.8 GB, and most crafts take a quarter to a half less. No cost changed on the 27 crafts compared.
+- **A very big craft stops on time.** Listing its moves had no time limit. Past a minute (more on Exhaustive), the page now answers with the best plan
+  without Desecration, marked "at most".
+- **Forgemarks on Magic items.** *Reforge odds* and *Odds of one orb* asked for a Rare. A Magic item takes one too. The average cost still marks only Rares: on 62 crafts players asked
+  for, marking a Magic one never paid at their item level.
 - **A held item full of modifiers you don't want no longer crashes the page.** With six to take off and four to put on, the fixed step lists tried
   every order at once and ran out of memory. They now take 2 seconds, and a fractured modifier that rules the craft out is said at once.
 - **A craft with too many modifiers says what to do.** The average cost takes 9 at most, counting every "or" choice. Past that the page now

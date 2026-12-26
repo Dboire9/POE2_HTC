@@ -3,7 +3,7 @@ import type { ItemBase, ItemState, Mod, PatchData } from '../../engine/src/index
 import type { Prices } from './cost.ts';
 import { CATALYSING_OMEN, CATALYSTS_TO_FULL, allowsStep, pricesForBase, stepCost, stepIsPriced, stepPriceParts } from './cost.ts';
 import { createActionSpace } from './markovActions.ts';
-import { CATALYST_TAGS, CATALYST_TIMES } from './markovCatalyst.ts';
+import { CATALYST_TAGS, CATALYST_TIMES, usefulTags } from './markovCatalyst.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import { boneRole, markovFromItem } from './markovFromItem.ts';
 import { specOf } from './markovMethod.ts';
@@ -56,7 +56,7 @@ const list = [position('A', 1), position('B')];
 const rare = (o: Partial<McState> = {}): McState => ({ present: 0, blocked: 0, jp: 0, js: 0, flagged: FLAG_NONE, rarity: 'rare', ...o });
 const spaceOf = (times = 4, junkFamilies = false) => createActionSpace({
   data, prices, level: 82, pools: base.pools, list, side: sideIndexOf(list), desecratable: false, bossTargetable: false, junkFamilies,
-  siblings: resolveSiblings(data, base.pools, list, false), catalysts: { tags: ['life', 'minion'], times },
+  siblings: resolveSiblings(data, base.pools, list, false), catalysts: { tags: ['life', 'minion'], times, slotMasks: [0b01, 0b10] },
 });
 const exalts = (s: McState, times?: number, junkFamilies?: boolean) => spaceOf(times, junkFamilies).actionsOf(s)
   .flatMap((d) => (d.action.currency === 'exalt' ? [{ ...d, action: d.action }] : []));
@@ -108,8 +108,26 @@ describe('the odds of an Exalt with catalysts', () => {
     expect(tags(rare())).toEqual(new Set(['life', 'minion']));
     expect(tags(rare({ present: bit(0) }))).toEqual(new Set(['minion']));
     expect(tags(rare({ blocked: bit(1) }))).toEqual(new Set(['life']));
+    // …with room to land: a full side takes nothing, and the tag would only make something unwanted likelier.
+    expect(tags(rare({ jp: 3 }))).toEqual(new Set(['minion']));
     // …and never beside a side omen.
     expect(exalts(rare()).some((d) => d.action.catalyst !== undefined && d.action.side !== undefined)).toBe(false);
+  });
+});
+
+describe('the tags worth a catalyst', () => {
+  const room = { prefix: true, suffix: true };
+  it('leave out one whose slot another choice already fills', () => {
+    const either = [0b11]; // A or B
+    expect(usefulTags(['life', 'minion'], list, either, 0, 0, room)).toEqual(['life', 'minion']);
+    expect(usefulTags(['life', 'minion'], list, either, bit(0), 0, room)).toEqual([]);
+    // The first choice's family is taken below its tier: the other still fills the slot.
+    expect(usefulTags(['life', 'minion'], list, either, 0, bit(0), room)).toEqual(['minion']);
+  });
+
+  it('leave out one with no room to land', () => {
+    expect(usefulTags(['life', 'minion'], list, [0b01, 0b10], 0, 0, { prefix: false, suffix: true })).toEqual(['minion']);
+    expect(usefulTags(['life', 'minion'], list, [0b01, 0b10], 0, 0, { prefix: true, suffix: false })).toEqual(['life']);
   });
 });
 

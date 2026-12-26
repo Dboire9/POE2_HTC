@@ -298,27 +298,27 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
       check('greater exalt', { currency: 'greater-exalt', adds, tier }, want);
     }
 
-    // ── Forgemarks ──
+    // ── Forgemarks: a Magic or a Rare item (the maintainer, 2026-12-26) ──
+    const markable = R.FORGEMARK_BASES.has(base.category) && item.rarity !== 'normal' && !all.some((p) => p.fractured);
     for (let k = 0; k < 14 && all.length; k++) {
       const marks = some(all, k < 10 ? 1 : 2);
       let cur = item;
       for (const p of marks) cur = R.without(cur, p.modId);
       // Include the replaced mod's own id: its family may come back.
-      const cands = [...R.draw(raw, cur).keys()];
+      const cands = [...R.draw(raw, cur, { magic: cur.rarity === 'magic' }).keys()];
       if (cands.length < marks.length) continue;
       const back = marks.map((p) => p.modId).filter((id) => cands.includes(id));
       const targets = (k % 3 === 0 && back.length >= marks.length ? back.slice(0, marks.length) : some(cands, marks.length))
         .map((modId) => ({ modId, minTierIndex: k % 2 ? tierIdx(modId) : 0 }));
       const tier = pick(['base', 'greater', 'perfect'] as const);
       const f = targets.flatMap((t) => R.fams(raw.mods.get(t.modId)!));
-      const ok = R.FORGEMARK_BASES.has(base.category) && item.rarity === 'rare' && (tier !== 'base' || item.level <= 64)
-        && !all.some((p) => p.fractured) && new Set(f).size === f.length;
+      const ok = markable && (tier !== 'base' || item.level <= 64) && new Set(f).size === f.length;
       const floor = { base: 0, greater: 35, perfect: 50 }[tier];
       check('forgemark', { currency: 'forgemark', marks: marks.map((p) => p.modId), adds: targets, tier },
         ok ? R.multi(raw, cur, targets, marks.length, floor) : 0);
     }
     // One mark: every outcome of the reveal, summed.
-    if (R.FORGEMARK_BASES.has(base.category) && item.rarity === 'rare' && item.level <= 64 && !all.some((p) => p.fractured)) {
+    if (markable && item.level <= 64) {
       const p = all.find((x) => R.carved(raw, x)) ?? all[0];
       if (p) sumTo1('forgemark', normalIds.map((id) => stepProbability(data, state, { currency: 'forgemark', marks: [p.modId], adds: [{ modId: id }] })));
     }

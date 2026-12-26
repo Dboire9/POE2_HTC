@@ -28,7 +28,7 @@ const prices = pricesForBase({
 // No restart, so a Rare item is one cleaned and rolled again, and a Magic one is not: their junk reads differently.
 const params = {
   data, prices, level: 82, pools: base.pools, list, side, desecratable: true, bossTargetable: true, junkFamilies: true,
-  limits: { prefixes: 3, suffixes: 3 }, siblings: resolveSiblings(data, base.pools, list, true), catalysts: { tags: ['life'] as const, times: 4 },
+  limits: { prefixes: 3, suffixes: 3 }, siblings: resolveSiblings(data, base.pools, list, true), catalysts: { tags: ['life'] as const, times: 4, slotMasks: [1, 2] },
 };
 /** Every roll worked out afresh: nothing remembered, so nothing shared that should not be. */
 const { limits: _limits, siblings, catalysts } = params;

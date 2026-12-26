@@ -4,7 +4,7 @@
 
 ## How it works
 
-1. Take a Rare item.
+1. Take a Magic or Rare item.
 2. Use a Forgemark and choose the modifier it replaces. You can mark several.
 3. Reveal them at the Reforging Bench. Each mark becomes a new modifier the item can normally roll.
 
@@ -46,6 +46,7 @@ The better grades matter most when you need a high tier.
 
 poe2db doesn't state every rule. These are our best understanding, so [tell us](https://discord.gg/RvxCWyFF3D) if you see something else in game:
 
+- a Magic item can be marked, not only a Rare
 - a desecrated modifier can be marked, and the item can then be desecrated again
 - the new modifier can be a prefix or a suffix, if there is room
 - it can be the same kind of modifier as the one you replaced

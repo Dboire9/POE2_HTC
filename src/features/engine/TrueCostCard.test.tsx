@@ -47,6 +47,25 @@ describe('the average cost card', () => {
     expect(screen.queryByText(/base/)).toBeNull();
   });
 
+  it('says what the same modifiers cost from scratch, in the figure’s unit, and when that is cheaper', () => {
+    const held = (scratch: { exalts: number; bound: 'exact' | 'upper' }, over: Partial<EngineMarkovResult> = {}) => {
+      cleanup();
+      render(<TrueCostCard markov={markov(over)} rates={{ chaos: 15, divine: 400 }} spare={{ prefixes: 0, suffixes: 0 }} held scratch={scratch} />);
+    };
+    held({ exalts: 419, bound: 'exact' });
+    expect(screen.getByText('cheaper from scratch: 419 ex')).toBeInTheDocument();
+    held({ exalts: 419, bound: 'upper' });
+    expect(screen.getByText('cheaper from scratch: ≤ 419 ex')).toBeInTheDocument();
+    held({ exalts: 9_000, bound: 'exact' });
+    expect(screen.getByText('from scratch 9,000 ex')).toBeInTheDocument();
+    // "At most 7,340" can still end under 419: neither is known to be the cheaper one.
+    held({ exalts: 419, bound: 'exact' }, { bound: 'upper' });
+    expect(screen.getByText('from scratch 419 ex')).toBeInTheDocument();
+    // At least 7,340 is over it whatever it settles at.
+    held({ exalts: 419, bound: 'exact' }, { bound: 'lower' });
+    expect(screen.getByText('cheaper from scratch: 419 ex')).toBeInTheDocument();
+  });
+
   it('puts Prices last, after every other fold', () => {
     render(
       <TrueCostCard

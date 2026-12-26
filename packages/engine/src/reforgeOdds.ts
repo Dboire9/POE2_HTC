@@ -9,7 +9,7 @@
 
 import { forgemarkRefusal, revealedOnto, type ForgemarkRefusal } from './probability.ts';
 import { familiesOf, itemFamilies, modTierWeight, resolveMod } from './pool.ts';
-import { limitsOf, prefixCount, suffixCount } from './item.ts';
+import { prefixCount, slotLimitsOf, suffixCount } from './item.ts';
 import { FORGEMARK_FLOOR } from './types.ts';
 import type { AffixType, CurrencyTier, ItemState, PatchData } from './types.ts';
 
@@ -55,7 +55,7 @@ export function reforgeOdds(
   const held = itemFamilies(data, from);
   const floor = FORGEMARK_FLOOR[tier];
   const cap = item.level;
-  const limits = limitsOf(item.base);
+  const limits = slotLimitsOf(item);
   const want = new Map(wanted.map((w) => [w.modId, w.minTierIndex ?? 0]));
   const bits = new Map<string, number>();
 

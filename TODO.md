@@ -1852,7 +1852,7 @@ each to measure before building:
   it. An item already in that shape is planned right.
 - **What a sword video shows (2026-12-26, `pioLXgyrdxw` on YouTube; three screenshots from the maintainer).** poe2db: "Bloodmarks behave identically to Forgemarks", one an item.
   - **A Bloodmark goes on a MAGIC item:** a blue sword holds one prefix and "Bloodmarked by Komaki". It is then reforged and is still Magic, with the Bloodforged suffix
-    drawn as a fractured modifier is. So a Forgemark most likely takes a Magic item too. Ours asks for a Rare: a ruling, and poe2db names no rarity. Ask before changing it.
+    drawn as a fractured modifier is. So a Forgemark takes a Magic item too (the maintainer, 2026-12-26). The odds allow it; the true cost does not play it, since it never paid (validation.md).
   - **Nothing on whether an Annulment skips a mark.** The sword was reforged BEFORE the Annulments, so what they never removed was a fractured modifier. Still open.
   - **A mark seems to count towards the Fracturing Orb's four modifiers:** a Rare holds two modifiers, a Bloodmark and a Greater Forgemark, and the player goes on to
     use the orb on such swords, giving his wanted modifier 1 in 4 (1 hit in 8).
@@ -2090,18 +2090,15 @@ T1" plus a Flux. Settle the text in game first.
 Now under 0.9 GB (`markovCompile.ts`; validation.md, "A six-modifier Amulet's memory"). Its time halved the same day, 37 to 17 s (validation.md,
 "Building the biggest crafts"). What is left there is mostly state keys: they are strings, written and looked up once for each of 7 million outcomes.
 
-## 47. A held item can cost far more than starting from scratch, and the page does not say so — OPEN, found 2026-12-26
+## 47. A held item can cost far more than starting from scratch, and the page does not say so — DONE 2026-12-26
 
-Of the 38 crafts players asked for from an item they hold on 2026-12-26, 22 cost more than the same modifiers from a white base, six of them 20 times or more (Physical
-Damage T1 on a Dagger: 10k to 100k ex held, 419 ex from white). Read from the counts' cost ranges against a replay from white, base counted as free. "I have an item" only says
-"compare with Plan from scratch", inside an ⓘ. An item with no price for another cannot start over, which is what makes it dear. To weigh: a "From scratch 419 ex"
-chip beside the average cost. It must say that whatever the held item has and the list does not is lost either way.
+A tag beside the average cost says what the same modifiers cost from a white base (`compareWithScratch`). Left: a button that opens that craft in Plan from scratch, without
+wiping what the tab holds in silence.
 
-## 48. Catalysts make a big Ring craft ten times slower — OPEN, found 2026-12-26
+## 48. Catalysts make a big Ring craft ten times slower — PARTLY DONE 2026-12-26
 
-Five-slot Ring asked for twice that day (Life, Rarity, flat Physical, Chaos Resistance, any one of four elemental resistances): 99 s and 2.2 GB with catalysts, 9.5 s without. 11,901 against
-14,792 ex, so they are worth having. 70 of the 99 s go on listing the moves (`buildLattice`, 27,545 situations), which never looks at the clock: Standard's 60 s does not
-stop it. A phone may run out of memory.
+89 → 64 s and 2.4 → 1.8 GB at the same cost (validation.md, "The slowest Ring"); the building now has a clock when the plan without bones can answer. What is left is mostly items
+with a locked modifier, 264,000 of 359,000 states, which bring the cost down by 4%. Next to try: number keys instead of strings, or knowing beforehand which locks can pay.
 
 ## 49. "No route with the currencies you have" takes ten seconds to say — OPEN, found 2026-12-26
 

@@ -69,3 +69,26 @@ describe('counting the crafts a player asks for', () => {
     expect(mocks.countCraft).not.toHaveBeenCalled();
   });
 });
+
+describe('a solve nobody asked for, and what follows it', () => {
+  it('goes on to the next once it is over, answered or failed', async () => {
+    const { result } = renderHook(() => useSolveRunner());
+    const then = vi.fn();
+    act(() => { result.current.runQuietly(REQ, vi.fn(), then); });
+    await act(async () => { solves[0]!.resolve(RES); await Promise.resolve(); });
+    await waitFor(() => { expect(then).toHaveBeenCalledTimes(1); });
+    act(() => { result.current.runQuietly(REQ, vi.fn(), then); });
+    await act(async () => { solves[1]!.reject(new Error('boom')); await Promise.resolve(); });
+    await waitFor(() => { expect(then).toHaveBeenCalledTimes(2); });
+  });
+
+  // Seen in the browser tests: the follow-up cancelled the Tablets solve the player had just started, without a word.
+  it('stops there when a solve on another tab cut it short', async () => {
+    const { result } = renderHook(() => useSolveRunner());
+    const then = vi.fn();
+    act(() => { result.current.runQuietly(REQ, vi.fn(), then); });
+    act(() => { solves[0]!.reject(new SolveCancelled()); }); // what the client does when another runner starts one
+    await waitFor(() => { expect(result.current.quiet).toBe(false); });
+    expect(then).not.toHaveBeenCalled();
+  });
+});

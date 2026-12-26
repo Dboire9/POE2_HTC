@@ -104,8 +104,13 @@ describe('Reforge odds panel', () => {
     expect(screen.queryByText('Tick a modifier to mark.')).toBeNull();
   });
 
+  it('a Magic item takes a mark too', async () => {
+    await open({ ...boots, rarity: 'magic' as const, prefixes: mods('IncreasedLife'), suffixes: [] });
+    await tickMark('IncreasedLife');
+    expect(await screen.findByText('What can come out')).toBeInTheDocument();
+  });
+
   it.each([
-    ['a Magic item', { ...boots, rarity: 'magic' as const, prefixes: mods('IncreasedLife'), suffixes: [] }, /needs a Rare item/],
     ['a fractured item', { ...boots, prefixes: [{ modId: id('IncreasedLife'), tierDisplay: 1, fractured: true }] }, /can’t be reforged again/],
   ])('says why %s takes no mark', async (_, item, reason) => {
     await open(item);

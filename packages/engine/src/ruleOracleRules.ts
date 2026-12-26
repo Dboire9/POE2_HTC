@@ -84,13 +84,14 @@ export function draw(raw: Raw, it: Item, opts: DrawOpts = {}): Map<string, { p: 
   return new Map(cands.map((c) => [c.id, { p: c.good / total, good: c.good, w: c.w }]));
 }
 
-/** `n` sequential draws without replacement: P(every target lands at its tier or better). By enumeration. */
+/** `n` sequential draws without replacement: P(every target lands at its tier or better). By enumeration.
+ *  A Magic item holds one modifier a side throughout: no step that draws several changes its rarity. */
 export function multi(raw: Raw, it: Item, targets: { modId: string; minTierIndex?: number }[], n: number, floor = 0): number {
   const go = (cur: Item, left: number, need: Map<string, number>): number => {
     if (need.size === 0) return 1;
     if (left < need.size) return 0;
     let p = 0;
-    for (const [id, c] of draw(raw, cur, { floor })) {
+    for (const [id, c] of draw(raw, cur, { floor, magic: it.rarity === 'magic' })) {
       const m = raw.mods.get(id)!;
       const idx = need.get(id);
       const share = c.p * (c.w > 0 ? 1 : 0); // c.p is good/total with minIdx 0, i.e. w/total

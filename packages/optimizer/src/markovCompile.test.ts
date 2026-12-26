@@ -75,8 +75,31 @@ describe('what is stored once', () => {
     for (const [k, d] of first!.entries()) expect(d).toEqual({ cost: 2, ...moves[k] });
   });
 
+  it('is where the moves of one state lead, when they lead to the same places in the same order', () => {
+    const c = createCompiler(numbered({ a: 0, b: 1, c: 2 }));
+    expect(c.add(0, key('a'), [
+      annul([['b', 0.5], ['c', 0.5]]), annul([['b', 0.25], ['c', 0.75]]), annul([['c', 0.5], ['b', 0.5]]), annul([['b', 1]]),
+      annul([['a', 0.5], ['b', 0.25], ['c', 0.25]]),
+    ])).toBeUndefined();
+    const [moves] = c.result().compiled;
+    expect(moves!.map((m) => [...m.to])).toEqual([[1, 2], [1, 2], [2, 1], [1], [1, 2]]);
+    expect(moves![1]!.to).toBe(moves![0]!.to);
+    expect(moves![4]!.to).toBe(moves![0]!.to); // what stays put is no part of the list
+    expect(moves![4]!.selfAt).toBe(0);
+  });
+
+  it('reads only the odds of the move at hand from a longer table', () => {
+    const pool = oddsPool();
+    const table = Float64Array.from([0.25, 0.75, 0.5, 0.5]);
+    expect([...pool(table, 2)]).toEqual([0.25, 0.75]);
+    expect(pool(table, 2)).toBe(pool(Float64Array.from([0.25, 0.75])));
+    table[1] = 0.5;
+    expect([...pool(table, 2)]).toEqual([0.25, 0.5]);
+  });
+
   it('is the same odds in the same order, and nothing else', () => {
-    const share = oddsPool();
+    const pool = oddsPool();
+    const share = (p: readonly number[]) => pool(Float64Array.from(p));
     const first = share([0.25, 0.75]);
     expect(share([0.25, 0.75])).toBe(first);
     for (const other of [[0.75, 0.25], [0.25], [0.25, 0.75, 0], [0.25, 0.75 + 2 ** -52]]) {

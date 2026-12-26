@@ -40,22 +40,27 @@ export interface CompiledAction {
 
 const NO_ORDER = new Int32Array(0);
 
-/** One stored copy of each set of odds: `share(p)` is the first array seen with exactly those numbers, in that order. */
-export function oddsPool(): (prob: readonly number[]) => Float64Array {
+/** One stored copy of each set of odds: `share(p, n)` is the first array seen with exactly the first `n` numbers of `p`, in that order. */
+export function oddsPool(): (prob: Float64Array, n?: number) => Float64Array {
   const buckets = new Map<number, Float64Array[]>();
-  const number = new Float64Array(1);
-  const halves = new Uint32Array(number.buffer);
-  return (prob) => {
-    let h = prob.length;
-    for (const p of prob) {
-      number[0] = p;
-      h = Math.imul(h ^ halves[0]!, 16_777_619);
-      h = Math.imul(h ^ halves[1]!, 16_777_619) ^ (h >>> 15);
+  let read: Float64Array | undefined; // the array `halves` looks into: the caller hands over the same one each time
+  let halves: Uint32Array = new Uint32Array(0);
+  return (prob, n = prob.length) => {
+    if (read !== prob) { read = prob; halves = new Uint32Array(prob.buffer, prob.byteOffset, prob.length * 2); }
+    let h = n;
+    for (let j = 0; j < 2 * n; j += 2) {
+      h = Math.imul(h ^ halves[j]!, 16_777_619);
+      h = Math.imul(h ^ halves[j + 1]!, 16_777_619) ^ (h >>> 15);
     }
     const bucket = buckets.get(h);
-    const found = bucket?.find((known) => known.length === prob.length && prob.every((p, j) => p === known[j]));
-    if (found) return found;
-    const kept = Float64Array.from(prob);
+    if (bucket) {
+      next: for (const known of bucket) {
+        if (known.length !== n) continue;
+        for (let j = 0; j < n; j++) if (known[j] !== prob[j]) continue next;
+        return known;
+      }
+    }
+    const kept = prob.slice(0, n);
     if (bucket) bucket.push(kept); else buckets.set(h, [kept]);
     return kept;
   };
@@ -81,28 +86,51 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
   const compiled: CompiledAction[][] = [];
   const share = oddsPool();
   const defs = new Map<number, CompiledAction['def'][]>(); // by cost
+  // The move being compiled: written over by each.
+  const keys: StateKey[] = [];
+  let odds = new Float64Array(64);
   let cheapestAction = Infinity;
   let widestOffer = 0; // biggest outcome count among offer actions, to size the sort scratch once
+
+  // Every Exalt from one state leads to the same few items at other odds: they share one list, found without asking
+  // the table of all states again.
+  let near: { readonly keys: readonly StateKey[]; readonly to: readonly number[] }[] = [];
+  const sameTo = (n: number): readonly number[] | undefined => {
+    next: for (const known of near) {
+      if (known.keys.length !== n) continue;
+      for (let j = 0; j < n; j++) if (known.keys[j] !== keys[j]) continue next;
+      return known.to;
+    }
+    return undefined;
+  };
 
   /** The move compiled, or the first state it leads to that has no number. */
   const compile = (key: StateKey, def: ActionDef): CompiledAction | StateKey => {
     const offer = def.offer ?? 1;
     const isRestart = def.action.currency === 'restart';
-    const to: number[] = [];
-    const prob: number[] = [];
     let selfProb = 0;
     let selfAt = -1;
+    let n = 0;
+    if (def.dist.size > odds.length) odds = new Float64Array(2 * def.dist.size);
     for (const [toKey, p] of def.dist) {
       // The self-loop is hoisted out and divided away — but only for a single-draw action, where
       // "the state did not change" is a fixed probability. Under an offer it is whichever share of
       // the offers the player would keep, which moves with V, so there is nothing constant to hoist.
-      if (toKey === key && offer === 1) { selfProb = p; selfAt = to.length; continue; }
-      const toIdx = idxOfState.get(toKey);
-      if (toIdx === undefined) return toKey;
-      to.push(toIdx);
-      prob.push(p);
+      if (toKey === key && offer === 1) { selfProb = p; selfAt = n; continue; }
+      keys[n] = toKey;
+      odds[n++] = p;
     }
-    if (to.length > widestOffer && offer > 1) widestOffer = to.length;
+    let to: readonly number[] | undefined = sameTo(n);
+    if (!to) {
+      const found = new Array<number>(n);
+      for (let j = 0; j < n; j++) {
+        const toIdx = idxOfState.get(keys[j]!);
+        if (toIdx === undefined) return keys[j]!;
+        found[j] = toIdx;
+      }
+      near.push({ keys: keys.slice(0, n), to: to = found });
+    }
+    if (n > widestOffer && offer > 1) widestOffer = n;
     // The cheapest thing the craft can do, restart excluded — it sets both the default tolerance and
     // the factor that repairs the seed. Restart is left out because it is not in phase A, and because
     // a white base is free: a zero would make both meaningless.
@@ -113,8 +141,8 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
     if (!kept) { const { dist: _dist, ...rest } = def; priced.push(kept = rest); }
     return {
       def: kept, cost: def.cost, selfProb, selfAt, offer, rerollCost: def.reroll?.cost ?? Infinity, isRestart,
-      to: to.slice(), prob: share(prob), // `slice`: a pushed-to array keeps room to grow
-      order: offer > 1 ? Int32Array.from(to, (_, j) => j) : NO_ORDER,
+      to, prob: share(odds, n),
+      order: offer > 1 ? Int32Array.from({ length: n }, (_, j) => j) : NO_ORDER,
     };
   };
 
@@ -122,6 +150,7 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
     /** The moves of state `i`, in this order. Says what is wrong if one leads to no state there is. */
     add(i: number, key: StateKey, defs: readonly ActionDef[]): string | undefined {
       const out: CompiledAction[] = (compiled[i] = []);
+      near = [];
       for (const def of defs) {
         const c = compile(key, def);
         // The lattice must be CLOSED under the action space. It always was, but the assertion was a

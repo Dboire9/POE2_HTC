@@ -20,7 +20,7 @@ import type { ItemCraft } from './useItemCraft';
 /** The Item tab's answers: the average cost of finishing your item and the step lists, as tabs. */
 const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
-    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount,
+    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount, scratch,
   } = it;
   const effort = useEffort();
   /**
@@ -122,7 +122,7 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.
           boundAbout={markov.bound === 'lower'
             ? 'The solver stopped before this number settled, so the real cost is at least this and can be several times it.' : undefined}
-          priceList={priceList} own={ownCount} held
+          priceList={priceList} own={ownCount} held {...(scratch ? { scratch } : {})}
           aboveFolds={behind && <ItemWorth markov={markov} rates={rates} />}
           headStart={<>
             {(advice || (engine && solvedFor)) && (

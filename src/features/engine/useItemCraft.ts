@@ -22,6 +22,12 @@ import { craftSig } from '../../lib/craftAlong';
 import { countUse } from '../../lib/craftCounts';
 import { spreadsItself } from './useLabCraft';
 
+/** The clock of the from-scratch comparison: the Standard effort's, at most. */
+const SCRATCH_MILLIS = 15_000;
+
+/** What the same modifiers cost from a white base: exact, or at most this. */
+export interface FromScratch { readonly exalts: number; readonly bound: 'exact' | 'upper' }
+
 /** Rarity → per-side slot cap (magic = 1 prefix + 1 suffix, rare = 3 + 3). */
 export const CAP: Record<'magic' | 'rare', number> = { magic: 1, rare: 3 };
 
@@ -32,6 +38,8 @@ export const CAP: Record<'magic' | 'rare', number> = { magic: 1, rare: 3 };
  */
 interface ItemRun {
   readonly req: SolveRequest;
+  /** The same modifiers from a white base (`compareWithScratch`). */
+  readonly scratchReq?: SolveRequest;
   /** The free slots it ran with — the policy graph's "Junk to clear" is a claim about that solve. */
   readonly spare: Spare;
   /** Its base and targets, for the result's trade searches. */
@@ -81,6 +89,9 @@ export function useItemCraft() {
   const alongSig = solved ? craftSig('item', solved.req) : null;
   const [plan, setPlan] = useState<EngineResult | null>(null);
   const [markov, setMarkov] = useState<EngineMarkovResult | null>(null);
+  // What the same modifiers cost from a white base, worked out after the answer, and the solve it stands beside.
+  const [scratch, setScratch] = useState<{ readonly job: ItemRun; readonly cost: FromScratch } | null>(null);
+  const [comparing, setComparing] = useState(false);
   const [planErr, setPlanErr] = useState<string | null>(null);
   // Set when a solve failed because the site was redeployed under this tab — see AppUpdatedNotice.
   const [stale, setStale] = useState(false);
@@ -413,8 +424,20 @@ export function useItemCraft() {
   // Runs in a Web Worker: this is the multi-second solve (a 3-target craft takes ~3.9s), and running it
   // here would lock the page for its whole duration. The old `setTimeout(…, 0)` tried to let a spinner
   // paint first, but that is a race against the frame deadline and lost about half the time.
+  /**
+   * The same modifiers from a white base, in the background: on a held item full of unwanted modifiers that is often the
+   * cheaper craft, and nothing said so (22 of the 38 held crafts of 2026-12-26, six of them by 20 times or more).
+   */
+  const compareWithScratch = (job: ItemRun) => {
+    if (job.scratchReq === undefined) return;
+    setComparing(true);
+    runner.runQuietly(job.scratchReq, (res) => {
+      if (res.kind !== 'lab' || !res.markov.applicable || !res.markov.feasible || res.markov.bound === 'lower') return;
+      setScratch({ job, cost: { exalts: res.markov.expectedCost, bound: res.markov.bound } });
+    }, () => setComparing(false));
+  };
   const run = (job: ItemRun, playOut = false) => {
-    setPlanErr(null); setStale(false); setTookMs(null);
+    setPlanErr(null); setStale(false); setTookMs(null); setComparing(false);
     let answer: EngineMarkovResult | null = null;
     runner.run(
       playOut ? { ...job.req, playOut: true } : job.req,
@@ -437,12 +460,14 @@ export function useItemCraft() {
         onSettled: (ms) => {
           setTookMs(ms);
           // The spread by itself, in the background — see `useLabCraft`, which does the same.
-          if (playOut || !spreadsItself(answer, ms)) return;
+          if (playOut || answer === null || !answer.applicable || !answer.feasible) return;
+          const compare = () => { if (answer!.expectedCost > 0) compareWithScratch(job); };
+          if (!spreadsItself(answer, ms)) { compare(); return; }
           runner.runQuietly({ ...job.req, playOut: true }, (res) => {
             if (res.kind !== 'item' || !res.markov) return;
             const { replay, replayReason } = res.markov;
             setMarkov((m) => (m === answer && m ? { ...m, ...(replay ? { replay } : {}), ...(replayReason ? { replayReason } : {}) } : m));
-          });
+          }, compare);
         },
       },
       { tab: 'item' },
@@ -458,9 +483,21 @@ export function useItemCraft() {
     ...(canEndMagic && !rareOnly ? { magicCounts: true } : {}),
     ...(anotherCost !== undefined ? { another: anotherCost } : {}),
   });
+  /** The same modifiers from a white base, as the Plan tab would ask for them, on a clock short enough for a solve nobody waits for. */
+  const scratchRequest = (): SolveRequest => {
+    const limits = limitsFor(effort);
+    return {
+      kind: 'lab', from: { baseId, level }, targets: target, ...ownPrices,
+      effort: { ...limits, maxMillis: Math.min(limits.maxMillis, SCRATCH_MILLIS), withBonesMillis: Math.min(limits.withBonesMillis ?? SCRATCH_MILLIS, SCRATCH_MILLIS) },
+      ...(runes.length > 0 ? { runes } : {}),
+      ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
+      ...(freeSlots > 0 ? { spare } : {}),
+      ...(!rareOnly && engine !== null && fitsOnMagic(target, engine.data.mods) ? { magicCounts: true } : {}),
+    };
+  };
   const compute = () => {
     if (!engine || blockedBy !== null) return;
-    run({ req: requestNow(), spare, solvedFor: { baseId, targets: target } });
+    run({ req: requestNow(), scratchReq: scratchRequest(), spare, solvedFor: { baseId, targets: target } });
   };
   /**
    * The answer on screen is for another item or target than the fields now hold — see `useLabCraft`. Until
@@ -496,7 +533,8 @@ export function useItemCraft() {
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
-    compute, playOut, outdated, spreading: runner.quiet,
+    compute, playOut, outdated, spreading: runner.quiet && !comparing,
+    scratch: scratch !== null && scratch.job === solved ? scratch.cost : undefined,
   };
 }
 

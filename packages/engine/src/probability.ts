@@ -1,7 +1,7 @@
 import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './types.ts';
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR, FORGEMARK_MAX_LEVEL, TABLET_CATEGORY } from './types.ts';
 import { CRAFTED_SOURCES, excluded, familiesOf, familyAvailable, itemFamilies, modTierWeight, poolTotalWeight, resolveMod } from './pool.ts';
-import { limitsOf, prefixCount, prefixesFull, suffixCount, suffixesFull, whiteItem } from './item.ts';
+import { limitsOf, prefixCount, prefixesFull, slotLimitsOf, suffixCount, suffixesFull, whiteItem } from './item.ts';
 
 export interface AddAffixOptions {
   /** Currency-strength floor ilvl. Default 0 (base). */
@@ -397,7 +397,7 @@ function multiDrawProbability(
   const floor = opts.floor ?? 0;
   // The ITEM's per-side limits, not a constant: a socketed rune can allow a fourth suffix, and a side
   // that is full stops being offered for the rest of the draw.
-  const limits = limitsOf(item.base);
+  const limits = slotLimitsOf(item);
   const cap = item.level;
   const need = new Set(targets.map((t) => t.modId));
   if (need.size === 0 || need.size !== targets.length || need.size > draws) return 0;
@@ -536,7 +536,7 @@ export function forgemarkProbability(
  */
 export type ForgemarkRefusal =
   | 'material'    // no Forgemark fits this base
-  | 'rarity'      // not Rare
+  | 'rarity'      // Normal: nothing on it to mark
   | 'fractured'   // already holds a fractured modifier
   | 'item-level'  // above the grade's item level (`FORGEMARK_MAX_LEVEL`)
   | 'no-mark'
@@ -546,7 +546,7 @@ export function forgemarkRefusal(
   data: PatchData, item: ItemState, marks: readonly string[], tier: CurrencyTier = 'base',
 ): ForgemarkRefusal | undefined {
   if (forgemarkMaterialFor(item.base.category) === undefined) return 'material';
-  if (item.rarity !== 'rare') return 'rarity';
+  if (item.rarity === 'normal') return 'rarity'; // Magic or Rare (the maintainer, 2026-12-26)
   const placed = [...item.prefixes, ...item.suffixes];
   if (placed.some((p) => p.fractured === true)) return 'fractured';
   if (item.level > FORGEMARK_MAX_LEVEL[tier]) return 'item-level';

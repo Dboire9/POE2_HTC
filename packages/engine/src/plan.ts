@@ -297,7 +297,7 @@ export function applyStep(data: PatchData, state: ItemState, step: PlanStep): It
     }
     case 'annul': return removeMod(state, step.remove);
     // The marks come off and every revealed mod lands, fractured, at the tier its target asked for (the
-    // `minTierIndex` reasoning below). Rarity is unchanged: a Forgemark needs a Rare and leaves one.
+    // `minTierIndex` reasoning below). Rarity is unchanged.
     case 'forgemark':
       return step.adds.reduce(
         (s, t) => addMod(data, s, 'forgemark', t.modId, t.minTierIndex ?? 0),

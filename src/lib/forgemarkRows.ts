@@ -36,7 +36,6 @@ export function forgemarkRows(
   const placed = [...state.prefixes, ...state.suffixes];
   const marked = placed.find((p) => p.modId === remove);
   const why = (): string => {
-    if (state.rarity !== 'rare') return 'a Forgemark needs a Rare item';
     if (placed.some((p) => p.fractured === true)) return 'the item already holds a fractured mod';
     if (marked === undefined) return `${text(remove)} isn’t on the item`;
     if (add.source !== 'normal') return 'a reveal only rolls ordinary modifiers';

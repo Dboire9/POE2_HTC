@@ -28,7 +28,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const spaceParams = {
     data, prices, level, pools, list, side, desecratable, limits, siblings,
     ...(remover ? { remover } : {}),
-    ...(catalysts ? { catalysts } : {}),
+    ...(catalysts ? { catalysts: { ...catalysts, slotMasks: p.slotMasks } } : {}),
     ...(fillers ? { fillers } : {}),
     junkFamilies: opts.junkFamilies !== false,
     fullSideRules: opts.fullSideRules !== false,
@@ -108,6 +108,9 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const magicGoalKey = barest(magicGoals);
   const goalKey = (barest(rareGoals) ?? magicGoalKey)!;
   const report = opts.onProgress;
+  const giveUpAt = opts.buildMillis === undefined ? Infinity : Date.now() + opts.buildMillis;
+  const late = (i: number): boolean => giveUpAt !== Infinity && i % PROGRESS_STRIDE === 0 && Date.now() > giveUpAt;
+  const tooSlow = (): ReturnType<Refuse> => fail('the clock ran out before every move of this craft was worked out', { stoppedEarly: true });
   const idxOfState = new Map<StateKey, number>();
   for (let i = 0; i < unforgedCount; i++) idxOfState.set(allStates[i]!, i);
 
@@ -117,6 +120,8 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const forging: (ActionDef[] | undefined)[] = []; // by unforged state: its moves that lock a modifier, added after its others
   const classes: { readonly first: number; readonly end: number; readonly actionsOf: (s: McState) => ActionDef[] }[] = [];
   let brickAt = -1;
+  const restartOnly: ActionDef[] | undefined = opts.restartCost === undefined ? undefined
+    : [{ action: { currency: 'restart', cost: opts.restartCost }, cost: opts.restartCost, dist: new Map([[restartKey, 1]]) }];
   if (forge) {
     const perSlot = opts.fillOnFinish ? exaltPrice ?? 0 : 0;
     const tags = new Map<string, ForgeTag>();
@@ -124,6 +129,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     for (let i = 0; i < unforgedCount; i++) {
       // How many forged states there will be is what this finds out, so until then the bar is given a fixed share.
       if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: FORGING_SHARE * i, total: unforgedCount });
+      if (late(i)) return tooSlow();
       const key = allStates[i]!;
       if (goalKeys.has(key)) continue;
       const s = decodeState(key);
@@ -138,11 +144,13 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
         }
       }
     }
-    // A class with no finished item in it (fractured junk where the target leaves no free slot) is kept, not
-    // folded into the BRICK it is worth: measured 2026-12-20, folding it made the solve no faster.
+    // In a class with no finished item (fractured junk where the target leaves no free slot) every move only delays the
+    // restart, so the restart is the one move built there (2026-12-26: a sixth of the building on a big Ring). Its states
+    // stay apart from the BRICK, so the plan still says what was locked.
     for (const tag of tags.values()) {
       const cls = forge.classOf(tag);
       const first = allStates.length;
+      let finishes = false;
       for (const base of enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, cls.limits)) {
         const st = decodeState(base);
         if ((st.present & tag.fp) !== tag.fp || (st.blocked & tag.fp) !== 0) continue;
@@ -151,9 +159,9 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
         idxOfState.set(key, allStates.length);
         allStates.push(key);
         const goal = popcount(s.present & carvedMask) <= 1 && isGoal(s);
-        if (goal) { goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
+        if (goal) { finishes = true; goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
       }
-      classes.push({ first, end: allStates.length, actionsOf: cls.actionsOf });
+      classes.push({ first, end: allStates.length, actionsOf: finishes || !restartOnly ? cls.actionsOf : () => restartOnly });
     }
     if (brick) {
       brickAt = allStates.length;
@@ -166,8 +174,11 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const N = allStates.length;
   const compiler = createCompiler(idxOfState);
   const found = forge ? FORGING_SHARE : 0;
+  const clock = { ranOut: false };
   const build = (first: number, end: number, movesOf: (s: McState, i: number) => ActionDef[]): string | undefined => {
     for (let i = first; i < end; i++) {
+      clock.ranOut = clock.ranOut || late(i);
+      if (clock.ranOut) return undefined;
       const key = allStates[i]!;
       const wrong = compiler.add(i, key, goalKeys.has(key) ? [] : movesOf(decodeState(key), i));
       if (wrong) return wrong;
@@ -182,10 +193,10 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   });
   for (const c of classes) wrong ??= build(c.first, c.end, c.actionsOf);
   if (brickAt >= 0) {
-    wrong ??= build(brickAt, N, () => (opts.restartCost === undefined ? []
-      : [{ action: { currency: 'restart', cost: opts.restartCost }, cost: opts.restartCost, dist: new Map([[restartKey, 1]]) }]));
+    wrong ??= build(brickAt, N, () => restartOnly ?? []);
   }
   if (wrong) return fail(wrong);
+  if (clock.ranOut) return tooSlow();
   const { compiled, cheapestAction, widestOffer } = compiler.result();
   report?.({ phase: 'actions', done: N, total: N });
 

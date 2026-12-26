@@ -579,7 +579,7 @@ export function locateItem(eng: Engine, markov: EngineMarkovResult, item: Existi
  *   • Every add orb also appears at **Greater** and **Perfect** strength where the sheet prices one and
  *     it can actually land — the route cards beside this panel have named those orbs since the
  *     orb-strength axis shipped, and a check that only knew base orbs disagreed with them on one screen.
- *   • **Forgemark** rows (Rare + add + removeModId, on a base that takes one): mark the sacrifice, the odds
+ *   • **Forgemark** rows (Magic or Rare + add + removeModId, on a base that takes one): mark the sacrifice, the odds
  *     the reveal lands the add — one per grade the sheet prices (`forgemarkRows`).
  *   • An **Essence** row: Perfect (Rare — adds its mod for certain while eating one at random, with the
  *     Crystallisation omens that choose the side) and regular (Magic — the forced add, P=1).

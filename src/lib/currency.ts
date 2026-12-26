@@ -134,7 +134,12 @@ export function formatCost(exalts: number, rates?: Rates): string {
  * comes from the solver (`EngineMarkovResult.bound`) and is never inferred here.
  */
 export function formatBoundedCost(bound: 'exact' | 'lower' | 'upper', exalts: number, rates?: Rates): string {
-  const n = formatCost(exalts, rates);
+  return boundedIn(bound, pickUnit(exalts, rates), exalts);
+}
+
+/** The same in a unit already picked: a second cost beside the figure it is compared with. */
+export function boundedIn(bound: 'exact' | 'lower' | 'upper', unit: CostUnit, exalts: number): string {
+  const n = formatIn(unit, exalts);
   return bound === 'exact' ? n : bound === 'lower' ? `≥ ${n}` : `≤ ${n}`;
 }
 

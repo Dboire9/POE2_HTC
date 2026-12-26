@@ -9,7 +9,7 @@ import { resolveProblem } from './markovProblem.ts';
 import { buildLattice } from './markovLattice.ts';
 import type { TierTarget } from './optimize.ts';
 import type { McState, McTarget } from './markovState.ts';
-import { BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_NONE, encodeState, flagTarget, forgedKey } from './markovState.ts';
+import { BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_NONE, decodeState, encodeState, flagTarget, forgedKey } from './markovState.ts';
 
 // No Forgemark is priced in this sheet, so every fractured modifier here is the Fracturing Orb's.
 // A (prefix, two tiers) and B (suffix) are wanted among heavier junk: hard to land, dear to lose.
@@ -61,6 +61,25 @@ const played = (r: ReplayReport | undefined): ReplayResult => {
   if (!r || !r.ok) throw new Error(r ? r.reason : 'not replayed');
   return r;
 };
+
+describe('an item with an unwanted modifier locked on it', () => {
+  const lockedJunk = (l: ReturnType<typeof latticeOf>['l']) => l.allStates.flatMap((k, i) => {
+    const f = decodeState(k).forge;
+    return f && f.fp === 0 ? [{ junk: f.fjp + f.fjs, moves: l.compiled[i]!.map((m) => m.def.action.currency) }] : [];
+  });
+
+  it('is only started over where no finished item may hold one, since every other move just delays that', () => {
+    const { l } = latticeOf(white, any, { restartCost: 1 });
+    const locked = lockedJunk(l);
+    expect(locked.length).toBeGreaterThan(20);
+    for (const s of locked) expect(s.moves).toEqual(['restart']);
+  });
+
+  it('is crafted on where the finished item has room for it', () => {
+    const { l } = latticeOf(white, any, { restartCost: 1, spare });
+    expect(lockedJunk(l).filter((s) => s.moves.length > 3).length).toBeGreaterThan(20);
+  });
+});
 
 describe('what a Fracturing Orb does to an item', () => {
   const wanted = (id: string, source: Mod['source'] = 'normal'): McTarget =>

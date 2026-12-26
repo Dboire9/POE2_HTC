@@ -278,7 +278,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
             Type a price if you can buy more items like this one. The plan may then give this one up and start over on
             the next, and take risks an only item never should: a reforge that can lock in the wrong modifier.
           </p>
-          <p>Cheaper still can be a plain white base: compare with Plan from scratch.</p>
+          <p>A plain white base can be cheaper still: the answer says what that costs too.</p>
         </>}
       />
       <ItemOptions it={it} />

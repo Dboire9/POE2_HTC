@@ -63,7 +63,18 @@ export function catalystWeights(data: PatchData, level: number, tag: CatalystTag
   };
 }
 
-/** The tags worth a catalyst from here: one a wanted modifier still missing carries. Any other only makes it rarer. */
-export const usefulTags = (offered: readonly CatalystTag[], list: readonly McTarget[], present: number, blocked: number): CatalystTag[] =>
-  offered.filter((tag) => list.some((t, i) => !t.obstacle && !has(present, i) && !has(blocked, i)
+/**
+ * The tags worth a catalyst from here: one carried by a modifier that is still wanted and has room to land. Not one whose
+ * slot another choice already fills, nor one on a full side: there the tag only makes something unwanted likelier.
+ */
+export function usefulTags(
+  offered: readonly CatalystTag[], list: readonly McTarget[], slotMasks: readonly number[], present: number, blocked: number,
+  room: { readonly prefix: boolean; readonly suffix: boolean },
+): CatalystTag[] {
+  if (offered.length === 0) return [];
+  let wanted = 0;
+  for (const slot of slotMasks) if ((slot & present) === 0) wanted |= slot;
+  wanted &= ~blocked;
+  return offered.filter((tag) => list.some((t, i) => has(wanted, i) && room[t.type]
     && t.mods.some((m) => m.mod.source === 'normal' && m.mod.tags.includes(tag))));
+}

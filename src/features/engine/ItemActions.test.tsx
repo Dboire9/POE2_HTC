@@ -257,8 +257,10 @@ describe('ItemActions — reforge odds', () => {
 describe('ItemActions — another item like it', () => {
   const box = () => screen.getByRole('textbox', { name: /Another like it costs/ });
   const computeButton = () => screen.getByRole('button', { name: /Find the cheapest craft/i });
-  /** What the solver was told a start over costs, solve by solve (a quick answer is solved again to play it out). */
-  const restarts = (): unknown[] => mocks.optimizeItemMarkov.mock.calls.map((c) => c[3].restartCost);
+  /** What the solver was told a start over costs, solve by solve (a quick answer is solved again to play it out). Not the
+   *  same modifiers from a white base, which may always start over (itemFromScratch.test.tsx). */
+  const restarts = (): unknown[] => mocks.optimizeItemMarkov.mock.calls
+    .filter((c) => (c[1] as { rarity: string }).rarity !== 'normal').map((c) => c[3].restartCost);
 
   it('is left out when empty, and is what starting over costs once typed', async () => {
     const user = userEvent.setup();
@@ -1010,6 +1012,9 @@ describe('ItemActions — playing the plan out', () => {
     addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     const play = await screen.findByRole('button', { name: 'Play it out' });
+    // The craft from scratch is asked for in the background, after the answer: let it come first.
+    await waitFor(() => expect((mocks.optimizeItemMarkov.mock.calls.at(-1)![1] as { rarity: string }).rarity).toBe('normal'));
+    const held = mocks.optimizeItemMarkov.mock.calls.filter((c) => (c[1] as { rarity: string }).rarity !== 'normal').at(-1)!;
     const before = mocks.optimizeItemMarkov.mock.calls.length;
     mocks.optimizeItemMarkov.mockReturnValue({
       ...okMarkov,
@@ -1022,7 +1027,7 @@ describe('ItemActions — playing the plan out', () => {
     await waitFor(() => expect(mocks.optimizeItemMarkov.mock.calls.length).toBe(before + 1));
     const [, heldItem, wanted, opts] = mocks.optimizeItemMarkov.mock.calls.at(-1) as unknown[];
     expect(opts).toMatchObject({ replay: { watch: [], maxMillis: 4_000 } });
-    expect(mocks.optimizeItemMarkov.mock.calls[before - 1]!.slice(1, 3)).toEqual([heldItem, wanted]);
+    expect(held.slice(1, 3)).toEqual([heldItem, wanted]);
     // Your item never starts over, so no base is added: the spread is finishing it alone.
     expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under about 5 ex; 1 in 10 goes over about 9 ex.');
     await user.click(screen.getByRole('button', { name: 'Show the spread' }));

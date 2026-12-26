@@ -104,10 +104,13 @@ describe('Forgemark grades and tier targets', () => {
 });
 
 describe('Forgemark — what it refuses', () => {
-  it('needs a Rare', () => {
-    for (const rarity of ['normal', 'magic'] as const) {
-      expect(forgemarkProbability(data, item(['P1', 'P2'], ['S1', 'S2'], rarity), ['P1'], [t('P3')])).toBe(0);
-    }
+  it('takes a Magic item, which holds one modifier a side (the maintainer, 2026-12-26); nothing on a Normal one', () => {
+    expect(forgemarkProbability(data, item(['P1'], [], 'normal'), ['P1'], [t('P3')])).toBe(0);
+    const rare = forgemarkProbability(data, item(['P1'], ['S1']), ['P1'], [t('P3')]);
+    const magic = forgemarkProbability(data, item(['P1'], ['S1'], 'magic'), ['P1'], [t('P3')]);
+    expect(rare).toBeGreaterThan(0);
+    expect(magic).toBeGreaterThan(rare); // its suffix is full, so the reveal is a prefix
+    expect(forgemarkProbability(data, item(['P1'], ['S1'], 'magic'), ['P1'], [t('S3')])).toBe(0);
   });
 
   it('takes a Rare with a single modifier: no source asks for four (the maintainer, 2026-12-23)', () => {

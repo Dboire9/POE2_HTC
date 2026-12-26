@@ -2,7 +2,7 @@ import React from 'react';
 import { Card } from '../../components/ui/card';
 import type { Engine, EngineMarkovResult, EnginePriceBasis } from '../../lib/engine';
 import type { CraftTab } from '../../lib/craftAlong';
-import { exactExalts, formatBoundedCost, formatIn, pickUnit, type Rates } from '../../lib/currency';
+import { boundedIn, exactExalts, formatBoundedCost, formatIn, pickUnit, type Rates } from '../../lib/currency';
 import { STOP_LINE } from '../../lib/foundUses';
 import { usePriceUnit } from '../../lib/priceUnit';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
@@ -70,6 +70,8 @@ const TrueCostCard: React.FC<{
   priceList?: React.ReactNode;
   /** The craft starts from the player's own item: `restartCost` is then what ANOTHER one costs, not a first base. */
   held?: boolean;
+  /** What the same modifiers cost from a white base, once worked out: the player's own item may be the dearer start. */
+  scratch?: { readonly exalts: number; readonly bound: 'exact' | 'upper' };
   /** How many prices this answer was solved on are the player's own. */
   own?: number;
   headStart?: React.ReactNode;
@@ -80,7 +82,7 @@ const TrueCostCard: React.FC<{
   children?: React.ReactNode;
 }> = ({
   markov, rates, spare, along, playOut, budget, sale, basis, prices, odds, about, boundAbout,
-  aboveFolds, priceList, held = false, own = 0, headStart, sell, method, lists, children,
+  aboveFolds, priceList, held = false, scratch, own = 0, headStart, sell, method, lists, children,
 }) => {
   const picked = useAnswerView();
   const orbUnit = usePriceUnit();
@@ -156,6 +158,15 @@ const TrueCostCard: React.FC<{
               <Chip text={`another costs ${formatIn(unit, base)}`} tip="About buying another" tone="info">
                 Each time the plan starts over it buys another item like yours, and this figure counts it. The one you
                 hold is not counted.
+              </Chip>
+            )}
+            {scratch && (
+              <Chip
+                text={`${markov.bound !== 'upper' && scratch.exalts < markov.expectedCost ? 'cheaper from scratch:' : 'from scratch'} ${boundedIn(scratch.bound, unit, scratch.exalts)}`}
+                tip="About crafting it from scratch" tone="info"
+              >
+                The same modifiers on a new white base, counted as free. Your item’s cost includes taking off what you did
+                not keep. <strong>Plan from scratch</strong> shows that craft’s steps.
               </Chip>
             )}
             {!held && base !== undefined && (

@@ -95,6 +95,19 @@ describe('a craft with bones, solved from the plan without them', () => {
       expect(got.expectedCost).toBeCloseTo(withBones.expectedCost, 6);
     });
 
+    it('stops the building of that solve too, which no other clock reaches: the ceiling answers', () => {
+      // Every look at the clock is a quarter of an hour after the last.
+      let now = Date.now();
+      const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 900_000));
+      let built = false;
+      try {
+        const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, onProgress: (p) => { built ||= p.done === p.total; } }, { withBonesMillis: 60_000 });
+        expect(got).toMatchObject({ feasible: true, bound: 'upper', withoutBones: true });
+        expect(got.expectedCost).toBeCloseTo(withoutAny.expectedCost, 6);
+      } finally { clock.mockRestore(); }
+      expect(built).toBe(false);
+    });
+
     it('never shortens the normal clock', () => {
       const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: 120_000 }, { withBonesMillis: 1 });
       expect(got).toMatchObject({ feasible: true, bound: 'exact' });

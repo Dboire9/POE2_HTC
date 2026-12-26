@@ -53,10 +53,21 @@ describe('reforge odds — by hand', () => {
     expect(chanceOf(ok(data, item(['P1', 'P2'], ['S1', 'S2']), ['P1'], []), 'P1')).toBeCloseTo(300 / 1550, 12);
   });
 
+  it('a Magic item holds one modifier a side, so a full other side leaves the reveal only its own', () => {
+    const magic = (p: string[], s: string[]): ItemState => ({ ...item(p, s), rarity: 'magic' });
+    // P1 kept: the reveal is a suffix for certain, S4 at 350 of 1000.
+    const r = ok(data, magic(['P1'], ['S1']), ['S1'], [{ modId: 'S4' }]);
+    expect(r.all).toBeCloseTo(350 / 1000, 12);
+    expect(chanceOf(r, 'P2')).toBe(0);
+    // Alone, it can come back on either side. Both marked, one lands on each, whichever is drawn first.
+    expect(chanceOf(ok(data, magic(['P1'], []), ['P1'], []), 'S4')).toBeCloseTo(350 / 2250, 12);
+    expect(ok(data, magic(['P1'], ['S1']), ['P1', 'S1'], [{ modId: 'P4' }, { modId: 'S4' }]).all).toBeCloseTo((250 / 1250) * (350 / 1000), 12);
+  });
+
   it('refuses what the game refuses', () => {
     const four = item(['P1', 'P2'], ['S1', 'S2']);
     const why = (i: ItemState, marks = ['P1']) => reforgeOdds(data, i, marks, []).refusal;
-    expect(why({ ...four, rarity: 'magic' })).toBe('rarity');
+    expect(why({ ...item([], []), rarity: 'normal' })).toBe('rarity');
     expect(why({ ...four, prefixes: [{ ...placed('P1'), fractured: true }, placed('P2')] }, ['P2'])).toBe('fractured');
     expect(why({ ...four, prefixes: [{ ...placed('P1'), desecrated: true }, placed('P2')] })).toBeUndefined();
     expect(why(item(['P1'], [], 65))).toBe('item-level');

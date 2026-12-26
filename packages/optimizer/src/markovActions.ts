@@ -20,7 +20,7 @@ import type { Siblings } from './markovSiblings.ts';
 import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from './cost.ts';
 import type { ActionDef, DesecrateAction, ExaltStrength, McAction } from './markovActionTypes.ts';
 import { actionCostOf, addPriceKey, allowsAction, pricedStepOf, strengthPriceKey } from './markovActionTypes.ts';
-import type { Dist, FlagCode, McRarity, McState, McTarget, SideIndex, StateEncoder } from './markovState.ts';
+import type { Dist, FlagCode, McRarity, McState, McTarget, SideIndex, StateEncoder, StateKey } from './markovState.ts';
 import type { RemovalOdds } from './markovWhittling.ts';
 import { ceilingChoices, createWhittling } from './markovWhittling.ts';
 import type { EssenceFillers } from './essenceFillers.ts';
@@ -115,8 +115,8 @@ export interface ActionSpaceParams {
   };
   /** Offer the Orb of Alchemy below Rare (`alchemyOutcomes`): set unless the item holds a fractured mod. */
   readonly alchemy?: boolean;
-  /** Catalysed Exalts (markovCatalyst.ts): the tags on offer, and how many times likelier each makes its modifiers. */
-  readonly catalysts?: { readonly tags: readonly CatalystTag[]; readonly times: number };
+  /** Catalysed Exalts (markovCatalyst.ts): the tags on offer, how many times likelier each makes its modifiers, and the slots to fill. */
+  readonly catalysts?: { readonly tags: readonly CatalystTag[]; readonly times: number; readonly slotMasks: readonly number[] };
   /** Another space's rolls (`createRolls`), where the two differ only in what is fractured and how much a side holds. */
   readonly rolls?: Rolls;
   /** An Essence that only fills a free position (`fillerOutcomes`), per side. Built by `essenceFillers`. */
@@ -165,7 +165,6 @@ export function createActionSpace(params: ActionSpaceParams): {
   const strengths: ExaltStrength[] = (['base', 'greater', 'perfect'] as const)
     .filter((s) => s === 'base' || prices.currency[strengthPriceKey(s)] !== undefined)
     .filter((s) => notExcluded(strengthPriceKey(s)));
-  const catalysts = params.catalysts?.tags ?? [];
   const omenOk = (id: string): boolean => prices.omens[id] !== undefined && notExcluded(id);
   const sinistralExaltOk = omenOk('OmenofSinistralExaltation');
   const dextralExaltOk = omenOk('OmenofDextralExaltation');
@@ -200,6 +199,9 @@ export function createActionSpace(params: ActionSpaceParams): {
     data, pools, level, list, sameSide, junkTakesOut: params.junkFamilies ? junkTakesOut : undefined, catalysts: params.catalysts,
   });
 
+  const tagsWorth = (s: McState): readonly CatalystTag[] => (params.catalysts === undefined ? []
+    : usefulTags(params.catalysts.tags, list, params.catalysts.slotMasks, s.present, s.blocked, { prefix: prefixOpenIn(s), suffix: suffixOpenIn(s) }));
+
   /** The add-distribution from a state at ilvl `floor`, optionally constrained to one side (side omen).
    *  A weighted add lands a target at tier (→ present), the target below tier (→ blocked), or foreign
    *  junk (→ jp/js). Empty if no slot is open or nothing is addable; probabilities sum to 1. */
@@ -215,12 +217,17 @@ export function createActionSpace(params: ActionSpaceParams): {
     const carved = s.flagged === FLAG_JUNK_PREFIX ? 'prefix' : s.flagged === FLAG_JUNK_SUFFIX ? 'suffix' : undefined;
     const open = { prefix: constrainTo !== 'suffix' && prefixOpenIn(s, into), suffix: constrainTo !== 'prefix' && suffixOpenIn(s, into) };
     const junk = { prefix: s.jp + fixedJunk.prefix, suffix: s.js + fixedJunk.suffix };
+    // Every add from one state lands on the same few items, only at other odds: each is spelt once.
+    if (landing.from !== s || landing.into !== into) { landing.from = s; landing.into = into; landing.keys.fill(undefined); }
     for (const { as, i, p } of rolls({ taken: s.present | s.blocked, junk, carved, looped: looped(s), floor, open, catalyst })) {
-      addTo(out, encodeState(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
+      const at = as === 'present' ? i : as === 'blocked' ? n + i : as === 'prefix' ? 2 * n : 2 * n + 1;
+      addTo(out, landing.keys[at] ??= encodeState(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
         as === 'prefix' ? s.jp + 1 : s.jp, as === 'suffix' ? s.js + 1 : s.js, s.flagged, into), p);
     }
     return out;
   };
+  const landing: { from: McState | undefined; into: McRarity | undefined; readonly keys: (StateKey | undefined)[] } =
+    { from: undefined, into: undefined, keys: new Array<StateKey | undefined>(2 * n + 2).fill(undefined) };
 
   /**
    * The removal distribution, optionally constrained to one side (omen annul). Removes a uniformly-
@@ -857,7 +864,7 @@ export function createActionSpace(params: ActionSpaceParams): {
       }
     }
     // Never beside a side omen: nothing read says the two work on one Exalt (TODO 42).
-    for (const catalyst of usefulTags(catalysts, list, s.present, s.blocked)) {
+    for (const catalyst of tagsWorth(s)) {
       for (const strength of strengths) {
         push({ currency: 'exalt', strength, catalyst },
           addOutcomes(s, CURRENCY_FLOOR.exalt[strength], undefined, s.rarity, catalyst));

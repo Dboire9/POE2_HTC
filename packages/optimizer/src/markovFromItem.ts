@@ -279,6 +279,11 @@ export interface MarkovOptions {
    */
   readonly maxMillis?: number;
   /**
+   * The most the BUILDING may take before the solve gives up (`stoppedEarly`): `maxMillis` starts only once it is done.
+   * Passed where another answer is in hand (markovBoneFree.ts). Absent ⇒ no limit.
+   */
+  readonly buildMillis?: number;
+  /**
    * Called as the solve advances, so a UI can show progress and stay honest about a multi-second wait.
    * A plain callback — not I/O, not DOM — so this file stays pure.
    *

@@ -155,6 +155,7 @@ export function createForgemark(params: ForgemarkParams): {
   };
 
   const forgemarkActions = (s: McState): ActionDef[] => {
+    // Rares only: the game marks a Magic item too, but no such mark was worth its price (validation.md, 2026-12-26).
     if (s.rarity !== 'rare' || s.forge !== undefined || grades.length === 0) return [];
     // Fractured already, by the essence that placed it (`Mod.fractures`): the item takes no Forgemark.
     if (list.some((t, i) => t.fractured && has(s.present, i))) return [];

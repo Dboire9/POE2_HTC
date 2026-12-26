@@ -53,9 +53,7 @@ export function reforgeSetup(engine: Engine, item: ExistingItem): ReforgeSetup |
 
   // Asked with nothing marked: what is left is the item's own refusals, then a grade's item level.
   const own = forgemarkRefusal(data, state, [], 'greater');
-  const reason = own === 'rarity' ? 'A Forgemark needs a Rare item'
-    : own === 'fractured' ? 'Already has a fractured modifier: it can’t be reforged again'
-    : undefined;
+  const reason = own === 'fractured' ? 'Already has a fractured modifier: it can’t be reforged again' : undefined;
 
   const grades = (['base', 'greater', 'perfect'] as const).map((tier): ReforgeGrade => {
     const name = forgemarkName(material, tier);

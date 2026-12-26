@@ -18,6 +18,10 @@ export function limitsOf(base: ItemBase | undefined): ItemLimits {
   return base?.limits ?? DEFAULT_LIMITS;
 }
 
+/** What the item itself has room for a side: a Magic one holds one, whatever its base. */
+export const slotLimitsOf = (item: ItemState): Pick<ItemLimits, 'prefixes' | 'suffixes'> =>
+  (item.rarity === 'magic' ? { prefixes: 1, suffixes: 1 } : limitsOf(item.base));
+
 /** A fresh white (normal, unmodified) item on `base` at `level` (default 100, matching Java). */
 export function whiteItem(base: ItemBase, level = 100): ItemState {
   return { base, level, rarity: 'normal', prefixes: [], suffixes: [] };

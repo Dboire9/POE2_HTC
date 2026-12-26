@@ -454,7 +454,11 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   `FORGEMARK_BY_CATEGORY` is its own table and has NO fallback (the bone map's `?? 'rib'` is the trap it
   avoids). Raw Bloodstone (Jewels) is out: Jewels are not craftable bases here.
 - **Settled by the maintainer (2026-12-19), not stated by poe2db** — rulings, flagged as such:
-  - Rare items only. A mark holds its side's slot. **No minimum number of modifiers** (2026-12-23): the app asked for
+  - **Magic or Rare** (2026-12-26, reversing "Rare items only" of 2026-12-19). A player's sword video, on screenshots the maintainer sent: a Magic sword with a Bloodmark, reforged and still Magic; poe2db:
+    *"Bloodmarks behave identically to Forgemarks"*. A Magic item holds one modifier a side (`slotLimitsOf`), so with the other side full the reveal can only land on the marked one's.
+    **The true cost still marks Rares only**, a pruning: valued on 62 of that day's crafts (item level 65 and up, where only Greater and Perfect work) no mark on a Magic item was worth its price, and the best
+    lost nearly all of it. At item level 64, with the basic one at 1 to 8 ex, it gained 0 to 4% on 10 of 35. It would add Magic forged states to every craft. Re-measure if Greater ones fall under about 10 ex.
+    A mark holds its side's slot. **No minimum number of modifiers** (2026-12-23): the app asked for
     four until then, and no source does (poe2db, eight guides). Four is the Fracturing Orb's rule.
   - **A basic Forgemark stops at item level 64** (`FORGEMARK_MAX_LEVEL`, 2026-12-23), as a Gnawed bone does; Greater
     and Perfect have no limit. Six guides say so, one quoting the client data, and the maintainer agrees; poe2db's
@@ -512,7 +516,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     as for any state only a restart rescues) — sweeping them was most of the solve; and a seed policy starts
     over in forged states its table never saw — the heuristic's long loops there ran out the 20,000-sweep cap.
     3-mod Sword at Standard: 19.6 s → 4.7 s (1.8 s without Forgemarks). Folding goal-less classes into the
-    BRICK was built, measured no faster, and reverted.
+    BRICK was built, measured no faster, and reverted. **A goal-less class now gets one move, the restart** (2026-12-26): every other one only delays it. Its states stay, so
+    the plan still says what was locked. A sixth of the moves of a big Ring.
   - **The replay** marks real mods (junk uniformly — the lattice knows how many, not which) and reveals real
     ones, fractured; `classifyStart(…, forged)` reads them back as the tag. The method editor names no
     Forgemark yet (`specOf` → undefined).
@@ -565,6 +570,9 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   some on is never a state worth having. Offered for each kind a still-missing wanted modifier has, at each Exalt strength. The weights of that kind are multiplied in the
   pool, in the wanted modifiers and in what blocks them; the junk already on the item takes out the same share of the kind as of the rest.
 - **Interchangeable positions must agree on the kind too** (`permutationClasses`): two modifiers of equal weight stop being one situation when a catalyst helps only one.
+  So on a Ring wanting "any of these resistances", catalysts also switch the Forgemarks and the Fracturing Orb on, which are off where positions are interchangeable: three quarters of its states are
+  locked ones, and they are most of its time.
+- **Not offered where it cannot help** (`usefulTags`, 2026-12-26): for a slot another choice already fills, or on a side with no room. It was a fifth of that Ring's moves.
 - **Never beside another Exaltation omen.** One forum post reports 0 hits in 3 with a second omen; nothing else read says either way.
 - **Not played**: always 20%, never less; the 40% cap of a Breach Ring or of the "+20% to Maximum Quality" Essence; quality already on a held item; the step lists,
   Check my method (`specOf` → undefined), the Quick check.
@@ -2034,6 +2042,11 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   runs, never `disabled`, and `CraftAlong` puts the focus on the move it now shows. Only a real browser shows the
   first one: `e2e/features.spec.ts`, "keyboard only".
 
+- **A held item is compared with a white base by itself** (2026-12-26, `compareWithScratch` in `useItemCraft.ts`): a second quiet solve, after the play-out's, of the same modifiers as the Plan tab would ask for them.
+  On its own short clock (15 s at most), never counted, replaced by any new solve, silent when it fails. It runs after a slow answer too: those are the items it matters for. It is kept with the very run it was for, so it never stands beside
+  another craft's cost. "Cheaper" is said only where the held cost is exact or a floor: one that is "at most" may still end under it.
+  **What follows a quiet solve must not run when another solve cut that one short** (`runQuietly`'s `then`): each tab has its own runner, so its run id does not
+  move when another tab starts a solve. The follow-up then cancelled the Tablets solve the player had just started, without a word. The browser tests caught it, not the unit tests.
 - **The play-out runs by itself after a quick exact answer** (2026-12-22, `spreadsItself` in `useLabCraft.ts`,
   `runQuietly` in `useSolveRunner.ts`). It re-solves the craft first, so it starts only when the solve took 5 s or
   less, only on an exact cost, and any solve the player starts replaces it. Only `replay` is taken from its answer:

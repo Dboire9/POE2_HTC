@@ -37,6 +37,9 @@ import { markovBuiltUp, type BuildUpOptions } from './markovBuildUp.ts';
 
 export { BONE_KEYS };
 
+/** With a ceiling in hand, the building of the solve with bones may take at least this long, whatever the Search effort. */
+export const BUILD_MILLIS = 60_000;
+
 export interface BoneFreeOptions {
   /** The clock the solve without bones gets, apart from the one with them (`MarkovOptions.maxMillis`). */
   readonly maxMillis?: number;
@@ -106,7 +109,7 @@ export function markovBoneFreeFirst(
   // A ceiling in hand — the plan without bones settled (it seeds) and finishes this craft — is what makes
   // waiting longer for the solve with bones safe: if it still runs out, that ceiling answers as always.
   const longer = craft.finishes && first.withBonesMillis !== undefined
-    ? { maxMillis: Math.max(opts.maxMillis ?? 0, first.withBonesMillis) } : {};
+    ? { maxMillis: Math.max(opts.maxMillis ?? 0, first.withBonesMillis), buildMillis: Math.max(BUILD_MILLIS, first.withBonesMillis) } : {};
   const res = markovFromItem(data, prices, start, targets, seed ? { ...opts, ...longer, seedFrom: seed } : opts);
   if (!craft.finishes) return res;
   // Nothing, or a ceiling: what a solve that can start over leaves when it runs out.

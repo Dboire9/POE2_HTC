@@ -6528,3 +6528,27 @@ search). The site as it was got through seven in its two minutes, the new solver
 
 (Two more, Maces that already were the target: 0 ex.) The same crafts with another one for a billion ex, solved from the plan that may start over: 208,681.84 against
 208,681.84, 268,743.43 against 268,743.51, 533,778 against 533,796. It can only be lower, and is where a rare bad item is worth a billion to be rid of.
+
+## The slowest Ring, and a Forgemark on a Magic item (2026-12-26)
+
+**The Ring** (item level 81: Life, Rarity, flat Physical, Chaos Resistance, any one of four resistances), on the page's own path, Standard, one at a time:
+
+| | Before | After |
+|---|---|---|
+| Time | 89 and 112 s (two runs) | 64 s |
+| Memory at its highest | 2.4 GB | 1.8 GB |
+| Cost, situations | 13,008.4918, 27,495 | the same to the last digit |
+
+Its 359,157 states held 5.6 million moves, now 3.9 million: catalysts that cannot help are not offered, and an item with an unwanted modifier locked on it only starts over. Naming
+where an orb leads once per item, and storing it once, does the rest. 26 other crafts players asked for that day, solved from white by the old code and the new: 26 identical costs, bounds and
+situation counts, each as fast or faster (0.4 → 0.3 s, 3.5 → 2.6 s, 1.6 → 1.1 s). Three quarters of the Ring's states are locked ones; without them it costs 4% more.
+
+**A Forgemark on a Magic item.** On crafts of the same day (without bones), every mark on every Magic item was valued as its price plus what each reveal leads to: a hit as a clean Rare holding the
+same with that modifier locked, a miss as a new base. Then compared with the best move the plan has there. That flatters the mark: a clean Rare is no worse than the Magic item.
+
+| Item level | Crafts | Best mark against the plan |
+|---|---|---|
+| As asked, all 65 or more (Greater: 99 to 672 ex) | 62 | loses on every one, by 72% of its price or more |
+| Set to 64 (basic: 1 to 8 ex) | 35 | gains on 10: 0.1 to 14 ex, 4% of the craft at most |
+
+A reveal that lands two marks was valued as a miss where no such locked item is in the plan's states. Not measured: whether several such marks in one craft add up.

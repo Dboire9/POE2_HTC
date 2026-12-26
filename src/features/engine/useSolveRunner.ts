@@ -30,9 +30,10 @@ export interface SolveRunner {
   /**
    * Start a solve the player did not ask for: no progress bar and no busy buttons, and a failure is silent.
    * Any other solve replaces it, on this tab or another (engineClient runs one at a time). Never call it
-   * while a solve is running: it would cancel that one.
+   * while a solve is running: it would cancel that one. `then` runs once it is over, failed or not, but never when another solve
+   * cut it short: the other tabs have runners of their own, and what `then` starts would cancel the player's solve.
    */
-  readonly runQuietly: (req: SolveRequest, onResult: (res: SolveResult) => void) => void;
+  readonly runQuietly: (req: SolveRequest, onResult: (res: SolveResult) => void, then?: () => void) => void;
   readonly quiet: boolean;
 }
 
@@ -89,15 +90,20 @@ export function useSolveRunner(): SolveRunner {
       });
   };
 
-  const runQuietly = (req: SolveRequest, onResult: (res: SolveResult) => void): void => {
+  const runQuietly = (req: SolveRequest, onResult: (res: SolveResult) => void, then?: () => void): void => {
     const runId = ++runIdRef.current;
     const current = (): boolean => runIdRef.current === runId;
+    let cutShort = false;
     setQuiet(true);
     solve(req).promise
       .then((res) => { if (current()) onResult(res); })
       // Nobody asked for this run, so nobody is told it failed: the button that asks for it is still there.
-      .catch(() => {})
-      .finally(() => { if (current()) setQuiet(false); });
+      .catch((e: unknown) => { cutShort = isCancelled(e); })
+      .finally(() => {
+        if (!current()) return;
+        setQuiet(false);
+        if (!cutShort) then?.();
+      });
   };
 
   // Cancelling leaves the run current, so its rejection still reaches the `finally` above and resets

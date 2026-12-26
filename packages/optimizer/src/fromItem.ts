@@ -101,7 +101,7 @@ function validateFromItemTarget(
  * none, no grade is priced or allowed, or the item already holds a fractured mod (poe2db: never
  * Forgemarked again). A desecrated mod is markable like the rest (the maintainer, 2026-12-24). Gating here keeps
  * every craft without Forgemarks on the very routes it had before them; `forgemarkProbability`
- * still refuses whatever slips through (a basic Forgemark above its item level, a Magic item).
+ * still refuses whatever slips through (a basic Forgemark above its item level).
  */
 function forgemarkMarkable(
   data: PatchData, prices: Prices, policy: CurrencyPolicy | undefined, start: ItemState, junk: readonly string[],

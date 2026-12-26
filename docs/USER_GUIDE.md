@@ -515,14 +515,19 @@ Under **What it should become**, say what the item should end up as:
 
 **Another like it costs** (optional): type a price if you can buy more items like this one. The plan may then give yours
 up and buy the next where that is cheaper than fixing it, and it may take a reforge that can lock in the wrong modifier.
-The average cost counts every item it buys, not the one you hold. Leave it empty if yours is the only one. A plain white
-base can be cheaper still: compare with **Plan from scratch**.
+The average cost counts every item it buys, not the one you hold. Leave it empty if yours is the only one.
 
 **Options** holds Search effort, **Must end as a Rare** (for a Magic item whose target fits on a Magic item),
 runes, currency you don't have, **Copy link** and **Reset**.
 
 Then press **Find the cheapest craft**. The answer reads as on the Plan tab: average cost, spread, next move,
-Craft along, the steps, then **More about this craft**, which here holds:
+Craft along, the steps, then **More about this craft**.
+
+Beside the average cost, a tag says what the same modifiers cost **from scratch**, on a white base counted as free. It comes a moment after the answer. When it says
+**cheaper from scratch**, your item costs more to fix than to replace, usually because of modifiers that have to come off first. **Plan from scratch** shows that
+craft's steps.
+
+**More about this craft** holds:
 
 - **What to buy instead**: a trade search for the finished item, and **What to look for when you buy one**: the
   best modifiers to already have on a bare base, and what finishing costs from there. Unlike **Buy a head
@@ -557,7 +562,7 @@ Craft along, the steps, then **More about this craft**, which here holds:
 | **Orb of Augmentation** | Magic, you named a modifier to add |
 | **Regal Orb** | Magic, you named a modifier to add |
 | **Essence** | Magic, and the modifier you want is an Essence-only one |
-| **Forgemark** (each grade the sheet prices) | Rare, you named both: it marks the one to remove, and the odds are that the reveal lands your add |
+| **Forgemark** (each grade the sheet prices) | Magic or Rare, you named both: it marks the one to remove, and the odds are that the reveal lands your add |
 | **Orb of Annulment** | you named a modifier to remove |
 | **Annulment + Omen of Light** | …and a bone placed that modifier |
 
@@ -1045,7 +1050,7 @@ Some modifiers have no catalyst, such as Spirit and Rarity of Items found. The [
 
 ### Forgemarks
 
-The Conquerors of Wraeclast reforging currency. You mark modifiers on a Rare, then reveal them at the
+The Conquerors of Wraeclast reforging currency. You mark modifiers on a Magic or Rare item, then reveal them at the
 Reforging Bench: each mark becomes a new modifier rolled from the item's normal pool, and every revealed
 modifier is **fractured**, locked on the item for good.
 
@@ -1063,14 +1068,14 @@ A **basic** Forgemark works on items up to item level 64. Greater and Perfect on
 **The rules the app plays by.** poe2db states two of them: an item that already holds a fractured
 modifier cannot be Forgemarked, and what is revealed is fractured. The rest are the maintainer's
 reading, not yet confirmed in game:
-- the item must be Rare (guides agree, and give the level limit above too);
+- the item can be Magic or Rare (a player's video shows a Bloodmark on a Magic sword, and poe2db says the two behave the same);
 - a desecrated modifier can be marked like any other, and the item can then be desecrated again (a player's video shows it);
 - a revealed modifier lands on either side with room;
 - it never repeats a family still on the item, but it can bring back the family of the modifier it replaced.
 
 **How the planners use it.**
 - **Average cost.** A Forgemark is offered where it is cheaper. Marking and revealing count as one
-  move, so the app never crafts between them. It marks one modifier at a time, or two on one side to set up
+  move, so the app never crafts between them. It marks Rares only: on a Magic item it never paid on the 62 crafts we tried, except by up to 4% below item level 65. It marks one modifier at a time, or two on one side to set up
   [the essence cycle](#the-essence-cycle).
 - **A bad reveal.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
   remove it. From a white base the plan simply starts over. On an item you hold, the app never offers a

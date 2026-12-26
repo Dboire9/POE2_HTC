@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-26
+
+Plans that use the Omen of Whittling, Fracturing Orbs and catalysts, a cheaper cost when you only care about some modifiers, and bones that follow a real count.
+
 ### Added
 
 - **The average cost can use the Omen of Whittling.** It makes a Chaos Orb take the modifier with the lowest level, and until now only the fixed step lists played it. The plan uses it
@@ -27,7 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Plans can use a Fracturing Orb.** It locks one modifier of a Rare with four or more, picked at random. *Average cost* now plays it
   where it pays: mostly on expensive crafts with one very rare modifier. The caster Amulet among the ready crafts fell from 22,269 to 19,942 ex; the other
   fourteen did not change, since the orb itself costs about 840 ex. To plan without it, tick it under *Currency I don't have*.
-
 - **What it costs from scratch, beside your own item.** Fixing an item you hold is often dearer than starting on a white base: that was so for 22 of the 38 items
   players asked about on 26 December, six of them by 20 times or more. *I have an item* now says so by itself, a moment after the answer: "cheaper from scratch: 419 ex".
 - **Costs in chaos and div too.** The average cost is written in all three orbs, on every tab: "4,117 ex = 311 chaos = 12.8 div".

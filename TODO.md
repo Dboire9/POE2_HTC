@@ -1850,6 +1850,11 @@ each to measure before building:
 - **Marking before a Fracturing Orb** (a player's video, 2026-12-24): an item can be marked, fractured, then revealed, and so
   end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, so no plan does
   it. An item already in that shape is planned right.
+- **What a sword video shows (2026-12-26, `pioLXgyrdxw` on YouTube; read from its transcript, not yet seen on screen).** poe2db: "Bloodmarks behave identically to
+  Forgemarks", one an item. In the video a Bloodmark goes on a MAGIC sword's suffix, then about 17 rounds of Annulment and Perfect Augmentation change
+  the prefix only. If an Annulment could take the mark, that would be about 1 in 130,000. So an Annulment most likely skips a mark, and a mark
+  may not need a Rare: our "Rare items only" is a ruling, and poe2db names no rarity. Later he marks two or three modifiers, plays a Fracturing Orb
+  and counts his wanted one as 1 in 4, so a mark is picked like any modifier: 1 hit in 8 swords. Ask the maintainer before changing either rule.
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
 ## 38. Streamer gear, done ourselves — OPEN, tab removed 2026-12-21
@@ -2015,6 +2020,9 @@ modifiers with the catalyst's tag likelier (its own text). A player's video buil
   Open too: whether both modifiers of a Greater Exaltation get it.
 - **Cost of one try that day:** a side omen aside, a Perfect Exalted Orb 666 ex, 14 Flesh Catalysts about 160, the omen about 24. For Life on an open amulet prefix (10% → 35% at
   ×5) that is about 6,700 → 2,400 ex a hit. Spirit has no catalyst tag, so nothing helps it.
+- **A video with 60% quality (2026-12-26, `irpacXI7A48` on YouTube, from 10:17; transcript only).** A Breach Ring (40%) with the fractured "+20% to Maximum Quality" goes to
+  60%. One Perfect Exalt with this omen AND the Omen of Greater Exaltation seems to land two Fire suffixes. At item level 82 a suffix has the Fire tag 14% of the time, so both
+  would be about 1 in 50 with no boost and 1 in 6 at ×4. It speaks for the boost reaching both modifiers. One try: a screenshot of the ring at 10:52 would settle what landed.
 - **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
   of 10%; at ×7.4 (40% quality) 45%.
 
@@ -2079,3 +2087,21 @@ T1" plus a Flux. Settle the text in game first.
 
 Now under 0.9 GB (`markovCompile.ts`; validation.md, "A six-modifier Amulet's memory"). Its time halved the same day, 37 to 17 s (validation.md,
 "Building the biggest crafts"). What is left there is mostly state keys: they are strings, written and looked up once for each of 7 million outcomes.
+
+## 47. A held item can cost far more than starting from scratch, and the page does not say so — OPEN, found 2026-12-26
+
+Of the 38 crafts players asked for from an item they hold on 2026-12-26, 22 cost more than the same modifiers from a white base, six of them 20 times or more (Physical
+Damage T1 on a Dagger: 10k to 100k ex held, 419 ex from white). Read from the counts' cost ranges against a replay from white, base counted as free. "I have an item" only says
+"compare with Plan from scratch", inside an ⓘ. An item with no price for another cannot start over, which is what makes it dear. To weigh: a "From scratch 419 ex"
+chip beside the average cost. It must say that whatever the held item has and the list does not is lost either way.
+
+## 48. Catalysts make a big Ring craft ten times slower — OPEN, found 2026-12-26
+
+Five-slot Ring asked for twice that day (Life, Rarity, flat Physical, Chaos Resistance, any one of four elemental resistances): 99 s and 2.2 GB with catalysts, 9.5 s without. 11,901 against
+14,792 ex, so they are worth having. 70 of the 99 s go on listing the moves (`buildLattice`, 27,545 situations), which never looks at the clock: Standard's 60 s does not
+stop it. A phone may run out of memory.
+
+## 49. "No route with the currencies you have" takes ten seconds to say — OPEN, found 2026-12-26
+
+Gloves wanting the Greater Essence's Rarity with Greater Essences ruled out: 9.3 s, then no route. A wanted modifier whose only source is ruled out could be refused before
+the solve, by name.

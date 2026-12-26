@@ -1193,6 +1193,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   Off by default, so an old link or saved craft keeps its meaning; ticked, a link is version 5, for the reason free slots got version 4.
   A base change keeps it, Reset and a ready craft clear it. A starter recipe brings its own free places, so the box is not drawn there.
   The Plan tab's cheaper-cost button is a background solve after the spread, like the Item tab's from-scratch one: not counted, 15 s at most (`backgroundLimits`).
+  At half the cost or less it is a wide button led by the saving (`OthersOffer.tsx`, 2026-12-26): a player asked for a Wand with one Essence modifier, read 126 ex, and the 0.88 ex was a
+  small line under it. 20 of 78 player crafts are past that mark. The percent is rounded down, and left out where the dear cost is itself a ceiling (`percentCheaper`).
 
 - **The MDP models Chaos at BASE STRENGTH ONLY, and that is measured rather than missed.** The linear
   planner searches `chaos_greater` / `chaos_perfect` (real listings; the engine has always honoured the

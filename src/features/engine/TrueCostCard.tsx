@@ -1,6 +1,5 @@
 import React from 'react';
 import { Card } from '../../components/ui/card';
-import { Button } from '../../components/ui/button';
 import type { Engine, EngineMarkovResult, EnginePriceBasis } from '../../lib/engine';
 import type { CraftTab } from '../../lib/craftAlong';
 import { boundedIn, exactExalts, formatBoundedCost, formatIn, pickUnit, type Rates } from '../../lib/currency';
@@ -13,6 +12,7 @@ import RouteSteps, { movesUnit, NextMove } from './RouteSteps';
 import CraftAlong from './CraftAlong';
 import CostSpread, { type PlayOut } from './CostSpread';
 import FoundUses from './FoundUses';
+import OthersOffer, { type Looser } from './OthersOffer';
 import { HeldItem } from './heldItem';
 import PriceBasisNote, { alsoAssumedLine } from './PriceBasisNote';
 import EstimatedOddsNote, { oddsEstimated, type OddsSubject } from './EstimatedOddsNote';
@@ -74,7 +74,7 @@ const TrueCostCard: React.FC<{
   /** What the same modifiers cost from a white base, once worked out: the player's own item may be the dearer start. */
   scratch?: { readonly exalts: number; readonly bound: 'exact' | 'upper' };
   /** What this craft costs when other modifiers may stay, once worked out, and the press that asks for it instead. */
-  looser?: { readonly exalts: number; readonly bound: 'exact' | 'upper'; readonly onPick: () => void; readonly busy: boolean } | undefined;
+  looser?: Looser | undefined;
   /** How many prices this answer was solved on are the player's own. */
   own?: number;
   headStart?: React.ReactNode;
@@ -193,11 +193,7 @@ const TrueCostCard: React.FC<{
             )}
           </div>
         </div>
-        {looser && (
-          <Button variant="outline" size="sm" className="h-auto min-h-10 max-w-full whitespace-normal py-1 sm:min-h-8" disabled={looser.busy} onClick={looser.onPick}>
-            <span><strong className="tabular-nums">{boundedIn(looser.bound, unit, looser.exalts)}</strong> if other modifiers are fine</span>
-          </Button>
-        )}
+        {looser && <OthersOffer looser={looser} cost={markov.expectedCost} bound={markov.bound} unit={unit} />}
         {children}
         <CostSpread markov={markov} rates={rates} unit={unit} playOut={playOut} budget={budget} sale={sale} held={held} />
         {move(false)}

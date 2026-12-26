@@ -11,7 +11,7 @@ for (const width of [1280, 320]) {
     await expect(box).not.toBeChecked();
     await page.getByLabel('Must end as a Rare').check();
     await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
-    const cheaper = page.getByRole('button', { name: /if other modifiers are fine$/ });
+    const cheaper = page.getByRole('button', { name: /% cheaper .* if other modifiers are fine$/ });
     await expect(cheaper).toBeVisible({ timeout: 60_000 });
     const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(await sideways()).toBeLessThanOrEqual(0);

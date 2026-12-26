@@ -180,6 +180,30 @@ describe('Plan from scratch: the cheaper cost beside the answer', () => {
     expect(screen.getByText('Average cost')).toBeInTheDocument();
   });
 
+  it('leads with the saving at half the cost or less, and one press still ticks the box and solves', async () => {
+    loose = answer(100);
+    const user = await openPlan();
+    await find(user);
+    const wide = await screen.findByRole('button', { name: '64% cheaper 100 ex if other modifiers are fine' });
+    await user.click(screen.getByRole('button', { name: 'About the cheaper cost' }));
+    expect(screen.getByRole('note', { name: 'About the cheaper cost' })).toHaveTextContent('holds only what you asked for');
+    await user.click(wide);
+    expect(box()).toBeChecked();
+    await waitFor(() => { expect(screen.getByText('Average cost').nextElementSibling).toHaveTextContent('100 ex'); });
+  });
+
+  it.each([
+    ['at least, beside a cost that is itself a lower limit', { bound: 'lower' }, {}, 'At least 64% cheaper 100 ex if other modifiers are fine'],
+    ['at least, when its own solve ran out', {}, { bound: 'upper' }, /^At least 64% cheaper ≤ ?100 ex if other/],
+    ['no saving beside an upper limit, which may cost less itself', { bound: 'upper' }, {}, '100 ex if other modifiers are fine'],
+  ])('says %s', async (_name, dear, cheap, name) => {
+    strict = answer(284, dear);
+    loose = answer(100, cheap);
+    const user = await openPlan();
+    await find(user);
+    expect(await screen.findByRole('button', { name })).toBeInTheDocument();
+  });
+
   it('says "at most" with the sign when its own solve ran out', async () => {
     loose = answer(146, { bound: 'upper' });
     const user = await openPlan();

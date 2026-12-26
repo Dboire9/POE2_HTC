@@ -99,12 +99,10 @@ describe('priceBasis — reads the shipped sheet honestly', () => {
   });
 });
 
-// The desecrated spawn weight is ASSUMED (poe2db publishes none; we set 1000). An unomened Desecration
-// draws by weight from the combined normal ∪ desecrated pool, so those odds inherit the assumption —
-// a ~900x judgement call. The user's requirement is that the app say so rather than keep claiming the
-// odds are exact. A BOSS-omened Desecration is count-uniform and ignores weights, so it must NOT be
-// caught by this: warning on everything is the overclaim in the opposite direction.
-describe('PriceBasisNote — the assumed desecration weight', () => {
+// What a Desecration offers is a player's count, with two parts nobody has confirmed (bone.ts). The note says whose
+// count, what it found and what is open, and leaves every other odds exact: warning on everything is the
+// overclaim in the opposite direction.
+describe('PriceBasisNote — what a Desecration offers', () => {
   const basis = { estimated: true, caveat: 'Prices are live.', asOf: '2026-08-23' };
 
   it('claims exact odds by default, because they normally are', () => {
@@ -115,13 +113,15 @@ describe('PriceBasisNote — the assumed desecration weight', () => {
     expect(said).not.toMatch(/assumed/i);
   });
 
-  it('drops that claim and names the assumption when a plan desecrates without an omen', () => {
+  it('drops that claim and names what the odds rest on when a plan desecrates', () => {
     render(<PriceBasisNote basis={basis} exactOdds={false} />);
     // A chip of its own, beside the prices one.
     expect(screen.getByText('odds assumed')).toBeInTheDocument();
     const text = tip(ODDS);
-    expect(text).toMatch(/Desecration without a boss omen/i);
-    expect(text).toMatch(/assumed/i);
+    expect(text).toMatch(/uses a Desecration/);
+    expect(text).toMatch(/counted by Krakenbul \(Prohibited Library Discord\) over 200 bones/);
+    expect(text).toMatch(/8% for each of the other two/);
+    expect(text).toMatch(/Not confirmed: that both sides are as likely, and that with a boss omen all three/);
     // It must not simultaneously insist the odds are exact — here or behind the prices chip.
     expect(text).not.toMatch(/odds are exact/i);
     expect(tip(PRICES)).not.toMatch(/odds are exact/i);
@@ -132,18 +132,18 @@ describe('PriceBasisNote — the assumed desecration weight', () => {
   it('says so even on a sheet with no price caveat, where the note is otherwise absent', () => {
     render(<PriceBasisNote basis={{ estimated: false, unit: 'exalt-equivalent' }} exactOdds={false} />);
     expect(screen.getByText('odds assumed')).toBeInTheDocument();
-    expect(tip(ODDS)).toMatch(/assumed/i);
+    expect(tip(ODDS)).toMatch(/Not confirmed/);
   });
 });
 
 /**
  * A SECOND assumed weight arrived with the rune pools, and naming the wrong one is its own false
  * claim. Before `assumedFrom`, a craft with a pool rune socketed and no Desecration anywhere in it was
- * still told "This plan uses a Desecration without a boss omen" — a sentence about a currency the
+ * still told "This plan uses a Desecration" — a sentence about a currency the
  * player never touched.
  *
  * The two cases differ in their TAIL as well as their cause, which is the part a shared frame would
- * have got wrong: an unomened Desecration qualifies its own steps and leaves every other probability
+ * have got wrong: a Desecration qualifies its own steps and leaves every other probability
  * exact, while a socketed pool rune changes the denominator of every weighted draw, so nothing in the
  * craft stays exact.
  */
@@ -180,7 +180,7 @@ describe('PriceBasisNote — which assumption it names', () => {
 
   it('adds the catalyst to a Desecration’s own sentence', () => {
     const both = textOf(<PriceBasisNote basis={basis} exactOdds={false} assumedFrom="desecration" catalysed />);
-    expect(both).toMatch(/Desecration without a boss omen/i);
+    expect(both).toMatch(/uses a Desecration/);
     expect(both).toMatch(/How much a catalyst helps is published nowhere/);
     // The sentence it follows must not have just called everything else exact.
     expect(both).not.toMatch(/every other probability here is exact/i);
@@ -190,7 +190,7 @@ describe('PriceBasisNote — which assumption it names', () => {
    *  an older result with no `assumedFrom` keeps describing itself correctly. */
   it('falls back to the desecration wording when no reason is given', () => {
     const text = textOf(<PriceBasisNote basis={basis} exactOdds={false} />);
-    expect(text).toMatch(/Desecration without a boss omen/i);
+    expect(text).toMatch(/uses a Desecration/);
   });
 });
 
@@ -225,6 +225,6 @@ describe('PriceBasisNote — the chips on screen', () => {
   it('says an assumed weight in its ⓘ, not as a second odds chip beside the estimated one', () => {
     render(<PriceBasisNote basis={basis} oddsEstimated estimatedBeside exactOdds={false} />);
     expect(screen.queryByText('odds assumed')).toBeNull();
-    expect(tip(PRICES)).toMatch(/also rests on an assumed spawn weight/);
+    expect(tip(PRICES)).toMatch(/What a Desecration offers was counted by Krakenbul/);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { ItemState } from './index.ts';
-import { loadPatch, essenceForcedProbability, desecrationProbability, desecrationBossProbability } from './index.ts';
+import { loadPatch, essenceForcedProbability, boneOffers, desecrationBossProbability } from './index.ts';
 import type { DesecrationBossOmen } from './probability.ts';
 import { SHIPPED_PATCH, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 
@@ -78,10 +78,10 @@ describe(`${SHIPPED_PATCH} shipped desecrated pool`, () => {
     expect(seen).toBeGreaterThan(0);
   });
 
-  it('plain desecration draws a desecrated mod from the combined pool with positive probability', () => {
+  it('a bone with no boss omen can offer a desecrated mod', () => {
     const wands = data.bases.get('Wands')!;
     const id = wands.pools.desecrated.prefixes[0]!;
-    expect(desecrationProbability(data, item('Wands', 'rare'), id)).toBeGreaterThan(0);
+    expect(boneOffers(data, item('Wands', 'rare'), id)).toBeGreaterThan(0);
   });
 
   it('a boss omen picks uniformly among that boss’s desecrated mods of the slot (1/count)', () => {
@@ -99,21 +99,9 @@ describe(`${SHIPPED_PATCH} shipped desecrated pool`, () => {
   });
 });
 
-// The desecrated spawn weight cannot be read off poe2db — it publishes none and reports a literal 1 for
-// every row, which taken at face value would make a bone produce a desecrated mod about 1 time in
-// 121,510 on a Body Armour. As of 2026-08-24 the shipped value is MEASURED rather than assumed: 40
-// bones on an empty Rare Helmets_dex_int showed 120 modifiers, 22 of them carved, which
-// scripts/desecrate-weight.mts inverts to a maximum likelihood of 2,512 (range 1,995-3,981), rounded
-// to 2,500. The previous 1,000 predicted 7.6% per draw against 18.3% observed.
-//
-// This assertion earned its keep immediately: the sample was first misread as "22 of 40 OFFERS held a
-// carved mod", shipped at 4,000, and corrected a commit later — and this is the test that has to move
-// deliberately for that to happen, rather than the number drifting quietly.
-//
-// Nothing in the app would fail loudly if a refresh quietly restored poe2db's 1 either, so this asserts
-// the constant. If it changes again, change it HERE and in tools/refresh/apply_pools.mjs together, and
-// say so in docs/validation.md D4 and the UI note.
-describe('the measured desecrated weight', () => {
+// poe2db publishes no weight for a desecrated modifier (it reports 1). None is drawn by weight since 2026-12-26 (bone.ts);
+// the snapshot still carries one constant on every row, so none reads as a modifier that cannot roll.
+describe('the placeholder desecrated weight', () => {
   const DESECRATED_ASSUMED_WEIGHT = 2500;
 
   it('is applied uniformly to every desecrated mod in the shipped snapshot', () => {

@@ -23,23 +23,23 @@ const data: PatchData = {
   mods: new Map([mod('SP', [500, 400]), mod('Q', [1100]), mod('D', [1000], 'desecrated', ['kurgal_mod'])].map((m) => [m.id, m])),
 };
 const rare = (prefixes: PlacedMod[]): ItemState => ({ base, level: 100, rarity: 'rare', prefixes, suffixes: [] });
-const offered = (p: number) => 1 - (1 - p) ** 3;
 const prob = (state: ItemState, step: PlanStep) => evaluatePlanFrom(data, state, [step]).steps[0]!.prob;
 
 describe('a bone aimed at a tier', () => {
-  // Pool: SP 500 + 400, Q 1100, D 1000 = 3,000.
+  // D is the one desecrated modifier, so it is one of the three offers; SP and Q are the other two, for certain.
+  // SP's better tier is 400 of its 900.
   it('counts only that tier or better; without one, any tier', () => {
-    expect(prob(rare([]), { currency: 'desecrate', add: 'SP' })).toBeCloseTo(offered(900 / 3000), 12);
-    expect(prob(rare([]), { currency: 'desecrate', add: 'SP', minTierIndex: 1 })).toBeCloseTo(offered(400 / 3000), 12);
+    expect(prob(rare([]), { currency: 'desecrate', add: 'SP' })).toBeCloseTo(1, 12);
+    expect(prob(rare([]), { currency: 'desecrate', add: 'SP', minTierIndex: 1 })).toBeCloseTo(400 / 900, 12);
   });
 
   it('keeps the tier through a replace', () => {
-    // Full side of three; Q is the one removable mod. Draw on what is left: SP 900, Q 1100, D 1000.
+    // Full side of three; Q is the one removable mod. Offered on what is left: D, SP and Q.
     const full: ItemState = rare([{ modId: 'X', tierName: '', fractured: true }, { modId: 'Y', tierName: '', fractured: true },
       { modId: 'Q', tierName: 't0' }]);
     const held: PatchData = { ...data, mods: new Map([...data.mods, ['X', mod('X', [1])], ['Y', mod('Y', [1])]]) };
     const r = evaluatePlanFrom(held, full, [{ currency: 'desecrate', add: 'SP', minTierIndex: 1, constrainTo: 'prefix', remove: 'Q' }]);
-    expect(r.total).toBeCloseTo(offered(400 / 3000), 12);
+    expect(r.total).toBeCloseTo(400 / 900, 12);
   });
 
   it('places the mod at that tier, flagged as the desecrated one', () => {

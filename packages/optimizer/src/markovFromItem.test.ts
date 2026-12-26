@@ -1283,6 +1283,8 @@ describe('enumerateStates — a family cannot be held twice', () => {
 describe('markovFromItem — costs are invariant under lattice reduction', () => {
   // The five pinned costs moved by 2.5 to 3.4% on 2026-12-23, when a minimum modifier level stopped removing mods entirely
   // (`floorFor`); three of the new ones were checked against 60,000 played crafts each (docs/validation.md, that date).
+  // The three cross-family ones moved again on 2026-12-26, when a bone came to deal its offers by the game's rule (bone.ts): each
+  // the same with the quotienting off, to an ulp or two, and played out ("What a bone offers", docs/validation.md).
   const real = loadPatch('data/patches/0.5.0');
   const rp = loadFrozenPrices();
   const wand = real.bases.get('Wands')!;
@@ -1313,7 +1315,7 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
     // move the last bits: here it lands byte-identical, the three-way craft below two ulp off. Whether
     // the reordering bites is luck, which is exactly why both are pinned to fifteen figures rather than
     // to whatever came out.
-    expect(r.expectedCost).toBeCloseTo(52.60749368038868, 12);
+    expect(r.expectedCost).toBeCloseTo(58.44402491851719, 12);
   });
 
   it('cross-family, three alternatives', () => {
@@ -1322,7 +1324,7 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
     expect(r.feasible).toBe(true);
     expect(r.bound).toBe('exact');
     // Two ulp from the value with the quotienting off, when it was last compared; see the two-way craft above.
-    expect(r.expectedCost).toBeCloseTo(38.62090728697049, 12);
+    expect(r.expectedCost).toBeCloseTo(42.35971265222396, 12);
   });
 
   it('same-family, three alternatives', () => {
@@ -1447,7 +1449,7 @@ describe('markovFromItem — costs are invariant under lattice reduction', () =>
       { modId: XCOLD, slot: 2, minTierIndex: 5 }, { modId: XLIGHT, slot: 2, minTierIndex: 3 }]);
     expect(r.feasible).toBe(true);
     expect(r.bound).toBe('exact');
-    expect(r.expectedCost).toBe(95.82331864973109);
+    expect(r.expectedCost).toBe(102.3903191054179);
   });
 });
 

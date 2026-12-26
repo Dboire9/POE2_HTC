@@ -11,9 +11,9 @@ import type { TierTarget } from './optimize.ts';
 // The essence-cycle loop as step routes (loopUnits.ts): an Amulet with two fractured prefixes and one loose
 // prefix slot, aiming for Spirit (SP) at its better tier. Every figure below is worked out by hand.
 //
-// A bone on the prefix side draws ordinary and desecrated prefixes together, F1 and F2 being held:
-//   SP 500 + 400, L 2000, M 2000, D1 D2 D3 1000 each = 7,900, of which SP's better tier is 400.
-// Three offers, so one bone delivers it with p = 1 − (1 − 400/7900)³.
+// A bone on the prefix side offers one of D1 D2 D3 for certain, F1 and F2 being held. SP 500 + 400, L 2000 and M 2000
+// (4,900) share the other two offers, each of which is a second desecrated one 8% of the time. SP is among two of them
+// 900/4900 + 2·(2000/4900)·(900/2900) of the time, in one 900/4900; its better tier is 400 of the 900.
 const mod = (
   id: string, type: 'prefix' | 'suffix', tiers: [string, number][], source: Mod['source'] = 'normal',
   tags: string[] = [],
@@ -61,8 +61,7 @@ const item = (loose: string[], suffixes: PlacedMod[] = ['A', 'B', 'C'].map(held)
   base, level: 100, rarity: 'rare', prefixes: [locked('F1'), locked('F2'), ...loose.map(held)], suffixes,
 });
 const targets: TierTarget[] = [{ modId: 'SP', minTierIndex: 1 }, { modId: 'A' }, { modId: 'B' }, { modId: 'C' }];
-const offered = (x: number) => 1 - (1 - x) ** 3;
-const p = offered(400 / 7900);
+const p = (400 / 900) * (0.92 ** 2 * (900 / 4900 + 2 * (2000 / 4900) * (900 / 2900)) + 2 * 0.92 * 0.08 * (900 / 4900));
 const spare = { spare: { prefixes: 2, suffixes: 0 } };
 
 const bone = { currency: 'desecrate', add: 'SP', minTierIndex: 1 } as const;
@@ -85,21 +84,21 @@ describe('a: the loose slot is empty', () => {
   });
 
   it('with a suffix also free, offers the plain bone and the Sinistral one', () => {
-    // Targets SP A B with two suffixes held: a plain bone also draws the suffixes C and K (2,000 more),
-    // so p₀ = offered(400/9900) for 10; the omen narrows it back to p for 15.
+    // Targets SP A B with two suffixes held: a plain bone goes to the suffixes half the time, so p/2 for 10; the
+    // omen, at 15 here (at its usual 5 the plain bone is simply worse), brings it back to p for 25.
     const two = item([], ['A', 'B'].map(held));
-    const plans = frontier(two, targets.slice(0, 3));
+    const plans = frontier(two, targets.slice(0, 3), { ...prices, omens: { ...prices.omens, OmenofSinistralNecromancy: 15 } });
     expect(plans.map((x) => x.steps)).toEqual([[bone], [{ ...bone, constrainTo: 'prefix' }]]);
-    expect(plans[0]!.probability).toBeCloseTo(offered(400 / 9900), 12);
-    expect(plans[0]!.cost.expected).toBeCloseTo(10 / offered(400 / 9900), 9);
+    expect(plans[0]!.probability).toBeCloseTo(p / 2, 12);
+    expect(plans[0]!.cost.expected).toBeCloseTo(20 / p, 9);
     expect(plans[1]!.probability).toBeCloseTo(p, 12);
-    expect(plans[1]!.cost.expected).toBeCloseTo(15 / p, 9);
+    expect(plans[1]!.cost.expected).toBeCloseTo(25 / p, 9);
   });
 });
 
 describe('b: the loose slot holds junk', () => {
   it('replaces it: a Sinistral Necromancy bone, 10 + 5, lands at p', () => {
-    // The one removable prefix goes for certain, which puts L back in the draw: 7,900 again.
+    // The one removable prefix goes for certain, which puts L back in the draw: the same p.
     const [plan, ...rest] = frontier(item(['L']));
     expect(rest).toHaveLength(0);
     expect(plan!.steps).toEqual([{ ...bone, constrainTo: 'prefix', remove: 'L' }]);

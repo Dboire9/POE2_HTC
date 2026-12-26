@@ -69,9 +69,9 @@ describe('a junk mod’s family, out of the next roll', () => {
 });
 
 /**
- * TODO 41: the junk a BONE landed was drawn from the desecrated pool too, and a desecrated family takes nothing
- * out of an Exalt. With a desecrated prefix D of weight 400 beside A (300) and B (100), the bone's junk is D
- * half the time, A 3 in 8, B 1 in 8: T lands 1/2·(100/500) + 3/8·(100/200) + 1/8·(100/400) = 0.31875. Read as
+ * TODO 41: the junk a BONE landed may be desecrated, and a desecrated family takes nothing out of an Exalt. One of
+ * the three it offers is D, the one desecrated prefix, and A (300) and B (100) share the other two by weight, so the
+ * junk is D 1 in 3, A 1 in 2, B 1 in 6: T lands 1/3·(100/500) + 1/2·(100/200) + 1/6·(100/400) = 0.358333. Read as
  * ordinary junk it was 0.4375, and the bone and Omen of Light loop read 9% cheaper than it plays.
  */
 describe('a bone’s junk mod, out of the next roll', () => {
@@ -89,12 +89,12 @@ describe('a bone’s junk mod, out of the next roll', () => {
   };
 
   it('takes a family out only as often as the bone drew an ordinary modifier', () => {
-    expect(landsAfter(FLAG_JUNK_PREFIX)).toBeCloseTo(0.31875, 12);
+    expect(landsAfter(FLAG_JUNK_PREFIX)).toBeCloseTo(1 / 15 + 1 / 4 + 1 / 24, 12);
     expect(landsAfter(FLAG_NONE)).toBeCloseTo(0.4375, 12);
   });
 
   it('is what the bone drew on a held item too: the Omen of Light takes that one off by name', () => {
-    expect(landsAfter(FLAG_JUNK_PREFIX, true)).toBeCloseTo(0.31875, 12);
+    expect(landsAfter(FLAG_JUNK_PREFIX, true)).toBeCloseTo(1 / 15 + 1 / 4 + 1 / 24, 12);
   });
 });
 

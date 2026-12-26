@@ -74,9 +74,10 @@ The currencies, as modelled:
 | Desecration (a bone) | adds a desecrated or ordinary mod — see below |
 
 **Desecration** is two different draws. With a boss omen it picks uniformly among that boss's carved
-mods. Without one it draws, by weight, over the base's ordinary and desecrated pools together. Either
-way it shows three and the player keeps one, so its value is the best of three draws, not one draw. An
-item carries at most one bone-placed mod at a time.
+mods, three times over. Without one (`packages/engine/src/bone.ts`) the three are dealt together: all on one side;
+one of them desecrated for certain where that side has a desecrated mod to give; each of the other two desecrated
+8% of the time, otherwise ordinary, by weight; none twice. The player keeps one of the three, so its value is the
+best of the hand, not one draw. An item carries at most one bone-placed mod at a time.
 
 ## Step routes: a fixed sequence, priced
 
@@ -162,9 +163,9 @@ move at a time.
 
 **Assumed, and shown on screen when it matters:**
 
-- **The desecrated spawn weight.** The data source publishes none, so every desecrated mod is given
-  2,500, measured from 40 bones' offers in game (`tools/refresh/apply_pools.mjs`). It affects a
-  Desecration without a boss omen only.
+- **What a bone offers.** The 8% is from the game's files and was counted over 200 bones on one bow
+  (docs/validation.md, "What a bone offers"). Not confirmed: that both sides are as likely, that every kind of bone
+  has the same 8%, and that all three offers are the boss's under a boss omen.
 - **Rune modifier pools.** A rune that adds its own pool has no published weight either.
 - **Prices** are poe.ninja's, refreshed hourly. A few are inferred or hand-copied when nothing trades; the
   price note names them.

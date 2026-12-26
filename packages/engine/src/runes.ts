@@ -183,8 +183,7 @@ export function limitsWithRunes(
  * rune's modifiers carry weights players worked out (tools/refresh/rune_weights.json), and weight sits in
  * the DENOMINATOR of every weighted draw on the item — so once one is socketed, every random add in
  * the solve rests on the assumption, not merely the steps that happen to land one of its modifiers.
- * The desecrated caveat can be narrower (`leansOnAssumedOdds`) because an unomened Desecration is the
- * only draw that reads that pool at all.
+ * The Desecration caveat can be narrower: only the bones a plan plays rest on what a bone offers.
  */
 export const usesAssumedPool = (runeIds: readonly string[]): boolean =>
   runeIds.some((id) => RUNE_BY_ID.get(id)?.effect.kind === 'pool');

@@ -136,7 +136,7 @@ export function readOut(
   const outStart = new Int32Array(N + 1);
   const outTo: number[] = [];
   const outProb: number[] = [];
-  const rerollAbove = new Float64Array(N).fill(NaN);
+  const rerollAbove = new Float64Array(2 * N).fill(NaN);
   for (let i = 0; i < N; i++) {
     outStart[i] = outTo.length;
     const key = allStates[i]!;
@@ -146,7 +146,7 @@ export function readOut(
     const shown = published(a);
     // `published` keeps the omen only where the plan rerolls, having just run the keep rule — so the
     // line it rerolls below is fresh in `last.bar`, and a player following the plan needs it.
-    if (shown.action.currency === 'desecrate' && shown.action.echoes) rerollAbove[i] = last.bar;
+    if (shown.action.currency === 'desecrate' && shown.action.echoes) { rerollAbove[2 * i] = last.bar.prefix; rerollAbove[2 * i + 1] = last.bar.suffix; }
     policy.set(key, shown.action);
     // Deduplicated only to keep the table small; two spellings of one move would merely cost a slot.
     const id = JSON.stringify(shown.action);
@@ -197,9 +197,9 @@ export function readOut(
       // An omened Desecration rerolls where the plan does, at the line the table records.
       ...(prices.omens[ECHOES_OMEN] !== undefined ? { reroll: {
         cost: prices.omens[ECHOES_OMEN],
-        above: (key: StateKey) => {
+        above: (key: StateKey, side: 'prefix' | 'suffix') => {
           const i = idxOfState.get(key);
-          const v = i === undefined ? NaN : rerollAbove[i]!;
+          const v = i === undefined ? NaN : rerollAbove[2 * i + (side === 'prefix' ? 0 : 1)]!;
           return Number.isFinite(v) ? v : undefined;
         },
       } } : {}),

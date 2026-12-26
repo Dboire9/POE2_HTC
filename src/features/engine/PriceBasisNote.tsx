@@ -13,8 +13,11 @@ const CATALYST_LINE = `How much a catalyst helps is published nowhere: the app c
 
 const otherLine = (from: Exclude<AssumedFrom, 'catalyst'>): string =>
   (from === 'rune-pool' ? 'The weights of the socketed rune’s modifiers come from players, not from the game’s data.'
-    : from === 'both' ? 'The spawn weight of desecrated modifiers is assumed too, and those of the socketed rune’s modifiers come from players.'
-    : 'A Desecration without a boss omen also rests on an assumed spawn weight for desecrated mods.');
+    : from === 'both' ? `The weights of the socketed rune’s modifiers come from players, not from the game’s data. ${BONE_LINE}`
+    : BONE_LINE);
+
+/** Where the odds of a Desecration come from, and the part nobody has confirmed (bone.ts). */
+const BONE_LINE = 'What a Desecration offers was counted by Krakenbul (Prohibited Library Discord) over 200 bones: one desecrated modifier for certain, and 8% for each of the other two. Not confirmed: that both sides are as likely, and that with a boss omen all three are that boss’s.';
 
 /**
  * The honesty label for every cost figure in the app.
@@ -37,20 +40,16 @@ const otherLine = (from: Exclude<AssumedFrom, 'catalyst'>): string =>
 /**
  * `exactOdds` defaults TRUE because it normally is: the probabilities are analytic weight-pool maths,
  * differential-tested and cross-checked against Craft of Exile. Pass `false` only where a shown number
- * leans on the desecrated spawn weight — an unomened Desecration, which draws by weight from the
- * combined normal ∪ desecrated pool. poe2db publishes no weight for those mods (it reports 1 for every
- * row, which taken literally makes a bone produce a desecrated mod about 1 time in 121,510 on a Body
- * Armour). The shipped 4000 is measured in game rather than guessed — 40 offers on one base, 2026-08-24
- * — but ONE base cannot rule out a per-category weight, so the caveat stays.
+ * leans on what a bone offers: its rules (bone.ts) come from players' counts, on one kind of base, and
+ * what a boss omen makes of the three offers has not been counted at all.
  *
  * The flag is computed from the actual plan steps (`assumedOdds` in engineMap.ts), not from "the target
- * mentions a desecrated mod" — a BOSS-omened Desecration is count-uniform and ignores weights, so it
- * stays exact and must not carry this warning. Warning on every craft would be the overclaim in the
+ * mentions a desecrated mod". Warning on every craft would be the overclaim in the
  * opposite direction, which is the mistake this component's own history is about.
  */
 const PriceBasisNote: React.FC<{
   basis: EnginePriceBasis; className?: string; exactOdds?: boolean;
-  /** WHICH assumption the odds rest on, when `exactOdds` is false. Defaults to the desecrated weight,
+  /** WHICH assumption the odds rest on, when `exactOdds` is false. Defaults to what a bone offers,
    *  which was the only one that existed when this note was written. */
   assumedFrom?: AssumedFrom;
   /** The plan also plays an Exalt with catalysts, whose boost is an estimate. */
@@ -70,7 +69,7 @@ const PriceBasisNote: React.FC<{
   estimatedBeside?: boolean;
 }> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', catalysed = false, oddsEstimated = false, estimatedBeside = false }) => {
   // Three whole sentences rather than one frame with the cause spliced in, because the TAIL differs
-  // too. An unomened Desecration qualifies its own steps and leaves every other probability exact; a
+  // too. A Desecration qualifies its own steps and leaves every other probability exact; a
   // socketed pool rune changes the denominator of every weighted draw, so nothing in the craft is
   // left exact and saying otherwise would be the more comfortable lie.
   const alsoAssumed = exactOdds ? null : <> {alsoAssumedLine(assumedFrom, catalysed)}</>;
@@ -86,12 +85,10 @@ const PriceBasisNote: React.FC<{
       <strong>every</strong> random step in this craft, not just the ones that land a rune modifier —
       treat the odds as estimates.</>
   ) : assumedFrom === 'both' ? (
-    <>Two numbers here are <strong>not published</strong>: the spawn weight for desecrated modifiers, which
-      the app assumes, and those of the socketed rune's modifiers, which come from players' tests. The
-      rune's count in <strong>every</strong> random step in this craft — treat the odds as estimates.</>
+    <>The weights of the socketed <strong>rune's modifiers</strong> come from players' tests, and count in{' '}
+      <strong>every</strong> random step in this craft — treat the odds as estimates. {BONE_LINE}</>
   ) : (
-    <>This plan uses a <strong>Desecration without a boss omen</strong>, whose odds rest on an{' '}
-      <strong>assumed</strong> spawn weight for desecrated mods — the data source publishes none. {catalysed
+    <>This plan uses a <strong>Desecration</strong>. {BONE_LINE} {catalysed
         ? <>{CATALYST_LINE} Treat those steps as estimates.</>
         : <>Treat those steps as an estimate; every other probability here is exact.</>}</>
   );

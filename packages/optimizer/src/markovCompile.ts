@@ -12,11 +12,12 @@
 //  - `to` is a plain array. A typed array of five numbers takes about 200 bytes, a plain one 90, and it reads as fast.
 
 import type { ActionDef, McAction } from './markovActions.ts';
+import type { Hands } from './markovBone.ts';
 import type { StateKey } from './markovState.ts';
 
 /** One action, ready for the solver: its self-loop hoisted out and outcomes as parallel arrays. */
 export interface CompiledAction {
-  readonly def: Omit<ActionDef, 'dist'>;
+  readonly def: Omit<ActionDef, 'dist' | 'hands'>;
   readonly cost: number;
   /** P(this action leaves the state unchanged) — divided out rather than iterated. */
   readonly selfProb: number;
@@ -31,6 +32,8 @@ export interface CompiledAction {
   readonly isRestart: boolean;
   /** Draws shown to the player, of which they keep the best; 1 for an ordinary action. See `valueOf`. */
   readonly offer: number;
+  /** The hands of three a bone with no boss omen deals, each card a place in `to`; undefined where the draws are independent. */
+  readonly hands: Hands | undefined;
   /** What throwing the whole offer back once costs — an Omen of Abyssal Echoes, spent only on the
    *  throw. Infinity for an offer with no reroll, and for every ordinary action. */
   readonly rerollCost: number;
@@ -138,9 +141,9 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
     let priced = defs.get(def.cost);
     if (!priced) defs.set(def.cost, priced = []);
     let kept = priced.find((d) => sameDef(d, def));
-    if (!kept) { const { dist: _dist, ...rest } = def; priced.push(kept = rest); }
+    if (!kept) { const { dist: _dist, hands: _hands, ...rest } = def; priced.push(kept = rest); }
     return {
-      def: kept, cost: def.cost, selfProb, selfAt, offer, rerollCost: def.reroll?.cost ?? Infinity, isRestart,
+      def: kept, cost: def.cost, selfProb, selfAt, offer, hands: def.hands, rerollCost: def.reroll?.cost ?? Infinity, isRestart,
       to, prob: share(odds, n),
       order: offer > 1 ? Int32Array.from({ length: n }, (_, j) => j) : NO_ORDER,
     };

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import type { ItemBase, ItemState, Mod, PatchData, PlacedMod } from './index.ts';
+import type { ItemState, PatchData, PlacedMod } from './index.ts';
 import {
-  desecrationBossAnySideProbability, desecrationBossProbability, desecrationProbability, loadPatch,
+  desecrationBossAnySideProbability, desecrationBossProbability, loadPatch,
 } from './index.ts';
 
 const data: PatchData = loadPatch('data/patches/0.5');
@@ -77,47 +77,6 @@ describe('desecration boss omen, unconstrained (D8) — hand-computed', () => {
 
 // --- default (no-boss-omen) desecration: combined normal ∪ desecrated pool, by weight -----------
 // Synthetic base: prefix pool = N1(w10, normal) + D1(w30, desecrated); suffix pool = N2(w60, normal).
-describe('desecration default (combined pool) — hand-computed', () => {
-  const mod = (id: string, type: 'prefix' | 'suffix', source: 'normal' | 'desecrated', family: string, weight: number): Mod =>
-    ({ id, source, type, family, tags: [], text: null,
-       tiers: [{ name: 't1', ilvl: 1, weight, ranges: [] }] });
-  const N1 = mod('N1', 'prefix', 'normal', 'Fn1', 10);
-  const D1 = mod('D1', 'prefix', 'desecrated', 'Fd1', 30);
-  const N2 = mod('N2', 'suffix', 'normal', 'Fn2', 60);
-  const base: ItemBase = {
-    id: 'B', name: 'B', category: 'C',
-    pools: {
-      normal: { prefixes: ['N1'], suffixes: ['N2'] },
-      desecrated: { prefixes: ['D1'], suffixes: [] },
-      essence: { prefixes: [], suffixes: [] },
-    },
-  };
-  const data: PatchData = { patch: 't', mods: new Map([['N1', N1], ['D1', D1], ['N2', N2]]), bases: new Map([['B', base]]) };
-  const placed = (id: string, tier = 't1'): PlacedMod => ({ modId: id, tierName: tier });
-  const item = (prefixes: PlacedMod[] = [], suffixes: PlacedMod[] = []): ItemState =>
-    ({ base, level: 100, rarity: 'rare', prefixes, suffixes });
-
-  it('both slots open → weight / (combined prefix total + combined suffix total)', () => {
-    // prefix total = 10+30 = 40, suffix total = 60 → denom 100
-    expect(desecrationProbability(data, item(), 'D1')).toBeCloseTo(30 / 100, 12); // desecrated mod
-    expect(desecrationProbability(data, item(), 'N1')).toBeCloseTo(10 / 100, 12); // normal mod also reachable
-    expect(desecrationProbability(data, item(), 'N2')).toBeCloseTo(60 / 100, 12);
-  });
-
-  it('Sinistral/Dextral Necromancy (constrainTo) restricts the denominator to one side', () => {
-    expect(desecrationProbability(data, item(), 'D1', { constrainTo: 'prefix' })).toBeCloseTo(30 / 40, 12);
-    expect(desecrationProbability(data, item(), 'D1', { constrainTo: 'suffix' })).toBe(0); // D1 is a prefix
-    expect(desecrationProbability(data, item(), 'N2', { constrainTo: 'suffix' })).toBeCloseTo(60 / 60, 12);
-  });
-
-  it('0 for illegal adds: family already present, side full, or mod not in the base pool', () => {
-    expect(desecrationProbability(data, item([placed('N1')]), 'N1')).toBe(0); // family present
-    const threePrefix = item([placed('N1'), placed('D1'), placed('N1')]); // 3 prefixes → side full
-    expect(desecrationProbability(data, threePrefix, 'N1')).toBe(0);
-    expect(desecrationProbability(data, item(), 'NOPE')).toBe(0); // unknown
-  });
-});
-
 // --- differential vs Java (DesecrationProbe) — the only desecration path Java models --------------
 type BossVals = { blackblooded: number; liege: number; sovereign: number };
 interface Fixture { patch: string; bases: Record<string, Record<string, BossVals>>; }

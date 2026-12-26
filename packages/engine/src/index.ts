@@ -5,6 +5,8 @@ export type {
 export { CURRENCY_FLOOR, TABLET_CATEGORY, currentBaseId } from './types.ts';
 
 export { resolveMod, floorFor, modTierWeight, poolTotalWeight, itemFamilies, familyAvailable, familiesOf, excluded } from './pool.ts';
+export { BONE_CARVED_CHANCE, boneOffers, bonePools, carvedCounts } from './bone.ts';
+export type { BoneOptions, BonePool, BonePools } from './bone.ts';
 export { assumedWeightsFor, modAssumed, modUnknown } from './assumedWeights.ts';
 export type { AssumedWeights } from './assumedWeights.ts';
 export { baseNameIndex, findBase, findBaseInName } from './baseLookup.ts';
@@ -31,13 +33,13 @@ export {
   addAffixProbability, addNormalAffixProbability,
   transmuteProbability, augmentationProbability, regalProbability, exaltProbability, throwawayProbability,
   annulProbability, perfectEssenceProbability, essenceForcedProbability, essenceRivals, essencePickChance,
-  carvedInReach, desecrationBossProbability, desecrationBossAnySideProbability, desecrationProbability, desecrationOmenForMod, chaosProbability, chaosRemovalProbability, lowestLevelMods, alchemyProbability,
+  carvedInReach, desecrationBossProbability, desecrationBossAnySideProbability, desecrationOmenForMod, chaosProbability, chaosRemovalProbability, lowestLevelMods, alchemyProbability,
   ALCHEMY_MOD_COUNT, greaterExaltProbability, GREATER_EXALT_MOD_COUNT,
   bossOmenAllowed, desecrationBoneFor, isEssenceMod, ANCIENT_BONE_FLOOR,
 } from './probability.ts';
 export type {
   AddAffixOptions, CurrencyOptions, TransmuteOptions, NormalAddCurrency,
-  AnnulOmen, ChaosOmen, EssenceOmen, DesecrationBossOmen, DesecrationOptions, DrawTarget,
+  AnnulOmen, ChaosOmen, EssenceOmen, DesecrationBossOmen, DrawTarget,
 } from './probability.ts';
 
 export { indexPatch } from './indexPatch.ts';

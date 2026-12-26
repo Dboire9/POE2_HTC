@@ -23,6 +23,8 @@ describe('family siblings — crafts that have none are untouched', () => {
   // nearly every craft from white on purpose. Up to that one change every craft here still matched the first recording.
   // Re-recorded 2026-12-25, "wands, white, regular essence" only: an Essence's modifier now excludes the rolled ones of
   // its family, so that craft does have siblings (no plain Essence of a Wand is without). The others matched to the byte.
+  // Re-recorded 2026-12-26: a bone deals its three offers by the game's rule (bone.ts). The Ring, where a bone is ruled out, matched
+  // to the byte; the others may all use one.
   const recorded = JSON.parse(readFileSync(
     join(import.meta.dirname, '__fixtures__', 'pre-sibling-markov.json'), 'utf8')) as Record<string, unknown>;
 

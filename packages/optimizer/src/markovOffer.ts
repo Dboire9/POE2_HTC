@@ -3,6 +3,7 @@
 // The solve's sweeps, its closed-form evaluation and the published plan all read it, so the three cannot
 // disagree about what an offer is worth. Split out of markovFromItem.ts unchanged (2026-11-12).
 
+import type { Hands } from './markovBone.ts';
 import type { CompiledAction } from './markovCompile.ts';
 
 export interface OfferValuer {
@@ -13,7 +14,7 @@ export interface OfferValuer {
   /** Sized for the widest offer, reused so the hot loop allocates nothing. */
   readonly scratch: Float64Array;
   /** What the latest `keepWeights` call threw back — read straight after it, never later. */
-  readonly last: { throw: number; bar: number };
+  readonly last: { throw: number; readonly bar: { prefix: number; suffix: number } };
 }
 
 /** The valuer over `V`, read live: every call sees V as it stands. */
@@ -21,14 +22,66 @@ export function offerValuer(V: Float64Array, widestOffer: number): OfferValuer {
   // Reused by every offer evaluation; sized once so the hot loop allocates nothing.
   const scratch = new Float64Array(widestOffer);
   /** `throw`: P(the offer was thrown back) in the latest `keepWeights` call — read straight after it, never later.
-   *  `bar`: …and the line it threw back below: an offer whose best is dearer to finish from than this. */
-  const last = { throw: 0, bar: Infinity };
+   *  `bar`: …and the line it threw back below, for three prefixes and for three suffixes: an offer whose best is dearer to
+   *  finish from than this. Infinite for a side the player never throws back. */
+  const last = { throw: 0, bar: { prefix: Infinity, suffix: Infinity } };
   /** `x ** m`, but an offer is three, and Math.pow is a real cost in the hottest loop of the solve. */
   const powOffer = (x: number, m: number): number => (m === 3 ? x * x * x : x ** m);
+  /** What each outcome is worth, and one side's share of `w`, while a hand is judged. */
+  const worth = new Float64Array(widestOffer);
+  const ofSide = new Float64Array(widestOffer);
+  /**
+   * `keepWeights` for a bone with no boss omen, whose three offers come as one hand (markovBone.ts): the best of each hand
+   * is kept, which needs no tail sums. Ties go to the first in the list; with `splitTies` each tied offer is as likely.
+   * A reroll is judged side by side: the bone settled the side, so the fresh three are of the same one.
+   */
+  const keepOfHands = (a: CompiledAction, { cards, p, sides }: Hands, w: Float64Array, splitTies: boolean): number => {
+    const K = a.to.length;
+    for (let j = 0; j < K; j++) { worth[j] = V[a.to[j]!]!; w[j] = 0; }
+    last.throw = 0;
+    last.bar.prefix = last.bar.suffix = Infinity;
+    let value = 0;
+    for (const { side, from, to, chance } of sides) {
+      for (let j = 0; j < K; j++) ofSide[j] = 0;
+      let fresh = 0;
+      for (let h = from; h < to; h++) {
+        const x = cards[3 * h]!;
+        const y = cards[3 * h + 1]!;
+        const z = cards[3 * h + 2]!;
+        let best = x;
+        let v = worth[x]!;
+        if (worth[y]! < v || (worth[y] === v && y < best)) { best = y; v = worth[y]!; }
+        if (worth[z]! < v || (worth[z] === v && z < best)) { best = z; v = worth[z]!; }
+        fresh += p[h]! * v;
+        if (splitTies) {
+          const n = (worth[x] === v ? 1 : 0) + (worth[y] === v ? 1 : 0) + (worth[z] === v ? 1 : 0);
+          if (worth[x] === v) ofSide[x]! += p[h]! / n;
+          if (worth[y] === v) ofSide[y]! += p[h]! / n;
+          if (worth[z] === v) ofSide[z]! += p[h]! / n;
+        } else ofSide[best]! += p[h]!;
+      }
+      let thrown = 0;
+      let bar = Infinity;
+      if (a.rerollCost !== Infinity) {
+        bar = fresh / chance + a.rerollCost;
+        for (let j = 0; j < K; j++) if (worth[j]! > bar) thrown += ofSide[j]!;
+        if (thrown > 0) last.bar[side] = bar;
+      }
+      if (thrown === 0) { value += fresh; for (let j = 0; j < K; j++) w[j]! += ofSide[j]!; continue; }
+      last.throw += thrown;
+      value += thrown * a.rerollCost;
+      for (let j = 0; j < K; j++) {
+        const q = (worth[j]! > bar ? 0 : ofSide[j]!) + (thrown / chance) * ofSide[j]!;
+        w[j]! += q;
+        if (q > 0) value += q * worth[j]!;
+      }
+    }
+    return value;
+  };
   /**
    * What the player keeps when an action shows several draws and they must take one.
    *
-   * A Desecration offers three modifiers and you choose — so its value is not `Σ p·V` over one draw
+   * With a boss omen a Desecration offers three modifiers, taken as independent, and you choose — so its value is not `Σ p·V` over one draw
    * but `E[min over the offer]`, which depends on V and cannot be folded into the distribution ahead
    * of time. Sort the outcomes by V ascending and let `T_k` be the tail sum from k. The player keeps
    * outcome k exactly when every draw landed in `{k…K}` but not all in `{k+1…K}`, so
@@ -71,6 +124,7 @@ export function offerValuer(V: Float64Array, widestOffer: number): OfferValuer {
    */
   const keepWeights = (a: CompiledAction, w: Float64Array, fromStart = false, splitTies = false): number => {
     const K = a.to.length;
+    if (a.hands !== undefined) return keepOfHands(a, a.hands, w, splitTies);
     const order = a.order;
     if (fromStart) for (let j = 0; j < K; j++) order[j] = j;
     for (let j = 1; j < K; j++) { // insertion sort by V ascending; K is tiny
@@ -109,10 +163,10 @@ export function offerValuer(V: Float64Array, widestOffer: number): OfferValuer {
       }
     }
     last.throw = 0;
-    last.bar = Infinity;
+    last.bar.prefix = last.bar.suffix = Infinity;
     if (a.rerollCost === Infinity) return fresh;
     const bar = fresh + a.rerollCost; // anything no worse than paying for a fresh offer is kept
-    last.bar = bar;
+    last.bar.prefix = last.bar.suffix = bar;
     let thrown = 0;
     for (let j = 0; j < K; j++) if (V[a.to[j]!]! > bar) thrown += w[j]!;
     if (thrown === 0) return fresh;

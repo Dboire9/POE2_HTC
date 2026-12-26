@@ -16,6 +16,7 @@
 
 import type { AffixType, ItemState, Mod, PatchData, PlacedMod, Rarity } from '../../engine/src/types.ts';
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR } from '../../engine/src/types.ts';
+import { BONE_CARVED_CHANCE, bonePools } from '../../engine/src/bone.ts';
 import { familiesOf, familyAvailable, floorFor, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
 import {
   ALCHEMY_MOD_COUNT, ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, lowestLevelMods,
@@ -160,10 +161,10 @@ export interface ReplayContext {
   /** How many times likelier a catalysed Exalt makes its tag (markovCatalyst.ts), exactly as the solve had it. */
   readonly catalystTimes?: number;
   /**
-   * An Omen of Abyssal Echoes: its price, and per state the line the plan throws an offer back below
+   * An Omen of Abyssal Echoes: its price, and per state and side the line the plan throws an offer back below
    * (`RouteTable.rerollAbove`). Without it an omened Desecration is played as a plain one.
    */
-  readonly reroll?: { readonly cost: number; readonly above: (key: StateKey) => number | undefined };
+  readonly reroll?: { readonly cost: number; readonly above: (key: StateKey, side: AffixType) => number | undefined };
 }
 
 export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayReport {
@@ -236,76 +237,83 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     const lock = (arr: readonly PlacedMod[]): PlacedMod[] => arr.map((p) => (p === hit ? { ...p, fractured: true } : p));
     return { ...item, prefixes: lock(item.prefixes), suffixes: lock(item.suffixes) };
   };
-  const desPool = start.base.pools.desecrated;
-  const normalPool = start.base.pools.normal;
-
-  /**
-   * One draw of a bone — the twin of `desecrateOutcomes` / `desecrateAnyOutcomes`. With a boss omen: that
-   * boss's carved pool, count-uniformly; without one: the base's normal and carved pools together, by
-   * weight, above the bone's floor (40 for an Ancient bone). A side omen keeps it to one side, a full
-   * side is out, and every family on the item is out — the junk's included, which the lattice cannot
-   * see. What lands carries the bone's mark. `undefined` when nothing can land.
-   */
-  const desecrationDraw = (item: ItemState, a: Extract<McAction, { readonly currency: 'desecrate' }>): ItemState | undefined => {
-    const fams = new Set([...item.prefixes, ...item.suffixes].flatMap((p) => familiesOf(resolveMod(data, p.modId))));
-    const floor = a.ancient ? ANCIENT_BONE_FLOOR : 0;
-    const cands: { mod: Mod; side: AffixType; w: number }[] = [];
-    let total = 0;
-    for (const side of ['prefix', 'suffix'] as const) {
-      if (a.side !== undefined && a.side !== side) continue;
-      if ((side === 'prefix' ? item.prefixes : item.suffixes).length >= capOf('rare', side)) continue;
-      const ids = a.boss ? desPool[side === 'prefix' ? 'prefixes' : 'suffixes']
-        : [...normalPool[side === 'prefix' ? 'prefixes' : 'suffixes'], ...desPool[side === 'prefix' ? 'prefixes' : 'suffixes']];
-      for (const id of ids) {
-        const mod = resolveMod(data, id);
-        if (a.boss && desecrationOmenForMod(mod) !== a.boss) continue;
-        if (familiesOf(mod).some((f) => fams.has(f))) continue;
-        const w = a.boss ? 1 : modTierWeight(mod, floor, level);
-        if (w <= 0) continue;
-        cands.push({ mod, side, w });
-        total += w;
-      }
-    }
-    if (total <= 0) return undefined;
-    let r = rng() * total;
-    let pick = cands[cands.length - 1]!;
-    for (const c of cands) { r -= c.w; if (r < 0) { pick = c; break; } }
-    return place(item, pick.side, { modId: pick.mod.id, tierName: pickTier(pick.mod, floor), desecrated: true }, 'rare');
+  type Desecrate = Extract<McAction, { readonly currency: 'desecrate' }>;
+  interface Offer { readonly side: AffixType; readonly item: ItemState }
+  const sideFull = (item: ItemState, sd: AffixType): boolean => (sd === 'prefix' ? item.prefixes : item.suffixes).length >= capOf('rare', sd);
+  /** What a bone puts on the item carries its mark. */
+  const boned = (item: ItemState, mod: Mod, floor: number): ItemState =>
+    place(item, mod.type, { modId: mod.id, tierName: pickTier(mod, floor), desecrated: true }, 'rare');
+  /** One of `from`, each by its weight. */
+  const byWeight = <T extends { readonly weight: number }>(from: readonly T[]): T => {
+    let r = rng() * from.reduce((s, m) => s + m.weight, 0);
+    for (const m of from) { r -= m.weight; if (r < 0) return m; }
+    return from[from.length - 1]!;
   };
 
   /**
-   * A Desecration as the plan plays it: three draws offered, the one the plan values most KEPT — the
-   * cheapest to finish from, `keepWeights`' rule — and, with an Omen of Abyssal Echoes, the whole offer
-   * thrown back once when even its best sits above the plan's line, the omen spent only then. `extra`
-   * is that spend. `undefined` without the solved values the rule needs.
+   * What a bone shows on a real item. With no boss omen, a real hand by bone.ts's rules: the side first (`on` keeps a
+   * reroll to it), one desecrated modifier for certain where there is one, each of the other two one 8% of the time, the
+   * rest ordinary by weight, none twice. With a boss omen, three draws of that boss's modifiers, each as likely as the next.
+   * Every family on the item is out, the unwanted modifiers' included, which the lattice cannot see. Empty when nothing can land.
    */
-  const offer = (
-    a: Extract<McAction, { readonly currency: 'desecrate' }>, item: ItemState, key: StateKey,
-  ): { item: ItemState; extra: number } | 'nothing-rolls' | undefined => {
+  const reveal = (item: ItemState, a: Desecrate, on?: AffixType): Offer[] => {
+    const floor = a.ancient ? ANCIENT_BONE_FLOOR : 0;
+    const taken = new Set([...item.prefixes, ...item.suffixes].flatMap((p) => familiesOf(resolveMod(data, p.modId))));
+    const may = (sd: AffixType): boolean => (a.side === undefined || a.side === sd) && (on === undefined || on === sd) && !sideFull(item, sd);
+    const open = { prefix: may('prefix'), suffix: may('suffix') };
+    if (a.boss) {
+      const { prefixes, suffixes } = start.base.pools.desecrated;
+      const ofBoss = [...(open.prefix ? prefixes : []), ...(open.suffix ? suffixes : [])].map((id) => resolveMod(data, id))
+        .filter((m) => desecrationOmenForMod(m) === a.boss && !familiesOf(m).some((f) => taken.has(f)));
+      if (ofBoss.length === 0) return [];
+      return Array.from({ length: DESECRATION_OFFER_COUNT }, () => {
+        const mod = ofBoss[Math.floor(rng() * ofBoss.length)]!;
+        return { side: mod.type, item: boned(item, mod, floor) };
+      });
+    }
+    const pools = bonePools(data, start.base.pools, level, floor, taken, open);
+    const sides = (['prefix', 'suffix'] as const).filter((sd) => pools[sd] !== undefined);
+    if (sides.length === 0) return [];
+    const side = sides[Math.floor(rng() * sides.length)]!;
+    const carved = [...pools[side]!.carved];
+    const ordinary = [...pools[side]!.ordinary];
+    const hand: Mod[] = [];
+    for (let k = 0; k < DESECRATION_OFFER_COUNT; k++) {
+      const desecrated = carved.length > 0 && (k === 0 || rng() < BONE_CARVED_CHANCE);
+      if (desecrated) hand.push(...carved.splice(Math.floor(rng() * carved.length), 1));
+      else if (ordinary.length > 0) hand.push(...ordinary.splice(ordinary.indexOf(byWeight(ordinary)), 1).map((m) => m.mod));
+    }
+    // Shown in any order: among offers worth the same the player takes the first, which must not favour the desecrated one.
+    for (let k = hand.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [hand[k], hand[j]] = [hand[j]!, hand[k]!]; }
+    return hand.map((mod) => ({ side, item: boned(item, mod, floor) }));
+  };
+
+  /**
+   * A Desecration as the plan plays it: of the three offered, the one the plan values most KEPT — the
+   * cheapest to finish from, `keepWeights`' rule — and, with an Omen of Abyssal Echoes, the whole offer
+   * thrown back once when even its best sits above the plan's line for that side, the omen spent only then.
+   * `extra` is that spend. `undefined` without the solved values the rule needs.
+   */
+  const offer = (a: Desecrate, item: ItemState, key: StateKey): { item: ItemState; extra: number } | 'nothing-rolls' | undefined => {
     if (!valueOf) return undefined;
-    const worth = (it: ItemState): number => {
-      return valueOf(keyOf(stateOf(it))) ?? Infinity;
-    };
     // A full side (the omen's, or the whole item with none): the bone first REPLACES — one removal, then
-    // every offer drawn onto what is left (`replacing` in markovActions.ts).
-    const sideFull = (sd: AffixType): boolean => (sd === 'prefix' ? item.prefixes : item.suffixes).length >= capOf('rare', sd);
-    const full = a.side !== undefined ? sideFull(a.side) : sideFull('prefix') && sideFull('suffix');
+    // every offer dealt onto what is left (`replacing` in markovActions.ts).
+    const full = a.side !== undefined ? sideFull(item, a.side) : sideFull(item, 'prefix') && sideFull(item, 'suffix');
     const onto = full ? remove(item, a.side) : item;
-    const best = (): { item: ItemState; v: number } | undefined => {
-      let kept: { item: ItemState; v: number } | undefined;
-      for (let k = 0; k < DESECRATION_OFFER_COUNT; k++) {
-        const drawn = desecrationDraw(onto, a);
-        if (!drawn) return undefined;
-        const v = worth(drawn);
-        if (!kept || v < kept.v) kept = { item: drawn, v };
+    const best = (on?: AffixType): (Offer & { readonly v: number }) | undefined => {
+      let kept: (Offer & { readonly v: number }) | undefined;
+      for (const o of reveal(onto, a, on)) {
+        const v = valueOf(keyOf(stateOf(o.item))) ?? Infinity;
+        if (!kept || v < kept.v) kept = { ...o, v };
       }
       return kept;
     };
     const first = best();
     if (!first) return 'nothing-rolls';
-    const line = a.echoes && reroll ? reroll.above(key) : undefined;
+    const line = a.echoes && reroll ? reroll.above(key, first.side) : undefined;
     if (line === undefined || !(first.v > line)) return { item: first.item, extra: 0 };
-    const again = best();
+    // A bone settles its side before the reveal; a boss omen's three are drawn over both.
+    const again = best(a.boss ? undefined : first.side);
     return again ? { item: again.item, extra: reroll!.cost } : 'nothing-rolls';
   };
 

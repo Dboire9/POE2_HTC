@@ -7,7 +7,8 @@
 - The item must be **Rare**.
 - Desecrated modifiers only appear on items of **item level 65 or more**.
 - You must take one of the three, even if all of them are bad.
-- A bone can also offer ordinary modifiers.
+- The three are all prefixes or all suffixes.
+- **One of the three is a desecrated modifier, for certain,** if that side of your base has any. Each of the other two is one 8% of the time, otherwise it is an ordinary modifier.
 - An item that already has a modifier from a bone can't be desecrated again. Remove that modifier first.
 - If the item is full, the bone replaces a random modifier.
 
@@ -33,7 +34,7 @@ There are two other grades:
 | [Blackblooded](https://poe2db.tw/us/Omen_of_the_Blackblooded) | Guarantees Kurgal's modifiers | {{omens.OmenoftheBlackblooded}} |
 | [Sinistral Necromancy](https://poe2db.tw/us/Omen_of_Sinistral_Necromancy) | Prefixes only | {{omens.OmenofSinistralNecromancy}} |
 | [Dextral Necromancy](https://poe2db.tw/us/Omen_of_Dextral_Necromancy) | Suffixes only | {{omens.OmenofDextralNecromancy}} |
-| [Abyssal Echoes](https://poe2db.tw/us/Omen_of_Abyssal_Echoes) | Lets you reroll the three offers once | {{omens.OmenofAbyssalEchoes}} |
+| [Abyssal Echoes](https://poe2db.tw/us/Omen_of_Abyssal_Echoes) | Lets you reroll the three offers once, on the same side | {{omens.OmenofAbyssalEchoes}} |
 | [Light](https://poe2db.tw/us/Omen_of_Light) | Your next Orb of Annulment only removes a desecrated modifier | {{omens.OmenofLight}} |
 
 **The first three don't work on armour.** Their text says "your next Weapon or Jewellery Desecration".
@@ -44,10 +45,10 @@ To know which one you need, find your modifier in [poe2db's list](https://poe2db
 
 Example: you want "increased Cast Speed while on Full Mana" on a [Rare wand](https://poe2db.tw/us/Wands#ModifiersCalc), item level 82, with nothing on it yet.
 
-| What you use | Chance that it is offered |
+| What you use | Chance that it is offered (estimated) |
 |---|---|
-| A bone alone | about 5% (estimated) |
-| + Dextral Necromancy | about 9% (estimated) |
+| A bone alone | 6% |
+| + Dextral Necromancy | 13% |
 | + Sovereign | 42% |
 | + Sovereign and Dextral Necromancy | 58% |
 | + Sovereign and Abyssal Echoes | 66% |
@@ -60,7 +61,7 @@ Example: you want "increased Cast Speed while on Full Mana" on a [Rare wand](htt
 ## Common mistakes
 
 - **Using a boss omen on armour.** It only affects weapons and jewellery.
-- **Looking for a desecrated prefix on boots, gloves, helmets or body armour.** Their desecrated modifiers are all suffixes.
+- **Looking for a desecrated prefix on boots, gloves, helmets or body armour.** Their desecrated modifiers are all suffixes, so a bone that lands on the prefix side offers three ordinary ones.
 - **Forgetting that a miss stays on the item.** You have to remove it before you try again, and that can cost more than the bone.
 
-> Prices are from [poe.ninja](https://poe.ninja), {{date}}. The two estimated odds rest on a test of 40 bones, because no public data says how often a desecrated modifier is offered. The others are exact: with a boss omen, each of that boss's modifiers is as likely as the next.
+> Prices are from [poe.ninja](https://poe.ninja), {{date}}. What a bone offers was counted by **Krakenbul**, of the Prohibited Library Discord, over 200 bones on a bow. Two things nobody has confirmed yet: that a bone lands on either side equally often, and that with a boss omen all three offers are that boss's. That is why the odds above say estimated.

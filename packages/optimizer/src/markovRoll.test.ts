@@ -34,7 +34,7 @@ const params = {
 const { limits: _limits, siblings, catalysts } = params;
 const afresh: Rolls = (roll) => createRolls({
   data, pools: base.pools, level: 82, list, sameSide: siblings.sameSide, catalysts,
-  junkTakesOut: createJunk(data, base.pools, 82, occupiedFamilies(3, 0, list)),
+  junkTakesOut: createJunk(data, base.pools, 82, occupiedFamilies(3, 0, list)).takesOut,
 })(roll);
 const states = enumerateStates(2, side, true, ['magic', 'rare']).map(decodeState);
 const plain = (defs: readonly ActionDef[]) => defs.map((d) => [JSON.stringify(d.action), [...d.dist]]);

@@ -7,6 +7,7 @@ import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import { ANCIENT_BONE_FLOOR } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, PricePart, Prices, PricedStep } from './cost.ts';
 import { allowsStep, stepCost, stepPriceParts } from './cost.ts';
+import type { Hands } from './markovBone.ts';
 import type { CatalystTag } from './markovCatalyst.ts';
 import type { Dist } from './markovState.ts';
 import { popcount } from './markovState.ts';
@@ -27,9 +28,9 @@ export type McAction =
   | { readonly currency: 'chaos'; readonly whittling?: true; readonly named?: WhittlingChoice }
   // A Desecration. WITH a boss omen it draws from that boss's desecrated pool (count-uniform);
   // unconstrained it draws across both sides, and a Sinistral/Dextral Necromancy omen (`side`)
-  // restricts it to one, shrinking the pool. WITHOUT a boss omen (`boss` absent) it draws by weight
-  // from the base's combined normal ∪ desecrated pool — longer odds, but no omen to buy, and the only
-  // desecration armour can perform at all (the boss omens are "Weapon or Jewellery" only).
+  // restricts it to one, shrinking the pool. WITHOUT a boss omen (`boss` absent) it deals
+  // the hand of bone.ts (`hands`): one side, one desecrated modifier for certain where the side has any. No omen to
+  // buy, and the only desecration armour can perform at all (the boss omens are "Weapon or Jewellery" only).
   //
   // `ancient` is the bone's grade: an Ancient bone draws its three offers at minimum modifier level 40
   // (ANCIENT_BONE_FLOOR), a Preserved one at 0. `echoes` is an Omen of Abyssal Echoes: see the offer,
@@ -94,11 +95,12 @@ export interface ActionDef {
    *
    * For an ordinary action that is the outcome distribution, full stop. When `offer` is set it is
    * still the per-draw distribution — the action shows `offer` draws and the player keeps the best,
-   * so the solver combines these entries rather than sampling one. See `offer`.
+   * so the solver combines these entries rather than sampling one. See `offer`. With `hands` it only says where
+   * the bone can land.
    */
   readonly dist: Dist;
   /**
-   * How many independent draws from `dist` the player is shown, of which they keep ONE (they cannot
+   * How many draws from `dist`, independent unless `hands` says otherwise, the player is shown, of which they keep ONE (they cannot
    * decline). Absent means the ordinary single-outcome action.
    *
    * Only a Desecration has this, and it cannot be folded into `dist` ahead of time: which draw a
@@ -107,6 +109,8 @@ export interface ActionDef {
    * the tail-sum identity in markovFromItem's `valueOf`.
    */
   readonly offer?: number;
+  /** The three offers of a bone with no boss omen, dealt together (markovBone.ts): what `offer`'s independent draws are to a boss omen. */
+  readonly hands?: Hands;
   /**
    * The player may throw the whole offer back ONCE for a fresh one — an Omen of Abyssal Echoes — paying
    * `cost` only if they do. Absent means no reroll. Only meaningful with `offer`; see `keepWeights`.

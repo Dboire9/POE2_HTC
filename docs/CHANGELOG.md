@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **What a bone offers follows a count of 200 real bones, so crafts with a Desecration cost something else.** A bone used to draw its three modifiers from one mixed list. In the game all
+  three are on one side, and where that side has desecrated modifiers, one of the three is one for certain and each of the other two is one 8% of the time.
+  Of 41 crafts (26 players asked for, and the 15 ready ones), 19 did not change; the other 22 went from 27% cheaper to 14% dearer.
+  Counted over 200 bones by **Krakenbul**, of the Prohibited Library Discord; the 8% was read in the game's files by another player.
+- **Odds with a boss omen say "estimated".** We take all three offers as that boss's. Nobody has confirmed it.
+- **Craft along gives each side its own reroll line.** With an Omen of Abyssal Echoes the new three are on the same side as the first, so "throw these back" can hold for
+  prefixes and not for suffixes.
 - **An item you have only one of gets an exact cost.** Without a price under *Another like it costs*, most crafts from a held item ended on "at least", often
   far under the truth: an Amulet two modifiers short read "at least 31,014 ex" and costs 225,273. All eighteen we tried, made from crafts players
   asked for, now get an exact cost, most of them in under 10 seconds. On a slow machine a big one can still end early: it then says "at most", which is what a real plan costs.

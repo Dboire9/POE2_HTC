@@ -22,7 +22,8 @@ const EXACT = { tolerance: 1e-12 } as const;
 //   desecrated prefixes [DP1]       suffixes [DS1]       ← both tagged kurgal (Blackblooded)
 // With one kurgal mod per side, an UNCONSTRAINED Blackblooded desecration draws 1-of-2 across the two
 // sides, while a Sinistral Necromancy omen narrows it to the single prefix ⇒ P=1. That contrast is
-// exactly the modelling decision this file pins.
+// exactly the modelling decision this file pins. The omen is priced 0, so its three independent draws are what the plan
+// uses; a bone with NO boss omen deals its three together (bone.ts), and has its own cases below.
 const mk = (
   id: string, type: 'prefix' | 'suffix', family: string, source: Mod['source'], tags: string[] = [],
 ): Mod => ({
@@ -70,16 +71,13 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
     //   E = 1 + ⅞·0 + ⅛·(1 + E)  ⇒  E = 9/7
     // Under a single draw this was E = 3. The offer is worth 2.3x here, and turns the brick from a
     // coin-flip into a 1-in-8.
-    const prices: Prices = { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: {} };
+    const prices: Prices = { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenoftheBlackblooded: 0 } };
     const r = markovFromItem(data, prices, start, targets, EXACT);
     expect(r.feasible).toBe(true);
     expect(r.expectedCost).toBeCloseTo(9 / 7, 9);
     const s0 = r.nodes.find((nd) => nd.isStart)!;
-    // In THIS base the untargeted draw and the Blackblooded one are the same distribution: NP1's
-    // family is occupied (it's the fractured start mod) so the normal pool contributes nothing, and
-    // both desecrated mods are kurgal. Two identical actions at an identical cost — the planner takes
-    // the one that needs no omen. The arithmetic above is what this test is really pinning.
-    expect(s0.action).toEqual({ currency: 'desecrate' });
+    // Free, the omen is worth having: without it the bone settles its side first, and half of them miss (E = 3, below).
+    expect(s0.action).toEqual({ currency: 'desecrate', boss: 'blackblooded' });
     // The brick is a real regression edge, not a silent no-op — and the graph must publish the odds
     // the PLAYER faces (⅛, all three offers bad), never the per-draw ½. `simulatePolicyMean` samples
     // these very edges, so a per-draw number here would have the validator confirm a cost the solver
@@ -98,12 +96,12 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
     // it was written for: that a side omen is bought when it dominates, not that it always is.
     const prices: Prices = {
       currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 },
-      omens: { OmenofSinistralNecromancy: 0.2 },
+      omens: { OmenofSinistralNecromancy: 0.2, OmenoftheBlackblooded: 0 },
     };
     const r = markovFromItem(data, prices, start, targets, EXACT);
     expect(r.expectedCost).toBeCloseTo(1.2, 9);
     const s0 = r.nodes.find((nd) => nd.isStart)!;
-    // Same tie as above on the boss half; what matters is that the SIDE omen is bought.
+    // On one side the bone offers DP1 for certain with or without the boss omen, and the plan names the plain one.
     expect(s0.action).toEqual({ currency: 'desecrate', side: 'prefix' });
   });
 
@@ -112,12 +110,12 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
     // takes the offer and eats the recovery. Pins that the omen is weighed, not always taken.
     const prices: Prices = {
       currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 },
-      omens: { OmenofSinistralNecromancy: 4 },
+      omens: { OmenofSinistralNecromancy: 4, OmenoftheBlackblooded: 0 },
     };
     const r = markovFromItem(data, prices, start, targets, EXACT);
     expect(r.expectedCost).toBeCloseTo(9 / 7, 9);
     // No `side` key: the omen was weighed and declined.
-    expect(r.nodes.find((nd) => nd.isStart)!.action).toEqual({ currency: 'desecrate' });
+    expect(r.nodes.find((nd) => nd.isStart)!.action).toEqual({ currency: 'desecrate', boss: 'blackblooded' });
   });
 
   /**
@@ -131,14 +129,14 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
    * — 47/45 at c = 0.1, the brick down from ⅛ to 1/64. At c = 2 it meets the plain offer's 9/7.
    */
   const echoesAt = (c: number): Prices => ({
-    currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenofAbyssalEchoes: c },
+    currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenofAbyssalEchoes: c, OmenoftheBlackblooded: 0 },
   });
 
   it('an Omen of Abyssal Echoes rerolls a bad offer, spent only then: E = 47/45 at 0.1, brick 1 in 64', () => {
     const r = markovFromItem(data, echoesAt(0.1), start, targets, EXACT);
     expect(r.expectedCost).toBeCloseTo(47 / 45, 9);
     const s0 = r.nodes.find((nd) => nd.isStart)!;
-    expect(s0.action).toEqual({ currency: 'desecrate', echoes: true });
+    expect(s0.action).toEqual({ currency: 'desecrate', boss: 'blackblooded', echoes: true });
     // One bone, plus the omen on the ⅛ of offers it is thrown at.
     expect(s0.actionCost).toBeCloseTo(1 + 0.1 / 8, 12);
     // The graph publishes what the player faces with the omen — six draws missing, not three.
@@ -156,7 +154,7 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
   it('still rerolls just under the break-even (c = 1.9 < 2): E = 80.2/63, under 9/7', () => {
     const r = markovFromItem(data, echoesAt(1.9), start, targets, EXACT);
     expect(r.expectedCost).toBeCloseTo(80.2 / 63, 9);
-    expect(r.nodes.find((nd) => nd.isStart)!.action).toEqual({ currency: 'desecrate', echoes: true });
+    expect(r.nodes.find((nd) => nd.isStart)!.action).toEqual({ currency: 'desecrate', boss: 'blackblooded', echoes: true });
   });
 
   /** Above it the reroll is never worth taking, so the omen is never spent — and the step reads as the
@@ -165,7 +163,7 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
     const r = markovFromItem(data, echoesAt(4), start, targets, EXACT);
     expect(r.expectedCost).toBeCloseTo(9 / 7, 9);
     const s0 = r.nodes.find((nd) => nd.isStart)!;
-    expect(s0.action).toEqual({ currency: 'desecrate' });
+    expect(s0.action).toEqual({ currency: 'desecrate', boss: 'blackblooded' });
     expect(s0.actionCost).toBeCloseTo(1, 12);
   });
 
@@ -178,10 +176,13 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
   it('publishes the line it rerolls below: c + ⅛·(1 + E), junk above it and the target below', () => {
     const r = markovFromItem(data, echoesAt(0.1), start, targets, EXACT);
     const s0 = r.nodes.find((nd) => nd.isStart)!;
-    expect(s0.rerollAbove).toBeCloseTo(0.1 + (1 + 47 / 45) / 8, 9);
+    // A boss omen's three are drawn over both sides, so the line is the same whichever side the best is of.
+    const line = s0.rerollAbove!.prefix!;
+    expect(line).toBeCloseTo(0.1 + (1 + 47 / 45) / 8, 9);
+    expect(s0.rerollAbove!.suffix).toBe(line);
     const ends = r.edges.filter((e) => e.from === s0.key).map((e) => r.nodes.find((nd) => nd.key === e.to)!.expectedCost);
-    expect(Math.max(...ends)).toBeGreaterThan(s0.rerollAbove!);
-    expect(Math.min(...ends)).toBeLessThanOrEqual(s0.rerollAbove!);
+    expect(Math.max(...ends)).toBeGreaterThan(line);
+    expect(Math.min(...ends)).toBeLessThanOrEqual(line);
   });
 
   it('draws no reroll line where the plan never rerolls (c = 4)', () => {
@@ -229,7 +230,7 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
    * on the hand-computed 9/7 the solver reports.
    */
   it('100k runs of the published graph land on the hand-computed 9/7', () => {
-    const prices: Prices = { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: {} };
+    const prices: Prices = { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenoftheBlackblooded: 0 } };
     const r = markovFromItem(data, prices, start, targets, EXACT);
     const byKey = new Map(r.nodes.map((nd) => [nd.key, nd]));
     const outs = new Map<string, { to: string; prob: number }[]>();
@@ -280,7 +281,7 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
    * that lands an ORDINARY mod and blocks the item just as firmly.
    */
   it('blocks a second bone until the flagged mod is removed', () => {
-    const prices: Prices = { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: {} };
+    const prices: Prices = { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenoftheBlackblooded: 0 } };
     const r = markovFromItem(data, prices, start, targets, EXACT);
     expect(r.feasible).toBe(true);
     expect(r.expectedCost).toBeCloseTo(9 / 7, 9);
@@ -351,9 +352,52 @@ describe('markovFromItem — Desecration as an MDP action (hand-computed)', () =
     const desecrations = [...r.policy.values()].filter((a) => a.currency === 'desecrate');
     expect(desecrations.length).toBeGreaterThan(0);
     expect(desecrations.every((a) => a.boss === undefined)).toBe(true);
-    // Same 1-of-2-per-draw shape as the tagged case (NP1's family is occupied, so only DP1 and DS1
-    // are legal), offered three at a time:  E = 1 + ⅞·0 + ⅛·(1 + E) ⇒ E = 9/7.
-    expect(r.expectedCost).toBeCloseTo(9 / 7, 9);
+    // The bone settles its side first, each half the time (NP1's family is taken, so DP1 is all the prefixes offer
+    // and DS1 all the suffixes do):  E = 1 + ½·0 + ½·(1 + E) ⇒ E = 3.
+    expect(r.expectedCost).toBeCloseTo(3, 9);
+  });
+});
+
+/**
+ * A bone with no boss omen: three offers dealt together on one side (bone.ts). Two desecrated prefixes, DP1 wanted and
+ * DP2 not, and one suffix DS1; NP1 is fractured, so nothing ordinary can come. On the prefix side DP1 is the one for
+ * certain half the time, and otherwise comes as a second one unless both other offers fail: it is missed m = 0.92²/2.
+ */
+describe('markovFromItem — a bone with no boss omen (hand-computed)', () => {
+  const twoBase: ItemBase = { ...base, pools: { ...base.pools, desecrated: { prefixes: ['DP1', 'DP2'], suffixes: ['DS1'] } } };
+  const two: PatchData = {
+    patch: 't', mods: new Map([...data.mods, ['DP2', mk('DP2', 'prefix', 'FdP2', 'desecrated', ['amanamu_mod'])]]), bases: new Map([['S', twoBase]]),
+  };
+  const held: ItemState = { ...rare([placed('NP1', true)], []), base: twoBase };
+  const targets = [{ modId: 'NP1' }, { modId: 'DP1' }];
+  const m = 0.92 ** 2 / 2;
+  const solve = (omens: Prices['omens'], more: object = {}) => markovFromItem(two,
+    { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens }, held, targets, { ...EXACT, ...more });
+
+  it('misses on the other side half the time, and m on its own', () => {
+    // A miss is annulled for 1:  E = 1 + ½·(1 + E) + ½·m·(1 + E).
+    expect(solve({}).expectedCost).toBeCloseTo((1 + (1 + m) / 2) / (1 - (1 + m) / 2), 9);
+  });
+
+  it('with an Omen of Abyssal Echoes, throws back three prefixes only: a suffix would be a suffix again', () => {
+    //  E = 1 + ½·(1 + E) + ½·m·(c + m·(1 + E))
+    const c = 0.1;
+    const E = (1.5 + (m * c) / 2 + m ** 2 / 2) / (0.5 - m ** 2 / 2);
+    for (const solver of ['value', 'policy'] as const) expect(solve({ OmenofAbyssalEchoes: c }, { restartCost: 100, solver }).expectedCost).toBeCloseTo(E, 9);
+    const r = solve({ OmenofAbyssalEchoes: c });
+    const s0 = r.nodes.find((n) => n.isStart)!;
+    expect(s0.action).toEqual({ currency: 'desecrate', echoes: true });
+    expect(s0.actionCost).toBeCloseTo(1 + (m * c) / 2, 12);
+    expect(s0.rerollAbove!.prefix).toBeCloseTo(c + m * (1 + E), 9);
+    // Nothing better can come on the suffix side, so no line is given for it.
+    expect(s0.rerollAbove!.suffix).toBeUndefined();
+  });
+
+  it('comes out the same played on real items, the reroll included', () => {
+    const r = solve({ OmenofAbyssalEchoes: 0.1 }, { replay: { runs: 60_000, seed: 5 } });
+    if (!r.replay?.ok) throw new Error('not played');
+    expect(Math.abs(r.replay.meanCost - r.expectedCost)).toBeLessThan(4 * r.replay.stdErr);
+    expect(r.replay.stdErr / r.expectedCost).toBeLessThan(0.005);
   });
 });
 

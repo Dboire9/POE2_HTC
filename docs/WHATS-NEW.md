@@ -17,6 +17,8 @@ the tour.
 The short list. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour.
 
+- **What a bone offers follows a count of 200 real bones:** three modifiers of one side, one of them desecrated for certain where that side has any. Costs with a
+  Desecration moved. Counted by Krakenbul, of the Prohibited Library Discord. See [the desecration page](https://poe2htc.com/desecration/).
 - **Expensive crafts get an exact cost, and sooner,** where the page used to say "at most" or give up.
 - **"Cheaper from scratch".** For an item you hold, the page also says what the same modifiers cost on a white base. See
   [Finish this item](USER_GUIDE.md#finish-this-item).

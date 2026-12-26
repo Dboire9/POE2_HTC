@@ -9,10 +9,11 @@
 import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, PatchData, PlacedMod, Rarity, Throwaway } from './types.ts';
 import { familyAvailable, resolveMod } from './pool.ts';
 import { limitsOf, prefixesFull, suffixesFull, whiteItem, withAffix } from './item.ts';
+import { boneOffers } from './bone.ts';
 import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTarget, EssenceOmen } from './probability.ts';
 import {
   alchemyProbability, annulProbability, augmentationProbability, chaosProbability, desecrationBossAnySideProbability,
-  desecrationOffered, desecrationProbability, essenceForcedProbability, essencePickChance, exaltProbability,
+  desecrationOffered, essenceForcedProbability, essencePickChance, exaltProbability,
   forgemarkProbability, greaterExaltProbability, isEssenceMod, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
 } from './probability.ts';
 
@@ -205,14 +206,13 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       const mod = resolveMod(data, step.add);
       const sideFull = mod.type === 'prefix' ? prefixesFull(state) : suffixesFull(state);
       if (sideFull || !familyAvailable(data, state, mod)) return 0;
-      // Every branch below is a PER-DRAW probability; a bone offers DESECRATION_OFFER_COUNT of them
-      // and you take one, so the chance this step delivers `step.add` is the chance it appears at all.
-      // Applied here rather than inside the primitives so the Java-ported boss numbers stay as ported.
+      // A bone offers three modifiers and you take one, so the chance this step delivers `step.add` is the
+      // chance it is offered at all.
       if (!step.boss) {
-        return desecrationOffered(desecrationProbability(data, state, step.add, {
+        return boneOffers(data, state, step.add, {
           ...(step.constrainTo ? { constrainTo: step.constrainTo } : {}),
           ...(step.minTierIndex === undefined ? {} : { minTierIndex: step.minTierIndex }),
-        }));
+        });
       }
       // A boss draw cannot weigh tiers, so a tier above "any" is never claimed.
       if ((step.minTierIndex ?? 0) > 0) return 0;

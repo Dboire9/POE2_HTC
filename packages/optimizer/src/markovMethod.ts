@@ -326,7 +326,7 @@ export interface Resolved {
   /** Q*: cost + Σ prob × V*. */
   readonly q: number;
   readonly folded: boolean;
-  readonly rerollAbove: number;
+  readonly rerollAbove: { readonly prefix: number; readonly suffix: number };
 }
 /** A move a state cannot take, and why. */
 export interface Unresolved { readonly spec: MoveSpec; readonly action?: McAction; readonly why: NotPossibleWhy }
@@ -367,13 +367,13 @@ export function methodPlayer(craft: MethodCraft, V: Float64Array): MethodPlayer 
     const to: number[] = [];
     const prob: number[] = [];
     let cost = own;
-    let rerollAbove = NaN;
+    let rerollAbove = { prefix: NaN, suffix: NaN };
     if (ca.offer > 1) {
       const w = new Float64Array(ca.to.length);
       // Ties on V* are kept as the replay keeps them — the first drawn — since the method may treat
       // states the best plan values alike quite differently (`keepWeights`).
       valuer.keepWeights(ca, w, true, true);
-      if (valuer.last.throw > 0) { cost += valuer.last.throw * ca.rerollCost; rerollAbove = valuer.last.bar; }
+      if (valuer.last.throw > 0) { cost += valuer.last.throw * ca.rerollCost; rerollAbove = { ...valuer.last.bar }; }
       for (let j = 0; j < ca.to.length; j++) if (w[j]! > 0) { to.push(ca.to[j]!); prob.push(w[j]!); }
     } else {
       for (let j = 0; j < ca.to.length; j++) { to.push(ca.to[j]!); prob.push(ca.prob[j]!); }
@@ -491,7 +491,7 @@ export function checkWith(
   const tableOf = (moves: readonly (Resolved | undefined)[]): RouteTable => {
     const act = new Int32Array(N).fill(-1);
     const actCost = new Float64Array(N);
-    const rerollAbove = new Float64Array(N).fill(NaN);
+    const rerollAbove = new Float64Array(2 * N).fill(NaN);
     const outStart = new Int32Array(N + 1);
     const outTo: number[] = [];
     const outProb: number[] = [];
@@ -506,7 +506,8 @@ export function checkWith(
       if (a === undefined) { a = actions.length; actions.push(mv.action); ids.set(id, a); }
       act[i] = a;
       actCost[i] = mv.cost;
-      rerollAbove[i] = mv.rerollAbove;
+      rerollAbove[2 * i] = mv.rerollAbove.prefix;
+      rerollAbove[2 * i + 1] = mv.rerollAbove.suffix;
       for (let j = 0; j < mv.to.length; j++) { outTo.push(mv.to[j]!); outProb.push(mv.prob[j]!); }
     }
     outStart[N] = outTo.length;
@@ -686,13 +687,13 @@ function replayMethod(
   // The lattice walk reached what the abstraction can; a real item may stray further, so every state the
   // method can play is in the table the replay reads, not only the ones the walk met.
   const moves = new Map<StateKey, McAction>();
-  const reroll = new Map<StateKey, number>();
+  const reroll = new Map<StateKey, Resolved['rerollAbove']>();
   for (let i = 0; i < l.N; i++) {
     if (l.isGoalIdx[i] === 1) continue;
     const got = played[i] ?? pl.play(i, ruleFor(method, pl.state(i), pl.frame).move);
     if (!('q' in got)) continue;
     moves.set(l.allStates[i]!, got.action);
-    if (Number.isFinite(got.rerollAbove)) reroll.set(l.allStates[i]!, got.rerollAbove);
+    if (!Number.isNaN(got.rerollAbove.prefix)) reroll.set(l.allStates[i]!, got.rerollAbove);
   }
   const echoes = p.prices.omens[ECHOES_OMEN];
   return replayPolicy({
@@ -704,7 +705,7 @@ function replayMethod(
       ((p.baseLimits.prefixes - item.prefixes.length) + (p.baseLimits.suffixes - item.suffixes.length)) * p.exaltPrice! } : {}),
     costOf: (a) => actionCostOf(p.prices, a),
     ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}),
-    ...(echoes !== undefined ? { reroll: { cost: echoes, above: (key: StateKey) => reroll.get(key) } } : {}),
+    ...(echoes !== undefined ? { reroll: { cost: echoes, above: (key: StateKey, side: 'prefix' | 'suffix') => reroll.get(key)?.[side] } } : {}),
   }, opts);
 }
 

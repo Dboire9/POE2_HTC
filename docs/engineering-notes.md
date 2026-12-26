@@ -163,8 +163,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 - **The essence-cycle loop in the true cost** (2026-12-21, `markovActions.ts`). Three moves, all behind
   `MarkovOptions.fullSideRules` (ON; `false` is the old model, which the identity recordings
   `pre-split-markov.json` / `pre-sibling-markov.json` use, so they still show what they were recorded to show):
-  - **The replace** (`replacing`): a bone on a full side removes first, then draws its three offers from that
-    one item. The offer arithmetic is per draw, so it is exact only when the removal has ONE outcome — the
+  - **The replace** (`replacing`): a bone on a full side removes first, then deals its three offers on that
+    one item. A hand is dealt from one item, so it is exact only when the removal has ONE outcome — the
     replace is offered only then (a pruning; on the loop it always is, and a side full of junk merges into one).
   - **The full-side Perfect Essence**: removal confined to the add side, as a matching Crystallisation omen
     would (the unomened spelling is pushed first, so the fold keeps it).
@@ -193,16 +193,28 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 
 - **A Desecration OFFERS three modifiers and you keep one** (`DESECRATION_OFFER_COUNT`,
   `packages/engine/src/probability.ts`), and you cannot decline — all three bad means you still take
-  one. Confirmed by the user 2026-08-24. This is applied where a bone is SPENT (`plan.ts`'s desecrate
-  step; `offer` on the MDP's desecrate actions), never inside the three probability primitives:
-  `desecrationBossProbability` is a faithful port of Java's `DesProbability` pinned by a differential
-  fixture, and that fixture is the oracle for the per-draw number. Worth ~3x — a specific carved mod on a Body Armour goes 0.74% → 2.21% — and it drops the
-  chance of being *forced* to burn the carved slot from 6.7% to 0.03%, because that now needs all
-  three offers to be unwanted carved mods.
+  one. Confirmed by the user 2026-08-24. With a boss omen the three are independent draws,
+  applied where the bone is SPENT (`plan.ts`'s desecrate step; `offer` on the MDP's actions), never inside
+  `desecrationBossProbability`, a port of Java's `DesProbability` pinned by a differential fixture. Without one they are a hand (next).
+
+- **A bone with no boss omen deals a HAND, not three draws** (`bone.ts`, 2026-12-26). The side is settled when the bone is used; where it
+  has desecrated modifiers, one offer is one for certain and each of the other two is one 8% of the time; the rest are ordinary, by weight; none twice.
+  From Krakenbul (Prohibited Library Discord), who counted 200 bones; the evidence, and why every one-pool model is out, is in validation.md, "What a bone offers".
+  Not confirmed, and said on screen: that the sides are even, that every kind of bone has the 8%, and that a boss omen makes all three that boss's.
+  - **So there is no per-draw number to raise to a power.** A bone move carries every hand it can deal with its chance (`Hands`, `markovBone.ts`), and
+    `keepOfHands` (`markovOffer.ts`) keeps the best card of each. The hands match `boneOffers` to 1e-16.
+  - **An Echoes reroll stays on the side,** so the line under which a hand goes back is one per side (`rerollAbove.prefix`, `.suffix`). Craft along
+    says which: one shared line would have told the player to throw back suffixes the plan keeps.
+  - **Held junk is dealt over, not averaged.** Taking the average junk out of the pool is right for one draw and wrong for two different ones: the
+    first version read a pair of Boots 5.5% low. `Junk.holds` lists what the junk on a side can be, and the hand is dealt once for each.
+  - **The replay shuffles the hand** before the keep. It dealt the certain desecrated card first, so every tie went to it, and a method check was
+    7 standard errors off.
+  - **The odds note reads the moves the plan REACHES,** not every state's: any Desecration now counts as an estimate, and crafts that never use a bone
+    were told they did.
 
 - **An offer cannot be folded into a probability distribution ahead of time.** Which of the three a
   player keeps is whichever leads to the cheapest state, so a Desecration's value is
-  `E[min over the offer]`, which depends on V. `valueOf` (`markovOffer.ts`) evaluates it inside value
+  `E[min over the offer]`, which depends on V. Under a boss omen, `valueOf` (`markovOffer.ts`) evaluates it inside value
   iteration with the tail-sum identity `P(keep k) = T_k^m − T_(k+1)^m` over outcomes sorted by V
   ascending (`T_k` = tail sum, `m` = offers). At `m = 1` that collapses to `p_k`, so it is one formula,
   not a special case. `realizedDist` applies the same weights to the GRAPH's edges: publishing the
@@ -248,9 +260,12 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   Echoes took a weapon from 12 Desecration actions per state to 30 and fubgun's staff past Exhaustive's
   900 s; do not widen the action space again without timing that craft.
 
-- **The desecrated spawn weight is MEASURED, not published.** poe2db reports a literal 1 for every row, so it cannot be read off the data. As of 2026-08-24 all 527 are set to `DESECRATED_ASSUMED_WEIGHT = 2500` in `tools/refresh/apply_pools.mjs`, from an in-game sample: 40 bones on an empty Rare `Helmets_dex_int` showing 120 modifiers, **22 of them carved**, inverted by `scripts/desecrate-weight.mts` (ML 2,512; range 1,995–3,981). Count MODIFIERS, not offers — reading that 22 as "offers holding one" overstates the weight by ~50% and did, once. It matters enormously — at poe2db's literal 1 a bone produced a desecrated mod about 1 in 121,510 on a Body Armour. Only the UNOMENED draw uses weights, so only it depends on this — the boss-omen path is count-uniform and stays exact. The UI must still say which, since one base is not every base: `assumedOdds` (engineMap) → `PriceBasisNote`'s `exactOdds`. See docs/validation.md D4.
+- **Nothing reads the desecrated spawn weight since 2026-12-26** (the hand above took its place). What follows is history: the 2,500 is still written
+  on every desecrated row, only so that a row is never weightless.
 
-- **Two desecrations, not one.** With a boss omen the draw is count-uniform over that boss's pool (`desecrationBossProbability` / `desecrationBossAnySideProbability`); *without* one it is weighted over the base's combined **normal ∪ desecrated** pool (`desecrationProbability`, and `desecrateAnyOutcomes` in the MDP). Armour only ever gets the second. Both planners must offer both, or a base loses the ability to desecrate entirely — that bug reported `feasible: false` for 342 of 527 desecrated mods for a day (fixed 2026-08-22).
+- **(Superseded) The desecrated spawn weight is MEASURED, not published.** poe2db reports a literal 1 for every row, so it cannot be read off the data. As of 2026-08-24 all 527 are set to `DESECRATED_ASSUMED_WEIGHT = 2500` in `tools/refresh/apply_pools.mjs`, from an in-game sample: 40 bones on an empty Rare `Helmets_dex_int` showing 120 modifiers, **22 of them carved**, inverted by a script since replaced by `scripts/bone-count.mts` (ML 2,512; range 1,995–3,981). Count MODIFIERS, not offers — reading that 22 as "offers holding one" overstates the weight by ~50% and did, once. It matters enormously — at poe2db's literal 1 a bone produced a desecrated mod about 1 in 121,510 on a Body Armour. Only the UNOMENED draw uses weights, so only it depends on this — the boss-omen path is count-uniform and stays exact. The UI must still say which, since one base is not every base: `assumedOdds` (engineMap) → `PriceBasisNote`'s `exactOdds`. See docs/validation.md D4.
+
+- **Two desecrations, not one.** With a boss omen the draw is count-uniform over that boss's pool (`desecrationBossProbability` / `desecrationBossAnySideProbability`); *without* one it is the hand of `bone.ts` (`boneOffers`, and `markovBone.ts` in the MDP). Armour only ever gets the second. Both planners must offer both, or a base loses the ability to desecrate entirely — that bug reported `feasible: false` for 342 of 527 desecrated mods for a day (fixed 2026-08-22).
 
 - **A boss draw counts only what can land** (fixed 2026-12-21, found by `ruleOracle.test.ts`). The Java port
   reads no item, and pricing with it went wrong twice: a side-omened boss bone counted carved mods whose
@@ -1116,8 +1131,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   (junkFamilies.test.ts), which is the residue left on the gear crafts.
 
 - **The average is of the ODDS, and a bone's junk is drawn from two pools** (2026-12-22, TODO 41). Two errors that
-  hid each other. (1) Junk a bone landed was read as ordinary junk, but its pool is a quarter to a third desecrated
-  by weight and a desecrated family takes nothing out of an Exalt, so the odds after a bone's miss read too good. The
+  hid each other. (1) Junk a bone landed was read as ordinary junk, but it is often a desecrated modifier
+  and a desecrated family takes nothing out of an Exalt, so the odds after a bone's miss read too good. The
   state already says which junk is the bone's (`FLAG_JUNK_*`), so only that one is averaged over both pools. (2) The
   correction took out the average WEIGHT; the odds divide by what is left, and the average of 1/x is above 1/average,
   so every roll with junk read slightly too poor. Fixing (1) alone moved the Staff it was found on from 8.6% low to

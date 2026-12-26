@@ -15,8 +15,8 @@ import type { McTarget } from './markovState.ts';
 //   2. on a miss the bone's mod sits on a full prefix side, and the one removable prefix: an Alloy that adds a
 //      prefix must take it off (the full-side rule) — the Omen of Light's work for a few exalts;
 //   3. a Sinistral Necromancy bone on the full prefix side then REPLACES the Alloy's mod (the bone rule).
-// Spirit is an ORDINARY prefix here, as on the shipped Amulets: a plain bone draws ordinary and desecrated
-// mods together, so it can land it.
+// Spirit is an ORDINARY prefix here, as on the shipped Amulets: a plain bone offers ordinary modifiers beside the
+// desecrated one, so it can land it.
 const mod = (id: string, type: 'prefix' | 'suffix', tiers: [string, number][], source: Mod['source'] = 'normal'): Mod => ({
   id, source, type, family: id, tags: [], text: id,
   tiers: tiers.map(([name, weight]) => ({ name, ilvl: 1, weight, ranges: [] })),
@@ -70,18 +70,21 @@ describe('the essence-cycle loop in the true cost', () => {
     const r = markovFromItem(data, prices, start, targets, opts);
     expect(r.feasible).toBe(true);
     expect(r.bound).toBe('exact');
-    const moves = [...r.policy.values()];
+    // The moves on the plan's own path: a state it never reaches may still hold any move.
+    const moves = r.nodes.flatMap((n) => (n.action ? [n.action] : []));
     expect(moves.some((a) => a.currency === 'perfect-essence' && a.remover === true)).toBe(true);
     expect(moves.some((a) => a.currency === 'desecrate' && a.side === 'prefix')).toBe(true);
     expect(moves.some((a) => a.currency === 'annul' && a.light === true)).toBe(false);
   });
 
   it('costs about what the loop costs by hand', () => {
-    // A bone draws the prefix side only (the suffixes are full): SP 500 + 400, L 2000, M 2000, D 3×1000 =
-    // 7,900, and SP's better tier is 400 of it. Three offers: p = 1 − (1 − 400/7900)³ per bone. The first
+    // A bone goes to the prefix side only (the suffixes are full), and one of its three offers is desecrated. SP 900,
+    // L 2000 and M 2000 (4,900 in all) share the others: both 0.92² of the time, one 2·0.92·0.08, and none otherwise.
+    // SP's better tier is 4 in 9 of it, which gives p per bone. The first
     // bone costs 10; every miss costs the Alloy (3) and an omened bone (10 + 5). Keeping the worse Spirit
     // tier is no better than junk (the Alloy takes either), so E ≈ 10 + (1/p − 1)·18.
-    const p = 1 - (1 - 400 / 7900) ** 3;
+    const amongTwo = 900 / 4900 + 2 * (2000 / 4900) * (900 / 2900);
+    const p = (400 / 900) * (0.92 ** 2 * amongTwo + 2 * 0.92 * 0.08 * (900 / 4900));
     const byHand = 10 + (1 / p - 1) * 18;
     const r = markovFromItem(data, prices, start, targets, opts);
     expect(r.expectedCost).toBeCloseTo(byHand, 6);
@@ -108,8 +111,8 @@ describe('the essence-cycle loop in the true cost', () => {
 // second Forgemark, so with one mark a move the loop could never be set up.
 describe('a Forgemark sets the loop up: two marks on one side', () => {
   // The solver counts junk without knowing which it is, and takes an AVERAGE ordinary family out of each roll
-  // (`junkFamilies`). That average is exact here: every unwanted prefix weighs the same, and the desecrated
-  // pool, whose families block no ordinary roll, weighs next to nothing. So the replay below checks the moves
+  // (`junkFamilies`). That average is exact here: every unwanted prefix weighs the same, and a desecrated
+  // family blocks no ordinary roll. So the replay below checks the moves
   // alone. What the average costs on a pool this small, and on the real one: docs/validation.md, 2026-12-21.
   const weightOf = (id: string): number | undefined => (id === 'L' || id === 'M' ? 1000 : /^D\d$/.test(id) ? 1 : undefined);
   const even: PatchData = { ...data, mods: new Map([...data.mods].map(([id, m]) => {

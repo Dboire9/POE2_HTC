@@ -205,7 +205,7 @@ describe('PriceBasisNote — never says "exact" over an estimated base', () => {
     expect(tipNamed('About these prices')).not.toMatch(/odds are exact/);
     rerender(<PriceBasisNote basis={sheet} oddsEstimated exactOdds={false} assumedFrom="desecration" />);
     const said = tipNamed('About the odds');
-    expect(said).toMatch(/A Desecration without a boss omen also rests on an assumed spawn weight/);
+    expect(said).toMatch(/What a Desecration offers was counted by Krakenbul/);
     expect(said).not.toMatch(/every other probability here is exact/);
   });
 

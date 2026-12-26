@@ -33,28 +33,9 @@ import { PATCH, PATCH_INFO, PATCH_DIR as OUT, POE2DB_DIR as PDB } from './patch.
 const GENERATED = PATCH_INFO.poolsGenerated;
 
 /**
- * The spawn weight every DESECRATED mod is given. poe2db publishes none (it reports a literal 1 for
- * every row), so this cannot be read off the data — but as of 2026-08-24 it is MEASURED IN GAME rather
- * than assumed. Named and exported so the shipped snapshot can be asserted against it: a silent
- * refresh back to poe2db's 1 would quietly restore 1-in-121,510 odds.
- *
- * The observation: 40 bones on EMPTY Rare `Helmets_dex_int`. A bone offers three modifiers, so that is
- * **120 modifiers shown, of which 22 were "carved by the Abyss"** — 18.3% per draw.
- * `scripts/desecrate-weight.mts` inverts it through the same pool maths the engine uses: maximum
- * likelihood **2,512**, plausible range **1,995-3,981**. The old 1,000 predicted 7.6% per draw and
- * sits outside that interval.
- *
- * Rounded to 2,500 — a 120-draw sample does not support four significant figures, and every value in
- * the interval reads the same evidence.
- *
- * COUNT MODIFIERS, NOT OFFERS. This sample was first recorded as "22 of 40 offers held a carved mod"
- * and fitted at 3,981, 50% too high, before the reporter corrected it. Modifiers are also the better
- * statistic — 3N Bernoulli draws instead of N for the same bones spent, which is why the interval here
- * is tighter than the offer-based one was despite fitting a lower number.
- *
- * The three-draw model itself is corroborated independently: the observer saw several offers holding
- * two carved mods and none holding three, and at this weight the model predicts 3.3 two-carved offers
- * in 40 and a 78% chance of seeing no three-carved offer at all. See docs/validation.md D4.
+ * A placeholder. poe2db publishes no spawn weight for a desecrated mod (it reports a literal 1 for every row), and nothing
+ * draws one by weight since 2026-12-26: a bone deals its offers by a rule of its own (packages/engine/src/bone.ts,
+ * docs/validation.md "What a bone offers"). Before that it was fitted to 40 bones (D4 there). Any one number above 0 will do.
  */
 export const DESECRATED_ASSUMED_WEIGHT = 2500;
 

@@ -834,12 +834,9 @@ export const DESECRATION_OFFER_COUNT = 3;
 export const ANCIENT_BONE_FLOOR = 40;
 
 /**
- * P(the mod you want is somewhere in the offer), from the probability that ONE draw produces it.
- *
- * Treats the offered mods as independent draws. They are drawn from a pool of hundreds whose weights
- * total ~130,000, and no single mod carries a meaningful share of that, so whether the game draws with
- * or without replacement moves this by far less than the assumed desecrated spawn weight already does
- * (see D4). Worth ~3x on a real base: a specific desecrated mod on a Body Armour goes 0.74% -> 2.21%.
+ * P(the mod you want is somewhere in the offer) under a BOSS omen, from the chance that one draw is it: the three are
+ * taken as independent draws from that boss's modifiers. Not confirmed: the omen "will guarantee a random" modifier of
+ * that boss, which may be one of the three only. A bone without a boss omen is dealt otherwise (`boneOffers`, bone.ts).
  *
  * `rerolls` is the Omen of Abyssal Echoes: see the three, and if none is the mod, reroll all three once
  * (confirmed 2026-09-10). Wanting one mod, you reroll exactly when it is missing, so it is kept if it
@@ -926,46 +923,4 @@ export function desecrationBossAnySideProbability(
     if (pm && legal(pm)) count++;
   }
   return count > 0 ? 1 / count : 0;
-}
-
-export interface DesecrationOptions {
-  /** Bone-strength floor ilvl (raises the tier floor). Default 0. */
-  floor?: number;
-  /** Desired tier or better. Default 0 (any tier). */
-  minTierIndex?: number;
-  /** Necromancy omen: 'prefix' (Sinistral) or 'suffix' (Dextral) restricts the roll to one side. */
-  constrainTo?: AffixType;
-}
-
-/**
- * Default (no boss omen) desecration probability. The Java engine does NOT model this (its omen enum
- * has no None); per the user's rule the desecrated mods are "meddled with the classic ones", so a
- * plain desecration draws from the COMBINED normal ∪ desecrated pool for the mod's slot, by weight:
- *
- *   P(desiredMod) = weight(desiredMod eligible tiers) / Σ weights of (normal ∪ desecrated) of the slot
- *
- * On a uniform pool this reduces to 1/(normal+desecrated count) — the user's "1 / normal+desecrated"
- * shorthand — but it honours real weights where they differ. Reuses the shared slot-branch math, so
- * both-open / prefix-only / suffix-only and the Sinistral/Dextral (`constrainTo`) constraint all
- * behave as for a normal add. Returns 0 for an illegal add (wrong source, family present, side full,
- * or the mod isn't in the base's combined pool). Not differential-tested — no Java counterpart.
- */
-export function desecrationProbability(
-  data: PatchData, item: ItemState, desiredModId: string, opts: DesecrationOptions = {},
-): number {
-  const mod = data.mods.get(desiredModId);
-  if (!mod) return 0;
-  if (mod.source !== 'normal' && mod.source !== 'desecrated') return 0;
-  if (!familyAvailable(data, item, mod)) return 0;
-  if (mod.type === 'prefix' && prefixesFull(item)) return 0;
-  if (mod.type === 'suffix' && suffixesFull(item)) return 0;
-
-  const prefixPool = [...item.base.pools.normal.prefixes, ...item.base.pools.desecrated.prefixes];
-  const suffixPool = [...item.base.pools.normal.suffixes, ...item.base.pools.desecrated.suffixes];
-  if (!prefixPool.includes(desiredModId) && !suffixPool.includes(desiredModId)) return 0;
-
-  const addOpts: AddAffixOptions = { floor: opts.floor ?? 0, occupiedFamilies: itemFamilies(data, item) };
-  if (opts.minTierIndex !== undefined) addOpts.minTierIndex = opts.minTierIndex;
-  if (opts.constrainTo !== undefined) addOpts.constrainTo = opts.constrainTo;
-  return addAffixProbabilityFromPools(data, item, desiredModId, prefixPool, suffixPool, addOpts);
 }

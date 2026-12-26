@@ -181,7 +181,7 @@ export interface EngineResult {
    * own sentence here, and `FrontierView` prefers it over its generic hint.
    */
   readonly reason?: string;
-  /** True when a shown number depends on an ASSUMED spawn weight. The UI must say so — see
+  /** True when a shown number depends on odds nobody has published. The UI must say so — see
    *  PriceBasisNote's `exactOdds`. */
   readonly assumedOdds: boolean;
   /** WHICH assumption, so the note can name it. Naming the wrong one is its own false claim: a craft
@@ -420,9 +420,10 @@ export interface EnginePolicyNode {
   readonly keepsOne?: true;
   /**
    * With an Omen of Abyssal Echoes: throw the offer back when even its best costs more than this to
-   * finish from (exalt-equivalents). Absent where the plan never rerolls.
+   * finish from (exalt-equivalents): one line for three prefixes, one for three suffixes. Absent where the
+   * plan never rerolls.
    */
-  readonly rerollAbove?: number;
+  readonly rerollAbove?: { readonly prefix?: number; readonly suffix?: number };
 }
 
 /** One policy transition (arrow). `regress` marks a brick — the outcome that sends you backward. */
@@ -489,7 +490,7 @@ export interface EngineMarkovResult {
    *  from `converged` alone — a from-item solve truncates upward and a from-white solve downward, so
    *  assuming either direction prints a confidently wrong figure. See MarkovResult.bound. */
   readonly bound: 'exact' | 'lower' | 'upper';
-  /** True when a shown number depends on an ASSUMED spawn weight. The UI must say so — see
+  /** True when a shown number depends on odds nobody has published. The UI must say so — see
    *  PriceBasisNote's `exactOdds`. */
   readonly assumedOdds: boolean;
   /** WHICH assumption, so the note can name it rather than guessing — see `EngineResult`. */

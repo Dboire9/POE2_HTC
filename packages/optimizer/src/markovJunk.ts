@@ -5,10 +5,22 @@
 // average over the families the junk could be (TODO 23, TODO 41, and the held-item loop of 2026-12-24).
 
 import type { ItemBase, PatchData } from '../../engine/src/types.ts';
+import { carvedCounts } from '../../engine/src/bone.ts';
 import { familiesOf, modTierWeight } from '../../engine/src/pool.ts';
+import { carvedInReach } from '../../engine/src/probability.ts';
 
 /** A junk family: what it weighs in an ordinary roll, and how often the junk is one of it. */
-interface JunkFamily { rolls: number; drawn: number }
+interface JunkFamily { readonly families: readonly string[]; rolls: number; drawn: number }
+
+/** Which families a side's junk holds, and how likely that is. */
+export interface JunkHeld { readonly families: ReadonlySet<string>; readonly share: number }
+
+export interface Junk {
+  /** The weight to take out of a roll's pool: see `createJunk`. */
+  readonly takesOut: (roll: JunkRoll) => number;
+  /** Everything `held` junk modifiers can be, for a roll one average weight cannot stand for (a bone's three offers). */
+  readonly holds: (side: 'prefix' | 'suffix', floor: number, held: number, looped: boolean) => readonly JunkHeld[];
+}
 
 export interface JunkRoll {
   readonly side: 'prefix' | 'suffix';
@@ -43,15 +55,15 @@ export interface JunkRoll {
  * Read as fresh, a Wand whose Increased Mana is 62% of its unwanted weight was priced 8% under what it costs
  * to play: it holds Increased Mana 42% of the time, and the loop says 40%.
  *
- * `carved`: one of the `held` is what a bone landed, drawn from the normal AND the desecrated pool
- * (`desecrateAnyDraw`). A desecrated family takes nothing out of an ordinary roll unless the normal pool has
+ * `carved`: one of the `held` is what a bone landed, one of its three offers (bone.ts): a desecrated one as often as
+ * those are offered, each as likely as the next, an ordinary one by its weight. A desecrated family takes nothing out of an ordinary roll unless the normal pool has
  * it too. Read as ordinary junk, a bone's miss made the next Exalt look better than it is, and the bone and
  * Omen of Light loop read 9% low (TODO 41). It is always read as fresh: the Omen of Light removes that one by
  * name.
  */
 export function createJunk(
   data: PatchData, pools: ItemBase['pools'], level: number, positionFamilies: ReadonlySet<string>,
-): (roll: JunkRoll) => number {
+): Junk {
   const junkPools = new Map<string, readonly JunkFamily[]>();
   const familiesOn = (sd: 'prefix' | 'suffix', floor: number, carved: boolean): readonly JunkFamily[] => {
     const key = `${sd}:${floor}:${carved}`;
@@ -67,22 +79,33 @@ export function createJunk(
         const w = modTierWeight(mod, floor, level);
         if (w <= 0) continue;
         const k = fams.sort().join('|');
-        const fam = byFamily.get(k) ?? { rolls: 0, drawn: 0 };
+        const fam = byFamily.get(k) ?? { families: fams, rolls: 0, drawn: 0 };
         if (ordinary) fam.rolls += w;
-        fam.drawn += w;
+        fam.drawn += ordinary ? w : 1;
         byFamily.set(k, fam);
       }
     };
     // The normal pool first, so an index names the same family in both lists.
     read(sd === 'prefix' ? pools.normal.prefixes : pools.normal.suffixes, true);
-    if (carved) read(sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes, false);
+    if (carved) {
+      // Of three offers, how many are desecrated on average; the ordinary ones share the rest by weight.
+      const ids = (sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes)
+        .filter((id) => { const m = data.mods.get(id); return m !== undefined && carvedInReach(m, level); });
+      const desecrated = carvedCounts(ids.length).reduce((n, p, k) => n + p * k, 0);
+      const ordinary = [...byFamily.values()].reduce((s, f) => s + f.drawn, 0);
+      if (ordinary > 0) for (const f of byFamily.values()) f.drawn *= (3 - desecrated) / ordinary;
+      const before = new Map([...byFamily].map(([k, f]) => [k, f.drawn]));
+      read(ids, false);
+      const added = [...byFamily].reduce((s, [k, f]) => s + f.drawn - (before.get(k) ?? 0), 0);
+      if (added > 0) for (const [k, f] of byFamily) f.drawn = (before.get(k) ?? 0) + ((f.drawn - (before.get(k) ?? 0)) * desecrated) / added;
+    }
     const families = [...byFamily.values()];
     junkPools.set(key, families);
     return families;
   };
 
   const takenOut = new Map<string, number>();
-  return (roll: JunkRoll): number => {
+  const takesOut = (roll: JunkRoll): number => {
     const { side, floor, held, carved, grand } = roll;
     const looped = roll.looped && !carved;
     const key = `${side}:${floor}:${held}:${carved}:${grand}:${looped}`;
@@ -128,4 +151,24 @@ export function createJunk(
     takenOut.set(key, out);
     return out;
   };
+
+  const holds = (side: 'prefix' | 'suffix', floor: number, held: number, looped: boolean): readonly JunkHeld[] => {
+    const families = familiesOn(side, floor, false);
+    const n = Math.min(held, families.length);
+    const all = families.reduce((s, f) => s + f.drawn, 0);
+    const found: { families: ReadonlySet<string>; share: number }[] = [];
+    const pick = (from: number, on: readonly JunkFamily[]): void => {
+      if (on.length < n) { for (let i = from; i < families.length; i++) pick(i + 1, [...on, families[i]!]); return; }
+      // Fresh: drawn one after the other, in any order. Looped: what the clean-up settles on (see above).
+      const drawn = (rest: readonly JunkFamily[], left: number): number => (rest.length === 0 ? 1
+        : rest.reduce((s, f) => s + (f.drawn / left) * drawn(rest.filter((g) => g !== f), left - f.drawn), 0));
+      const share = !looped ? drawn(on, all) : on.reduce((s, f) => s * f.drawn, on.length === 1 ? all - on[0]!.drawn : 1);
+      found.push({ families: new Set(on.flatMap((f) => f.families)), share });
+    };
+    pick(0, []);
+    const sum = found.reduce((s, h) => s + h.share, 0);
+    // One family alone on a looped side: it is all the junk there can be.
+    return found.map((h) => ({ families: h.families, share: sum > 0 ? h.share / sum : 1 / found.length }));
+  };
+  return { takesOut, holds };
 }

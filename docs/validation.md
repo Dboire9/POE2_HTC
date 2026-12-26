@@ -68,7 +68,11 @@ weights (1, 3, 1000), all counted as one. `desecrationBossProbability` mirrors t
 based) so the differential is green. **Action:** when poe2db real weights are adopted (0.5.0 / Phase
 3), switch to weight/Σweight within the boss pool.
 
-### D4 — default (no-boss-omen) desecration: combined normal ∪ desecrated pool
+### D4 — default (no-boss-omen) desecration: combined normal ∪ desecrated pool — SUPERSEDED 2026-12-26
+
+**The game deals a hand, not three draws from one pool:** see "What a bone offers" at the end of this file. The rest of this entry is kept as it
+stood; `scripts/desecrate-weight.mts` is now `scripts/bone-count.mts`.
+
 Java models **no** default desecration — `Desecrated_currency.Omen` has no `None`, so a plain
 desecration bone has no probability path in Java (a genuine gap). Per the user's domain ruling
 ("desecrated modifiers are meddled with the classic ones; denominator = normal + desecrated"),
@@ -5570,7 +5574,7 @@ many of its states read alike to every rule. Why: engineering-notes, "Check my m
   against CoE (see above). Desecrated/perfect value spot-checks beyond the sampled set remain optional.
 - **Broaden CoE cross-validation beyond wands** — other bases' families/weights, tier-target and omen
   numbers. Wands is clean; the rest of the pool is the remaining Phase-3 work.
-- **Confirm the assumed desecrated spawn weight (D4) — now TODO 1, not a background item.** Since a
+- (Closed 2026-12-26: there is no such weight, see "What a bone offers".) **Confirm the assumed desecrated spawn weight (D4) — now TODO 1, not a background item.** Since a
   bone became the cheapest way to add an ORDINARY mod (2026-08-24), the assumption prices every craft
   on armour and weapons, not only carved ones: on crafts with no carved target at all it swings a
   Wands craft 995 ex → 4,074 ex across the plausible range. The same change made it observable —
@@ -6552,3 +6556,57 @@ same with that modifier locked, a miss as a new base. Then compared with the bes
 | Set to 64 (basic: 1 to 8 ex) | 35 | gains on 10: 0.1 to 14 ex, 4% of the craft at most |
 
 A reveal that lands two marks was valued as a miss where no such locked item is in the plan's states. Not measured: whether several such marks in one craft add up.
+
+## What a bone offers (2026-12-26)
+
+A player on a data-mining channel read an 8% in the game's files: the chance that each offer after the first is desecrated. Krakenbul, of the Prohibited Library Discord,
+then counted 200 bones: a bow, item level 65, two fractured prefixes, so
+one prefix open. No boss omen. How many of the three offers were desecrated, against each model (the sheet's own rows, tested in `bone.test.ts`):
+
+| Desecrated among the three | Seen | One for certain, 8% for each other | Craft of Exile's 80 / 15 / 5 | One mixed pool at weight 2,500 (ours until today) |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 13 |
+| 1 | 170 | 169.3 | 160 | 58 |
+| 2 | 30 | 29.4 | 30 | 86 |
+| 3 | 0 | 1.3 | 10 | 43 |
+| Log-likelihood | | **−85.8** | −94.8 | −236 |
+
+- **No weight saves the one-pool model:** the best any single weight does is −179.7. No reveal in 200 had none.
+- **The 8%:** the other two offers were desecrated 7.5% of the time (95%: about 5 to 10%). Craft of Exile's share of triples would show none in 200 about 1 time in 29,000.
+- **The desecrated ones are as likely as each other:** eight of them, 18 to 35 each (chi² 8.1 on 7). The ordinary ones follow their weights (chi² 9.7 on 5). No reveal
+  showed one modifier twice.
+- **Our 40 helmets of 2026-08-24** (22 desecrated of 120) fit too, with the sides even: that helmet has no desecrated prefix, so 23.2 were expected, give or take 4.
+  So do three reveals read off videos: two on armour, all prefixes, none desecrated; one on a dagger, all prefixes, one desecrated.
+- **Against it:** Krakenbul's earlier 200 bones, on other gear, had 6 reveals with three desecrated, where the rule expects 1.3 (about 1 chance in 500). Only that count of the old
+  sample is known here, and its author now takes the new one, built for this question, and the figure in the files as the answer.
+- **Not confirmed:** that a bone lands on either side equally often where both are open; the 8% on every kind of bone; that a boss omen makes all three
+  that boss's (Craft of Exile guarantees one). TODO 43. Every plan that uses a Desecration says "estimated".
+
+**What it moved.** 26 crafts players asked for on 2026-12-26, solved from white by the old code and the new, one after the other. The 12 whose plan has no bone: identical, to the
+digit shown. The other 14:
+
+| Craft | Before | After |
+|---|---|---|
+| Bow, 4 modifiers | 345,236 | 253,129 (−27%) |
+| Bow, 5 (two crafts) | 640,753 / 432,931 | 481,250 / 333,594 (−25%, −23%) |
+| Body Armour, 4 (two crafts) | 8,194 / 9,772 | 6,756 / 8,643 (−18%, −12%) |
+| Bow, 6 | 2,457,364 | 2,103,933 (−14%) |
+| Boots, 5 | 11,231 | 10,475 (−7%) |
+| Ring, 5 or more | 13,008 | 12,150 (−7%) |
+| Body Armour, 3 | 4,167 | 4,286 (+3%) |
+| The other five | | −1% to +0.2% |
+
+The 15 ready crafts: seven the same; the armour Body Armour 259 → 294 (+14%), the projectile Crossbow +6%, the Quarterstaff +1%, the caster Wand +0.04%, the caster Amulet −1%,
+the Armour Boots −4%, the Spirit Sceptre and the Gloves −6%.
+
+Time: the same, within what two runs of one craft differ by (the Ring 50.5 → 51.2 s).
+
+**Checked:**
+
+- 13 recorded crafts with Desecration ruled out: byte-identical.
+- The solver's hands against `boneOffers`, and both against an independent count of the rule (`ruleOracleRules.ts`): equal to 1e-16.
+- Long play-outs (`markovReplay.ts`, which deals real hands on real items): a Body Armour with four modifiers, 278.85 shown and 280.33 ± 1.07 played; a pair of
+  Boots 1,960.43 and 1,953.99 ± 2.26. Those Boots read 5.5% low until held junk was dealt over, not averaged.
+- The three pinned Wand crafts that moved (`markovFromItem.test.ts`): 58.44 shown and 58.45 ± 0.15 played, 42.36 and 42.53 ± 0.11, 102.39 and 102.62 ± 0.26 (150,000 crafts each). The same
+  costs with interchangeable modifiers kept apart.
+- Random crafts, seed 20261226, 60 of them: 58 agree with their play-out, 2 too long to play. The average gap is −0.03%, the widest −2.9%, and each is inside its own margin.

@@ -30,8 +30,8 @@
 // different TIERS of them and they stop, which is much the commonest way this does not apply.
 
 import type { ItemBase, Mod, PatchData } from '../../engine/src/types.ts';
-import { excluded, familiesOf, poolTotalWeight } from '../../engine/src/pool.ts';
-import { desecrationOmenForMod } from '../../engine/src/probability.ts';
+import { excluded, familiesOf, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
+import { ANCIENT_BONE_FLOOR, desecrationOmenForMod } from '../../engine/src/probability.ts';
 import type { McCandidate, McTarget } from './markovState.ts';
 import {
   FLAG_NONE, anyWeightOf, bit, encodeState, flagTarget, flaggedTarget, has, representative,
@@ -265,6 +265,13 @@ export function permutationClasses(
     for (const floor of REACHABLE_FLOORS) {
       parts.push(succWeightOf(t, floor, level), anyWeightOf(t, floor, level));
       for (const ids of poolLists) parts.push(poolTotalWeight(data, ids, floor, level, occ));
+    }
+    // A bone deals three different modifiers, so what it can deal is told apart one by one, not by the sum of the weights.
+    for (const floor of [0, ANCIENT_BONE_FLOOR]) {
+      parts.push(t.mods.map((m) => `${modTierWeight(m.mod, floor, level, m.minIndex)}/${modTierWeight(m.mod, floor, level)}`).sort().join());
+      for (const ids of [pools.normal.prefixes, pools.normal.suffixes]) {
+        parts.push(ids.flatMap((id) => (excluded(data.mods.get(id)!, occ) ? [modTierWeight(data.mods.get(id)!, floor, level)] : [])).sort((x, y) => x - y).join());
+      }
     }
     // A catalyst weighs a tagged modifier apart, on the item and in every pool.
     for (const tag of ctx.catalysts ?? []) {

@@ -238,10 +238,6 @@ describe('MDP — convergence is reported, not assumed', () => {
   });
 });
 
-// The desecrated spawn weight is an ASSUMPTION (see shipped-pools.test.ts), and only the UNOMENED
-// draw inherits it — a boss-omened Desecration is count-uniform and ignores weights entirely. The UI
-// caveat keys off exactly this distinction (`assumedOdds` in engineMap.ts → PriceBasisNote's
-// `exactOdds`), so it has to hold at the source: warn on armour, stay silent on a weapon.
 /**
  * A Chaos Orb takes the desecrated mod at the same odds as anything else.
  *
@@ -338,12 +334,8 @@ describe('a bone competes for ordinary mods too, at any price', () => {
     expect([...withBones.policy.values()].some((a) => a.currency === 'desecrate')).toBe(true);
     // Measured 4,073.8ex → 2,493.7ex on this craft (−39%); Body Armour −53%.
     //
-    // The threshold was 0.7 while the carved spawn weight was an assumed 1,000, where this craft
-    // measured −46%. Measuring that weight in game moved it to 2,500, and a heavier carved pool makes
-    // a bone WORSE at fishing for ordinary mods, so the margin narrowed to 0.612. Kept at 0.85 rather
-    // than restored to 0.7: the claim under test is "a bone is worth playing for ordinary mods", and
-    // the exact ratio moves with both the price sheet and any future weight sample, neither of which
-    // this test is about.
+    // (On the one-pool draw this was written for; what a bone offers changed 2026-12-26.) 0.85 leaves room: the claim
+    // under test is "a bone is worth playing for ordinary mods", not the ratio, which moves with the prices.
     expect(withBones.expectedCost).toBeLessThan(without.expectedCost * 0.85);
   });
 
@@ -423,18 +415,11 @@ describe('a bone competes for ordinary mods too, at any price', () => {
 });
 
 /**
- * What an UNOMENED Desecration actually draws from, pinned at the source.
- *
- * The ruling (docs/validation.md, confirmed by the user 2026-08-23): normal mods DO enter the bone
- * pool, so the draw is over `normal ∪ desecrated`, not over the carved mods alone. That is the whole
- * reason `assumedOdds` exists — the carved rows carry an assumed weight against real normal weights.
- *
- * Nothing asserted it, and the Lab's own hint drifted to "it spans the base's whole desecrated pool",
- * which reads as though a bone always produces a carved mod. It does not: on a Body Armour a carved
- * mod lands about 1 time in 13, and the rest of the time you get an ordinary one. A route step saying
- * "Desecrate — most likely lands +# to maximum Life" then looks like a bug when it is the mechanic.
+ * What a Desecration with no boss omen can land, pinned at the source: ordinary modifiers as well as desecrated ones
+ * (the maintainer, 2026-08-23; the 200 bones of docs/validation.md, "What a bone offers"). The Lab's own hint once said
+ * it spans only the desecrated ones. How likely each is: bone.test.ts.
  */
-describe('an unomened Desecration draws from the whole pool, normal mods included', () => {
+describe('a Desecration with no boss omen lands normal mods too', () => {
   const spaceFor = (p: typeof ARMOUR) => {
     const ids = [...p.rollable, p.des];
     const list: McTarget[] = ids.map((id) => {
@@ -512,7 +497,7 @@ describe('an unomened Desecration draws from the whole pool, normal mods include
   });
 });
 
-describe('which desecrations lean on the assumed weight', () => {
+describe('which desecrations take a boss omen', () => {
   const targets = (p: typeof WEAPON) =>
     [...p.rollable.map((modId) => ({ modId, minTierIndex: 0 })), { modId: p.des, minTierIndex: 0 }];
   const desecrations = (p: typeof WEAPON) =>
@@ -520,13 +505,13 @@ describe('which desecrations lean on the assumed weight', () => {
       .frontier.flatMap((plan) => plan.steps)
       .filter((s) => s.currency === 'desecrate') as { boss?: string }[];
 
-  it('armour plans desecrate WITHOUT an omen, so their odds inherit the assumption', () => {
+  it('armour plans desecrate WITHOUT a boss omen', () => {
     const steps = desecrations(ARMOUR);
     expect(steps.length).toBeGreaterThan(0);
     expect(steps.every((s) => s.boss === undefined)).toBe(true);
   });
 
-  it('weapon plans buy the boss omen, whose count-uniform odds do not', () => {
+  it('weapon plans buy the boss omen', () => {
     const steps = desecrations(WEAPON);
     expect(steps.length).toBeGreaterThan(0);
     expect(steps.some((s) => s.boss !== undefined)).toBe(true);

@@ -144,6 +144,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **Analytic first**: exact weight-pool math; Monte Carlo only to validate.
 - Strict TypeScript, no `any` in `packages/`. Probabilities are f64 in [0,1], formatted at the UI edge.
   Costs are exalt-equivalents, formatted only by `src/lib/currency.ts` (`pickUnit`: one unit per view).
+- **A bone with no boss omen deals a hand of three** (`bone.ts`): one side, one desecrated for certain where the side has any. Never one draw to a
+  power, and never one line for an Echoes reroll: it is per side.
 - **A step has one price.** Every planner prices through `stepCost` / `currencyKey` /
   `cheapestEssenceLevel` (`cost.ts`). Pricing a step two ways is how the D8 desecration bug survived.
 - **A price that moves over x10 between two refreshes waits for the next to agree** (`holdJumps`, `pendingJumps`).

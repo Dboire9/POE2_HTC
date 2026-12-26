@@ -232,7 +232,7 @@ describe('Craft along on a Desecration', () => {
     id: 'S', name: 'S', category: 'Wands',
     pools: {
       normal: { prefixes: ['NP1'], suffixes: [] },
-      desecrated: { prefixes: ['DP1'], suffixes: ['DS1'] },
+      desecrated: { prefixes: ['DP1', 'DP2'], suffixes: ['DS1'] },
       essence: { prefixes: [], suffixes: [] },
     },
   };
@@ -241,19 +241,26 @@ describe('Craft along on a Desecration', () => {
     mods: new Map([
       ['NP1', mk('NP1', 'prefix', 'Fp1', 'normal')],
       ['DP1', mk('DP1', 'prefix', 'FdP', 'desecrated')],
+      ['DP2', { ...mk('DP2', 'prefix', 'FdP2', 'desecrated'), tags: ['amanamu_mod'] }],
       ['DS1', mk('DS1', 'suffix', 'FdS', 'desecrated')],
     ]),
     bases: new Map([['S', base]]),
   };
-  const prices: Prices = { currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenofAbyssalEchoes: 0.1 } };
-  const res = markovFromItem(synthetic, prices,
-    { base, level: 100, rarity: 'rare', prefixes: [{ modId: 'NP1', tierName: 't1', fractured: true }], suffixes: [] },
-    [{ modId: 'NP1' }, { modId: 'DP1' }], { tolerance: 1e-12, keepRoutes: true });
-
-  it('lists what to keep best first, with the line to reroll below', () => {
+  /** The panel's words, with a boss omen that costs this. */
+  const panelAt = (boss: number): string => {
+    const prices: Prices = {
+      currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenofAbyssalEchoes: 0.1, OmenoftheBlackblooded: boss },
+    };
+    const res = markovFromItem(synthetic, prices,
+      { base, level: 100, rarity: 'rare', prefixes: [{ modId: 'NP1', tierName: 't1', fractured: true }], suffixes: [] },
+      [{ modId: 'NP1' }, { modId: 'DP1' }], { tolerance: 1e-12, keepRoutes: true });
     render(<CraftAlong engine={{ data: synthetic, prices }} markov={mapMarkov(synthetic, res)} tab="item" sig="bone" rates={undefined} plain="x" />);
     fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
-    const panel = screen.getByRole('region', { name: 'Craft along' }).textContent;
+    return screen.getByRole('region', { name: 'Craft along' }).textContent;
+  };
+
+  it('lists what to keep best first, with the line to reroll below', () => {
+    const panel = panelAt(0);
     expect(panel).toContain('Keep the first of these on offer, then pick it:');
     const keep = panel.indexOf('DP1 lands — finished');
     const line = panel.indexOf('All three below this line?');
@@ -261,6 +268,14 @@ describe('Craft along on a Desecration', () => {
     expect(keep).toBeGreaterThan(-1);
     expect(line).toBeGreaterThan(keep);
     expect(junk).toBeGreaterThan(line);
+  });
+
+  // With no boss omen the bone has settled its side: three suffixes thrown back come back as suffixes, never as DP1.
+  it('says to throw back three prefixes, where only those can come back better', () => {
+    const panel = panelAt(99);
+    expect(panel).toContain('Three prefixes, all below this line?');
+    expect(panel).not.toContain('Three suffixes');
+    expect(panel).not.toContain('All three below');
   });
 });
 

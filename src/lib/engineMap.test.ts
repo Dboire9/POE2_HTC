@@ -199,7 +199,7 @@ describe('mapRoute — a route from a starting item, for the graph', () => {
     expect(out.nodes[0]!.present[0]!.tier).toBeUndefined();
     expect(out.nodes[1]).toMatchObject({ isRestart: true, expectedCost: 13 });
     expect(out.nodes[0]!.isRestart).toBeUndefined();
-    // An unomened Desecration on THIS route leans on the assumed spawn weight, whatever the craft's did.
+    // A Desecration on THIS route leans on what a bone offers, whatever the craft's did.
     expect(out.assumedOdds).toBe(true);
     expect(out.restartCost).toBe(3);
     expect([out.routes, out.holdings, out.bareCost]).toEqual([undefined, undefined, undefined]);
@@ -236,6 +236,15 @@ describe('a plan that plays an Exalt with catalysts', () => {
     expect(mapMarkov(data, solved(exalt, { currency: 'desecrate' }))).toMatchObject({ assumedFrom: 'desecration', catalysed: true });
     const plain = mapMarkov(data, solved({ currency: 'exalt', strength: 'greater' }));
     expect([plain.assumedOdds, plain.assumedFrom, plain.catalysed]).toEqual([false, undefined, undefined]);
+  });
+
+  it('is marked for the moves the plan reaches, not for those of states it never does', () => {
+    const node = { key: 's', present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'rare', isStart: true, isGoal: false, depth: 0, visitRate: 1, expectedCost: 5 };
+    const reaching = (action: object): Parameters<typeof mapMarkov>[1] =>
+      ({ ...solved({ currency: 'desecrate' }, exalt), nodes: [{ ...node, action }] }) as unknown as Parameters<typeof mapMarkov>[1];
+    expect(mapMarkov(data, reaching({ currency: 'annul' })).assumedOdds).toBe(false);
+    // A boss omen's three offers are an assumption too.
+    expect(mapMarkov(data, reaching({ currency: 'desecrate', boss: 'liege' }))).toMatchObject({ assumedOdds: true, assumedFrom: 'desecration' });
   });
 
   it('counts the catalysts by name', () => {

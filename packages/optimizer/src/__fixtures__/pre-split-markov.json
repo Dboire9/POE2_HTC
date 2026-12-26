@@ -3,37 +3,37 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 8.90288891471947,
+  "expectedCost": 8.902859138855602,
   "routes": true,
-  "answer": "f5cb4bb4b66486972c80a5d632825d2972baa55d491c4abdfd7bfba22c7074e9",
-  "progress": "7547bc089985a2a265bf0bfb4fc8ad28897bd1376130e92de4c0cdbcdd899e91"
+  "answer": "edf76a32c6ec2178d1644db08f6af3e006cd3dbbcc3f4caf1285cdccc5b0c712",
+  "progress": "f1e94ca1ebf55be6e37a67676f6286c7d8e22ee2446190aeb50b1f00ad3cd1b8"
  },
  "identity: wands, white, paid base, tier target": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 1277.765634290758,
+  "expectedCost": 1318.0703239544066,
   "routes": true,
-  "answer": "fbfcd4b3b0aff1ca18a41f183e4dc5cb4c4835723698b3275a95eae1946f5e82",
-  "progress": "125c5d1187bf84f45264eb837ab7a90064016dfaca1e427c140770a7cd2bf36d"
+  "answer": "05a28a051785f1dc87270864a5327bc4734ea63f055858f057c9fc30a36a44d3",
+  "progress": "4dd002bf78de96edffd82e0e00879c19a1e8bf96879c46bf478b853600e64c51"
  },
  "identity: wands, held rare with junk": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 2742.7474799414285,
+  "expectedCost": 2859.01425524656,
   "routes": true,
-  "answer": "551758da2f65650547e7fb7818ad603cfbb2f94957bb113c2f24709512e31d88",
-  "progress": "06e27cb12b184e57543b46403915d2432088775d5f8073d560e8b71706fc69f2"
+  "answer": "6c134b12174b0ee82177835b7d146fefe9dfacd07552f78ee3fd536e26d02827",
+  "progress": "18ac1cd3073926365032376297e77c3a9fafd8a076adb1d06229be73b9989638"
  },
  "identity: wands, magic start": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3333.023582228799,
+  "expectedCost": 3782.196105915939,
   "routes": true,
-  "answer": "5d9090510eeec97cff303fac7bbed1d48e30e829c7cb3123f22adf2c14cbacf6",
-  "progress": "ee956069b0c70608a0b29b6888ffbfeca48c43466d8053a6a14bdcd5c2aefe43"
+  "answer": "9d1867bb6123ed4273096cd38f59cfad5ab04fe7f0776c7841ce4611c129ae9e",
+  "progress": "58b0f4ae7acb46aa44b902aac48638c2888614c49e6b964c43f32af0e6a90011"
  },
  "identity: rings, white, currencies excluded": {
   "feasible": true,
@@ -41,26 +41,26 @@
   "bound": "exact",
   "expectedCost": 9048.176218737652,
   "routes": true,
-  "answer": "a5e380dd1b2614fbb510cf30a599c33f65463004f4f0e94a02b5e4a39357da61",
+  "answer": "64eeaa52a0d0916db823001fcdfe356fed95d65bfcfac64987dafc60eeb5dbc6",
   "progress": "5cf49eb9996510e43a63c9f5b00d6d500d75cab283b86ff90f3f8c50787ba11e"
  },
  "identity: wands, held rare, desecrated target": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 142.6914106010142,
+  "expectedCost": 142.69141068762573,
   "routes": true,
-  "answer": "f69585feb0a68468b4969325c232b479c79568b923a7fc50de80ab1949004e75",
-  "progress": "538b1d222c057d74a8b6a4371ba2e73094cac469fd71d79b337dde6f31b960cc"
+  "answer": "ce3222a204264a67b045ae10f509b91ab484e8af95114ca1376354f2b9a377cb",
+  "progress": "650cdd7f80420dddf42b65bf1bfe6d3f823e7912f06f5cabdf20002b766ac2fa"
  },
  "identity: wands, white, regular essence": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 15.314558414221716,
+  "expectedCost": 15.314585595679503,
   "routes": true,
-  "answer": "416c30165e642b737cc50eae0394440d55961af201edc539569935a5dec6a0f3",
-  "progress": "7d8bba8e8172579d63e1dc5b9a5d372726c87793845311f3c224be41a400f618"
+  "answer": "42a6b14efaa73ef6ee5f465828dc059e156ed685534f057e76e70eff7f29abf2",
+  "progress": "f098933e64253befd2619a4e4a1e618e5780af45d0936c0498179a06eada6af6"
  },
  "identity: wands, held rare, perfect essence": {
   "feasible": true,
@@ -68,35 +68,35 @@
   "bound": "exact",
   "expectedCost": 90.73,
   "routes": true,
-  "answer": "f8850fbbd3f5fcb9fbf25007fcc402bf52114e864c7ce542588cfd89ee960d41",
-  "progress": "135e63833fa82b2660984783375f4a6aa60fdf63f652ae29e1ba3b560d7ae891"
+  "answer": "f0e0d5f3edaf729567f7d27d6638fd5bb3c6c90d869291d2087cc079db717a02",
+  "progress": "a03374fd0de0d2c4c3d5fda9e929380d5c6cd01828b0359a56587a76ff33293f"
  },
  "identity: boots, white, free suffix": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 31.7397799015733,
+  "expectedCost": 28.254122506072516,
   "routes": true,
-  "answer": "71ee2985c860fa5eea92e3adb923416a9868012638ef47b89b9dee68370f11fd",
-  "progress": "99ca74ba075fd44edaf2a943382ea71b645ef0ba304853c17a9fd5c4c8c33dd2"
+  "answer": "0b865a5f997bc50692d9066449223258da2e089507703da3617f0e468b1b402b",
+  "progress": "1b3a51a233e492961ec0e9c08d180cbb91b928f866a3fe9d974e95e2504f0a24"
  },
  "identity: wands, held rare, fractured target": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 431.56565698555795,
+  "expectedCost": 431.56565697506534,
   "routes": true,
-  "answer": "9f7c411d70b2c4fdec244b1efd73f02008d0abebfa2ab90f9d2e21c3cbdc59cd",
-  "progress": "a14d7839d6ef335a2c29a8cdb9522ac3bbaa2d660deb4b05e58707bc5b2aa4eb"
+  "answer": "9a6c1877af242a71601d2e39224e36b206595f16a7315c4cca72f65b5efced58",
+  "progress": "be3dc5032d64bca47bb930345f227a4b4bea2d7c959d27aa33a2ca3c197d8c56"
  },
  "identity: wands, white, cross-family alternatives": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 14.4491519428961,
+  "expectedCost": 14.556060568766041,
   "routes": true,
-  "answer": "e0df547a391dce63b152b3bc8dd91b6e6c90b2435dc09e84d691cd6dbf1f64a0",
-  "progress": "20caee9f2b94ffc60ef583a8727745c62b0f6ef8ab191e1146d3f60f81a8756e"
+  "answer": "9e3119d0ecd789e80f457ccfc25dffe97620b01ad3874f70cf94c26df29395d4",
+  "progress": "eee7b8ad3fbac9df8742143ba04f5bbcc9932ffc3da952757ca866221bea6a25"
  },
  "sibling: wands, white, paid base, +fire spell levels": {
   "feasible": true,
@@ -104,7 +104,7 @@
   "bound": "exact",
   "expectedCost": 1461.5115070938668,
   "routes": true,
-  "answer": "69c0b8fb11a23c1c4ab060691b4b5850f28b71f378ae254a192ac310404ffca5",
+  "answer": "fe26a0edec5543290dc80e01d6fcadc6c567acc03a1eafb2f743c35ae669e4f7",
   "progress": "29295a30759cb74cbb401880a1065d22d345ef697666d2383e11df12c2c3b763"
  },
  "sibling: wands, white, paid base, fire damage + a lonely suffix": {
@@ -113,34 +113,34 @@
   "bound": "exact",
   "expectedCost": 3126.681628473955,
   "routes": true,
-  "answer": "19c19d45cc72f288cc3c0126c203bdd64576f5a6c8789b0d8038026fb951f862",
+  "answer": "248f0b6198278966ceb9b59c5b6ada033df8e6f9ee59cb5d5c261a8d1c3a8473",
   "progress": "b31b0449b12f2b468ac8f3d4aa8aa350524cffb33c0745a41277b45a09aa218a"
  },
  "caster, policy, routes": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3715.747547573464,
+  "expectedCost": 3829.651761221887,
   "routes": true,
-  "answer": "6c0652121696e894a23ec6303e74e6287e1d9eb24c804974949aa410d4d20d7e",
-  "progress": "9917877bf4a8a1cac13b5486d397e70e1961ebab03a7fd7e4f7f0e7901796a05"
+  "answer": "9aedc4e5347348c0bdad7182bf7e0f1087c2dac5506f8873d9796abc9f62a068",
+  "progress": "d7bb33f2f05166d47eecb798db7e8b621c0b159d6fec893ae810e4e20c88ef22"
  },
  "two mods, value iteration, paid base": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 571.6957019634092,
+  "expectedCost": 577.8099256905575,
   "routes": true,
-  "answer": "6545a696ca62de766ad479701942c3862c3c00e032270af33750f69164794330",
-  "progress": "fce797ff199895a33d53e6fdeef266fe2812583c2bb51ea1ae8165226ddb414f"
+  "answer": "3c0b4e01f1e31189d58af5c565e06de03f4a7ed31e5634a0c604b5affe83099c",
+  "progress": "36f5a9826c9bc5c9cf6c8864764a5f65c81d2ad8c45b76b990b31143bee775fb"
  },
  "caster, ceiling (one round)": {
   "feasible": true,
   "reason": null,
   "bound": "upper",
-  "expectedCost": 125681.66945754344,
+  "expectedCost": 129115.4244184626,
   "routes": true,
-  "answer": "c5e1e4594d7b9266f7582059223faa0262e0f810dba3eb5d9cb27d22ad2bca8b",
+  "answer": "86763e82f2327dfbf9a6e11defd0688047096ac16de7fb02fb9937122657d8f6",
   "progress": "a18a19dc5ebe89f38476a79edcfedf1e4999231c458239853a57c555a5758c3d"
  },
  "held rare, floor (two sweeps)": {
@@ -149,62 +149,62 @@
   "bound": "lower",
   "expectedCost": 1.2021,
   "routes": false,
-  "answer": "620738403f9f7e3868509f1c902717719ea5ca0f93fd456ae1f8dbf8e250602c",
+  "answer": "ccc097366502bd7946ae55c3e6081b158fd0d81c977a47de6e3be7d4b9ff5619",
   "progress": "876b708075f52eb4c85307e7996981c136cba63416a50be5349d2d9d93a0b98c"
  },
  "held rare, exact": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 186729.25206418303,
+  "expectedCost": 192817.9065323513,
   "routes": true,
-  "answer": "3e7a1a88d656369a7fe97b6e2343368e0c6d99129dce5c567445b5ed95883a54",
+  "answer": "30e859326c0b68afb3dc6d3edd998b5bff0d2083d9b956e67d92a4ebde538f9a",
   "progress": "bc67442eca54346eb50c419dd387f19f5f3e97411b3fe86b3ba7e39695624ed8"
  },
  "caster, seeded from its own plan": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3715.747547573464,
+  "expectedCost": 3829.651761221887,
   "routes": true,
-  "answer": "6c0652121696e894a23ec6303e74e6287e1d9eb24c804974949aa410d4d20d7e",
+  "answer": "9aedc4e5347348c0bdad7182bf7e0f1087c2dac5506f8873d9796abc9f62a068",
   "progress": "5054d8bb0161e1a8adbde8f602fe51aaec3e5c10f610d429de6bfe562003fec8"
  },
  "caster, heuristic seed": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 3715.747547573464,
+  "expectedCost": 3829.651761221887,
   "routes": false,
-  "answer": "cf9e3a006253a3254f6d528f2f882a72ad7ba9cc5a7240967f2bbb4a2f843ab8",
-  "progress": "5054d8bb0161e1a8adbde8f602fe51aaec3e5c10f610d429de6bfe562003fec8"
+  "answer": "3587075116eee12fe1f506996f4ff0ae5a585c228d649087375d1885df56dc17",
+  "progress": "64361e2c37aa608ca5450b75d809a0d85ba75a88b345af34ea1a6f4a8f97c2f8"
  },
  "two mods, iterative evaluation": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 45.91205308000385,
+  "expectedCost": 45.91220303383323,
   "routes": false,
-  "answer": "8779dc2d8c7c7dd554007e20ade383a9700516a8c46e3731b747266fbe91fe01",
-  "progress": "bbcd1bc527e57a2a7a40d2520114eae6821b4c7b74123d04c2051deb706faa79"
+  "answer": "2c0ec7be6fdb5d47a86bba2b25f2aa617febbfaa756c7cab2352acec9440ab4d",
+  "progress": "b13ba4dcc0c0ac68931e564f138c634f5f66309e395bcb3de1bcacf40631fad5"
  },
  "two mods, fill on finish": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 49.912209342430764,
+  "expectedCost": 49.91223035833281,
   "routes": true,
-  "answer": "5b589b8a0e54cd41197bfe86d8beb96a0cb175485745c2021e01b43331c6bdfa",
-  "progress": "542e6b912cc2c4b2259ce00fd14246a8670fdb7ec040a80abe9771ea5fe6b77f"
+  "answer": "95afebee993fda0aaf3e084b4abec9ac3a6357cd19c5b84b667067f8747330f5",
+  "progress": "ef418251e168b50407ee9749363fdc5426317fc88ff1fb43abf59cf9e404fe8b"
  },
  "two mods, replayed": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 45.912209342440995,
+  "expectedCost": 45.912230358342306,
   "routes": true,
-  "answer": "b4a3700587d3a09e043b91916fe722e21987b1e7c91ba7c6f4317a6cb576b269",
-  "progress": "5eaeff0c9bd22a22b42716c2e4f067fe4668f0a1e83f6622188582514a8d6f46"
+  "answer": "ded08aeb9b601056881b7f9475856feb73cbd648eb8540b74f48f6cb833549ba",
+  "progress": "7f59acb3201b88849c1d34d9d8a17ecd42e09003d57eae6f110ec842dacb4a6c"
  },
  "already finished": {
   "feasible": true,

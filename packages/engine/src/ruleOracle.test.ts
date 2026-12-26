@@ -257,23 +257,20 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
     const desIds = [...des.prefixes, ...des.suffixes];
     if (base.category !== 'Tablets') {
       for (const only of [undefined, 'prefix', 'suffix'] as const) {
-        const d = R.draw(raw, item, { extra: des, ...(only ? { only } : {}) });
-        const probs: number[] = [];
+        const d = R.bone(raw, item, only);
         for (const id of [...desIds, ...some(normalIds, 8)]) {
           const step: PlanStep = { currency: 'desecrate', add: id, ...(only ? { constrainTo: only } : {}) };
-          check('bone', step, item.rarity === 'rare' && !anyCarved ? R.offered(d.get(id)?.p ?? 0) : 0);
+          check('bone', step, item.rarity === 'rare' && !anyCarved ? d.get(id) ?? 0 : 0);
         }
-        for (const id of [...desIds, ...normalIds]) probs.push(d.get(id)?.p ?? 0);
-        sumTo1('bone (oracle)', probs);
         // The replace: a full side (or a full item) loses one first.
         const from = only ? R.side(item, only) : all;
         const full = only ? !R.room(item, only) : !R.room(item, 'prefix') && !R.room(item, 'suffix');
         for (const p of all) {
-          const after = R.draw(raw, R.without(item, p.modId), { extra: des, ...(only ? { only } : {}) });
+          const after = R.bone(raw, R.without(item, p.modId), only);
           for (const id of some([...after.keys()], 3)) {
             const ok = item.rarity === 'rare' && !anyCarved && full && R.removable(from).includes(p);
             check('bone replace', { currency: 'desecrate', add: id, remove: p.modId, ...(only ? { constrainTo: only } : {}) },
-              ok ? R.offered(after.get(id)!.p) / R.removable(from).length : 0);
+              ok ? after.get(id)! / R.removable(from).length : 0);
           }
         }
         for (const boss of ['blackblooded', 'liege', 'sovereign'] as const) {

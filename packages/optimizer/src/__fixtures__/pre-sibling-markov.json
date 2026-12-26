@@ -1,35 +1,35 @@
 {
  "wands, white, free base, two targets": {
-  "expectedCost": 8.90288891471947,
+  "expectedCost": 8.902859138855602,
   "bound": "exact",
-  "bareCost": 8.90288891471947,
+  "bareCost": 8.902859138855602,
   "nodes": 10,
   "edges": 16,
-  "sha256": "fd0d66f43d04a9325ab4938d783400c47c685e09195dabbcee7c8bda2270e968"
+  "sha256": "c22976948a5320636a422acb53aab667f3801426863dac25aec092056ec467f2"
  },
  "wands, white, paid base, tier target": {
-  "expectedCost": 1277.765634290758,
+  "expectedCost": 1318.0703239544066,
   "bound": "exact",
-  "bareCost": 1277.765634290758,
-  "nodes": 41,
-  "edges": 91,
-  "sha256": "208428eef894fb69796bbf364528d8b19b05d6ce0747c6d49085b0a84a137a28"
+  "bareCost": 1318.0703239544066,
+  "nodes": 36,
+  "edges": 70,
+  "sha256": "38932a87726aa244be8e917672d6df596ea6621039fe05908538281076745237"
  },
  "wands, held rare with junk": {
-  "expectedCost": 2742.7474799414285,
+  "expectedCost": 2859.01425524656,
   "bound": "exact",
-  "bareCost": 2420.299007167315,
+  "bareCost": 2534.6351508363227,
   "nodes": 40,
   "edges": 151,
-  "sha256": "f71812019159379dda8ef18773361b18fe9fa56006133d63a084d1ca61be4961"
+  "sha256": "1d4a616f1f7d7121c1ebaac9f0e56242c8ddd60b5512bdb2acf5e945f58d7937"
  },
  "wands, magic start": {
-  "expectedCost": 3333.023582228799,
+  "expectedCost": 3782.196105915939,
   "bound": "exact",
-  "bareCost": 3312.5932072568803,
+  "bareCost": 3758.824254552548,
   "nodes": 46,
   "edges": 190,
-  "sha256": "d0ba211d8fe828a20c33a7917d26616756ff47dee48ec126176f4287a4a9b917"
+  "sha256": "0b9025cfc05550b8f2980c3424b2f5dc25840138e25f7ca896326cf5762183ef"
  },
  "rings, white, currencies excluded": {
   "expectedCost": 9048.176218737652,
@@ -40,51 +40,51 @@
   "sha256": "d0935851570a5f4fbd82e01ceeb6e146e4b0ba82468bba199b9c931df7639b4f"
  },
  "wands, held rare, desecrated target": {
-  "expectedCost": 142.6914106010142,
+  "expectedCost": 142.69141068762573,
   "bound": "exact",
-  "bareCost": 371.43474591858296,
+  "bareCost": 371.434746227941,
   "nodes": 6,
   "edges": 13,
-  "sha256": "7b0ae58cba2c38822f29ab2260f8391c6de431bfd64d594dd312e77180b933e9"
+  "sha256": "a92330dc3de101e4aa3d28decabeb4700ca683345a7283ad51fddef0f06fc35d"
  },
  "wands, white, regular essence": {
-  "expectedCost": 15.314558414221716,
+  "expectedCost": 15.314585595679503,
   "bound": "exact",
-  "bareCost": 15.314558414221716,
+  "bareCost": 15.314585595679503,
   "nodes": 6,
   "edges": 8,
-  "sha256": "41f1d23952a9b3f349832777573ed4acbca868cd3307fbae42593a8558109821"
+  "sha256": "14a219d2c1d63a91ded00a41a15c194dddd403aa06b42e54996c97692ed2b3b7"
  },
  "wands, held rare, perfect essence": {
   "expectedCost": 90.73,
   "bound": "exact",
-  "bareCost": 462.4984085678817,
+  "bareCost": 478.4516097996989,
   "nodes": 2,
   "edges": 1,
-  "sha256": "7020fbac1c39f68e0770d511b587cdc465a79951124e4defb4884759fdecd859"
+  "sha256": "76e227158bc39ee6e2d920182c496c6c7a9fd2cd973e3964d8f2b04ac3616f44"
  },
  "boots, white, free suffix": {
-  "expectedCost": 31.7397799015733,
+  "expectedCost": 28.254122506072516,
   "bound": "exact",
-  "bareCost": 31.7397799015733,
+  "bareCost": 28.254122506072516,
   "nodes": 14,
   "edges": 25,
-  "sha256": "163d0fcb928dfb13e4c2c22e502c393da3733a011a041806fe24edad087e8f0e"
+  "sha256": "42e1f636676386601d55960ba1ffb292f10c03f35024fcfe5e6be7756b88c222"
  },
  "wands, held rare, fractured target": {
-  "expectedCost": 431.56565698555795,
+  "expectedCost": 431.56565697506534,
   "bound": "exact",
-  "bareCost": 458.87363672801337,
+  "bareCost": 476.8461255123707,
   "nodes": 3,
   "edges": 6,
-  "sha256": "137654aca04d8fe3eeb7959c48bd4adeedbb794e29dd48b82ffa9010f99a259e"
+  "sha256": "fb01c10cebdbf3dc45f360afc6f10b01b925a6a833d868ce4b570b6cbc07feec"
  },
  "wands, white, cross-family alternatives": {
-  "expectedCost": 14.4491519428961,
+  "expectedCost": 14.556060568766041,
   "bound": "exact",
-  "bareCost": 14.4491519428961,
-  "nodes": 13,
-  "edges": 22,
-  "sha256": "f8ca61aab570057b83c09abb94b5d89f4655df830d8f7054b7574ace0d944917"
+  "bareCost": 14.556060568766041,
+  "nodes": 12,
+  "edges": 20,
+  "sha256": "dd58675147953bd9b3579b3f18c5aa0552c8b5d90669eff351429ffc00568245"
  }
 }

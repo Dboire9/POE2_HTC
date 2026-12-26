@@ -77,9 +77,10 @@ export interface PolicyNode {
   readonly actionCost?: number;
   /**
    * For a Desecration carrying an Omen of Abyssal Echoes: throw the offer back when even the best of its
-   * three costs more than this to finish from (`RouteTable.rerollAbove`). Absent everywhere else.
+   * three costs more than this to finish from (`RouteTable.rerollAbove`): one line for three prefixes, one for three
+   * suffixes. Absent everywhere else.
    */
-  readonly rerollAbove?: number;
+  readonly rerollAbove?: { readonly prefix?: number; readonly suffix?: number };
   /** The item's rarity here. Without it a 2-mod Magic item and a 2-mod Rare item render identically
    *  while behaving completely differently — one of them cannot take an Exalt at all. */
   readonly rarity: McRarity;
@@ -173,7 +174,8 @@ export interface RouteTable {
   /**
    * Where the policy plays a Desecration with an Omen of Abyssal Echoes, the value above which it throws
    * the offer back: reroll when the BEST of the three costs more than this to finish from, keep it
-   * otherwise. NaN where the move rerolls nothing — the realized odds already assume the player follows
+   * otherwise. State `i`'s line for three prefixes is at `2i`, for three suffixes at `2i + 1` (a bone settles the side
+   * before the reveal, so a reroll stays on it). Not a finite number where the move rerolls nothing — the realized odds already assume the player follows
    * this rule, so a player shown the odds needs the rule as well.
    */
   readonly rerollAbove: Float64Array;
@@ -337,7 +339,7 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
     const isRestart = endsAtRestart && i === t.restartIdx;
     const a = isGoal || isRestart ? -1 : t.act[i]!;
     const action = a >= 0 ? t.actions[a]! : undefined;
-    const reroll = t.rerollAbove[i]!;
+    const [prefix, suffix] = [t.rerollAbove[2 * i]!, t.rerollAbove[2 * i + 1]!];
     return {
       key,
       present: named(st.present & ~obstacleMask),
@@ -350,7 +352,9 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
       isStart, isGoal, ...(isRestart ? { isRestart: true as const } : {}),
       depth: depthOf(i), expectedCost: t.value[i] ?? Infinity,
       ...(action ? { action, actionCost: t.actCost[i]! } : {}),
-      ...(action && Number.isFinite(reroll) ? { rerollAbove: reroll } : {}),
+      ...(action && (Number.isFinite(prefix) || Number.isFinite(suffix)) ? { rerollAbove: {
+        ...(Number.isFinite(prefix) ? { prefix } : {}), ...(Number.isFinite(suffix) ? { suffix } : {}),
+      } } : {}),
     };
   };
 

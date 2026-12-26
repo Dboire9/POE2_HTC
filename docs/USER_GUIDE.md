@@ -288,7 +288,8 @@ average.
 
 - **A Desecration** offers three modifiers and you keep one, so it lists what to keep, best first. When the
   plan uses an **Omen of Abyssal Echoes**, a line marks where to reroll: if all three are below it, throw them
-  back once and keep the best of the new three.
+  back once and keep the best of the new three. The new three are on the same side, so prefixes and suffixes can
+  each have their own line.
 - **Start over** means the plan bins the item: finishing it would cost more than a new base.
 - **Undo** takes back a mis-click; **Start again** goes back to the start. Your place is kept in this browser.
 - **Lost your place?** Copy the item in game (Ctrl+C), paste it in the panel, press **This is my item now**.
@@ -604,16 +605,16 @@ levels under *Currency I don't have* and the planner leaves them out. An item ne
 modifier and the Essence's: one modifier per family.
 
 **About the Desecration rows.** A bone **offers three modifiers and you keep one**, so the number
-shown is the chance one of the three is what you asked for — roughly three times the chance of a
-single draw, and the same number the planner uses. A plain bone draws from the normal **and**
-desecrated pools together, so it can land an ordinary modifier too. The row is priced by the bone your item
+shown is the chance one of the three is what you asked for, the same number the planner uses. The three are all
+prefixes or all suffixes. Where that side has desecrated modifiers, one of the three is one for certain, and each
+of the other two is one 8% of the time; the rest are ordinary modifiers. The row is priced by the bone your item
 actually consumes (jawbone for a weapon or quiver, rib for armour, collarbone for jewellery and belts).
 
 An **Ancient bone** reads *"Minimum Modifier Level: 40"*: its three offers skip every ordinary tier
 below modifier level 40 (a modifier with none that high is offered at its best tier), which is better odds for a high tier at a much dearer bone. The **Omen of
 Abyssal Echoes** lets you throw all three offers back once for a fresh three, which can repeat the first.
 Wanting one modifier, you do that exactly when none of the three is it, so its row shows the chance the modifier
-turns up in either set — six draws. The omen is spent only when you reroll, so the row's price is the
+turns up in either set. The fresh three are on the same side as the first. The omen is spent only when you reroll, so the row's price is the
 bone plus the omen times the chance you'll need it.
 
 **A bone on a full side replaces a modifier.** With an *Omen of Sinistral Necromancy* (prefixes) or *Dextral
@@ -862,11 +863,10 @@ not be estimated, the chip reads **cost not meaningful** and its ⓘ says **"The
 the cost of this craft is not meaningful yet"**: that cost should not be believed. The notes disappear by themselves
 when the data is refreshed with weights poe2db has published.
 
-**One probability is not exact, and the app flags it.** A Desecration used **without** a boss omen draws
-by weight from the combined normal and desecrated pool, and no data source publishes weights for
-desecrated modifiers. The shipped value is measured in game (40 bone offerings on one base) rather than
-guessed, but one base can't rule out per-category variation. Plans that use an unomened Desecration carry
-a warning; a boss-omened one is count-uniform, ignores weights entirely, and stays exact.
+**What a Desecration offers is counted, not published, and the app flags it.** The 8% was read in the game's
+files by a player on a data-mining channel. **Krakenbul**, of the Prohibited Library Discord, then used 200 bones on a bow: 170 offered one desecrated modifier,
+30 offered two, and none offered zero or three. Two things nobody has confirmed: that a bone lands on either side equally
+often, and that with a boss omen all three offers are that boss's. Every plan that uses a Desecration says so.
 
 ### Videos that helped
 
@@ -1175,8 +1175,8 @@ it. A browser that sends the Global Privacy Control signal is not counted unless
 
 **Which patch does it model?** Path of Exile 2 1.0.1 (Conquerors of Wraeclast). Some of its odds are estimates for now — see [Where the numbers come from](#where-the-numbers-come-from).
 
-**Are the probabilities accurate?** They are exact, with one flagged exception (unomened Desecration —
-see [Where the numbers come from](#where-the-numbers-come-from)). They're cross-checked against Craft of
+**Are the probabilities accurate?** They are exact where the odds are published. What a Desecration offers is estimated, and flagged (see
+[Where the numbers come from](#where-the-numbers-come-from)). They're cross-checked against Craft of
 Exile and a Monte-Carlo simulator.
 
 **Are the costs accurate?** They're as accurate as the price sheet, whose date is in the price tag's ⓘ. Currency and omens are live poe.ninja data; desecration and essence prices are estimates. Compare

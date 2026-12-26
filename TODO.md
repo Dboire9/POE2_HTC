@@ -6,7 +6,7 @@ Last reviewed: 2026-09-01 — sections 7–17 are that review; see the note abov
 
 ---
 
-## 1. ~~Pin down the desecrated spawn weight~~ — DONE 2026-08-24
+## 1. ~~Pin down the desecrated spawn weight~~ — DONE 2026-08-24, SUPERSEDED 2026-12-26 (item 43)
 
 **Measured in game.** 40 bones on an empty Rare `Helmets_dex_int`. A bone offers three modifiers, so
 120 were shown, **22 of them carved** — 18.3% per draw. `scripts/desecrate-weight.mts` inverts that to
@@ -1125,7 +1125,7 @@ worth of the first fusion should decide whether that is bought.
 two-draw probability is "the same recursion `alchemyProbability` already does" was right, and the
 factoring it proposed is what shipped.
 
-## 15. Crowdsource the desecrated spawn weight — TIER 3, NOT A CODE ITEM
+## 15. Crowdsource the desecrated spawn weight — CLOSED 2026-12-26: there is no such weight (item 43)
 
 **What is wrong.** `DESECRATED_ASSUMED_WEIGHT = 2500` (`tools/refresh/apply_pools.mjs:61`) is called,
 in this file and in `docs/validation.md`, "the single largest unverified number in the app". It was
@@ -2028,47 +2028,18 @@ modifiers with the catalyst's tag likelier (its own text). A player's video buil
 - **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
   of 10%; at ×7.4 (40% quality) 45%.
 
-## 43. How many of a bone's three choices are desecrated-only — OPEN, needs a count in game (put off by the maintainer 2026-12-24)
+## 43. What a bone offers — BUILT 2026-12-26; three points OPEN
 
-Our bone draws its three choices independently from one mixed pool, with an assumed weight of 2,500 per desecrated modifier (item 15, D4 in
-`docs/validation.md`). A message from a data-mining channel says otherwise: **one choice is always desecrated-only, and each of the other two is
-with an 8% chance**, so 84.64 / 14.72 / 0.64% for one, two or three. Nothing is changed yet.
+Rebuilt on the 8% a player read in the game's files and Krakenbul (Prohibited Library Discord) counted over 200 bones: one side; one desecrated modifier for certain where the side has
+any; 8% for each of the other two (`bone.ts`, docs/validation.md "What a bone offers"). Left, each needing counts from the game
+(`scripts/bone-count.mts` reads them):
 
-- **For it:** Craft of Exile's code works the same way (`desecrationModSpawnRate = [0.8, 0.15, 0.05]`: it picks that many desecrated modifiers
-  first, then fills up from the normal pool). The public layout of the game files has the table (`AbyssBenchTicketTypes`, with an unnamed decimal
-  column). The 0.08 itself was not seen.
-- **Against it:** the sample our weight rests on, 22 desecrated modifiers in 40 bones (2026-08-24). The rule needs at least 40. The game
-  may have changed since, those helmets may have been below item level 65 (not recorded), or one of the two is wrong.
-- **What would move** (item level 82, empty Rare): the odds of being offered one given desecrated modifier go from 5.2 to 11.6% on
-  `Helmets_dex_int`, 5.1 to 7.7% on Wands, 3.0 to 3.7% on Amulets. A normal modifier of weight 1,000 gets 11 to 26% less likely. On that helmet
-  we show no desecrated-only choice in 56% of reveals, where the rule has none.
-- **Two more differences in Craft of Exile's code, neither checked in game:**
-  - A boss omen guarantees only the FIRST choice; we draw all three from that boss. With five modifiers to land, about 20% instead of 49%, so our
-    boss-omen crafts may read too cheap.
-  - The three choices are all prefixes or all suffixes, the side being settled when the bone is used; we mix both sides.
-
-**Read off videos (2026-12-25).** Three episodes of a crafting series (`UHE3bImgax0`, `PGc2pmDroDg`, `rEzKF1S1s4U`, on YouTube) show many bones being
-revealed. Three screenshots so far:
-
-| Item | The three choices | Side | Desecrated-only |
-|---|---|---|---|
-| Boots (armour) | +128 Life; 73% Armour; 29% Armour and +58 Stun Threshold | all prefixes | 0 |
-| Boots (armour) | +118 Life; +88 Mana; 95% Armour | all prefixes | 0 |
-| Dagger | 77 to 112 Fire; 35% Physical and +86 Accuracy; Shades' Life | all prefixes | 1 |
-
-- **"One choice is always desecrated-only" is not true as written:** two reveals have none. Our data has no desecrated-only prefix on boots, so
-  "always one, where the side has any" is still possible.
-- **All three show one side only, which proves nothing.** The boots and the dagger, seen whole on later screenshots, already had three suffixes, so only a
-  prefix could land. **Needed: a reveal where the item, just before the bone, has a free prefix and a free suffix** (one mixing the sides disproves "one
-  side"), and reveals on a side that has desecrated-only modifiers, such as the amulet ones in the last episode (one with none disproves "always one").
-
-**How to settle it:** about ten plain bones (no boss omen) on Rare items of item level 65 or more. For each, note how many of the three are
-desecrated-only, and whether all three are on one side. One reveal with none disproves the rule; ten with at least one each has about a 1 in 3,600
-chance in our model on that helmet. Then a few with a boss omen, counting that boss's modifiers. Any player can do the count. The 0.08 column for
-every bone would also help.
-
-**If it holds:** the model changes, not only a weight: the three choices stop being independent, so `keepWeights` (`markovOffer.ts`), `desecrationOffered`,
-the replay and `ruleOracleRules.ts` all change, and `DESECRATED_ASSUMED_WEIGHT` goes.
+- **A boss omen.** We take all three offers as that boss's. Craft of Exile's code guarantees only the first: with five modifiers to land, about 20%
+  instead of 49%, so our boss-omen crafts may read too cheap. About ten bones with a boss omen on a weapon, ring or amulet settle it: note how many
+  of the three are that boss's. Every plan that uses one says "estimated".
+- **The side.** Taken as even when both are open. Needed: bones on items with a free prefix and a free suffix, noting which side came up.
+- **Every kind of bone.** The 200 were on a bow. 40 bones on a helmet fit (22 seen, 23 expected). Not counted: ribs and collarbones where the
+  side has desecrated modifiers.
 
 ## 44. The Fracturing Orb — in the true cost since 2026-12-25; the rest OPEN
 

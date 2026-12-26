@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { ChaosOmen, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './index.ts';
 import {
   annulProbability, chaosProbability, chaosRemovalProbability, desecrationBossProbability,
-  desecrationProbability, exaltProbability, lowestLevelMods, perfectEssenceProbability,
+  boneOffers, exaltProbability, lowestLevelMods, perfectEssenceProbability,
 } from './index.ts';
 
 // SPEC Phase-1 omen sub-step, step 2: "Port each omen as a pool/outcome transformation with its own
@@ -99,16 +99,16 @@ describe('omens — one hand-computed unit test per omen (SPEC Phase-1 sub-step)
     expect(perfectEssenceProbability(data, item, 'suffix', 'NP1', { omen: 'dextral' })).toBe(0);
   });
 
-  // 9 — Dextral Necromancy: default desecration confined to suffixes → weight / combined-suffix-total
-  it('OmenofDextralNecromancy → DSu1 = 10/100', () => {
-    expect(desecrationProbability(data, empty(), 'DSu1', { constrainTo: 'suffix' })).toBeCloseTo(10 / 100, 12);
-    expect(desecrationProbability(data, empty(), 'DPk1', { constrainTo: 'suffix' })).toBe(0);
+  // 9 — Dextral Necromancy: default desecration confined to suffixes. Three desecrated ones there (DSu1-3): (0.92² + 2·2·0.92·0.08 + 3·0.08²)/3
+  it('OmenofDextralNecromancy → DSu1 = 1.16/3', () => {
+    expect(boneOffers(data, empty(), 'DSu1', { constrainTo: 'suffix' })).toBeCloseTo(1.16 / 3, 12);
+    expect(boneOffers(data, empty(), 'DPk1', { constrainTo: 'suffix' })).toBe(0);
   });
 
-  // 10 — Sinistral Necromancy: default desecration confined to prefixes → weight / combined-prefix-total
-  it('OmenofSinistralNecromancy → DPk1 = 10/100', () => {
-    expect(desecrationProbability(data, empty(), 'DPk1', { constrainTo: 'prefix' })).toBeCloseTo(10 / 100, 12);
-    expect(desecrationProbability(data, empty(), 'DSu1', { constrainTo: 'prefix' })).toBe(0);
+  // 10 — Sinistral Necromancy: default desecration confined to prefixes, where there are three too (DPk1, DPk2, DPa1)
+  it('OmenofSinistralNecromancy → DPk1 = 1.16/3', () => {
+    expect(boneOffers(data, empty(), 'DPk1', { constrainTo: 'prefix' })).toBeCloseTo(1.16 / 3, 12);
+    expect(boneOffers(data, empty(), 'DSu1', { constrainTo: 'prefix' })).toBe(0);
   });
 
   // 11 — Blackblooded (Kurgal): 1 / (kurgal desecrated mods of the slot) = 1/2 (DPk1,DPk2)
@@ -135,6 +135,7 @@ interface OmenEntry { id: string; impl: { fn: string; option?: unknown } | null;
 interface OmensFile { count: number; omens: OmenEntry[]; }
 const catalog = JSON.parse(readFileSync('data/patches/0.5/omens.json', 'utf8')) as OmensFile;
 const ENGINE_FNS = new Set([
+  // The frozen catalogue still names the bone's old one-draw function; `boneOffers` (bone.ts) took its place.
   'exaltProbability', 'annulProbability', 'perfectEssenceProbability',
   'desecrationProbability', 'desecrationBossProbability',
 ]);

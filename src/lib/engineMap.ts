@@ -376,18 +376,15 @@ export function mapFrontier(
     }),
     };
   });
-  // Does anything here depend on the ASSUMED desecrated spawn weight? Only an UNOMENED Desecration
-  // does: it draws by weight from the combined normal ∪ desecrated pool, and that weight is a
-  // judgement call (see the note in tools/refresh/apply_pools.mjs). A boss-omened Desecration is
-  // count-uniform and ignores weights entirely, so it stays exact. Computed here from the actual
-  // steps rather than "did the target mention a desecrated mod", so the caveat appears exactly when
-  // the numbers it qualifies are on screen.
+  // Does anything here depend on what a bone offers? No source publishes it: bone.ts's rules are players'
+  // counts, and a boss omen's three offers an assumption. Computed here from the actual steps rather than
+  // "did the target mention a desecrated mod", so the caveat appears exactly when the numbers it
+  // qualifies are on screen.
   // A socketed POOL rune makes the whole solve lean on an assumption, which is why it arrives as a
   // flag rather than being looked for in the steps: its modifiers carry a weight nobody published, and
   // weight sits in the DENOMINATOR of every weighted draw — so once one is in, every random add is
   // affected, not only the steps that land one of its modifiers. See `usesAssumedPool` (runes.ts).
-  const desecrateAssumed = res.frontier.some((plan) =>
-    plan.steps.some((step) => step.currency === 'desecrate' && step.boss === undefined));
+  const desecrateAssumed = res.frontier.some((plan) => plan.steps.some((step) => step.currency === 'desecrate'));
   const assumedOdds = poolAssumed || desecrateAssumed;
   const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed);
   return {
@@ -675,9 +672,9 @@ const mapEdge = (data: PatchData, e: PolicyEdge): EnginePolicyEdge =>
     ...(e.finishes ? { finishes: e.finishes } : {}),
   });
 
-/** Same rule as the frontier's: only an unomened Desecration leans on the assumed spawn weight. */
+/** What a bone offers is not published: its rules are players' counts (bone.ts), a boss omen's an assumption. */
 const leansOnAssumedOdds = (actions: Iterable<McAction>): boolean =>
-  [...actions].some((a) => a.currency === 'desecrate' && a.boss === undefined);
+  [...actions].some((a) => a.currency === 'desecrate');
 
 /** Which assumption a result rests on, for the note that has to name it. Both can apply at once. */
 const assumedFromOf = (pool: boolean, desecrate: boolean): Exclude<AssumedFrom, 'catalyst'> | undefined =>
@@ -722,8 +719,12 @@ export function mapMarkov(
       return side ? `${l} (${side})` : l;
     });
   };
-  const desecrateAssumed = leansOnAssumedOdds(res.policy.values());
-  const catalysed = playsCatalyst(res.policy.values());
+  // The moves on the plan's own way, not the whole policy: a state it never reaches may hold any move, and "this plan
+  // uses a Desecration" would then be said of one that uses none.
+  const reached = res.nodes.flatMap((nd) => (nd.action ? [nd.action] : []));
+  const moves = reached.length > 0 ? reached : [...res.policy.values()];
+  const desecrateAssumed = leansOnAssumedOdds(moves);
+  const catalysed = playsCatalyst(moves);
   const after = outcomeOfEach(res.nodes, res.edges);
   const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed) ?? (catalysed ? 'catalyst' : undefined);
   return {
@@ -801,10 +802,14 @@ export function mapRoute(
   const after = outcomeOfEach(route.nodes, route.edges);
   const moves = route.nodes.flatMap((nd) => (nd.action ? [nd.action] : []));
   const catalysed = playsCatalyst(moves);
+  const pool = from.assumedFrom === 'rune-pool' || from.assumedFrom === 'both';
+  const desecrates = leansOnAssumedOdds(moves);
+  const assumedFrom = assumedFromOf(pool, desecrates) ?? (catalysed ? 'catalyst' : undefined);
   return {
     applicable: from.applicable, feasible: from.feasible, converged: from.converged, bound: from.bound,
     expectedCost: route.nodes[0]!.expectedCost,
-    assumedOdds: leansOnAssumedOdds(moves) || catalysed,
+    assumedOdds: assumedFrom !== undefined,
+    ...(assumedFrom ? { assumedFrom } : {}),
     ...(catalysed ? { catalysed: true as const } : {}),
     /**
      * Labelled from the craft's OWN graph rather than from a target list this function was never given.

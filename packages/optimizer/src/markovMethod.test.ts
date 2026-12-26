@@ -494,34 +494,27 @@ describe('a Desecration where the solve plays every one with an Omen of Abyssal 
   const bone = actionCostOf(craft.problem.prices, { currency: 'desecrate' });
 
   /**
-   * The keep rule worked by hand from the offer's draw odds (markovOffer.ts states it): of `offer` draws
-   * the one cheapest to finish from by V is kept, P(keep k) = T_k^m − T_(k+1)^m over outcomes sorted by
-   * V, T the tail sums; τ = Σ P(keep k)·V_k. With a reroll at price c the first offer goes back when even
-   * its best costs more than c + τ — with chance q^m, q the odds of a draw above that bar — and the fresh
-   * offer is kept as above. Returns the chance of keeping each destination and of a throw.
+   * The keep rule worked by hand from the bone's hands (markovBone.ts): of the three the one cheapest to finish from by V
+   * is kept, tied ones each a share. With a reroll at price c a hand goes back when even its best costs more than c plus
+   * what a fresh hand of the SAME side is worth, and the fresh one is kept as above. Returns the chance of keeping each
+   * destination and of a throw.
    */
-  function byHand(i: number, ca: CompiledAction, c?: number): { keep: Map<number, number>; thrown: number } {
-    const outs = Array.from(ca.to, (t, j) => ({ t, p: ca.prob[j]! }));
-    if (ca.selfProb > 0) outs.push({ t: i, p: ca.selfProb });
-    outs.sort((a, b) => V[a.t]! - V[b.t]!);
-    const m = ca.offer;
-    const tail = outs.map((_, k) => outs.slice(k).reduce((sum, o) => sum + o.p, 0));
-    const plain = outs.map((_, k) => tail[k]! ** m - (tail[k + 1] ?? 0) ** m);
-    // Outcomes tied on V: the first of them drawn is kept, so their tie's share splits by draw odds.
-    for (let k = 0; k < outs.length;) {
-      let e = k + 1;
-      while (e < outs.length && V[outs[e]!.t] === V[outs[k]!.t]) e++;
-      const share = plain.slice(k, e).reduce((s, x) => s + x, 0);
-      const drawn = outs.slice(k, e).reduce((s, o) => s + o.p, 0);
-      for (let q = k; q < e; q++) plain[q] = share * (outs[q]!.p / drawn);
-      k = e;
-    }
-    const tau = outs.reduce((sum, o, k) => sum + plain[k]! * V[o.t]!, 0);
-    const bar = c === undefined ? Infinity : c + tau;
-    const above = outs.reduce((sum, o) => sum + (V[o.t]! > bar ? o.p : 0), 0);
-    const thrown = c === undefined ? 0 : above ** m;
+  function byHand(ca: CompiledAction, c?: number): { keep: Map<number, number>; thrown: number } {
+    const { cards, p, sides } = ca.hands!;
     const keep = new Map<number, number>();
-    outs.forEach((o, k) => keep.set(o.t, (keep.get(o.t) ?? 0) + (V[o.t]! <= bar ? plain[k]! : 0) + thrown * plain[k]!));
+    const add = (t: number, q: number): void => { keep.set(t, (keep.get(t) ?? 0) + q); };
+    let thrown = 0;
+    for (const { from, to, chance } of sides) {
+      const hands = Array.from({ length: to - from }, (_, k) => {
+        const at = [0, 1, 2].map((x) => ca.to[cards[3 * (from + k) + x]!]!);
+        const v = Math.min(...at.map((t) => V[t]!));
+        return { q: p[from + k]!, v, best: at.filter((t) => V[t]! === v) };
+      });
+      const bar = c === undefined ? Infinity : c + hands.reduce((sum, h) => sum + h.q * h.v, 0) / chance;
+      const back = hands.reduce((sum, h) => sum + (h.v > bar ? h.q : 0), 0);
+      thrown += back;
+      for (const h of hands) for (const t of h.best) add(t, ((h.v > bar ? 0 : h.q) + (back / chance) * h.q) / h.best.length);
+    }
     return { keep, thrown };
   }
   /** What the method's table keeps at state `i`: its realized odds, by destination. */
@@ -554,8 +547,9 @@ describe('a Desecration where the solve plays every one with an Omen of Abyssal 
       expect(offered.every((x) => x.def.action.currency === 'desecrate' && x.def.action.echoes === true)).toBe(true);
       expect(ca.offer).toBe(3);
       expect(plain.table.actCost[i]).toBe(bone);
-      expect(plain.table.rerollAbove[i]).toBeNaN();
-      sameOdds(keptAt(plain, i), byHand(i, ca).keep);
+      expect(plain.table.rerollAbove[2 * i]).toBeNaN();
+      expect(plain.table.rerollAbove[2 * i + 1]).toBeNaN();
+      sameOdds(keptAt(plain, i), byHand(ca).keep);
     }
     expect(plain.keepsOffers).toBe(true);
   });
@@ -566,11 +560,11 @@ describe('a Desecration where the solve plays every one with an Omen of Abyssal 
     expect(at.length).toBeGreaterThan(0);
     let rerolls = 0;
     for (const { i, ca } of at) {
-      const hand = byHand(i, ca, ECHOES_PRICE);
+      const hand = byHand(ca, ECHOES_PRICE);
       // One play: the bone, and the omen times the chance it is used.
       expect(echoes.table.actCost[i]).toBeCloseTo(bone + hand.thrown * ECHOES_PRICE, 12);
       sameOdds(keptAt(echoes, i), hand.keep);
-      if (hand.thrown > 0) { rerolls++; expect(Number.isFinite(echoes.table.rerollAbove[i])).toBe(true); }
+      if (hand.thrown > 0) { rerolls++; expect([0, 1].some((x) => Number.isFinite(echoes.table.rerollAbove[2 * i + x]))).toBe(true); }
     }
     // Somewhere it goes the omen is worth using, so the reroll is really exercised.
     expect(rerolls).toBeGreaterThan(0);

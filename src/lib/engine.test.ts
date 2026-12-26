@@ -4,7 +4,9 @@ import {
   currencyActions, alternatives, alternativesForItem, type CurrencyAction,
   type EngineMod, type ExistingItem, type ItemModInput,
 } from './engine.ts';
-import { ANCIENT_BONE_FLOOR, desecrationProbability } from '../../packages/engine/src/probability.ts';
+import { boneOffers } from '../../packages/engine/src/bone.ts';
+import { stepProbability } from '../../packages/engine/src/plan.ts';
+import { ANCIENT_BONE_FLOOR } from '../../packages/engine/src/probability.ts';
 import { buildItemState } from './engineMap.ts';
 import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../../packages/optimizer/src/loadPrices.ts';
@@ -240,15 +242,15 @@ describe('engine facade — the Quick check’s Desecration rows', () => {
   });
   const des = (acts: readonly CurrencyAction[]) => acts.filter((a) => a.currency === 'desecrate');
 
-  it('quotes the THREE-mod offer, not the single draw', () => {
+  it('quotes the THREE-mod offer, as a route does', () => {
     const item = rare([MANA]);
     const [bone] = des(currencyActions(eng, item, { addModId: 'Wands/INTELLIGENCE' }));
-    const draw = desecrationProbability(eng.data, buildItemState(eng.data, item), 'Wands/INTELLIGENCE');
-    expect(draw).toBeGreaterThan(0);
-    // A bone OFFERS three modifiers and you keep one. Quoting `draw` would understate the row by ~3x
-    // and — worse — disagree with every route that spends the same bone.
-    expect(bone!.prob).toBeCloseTo(1 - (1 - draw) ** 3, 12);
-    expect(bone!.prob).toBeGreaterThan(draw);
+    // A bone OFFERS three modifiers and you keep one. One draw's odds would understate the row and — worse —
+    // disagree with every route that spends the same bone.
+    const offered = boneOffers(eng.data, buildItemState(eng.data, item), 'Wands/INTELLIGENCE');
+    expect(offered).toBeGreaterThan(0);
+    expect(bone!.prob).toBe(offered);
+    expect(bone!.prob).toBe(stepProbability(eng.data, buildItemState(eng.data, item), { currency: 'desecrate', add: 'Wands/INTELLIGENCE' }));
   });
 
   it('a carved mod is addable by a bone and by nothing else on this panel', () => {
@@ -333,22 +335,22 @@ describe('engine facade — the Quick check prices what the routes charge', () =
     // bone's or an old league's price.
     if (shipped.prices.bones?.['jawbone_ancient'] === undefined) { expect(found).toBeUndefined(); return; }
     const ancient = found!;
-    const draw = desecrationProbability(shipped.data, buildItemState(shipped.data, wand), 'Wands/Intelligence',
-      { floor: ANCIENT_BONE_FLOOR });
-    expect(ancient.prob).toBeCloseTo(1 - (1 - draw) ** 3, 12);
+    expect(ancient.prob).toBeCloseTo(
+      boneOffers(shipped.data, buildItemState(shipped.data, wand), 'Wands/Intelligence', { floor: ANCIENT_BONE_FLOOR }), 12);
     expect(ancient.cost).toBeCloseTo(shipped.prices.bones['jawbone_ancient'], 9);
   });
 
-  it('offers each bone again with an Omen of Abyssal Echoes: six draws, the omen spent only on a miss', () => {
+  it('offers each bone again with an Omen of Abyssal Echoes: a second offer on the same side, the omen spent only on a miss there', () => {
     const acts = currencyActions(shipped, wand, { addModId: 'Wands/Intelligence' });
     const plain = acts.find((a) => a.label === 'Desecration')!;
     const echoed = acts.find((a) => a.label === 'Desecration + Omen of Abyssal Echoes')!;
-    const draw = desecrationProbability(shipped.data, buildItemState(shipped.data, wand), 'Wands/Intelligence');
-    // Wanting one mod you reroll exactly when none of the three is it, so it is kept if it shows in
-    // either set of three.
-    expect(echoed.prob).toBeCloseTo(1 - (1 - draw) ** 6, 12);
-    // The omen is spent only when the first three miss, so the row carries its average spend.
-    expect(echoed.cost).toBeCloseTo(plain.cost! + shipped.prices.omens['OmenofAbyssalEchoes']! * (1 - draw) ** 3, 9);
+    const once = boneOffers(shipped.data, buildItemState(shipped.data, wand), 'Wands/Intelligence', { constrainTo: 'suffix' });
+    // Both sides have room, so half the bones offer three prefixes, and a reroll offers three more: not worth it.
+    // Three suffixes without it are thrown back once.
+    expect(plain.prob).toBeCloseTo(once / 2, 12);
+    expect(echoed.prob).toBeCloseTo((1 - (1 - once) ** 2) / 2, 12);
+    // The omen is spent only then, so the row carries its average spend.
+    expect(echoed.cost).toBeCloseTo(plain.cost! + (shipped.prices.omens['OmenofAbyssalEchoes']! * (1 - once)) / 2, 9);
   });
 });
 

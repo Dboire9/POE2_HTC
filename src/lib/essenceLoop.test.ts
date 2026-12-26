@@ -93,9 +93,9 @@ describe('the essence-cycle loop, in words', () => {
   it('says the omened bone replaces, and what its miss leaves', () => {
     const { node, said } = step(alloyed);
     expect(node.action).toBe('Desecrate (Sinistral) · replaces a prefix');
+    // SP below its tier is never what is kept: one of the three offers is always a desecrated one, which is worth more here.
     expect(said).toEqual([
       'A desecrated prefix you did not ask for lands',
-      'SP lands below the tier you asked · a prefix you did not want is removed',
       'SP lands — finished',
     ]);
   });

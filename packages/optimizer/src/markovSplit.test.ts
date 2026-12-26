@@ -38,6 +38,9 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // Re-recorded 2026-12-25, the progress events alone: the bar's phases changed ("Building the biggest crafts"). The answer and the
 // events have a hash each since, and the answers recorded on the code before that change are these, to the byte.
 //
+// Re-recorded 2026-12-26: a bone deals its three offers by the game's rule (bone.ts), which moves every craft that may use one,
+// and a move's reroll line is one per side. With Desecration ruled out, 13 crafts of this list came back byte-identical.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 

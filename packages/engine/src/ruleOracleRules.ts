@@ -127,8 +127,49 @@ export function bossCandidates(raw: Raw, it: Item, boss: keyof typeof BOSS, only
   });
 }
 
-/** The chance a bone's three offers include `id`. */
+/** The chance a boss-omened bone's three offers include `id`, each a draw of its own. */
 export const offered = (p: number): number => 1 - (1 - p) ** 3;
+
+/**
+ * The chance each modifier is among the three a bone with no boss omen offers (maintainer, 2026-12-26). One side, evenly
+ * among those with something to offer; there one desecrated modifier for certain, and at each of the other two draws one
+ * 8% of the time; otherwise an ordinary one by weight; never the same twice. Played draw by draw.
+ */
+export function bone(raw: Raw, it: Item, only?: 'prefix' | 'suffix'): Map<string, number> {
+  const occ = occupied(raw, held(it));
+  const sides = (['prefix', 'suffix'] as const).filter((s) => (!only || only === s) && room(it, s)).map((s) => {
+    const at = s === 'prefix' ? 'prefixes' : 'suffixes';
+    const free = (ids: string[]): RMod[] => ids.map((id) => raw.mods.get(id)!).filter((m) => !fams(m).some((f) => occ.has(f)));
+    return {
+      des: free(it.base.pools.desecrated[at]).filter((m) => it.level >= 65 && weight(m, 0, it.level) > 0).map((m) => m.id),
+      ord: free(it.normal[at]).map((m) => ({ id: m.id, w: weight(m, 0, it.level) })).filter((m) => m.w > 0),
+    };
+  }).filter((s) => s.des.length + s.ord.length > 0);
+  const out = new Map<string, number>();
+  const see = (id: string, p: number): void => { out.set(id, (out.get(id) ?? 0) + p / sides.length); };
+  for (const { des, ord } of sides) {
+    const next = (drawn: number, desSeen: number, gone: Set<string>, p: number): void => {
+      if (drawn === 3) return;
+      const left = des.length - desSeen;
+      const rest = ord.filter((m) => !gone.has(m.id));
+      const total = rest.reduce((s, m) => s + m.w, 0);
+      const pDes = left === 0 ? 0 : drawn === 0 ? 1 : 0.08;
+      if (pDes > 0) {
+        // Every desecrated one is as likely: each is this one's share of the draw.
+        for (const id of des) see(id, (p * pDes) / des.length);
+        next(drawn + 1, desSeen + 1, gone, p * pDes);
+      }
+      for (const m of rest) {
+        const q = p * (1 - pDes) * (m.w / total);
+        if (q === 0) continue;
+        see(m.id, q);
+        next(drawn + 1, desSeen, new Set([...gone, m.id]), q);
+      }
+    };
+    next(0, 0, new Set(), 1);
+  }
+  return out;
+}
 
 export const FORGEMARK_BASES = new Set(['Bows', 'Crossbows', 'OneHand_Maces', 'Quarterstaves', 'Sceptres', 'Spears',
   'Staves', 'TwoHand_Maces', 'OneHand_Swords', 'TwoHand_Swords', 'Daggers', 'Wands', 'Quivers', 'Body_Armours',

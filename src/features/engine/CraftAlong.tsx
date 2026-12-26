@@ -169,8 +169,13 @@ const CraftAlong: React.FC<{
   } else if (node.keepsOne) {
     // Best first: the plan keeps whichever of the three is cheapest to finish from.
     const ranked = [...step.edges].sort((a, b) => (nextOf(a)?.expectedCost ?? node.expectedCost) - (nextOf(b)?.expectedCost ?? node.expectedCost));
-    const line = node.rerollAbove;
-    const firstBelow = line === undefined ? -1 : ranked.findIndex((e) => (nextOf(e)?.expectedCost ?? node.expectedCost) > line);
+    // Where the plan throws all three back: a line for three prefixes and one for three suffixes, since a bone's fresh
+    // three are of the same side. Where both fall at one place it is said once.
+    const below = (bar: number | undefined): number => (bar === undefined ? -1
+      : ranked.findIndex((e) => (nextOf(e)?.expectedCost ?? node.expectedCost) > bar));
+    const at = { prefix: below(node.rerollAbove?.prefix), suffix: below(node.rerollAbove?.suffix) };
+    const throwBack = (i: number): string | undefined => (i !== at.prefix && i !== at.suffix ? undefined
+      : at.prefix === at.suffix ? 'All three' : i === at.prefix ? 'Three prefixes, all' : 'Three suffixes, all');
     body = (
       <>
         <p>
@@ -186,9 +191,9 @@ const CraftAlong: React.FC<{
         <div className="flex flex-col gap-1.5">
           {ranked.map((e, i) => (
             <React.Fragment key={e.to}>
-              {i === firstBelow && (
+              {throwBack(i) !== undefined && (
                 <p className="rounded-md border border-dashed border-info/60 px-3 py-1.5 text-xs text-info">
-                  ↻ All three below this line? Throw them back with the <strong>Omen of Abyssal Echoes</strong>, keep
+                  ↻ {throwBack(i)} below this line? Throw them back with the <strong>Omen of Abyssal Echoes</strong>, keep
                   the best new one.
                 </p>
               )}

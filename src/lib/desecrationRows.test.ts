@@ -51,12 +51,12 @@ describe('Quick odds — a bone that replaces the sacrifice', () => {
     const rows = bones(full, 'A');
     // The blocked plain, boss, Ancient and Echoes rows give way to these three.
     expect(rows.map((r) => r.label)).toEqual(['Desecration', SIDED, BOSS]);
-    // The draw, A gone and only a prefix open, P1 P2 held: P3 1000 + Q 2000 + D1 1000 + D2 1000, so 1/5 a draw
-    // and 1 − (4/5)³ = 0.488 for the offer of three.
-    // No omen removes one of A, S1, S2, S3: 1/4 × 0.488 = 0.122.
-    expect(rows[0]!.prob).toBeCloseTo(0.122, 12);
-    // The omen's side has one removable prefix: 1 × 0.488.
-    expect(rows[1]!.prob).toBeCloseTo(0.488, 12);
+    // The offer, A gone and only a prefix open: D1 or D2 for certain, and the other as well unless both remaining
+    // offers are ordinary, 0.92² of the time. So D1 is missed 0.8464/2 = 0.4232 of the time, and offered 0.5768.
+    // No omen removes one of A, S1, S2, S3: 1/4 × 0.5768 = 0.1442.
+    expect(rows[0]!.prob).toBeCloseTo(0.1442, 12);
+    // The omen's side has one removable prefix: 1 × 0.5768.
+    expect(rows[1]!.prob).toBeCloseTo(0.5768, 12);
     // The Liege's prefixes are D1 and D2: 1/2 a draw, 1 − (1/2)³ = 0.875.
     expect(rows[2]!.prob).toBeCloseTo(0.875, 12);
     expect(rows.map((r) => r.cost)).toEqual([10, 15, 22]);
@@ -68,7 +68,7 @@ describe('Quick odds — a bone that replaces the sacrifice', () => {
   it('with only the add’s side full, offers it under that side’s omen alone', () => {
     const rows = bones(prefixFull, 'A');
     expect(rows.map((r) => r.label)).toEqual([SIDED, BOSS]);
-    expect(rows[0]!.prob).toBeCloseTo(0.488, 12);
+    expect(rows[0]!.prob).toBeCloseTo(0.5768, 12);
   });
 
   it('does not offer a row whose omen the sheet does not price', () => {

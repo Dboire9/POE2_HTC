@@ -150,6 +150,18 @@ const CheckMyMethod: React.FC<{
             </InfoTip>
           </p>
 
+          {markov.routes?.without && (
+            <p className="text-xs">
+              <span data-chip="without-whittling" className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-info">
+                <span>compared without the Omen of Whittling</span>
+                <InfoTip label="Why without the Omen of Whittling" className="-my-[5px]">
+                  The plan above uses it, and no rule can name it yet. Your rules are compared with the cheapest plan
+                  that does without it, which costs more than the one above.
+                </InfoTip>
+              </span>
+            </p>
+          )}
+
           {method.rules.length > 0 && (
             <ol className="space-y-2">
               {method.rules.map((rule, i) => (

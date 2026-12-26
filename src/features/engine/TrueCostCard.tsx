@@ -150,6 +150,11 @@ const TrueCostCard: React.FC<{
                 {boundAbout ?? `The solver stopped before this number settled: the real cost is ${bound} this.`}
               </Chip>
             )}
+            {markov.omenUntried && (
+              <Chip text="Whittling not tried" tip="About the Omen of Whittling" tone="info">
+                This craft is too big to also try the Omen of Whittling in the time there is. A plan that uses it could cost less.
+              </Chip>
+            )}
             {endsMagic && (
               <Chip text={endsMagic === 'always' ? 'ends as a Magic item' : 'can end as a Magic item'} tip="About the finished item" tone="info">
                 Everything you asked for fits on a Magic item, so the plan stops when one holds it. To be left with a

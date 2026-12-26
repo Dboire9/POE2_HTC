@@ -1,19 +1,25 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { ItemBase, ItemState, Mod, PatchData } from '../../engine/src/index.ts';
 import { whiteItem } from '../../engine/src/index.ts';
 import type { Prices } from './cost.ts';
-import { createActionSpace, type ActionSpaceParams, type McAction } from './markovActions.ts';
+import type { McAction } from './markovActions.ts';
 import { markovFromItem } from './markovFromItem.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
-import {
-  FLAG_JUNK_PREFIX, FLAG_NONE, decodeState, encodeState, sideIndexOf, type Dist, type McTarget,
-} from './markovState.ts';
+import { buildLattice } from './markovLattice.ts';
+import type { Banded } from './markovLevels.ts';
+import { bandedKey, canonBands, createLevels, cutsOf, levelsOf } from './markovLevels.ts';
+import { keyOfItem } from './markovLocate.ts';
+import { FLAG_JUNK_PREFIX, FLAG_NONE, classifyStart, decodeState, encodeState, type McTarget } from './markovState.ts';
+import { resolveProblem } from './markovProblem.ts';
+import { solveLattice } from './markovSolve.ts';
 import { permutationClasses } from './markovSymmetry.ts';
-import { ceilingChoices, createWhittling, levelDistOf, lowestOdds, type LevelDist } from './markovWhittling.ts';
+import type { WhittledOptions } from './markovWhittled.ts';
+import { bestCase, whittledLattice } from './markovWhittled.ts';
+import { ceilingChoices, levelDistOf, lowestOdds, whittles, type LevelDist } from './markovWhittling.ts';
 
 /**
  * The Omen of Whittling in the true expected cost (TODO 12b): "your next Chaos Orb will remove the lowest
- * level modifier", played as an average over the levels the lattice does not hold (markovWhittling.ts).
+ * level modifier", played by a second pass whose states remember the level band of what is unwanted (markovWhittled.ts).
  */
 
 const at = (...pairs: [number, number][]): LevelDist => levelDistOf(pairs)!;
@@ -98,123 +104,87 @@ const prices: Prices = { currency: { exalt: 5, annul: 100, chaos: 1 }, omens: { 
 const target = (m: Mod, minIndex = 0, fractured = false): McTarget => ({ mods: [{ mod: m, minIndex }], type: m.type, fractured });
 const list: McTarget[] = [target(A, 1), target(data.mods.get('B')!)];
 
-// The omen ships OFF (`whittling` defaults to false), so every test of the action turns it on by name.
-const space = (extra: Partial<ActionSpaceParams> = {}) => createActionSpace({
-  data, prices, level: 82, pools: base.pools, list, side: sideIndexOf(list), desecratable: false,
-  bossTargetable: false, junkFamilies: true, whittling: true, ...extra,
-});
 const isWhittling = (a: McAction): boolean => a.currency === 'chaos' && a.whittling === true;
-const chaosOf = (s: string, extra: Partial<ActionSpaceParams> = {}) => {
-  const acts = space(extra).actionsOf(decodeState(s as never));
-  return { plain: acts.find((x) => x.action.currency === 'chaos' && !isWhittling(x.action)), whittled: acts.filter((x) => isWhittling(x.action)) };
-};
-const keyOf = (d: Dist): string => [...d].map(([k, p]) => `${k}=${p.toFixed(12)}`).sort().join(';');
 
-describe('the Whittling Chaos as an action', () => {
-  // A blocked (20), one junk prefix and one junk suffix (both 10): the junk is lowest, half and half.
-  const held = encodeState(0, 1, 1, 1, FLAG_NONE, 'rare');
-
-  it('removes by level: only the two junk mods, half each, never the blocked roll above them — then a Chaos add', () => {
-    const { plain, whittled } = chaosOf(held);
-    expect(whittled).toHaveLength(1);
-    const w = whittled[0]!;
-    expect(w.cost).toBe(2); // the Chaos Orb and the omen
-    // The plain Chaos takes the blocked roll a third of the time; Whittling never does.
-    expect([...plain!.dist.keys()].some((k) => (decodeState(k).blocked & 1) === 0)).toBe(true);
-    for (const k of w.dist.keys()) expect(decodeState(k).blocked & 1).toBe(1);
-    // Exactly half of each named removal's outcome (the ceiling's actions are those two, add included).
-    const named = space({ whittling: 'ceiling' }).actionsOf(decodeState(held))
-      .filter((a) => a.action.currency === 'chaos' && a.action.named && 'junk' in a.action.named);
-    expect(named).toHaveLength(2);
-    const want: Dist = new Map();
-    for (const a of named) for (const [k, p] of a.dist) want.set(k, (want.get(k) ?? 0) + p / 2);
-    expect(w.dist.size).toBe(want.size);
-    for (const [k, p] of want) expect(w.dist.get(k)).toBeCloseTo(p, 14);
-    expect(sum(w.dist.values())).toBeCloseTo(1, 14);
+describe('the bands', () => {
+  it('cuts at the lowest level accepted, always, then at the highest ones', () => {
+    const accepted = [at([20, 1], [60, 1]), at([75, 1])];
+    expect(cutsOf(accepted, 2)).toEqual([20]);
+    expect(cutsOf(accepted, 3)).toEqual([20, 75]);
+    expect(cutsOf(accepted, 5)).toEqual([20, 60, 75]);
+    expect(cutsOf([], 3)).toEqual([]);
   });
 
-  it('is offered only where the omen is priced and the player has it, and never with `whittling: false`', () => {
-    expect(chaosOf(held).whittled).toHaveLength(1);
-    expect(chaosOf(held, { prices: { ...prices, omens: {} } }).whittled).toHaveLength(0);
-    expect(chaosOf(held, { policy: { excluded: new Set(['OmenofWhittling']) } }).whittled).toHaveLength(0);
-    expect(chaosOf(held, { whittling: false }).whittled).toHaveLength(0);
-    // The plain Chaos stays in every case.
-    expect(chaosOf(held, { whittling: false }).plain).toBeDefined();
+  // A is asked at 50 and B sits at 50: the bands are under 50, and from 50 up.
+  const levels = createLevels({ data, level: 82, pools: base.pools, list });
+  const item = (x: Partial<Banded>): Banded => ({ present: 0, blocked: 0, flagged: FLAG_NONE, rarity: 'rare', at: [0, 0], jp: [0, 0], js: [0, 0], ...x });
+
+  it('takes the lowest band first, for certain, and a tie between known levels evenly', () => {
+    expect(levels.info.cuts).toEqual([50]);
+    // A junk prefix at 10 under A and B at 50: it goes, whatever else is there.
+    expect(levels.offLowest(item({ present: 0b11, jp: [1, 0] }))).toEqual([[{ left: item({ present: 0b11 }), p: 1 }]]);
+    // A and B alone, both at 50: half each.
+    expect(levels.offLowest(item({ present: 0b11 })).map((w) => w.map((o) => o.p))).toEqual([[0.5, 0.5]]);
+    // A below the tier asked (20), beside B: the low roll goes.
+    expect(levels.offLowest(item({ present: 0b10, blocked: 0b01 }))).toEqual([[{ left: item({ present: 0b10 }), p: 1 }]]);
   });
 
   /**
-   * The level model fails its replay gate (docs/validation.md, 2026-11-22), so it ships OFF: with the omen
-   * priced and allowed, an action space that does not ask for it offers no Whittling Chaos at all.
+   * W is wanted at 60, V at 50, and one cut at 50 leaves W in a band with junk of 55 or 80. What an earlier omen left on the
+   * item is likelier the 80, so an average of the two promised a cost the play-out ran three times over (2026-12-26).
    */
-  it('is OFF by default, even where the omen is priced and allowed', () => {
-    const acts = createActionSpace({
-      data, prices, level: 82, pools: base.pools, list, side: sideIndexOf(list), desecratable: false,
-      bossTargetable: false, junkFamilies: true,
-    }).actionsOf(decodeState(held));
-    expect(acts.some((a) => isWhittling(a.action))).toBe(false);
-    expect(acts.some((a) => a.action.currency === 'chaos')).toBe(true);
-    // The same space asked for it does offer it — the default is what is off, not the omen.
-    expect(chaosOf(held).whittled).toHaveLength(1);
+  it('says every way it could go where the band cannot say, and one where the levels settle it', () => {
+    const spread = (id: string, ...ilvls: number[]): Mod => ({ ...one(id, 'prefix', 0, 1), tiers: ilvls.map((ilvl, k) => ({ name: `${id}${k}`, ilvl, weight: 100, ranges: [] })) });
+    const [w, v] = [one('W', 'prefix', 60, 100), one('V', 'suffix', 50, 100)];
+    /** With W and one junk prefix on the item, no V: per way it can go, how likely W goes. */
+    const off = (junk: Mod): number[] => {
+      const mods = new Map([w, v, junk].map((m) => [m.id, m]));
+      const pools: ItemBase['pools'] = { ...base.pools, normal: { prefixes: ['W', junk.id], suffixes: ['V'] }, desecrated: { prefixes: [], suffixes: [] } };
+      const two = createLevels({ data: { ...data, mods }, level: 82, pools, list: [target(w), target(v)], maxBands: 2 });
+      expect(two.info.cuts).toEqual([50]);
+      return two.offLowest(item({ present: 0b01, jp: [0, 1] })).map((way) => way.reduce((q, o) => q + (o.left.present === 0 ? o.p : 0), 0));
+    };
+    expect(off(spread('J', 55, 80))).toEqual([1, 0]);
+    expect(off(spread('J', 52, 55))).toEqual([0]);
+    expect(off(spread('J', 60))).toEqual([0.5]);
   });
 
-  it('folds into the plain Chaos where there is nothing to choose between', () => {
-    // One junk prefix and nothing else removable: the omen changes nothing, so only the cheaper twin stays.
-    expect(chaosOf(encodeState(0, 0, 1, 0, FLAG_NONE, 'rare')).whittled).toHaveLength(0);
-    // A present target at 50 beside it: now it does.
-    expect(chaosOf(encodeState(1, 0, 1, 0, FLAG_NONE, 'rare')).whittled).toHaveLength(1);
+  it('never takes a fractured modifier, even the lowest one', () => {
+    const fr = createLevels({ data, level: 82, pools: base.pools, list: [target(A, 1, true), target(data.mods.get('B')!)] });
+    expect(fr.offLowest(item({ present: 0b11 }))).toEqual([[{ left: item({ present: 0b01 }), p: 1 }]]);
   });
 
-  it('is never offered below Rare', () => {
-    const acts = space().actionsOf(decodeState(encodeState(0, 0, 1, 0, FLAG_NONE, 'magic')));
-    expect(acts.some((a) => isWhittling(a.action))).toBe(false);
+  it('reads the unwanted modifier a bone placed at the desecrated level (65), above what is asked', () => {
+    const [[off]] = levels.offLowest(item({ present: 0b01, jp: [0, 1], flagged: FLAG_JUNK_PREFIX })) as [[unknown]];
+    expect(off).toEqual({ left: item({ jp: [0, 1], flagged: FLAG_JUNK_PREFIX }), p: 1 }); // A at 50 is lower
+  });
+
+  it('splits a roll over the bands by weight, and a stronger orb leaves the low ones out', () => {
+    // The only junk prefix sits at 10; a floor above its one tier still lands it (`floorFor`: a mod's own best tier).
+    expect(levels.junkShares('prefix', 0)).toEqual([1, 0]);
+    // A lands below the tier asked only at 20.
+    expect(levels.blockedShares(0, 0)).toEqual([1, 0]);
+  });
+
+  it('names a real item by its bands, reads them back, and spells swapped positions one way', () => {
+    const idxOf = new Map([['A', 0], ['B', 1]]);
+    const held: ItemState = { base, level: 82, rarity: 'rare', prefixes: [{ modId: 'A', tierName: 'a1' }, { modId: 'D', tierName: 'D1', desecrated: true }], suffixes: [{ modId: 'K', tierName: 'K1' }] };
+    const s = classifyStart(data, held, list, idxOf, new Map());
+    const key = bandedKey(levels.info, [], data, s, held, idxOf, new Map())!;
+    expect(levelsOf(levels.info, decodeState(key))).toEqual({
+      prefix: [{ count: 1, from: 50 }], suffix: [{ count: 1, to: 49 }], at: [{ count: 1, to: 49 }, undefined],
+    });
+    // Nothing unwanted on it: no tag.
+    const clean: ItemState = { ...held, prefixes: [{ modId: 'A', tierName: 'a2' }], suffixes: [] };
+    expect(bandedKey(levels.info, [], data, classifyStart(data, clean, list, idxOf, new Map()), clean, idxOf, new Map())).toBeUndefined();
+    // Two interchangeable positions, one low and one high: the same item whichever is called first.
+    const [x, y] = [item({ blocked: 0b11, at: [1, 0] }), item({ blocked: 0b11, at: [0, 1] })];
+    expect(canonBands(x, [[0, 1]])).toEqual(canonBands(y, [[0, 1]]));
+    expect(canonBands(x, [])).toEqual(x);
   });
 });
 
-describe('the level model', () => {
-  it('reads a blocked roll below the tier asked, a present one at or above it', () => {
-    // A blocked: its tier under the one asked (20). B present (50). A goes for certain — read at A's
-    // asked tier (50) instead, the two would tie.
-    const { oddsOf } = createWhittling({ data, level: 82, pools: base.pools, list });
-    const odds = oddsOf(decodeState(encodeState(0b10, 0b01, 0, 0)))!;
-    expect(odds.position.get(0)).toBe(1);
-    expect(odds.position.get(1)).toBe(0);
-    // A present at its tier (50) beside B (50): a tie, half each.
-    const tie = oddsOf(decodeState(encodeState(0b11, 0, 0, 0)))!;
-    expect(tie.position.get(0)).toBeCloseTo(0.5, 15);
-  });
-
-  it('never whittles a fractured mod, even the lowest one', () => {
-    // A fractured present A at its tier (50) and B at 50: only B can go, and there is nothing to choose.
-    const fr: McTarget[] = [target(A, 1, true), target(data.mods.get('B')!)];
-    const { oddsOf } = createWhittling({ data, level: 82, pools: base.pools, list: fr });
-    expect(oddsOf(decodeState(encodeState(0b11, 0, 0, 0)))).toBeUndefined();
-    // With a junk prefix (10) too, the fractured mod still has no entry and the rest sum to one.
-    const odds = oddsOf(decodeState(encodeState(0b11, 0, 1, 0)))!;
-    expect(odds.position.has(0)).toBe(false);
-    expect(odds.junk.prefix.plain).toBeCloseTo(1, 15);
-    expect(odds.position.get(1)).toBeCloseTo(0, 15);
-  });
-
-  /**
-   * The bone's flagged junk is read from the carved pool — D at 65 — so under a junk pool that rolls low
-   * it is never the lowest. Junk prefix H at 1 or 70 evenly, A present at 50:
-   *   H = 1 (½): H is lowest.  H = 70 (½): A (50) is, the flagged 65 above it.
-   * So junk ½, A ½, flagged 0.
-   */
-  it('reads the bone’s flagged junk at its carved level, never lowest under low junk', () => {
-    const H: Mod = {
-      id: 'H', source: 'normal', type: 'prefix', family: 'H', tags: [], text: 'H',
-      tiers: [{ name: 'h1', ilvl: 1, weight: 100, ranges: [] }, { name: 'h2', ilvl: 70, weight: 100, ranges: [] }],
-    };
-    const pools = { ...base.pools, normal: { prefixes: ['A', 'H'], suffixes: ['B'] } };
-    const withH: PatchData = { ...data, mods: new Map([...data.mods, ['H', H]]) };
-    const { oddsOf } = createWhittling({ data: withH, level: 82, pools, list });
-    const odds = oddsOf(decodeState(encodeState(0b01, 0, 2, 0, FLAG_JUNK_PREFIX)))!;
-    expect(odds.junk.prefix.flagged).toBe(0);
-    expect(odds.junk.prefix.plain).toBeCloseTo(0.5, 15);
-    expect(odds.position.get(0)).toBeCloseTo(0.5, 15);
-  });
-
+describe('interchangeable positions', () => {
   /**
    * Two cross-family alternatives whose windowed weights agree at every reachable floor (200 at floor
    * 0, none from 35 up) but whose tiers sit at different levels: Whittling tells them apart, so the
@@ -247,92 +217,132 @@ describe('the level model', () => {
   });
 });
 
-describe('the replay plays the omen on real tiers', () => {
+describe('the best case, whose removal the player names', () => {
+  it('offers one removal per junk side, flagged and not, and per blocked position — never a present target', () => {
+    const s = encodeState(0b10, 0b01, 1, 1, FLAG_JUNK_PREFIX, 'rare');
+    const got = ceilingChoices(decodeState(s), list, encodeState);
+    expect(got.map((c) => c.choice)).toEqual([{ junk: 'prefix', flagged: true }, { junk: 'suffix' }, { position: 0 }]);
+    for (const { mid } of got) expect(decodeState(mid).present).toBe(0b10);
+    expect(got.map((c) => decodeState(c.mid).flagged)).toEqual([FLAG_NONE, FLAG_JUNK_PREFIX, FLAG_JUNK_PREFIX]);
+  });
+});
+
+describe('the omen in the average cost', () => {
   const held = (prefixes: ItemState['prefixes'], suffixes: ItemState['suffixes']): ItemState =>
     ({ base, level: 82, rarity: 'rare', prefixes, suffixes });
-  const solve = (start: ItemState, opts: MarkovOptions = {}): MarkovResult => markovFromItem(
-    data, prices, start, [{ modId: 'A', minTierIndex: 1 }, { modId: 'B' }],
-    { tolerance: 1e-12, solver: 'policy', whittling: true, ...opts },
+  const solve = (start: ItemState, opts: Partial<WhittledOptions> = {}, sheet: Prices = prices, d: PatchData = data): MarkovResult => markovFromItem(
+    d, sheet, start, [{ modId: 'A', minTierIndex: 1 }, { modId: 'B' }],
+    { tolerance: 1e-12, solver: 'policy', whittling: true, keepRoutes: true, ...opts },
   );
+  const low = held([{ modId: 'A', tierName: 'a2' }, { modId: 'J', tierName: 'J1' }], []);
 
   /**
-   * Every mod has one level here, so the average over levels IS the game, and the replay has to land on
-   * V within the dice: a plain removal in its place takes A or B half the time where the omen takes J.
-   * From A at its tier (50) and junk J (10), the omen is the first move; from a blocked A (20) with J and
-   * K (10), the ties and the blocked roll come into it.
+   * By hand. A at 50 is on the item, with the junk suffix K at 10; no other prefix exists, so once K is off a Chaos Orb can
+   * only put B (weight 100) or K (10) back. The omen takes K every time and costs 2 with its orb, so it takes 110/100 tries:
+   * 2.2 ex. A plain Chaos at 1 ex takes A half the time.
    */
-  it('removes the lowest-level mod, so a craft whose levels are known agrees with V', () => {
-    const starts = [
-      held([{ modId: 'A', tierName: 'a2' }, { modId: 'J', tierName: 'J1' }], []),
-      held([{ modId: 'A', tierName: 'a1' }, { modId: 'J', tierName: 'J1' }], [{ modId: 'K', tierName: 'K1' }]),
-    ];
-    for (const [k, start] of starts.entries()) {
+  it('costs a craft worked out by hand', () => {
+    const only: ItemBase = { ...base, pools: { ...base.pools, normal: { prefixes: ['A'], suffixes: ['B', 'K'] }, desecrated: { prefixes: [], suffixes: [] } } };
+    const start: ItemState = { base: only, level: 82, rarity: 'rare', prefixes: [{ modId: 'A', tierName: 'a2' }], suffixes: [{ modId: 'K', tierName: 'K1' }] };
+    // The plain Chaos dear enough to stay out of it.
+    const r = solve(start, {}, { currency: { exalt: 5, annul: 100, chaos: 1 }, omens: { OmenofWhittling: 1 } });
+    expect(r.bound).toBe('exact');
+    expect(r.expectedCost).toBeCloseTo(2.2, 12);
+    expect(r.nodes[0]!.action).toEqual({ currency: 'chaos', whittling: true });
+    expect(r.nodes[0]!.levels).toEqual({ prefix: [], suffix: [{ count: 1, to: 49 }], present: [undefined], blocked: [], obstacles: [] });
+    expect(r.whittled!.without).toBeGreaterThan(2.2);
+    expect(r.whittled!.atBest).toBeLessThanOrEqual(2.2);
+  });
+
+  /** Every modifier has one level here, so the model IS the game, and the play-out lands on V within the dice. */
+  it('is what playing the plan on real tiers costs', () => {
+    const starts = [low, held([{ modId: 'A', tierName: 'a1' }, { modId: 'J', tierName: 'J1' }], [{ modId: 'K', tierName: 'K1' }])];
+    for (const start of starts) {
       const r = solve(start, { replay: { runs: 20_000, seed: 5 } });
       expect(r.bound).toBe('exact');
-      if (k === 0) expect(r.nodes[0]!.action).toEqual({ currency: 'chaos', whittling: true });
       const rp = r.replay!;
       if (!rp.ok) throw new Error(rp.reason);
       expect(rp.spendByMove.some((m) => isWhittling(m.action) && m.count > 0.5)).toBe(true);
       expect(Math.abs(rp.meanCost - r.expectedCost)).toBeLessThan(3 * rp.stdErr);
-      // Without the omen it costs more.
       expect(solve(start, { whittling: false }).expectedCost).toBeGreaterThan(r.expectedCost + 0.5);
     }
   });
 
-  /**
-   * The true cost as the app asks for it — no `whittling` option — never plays the omen, to the last
-   * digit: the same cost as `whittling: false`, and no Whittling Chaos on the policy's path.
-   */
-  it('is OFF in the true cost unless asked for, even where the omen pays', () => {
-    const start = held([{ modId: 'A', tierName: 'a2' }, { modId: 'J', tierName: 'J1' }], []);
-    const asDefault = markovFromItem(
-      data, prices, start, [{ modId: 'A', minTierIndex: 1 }, { modId: 'B' }], { tolerance: 1e-12, solver: 'policy' },
-    );
-    expect(asDefault.bound).toBe('exact');
-    expect(asDefault.nodes.some((nd) => nd.action !== undefined && isWhittling(nd.action))).toBe(false);
-    expect(asDefault.nodes[0]!.action).toBeDefined();
-    expect(asDefault.expectedCost).toBe(solve(start, { whittling: false }).expectedCost);
-    expect(solve(start).expectedCost).toBeLessThan(asDefault.expectedCost);
+  it('is only in play when asked for, priced and allowed: otherwise the answer is the one without it, to the last digit', () => {
+    const without = solve(low, { whittling: false });
+    const same = [
+      markovFromItem(data, prices, low, [{ modId: 'A', minTierIndex: 1 }, { modId: 'B' }], { tolerance: 1e-12, solver: 'policy' }),
+      solve(low, {}, { ...prices, omens: {} }),
+      solve(low, { policy: { excluded: new Set(['OmenofWhittling']) } }),
+      // Dear enough never to pay.
+      solve(low, {}, { ...prices, omens: { OmenofWhittling: 1e6 } }),
+    ];
+    for (const r of same) {
+      expect(r.bound).toBe('exact');
+      expect(r.expectedCost).toBe(without.expectedCost);
+      expect(r.whittled).toBeUndefined();
+      expect([...r.policy.values()].some(isWhittling)).toBe(false);
+    }
+    expect(solve(low).expectedCost).toBeLessThan(without.expectedCost);
   });
 
-  it('declines the ceiling’s named removal, which no real orb makes', () => {
-    const start = held([{ modId: 'A', tierName: 'a1' }, { modId: 'J', tierName: 'J1' }], [{ modId: 'K', tierName: 'K1' }]);
-    const r = solve(start, { whittling: 'ceiling', replay: { runs: 100, seed: 5 } });
-    expect(r.bound).toBe('exact');
-    expect(r.replay?.ok).toBe(false);
+  it('offers each strength of Chaos Orb the sheet prices with the omen', () => {
+    const sheet: Prices = { currency: { chaos: 1, chaos_greater: 3 }, omens: { OmenofWhittling: 1 } };
+    expect(whittles(sheet, undefined).map((o) => [o.action, o.cost, o.floor])).toEqual([
+      [{ currency: 'chaos', whittling: true }, 2, 0], [{ currency: 'chaos', whittling: true, strength: 'greater' }, 4, 35],
+    ]);
+    expect(whittles(sheet, { excluded: new Set(['OmenofWhittling']) })).toEqual([]);
   });
-});
 
-describe('the ceiling: the removal the player names', () => {
-  it('offers one action per junk side, flagged and not, and per blocked position — never a present target', () => {
-    // B present, A blocked, a junk prefix the bone flagged and a junk suffix. Removing B is no choice —
-    // and here it would only put B straight back, a self-loop the fold would hide, so the choices are
-    // read off directly too.
-    const s = encodeState(0b10, 0b01, 1, 1, FLAG_JUNK_PREFIX, 'rare');
-    expect(ceilingChoices(decodeState(s), list, encodeState).map((c) => c.choice))
-      .toEqual([{ junk: 'prefix', flagged: true }, { junk: 'suffix' }, { position: 0 }]);
-    const acts = space({ whittling: 'ceiling', desecratable: true }).actionsOf(decodeState(s));
-    const named = acts.filter((a) => a.action.currency === 'chaos' && a.action.named);
-    const choices = named.map((a) => (a.action.currency === 'chaos' ? a.action.named : undefined));
-    expect(choices).toEqual([{ junk: 'prefix', flagged: true }, { junk: 'suffix' }, { position: 0 }]);
-    // No real Whittling action beside them, and every one keeps the present target.
-    expect(acts.some((a) => a.action.currency === 'chaos' && a.action.whittling && !a.action.named)).toBe(false);
-    for (const a of named) for (const k of a.dist.keys()) expect(decodeState(k).present & 0b10).toBe(0b10);
-    // Removing the flagged junk clears the flag; every action costs the Chaos and the omen.
-    for (const k of named[0]!.dist.keys()) expect(decodeState(k).flagged).toBe(FLAG_NONE);
-    for (const k of named[1]!.dist.keys()) expect(decodeState(k).flagged).toBe(FLAG_JUNK_PREFIX);
-    expect(named.every((a) => a.cost === 2)).toBe(true);
-    expect(keyOf(named[0]!.dist)).not.toBe(keyOf(named[1]!.dist));
+  it('short of room for its states, is a ceiling where it found something cheaper, and otherwise the answer without the omen', () => {
+    const [without, whole] = [solve(low, { whittling: false }).expectedCost, solve(low).expectedCost];
+    const none = solve(low, { most: 0 });
+    expect([none.bound, none.expectedCost, none.omenUntried]).toEqual(['exact', without, true]);
+    const seen = [1, 2, 3, 4, 6, 8].map((most) => solve(low, { most }));
+    for (const r of seen) {
+      expect(r.expectedCost).toBeLessThanOrEqual(without);
+      expect(r.expectedCost).toBeGreaterThanOrEqual(whole * (1 - 1e-12));
+    }
+    expect(seen.some((r) => r.bound === 'upper' && r.expectedCost < without)).toBe(true);
+    for (const r of seen) expect(r.omenUntried === true).toBe(r.bound === 'exact' && r.expectedCost === without);
+  });
+
+  /** Not "at most": the answer is exact for every plan without the omen, and a player keeps the tables drawn from it. */
+  it('out of time, gives the answer without the omen as it was, and says the omen was not tried', () => {
+    const now = vi.spyOn(Date, 'now');
+    try {
+      let ahead = 0;
+      const real = performance.timeOrigin;
+      now.mockImplementation(() => real + performance.now() + ahead);
+      // The clock runs out the moment the second pass reports.
+      const r = solve(low, { maxMillis: 60_000, onProgress: (e) => { if (e.phase === 'omen') ahead = 1e9; } });
+      expect(ahead).toBe(1e9);
+      const without = solve(low, { whittling: false });
+      expect([r.bound, r.expectedCost, r.omenUntried]).toEqual(['exact', without.expectedCost, true]);
+      expect(r.whittled).toBeUndefined();
+    } finally { now.mockRestore(); }
+    expect(solve(low).omenUntried).toBeUndefined();
+    expect(solve(low, {}, { ...prices, omens: { OmenofWhittling: 1e6 } }).omenUntried).toBeUndefined();
+  });
+
+  it('places a pasted item by its levels', () => {
+    const r = solve(low);
+    const t = r.routes!;
+    const got = keyOfItem(t, data, low);
+    expect(got).toMatchObject({ ok: true, key: t.keys[t.restartIdx] });
+    expect(got.ok && decodeState(got.key).seen).toBeDefined();
+    expect(got.ok && t.value[got.index]).toBe(r.expectedCost);
+    // The states without bands come first, each with what it costs without the omen.
+    expect(t.without!.length).toBe(t.keys.findIndex((k) => decodeState(k).seen !== undefined));
   });
 });
 
 /**
- * A real craft, frozen sheet, the omen priced at 1 ex (the frozen sheet has no quote, so it is otherwise
- * never offered): a white Wand, two prefixes and a suffix at their second tier, 30 ex a base. The real
- * omen can take a target and the ceiling never does, so the three costs are ordered — and the omen pays.
+ * A real craft, frozen sheet, the omen priced at 1 ex (the frozen sheet has no quote, so it is otherwise never offered): a
+ * white Wand, two prefixes and a suffix at their second tier, 30 ex a base.
  */
-describe('a real craft, ordered: without ≥ with the omen ≥ the ceiling', () => {
-  it('prices the omen in, and plays it', async () => {
+describe('a real craft', () => {
+  it('costs less with the omen, no less than its best case, and what playing it costs', async () => {
     const { loadShippedPatch } = await import('../../engine/src/loadPatch.ts');
     const { loadFrozenPrices } = await import('./frozenPrices.ts');
     const real = loadShippedPatch('data/patches/0.5.0');
@@ -342,16 +352,81 @@ describe('a real craft, ordered: without ≥ with the omen ≥ the ceiling', () 
     const wands = real.bases.get('Wands')!;
     const ids = [...wands.pools.normal.prefixes.slice(0, 2), wands.pools.normal.suffixes[0]!];
     const targets = ids.map((id) => ({ modId: id, minTierIndex: real.mods.get(id)!.tiers.length - 2 }));
-    const run = (whittling: boolean | 'ceiling', p: Prices = sheet) => markovFromItem(real, p, whiteItem(wands, 82), targets, {
-      restartCost: 30, whittling, tolerance: 1e-9, solver: 'policy', maxIters: 20_000_000,
+    const run = (whittling: boolean, p: Prices = sheet, extra: MarkovOptions = {}) => markovFromItem(real, p, whiteItem(wands, 82), targets, {
+      restartCost: 30, whittling, tolerance: 1e-9, solver: 'policy', maxIters: 20_000_000, ...extra,
     });
     const off = run(false);
-    const on = run(true);
-    const ceiling = run('ceiling');
-    for (const r of [off, on, ceiling]) expect(r.bound).toBe('exact');
-    expect(on.expectedCost).toBeLessThan(off.expectedCost);
-    expect(ceiling.expectedCost).toBeLessThanOrEqual(on.expectedCost);
+    const on = run(true, sheet, { replay: { runs: 3_000, seed: 7 } });
+    for (const r of [off, on]) expect(r.bound).toBe('exact');
+    expect(on.whittled!.without).toBeCloseTo(off.expectedCost, 6);
+    expect(on.expectedCost).toBeLessThan(0.7 * off.expectedCost);
+    expect(on.whittled!.atBest).toBeLessThanOrEqual(on.expectedCost);
+    const rp = on.replay!;
+    if (!rp.ok) throw new Error(rp.reason);
+    // The average this replaced promised a cost its play-out ran 279% over.
+    expect(Math.abs(rp.meanCost / on.expectedCost - 1)).toBeLessThan(0.1);
     // On the frozen sheet as it is, nothing moves: no quote, no omen.
-    expect(run(true, frozen).expectedCost).toBe(off.expectedCost);
+    expect(run(true, frozen).expectedCost).toBe(run(false, frozen).expectedCost);
+  }, 300_000);
+
+  /**
+   * An item there is only one of: a plan cannot start over when the omen takes a wanted modifier, so a wrong guess at which is
+   * lower costs most here. Averaged inside its band, this one's play-out ran 34% over its cost, nine standard errors.
+   */
+  it.each([[2, 1], [1, 2]])('costs a held item no less than playing it does: %i prefixes, %i suffixes', async (np, ns) => {
+    const { loadShippedPatch } = await import('../../engine/src/loadPatch.ts');
+    const { loadFrozenPrices } = await import('./frozenPrices.ts');
+    const real = loadShippedPatch('data/patches/0.5.0');
+    const frozen = loadFrozenPrices();
+    const wands = real.bases.get('Wands')!;
+    const { prefixes, suffixes } = wands.pools.normal;
+    const best = (id: string): { modId: string; tierName: string } => ({ modId: id, tierName: real.mods.get(id)!.tiers.at(-1)!.name });
+    const targets = [...prefixes.slice(0, np), ...suffixes.slice(0, ns)].map((id) => ({ modId: id, minTierIndex: real.mods.get(id)!.tiers.length - 1 }));
+    const start: ItemState = {
+      base: wands, level: 82, rarity: 'rare', prefixes: [best(prefixes[0]!), best(prefixes[3]!)], suffixes: [best(suffixes[0]!), best(suffixes[3]!)],
+    };
+    const r = markovFromItem(real, { ...frozen, omens: { ...frozen.omens, OmenofWhittling: 100 } }, start, targets, {
+      whittling: true, solver: 'policy', tolerance: 1e-9, replay: { runs: 800, seed: 7 },
+    });
+    expect(r.bound).toBe('exact');
+    expect([...r.policy.values()].some(isWhittling)).toBe(true);
+    const rp = r.replay!;
+    if (!rp.ok) throw new Error(rp.reason);
+    expect(r.expectedCost).toBeLessThan(0.8 * r.whittled!.without);
+    expect((rp.meanCost - r.expectedCost) / rp.stdErr).toBeLessThan(3);
+  }, 300_000);
+
+  /**
+   * What a player keeps of a bone's three is part of the plan, and is read off what each would cost to finish. Handed the
+   * moves alone, the second pass opened on a dearer plan than the first, and out of time it said so: a Dagger of 415,454 exact
+   * read "at most 519,295" (2026-12-26).
+   */
+  it('starts from the first plan at what it costs, a bone in it included', async () => {
+    const { loadShippedPatch } = await import('../../engine/src/loadPatch.ts');
+    const { loadFrozenPrices } = await import('./frozenPrices.ts');
+    const real = loadShippedPatch('data/patches/0.5.0');
+    const frozen = loadFrozenPrices();
+    const sheet: Prices = { ...frozen, omens: { ...frozen.omens, OmenofWhittling: 1 } };
+    const amulets = real.bases.get('Amulets')!;
+    const ids = [amulets.pools.desecrated.suffixes[0]!, ...amulets.pools.normal.prefixes.slice(0, 2), amulets.pools.normal.suffixes[0]!];
+    const targets = ids.map((id) => ({ modId: id, minTierIndex: Math.max(0, real.mods.get(id)!.tiers.length - 2) }));
+    const start = whiteItem(amulets, 82);
+    const opts: MarkovOptions = { restartCost: 30, whittling: true, tolerance: 1e-9, solver: 'policy' };
+    const refuse = (reason: string): never => { throw new Error(reason); };
+    const p = resolveProblem(real, sheet, start, targets, opts, 'required', refuse);
+    if ('answer' in p) throw new Error('refused');
+    const l = buildLattice(p, opts, refuse);
+    if ('answer' in l) throw new Error('refused');
+    const first = solveLattice(p, l, opts, refuse);
+    if ('answer' in first) throw new Error('refused');
+    const was = first.V[l.idxOfState.get(p.restartKey)!]!;
+    expect(l.compiled.some((acts, i) => l.canReach[i] === 1 && acts.some((a) => a.offer > 1))).toBe(true);
+    const best = bestCase(p, l, first, opts, refuse);
+    if (best === undefined || best === 'cut') throw new Error('nothing to gain');
+    const w = whittledLattice(p, l, first, best, opts)!;
+    // No rounds of improvement: what comes back is what the plan it was handed costs.
+    const opened = solveLattice(w.problem, w.lattice, { ...opts, maxRounds: 0 }, refuse, w.seed);
+    if ('answer' in opened) throw new Error('refused');
+    expect(opened.V[w.lattice.idxOfState.get(w.problem.restartKey)!]! / was).toBeCloseTo(1, 9);
   }, 300_000);
 });

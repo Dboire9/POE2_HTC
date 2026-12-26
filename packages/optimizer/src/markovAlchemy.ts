@@ -29,3 +29,14 @@ export function alchemyOutcomes(encode: StateEncoder, draw: (s: McState) => Dist
   }
   return dist;
 }
+
+/** The same four draws over items the caller names once each: every item they can make, with its chance (markovWhittled.ts). */
+export function alchemyDraws<T>(empty: T, draw: (item: T, visit: (to: T, q: number) => void) => boolean): (readonly [T, number])[] {
+  let now = new Map<T, number>([[empty, 1]]);
+  for (let k = 0; k < ALCHEMY_MOD_COUNT; k++) {
+    const next = new Map<T, number>();
+    for (const [item, p] of now) if (!draw(item, (to, q) => { next.set(to, (next.get(to) ?? 0) + p * q); })) next.set(item, (next.get(item) ?? 0) + p);
+    now = next;
+  }
+  return [...now];
+}

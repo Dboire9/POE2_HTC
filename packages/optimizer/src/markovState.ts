@@ -155,7 +155,23 @@ export interface McState {
   readonly rarity: McRarity;
   /** What a Forgemark reveal FRACTURED on this item — absent on every item no reveal has touched. */
   readonly forge?: ForgeTag;
+  /** Which level band each unwanted modifier sits in — absent where nothing is known of it (markovLevels.ts). */
+  readonly seen?: SeenTag;
 }
+
+/**
+ * The level BANDS of what is on the item and not wanted, for the Omen of Whittling (markovLevels.ts): `at` the bands of the
+ * blocked positions and the obstacles, `p` / `s` how many junk prefixes and suffixes sit in each band. Packed as numbers;
+ * only markovLevels.ts reads inside them. Spelt as a suffix on the key (`:w<at>.<p>.<s>`), only when present.
+ */
+export interface SeenTag {
+  readonly at: number;
+  readonly p: number;
+  readonly s: number;
+}
+
+/** The key of `base` (an `encodeState` key) on an item whose unwanted modifiers sit in the bands of `tag`. */
+export const seenKey = (base: StateKey, tag: SeenTag): StateKey => `${base}:w${tag.at}.${tag.p}.${tag.s}` as StateKey;
 
 /**
  * What a Forgemark reveal left FRACTURED (markovForgemark.ts): `fp`, the positions that landed — present
@@ -218,9 +234,11 @@ export const decodeState = (k: StateKey): McState => {
   let at = 0;
   let value = 0;
   let negative = false;
+  let seen = false;
   for (let i = 0; i < k.length; i++) {
     const c = k.charCodeAt(i);
-    if (c >= 48 && c <= 57) value = value * 10 + c - 48;
+    if (c === 119) seen = true; // 'w'
+    else if (c >= 48 && c <= 57) value = value * 10 + c - 48;
     else if (c === 45) negative = true; // '-'
     else if (c === 58 || c === 46) { f[at++] = negative ? -value : value; value = 0; negative = false; } // ':' or '.'
   }
@@ -228,13 +246,14 @@ export const decodeState = (k: StateKey): McState => {
   const base: McState = {
     present: f[0]!, blocked: f[1]!, jp: f[2]!, js: f[3]!, flagged: f[4]!, rarity: RARITY_BY_CODE[f[5]!]!,
   };
+  if (seen) return { ...base, seen: { at: f[6]!, p: f[7]!, s: f[8]! } };
   return at < 6 ? base : { ...base, forge: { fp: f[6]!, fjp: f[7]!, fjs: f[8]! } };
 };
 
-/** A state's key — `encodeState` on its fields, with its forge suffix when it carries one. */
+/** A state's key — `encodeState` on its fields, with its forge or band suffix when it carries one. */
 export const keyOf = (s: McState): StateKey => {
   const k = encodeState(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity);
-  return s.forge === undefined ? k : forgedKey(k, s.forge);
+  return s.seen !== undefined ? seenKey(k, s.seen) : s.forge === undefined ? k : forgedKey(k, s.forge);
 };
 
 /** Distribution over next states, keyed by state key. Probabilities sum to 1 (or the map is empty). */

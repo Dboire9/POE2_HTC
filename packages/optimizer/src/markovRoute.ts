@@ -12,6 +12,8 @@
 // that any later Cancel terminates. See `RouteTable`.
 
 import type { McAction } from './markovActions.ts';
+import type { BandInfo, LevelRange } from './markovLevels.ts';
+import { levelsOf } from './markovLevels.ts';
 import type { McRarity, McState, ObstacleMasks, StateKey } from './markovState.ts';
 import {
   FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, decodeState, flaggedTarget, has, popcount, slotsFilled,
@@ -41,6 +43,17 @@ export interface PolicyNode {
   readonly obstacles?: readonly (readonly string[])[];
   readonly junkPrefixes: number;
   readonly junkSuffixes: number;
+  /**
+   * On a plan that plays the Omen of Whittling, what it remembers of the levels on the item: the unwanted modifiers of each
+   * side by level, and one entry per `present`, `blocked` and `obstacles` (undefined where the level does not matter).
+   */
+  readonly levels?: {
+    readonly prefix: readonly LevelRange[]; readonly suffix: readonly LevelRange[];
+    readonly present: readonly (LevelRange | undefined)[]; readonly blocked: readonly (LevelRange | undefined)[];
+    readonly obstacles: readonly (LevelRange | undefined)[];
+  };
+  /** Its move's odds are the worst they could be (`RouteTable.others`): the plan cannot tell which modifier the omen takes. */
+  readonly worst?: true;
   /**
    * What a Forgemark reveal FRACTURED here (markovForgemark.ts): the positions it landed, kept for good, and
    * the junk it locked on each side — that junk is NOT in `junkPrefixes` / `junkSuffixes`. `brick` is the
@@ -179,6 +192,11 @@ export interface RouteTable {
    * this rule, so a player shown the odds needs the rule as well.
    */
   readonly rerollAbove: Float64Array;
+  /**
+   * By state, where its move could also lead beyond the outcomes above: a Chaos Orb with the Omen of Whittling whose levels the
+   * plan does not know well enough to say what goes. The outcomes above are then the WORST of what could go. Absent: none.
+   */
+  readonly others?: ReadonlyMap<number, readonly number[]>;
   /** The mod ids that can fill each position, for naming a state's mods. */
   readonly positions: readonly (readonly string[])[];
   readonly slotMasks: readonly number[];
@@ -186,6 +204,12 @@ export interface RouteTable {
   readonly obstacles: ObstacleMasks;
   /** What it takes to place a real item in this table — see `LocateInfo` (markovLocate.ts). */
   readonly locate: LocateInfo;
+  /**
+   * On a plan that plays the Omen of Whittling: the values of the best plan WITHOUT it, one for each state that remembers no
+   * level bands. Those states come first in `keys`, and are the whole craft for anyone who does not play the omen
+   * (Check my method reads this: no rule names it yet).
+   */
+  readonly without?: Float64Array;
 }
 
 /**
@@ -209,6 +233,8 @@ export interface LocateInfo {
   readonly classes: readonly (readonly number[])[];
   /** Held fractured mods no target names — part of the base for this craft (TODO 28). Sorted. */
   readonly locked: readonly string[];
+  /** How the level bands of a plan with the Omen of Whittling are read off an item (markovLevels.ts). */
+  readonly bands?: BandInfo;
 }
 
 /**
@@ -331,6 +357,16 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
   };
   const named = (mask: number): (readonly string[])[] => t.positions.filter((_, i) => has(mask, i));
 
+  /** The entries of `at` for the positions of a mask, in `named`'s order. */
+  const picked = <T>(at: readonly T[], mask: number): T[] => at.filter((_, i) => has(mask, i));
+  const levelsAt = (st: McState): Pick<PolicyNode, 'levels'> => {
+    const got = t.locate.bands && levelsOf(t.locate.bands, st);
+    return got ? { levels: {
+      prefix: got.prefix, suffix: got.suffix, present: picked(got.at, st.present & ~obstacleMask), blocked: picked(got.at, st.blocked),
+      obstacles: picked(got.at, st.present & obstacleMask),
+    } } : {};
+  };
+
   /** State `i` as a node, `isStart` when it is the root of what is being drawn. */
   const nodeAt = (i: number, isStart: boolean): Omit<PolicyNode, 'visitRate'> => {
     const key = t.keys[i]!;
@@ -345,13 +381,13 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
       present: named(st.present & ~obstacleMask),
       blocked: named(st.blocked),
       ...((st.present & obstacleMask) !== 0 ? { obstacles: named(st.present & obstacleMask) } : {}),
-      junkPrefixes: st.jp, junkSuffixes: st.js, rarity: st.rarity,
+      junkPrefixes: st.jp, junkSuffixes: st.js, rarity: st.rarity, ...levelsAt(st),
       ...(st.forge ? { fractured: st.forge.fp < 0 ? { mods: [], junkPrefixes: 0, junkSuffixes: 0, brick: true as const }
         : { mods: named(st.forge.fp), junkPrefixes: st.forge.fjp, junkSuffixes: st.forge.fjs } } : {}),
       ...flagFieldsOf(st, t.positions, t.obstacles),
       isStart, isGoal, ...(isRestart ? { isRestart: true as const } : {}),
       depth: depthOf(i), expectedCost: t.value[i] ?? Infinity,
-      ...(action ? { action, actionCost: t.actCost[i]! } : {}),
+      ...(action ? { action, actionCost: t.actCost[i]!, ...(t.others?.has(i) ? { worst: true as const } : {}) } : {}),
       ...(action && (Number.isFinite(prefix) || Number.isFinite(suffix)) ? { rerollAbove: {
         ...(Number.isFinite(prefix) ? { prefix } : {}), ...(Number.isFinite(suffix) ? { suffix } : {}),
       } } : {}),
@@ -395,7 +431,7 @@ function tableReader(t: RouteTable, endsAtRestart: boolean) {
     return { edges, to };
   };
 
-  return { nodeAt, outcomesOf };
+  return { nodeAt, outcomesOf, canonical };
 }
 
 /**
@@ -556,7 +592,8 @@ export function routeFrom(t: RouteTable, root: number): { nodes: PolicyNode[]; e
  * graph. "Start over" is a move like any other here (its outcome is the fresh base, with a move of its
  * own), because the player following along keeps going. `visitRate` means nothing for one step: the
  * state is 1, its outcomes 0. An outcome that leaves the item as it was is an edge back to `i`, with no
- * second node for it.
+ * second node for it. Where the move's odds are the worst of several (`RouteTable.others`), the rest of what it could do
+ * follows at no odds.
  */
 export function stepFrom(t: RouteTable, i: number): { nodes: PolicyNode[]; edges: PolicyEdge[] } {
   const read = tableReader(t, false);
@@ -570,5 +607,15 @@ export function stepFrom(t: RouteTable, i: number): { nodes: PolicyNode[]; edges
     seen.add(j);
     next.push({ ...read.nodeAt(j, false), visitRate: 0 });
   }
-  return { nodes: [here, ...next], edges: out.edges };
+  // No odds of their own, but the player has to find what happened.
+  const edges = [...out.edges];
+  for (const real of t.others?.get(i) ?? []) {
+    const j = read.canonical(real);
+    if (j === i || seen.has(j)) continue;
+    seen.add(j);
+    const node = read.nodeAt(j, false);
+    next.push({ ...node, visitRate: 0 });
+    edges.push({ from: here.key, to: node.key, action: here.action, prob: 0, regress: node.depth > here.depth });
+  }
+  return { nodes: [here, ...next], edges };
 }

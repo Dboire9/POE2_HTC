@@ -12,7 +12,7 @@
 
 import type { Engine, MethodPhase } from './engine.ts';
 import {
-  optimize, optimizeItem, optimizeItemMarkov, alternatives, alternativesForItem, priceBasis, pricedWith, checkItemMethod,
+  optimize, optimizeItem, optimizeItemMarkov, alternatives, alternativesForItem, priceBasis, pricedWith, checkItemMethod, playsWhittling,
 } from './engine.ts';
 import type {
   AltTargetInput, EngineAlternatives, EngineMarkovResult, EngineMethodBest, EngineMethodResult, EnginePriceBasis,
@@ -254,10 +254,12 @@ function within(span: Span, done: number, total: number): number {
  *
  *   costed   the craft can be started over, so each plan is costed outright: building the moves is about three quarters
  *   swept    a held item that cannot be: values are swept until they settle. 4-45% builds, and a hard one sweeps to its clock
+ *
+ * Where the Omen of Whittling is in play (`playsWhittling`) a second pass follows, over the last of the bar.
  */
 const MDP_SPAN: Record<'costed' | 'swept', Record<MarkovProgress['phase'], Span>> = {
-  costed: { actions: [0, 0.8], solve: [0.8, 1] },
-  swept: { actions: [0, 0.2], solve: [0.2, 1] },
+  costed: { actions: [0, 0.8], solve: [0.8, 1], omen: [1, 1] },
+  swept: { actions: [0, 0.2], solve: [0.2, 1], omen: [1, 1] },
 };
 
 /**
@@ -350,9 +352,13 @@ const METHOD_SPANS: Record<'best' | 'check', Record<MethodPhase | 'playMethod', 
   check: { rebuild: [0, 0.3], bestPlan: [0.3, 0.35], shorten: [0.35, 0.35], check: [0.35, 0.4], playMethod: [0.4, 1] },
 };
 
-/** Map the MDP's raw counts onto one monotone 0–1 fraction. */
-export function toFraction(p: MarkovProgress, how: 'costed' | 'swept' = 'costed'): number {
-  return within(MDP_SPAN[how][p.phase], p.done, p.total);
+/** The share of the bar before the second pass, where there is one. */
+const BEFORE_OMEN = 0.8;
+
+/** Map the MDP's raw counts onto one monotone 0–1 fraction. `omened`: the Omen of Whittling's pass comes last. */
+export function toFraction(p: MarkovProgress, how: 'costed' | 'swept' = 'costed', omened = false): number {
+  if (!omened) return within(MDP_SPAN[how][p.phase], p.done, p.total);
+  return p.phase === 'omen' ? within([BEFORE_OMEN, 1], p.done, p.total) : BEFORE_OMEN * within(MDP_SPAN[how][p.phase], p.done, p.total);
 }
 
 /**
@@ -497,11 +503,11 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     // stage counts from nothing, so the bar takes its share of the span and never moves back.
     const again = req.another !== undefined;
     let furthest = 0;
-    const stage = (from: number, to: number) => (p: MarkovProgress): void => {
-      furthest = Math.max(furthest, from + (to - from) * toFraction(p, again ? 'costed' : 'swept'));
+    const stage = (from: number, to: number, omened = false) => (p: MarkovProgress): void => {
+      furthest = Math.max(furthest, from + (to - from) * toFraction(p, again ? 'costed' : 'swept', omened));
       onProgress?.({ phase: p.phase, fraction: within(mdpSpan, furthest, 1) });
     };
-    const mdpReport = onProgress ? { onProgress: stage(again ? 0.3 : 0, 1) } : {};
+    const mdpReport = onProgress ? { onProgress: stage(again ? 0.3 : 0, 1, playsWhittling(eng, req.item.baseId, policy)) } : {};
     const playOut = req.playOut ? { replay: {
       runs: REPLAY_RUNS, seed: 1, watch: [], maxMillis: PLAYOUT_MILLIS,
       onProgress: (fraction: number): void => onProgress?.({ phase: 'playout', fraction: within([mdpSpan[1], ITEM_MDP[1]], fraction, 1) }),
@@ -623,9 +629,10 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
   };
   let freeRan = false;
   let lastPhase: SolvePhase = 'solve';
-  const report = (phase: SolvePhase, span: Span, pr: MarkovProgress): void => {
+  const omened = playsWhittling(sheet, mdpItem.baseId, policy);
+  const report = (phase: SolvePhase, span: Span, pr: MarkovProgress, last = false): void => {
     lastPhase = phase;
-    onProgress?.({ phase, fraction: within(span, toFraction(pr, fromWhite || req.rebuyable ? 'costed' : 'swept'), 1) });
+    onProgress?.({ phase, fraction: within(span, toFraction(pr, fromWhite || req.rebuyable ? 'costed' : 'swept', last && omened), 1) });
   };
   const mdpClock = clockLeft();
   // What is left of the longer clock, counted from the same start as `mdpClock` (the budget search, if
@@ -648,7 +655,7 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     ...(req.smallLattice ? { heuristicSeed: true } : {}),
     ...(mdpClock === undefined ? {} : { maxMillis: mdpClock }),
     ...(onProgress
-      ? { onProgress: (pr: MarkovProgress): void => report(pr.phase, freeRan ? [split(), mdpSpan[1]] : rest(), pr) }
+      ? { onProgress: (pr: MarkovProgress): void => report(pr.phase, freeRan ? [split(), mdpSpan[1]] : rest(), pr, true) }
       : {}),
   }))), {
     // The solve without bones gets a clock of its own, the same as the one with them: its plan seeds

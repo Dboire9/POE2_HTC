@@ -6,6 +6,7 @@
 // that item, by construction rather than by a second reading of the rules.
 
 import type { ItemState, PatchData } from '../../engine/src/types.ts';
+import { bandedKey } from './markovLevels.ts';
 import type { RouteTable } from './markovRoute.ts';
 import type { McTarget, StateKey } from './markovState.ts';
 import { bit, classifyStart } from './markovState.ts';
@@ -56,6 +57,12 @@ export function keyOfItem(table: RouteTable, data: PatchData, item: ItemState): 
 
   const s = classifyStart(data, item, list, idxOf, new Map(at.blocks));
   const key = encoderFor(at.classes.map((c) => [...c]))(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity);
+  // A plan that remembers level bands keeps the item under its own name where it holds that state.
+  const banded = at.bands && bandedKey(at.bands, at.classes, data, s, item, idxOf, new Map(at.blocks));
+  if (banded !== undefined) {
+    const index = table.keys.indexOf(banded);
+    if (index >= 0) return { ok: true, key: banded, index, ...(item.level !== at.level ? { level: item.level } : {}) };
+  }
   const index = table.keys.indexOf(key);
   if (index < 0) {
     const rarityCode = key.slice(key.lastIndexOf(':') + 1);

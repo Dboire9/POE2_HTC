@@ -11,7 +11,7 @@ import { FOCUS_RING } from './ui';
 import { HeldItem } from './heldItem';
 import { InfoTip } from '../../components/ui/info-tip';
 import PasteItem from './PasteItem';
-import { movesUnit, NextMove } from './RouteSteps';
+import { movesUnit, NextMove, WorstCaseChip } from './RouteSteps';
 import { usePriceUnit } from '../../lib/priceUnit';
 import { countUse } from '../../lib/craftCounts';
 import { chanceWords, orbText } from '../../lib/orbNames';
@@ -210,10 +210,10 @@ const CraftAlong: React.FC<{
         <p>
           Next: <strong>{orbText(node.action!)}</strong>{price(cost)}
         </p>
-        <p className="text-xs text-muted-foreground">Pick what happened:</p>
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">Pick what happened: {node.worst && <WorstCaseChip />}</p>
         <div className="flex flex-col gap-1.5">
           {likeliest.map((e) => (
-            <Outcome key={e.to} node={node} next={nextOf(e)} edge={e} odds={chanceWords(e.prob)} onPick={pick(e)} />
+            <Outcome key={e.to} node={node} next={nextOf(e)} edge={e} odds={e.prob > 0 ? chanceWords(e.prob) : 'possible'} onPick={pick(e)} />
           ))}
         </div>
       </>
@@ -231,6 +231,9 @@ const CraftAlong: React.FC<{
               Lost your place? Paste the item from the game and Craft along picks up from it. To go back to where
               the plan began, use <strong>Start again</strong>.
             </p>
+            {node.levels && (
+              <p>A modifier&rsquo;s level is the item level its tier needs. Paste the item and the app reads it.</p>
+            )}
           </InfoTip>
         </h4>
         <div className="flex flex-wrap gap-2">

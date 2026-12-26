@@ -1,31 +1,25 @@
-// The OMEN OF WHITTLING in the true-cost solve (TODO 12b): "your next Chaos Orb will remove the lowest
-// level modifier" — fractured mods never, ties uniform, a target as readily as junk.
+// The OMEN OF WHITTLING's removal: "your next Chaos Orb will remove the lowest level modifier" — fractured mods never, ties
+// uniform (a ruling, validation.md), a target as readily as junk.
 //
-// The lattice keeps no mod's level (markovState.ts): it knows which targets are on the item and how many
-// other mods sit on each side, never at which tier any of them rolled. So the removal is played as an
-// AVERAGE over levels. Each mod on the item gets a level distribution from what the state does know about
-// it — a present target rolled one of its tiers at or above the one asked, a blocked position one below
-// it or one of its siblings, junk one of its side's junk mods — every tier inside [0, item level] in
-// proportion to its weight, which is how a Chaos Orb at base strength draws it. The levels are taken as
-// independent, and "which is lowest" is then an order statistic: mod m is removed with probability
+// Where the levels are known the answer is certain. Where only a spread of levels is (inside one band of markovLevels.ts),
+// "which is lowest" is an order statistic: mod m is removed with probability
 //
 //   Σ_v P(L_m = v) · E[ 1 / (1 + T) ; every other mod ≥ v ],   T = how many others sit exactly at v,
 //
-// the 1/(1+T) being the uniform tie (validation.md records it as a ruling, not a traced rule). With each
-// other mod j contributing (P(L_j > v) + P(L_j = v)·x) to a product polynomial, the expectation is that
-// polynomial's integral over x ∈ [0, 1] — one product per level, a handful of mods each.
+// the 1/(1+T) being the uniform tie. With each other mod j contributing (P(L_j > v) + P(L_j = v)·x) to a product polynomial,
+// the expectation is that polynomial's integral over x ∈ [0, 1] — one product per level, a handful of mods each.
 //
-// What the average does not see: the level a mod ACTUALLY rolled (a held item's are known, and an Exalt
-// at Greater or Perfect strength rolls higher than floor 0), and that two mods' levels are not
-// independent once the policy has kept one because of it. The replay (markovReplay.ts) plays the real
-// omen on real tiers, which is what measures how much that costs.
+// Until 2026-12-26 this file also played the whole omen as such an average, with no level remembered. It failed its replay
+// (validation.md, 2026-11-22) and is gone: markovWhittled.ts plays it over states that remember bands of levels.
 
-import type { ItemBase, Mod, PatchData } from '../../engine/src/types.ts';
-import { familiesOf } from '../../engine/src/pool.ts';
+import type { Mod } from '../../engine/src/types.ts';
+import { CURRENCY_FLOOR } from '../../engine/src/types.ts';
+import type { CurrencyPolicy, Prices } from './cost.ts';
+import { stepIsPriced } from './cost.ts';
+import type { McAction } from './markovActionTypes.ts';
+import { actionCostOf, allowsAction, pricedStepOf } from './markovActionTypes.ts';
 import type { FlagCode, McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
-import {
-  FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, bit, flagJunkSide, flaggedTarget, has, occupiedFamilies, representative,
-} from './markovState.ts';
+import { FLAG_NONE, bit, flagJunkSide, flaggedTarget, has, representative } from './markovState.ts';
 
 /** One mod's level as a distribution: distinct levels ascending, and the chance of each (summing to 1). */
 export interface LevelDist {
@@ -105,35 +99,6 @@ export function lowestOdds(groups: readonly LevelGroup[]): number[] {
   return out;
 }
 
-/**
- * What a Whittling Chaos removes from a state, branch by branch — the same branches `removeOutcomes`
- * builds (markovActions.ts), weighted by level instead of 1/total. `position[i]` is removing position i
- * (present or blocked, never both); a side's junk splits into an unflagged mod and the bone's flagged one.
- */
-export interface RemovalOdds {
-  readonly position: ReadonlyMap<number, number>;
-  readonly junk: {
-    readonly prefix: { readonly plain: number; readonly flagged: number };
-    readonly suffix: { readonly plain: number; readonly flagged: number };
-  };
-}
-
-/** What the level model is built from — all of it already in the action space's params. */
-export interface WhittlingContext {
-  readonly data: PatchData;
-  readonly level: number;
-  readonly pools: ItemBase['pools'];
-  readonly list: readonly McTarget[];
-  /** Each position's same-side family siblings (markovSiblings.ts): a roll of one lands it blocked. */
-  readonly sameSide?: readonly (readonly Mod[])[];
-  /**
-   * The tier a forced mod lands at, for a position whose mods carry no roll weight — an Essence's level is
-   * the one the action space buys (`cheapestEssenceLevel`). Absent, or undefined for a position: its
-   * tiers at or above the one asked, evenly.
-   */
-  readonly forcedTier?: (i: number) => number | undefined;
-}
-
 /** (level, weight) of a mod's tiers from index `from` up to (not including) `to`, inside [0, item level]. */
 function* tiersOf(mod: Mod, level: number, from: number, to: number = mod.tiers.length): Generator<readonly [number, number]> {
   for (let k = Math.max(0, from); k < Math.min(to, mod.tiers.length); k++) {
@@ -176,94 +141,19 @@ export function blockedLevels(t: McTarget, level: number, siblings: readonly Mod
 }
 
 /**
- * The level model for one solve: every class's distribution, built once, and `oddsOf(s)` for a state,
- * cached by state.
- *
- * `undefined` from `oddsOf` means there is nothing to choose between — no removable mod, or every
- * removable mod drawn from one distribution, where the omen is exactly a plain Chaos — and the caller
- * plays the plain removal, whose distribution is then bit-identical and folds into the plain Chaos.
- */
-export function createWhittling(ctx: WhittlingContext): { oddsOf: (s: McState) => RemovalOdds | undefined } {
-  const { data, level, pools, list } = ctx;
-  const n = list.length;
-  const present = list.map((t, i) => presentLevels(t, level, ctx.forcedTier?.(i)));
-  const blocked = list.map((t, i) => blockedLevels(t, level, ctx.sameSide?.[i] ?? []));
-  // Junk is a mod in no position's family: the same set `createJunk` groups in markovJunk.ts.
-  const positionFamilies = occupiedFamilies((1 << n) - 1, 0, list);
-  const junkOf = (ids: readonly string[]): LevelDist | undefined => levelDistOf(ids.flatMap((id) => {
-    const mod = data.mods.get(id);
-    if (!mod || familiesOf(mod).some((f) => positionFamilies.has(f))) return [];
-    return [...tiersOf(mod, level, 0)];
-  }));
-  const junk = { prefix: junkOf(pools.normal.prefixes), suffix: junkOf(pools.normal.suffixes) };
-  // The bone's flagged junk is read as a CARVED mod: the desecrated pool's junk, every one of which the
-  // data puts at level 65 — so it is almost never the lowest. An untargeted bone can also place an ordinary
-  // mod as its junk, which this does not see; reading it high is the reading that never flatters a plan
-  // that wants the omen to take it.
-  const carvedJunk = {
-    prefix: junkOf(pools.desecrated.prefixes) ?? junk.prefix,
-    suffix: junkOf(pools.desecrated.suffixes) ?? junk.suffix,
-  };
-
-  const cache = new Map<string, RemovalOdds | undefined>();
-  const oddsOf = (s: McState): RemovalOdds | undefined => {
-    const key = `${s.present}:${s.blocked}:${s.jp}:${s.js}:${s.flagged}`;
-    if (cache.has(key)) return cache.get(key);
-    const groups: LevelGroup[] = [];
-    const slots: ({ kind: 'position'; i: number } | { kind: 'junk'; side: 'prefix' | 'suffix'; flagged: boolean })[] = [];
-    // An object, so the closure's write is visible to the check below.
-    const missing = { any: false };
-    const add = (dist: LevelDist | undefined, count: number, slot: (typeof slots)[number]): void => {
-      if (count <= 0) return;
-      if (!dist) { missing.any = true; return; }
-      groups.push({ dist, count });
-      slots.push(slot);
-    };
-    for (let i = 0; i < n; i++) {
-      if (has(s.present, i) && !list[i]!.fractured) add(present[i], 1, { kind: 'position', i });
-      if (has(s.blocked, i)) add(blocked[i], 1, { kind: 'position', i });
-    }
-    for (const side of ['prefix', 'suffix'] as const) {
-      const count = side === 'prefix' ? s.jp : s.js;
-      const flagged = s.flagged === (side === 'prefix' ? FLAG_JUNK_PREFIX : FLAG_JUNK_SUFFIX) && count > 0;
-      add(junk[side], count - (flagged ? 1 : 0), { kind: 'junk', side, flagged: false });
-      if (flagged) add(carvedJunk[side], 1, { kind: 'junk', side, flagged: true });
-    }
-    // One distribution for everything removable (or nothing to remove, or a mod no level can be given):
-    // the plain removal is the answer.
-    const result = missing.any || groups.length === 0 || groups.every((g) => g.dist === groups[0]!.dist)
-      ? undefined
-      : (() => {
-        const each = lowestOdds(groups);
-        const position = new Map<number, number>();
-        const junkOdds = { prefix: { plain: 0, flagged: 0 }, suffix: { plain: 0, flagged: 0 } };
-        slots.forEach((slot, k) => {
-          const p = each[k]! * groups[k]!.count;
-          if (slot.kind === 'position') position.set(slot.i, p);
-          else junkOdds[slot.side][slot.flagged ? 'flagged' : 'plain'] = p;
-        });
-        return { position, junk: junkOdds };
-      })();
-    cache.set(key, result);
-    return result;
-  };
-  return { oddsOf };
-}
-
-/**
- * What the Whittling CEILING's Chaos removes, named by the player (`whittling: 'ceiling'`): one junk mod
+ * What the best-case omen removes, named by the player (`bestCase`, markovWhittled.ts): one junk mod
  * of a side (the bone's flagged one, or another), or one position — blocked, or a present obstacle. Never
- * a present target. A measurement stand-in, so the replay declines it.
+ * a present target. No plan plays it: it only bounds what the real omen could save.
  */
 export type WhittlingChoice =
   | { readonly junk: 'prefix' | 'suffix'; readonly flagged?: true }
   | { readonly position: number };
 
 /**
- * The CEILING's choices from a state (TODO 12b, docs/validation.md 2026-11-13), each with the mid-state
+ * The best case's choices from a state (docs/validation.md 2026-11-13), each with the mid-state
  * its removal leaves — the flag cleared exactly where `removeOutcomes` clears it: removing the flagged
- * junk or a flagged position frees the item, removing another junk mod does not. The action space then
- * composes exactly a Chaos's add. The real omen removes by level with no choice and can take a target,
+ * junk or a flagged position frees the item, removing another junk mod does not. `bestCase` then adds as
+ * a Chaos Orb does. The real omen removes by level with no choice and can take a target,
  * so no plan with it beats the best plan with these: what they save bounds what the omen could.
  */
 export function ceilingChoices(
@@ -289,4 +179,14 @@ export function ceilingChoices(
     }
   }
   return out;
+}
+
+/** The Chaos Orbs with the omen this player can play, cheapest strength first. Empty: the omen is no part of the craft. */
+export function whittles(prices: Prices, policy: CurrencyPolicy | undefined): { readonly action: McAction; readonly cost: number; readonly floor: number }[] {
+  return (['base', 'greater', 'perfect'] as const).flatMap((strength) => {
+    const action: McAction = { currency: 'chaos', whittling: true, ...(strength === 'base' ? {} : { strength }) };
+    // The Exalted Orb's ladder: poe2db gives a Chaos Orb the same minimum levels (`chaosProbability` reads it too).
+    return stepIsPriced(prices, pricedStepOf(action)) && allowsAction(policy, action)
+      ? [{ action, cost: actionCostOf(prices, action), floor: CURRENCY_FLOOR.exalt[strength] }] : [];
+  });
 }

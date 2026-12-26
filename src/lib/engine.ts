@@ -42,6 +42,7 @@ import { boneFreeCraft, markovBoneFreeFirst, type BoneFreeOptions } from '../../
 import { slotIndexGroups } from '../../packages/optimizer/src/slots.ts';
 import { routeFrom, stepFrom } from '../../packages/optimizer/src/markovRoute.ts';
 import { keyOfItem, type Located } from '../../packages/optimizer/src/markovLocate.ts';
+import { whittles } from '../../packages/optimizer/src/markovWhittling.ts';
 import { markovUses } from '../../packages/optimizer/src/markovUses.ts';
 import {
   bestValues, checkWith, methodCraft, methodPlayer, sameLattice, type Method, type MethodCraft,
@@ -361,7 +362,7 @@ export function optimizeItem(
  * the mod and the rule instead of speaking for every essence craft at once.
  */
 export function optimizeItemMarkov(
-  eng: Engine, item: ExistingItem, targets: readonly TargetInput[], opts: MarkovOptions = {},
+  eng: Engine, item: ExistingItem, targets: readonly TargetInput[], asked: MarkovOptions = {},
   /** A from-white craft whose bones are optional is solved without them first, on this clock of its own,
    *  and that plan seeds the solve with them — or answers as a ceiling (`markovBoneFree.ts`); a big one is
    *  built up from smaller crafts first, reporting through `smaller` (`markovBuildUp.ts`). Absent ⇒ the
@@ -372,6 +373,7 @@ export function optimizeItemMarkov(
 ): EngineMarkovResult {
   const { data, prices } = eng;
   const state = buildItemState(data, item);
+  const opts = withWhittling(state, asked);
   const named = toTierTargets(data, targets);
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
   const solve = (t: readonly TierTarget[]) => (withoutBones
@@ -395,7 +397,7 @@ export function optimizeItemMarkov(
   // worst-first index on the way in, and the graph needs it back the way the player wrote it. A twin
   // stands in for the target in its slot, so it reads at that target's tier: a Greater Essence of
   // Insulation in a Fire Resistance T3 slot is shown as T3, not as the essence's own level.
-  const asked = [...targets, ...tiers.flatMap((t) => {
+  const shown = [...targets, ...tiers.flatMap((t) => {
     if (!t.essenceTwin) return [];
     const named = tiers.findIndex((x) => !x.essenceTwin && x.slot === t.slot);
     const tierDisplay = targets[named]?.tierDisplay;
@@ -405,8 +407,19 @@ export function optimizeItemMarkov(
   // exact solve, or a ceiling whose plan was checked to finish (`routes`). Priced on the sheet the solve
   // resolved for this base, since a bone's price is the base's.
   const uses = countUses && res.routes ? markovUses(res.routes, pricesForBase(prices, state.base)) : undefined;
-  return mapMarkov(data, res, usesAssumedPool(item.runes ?? []), asked, uses);
+  return mapMarkov(data, res, usesAssumedPool(item.runes ?? []), shown, uses);
 }
+
+/**
+ * Gear is solved with the Omen of Whittling in play (markovWhittled.ts), a Precursor Tablet without: nothing read says the
+ * omen works on one. A caller that says otherwise is obeyed.
+ */
+const withWhittling = (state: ItemState, opts: MarkovOptions): MarkovOptions =>
+  (state.base.category === TABLET_CATEGORY ? opts : { whittling: true, ...opts });
+
+/** Whether a solve on this base ends with that second pass: the sheet prices the omen, and the player has not excluded it. */
+export const playsWhittling = (eng: Engine, baseId: string, policy: CurrencyPolicy | undefined): boolean =>
+  eng.data.bases.get(baseId)?.category !== TABLET_CATEGORY && whittles(eng.prices, policy).length > 0;
 
 /** The stages of a method check, in order (`checkItemMethod`). */
 export type MethodPhase = 'rebuild' | 'bestPlan' | 'shorten' | 'check';
@@ -440,7 +453,7 @@ export function checkItemMethod(
   const state = buildItemState(data, item);
   const named = toTierTargets(data, targets);
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
-  const { onProgress: _solveProgress, ...model } = opts;
+  const { onProgress: _solveProgress, ...model } = withWhittling(state, opts);
   // Rebuilding reports per lattice: a second one (when the first is not the solve's) starts the bar over.
   const building: MarkovOptions = report
     ? { ...model, onProgress: (p) => { report('rebuild', p.phase === 'actions' ? p.done / p.total : 1); } }

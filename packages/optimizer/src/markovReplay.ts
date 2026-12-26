@@ -158,6 +158,8 @@ export interface ReplayContext {
   readonly restartCost?: number;
   /** What finishing costs on this real item — its empty slots filled (`MarkovOptions.fillOnFinish`). */
   readonly finishCost?: (item: ItemState) => number;
+  /** The state of an item in a plan that remembers level bands (markovWhittled.ts); undefined for one it does not hold. */
+  readonly bandedKey?: (s: McState, item: ItemState) => StateKey | undefined;
   /** How many times likelier a catalysed Exalt makes its tag (markovCatalyst.ts), exactly as the solve had it. */
   readonly catalystTimes?: number;
   /**
@@ -168,7 +170,7 @@ export interface ReplayContext {
 }
 
 export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayReport {
-  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll, catalystTimes } = ctx;
+  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll, catalystTimes, bandedKey } = ctx;
   const runs = Math.max(1, Math.floor(opts.runs));
   const rng = mulberry32(opts.seed ?? 1);
   const maxActions = opts.maxActions ?? 1_000_000;
@@ -189,7 +191,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
    */
   const forging = [...policy.values()].some((a) => a.currency === 'forgemark' || a.currency === 'fracture');
   const stateOf = (item: ItemState): McState => classifyStart(data, item, list, idxOf, blocks, forging);
-  const keyOf = (s: McState): StateKey => (s.forge === undefined
+  const keyOf = (s: McState, item: ItemState): StateKey => bandedKey?.(s, item) ?? (s.forge === undefined
     ? encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity)
     : isBrick(s) ? BRICK_KEY : forgedKey(encodeStateRaw(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity), s.forge));
   /** What the lattice calls junk: no position's, no sibling's, not fractured. */
@@ -303,7 +305,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     const best = (on?: AffixType): (Offer & { readonly v: number }) | undefined => {
       let kept: (Offer & { readonly v: number }) | undefined;
       for (const o of reveal(onto, a, on)) {
-        const v = valueOf(keyOf(stateOf(o.item))) ?? Infinity;
+        const v = valueOf(keyOf(stateOf(o.item), o.item)) ?? Infinity;
         if (!kept || v < kept.v) kept = { ...o, v };
       }
       return kept;
@@ -367,7 +369,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
         // Remove — the lowest-level mod under an Omen of Whittling — then roll one at base strength on
         // what is left; if nothing can roll, the removal stands alone, exactly as `chaosOutcomes` has it.
         const mid = action.whittling ? remove(item, undefined, new Set(lowestLevelMods(data, item))) : remove(item);
-        return add(mid, 0, undefined, mid.rarity) ?? mid;
+        return add(mid, CURRENCY_FLOOR.exalt[action.strength ?? 'base'], undefined, mid.rarity) ?? mid;
       }
       case 'restart':
         return start;
@@ -502,7 +504,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     for (;;) {
       const s = stateOf(item);
       if (isGoal(s)) { cost += finishCost?.(item) ?? 0; break; }
-      const key = keyOf(s);
+      const key = keyOf(s, item);
       if (sellAt) {
         // Sell when the price beats carrying on: what starting over costs, less what finishing from here
         // would still have cost. Where the policy would bin the item anyway that is any price at all.

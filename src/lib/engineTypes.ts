@@ -5,7 +5,7 @@ import type { PricePart } from '../../packages/optimizer/src/cost.ts';
 import type { CurrencyTier } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import type { PricedStep } from '../../packages/optimizer/src/cost.ts';
-import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
+import type { PolicyNode, RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
 import type { Method, NotPossibleWhy } from '../../packages/optimizer/src/markovMethod.ts';
 
 export interface EngineBase {
@@ -367,6 +367,10 @@ export interface EnginePolicyNode {
   readonly obstacles?: readonly PolicyMod[];
   readonly junkPrefixes: number;
   readonly junkSuffixes: number;
+  /** What a plan with the Omen of Whittling remembers of the levels on the item (`PolicyNode.levels`). */
+  readonly levels?: PolicyNode['levels'];
+  /** Its move's odds are the worst they could be (`PolicyNode.worst`). */
+  readonly worst?: true;
   /** The item's rarity in this state — a from-white craft climbs Normal → Magic → Rare, and a 2-mod
    *  Magic item must not render as the 2-mod Rare item it is not. */
   readonly rarity: 'normal' | 'magic' | 'rare';
@@ -481,6 +485,8 @@ export interface EngineMarkovResult {
   /** The cost is the best plan WITHOUT Desecration's, given because the solve with it ran out: a ceiling
    *  (`bound: 'upper'`), since bones can only make the craft cheaper. See MarkovResult.withoutBones. */
   readonly withoutBones?: true;
+  /** The best plan without the Omen of Whittling: whether the omen makes it cheaper was not settled. See MarkovResult.omenUntried. */
+  readonly omenUntried?: true;
   /** Average cost under the optimal policy. */
   readonly expectedCost: number;
   /** False when value iteration hit its sweep cap instead of converging — then `expectedCost` is a

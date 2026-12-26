@@ -1211,18 +1211,36 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   narrow enough for `fmtPct(lower)` and `fmtPct(upper)` to render the same string or the panel prints
   a range where it printed a number.
 
-- **The true cost CAN play the Omen of Whittling, and ships with it OFF** (2026-11-22, TODO 12b).
-  `MarkovOptions.whittling: true` offers a Chaos Orb + Omen of Whittling on a Rare, its removal an average
-  over the levels the state does not hold (`markovWhittling.ts`: each mod's level drawn from its tiers by
-  weight, "which is lowest" by order statistics, ties uniform); `'ceiling'` is the 2026-11-13 best-case
-  stand-in, kept as a bound. The default is `false` in both `markovLattice.ts` and `markovActions.ts`, and
-  nothing in the app passes it, because **the model failed its replay**: on a three-target frozen-sheet Wand
-  with the omen at 1 ex it gives 8,537 where playing its plan on real items costs 32,337 ± 238 (docs/validation.md,
-  2026-11-22). Not a code bug — the average is memoryless, and a junk mod that survived a whittle is
-  thereby a high-level one that the next whittle will not take; a replay that re-draws every level before
-  each whittle lands near V. With it off, the solve is the one it was before: the level signature in
-  `markovSymmetry.ts` is asked only when `whittling === true`. **Do not flip the default without
-  `scripts/whittling.mts` ending GATE PASSED.**
+- **The average cost plays the Omen of Whittling in a second pass, by level BANDS** (2026-12-26, TODO 12b; `markovWhittled.ts`,
+  `markovLevels.ts`). A first attempt (2026-11-22) kept no level in the state and drew every level afresh at each whittle. It failed its
+  replay by up to 279%: what a whittle leaves on the item is by that fact a high-level modifier, and the plan went on whittling into the
+  modifiers it wanted. What a plan asks of a level is only whether it is below, among or above the wanted ones, so levels are cut
+  at the wanted modifiers' own levels into at most `MAX_BANDS` = 3 bands, and a state remembers the band of each unwanted modifier (`seen`, spelt `:w…` at
+  the end of its key). A fourth band took 0.1% off a Dagger for twice the time, and nothing off two other crafts.
+  - **What the bands leave open is costed at its WORST, never averaged** (`offLowest`, `doubts`). The first version of this averaged inside a band. It passed its gate on 28 crafts
+    from white, and on a held Wand it promised 99,711 where playing it cost four times that. It is the same mistake as in November, one band wide: what survives a whittle is what sits high, whether
+    it is wanted or only filling a place the plan counts on. So the solver solves, picks the worst removal again at those costs, and solves again until neither moves (up to a
+    handful of rounds, each from the last plan). The cost can then be a little high, never low, and a round cut short is no answer.
+  - **The first pass is the solve without the omen, untouched.** `bestCase` then lets the player NAME what the omen removes; where even that saves
+    under 0.2% (`WORTH`) the pass stops there, and most crafts do. Otherwise `whittledLattice` lays the banded states over the first lattice and the
+    solver runs again from the first plan.
+  - **It can only lower the cost.** A banded state that is not built is played as its untagged one, whose best plan is a real plan without the omen. So the
+    pass may stop at `MAX_BANDED` states.
+  - **It is handed the first plan's costs, not only its moves** (`KnownPlan`). What a player keeps of a bone's three offers is read off the costs, and handed the
+    moves alone it opened on a dearer plan: a Dagger of 415,454 exact read "at most 519,295".
+  - **Cut short with nothing cheaper found, the first answer stands as `exact`, marked `omenUntried`** ("Whittling not tried" on screen). As "at most" it lost the player the tables
+    drawn from an exact plan. Above `MAX_FIRST` states the pass is not started: a Ring of 224,776 ran out of memory at 2 GB.
+  - A one-second estimate that skips the pass where the omen will not pay was tried and dropped: it averaged the levels, and said 0.1% on a Dagger that saves
+    2.2%. So a big craft can wait up to 15 s more at Standard (the solve's own clock, `whittlingMillis`) to learn that nothing changes.
+  - **Greater and Perfect Chaos exist only with the omen.** Their floor takes the low levels out of what the orb can add, so a wanted top
+    tier is likelier, and beside the price of the omen a Greater Chaos costs little. A stronger Chaos without the omen stays not offered (it moved no answer).
+  - **Check my method compares without the omen** (`bestValues` reads `routes.without`): a player's fixed rules cannot name a level. The panel says so.
+  - Not played: a whittle on a Forgemarked item, and with an Erasure omen (TODO 12c). An item whose wanted modifier is accepted at tiers in several bands, with
+    nothing unwanted on it, is priced from its untagged state, which can only read high.
+  - **On screen the odds of such a move are the worst case**, chip and all (`PolicyNode.worst`). `RouteTable.others` holds what else it could do, so Craft along lists it as "possible": the real
+    item often goes that way.
+  - **Do not change the bands, or what a banded state remembers, without `scripts/whittling.mts` ending GATE PASSED, its held items included.** From white, starting over hides a
+    wrong guess; an item there is only one of does not.
 - **A slot's alternatives are made cheap TWO different ways, and they are not interchangeable.**
   `markovSymmetry.ts` decides which. **Same-family** alternatives (`increased Fire / Cold / Lightning`
   are one family) can never be on the item together and behave identically once any of them lands, so

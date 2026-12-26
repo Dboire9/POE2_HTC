@@ -146,6 +146,8 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   Costs are exalt-equivalents, formatted only by `src/lib/currency.ts` (`pickUnit`: one unit per view).
 - **A bone with no boss omen deals a hand of three** (`bone.ts`): one side, one desecrated for certain where the side has any. Never one draw to a
   power, and never one line for an Echoes reroll: it is per side.
+- **What the Omen of Whittling takes is costed at its worst wherever the plan can't tell, never averaged** (`markovWhittled.ts`): an average promised held items a
+  quarter of what they cost. `scripts/whittling.mts` must end GATE PASSED, held items included.
 - **A step has one price.** Every planner prices through `stepCost` / `currencyKey` /
   `cheapestEssenceLevel` (`cost.ts`). Pricing a step two ways is how the D8 desecration bug survived.
 - **A price that moves over x10 between two refreshes waits for the next to agree** (`holdJumps`, `pendingJumps`).

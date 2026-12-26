@@ -20,6 +20,7 @@ describe('orbName — the solver’s labels in the game’s own words', () => {
     expect(orbText(label({ currency: 'annul', light: true }))).toBe('Orb of Annulment with Omen of Light');
     expect(orbText(label({ currency: 'chaos' }))).toBe('Chaos Orb');
     expect(orbText(label({ currency: 'chaos', whittling: true }))).toBe('Chaos Orb with Omen of Whittling');
+    expect(orbText(label({ currency: 'chaos', whittling: true, strength: 'perfect' }))).toBe('Perfect Chaos Orb with Omen of Whittling');
   });
 
   it('keeps every part of a Desecration, the bone’s grade in its name', () => {

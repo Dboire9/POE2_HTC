@@ -7,9 +7,10 @@ import { loadFrozenPrices } from '../../../packages/optimizer/src/frozenPrices.t
 import { markovFromItem } from '../../../packages/optimizer/src/markovFromItem.ts';
 import type { Prices } from '../../../packages/optimizer/src/cost.ts';
 import { runSolve } from '../../lib/solve';
+import { limitsFor } from '../../lib/searchEffort';
 import { stepFor, type EngineMarkovResult } from '../../lib/engine';
 import { mapMarkov } from '../../lib/engineMap';
-import { readSession } from '../../lib/craftAlong';
+import { readSession, startSession, writeSession } from '../../lib/craftAlong';
 import { START_OVER, outcomeWords } from '../../lib/stateWords';
 import CraftAlong from './CraftAlong';
 import { STARTER_RECIPES, targetsAt } from '../../lib/starterRecipes';
@@ -313,5 +314,46 @@ describe('Craft along on a plan counted in what drops', () => {
       .toHaveTextContent('With what drops, starting again is a better bet than finishing this one.');
     expect(panel()).toHaveTextContent('1 move so far.');
     expect(panel().textContent).not.toMatch(noCost);
+  });
+});
+
+describe('Craft along on a plan with the Omen of Whittling', () => {
+  const sheet = { ...engine.prices, omens: { ...engine.prices.omens, OmenofWhittling: 1 } };
+  const best = (modId: string) => ({ modId, tierDisplay: 1 });
+  const { prefixes, suffixes } = data.bases.get('Wands')!.pools.normal;
+  const plan = (runSolve({ data, prices: sheet }, {
+    kind: 'lab', from: { baseId: 'Wands', level: 82 }, baseCost: 30, targets: [best(prefixes[0]!), best(prefixes[1]!), best(suffixes[0]!)],
+    excluded: ['desecrate', 'desecrate_ancient'], effort: limitsFor('standard'),
+  }) as { markov: EngineMarkovResult }).markov;
+  const t = plan.routes!;
+  /** The states, dearest first, where the plan cannot tell what the omen takes. */
+  const unsure = [...(t.others ?? new Map<number, readonly number[]>()).keys()].filter((i) => Number.isFinite(t.value[i]) && t.others!.get(i)!.length > 0);
+
+  /**
+   * The odds are the worst they could be, so what happened in game may be none of them. It still has to be on the list, or a
+   * player is stuck; and the chances have to say what they are.
+   */
+  it('lists everything the omen could take, and says the chances are the worst case', () => {
+    expect(unsure.length).toBeGreaterThan(0);
+    for (const i of unsure.slice(0, 200)) {
+      const step = stepFor(engine, plan, t.keys[i]!)!;
+      expect(step.nodes[0]!.worst).toBe(true);
+      expect(step.nodes[0]!.action).toContain('Omen of Whittling');
+      expect(step.edges.reduce((a, e) => a + e.prob, 0)).toBeCloseTo(1, 9);
+      expect(new Set(step.edges.map((e) => e.to)).size).toBe(step.edges.length);
+      for (const e of step.edges) expect(step.nodes.some((n) => n.key === e.to)).toBe(true);
+    }
+    const key = t.keys[unsure.find((i) => stepFor(engine, plan, t.keys[i]!)!.edges.some((e) => e.prob === 0))!]!;
+    writeSession('lab', startSession('whittled', key));
+    render(<CraftAlong engine={engine} markov={plan} tab="lab" sig="whittled" rates={undefined} plain="A white base" />);
+    const open = screen.queryByRole('button', { name: /^Craft along/ });
+    if (open) fireEvent.click(open);
+    expect(screen.getByText('worst case')).toBeInTheDocument();
+    expect(screen.getAllByText('possible').length).toBeGreaterThan(0);
+    expect(screen.queryByText('never')).toBeNull();
+    const here = stepFor(engine, plan, key)!;
+    const other = here.edges.find((e) => e.prob === 0)!;
+    fireEvent.click(button(outcomeWords(here.nodes[0]!, here.nodes.find((n) => n.key === other.to), other)));
+    expect(readSession('lab', 'whittled')!.key).toBe(other.to);
   });
 });

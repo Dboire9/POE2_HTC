@@ -177,11 +177,13 @@ move at a time.
   average** (mean-field). Measured within 2% of playing the plan on real items, on all 18 crafts checked
   (TODO 23).
 
-**Not modelled in the true expected cost** (the step routes have some of them): the Omen of Whittling and
-the Erasure omens, which need each mod's level (TODO 12b, 12c, 27) — for Whittling a best case is
-measured: nothing on most crafts, up to half the cost or more on the biggest, and a level model built on
-2026-11-22 failed its replay, so the true cost ships without it; Greater Exaltation and stronger
-Chaos Orbs, built and measured to change no answer (TODO 14a, 5d). Recombinators are not
+- **The Omen of Whittling is played in a second pass.** The craft is first solved without it. Where a best case shows the omen could pay, the
+  states are laid out again with the level band of every unwanted mod (at most three bands, cut at the wanted mods' levels), and solved from the first
+  plan. Where the bands do not settle which mod is lowest, the plan is costed against the worst of what it could be, so the cost can be a little high but
+  not low: played out on real items, no plan of 35 cost more than promised beyond the dice (docs/validation.md, 2026-12-26).
+
+**Not modelled in the true expected cost** (the step routes have some of them): the Erasure omens (TODO 12c, 27); Greater Exaltation, and
+Greater or Perfect Chaos Orbs without the Omen of Whittling, built and measured to change no answer (TODO 14a, 5d). Recombinators are not
 modelled anywhere.
 
 ## How it is checked

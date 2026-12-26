@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { EnginePolicyEdge, EnginePolicyNode, PolicyMod } from './engineTypes';
-import { describeItem, outcomeWords } from './stateWords';
+import { describeItem, levelWords, outcomeWords } from './stateWords';
 import type { PatchData } from '../../packages/engine/src/types.ts';
 import { actionLabel } from './engineMap';
 import { orbName } from './orbNames';
@@ -50,6 +50,36 @@ describe('what an outcome did, in words', () => {
     expect(outcomeWords(here, node({ key: 'g', isGoal: true, present: [mod('Spell Damage'), mod('Cast Speed')] }), edge('g')))
       .toBe('Cast Speed lands — finished');
     expect(outcomeWords(here, here, edge('k'))).toBe('Nothing that helps — the item counts the same as before');
+  });
+});
+
+describe('levels, where the plan tells them apart (the Omen of Whittling)', () => {
+  const none = { prefix: [], suffix: [], present: [], blocked: [], obstacles: [] };
+  const low = { count: 1, to: 73 };
+  const high = { count: 1, from: 83 };
+  const top = { count: 1, from: 74, to: 82 };
+
+  it('says a range the way a player reads one', () => {
+    expect([low, high, top, { count: 1, from: 75, to: 75 }].map(levelWords)).toEqual(['level 73 or lower', 'level 83 or higher', 'level 74 to 82', 'level 75']);
+  });
+
+  it('names the level of what is unwanted, side by side with how many', () => {
+    const n = node({ present: [mod('Spell Damage')], blocked: [mod('Mana')], junkPrefixes: 2, junkSuffixes: 1,
+      levels: { ...none, prefix: [low, high], suffix: [top], present: [undefined], blocked: [low] } });
+    expect(describeItem(n, 'x')).toBe('Rare · Spell Damage, and one prefix (level 73 or lower) + one prefix (level 83 or higher) + '
+      + 'one suffix (level 74 to 82) you did not ask for; Mana (level 73 or lower) is below the tier you asked');
+  });
+
+  it('tells apart two outcomes that differ only by level, and a swap from nothing at all', () => {
+    const here = node({ junkPrefixes: 1, levels: { ...none, prefix: [low] } });
+    const swapped = node({ key: 'n', junkPrefixes: 1, levels: { ...none, prefix: [high] } });
+    expect(outcomeWords(here, swapped, edge('n')))
+      .toBe('A prefix you did not ask for (level 83 or higher) lands · a prefix you did not want (level 73 or lower) is removed');
+    // From an item with nothing unwanted, whose state remembers no level.
+    expect(outcomeWords(node(), here, edge('k2'))).toBe('Nothing that helps — the item counts the same as before'); // the same key
+    expect(outcomeWords(node({ key: 'clean' }), here, edge('k'))).toBe('A prefix you did not ask for (level 73 or lower) lands');
+    const wanted = (r: typeof high) => ({ present: [mod('Life')], levels: { ...none, present: [r] } });
+    expect(outcomeWords(node(wanted(top)), node({ key: 'n', ...wanted(high) }), edge('n'))).toBe('Life lands again (level 83 or higher)');
   });
 });
 

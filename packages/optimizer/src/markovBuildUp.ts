@@ -112,6 +112,7 @@ export function markovBuiltUp(
     const r = markovFromItem(data, prices, start, t, {
       ...same,
       keepRoutes: true,
+      whittling: false, // only the answer takes the second pass (markovWhittled.ts)
       ...(left === undefined ? {} : { maxMillis: left }),
       ...(seed ? { seedFrom: seed } : {}),
     });

@@ -101,6 +101,7 @@ export function markovBoneFreeFirst(
   const free = markovBuiltUp(data, prices, start, craft.targets, {
     ...same,
     keepRoutes: true,
+    whittling: false, // only the answer takes the second pass (markovWhittled.ts)
     policy: { excluded: new Set([...(opts.policy?.excluded ?? []), ...BONE_KEYS]) },
     ...(first.maxMillis === undefined ? {} : { maxMillis: first.maxMillis }),
     ...(first.onProgress ? { onProgress: first.onProgress } : {}),
@@ -109,7 +110,8 @@ export function markovBoneFreeFirst(
   // A ceiling in hand — the plan without bones settled (it seeds) and finishes this craft — is what makes
   // waiting longer for the solve with bones safe: if it still runs out, that ceiling answers as always.
   const longer = craft.finishes && first.withBonesMillis !== undefined
-    ? { maxMillis: Math.max(opts.maxMillis ?? 0, first.withBonesMillis), buildMillis: Math.max(BUILD_MILLIS, first.withBonesMillis) } : {};
+    ? { maxMillis: Math.max(opts.maxMillis ?? 0, first.withBonesMillis), buildMillis: Math.max(BUILD_MILLIS, first.withBonesMillis),
+      ...(opts.maxMillis === undefined ? {} : { whittlingMillis: opts.maxMillis }) } : {};
   const res = markovFromItem(data, prices, start, targets, seed ? { ...opts, ...longer, seedFrom: seed } : opts);
   if (!craft.finishes) return res;
   // Nothing, or a ceiling: what a solve that can start over leaves when it runs out.

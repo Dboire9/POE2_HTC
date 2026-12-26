@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The average cost can use the Omen of Whittling.** It makes a Chaos Orb take the modifier with the lowest level, and until now only the fixed step lists played it. The plan uses it
+  where it pays, often with a Greater or Perfect Chaos Orb. At today's price (1,269 ex) that is on expensive crafts, and mostly on an item you hold: six of eight full Rares we tried got 2 to 12%
+  cheaper. From a white base, two of 38 crafts players asked for did, by 1 and 4%, and a Body Armour with six top-tier modifiers went from 205,240 to 151,638 ex. No cost went up.
+  Where the plan can't tell which modifier the omen will take, it counts the worst and says "worst case". Big crafts can take up to 15 seconds longer, and one that is too big to try the
+  omen as well says "Whittling not tried".
 - **"Other modifiers are fine".** A tick box under the modifiers you pick, on *Plan from scratch* and *I have an item*: the craft is done as soon as the item
   holds everything you picked, whatever else is on it. Unticked, as before, every other modifier has to come off, and that is often most of the cost. *Plan from
   scratch* now says so by itself: "146 ex if other modifiers are fine", beside the average cost, and one press switches. Of 78 crafts players asked for, 74 were at least 5% cheaper

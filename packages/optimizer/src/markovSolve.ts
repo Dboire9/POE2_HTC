@@ -15,7 +15,14 @@ import type { McLattice } from './markovLattice.ts';
 /** What the solve reads of the problem — named so the ladder planner, which has no `McProblem`, can call it. */
 export type SolveProblem = Pick<McProblem, 'list' | 'idsOf' | 'restartKey'>;
 
-export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions, fail: Refuse) {
+/** A plan already known to finish, to start policy iteration from (markovWhittled.ts): each state's move, and what it costs from there. */
+export interface KnownPlan {
+  readonly moves: Int32Array;
+  /** What is kept of a bone's three offers is read off these, so without them the plan costed is a dearer one. */
+  readonly costs: Float64Array;
+}
+
+export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions, fail: Refuse, plan?: KnownPlan) {
   const { list, idsOf, restartKey } = p;
   const {
     N, allStates, canReach, canReachPushForward, canRestart, cheapestAction, compiled, finishCost, idxOfState, isGoalIdx,
@@ -82,6 +89,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   // Phase A's dead ends, a superset of phase B's. A state only a restart can rescue starts at Infinity,
   // which is still a valid seed for phase B — the seed only has to be an UPPER bound.
   for (let i = 0; i < N; i++) if (canReachPushForward[i] !== 1) V[i] = Infinity;
+  if (plan) V.set(plan.costs);
   // What each action is worth against V as it stands, an offer's keep rule included (markovOffer.ts).
   const offers = offerValuer(V, widestOffer);
   const { keepWeights, valueOf, last } = offers;
@@ -551,10 +559,13 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     if (opts.heuristicSeed === false) return undefined;
     return canRestart ? heuristicPolicy() : surePolicy();
   };
-  const seedPol = opts.solver === 'policy' && !opts.iterativeEval ? guess() : undefined;
+  const seedPol = plan?.moves ?? (opts.solver === 'policy' && !opts.iterativeEval ? guess() : undefined);
   // The cap is a budget for the GUESS, not for the answer: cheap enough that a bad seed costs a
   // fraction of a second, generous enough that a good one settles inside it.
   const fastSeeded = seedPol ? iteratePolicy(0, 1000, seedPol, 20_000) : false;
+
+  // A plan handed over is costed or nothing is: there is no other way in from here worth its time.
+  if (plan && !costed) return fail('the plan it started from could not be costed');
 
   let converged: boolean;
   let bound: MarkovResult['bound'];
@@ -562,7 +573,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     converged = true;
     bound = 'exact';
     emitSolve(1000);
-  } else if (costed && late()) {
+  } else if (costed && (plan || late())) {
     // Out of time part-way down from the guess. What stands in V is a real plan's cost, so it is a ceiling; phase A has no
     // clock left to find a better one.
     converged = false;

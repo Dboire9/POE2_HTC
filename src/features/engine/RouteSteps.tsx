@@ -6,6 +6,7 @@ import { unitFor, type PriceUnitKey } from '../../lib/priceUnit';
 import { chanceWords, orbName, orbText } from '../../lib/orbNames';
 import { modWords } from '../../lib/modWords';
 import { desecratedChange } from '../../lib/stateWords';
+import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import { HeldItem } from './heldItem';
 import { TONE_PANEL } from '../../components/ui/tones';
@@ -75,7 +76,7 @@ const stepWords = (s: MainLineStep): string => {
   // An Essence played to fill a place left free says so beside its name (`actionLabel`): not "unwanted" then.
   const rest = up && s.action.includes('fills the free') ? ''
     : describeStep(s.changes) || desecratedWords(s.node, s.next);
-  return [up, rest].filter(Boolean).join(' · ') || 'moves the item on';
+  return [up, rest].filter(Boolean).join(' · ') || (s.action.includes('Omen of Whittling') ? 'swaps the lowest-level modifier for a new one' : 'moves the item on');
 };
 
 /**
@@ -101,6 +102,14 @@ const movePrice = (node: EnginePolicyNode, unit: CostUnit | undefined): string |
 
 /** The omens to have active, on their own line; "with X active". */
 const omenLine = (omens: readonly string[]): string => `with ${omens.join(' and ')} active`;
+
+/** Beside odds that are the worst they could be: the omen takes the lowest level, which the plan does not always know. */
+export const WorstCaseChip: React.FC = () => (
+  <Chip text="worst case" tip="About these chances" tone="info">
+    The omen takes the modifier with the lowest level. Where the plan can’t tell which one that is, it counts the worst it could
+    be. On average this goes no worse than shown.
+  </Chip>
+);
 
 /**
  * The next move, in its own box: the orb by the game's name, its omens, what it aims for. `children` is
@@ -185,6 +194,7 @@ const RouteSteps: React.FC<{
                   <strong>{name}</strong>
                   <span className="text-sm tabular-nums text-muted-foreground">
                     {[movePrice(s.node, priceUnit), chanceWords(s.advance)].filter((x) => x !== null).join(' · ')}
+                    {s.node.worst && <> <WorstCaseChip /></>}
                   </span>
                 </p>
                 {omens.length > 0 && <p className="text-sm">{omenLine(omens)}</p>}

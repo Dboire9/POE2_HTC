@@ -30,6 +30,8 @@ export interface CompiledAction {
   readonly prob: Float64Array;
   /** "Bin it and buy another base" — the one action phase A of the solve leaves out. */
   readonly isRestart: boolean;
+  /** Where else it could lead, on a move costed at its worst (markovWhittled.ts): states with no odds of their own. */
+  readonly others?: () => readonly number[];
   /** Draws shown to the player, of which they keep the best; 1 for an ordinary action. See `valueOf`. */
   readonly offer: number;
   /** The hands of three a bone with no boss omen deals, each card a place in `to`; undefined where the draws are independent. */

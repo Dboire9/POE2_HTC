@@ -32,7 +32,6 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
     ...(fillers ? { fillers } : {}),
     junkFamilies: opts.junkFamilies !== false,
     fullSideRules: opts.fullSideRules !== false,
-    whittling: opts.whittling ?? false,
     alchemy: ![...start.prefixes, ...start.suffixes].some((m) => m.fractured),
     bossTargetable: bossOmenAllowed(start.base.category),
     ...(opts.policy ? { policy: opts.policy } : {}),
@@ -40,7 +39,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
       ? {}
       : { restart: { cost: opts.restartCost, dist: new Map([[restartKey, 1]]) } }),
   };
-  const { actionsOf, rolls } = createActionSpace({ ...spaceParams, encode });
+  const { actionsOf, rolls, landingsOf } = createActionSpace({ ...spaceParams, encode });
   // Built only where a Forgemark or a Fracturing Orb is in play, so every other craft keeps its lattice to the state.
   const material = forgemarkMaterialFor(start.base.category);
   const forge = (forgemarkGrades.length === 0 && !fracturing) || material === undefined ? undefined
@@ -231,7 +230,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
 
   return {
     rarities, allStates, goalKeys, goalKey, magicGoalKey, idxOfState, N, compiled, cheapestAction, widestOffer,
-    isGoalIdx, finishCost, canRestart, canReachPushForward, canReach,
+    isGoalIdx, finishCost, canRestart, canReachPushForward, canReach, landingsOf,
   };
 }
 
@@ -272,4 +271,6 @@ export function prob1(
   return inS;
 }
 
-export type McLattice = Exclude<ReturnType<typeof buildLattice>, { answer: unknown }>;
+/** …with where a roll lands, which only the build knows (markovWhittled.ts). */
+export type BuiltLattice = Exclude<ReturnType<typeof buildLattice>, { answer: unknown }>;
+export type McLattice = Omit<BuiltLattice, 'landingsOf'>;

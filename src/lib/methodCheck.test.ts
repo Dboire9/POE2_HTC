@@ -267,3 +267,25 @@ describe('a check says what it is doing, and never solves the best plan again', 
     expect(!theirs.ok && theirs.stop).toMatchObject({ why: 'excluded' });
   });
 });
+
+// No rule names the Omen of Whittling yet, so where the best plan plays it a method is held against the best plan without it.
+describe('where the best plan plays the Omen of Whittling', () => {
+  const omened = { data: eng.data, prices: { ...eng.prices, omens: { ...eng.prices.omens, OmenofWhittling: 1 } } };
+  const pool = eng.data.bases.get('Wands')!.pools.normal;
+  const pair = [pool.prefixes[0]!, pool.suffixes[0]!].map((modId) => ({ modId, tierDisplay: 1 }));
+  const effort = { maxMillis: 60_000, maxNodes: 100, maxSweeps: 100_000, solver: 'policy' as const };
+  const solved = (excluded: string[]) => runSolve(omened, { kind: 'lab', from, targets: pair, baseCost: 30, effort, excluded: ['desecrate', 'desecrate_ancient', ...excluded] }).markov;
+
+  it('compares with the best plan without it, off the table already solved', () => {
+    const on = solved([]);
+    const without = solved(['OmenofWhittling']);
+    expect(on.routes!.without).toBeDefined();
+    const seen: SolveProgress[] = [];
+    const got = runSolve(omened, { kind: 'method', from, targets: pair, baseCost: 30, effort, excluded: ['desecrate', 'desecrate_ancient'],
+      method: expert, best: { routes: on.routes!, bound: on.bound } }, (p) => seen.push(p));
+    const m = okOf(got.method);
+    expect(m.best.cost / without.expectedCost).toBeCloseTo(1, 9);
+    expect(m.best.cost).toBeGreaterThan(on.expectedCost);
+    expect(m.gap!).toBeGreaterThan(0);
+  });
+});

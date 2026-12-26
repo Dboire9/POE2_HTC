@@ -292,8 +292,9 @@ export function methodCraft(
 export function sameLattice(routes: RouteTable, lattice: McLattice): boolean {
   const a = routes.keys;
   const b = lattice.allStates;
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  // A plan with the Omen of Whittling adds states of its own after the craft's.
+  if ((routes.without?.length ?? a.length) !== b.length) return false;
+  for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false;
   return true;
 }
 
@@ -305,7 +306,10 @@ export function bestValues(
   craft: MethodCraft, best?: { readonly routes: RouteTable; readonly bound: 'exact' | 'lower' | 'upper' },
   onProgress?: MarkovOptions['onProgress'],
 ): { readonly V: Float64Array; readonly bound: 'exact' | 'lower' | 'upper'; readonly reused: boolean } | { readonly refused: string } {
-  if (best && sameLattice(best.routes, craft.lattice)) return { V: best.routes.value, bound: best.bound, reused: true };
+  if (best && sameLattice(best.routes, craft.lattice)) {
+    // Against the best plan WITHOUT the Omen of Whittling, which no rule names yet: that one was solved to the end.
+    return best.routes.without ? { V: best.routes.without, bound: 'exact', reused: true } : { V: best.routes.value, bound: best.bound, reused: true };
+  }
   const refuse = (reason: string, why: Why = {}): { answer: MarkovResult } => ({
     answer: { expectedCost: Infinity, feasible: false, converged: true, bound: 'exact', reason, ...why, nodes: [], edges: [], policy: new Map() },
   });

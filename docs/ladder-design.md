@@ -318,6 +318,8 @@ This is where the first attempt failed (TODO 12b), so it is stated precisely.
 
 ### 7.1 Why the MDP's Whittling failed
 
+*(The first attempt, removed on 2026-12-26. The MDP now remembers level bands: docs/engineering-notes.md, "The MDP solver".)*
+
 The MDP state has no level. `markovWhittling.ts` therefore draws each mod's level afresh from its tiers
 at EVERY whittle, as an average. On the item, a junk mod that survived a whittle is thereby a high-level
 one, and the next whittle will not take it; the average forgets that and re-draws it. The replay took

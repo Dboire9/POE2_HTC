@@ -66,6 +66,15 @@ describe('the average cost card', () => {
     expect(screen.getByText('cheaper from scratch: 419 ex')).toBeInTheDocument();
   });
 
+  it('says when the Omen of Whittling was not tried, beside a figure that stays exact', () => {
+    card(markov({ omenUntried: true }));
+    expect(screen.getByText('Whittling not tried')).toBeInTheDocument();
+    expect(screen.getByText('Average cost').nextElementSibling).toHaveTextContent(/^7,340 ex$/);
+    cleanup();
+    card(markov());
+    expect(screen.queryByText(/Whittling/)).toBeNull();
+  });
+
   it('puts Prices last, after every other fold', () => {
     render(
       <TrueCostCard

@@ -412,6 +412,30 @@ describe('progress reporting', () => {
     expect(new Set(seen.map((p) => p.phase))).toEqual(new Set(['plan', 'withoutBones', 'actions', 'solve']));
   });
 
+  it('keeps room at the end for the pass with the Omen of Whittling, where it is in play', () => {
+    const prices = { ...loadFrozenPrices(), omens: { ...loadFrozenPrices().omens, OmenofWhittling: 1 } };
+    const wand = eng.data.bases.get('Wands')!.pools.normal;
+    const run = (excluded: readonly string[]) => {
+      const seen: SolveProgress[] = [];
+      const got = runSolve({ data: eng.data, prices }, {
+        kind: 'lab', from: { baseId: 'Wands', level: 82 }, targets: [wand.prefixes[0]!, wand.suffixes[0]!].map((modId) => ({ modId, tierDisplay: 1 })),
+        baseCost: 30, effort: { maxMillis: 60_000, maxNodes: 100, maxSweeps: 100_000, solver: 'policy' }, excluded: ['desecrate', 'desecrate_ancient', ...excluded],
+      }, (p) => seen.push(p));
+      if (got.kind !== 'lab') throw new Error('expected a lab result');
+      for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
+      expect(seen.at(-1)!.fraction).toBe(1);
+      return { seen, got };
+    };
+    const on = run([]);
+    const first = on.seen.find((p) => p.phase === 'omen')!;
+    expect(first.fraction).toBeLessThan(0.95);
+    expect(on.got.markov.nodes.some((n) => n.action?.includes('Omen of Whittling'))).toBe(true);
+    // Excluded, it is not in play: no such phase, and the same bar as ever.
+    const off = run(['OmenofWhittling']);
+    expect(off.seen.some((p) => p.phase === 'omen')).toBe(false);
+    expect(off.got.markov.expectedCost).toBeGreaterThan(on.got.markov.expectedCost);
+  });
+
   it('never divides by zero when a phase has nothing to do', () => {
     for (const phase of ['actions', 'solve'] as const) {
       const f = toFraction({ phase, done: 0, total: 0 } satisfies MarkovProgress);

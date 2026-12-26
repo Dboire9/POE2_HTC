@@ -2,6 +2,7 @@ import React from 'react';
 import type { EngineMarkovResult, EnginePolicyNode, PolicyMod } from '../../lib/engine';
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { START_OVER, changesBetween, mainLine } from '../../lib/policyPath';
+import { levelWords } from '../../lib/stateWords';
 import { usePriceUnit } from '../../lib/priceUnit';
 import { chanceWords } from '../../lib/orbNames';
 import { HeldItem, useMoveText } from './heldItem';
@@ -345,6 +346,11 @@ const StateDetail: React.FC<{
               <>
                 {goP + goS === 0 ? <span className="text-muted-foreground">none</span>
                   : `${goP + goS} (${goP} prefix, ${goS} suffix)`}
+                {node.levels && junk > 0 && (
+                  <span className="text-muted-foreground">
+                    {' · '}{[...node.levels.prefix, ...node.levels.suffix].map(levelWords).filter(Boolean).join(', ')}
+                  </span>
+                )}
                 {allowed > 0 && (
                   <span className="text-muted-foreground">
                     {goP + goS === 0 ? ' — ' : ' · '}{allowed} may stay, in the slot{allowed === 1 ? '' : 's'} you left free

@@ -22,10 +22,10 @@ export type McAction =
   // uniform 1/N. Mutually exclusive with a side omen — Light already names its target exactly.
   | { readonly currency: 'annul'; readonly side?: 'prefix' | 'suffix'; readonly light?: true }
   // `whittling` = Omen of Whittling: the removal takes the lowest-LEVEL mod instead of a uniform one, on
-  // average over levels the state does not hold (markovWhittling.ts). `named` is the measurement-only
-  // stand-in of `whittling: 'ceiling'` — the player names the removal (`WhittlingChoice`) — which no app
-  // solve offers and the replay declines.
-  | { readonly currency: 'chaos'; readonly whittling?: true; readonly named?: WhittlingChoice }
+  // second pass's states, which remember level bands (markovWhittled.ts). `named` is its best case — the player
+  // names the removal (`WhittlingChoice`) — which only bounds what the omen could save: no plan plays it.
+  // `strength`: a Greater or Perfect Chaos Orb, played only under the omen (a plain one moved no answer).
+  | { readonly currency: 'chaos'; readonly whittling?: true; readonly strength?: 'greater' | 'perfect'; readonly named?: WhittlingChoice }
   // A Desecration. WITH a boss omen it draws from that boss's desecrated pool (count-uniform);
   // unconstrained it draws across both sides, and a Sinistral/Dextral Necromancy omen (`side`)
   // restricts it to one, shrinking the pool. WITHOUT a boss omen (`boss` absent) it deals
@@ -178,7 +178,7 @@ export function pricedStepOf(action: McAction): PricedStep {
       return { currency: 'fracture' };
     case 'chaos':
       // Both the omen and its stand-in are priced as the omen: Chaos Orb + Omen of Whittling.
-      return action.whittling ? { currency: 'chaos', omen: 'whittling' } : { currency: 'chaos' };
+      return { currency: 'chaos', ...(action.strength ? { tier: action.strength } : {}), ...(action.whittling ? { omen: 'whittling' } : {}) };
     default:
       return { currency: 'chaos' };
   }

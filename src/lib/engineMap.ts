@@ -496,8 +496,6 @@ export function actionLabel(data: PatchData, action: McAction): string {
     // Its mod is no target's: played to fill a position left free (essenceFillers.ts), so the label says that.
     return action.filler ? `${essence} · fills the free ${data.mods.get(action.target)?.type ?? 'place'}` : essence;
   }
-  // The Omen of Whittling, named in full as the step planners name it: "+ Whittling" alone would not say
-  // which orb it modifies. The true cost plays it only when asked (`MarkovOptions.whittling`, OFF today).
   // A Forgemark: its grade, and what the move marks — the reveal is in the same move (markovForgemark.ts).
   // An orb row (`orbOf`, markovUses.ts) marks nothing and reads as the orb alone.
   // The solver knows how many junk mods it marks, never which, so any one of them will do: "any unwanted".
@@ -518,7 +516,8 @@ export function actionLabel(data: PatchData, action: McAction): string {
     return marks.length > 0 ? `${name} · mark ${marks.join(' + ')}, reveal` : name;
   }
   if (action.currency === 'fracture') return FRACTURING_ORB;
-  if (action.currency === 'chaos' && action.whittling) return 'Chaos + Omen of Whittling';
+  // Named in full as the step planners name it: "+ Whittling" alone would not say which orb it modifies.
+  if (action.currency === 'chaos' && action.whittling) return `Chaos${ORB_SUFFIX[action.strength ?? 'base']} + Omen of Whittling`;
   return 'Chaos';
 }
 
@@ -646,6 +645,8 @@ function mapNode(
     junkPrefixes: nd.junkPrefixes,
     junkSuffixes: nd.junkSuffixes,
     rarity: nd.rarity,
+    ...(nd.levels ? { levels: nd.levels } : {}),
+    ...(nd.worst ? { worst: nd.worst } : {}),
     ...(nd.desecratedJunk ? { desecratedJunk: nd.desecratedJunk } : {}),
     ...(nd.desecratedTarget ? { desecratedTarget: label(nd.desecratedTarget) } : {}),
     ...(nd.fractured ? { fractured: { ...nd.fractured, mods: nd.fractured.mods.map(label) } } : {}),
@@ -761,6 +762,7 @@ export function mapMarkov(
     ...(res.stoppedEarly ? { stoppedEarly: true as const } : {}),
     ...(res.tooMany ? { tooMany: true as const } : {}),
     ...(res.withoutBones ? { withoutBones: true as const } : {}),
+    ...(res.omenUntried ? { omenUntried: true as const } : {}),
   };
 }
 

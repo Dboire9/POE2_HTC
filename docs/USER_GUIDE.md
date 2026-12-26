@@ -1203,13 +1203,10 @@ own affix model, so neither is the 3-prefix/3-suffix rare this tool plans for.
 *Whittling* makes a Chaos Orb remove your **lowest-level** modifier rather than a random one, so it
 appears as its own step list beside the plain Chaos one: compare the two and pick.
 
-The fixed step lists play Whittling; the **average cost** does not, because it does not track each
-modifier's level and so cannot tell which one the omen would take. On most crafts that changes nothing —
-measured, no four-modifier craft gains from it. On the biggest crafts (five or six modifiers, mostly at
-the top tier or without Desecration) a player who uses Whittling can pay well below the average cost shown:
-a best-case estimate puts it at up to about half on several of them, and more on the very dearest. That
-is the most Whittling could save, not what it will — the estimate lets you pick which modifier goes,
-where the real omen always takes the lowest-level one.
+The **average cost** plays it too, where it pays: on expensive crafts, and mostly on an item you hold.
+It often picks a **Greater** or **Perfect** Chaos Orb to go with it: they add no low-level modifier, so a top tier is likelier. Those plans tell unwanted modifiers apart by **level**, for example "level 75 or higher": the item level that
+modifier's tier needs. You don't have to look it up. In *Craft along*, paste the item and the app reads it.
+Where the plan can't tell which modifier the omen will take, it counts the worst, and its chances say "worst case". On average the craft then costs no more than shown.
 
 *Greater Exaltation* makes one Exalted Orb add **two** modifiers. The step routes reach for it when a
 craft needs two more modifiers: a single orb gets both in either order, where two separate Exalts have to

@@ -7,7 +7,8 @@ import type { ItemState } from '../../engine/src/types.ts';
 import { ECHOES_OMEN } from './cost.ts';
 import type { McAction } from './markovActions.ts';
 import { actionCostOf } from './markovActions.ts';
-import type { StateKey } from './markovState.ts';
+import type { BandInfo } from './markovLevels.ts';
+import type { McState, StateKey } from './markovState.ts';
 import { FLAG_NONE } from './markovState.ts';
 import type { RouteTable } from './markovRoute.ts';
 import { finishesFrom, routeFrom } from './markovRoute.ts';
@@ -21,7 +22,7 @@ import type { McLattice } from './markovLattice.ts';
 import type { McSolved } from './markovSolve.ts';
 
 /** A plan's table without the plan: the lattice's states, goals and positions, as every `RouteTable` carries them. */
-export type TableFrame = Omit<RouteTable, 'value' | 'act' | 'actions' | 'actCost' | 'outStart' | 'outTo' | 'outProb' | 'rerollAbove'>;
+export type TableFrame = Omit<RouteTable, 'value' | 'act' | 'actions' | 'actCost' | 'outStart' | 'outTo' | 'outProb' | 'rerollAbove' | 'others'>;
 
 /** The frame of any plan over this lattice — the solved one (`readOut`) or a player's (markovMethod.ts). */
 export function tableFrame(p: McProblem, l: McLattice): TableFrame {
@@ -50,11 +51,15 @@ export function planTable(f: TableFrame, plan: Omit<RouteTable, keyof TableFrame
     outStart: plan.outStart, outTo: plan.outTo, outProb: plan.outProb,
     goal: f.goal, goalIdx: f.goalIdx, ...(f.magicGoalIdx === undefined ? {} : { magicGoalIdx: f.magicGoalIdx }), restartIdx: f.restartIdx, canRestart: f.canRestart, rerollAbove: plan.rerollAbove,
     positions: f.positions, slotMasks: f.slotMasks, obstacles: f.obstacles, locate: f.locate,
+    ...(f.without ? { without: f.without } : {}),
+    ...(plan.others ? { others: plan.others } : {}),
   };
 }
 
 export function readOut(
   p: McProblem, l: McLattice, s: McSolved, opts: MarkovOptions, bones: MarkovResult['bones'], fail: Refuse,
+  /** The second pass's plan (markovWhittled.ts): its level bands, the values without the omen, and what it calls a real item. */
+  banded?: { readonly info: BandInfo; readonly without: Float64Array; readonly keyOf: (s: McState, item: ItemState) => StateKey | undefined },
 ): MarkovResult | Answer {
   const {
     data, start, prices, baseLimits, list, slotMasks, siblings, idxOf, exaltPrice, encode, s0, restartKey,
@@ -137,6 +142,7 @@ export function readOut(
   const outTo: number[] = [];
   const outProb: number[] = [];
   const rerollAbove = new Float64Array(2 * N).fill(NaN);
+  const others = new Map<number, readonly number[]>();
   for (let i = 0; i < N; i++) {
     outStart[i] = outTo.length;
     const key = allStates[i]!;
@@ -154,6 +160,7 @@ export function readOut(
     if (ai === undefined) { ai = actions.length; actions.push(shown.action); actionIdx.set(id, ai); }
     act[i] = ai;
     actCost[i] = shown.cost;
+    if (a.others) others.set(i, a.others());
     eachRealized(i, a, (to, p) => {
       if (p <= 0) return;
       outTo.push(to);
@@ -161,9 +168,10 @@ export function readOut(
     });
   }
   outStart[N] = outTo.length;
-  const table = planTable(tableFrame(p, l), {
+  const frame = tableFrame(p, l);
+  const table = planTable(banded ? { ...frame, without: banded.without, locate: { ...frame.locate, bands: banded.info } } : frame, {
     value: V, act, actions, actCost,
-    outStart, outTo: Int32Array.from(outTo), outProb: Float64Array.from(outProb), rerollAbove,
+    outStart, outTo: Int32Array.from(outTo), outProb: Float64Array.from(outProb), rerollAbove, ...(others.size > 0 ? { others } : {}),
   });
 
   // The craft's own route: the walk any other root gets too, from the start (markovRoute.ts).
@@ -193,6 +201,7 @@ export function readOut(
       ...(opts.fillOnFinish ? { finishCost: (item: ItemState) =>
         ((baseLimits.prefixes - item.prefixes.length) + (baseLimits.suffixes - item.suffixes.length)) * exaltPrice! } : {}),
       costOf: (a) => actionCostOf(prices, a),
+      ...(banded ? { bandedKey: banded.keyOf } : {}),
       ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}),
       // An omened Desecration rerolls where the plan does, at the line the table records.
       ...(prices.omens[ECHOES_OMEN] !== undefined ? { reroll: {

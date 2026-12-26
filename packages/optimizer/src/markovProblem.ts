@@ -9,6 +9,7 @@ import { carvedInReach, essenceRivals, forgemarkMaterialFor, isEssenceMod } from
 import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
 import { CATALYSING_OMEN, catalystKey, pricesForBase } from './cost.ts';
+import { whittles } from './markovWhittling.ts';
 import { CATALYST_TAGS, CATALYST_TIMES, takesCatalysts } from './markovCatalyst.ts';
 import { cheapestRemover, removerSides } from './removerPick.ts';
 import { essenceFillers } from './essenceFillers.ts';
@@ -434,7 +435,7 @@ export function resolveProblem(
    * nothing — not even a branch.
    */
   const classes = permutationClasses(
-    { data, pools, level, sameSide: siblings.sameSide, whittling: opts.whittling === true, ...(catalysts ? { catalysts: catalysts.tags } : {}) },
+    { data, pools, level, sameSide: siblings.sameSide, whittling: opts.whittling === true && whittles(prices, opts.policy).length > 0, ...(catalysts ? { catalysts: catalysts.tags } : {}) },
     list, slots,
   );
   const encode = encoderFor(classes);

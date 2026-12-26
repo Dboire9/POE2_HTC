@@ -918,7 +918,7 @@ since the optimizer ranks plans BY cost and already declines an omen that does n
 untraced; uniform among the tied is modelled, matching every other pick-among-equals here, and
 recorded in `docs/validation.md` as an assumption rather than a rule.
 
-**The MDP half is untouched and needs its own item** — see 12b below.
+**The MDP half** is 12b below, done 2026-12-26.
 
 ### 12d. ~~"A missing price means UNAVAILABLE, not free"~~ — DONE 2026-11-10
 
@@ -962,76 +962,18 @@ that re-routes the policy can expose it, and this one did.
 exclude two-carved states outright, or whether the action space should. Then the gate is a small,
 mechanical re-apply — the diff is described above and the fixture work is understood.
 
-### 12b. The MDP cannot play Whittling — OPEN; its best case measured 2026-11-13; a level average BUILT, FAILED ITS REPLAY, shipped OFF 2026-11-22
+### 12b. ~~The MDP cannot play Whittling~~ — DONE 2026-12-26, by level bands
 
-`McState` is `(present, blocked, jp, js, flagged, rarity)`: it knows WHICH targets are present and HOW
-MANY junk mods sit per side, and **no mod's level**. "Remove the lowest-level modifier" therefore has
-no meaning in that state space — the model cannot tell whether the lowest-level mod is a target or
-junk, which is the entire question the omen answers. The step planners play it; the true expected
-cost does not. The guide says so (FAQ, 2026-11-13); the app itself still does not, on a step route that
-uses the omen beside a true cost that cannot.
+A first attempt averaged over levels, failed its replay by up to 279% and shipped off (2026-11-22). The average cost now plays the omen in a second pass
+that remembers the level band of each unwanted modifier. How and why: docs/engineering-notes.md ("The MDP solver"); numbers: docs/validation.md, "The Omen of
+Whittling by level bands".
 
-**How much could it save? Bounded from above, 2026-11-13.** A stand-in was built in `markovActions.ts`
-and reverted: a Chaos Orb at the Chaos + Whittling price (66.07 + 9,558 ex) whose removal the PLAYER
-names — one junk prefix, one junk suffix (the bone's flagged junk and any other as two choices), one
-blocked position, or one present obstacle, never a present target — then exactly the add
-`chaosOutcomes` composes (`addOutcomes(mid, 0)`). One action per choice, pushed beside the plain Chaos
-on a Rare; `pricedStepOf` maps it to `{ currency: 'chaos', omen: 'whittling' }`, so the price gate and
-exclusion are the existing ones. The real omen removes by level with no choice and can take a target,
-so no real Whittling plan beats the best plan with this action: the saving is a **ceiling, not an
-estimate**.
+**Still open:**
 
-The build-up set (`scripts/build-up.mts`), live sheet, from white, `markovBoneFreeFirst` at tolerance
-1e-9, every number `exact`:
-
-| craft | without | with | saving | uses a craft |
-|---|---|---|---|---|
-| bones: Amulets ×6 T1 | 574,244 | 487,874 | 15.0% | 23.1 |
-| bones: Wands ×6 T1 | 1,286,154 | 683,745 | 46.8% | 29.1 |
-| bones: a streamer's Maelström Twirl | 304,623 | 171,114 | 43.8% | 5.5 |
-| no bones: Amulets ×5 T1 | 952,065 | 872,601 | 8.3% | 81.9 |
-| no bones: Amulets ×6 T1 | 8,343,232 | 912,924 | 89.1% | 83.3 |
-| no bones: Amulets ×6 T2 | 674,706 | 328,056 | 51.4% | 28.5 |
-| no bones: Body Armour (str) ×6 T1 | 1,413,900 | 402,017 | 71.6% | 30.5 |
-| no bones: Rings ×6 T1 | 1,583,398 | 560,864 | 64.6% | 47.4 |
-| no bones: Wands ×5 T1 | 983,603 | 704,288 | 28.4% | 59.2 |
-| no bones: Wands ×6 T1 | 19,890,389 | 1,056,587 | 94.7% | 80.3 |
-| no bones: Wands ×6 T2 | 590,261 | 284,011 | 51.9% | 22.1 |
-
-The other 39 of the 50 craft-passes with a number are identical to the last digit and never play it —
-among them every four-target craft and every T2 craft with bones as priced. At twice the omen's price
-9 of the 11 still save (1.3–90.9%); at half, six more join (up to 22.7%). Where it pays it removes a
-**blocked** position (a wrong tier, or a sibling, sitting in a target's family) on 88 route states and
-a **junk** mod on 55 — the bone's flagged junk and obstacles never. Those are the removals a
-level-ordered omen is most likely to make, which is the reason to think the real omen keeps a real
-share of this ceiling; how much is not measured. Numbers in docs/validation.md.
-
-**So it is no longer a low-priority limit: the real action gets a plan of its own, sized by these
-numbers.**
-
-**Built 2026-11-22, and OFF.** `markovWhittling.ts` plays the removal as an AVERAGE over levels — each
-mod's level an independent draw from its tiers by weight, "which is lowest" by order statistics, ties
-uniform — behind `MarkovOptions.whittling: true` (`'ceiling'` rebuilds the stand-in above, kept as a
-bound). The replay plays the omen on real tiers (`lowestLevelMods`); "Chaos + Omen of Whittling" is
-labelled and the omen counted as its own row. The default is `false` and nothing in the app passes it,
-because **it failed the gate** (`scripts/whittling.mts`, docs/validation.md 2026-11-22): on a frozen-sheet
-three-target Wand at 1 ex the model says 8,537 and its plan, played on real items, costs 32,337 ± 238
-(+279%); at 30 ex +25%, at 300 ex +2.2% (3.2 SE); three other small crafts +7.5% to +67%. The replays without
-the omen agree within 1.3%. On today's sheet the big crafts it claims to save on (up to 70%) are too long
-to replay. **Do not flip the default without that script ending GATE PASSED.**
-
-**Why it fails: survivor selection.** The average draws every level afresh at each whittle; on the item,
-a junk mod that survived a whittle is a high-level one and stays, so the next whittle takes a target or a
-blocked roll (551 whittles a craft played against 167 planned on that Wand). A replay that re-draws levels
-before each whittle lands near V (9,046 ± 187). A level floor by where a mod came from was not tried: it
-moves the distribution, not the forgetting. **A fix needs state memory of what a whittle has shown**, for
-example: a "survived a whittle" mark per side's junk (or a floor of the lowest removed level) as a new state
-axis; or conditioning the junk's level distribution on the whittles since it rolled, kept as a count. Each
-grows the lattice; measure that first.
-
-**What the ceiling does not cover.** Base-strength Chaos only (the MDP plays no Greater/Perfect Chaos,
-§5d); it never removes a present target, which the real omen can; the price is held fixed at 5–83 omens a
-finished craft, whatever the market can supply; and a zero row cannot rule out a tiny saving hidden by TODO 29.
+- A whittle on a Forgemarked item, and together with an Erasure omen (12c).
+- *Check my method* compares without the omen: its rules have no word for a level.
+- Crafts too big for the first pass gain nothing, since the second starts from it. The Bow below is one.
+- Six of 38 players' crafts say "Whittling not tried" at Standard. Laying out the banded states is most of the time (`whittledLattice`), and it is spread thin: no one hot spot.
 
 **A real craft that shows the size of it (2026-12-26, Fubgun, [video](https://www.youtube.com/watch?v=2XCNx-nGk_o)).** A Bow with its flat Physical fractured at tier 1,
 then tier 1 Physical %, hybrid Physical, +4 Projectile, Surpassing arrows, Attack Speed and Critical Hit Chance, with Serle's Triumph. On screen: about 4,800 Chaos Orbs, about 100 Greater
@@ -1045,7 +987,7 @@ How he plays it, which is what a fix has to be able to say:
 - Whittle with a Greater Chaos Orb. A wanted modifier of level 81 or 82 is then never the lowest and cannot be lost; two of the same level are a coin toss.
 - An unwanted modifier from a bone is whittled off too, which costs less than an Omen of Light.
 
-So the state needs "is every kept modifier above every unwanted one", not each level: §27's ladder idea, on the finished item's own levels.
+The level bands say exactly this ("is every kept modifier above every unwanted one"). What stops this Bow is its size, before any whittle.
 
 ### 12c. A chaos step's `constrainTo` is inert, and now traceably so — NEW, TIER 3
 
@@ -1573,7 +1515,7 @@ lattice. Under ladder order the level question is answered BY THE PLAN — the l
 one this rung just added — so it never has to be stored. **The MDP level axis is therefore NOT planned.**
 §12b stays open as a known limit of the MDP, not as work. *(2026-11-13: no longer "not as work". A
 best-case measurement put what Whittling could save at 8-95% on the biggest crafts, so §12b now plans a
-Whittling action for the MDP — as an average over levels, still with no level axis.)*
+Whittling action for the MDP — as an average over levels, still with no level axis. 2026-12-26: three level BANDS were enough, and §12b is done.)*
 
 ### The model
 

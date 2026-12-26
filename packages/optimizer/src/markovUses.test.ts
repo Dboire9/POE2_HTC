@@ -190,8 +190,7 @@ describe('every charge the solve makes is attributed to a count', () => {
 
 /**
  * A Chaos Orb played with the Omen of Whittling is two rows — one Chaos Orb and one Omen of Whittling —
- * never a renamed Chaos row. The omen ships OFF in the true cost (TODO 12b), so the solve asks for it by
- * name. The fixture is markovWhittling.test.ts's: every mod one level, junk J at 10 below target A's 50, so
+ * never a renamed Chaos row. The fixture is markovWhittling.test.ts's: every mod one level, junk J at 10 below target A's 50, so
  * from A and J the plan's first move is the omened Chaos, the first count the Chaos row ever receives.
  */
 describe('a Chaos with the Omen of Whittling counts one Chaos Orb and one omen', () => {
@@ -218,7 +217,7 @@ describe('a Chaos with the Omen of Whittling counts one Chaos Orb and one omen',
       base, level: 82, rarity: 'rare', prefixes: [{ modId: 'A', tierName: 'a2' }, { modId: 'J', tierName: 'J1' }], suffixes: [],
     };
     const r = markovFromItem(fixture, prices, start, [{ modId: 'A', minTierIndex: 1 }, { modId: 'B' }],
-      { ...TIGHT, keepRoutes: true, whittling: true });
+      { ...TIGHT, solver: 'policy', keepRoutes: true, whittling: true });
     expect(r.nodes[0]!.action).toEqual({ currency: 'chaos', whittling: true });
     const u = markovUses(r.routes!, prices)!;
     const chaos = u.uses.find((x) => x.key === 'chaos')!;

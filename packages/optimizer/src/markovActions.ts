@@ -23,8 +23,6 @@ import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from 
 import type { ActionDef, DesecrateAction, ExaltStrength, McAction } from './markovActionTypes.ts';
 import { actionCostOf, addPriceKey, allowsAction, pricedStepOf, strengthPriceKey } from './markovActionTypes.ts';
 import type { Dist, FlagCode, McRarity, McState, McTarget, SideIndex, StateEncoder, StateKey } from './markovState.ts';
-import type { RemovalOdds } from './markovWhittling.ts';
-import { ceilingChoices, createWhittling } from './markovWhittling.ts';
 import type { EssenceFillers } from './essenceFillers.ts';
 import {
   FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState,
@@ -34,13 +32,18 @@ import {
 
 import type { CatalystTag } from './markovCatalyst.ts';
 import { usefulTags } from './markovCatalyst.ts';
-import type { Rolls } from './markovRoll.ts';
+import type { Landing, Rolls } from './markovRoll.ts';
 import { createRolls } from './markovRoll.ts';
 
 export type { ActionDef, ExaltStrength, McAction } from './markovActionTypes.ts';
 export {
   REACHABLE_FLOORS, actionCostOf, actionPriceParts, allowsAction, forgemarkCount, pricedStepOf,
 } from './markovActionTypes.ts';
+
+/** Where one add from a state can land (`createActionSpace`'s `landingsOf`). */
+export type LandingsOf = (
+  s: McState, floor: number, constrainTo?: 'prefix' | 'suffix', into?: McRarity, catalyst?: CatalystTag,
+) => readonly Landing[];
 
 /** Everything the distribution builders close over — resolved once per solve. */
 export interface ActionSpaceParams {
@@ -92,15 +95,6 @@ export interface ActionSpaceParams {
    * priced a little worse than it is. See markovJunk.ts.
    */
   readonly junkFamilies?: boolean;
-  /**
-   * Offer a Chaos Orb with the Omen of Whittling (TODO 12b) — on a Rare, where the sheet prices the omen
-   * and the player has not excluded it, like every other omen. OFF unless `true`: the level model fails the
-   * replay (docs/validation.md, 2026-11-22: a whittle's survivors are its high-level mods, which the
-   * average forgets). `'ceiling'` offers
-   * instead the best-case stand-in, whose removal the player names (`WhittlingChoice`): a measurement
-   * that bounds what the real omen could save, never passed by the app.
-   */
-  readonly whittling?: boolean | 'ceiling';
   /** Junk no state counts that keeps its family out of every roll: a forged class's fractured junk. */
   readonly fixedJunk?: { readonly prefix: number; readonly suffix: number };
   /**
@@ -135,6 +129,8 @@ export function createActionSpace(params: ActionSpaceParams): {
   addOutcomes: (s: McState, floor: number) => Dist;
   /** For another space's `rolls`. */
   rolls: Rolls;
+  /** Where one add from a state can land. */
+  landingsOf: LandingsOf;
 } {
   const {
     data, prices, level, pools, list, side, desecratable, policy, bossTargetable, restart,
@@ -207,18 +203,24 @@ export function createActionSpace(params: ActionSpaceParams): {
     catalyst?: CatalystTag,
   ): Dist => {
     const out: Dist = new Map();
-    const carved = s.flagged === FLAG_JUNK_PREFIX ? 'prefix' : s.flagged === FLAG_JUNK_SUFFIX ? 'suffix' : undefined;
-    const open = { prefix: constrainTo !== 'suffix' && prefixOpenIn(s, into), suffix: constrainTo !== 'prefix' && suffixOpenIn(s, into) };
-    const junk = { prefix: s.jp + fixedJunk.prefix, suffix: s.js + fixedJunk.suffix };
     // Every add from one state lands on the same few items, only at other odds: each is spelt once.
     if (landing.from !== s || landing.into !== into) { landing.from = s; landing.into = into; landing.keys.fill(undefined); }
-    for (const { as, i, p } of rolls({ taken: s.present | s.blocked, junk, carved, looped: looped(s), floor, open, catalyst })) {
+    for (const { as, i, p } of landingsOf(s, floor, constrainTo, into, catalyst)) {
       const at = as === 'present' ? i : as === 'blocked' ? n + i : as === 'prefix' ? 2 * n : 2 * n + 1;
       addTo(out, landing.keys[at] ??= encodeState(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
         as === 'prefix' ? s.jp + 1 : s.jp, as === 'suffix' ? s.js + 1 : s.js, s.flagged, into), p);
     }
     return out;
   };
+  /** The same add as the places it can land, unspelt — what markovWhittled.ts splits by level band. */
+  const landingsOf: LandingsOf = (s, floor, constrainTo, into = s.rarity, catalyst) => rolls({
+    taken: s.present | s.blocked,
+    junk: { prefix: s.jp + fixedJunk.prefix, suffix: s.js + fixedJunk.suffix },
+    carved: s.flagged === FLAG_JUNK_PREFIX ? 'prefix' : s.flagged === FLAG_JUNK_SUFFIX ? 'suffix' : undefined,
+    looped: looped(s), floor,
+    open: { prefix: constrainTo !== 'suffix' && prefixOpenIn(s, into), suffix: constrainTo !== 'prefix' && suffixOpenIn(s, into) },
+    catalyst,
+  });
   const landing: { from: McState | undefined; into: McRarity | undefined; readonly keys: (StateKey | undefined)[] } =
     { from: undefined, into: undefined, keys: new Array<StateKey | undefined>(2 * n + 2).fill(undefined) };
 
@@ -235,11 +237,7 @@ export function createActionSpace(params: ActionSpaceParams): {
    * a Chaos cannot touch a desecrated mod. That ruling was RETRACTED by the user in the same
    * conversation and the retraction was missed, so it shipped. See docs/validation.md.
    */
-  /*
-   * `odds` replaces the uniform pick with the Omen of Whittling's, branch by branch (markovWhittling.ts);
-   * the branches and the flag each one leaves are the same. A branch it gives no chance is left out.
-   */
-  const removeOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix', odds?: RemovalOdds): Dist => {
+  const removeOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix'): Dist => {
     const presentRem: number[] = [];
     const blockedRem: number[] = [];
     for (let i = 0; i < n; i++) {
@@ -257,15 +255,9 @@ export function createActionSpace(params: ActionSpaceParams): {
     // whether it took that one.
     const flaggedIdx = flaggedTarget(s.flagged);
     const after = (i: number): FlagCode => (flaggedIdx === i ? FLAG_NONE : s.flagged);
-    const pick = (i: number): number => (odds ? odds.position.get(i) ?? 0 : 1 / total);
-    for (const i of presentRem) {
-      const p = pick(i);
-      if (p > 0) addTo(out, encodeState(s.present & ~bit(i), s.blocked, s.jp, s.js, after(i), s.rarity), p);
-    }
-    for (const i of blockedRem) {
-      const p = pick(i);
-      if (p > 0) addTo(out, encodeState(s.present, s.blocked & ~bit(i), s.jp, s.js, after(i), s.rarity), p);
-    }
+    const pick = 1 / total;
+    for (const i of presentRem) addTo(out, encodeState(s.present & ~bit(i), s.blocked, s.jp, s.js, after(i), s.rarity), pick);
+    for (const i of blockedRem) addTo(out, encodeState(s.present, s.blocked & ~bit(i), s.jp, s.js, after(i), s.rarity), pick);
     /**
      * Junk removal splits when the flagged mod is one of that side's junk.
      *
@@ -280,16 +272,11 @@ export function createActionSpace(params: ActionSpaceParams): {
       const js = side === 'suffix' ? s.js - 1 : s.js;
       const share = count / total;
       if (s.flagged === flagJunkSide(side)) {
-        const flagged = odds ? odds.junk[side].flagged : share / count;
-        if (flagged > 0) addTo(out, encodeState(s.present, s.blocked, jp, js, FLAG_NONE, s.rarity), flagged);
-        if (count > 1) {
-          const plain = odds ? odds.junk[side].plain : share * (count - 1) / count;
-          if (plain > 0) addTo(out, encodeState(s.present, s.blocked, jp, js, s.flagged, s.rarity), plain);
-        }
+        addTo(out, encodeState(s.present, s.blocked, jp, js, FLAG_NONE, s.rarity), share / count);
+        if (count > 1) addTo(out, encodeState(s.present, s.blocked, jp, js, s.flagged, s.rarity), share * (count - 1) / count);
         return;
       }
-      const plain = odds ? odds.junk[side].plain : share;
-      if (plain > 0) addTo(out, encodeState(s.present, s.blocked, jp, js, s.flagged, s.rarity), plain);
+      addTo(out, encodeState(s.present, s.blocked, jp, js, s.flagged, s.rarity), share);
     };
     junk(jpRem, 'prefix');
     junk(jsRem, 'suffix');
@@ -324,9 +311,8 @@ export function createActionSpace(params: ActionSpaceParams): {
   };
 
   /** Chaos = remove one uniformly-random mod, then add one weighted mod (base strength) on the freed item. */
-  const chaosOutcomes = (s: McState): Dist => addAfter(removeOutcomes(s));
-  /** The add half of a Chaos, after whichever removal: one weighted mod at base strength on each mid-state. */
-  const addAfter = (removals: Dist): Dist => {
+  const chaosOutcomes = (s: McState): Dist => {
+    const removals = removeOutcomes(s);
     const out: Dist = new Map();
     for (const [midKey, pRem] of removals) {
       const mid = decodeState(midKey);
@@ -659,22 +645,6 @@ export function createActionSpace(params: ActionSpaceParams): {
   const crystallisationOk = (sd: 'prefix' | 'suffix'): boolean =>
     omenOk(sd === 'prefix' ? 'OmenofSinistralCrystallisation' : 'OmenofDextralCrystallisation');
 
-  // ── Omen of Whittling ──────────────────────────────────────────────────────────────────────────
-  // The real omen: the removal by level, averaged (markovWhittling.ts), then exactly a Chaos's add. Where
-  // the level model has nothing to choose between it is the plain removal, which the fold then drops as
-  // the dearer twin of the plain Chaos.
-  const whittlingMode = params.whittling ?? false;
-  const whittlingOk = omenOk('OmenofWhittling');
-  const whittling = whittlingOk && whittlingMode === true ? createWhittling({
-    data, level, pools, list, sameSide,
-    // An Essence lands at the level the action space buys (`essenceTargets`); a Perfect Essence at the tier
-    // the craft asks, as the replay places it.
-    forcedTier: (i) => essenceTargets.find((e) => e.i === i)?.tierIndex ?? list[i]!.mods[0]!.minIndex,
-  }) : undefined;
-  const whittleOutcomes = (s: McState): Dist => {
-    const odds = whittling!.oddsOf(s);
-    return addAfter(removeOutcomes(s, undefined, odds));
-  };
   /**
    * Two actions with the same outcome distribution are the SAME MOVE at two prices, and the dearer one
    * can never be worth playing: value is `(cost + Σ p·V)/(1 − pStay)`, which with the distribution held
@@ -824,13 +794,6 @@ export function createActionSpace(params: ActionSpaceParams): {
     }
     if (lightOk) push({ currency: 'annul', light: true }, lightOutcomes(s));
     push({ currency: 'chaos' }, chaosOutcomes(s));
-    if (whittling) push({ currency: 'chaos', whittling: true }, whittleOutcomes(s));
-    else if (whittlingOk && whittlingMode === 'ceiling') {
-      // The CEILING (TODO 12b): the removal the player names, then a Chaos's add — see `ceilingChoices`.
-      for (const { choice, mid } of ceilingChoices(s, list, encodeState)) {
-        push({ currency: 'chaos', whittling: true, named: choice }, addAfter(new Map([[mid, 1]])));
-      }
-    }
     if (desecratable) {
       // The untargeted draw is always available: it needs no omen, so nothing about the base or the
       // player's omen stock can gate it. On armour it is the ONLY desecration (see
@@ -897,5 +860,5 @@ export function createActionSpace(params: ActionSpaceParams): {
     return acts;
   };
 
-  return { actionsOf, addOutcomes: (s, floor) => addOutcomes(s, floor, undefined, s.rarity), rolls };
+  return { actionsOf, addOutcomes: (s, floor) => addOutcomes(s, floor, undefined, s.rarity), rolls, landingsOf };
 }

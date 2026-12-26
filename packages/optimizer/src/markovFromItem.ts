@@ -27,10 +27,10 @@
 //   • The lattice counts junk, never WHICH junk, so a junk mod's family is taken out of the next roll's
 //     pool on average (`junkFamilies`, mean-field) rather than exactly: within 2% of the replay on the 18
 //     crafts measured (TODO 23, 2026-09-24).
-//   • The Omen of Whittling removes the lowest-LEVEL mod, and the state keeps no levels, so the MDP does
-//     not play it (TODO 12b, 27): an average over levels exists (`whittling: true`, markovWhittling.ts)
-//     and is OFF, having failed its replay (scripts/whittling.mts). Nor the Erasure omens (12c), nor
-//     Greater Exaltation (14a, measured).
+//   • The Omen of Whittling removes the lowest-LEVEL mod, and the state keeps no levels. A second pass adds
+//     states that remember level BANDS and plays it there (`whittling: true`, markovWhittled.ts), within the
+//     replay's reach (scripts/whittling.mts). Not played: the Erasure omens (12c), and Greater Exaltation
+//     (14a, measured).
 
 import type { ItemState, PatchData } from '../../engine/src/types.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
@@ -44,6 +44,7 @@ import type { ReplayOptions, ReplayReport } from './markovReplay.ts';
 import type { Answer, Why } from './markovProblem.ts';
 import { resolveProblem } from './markovProblem.ts';
 import { buildLattice } from './markovLattice.ts';
+import { isWhittledMove, secondPass, whittledKeyOf } from './markovWhittled.ts';
 import { solveLattice } from './markovSolve.ts';
 import { readOut } from './markovReadout.ts';
 
@@ -58,6 +59,16 @@ export type { ReplayOptions, ReplayReport, ReplayResult, WatchMod } from './mark
 
 
 export interface MarkovResult {
+  /**
+   * On a plan that plays the Omen of Whittling: what the craft costs without it, and the least any omen could bring it to
+   * (`bestCase`, markovWhittled.ts), which the real cost lies between.
+   */
+  readonly whittled?: { readonly without: number; readonly atBest: number };
+  /**
+   * The Omen of Whittling might make it cheaper, and the solve ran out of time or room before it could tell. The cost, and its
+   * `bound`, are then those of the best plan without the omen.
+   */
+  readonly omenUntried?: true;
   /** Minimum expected cost (exalt-equivalents) to reach the target under the optimal policy. */
   readonly expectedCost: number;
   /** False when a target mod can't be rolled at all (ungettable at this item level) — cost is ∞. */
@@ -164,7 +175,8 @@ export interface MarkovResult {
  * belongs to the caller, not here.
  */
 export interface MarkovProgress {
-  readonly phase: 'actions' | 'solve';
+  /** `omen`: the second pass, which adds the Omen of Whittling (markovWhittled.ts). */
+  readonly phase: 'actions' | 'solve' | 'omen';
   readonly done: number;
   readonly total: number;
 }
@@ -248,12 +260,14 @@ export interface MarkovOptions {
    */
   readonly essenceFillers?: boolean;
   /**
-   * Play the Omen of Whittling (`ActionSpaceParams.whittling`, TODO 12b): OFF unless `true` (it fails the
-   * replay, docs/validation.md 2026-11-22), and then offered only
-   * where the sheet prices the omen and the player has not excluded it. `'ceiling'` swaps it for the
-   * best-case stand-in whose removal the player names — a measurement bound the app never asks for.
+   * Play the Omen of Whittling (TODO 12b): a second pass that remembers the level band of what is unwanted on the item
+   * (markovWhittled.ts), from the plan without it. OFF unless `true`, which the app passes for gear; policy solver only, and
+   * only where the sheet prices the omen and the player has not excluded it. A pass its clock cuts short before it found
+   * anything cheaper leaves the answer as it was, marked `omenUntried`.
    */
-  readonly whittling?: boolean | 'ceiling';
+  readonly whittling?: boolean;
+  /** The clock of that second pass, where it is not `maxMillis`: a solve with bones may be given longer (markovBoneFree.ts). */
+  readonly whittlingMillis?: number;
   /**
    * Offer a Forgemark mark-and-reveal (markovForgemark.ts) where the base takes one and the sheet prices
    * it. ON unless `false`; `false` keeps the lattice a craft had before Forgemarks, for measuring them.
@@ -410,6 +424,17 @@ export function markovFromItem(
   if ('answer' in lattice) return lattice.answer;
   const solved = solveLattice(problem, lattice, opts, refuse);
   if ('answer' in solved) return solved.answer;
-  const result = readOut(problem, lattice, solved, opts, bones, refuse);
-  return 'answer' in result ? result.answer : result;
+  // Then again with the Omen of Whittling in play, from that plan (markovWhittled.ts).
+  const omen = secondPass(problem, lattice, solved, opts, refuse);
+  if (omen.kind === 'plan') {
+    const { w } = omen;
+    const better = readOut(w.problem, w.lattice, omen.solved, opts, bones, refuse, { info: w.levels.info, without: solved.V, keyOf: whittledKeyOf(w) });
+    if (!('answer' in better) && [...better.policy.values()].some(isWhittledMove)) {
+      return { ...better, whittled: { without: solved.V[lattice.idxOfState.get(problem.restartKey)!]!, atBest: omen.atBest } };
+    }
+  }
+  const { landingsOf: _landingsOf, ...plain } = lattice;
+  const result = readOut(problem, plain, solved, opts, bones, refuse);
+  if ('answer' in result) return result.answer;
+  return omen.kind === 'untried' ? { ...result, omenUntried: true } : result;
 }

@@ -12,6 +12,30 @@ export { START_OVER } from './policyPath';
 const WORDS = ['no', 'one', 'two', 'three'];
 const count = (n: number, one: string): string => `${WORDS[n] ?? n} ${one}${n > 1 ? 'es' : ''}`;
 
+type Range = NonNullable<EnginePolicyNode['levels']>['prefix'][number];
+
+/** "level 75 or higher" — the levels a plan with the Omen of Whittling tells apart, since the omen takes the lowest. */
+export const levelWords = (r: Range): string => (r.from === undefined ? r.to === undefined ? '' : `level ${r.to} or lower`
+  : r.to === undefined ? `level ${r.from} or higher` : r.from === r.to ? `level ${r.from}` : `level ${r.from} to ${r.to}`);
+const inLevels = (r: Range | undefined): string => (r && levelWords(r) ? ` (${levelWords(r)})` : '');
+
+/**
+ * The unwanted modifiers of one side a move put on and took off, by level — or undefined where the plan does not say the
+ * levels on both ends. A side with nothing unwanted needs no levels to be known.
+ */
+function levelMoves(node: EnginePolicyNode, next: EnginePolicyNode, side: 'prefix' | 'suffix'): { on: Range[]; off: Range[] } | undefined {
+  if (!node.levels && !next.levels) return undefined;
+  const of = (n: EnginePolicyNode): readonly Range[] | undefined => n.levels?.[side]
+    ?? ((side === 'prefix' ? n.junkPrefixes : n.junkSuffixes) === 0 ? [] : undefined);
+  const [a, b] = [of(node), of(next)];
+  if (!a || !b) return undefined;
+  const more = (xs: readonly Range[], ys: readonly Range[]): Range[] => xs.flatMap((x) => {
+    const d = x.count - (ys.find((y) => y.from === x.from && y.to === x.to)?.count ?? 0);
+    return d > 0 ? [{ ...x, count: d }] : [];
+  });
+  return { on: more(b, a), off: more(a, b) };
+}
+
 /**
  * The item a state stands for: "Rare · Spell Damage + Cast Speed, and one prefix you did not ask for".
  *
@@ -22,16 +46,18 @@ const count = (n: number, one: string): string => `${WORDS[n] ?? n} ${one}${n > 
 export function describeItem(n: EnginePolicyNode, plain: string, blockers = true): string {
   if (n.isStart && n.rarity === 'normal') return plain;
   const kind = n.rarity === 'magic' ? 'Magic' : n.rarity === 'rare' ? 'Rare' : 'Normal';
-  const junk = n.junkPrefixes + n.junkSuffixes === 0 ? ''
-    : [n.junkPrefixes ? count(n.junkPrefixes, 'prefix') : '', n.junkSuffixes ? count(n.junkSuffixes, 'suffix') : ''].filter(Boolean).join(' + ');
-  const held = n.present.map((m) => modWords(m.text)).join(' + ');
+  const side = (sd: 'prefix' | 'suffix'): string[] => {
+    const all = sd === 'prefix' ? n.junkPrefixes : n.junkSuffixes;
+    return n.levels ? n.levels[sd].map((r) => `${count(r.count, sd)}${inLevels(r)}`) : all ? [count(all, sd)] : [];
+  };
+  const junk = [...side('prefix'), ...side('suffix')].join(' + ');
+  const held = n.present.map((m, i) => `${modWords(m.text)}${inLevels(n.levels?.present[i])}`).join(' + ');
   const parts = [held, junk && `${junk} you did not ask for`].filter(Boolean);
   const item = `${kind} · ${parts.join(', and ') || 'nothing on it'}`;
   if (!blockers) return item;
   const stuck = [
-    ...n.blocked.map((m) => n.isGoal
-      ? `${modWords(m.text)} is below the tier you asked, in a free slot` : `${modWords(m.text)} is below the tier you asked`),
-    ...(n.obstacles ?? []).map((m) => `${modWords(m.text)} blocks a modifier you want`),
+    ...n.blocked.map((m, i) => `${modWords(m.text)}${inLevels(n.levels?.blocked[i])} is below the tier you asked${n.isGoal ? ', in a free slot' : ''}`),
+    ...(n.obstacles ?? []).map((m, i) => `${modWords(m.text)}${inLevels(n.levels?.obstacles[i])} blocks a modifier you want`),
   ];
   const carved = n.desecratedTarget ? `${modWords(n.desecratedTarget)} came from a Desecration`
     : n.desecratedJunk ? `the unwanted ${n.desecratedJunk} came from a Desecration` : '';
@@ -111,16 +137,34 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   const carved = desecratedChange(node, next);
   if (carved?.kind === 'removed') parts.push(`the desecrated ${carved.side} is removed`);
   if (carved?.kind === 'placed') parts.push(`a desecrated ${carved.side} you did not ask for lands`);
-  if (c.gained.length > 0) parts.push(`${c.gained.map(modWords).join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);
-  if (c.blocked.length > 0) parts.push(`${c.blocked.map(modWords).join(' and ')} ${verb(c.blocked.length, 'lands', 'land')} below the tier you asked`);
+  /** A modifier by name, with its level where the plan reads it. */
+  const named = (as: 'present' | 'blocked') => (text: string): string => `${modWords(text)}${inLevels(next.levels?.[as][next[as].findIndex((m) => m.text === text)])}`;
+  if (c.gained.length > 0) parts.push(`${c.gained.map(named('present')).join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);
+  if (c.blocked.length > 0) parts.push(`${c.blocked.map(named('blocked')).join(' and ')} ${verb(c.blocked.length, 'lands', 'land')} below the tier you asked`);
   if (c.lost.length > 0) parts.push(`${c.lost.map(modWords).join(' and ')} ${verb(c.lost.length, 'is', 'are')} removed`);
   // Into the goal the junk counts say nothing (the goal is drawn clean), and a finished item is finished
   // whatever else sits on it, so only the way there is worth a word.
   if (!next.isGoal) {
     for (const side of ['prefix', 'suffix'] as const) {
       const d = side === 'prefix' ? c.junk.prefixes : c.junk.suffixes;
+      const by = carved ? undefined : levelMoves(node, next, side);
+      if (by) {
+        for (const r of by.on) parts.push(`${some(r.count, side)} you did not ask for${inLevels(r)} ${verb(r.count, 'lands', 'land')}`);
+        for (const r of by.off) parts.push(`${some(r.count, side)} you did not want${inLevels(r)} ${verb(r.count, 'is', 'are')} removed`);
+        continue;
+      }
       if (d > 0) parts.push(`${some(d, side)} you did not ask for ${verb(d, 'lands', 'land')}`);
       if (d < 0) parts.push(`${some(-d, side)} you did not want ${verb(-d, 'is', 'are')} removed`);
+    }
+  }
+  // The same modifiers, one of them rolled again at a level the plan tells apart.
+  if (parts.length === 0) {
+    for (const as of ['present', 'blocked'] as const) {
+      next[as].forEach((m, i) => {
+        const now = next.levels?.[as][i];
+        const was = node.levels?.[as][node[as].findIndex((x) => x.text === m.text)];
+        if (now && was && (now.from !== was.from || now.to !== was.to)) parts.push(`${modWords(m.text)} lands again${inLevels(now)}`);
+      });
     }
   }
   if (next.isGoal) return parts.length > 0 ? cap(`${parts.join(' · ')} — finished`) : 'Finished';

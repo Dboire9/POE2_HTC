@@ -6623,3 +6623,78 @@ other place free. Both exact on all 78.
   the shown cost or level with it.
 - **Held items:** a full Rare Ring, Wand, Boots and Bow, keeping one or two modifiers and adding as many: exact both ways, 1.6 to 9 times cheaper, 2.1 s at most. An item already
   holding everything asked for costs 0.
+
+## The Omen of Whittling by level bands (2026-12-26, TODO 12b)
+
+The average cost plays the omen (engineering-notes, "The MDP solver"). `npx tsx scripts/whittling.mts`, item level 82, no bones, each plan played out on real
+items with real tiers: **GATE PASSED**. Costs in ex. "Best case": the same craft with an omen whose removal the player names. The frozen sheet quotes no omen, so it is priced here at 1 or 100 ex;
+"today" is the live sheet, where it is 1,269 ex. "Held" is a full Rare with two wanted modifiers on it, and only one of it. Play-outs of 15 s.
+
+| Craft | Without | With | Best case | Omens a craft | Played out against "with" |
+|---|---|---|---|---|---|
+| frozen, omen 1 ex: Wands 1P+1S T1 | 4,175 | 3,948 (-5.42%) | 3,429 | 25.9 | +0.61%, 0.8 SE |
+| frozen, omen 1 ex: Wands 2P+1S T2 | 28,446 | 12,674 (-55.44%) | 3,405 | 69.1 | -0.83%, -0.6 SE (few runs) |
+| frozen, omen 1 ex: Rings 1P+1S T1 | 12,519 | 9,100 (-27.31%) | 5,786 | 116.4 | -2.25%, -2.1 SE (few runs) |
+| frozen, omen 1 ex: Rings 2P+1S T2 | 22,647 | 19,348 (-14.57%) | 3,486 | 157.7 | +0.39%, 0.3 SE (few runs) |
+| frozen, omen 1 ex: Amulets 1P+1S T1 | 15,668 | 11,531 (-26.40%) | 6,020 | 116.0 | +1.55%, 1.1 SE (few runs) |
+| frozen, omen 1 ex: Amulets 2P+1S T2 | 79,046 | 49,741 (-37.07%) | 4,857 | 231.4 | -4.66%, -1.6 SE (few runs) |
+| frozen, omen 1 ex: Body Armours 1P+1S T1 | 9,539 | 5,340 (-44.01%) | 4,163 | 95.9 | -0.45%, -0.6 SE |
+| frozen, omen 1 ex: Body Armours 2P+1S T2 | 12,297 | 6,824 (-44.51%) | 2,343 | 38.0 | -0.44%, -0.4 SE (few runs) |
+| frozen, omen 100 ex: Wands 2P+1S T2 | 28,446 | 16,767 (-41.06%) | 7,200 | 29.8 | -0.57%, -0.4 SE (few runs) |
+| frozen, omen 100 ex: Wands 1P+2S T2 | 7,855 | 7,221 (-8.06%) | 4,356 | 8.1 | -0.79%, -0.7 SE (few runs) |
+| frozen, omen 100 ex: Wands 2P+1S T3 | 9,057 | 8,106 (-10.50%) | 3,981 | 7.9 | -0.12%, -0.1 SE (few runs) |
+| frozen, omen 100 ex: Rings 2P+1S T2 | 22,647 | 21,137 (-6.67%) | 8,092 | 5.3 | -1.52%, -0.9 SE (few runs) |
+| frozen, omen 100 ex: Rings 1P+2S T2 | 33,151 | 25,276 (-23.76%) | 8,612 | 18.7 | +2.32%, 1.1 SE (few runs) |
+| frozen, omen 100 ex: Rings 2P+1S T3 | 11,307 | 11,007 (-2.65%) | 5,287 | 1.6 | +0.30%, 0.2 SE (few runs) |
+| frozen, omen 100 ex: Amulets 2P+1S T2 | 79,046 | 63,818 (-19.26%) | 13,118 | 70.9 | +5.74%, 1.8 SE (few runs) |
+| frozen, omen 100 ex: Amulets 1P+2S T2 | 43,775 | 32,681 (-25.34%) | 9,848 | 23.0 | -1.58%, -0.8 SE (few runs) |
+| frozen, omen 100 ex: Amulets 2P+1S T3 | 47,252 | 41,910 (-11.31%) | 8,900 | 49.7 | +1.78%, 0.8 SE (few runs) |
+| frozen, omen 100 ex: Body Armours 2P+1S T2 | 12,297 | 9,533 (-22.48%) | 6,615 | 17.4 | -0.72%, -0.8 SE |
+| frozen, omen 100 ex: Body Armours 1P+2S T2 | 12,200 | 9,322 (-23.59%) | 6,509 | 19.0 | -0.54%, -0.5 SE (few runs) |
+| frozen, omen 100 ex: Body Armours 2P+1S T3 | 5,068 | 4,983 (-1.68%) | 4,251 | 2.6 | +0.73%, 0.7 SE (few runs) |
+| today: Wands x5 T1 | 251,133 | 225,319 (-10.28%) | 78,210 | 26.6 | -22.53%, -3.2 SE (few runs) |
+| today: Wands x6 T1 | 470,717 | 448,210 (-4.78%) | 80,424 | 27.0 | -2.84%, -0.3 SE (few runs) |
+| today: Rings x5 T1 | 63,476 | 63,188 (-0.45%) | 62,379 | 0.8 | -0.25%, -0.0 SE (few runs) |
+| today: Rings x6 T1 | 110,905 | 110,471 (-0.39%) | 60,584 | 1.9 | -11.26%, -2.3 SE (few runs) |
+| today: Amulets x5 T1 | 131,270 | 130,615 (-0.50%) | 93,935 | 1.7 | -7.04%, -0.9 SE (few runs) |
+| today: Amulets x6 T1 | 210,502 | 210,502 (+0.00%) |  |  |  |
+| today: Body Armours x5 T1 | 80,992 | 75,968 (-6.20%) | 57,306 | 8.8 | -17.75%, -2.7 SE (few runs) |
+| today: Body Armours x6 T1 | 205,240 | 151,638 (-26.12%) | 48,942 | 34.5 | -1.55%, -0.2 SE (few runs) |
+| held, omen 100 ex: Wands 2P+1S T1 | 251,537 | 145,722 (-42.07%) | 47,003 | 83.3 | -2.49%, -1.6 SE (few runs) |
+| held, omen 100 ex: Wands 1P+2S T1 | 75,210 | 58,396 (-22.36%) | 12,345 | 29.8 | +0.41%, 0.5 SE |
+| held, omen 100 ex: Rings 2P+1S T1 | 178,104 | 138,750 (-22.10%) | 21,263 | 140.8 | -2.52%, -1.7 SE (few runs) |
+| held, omen 100 ex: Rings 1P+2S T1 | 186,543 | 102,089 (-45.27%) | 21,733 | 182.7 | -2.38%, -1.6 SE (few runs) |
+| held, omen 100 ex: Amulets 2P+1S T1 | 321,826 | 225,772 (-29.85%) | 41,721 | 51.1 | -3.32%, -2.1 SE (few runs) |
+| held, omen 100 ex: Amulets 1P+2S T1 | 217,152 | 156,989 (-27.71%) | 24,294 | 229.9 | -0.25%, -0.1 SE (few runs) |
+| held, omen 100 ex: Body Armours 2P+1S T1 | 141,092 | 40,649 (-71.19%) | 17,888 | 81.1 | -1.08%, -1.8 SE |
+| held, omen 100 ex: Body Armours 1P+2S T1 | 155,131 | 67,209 (-56.68%) | 18,192 | 220.9 | -0.24%, -0.2 SE (few runs) |
+
+- **The widest, played longer** (50 to 80 s, another seed): today's Wands ×5 −6.0% ± 6% over 196 crafts and Body Armours ×5 +2.7% ± 5% over 304, Amulets 2P+1S T2 at 100 ex −1.4% ± 1.4% over 4,036. Costs have a long tail, so a few dozen crafts say little.
+- **By hand:** a two-modifier craft worked out on paper, 2.2 ex, comes out at 2.2 (`markovWhittling.test.ts`).
+
+**The version before it, found wrong the same day.** Inside a band it averaged which modifier is lowest. All 28 crafts from white passed. Then held items were played out: a Wand at 1,269 ex an omen
+promised 138,287 and cost 120% more to play, another 99,711 and cost 304% more. Reading only the wanted modifiers at their worst mended those and left a third 34% over (8.6 standard errors), on the choice between two *unwanted*
+ones: the plan counted on a desecrated modifier filling its place, the model had the omen take it 0.03% of the time, and on real items it went 13% of the time. Every such choice is now costed at its worst; the third craft
+shows 119,507 and plays at 118,937 ± 2,352, still 35% under the 183,968 without the omen.
+
+**The crafts players asked for on 2026-12-26**, 38 of them, at Standard on the shipped sheet, with and without the omen:
+
+- **Two are cheaper:** a Dagger with fire, flat and % physical, melee levels and attack speed, 1,009,010 → 969,779 (−3.9%), and a Wand with five tier 1 modifiers, 458,155 → 454,187 (−0.9%). None is dearer.
+- **Six do not settle** and say "Whittling not tried": the Ring of 224,776 states, three Daggers with a desecrated modifier, a pair of Gloves and a Wand with an Alloy modifier. At twice the clock three of the six still
+  did not, the Gloves saved nothing, and the other two saved 0.8% each, so the pass keeps the solve's own clock. That adds 15 s at most at Standard.
+- The other 30 cost the same to the last digit shown, one of them without a number either way.
+
+**Held items at today's price**, eight full Rares (two or three wanted modifiers on them, the rest at random tiers), Standard's clock:
+
+| Item | Without | With | Played out |
+|---|---|---|---|
+| Wand, 2P+1S | 103,200 | 91,060 (−11.8%) | −0.8%, −0.5 SE |
+| Body Armour, 1P+2S | 37,936 | 33,843 (−10.8%) | +2.2%, 1.9 SE |
+| Body Armour, 2P+2S | 72,863 | 67,580 (−7.3%) | −1.5%, −1.5 SE |
+| Amulet, 2P+1S | 78,582 | 74,971 (−4.6%) | +0.6%, 0.4 SE |
+| Ring, 1P+2S | 39,999 | 39,009 (−2.5%) | +1.0%, 1.3 SE |
+| Wand, 1P+2S | 35,432 | 34,877 (−1.6%) | −1.0%, −1.0 SE |
+| Body Armour, 2P+1S | 35,729 | the same | |
+| Wand, 2P+2S, three on it | 144,704 | not tried in time | |
+
+The first attempt (2026-11-22, above) is gone from the code.

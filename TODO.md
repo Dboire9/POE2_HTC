@@ -1850,11 +1850,12 @@ each to measure before building:
 - **Marking before a Fracturing Orb** (a player's video, 2026-12-24): an item can be marked, fractured, then revealed, and so
   end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, so no plan does
   it. An item already in that shape is planned right.
-- **What a sword video shows (2026-12-26, `pioLXgyrdxw` on YouTube; read from its transcript, not yet seen on screen).** poe2db: "Bloodmarks behave identically to
-  Forgemarks", one an item. In the video a Bloodmark goes on a MAGIC sword's suffix, then about 17 rounds of Annulment and Perfect Augmentation change
-  the prefix only. If an Annulment could take the mark, that would be about 1 in 130,000. So an Annulment most likely skips a mark, and a mark
-  may not need a Rare: our "Rare items only" is a ruling, and poe2db names no rarity. Later he marks two or three modifiers, plays a Fracturing Orb
-  and counts his wanted one as 1 in 4, so a mark is picked like any modifier: 1 hit in 8 swords. Ask the maintainer before changing either rule.
+- **What a sword video shows (2026-12-26, `pioLXgyrdxw` on YouTube; three screenshots from the maintainer).** poe2db: "Bloodmarks behave identically to Forgemarks", one an item.
+  - **A Bloodmark goes on a MAGIC item:** a blue sword holds one prefix and "Bloodmarked by Komaki". It is then reforged and is still Magic, with the Bloodforged suffix
+    drawn as a fractured modifier is. So a Forgemark most likely takes a Magic item too. Ours asks for a Rare: a ruling, and poe2db names no rarity. Ask before changing it.
+  - **Nothing on whether an Annulment skips a mark.** The sword was reforged BEFORE the Annulments, so what they never removed was a fractured modifier. Still open.
+  - **A mark seems to count towards the Fracturing Orb's four modifiers:** a Rare holds two modifiers, a Bloodmark and a Greater Forgemark, and the player goes on to
+    use the orb on such swords, giving his wanted modifier 1 in 4 (1 hit in 8).
 - **Bloodvials** (no weights published), **Upgrading Forgemarks** (Sanguar; maybe never), Raw Bloodstone (Jewels).
 
 ## 38. Streamer gear, done ourselves — OPEN, tab removed 2026-12-21
@@ -2020,9 +2021,10 @@ modifiers with the catalyst's tag likelier (its own text). A player's video buil
   Open too: whether both modifiers of a Greater Exaltation get it.
 - **Cost of one try that day:** a side omen aside, a Perfect Exalted Orb 666 ex, 14 Flesh Catalysts about 160, the omen about 24. For Life on an open amulet prefix (10% → 35% at
   ×5) that is about 6,700 → 2,400 ex a hit. Spirit has no catalyst tag, so nothing helps it.
-- **A video with 60% quality (2026-12-26, `irpacXI7A48` on YouTube, from 10:17; transcript only).** A Breach Ring (40%) with the fractured "+20% to Maximum Quality" goes to
-  60%. One Perfect Exalt with this omen AND the Omen of Greater Exaltation seems to land two Fire suffixes. At item level 82 a suffix has the Fire tag 14% of the time, so both
-  would be about 1 in 50 with no boost and 1 in 6 at ×4. It speaks for the boost reaching both modifiers. One try: a screenshot of the ring at 10:52 would settle what landed.
+- **A video with 60% quality (2026-12-26, `irpacXI7A48` on YouTube; two screenshots from the maintainer).** A Breach Ring (+20% to Maximum Quality) with that modifier once more
+  goes to 60%. Before: 60% Fire quality, three prefixes, no suffix. After one Perfect Exalt with this omen and the Omen of Greater Exaltation: +14% to all Elemental
+  Resistances and +33% Fire Resistance, no quality left. Both have the Fire tag. At item level 81 that is 1 in 128 with no boost, 1 in 44 if only the first modifier gets ×4,
+  1 in 13 if both do. So the omen works beside Greater Exaltation, and more likely than not on both. One try only.
 - **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
   of 10%; at ×7.4 (40% quality) 45%.
 

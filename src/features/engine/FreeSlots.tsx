@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { InfoTip } from '../../components/ui/info-tip';
 import { SideTag } from '../../components/ui/tags';
@@ -93,6 +93,44 @@ export const FreeSlotRows: React.FC<{
   </>
 );
 
+/** A planner limit, so a chip that stays on screen with the reason in its ⓘ. */
+const StepListsChip: React.FC = () => (
+  <span data-chip="free-slot-routes" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px text-xs text-muted-foreground">
+    <span>fixed step lists don’t use it</span>
+    <InfoTip label="Why the fixed step lists don’t use it" className="-my-[5px]">
+      The <strong>fixed step lists</strong> below don’t use it: every step in a list has to name the
+      modifier it’s aiming at, so a list can’t decide after the fact which roll was the spare. The{' '}
+      <strong>average cost</strong> can, and does.
+    </InfoTip>
+  </span>
+);
+
+/**
+ * "Other modifiers are fine": every place the target leaves unnamed is a free slot, in one tick. Off, a finished
+ * item holds nothing but what was asked for, and taking the rest off is often most of the cost of a short target.
+ */
+export const OtherModsBox: React.FC<{
+  readonly checked: boolean; readonly onChange: (on: boolean) => void; readonly fromWhite: boolean;
+}> = ({ checked, onChange, fromWhite }) => {
+  const id = useId();
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <label htmlFor={id} className="flex min-h-10 items-center gap-2 sm:min-h-8">
+        <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-primary" />
+        <span>Other modifiers are fine</span>
+      </label>
+      <InfoTip label="About other modifiers">
+        <p>
+          Ticked, the craft is done as soon as the item holds everything you picked, whatever else is on it. The
+          other places may also end empty.
+        </p>
+        <p>Unticked, every other modifier has to come off, which often costs more.</p>
+      </InfoTip>
+      {checked && fromWhite && <StepListsChip />}
+    </div>
+  );
+};
+
 /**
  * What a free slot does to the answer, said once beneath the target list.
  *
@@ -115,17 +153,7 @@ export const FreeSlotNote: React.FC<{ readonly spare: Spare; readonly fromWhite:
           lands counts.
         </InfoTip>
       </span>
-      {/* A planner limit, so a chip that stays on screen with the reason in its ⓘ. */}
-      {fromWhite && (
-        <span data-chip="free-slot-routes" className="inline-flex items-center gap-1 rounded border border-border px-1.5 py-px">
-          <span>fixed step lists don’t use it</span>
-          <InfoTip label="Why the fixed step lists don’t use it" className="-my-[5px]">
-            The <strong>fixed step lists</strong> below don’t use it: every step in a list has to name the
-            modifier it’s aiming at, so a list can’t decide after the fact which roll was the spare. The{' '}
-            <strong>average cost</strong> can, and does.
-          </InfoTip>
-        </span>
-      )}
+      {fromWhite && <StepListsChip />}
     </p>
   );
 };

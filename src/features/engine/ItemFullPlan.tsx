@@ -10,7 +10,7 @@ import { modTextAtTier } from '../../lib/engineMap';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
 import { slotsOfTargets } from '../../lib/gearTrade';
 import SolveProgress from './SolveProgress';
-import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
+import { FreeSlotNote, FreeSlotRows, OtherModsBox, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import ItemOptions from './ItemOptions';
 import ModPicker from './ModPicker';
@@ -138,7 +138,9 @@ const Keep: React.FC<{ it: ItemCraft }> = ({ it }) => {
 
 /** How the positions asked for stand against the item. A slot of alternatives is one position. */
 const Tally: React.FC<{ it: ItemCraft }> = ({ it }) => {
-  const { targetSlots, target, targetState, freeSlots } = it;
+  const { targetSlots, target, targetState, spare } = it;
+  // Only the places picked one by one: "Other modifiers are fine" speaks for itself.
+  const freeSlots = spare.prefixes + spare.suffixes;
   const total = targetSlots.length + freeSlots;
   if (total === 0) return null;
   const per = targetSlots.map((slot) => {
@@ -165,7 +167,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
     engine, rates, baseId, level, freeSlots, addSpare, modById, addTarget, addingTo, setAddingTo, spareBlock,
     targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target, spare, setSpare, computing,
-    another, setAnother, progress, cancel, compute, blockedBy, tookMs, startedAt, capOf,
+    another, setAnother, othersOk, allowOthers, canAllowOthers, progress, cancel, compute, blockedBy, tookMs, startedAt, capOf,
   } = it;
   const [picking, setPicking] = useState<Side | null>(null);
   const toggles = useRef<Partial<Record<Side, HTMLButtonElement | null>>>({});
@@ -185,9 +187,10 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
         <h3 aria-label="What it should become" className="flex items-center gap-1.5 text-base font-semibold">
           <span>What it should become</span>
           <InfoTip label="About the target">
-            The <strong>final</strong> modifiers you want. Anything on your item that is not listed here counts as
-            unwanted and is removed{freeSlots > 0 ? ', except for the free slots, which may keep one' : ''}. The plan
-            keeps what you already have that is listed.
+            The <strong>final</strong> modifiers you want. {othersOk
+              ? 'Anything else on your item may stay or go, whichever is cheaper.'
+              : `Anything on your item that is not listed here counts as unwanted and is removed${freeSlots > 0 ? ', except for the free slots, which may keep one' : ''}.`}{' '}
+            The plan keeps what you already have that is listed.
           </InfoTip>
         </h3>
         {/* The item as it stands in the list, before any solve: what it goes for, ready made. */}
@@ -243,6 +246,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
       <FreeSlotRows spare={spare} onRemove={(side) => setSpare(withSpare(spare, side, -1))} />
       {/* `fromWhite` is false: this tab plans from an item you hold, and its step planner can use a free slot. */}
       <FreeSlotNote spare={spare} fromWhite={false} />
+      {canAllowOthers && <OtherModsBox checked={othersOk} onChange={allowOthers} fromWhite={false} />}
 
       <div className="grid grid-cols-2 gap-2">
         {SIDES.map(({ side, label }) => (
@@ -265,7 +269,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
           blockFor={blockFor} onItem={onItem}
           onAdd={(mod, tier) => { addTarget(mod, tier); close(picking); }}
           onClose={() => close(picking)}
-          spare={{ block: spareBlock(picking), onAdd: () => { addSpare(picking); close(picking); } }}
+          spare={othersOk ? undefined : { block: spareBlock(picking), onAdd: () => { addSpare(picking); close(picking); } }}
           full={spareBlock(picking) === null ? null
             : `${picking === 'prefix' ? 'Prefixes' : 'Suffixes'} are full: remove one to pick another.`}
         />

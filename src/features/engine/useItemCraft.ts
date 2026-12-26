@@ -7,10 +7,10 @@ import {
 } from '../../lib/engine';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
-import { limitsFor, useEffort } from '../../lib/searchEffort';
+import { backgroundLimits, limitsFor, useEffort } from '../../lib/searchEffort';
 import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import { shareUrl, useField } from '../../lib/workspace';
-import { fitsOnMagic, nextSlotId, roomOnSide, slotsOf, whyNotAdd } from '../../lib/targetSlots';
+import { fitsOnMagic, nextSlotId, roomOnSide, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
@@ -21,9 +21,6 @@ import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
 import { countUse } from '../../lib/craftCounts';
 import { spreadsItself } from './useLabCraft';
-
-/** The clock of the from-scratch comparison: the Standard effort's, at most. */
-const SCRATCH_MILLIS = 15_000;
 
 /** What the same modifiers cost from a white base: exact, or at most this. */
 export interface FromScratch { readonly exalts: number; readonly bound: 'exact' | 'upper' }
@@ -76,7 +73,7 @@ export function useItemCraft() {
   // Lab tab has, read by the same guard and sent to the same solve.
   const [spare, setSpare] = useField('item', 'spare');
   const [rareOnly, setRareOnly] = useField('item', 'rareOnly');
-  const freeSlots = spare.prefixes + spare.suffixes;
+  const [othersOk, setOthersOk] = useField('item', 'othersOk');
   // What another item like this one costs: typed, the plan may give this one up and buy the next.
   const [another, setAnother] = useField('item', 'another');
   const anotherCost = parsePrice(another);
@@ -147,7 +144,7 @@ export function useItemCraft() {
    * visible, but "Last solve took 3.2s" beside an empty item is a claim about work that no longer
    * relates to anything on screen.
    */
-  const clearItem = () => {
+  const emptyCraft = () => {
     setPrefixes([]); setSuffixes([]);
     setTarget([]); setPlan(null); setMarkov(null); setPlanErr(null); setTookMs(null);
     setAddPick(null); setRemovePick(null);
@@ -157,6 +154,8 @@ export function useItemCraft() {
     setRareOnly(false);
     setAnother('');
   };
+  /** Reset: "Other modifiers are fine" goes too. A base change keeps it, since it names nothing of the old base. */
+  const clearItem = () => { emptyCraft(); setOthersOk(false); };
 
   /**
    * Picking a different base clears the item, because the modifiers on it belong to the base they
@@ -167,7 +166,7 @@ export function useItemCraft() {
    * emptied every imported item whose base was not the one already on screen, which is nearly all of
    * them. The base picker is the only place the user changes a base, so that is where the clear goes.
    */
-  const changeBase = (id: string) => { setBaseId(id); clearItem(); };
+  const changeBase = (id: string) => { setBaseId(id); emptyCraft(); };
   // Dropping to magic can overflow the 1-per-side cap; trim to keep the item legal.
   //
   // This is a synchronous setState in an effect, which `react-hooks/set-state-in-effect` flags, and
@@ -476,28 +475,32 @@ export function useItemCraft() {
 
   /** Whether the finished item can still be Magic: it is now, and every modifier fits on one. */
   const canEndMagic = rarity === 'magic' && target.length > 0 && engine !== null && fitsOnMagic(target, engine.data.mods);
+  /** Places the target leaves unnamed: what "Other modifiers are fine" is about, and nothing without any. */
+  const unnamed = engine === null || target.length === 0 ? NO_SPARE : unnamedSlots(target, engine.data.mods, limits);
+  const canAllowOthers = unnamed.prefixes + unnamed.suffixes > 0;
+  /** The free places a solve is asked with: the ones picked one by one, or all of them. */
+  const asked = othersOk ? unnamed : spare;
+  const freeSlots = asked.prefixes + asked.suffixes;
+  // The tick covers every place picked one by one, so those go: two settings for one thing would disagree.
+  const allowOthers = (on: boolean) => { setOthersOk(on); setSpare(NO_SPARE); };
   const requestNow = (): SolveRequest => ({
     kind: 'item', item, targets: target, effort: limitsFor(effort), uses: true, ...ownPrices,
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
-    ...(freeSlots > 0 ? { spare } : {}),
+    ...(freeSlots > 0 ? { spare: asked } : {}),
     ...(canEndMagic && !rareOnly ? { magicCounts: true } : {}),
     ...(anotherCost !== undefined ? { another: anotherCost } : {}),
   });
   /** The same modifiers from a white base, as the Plan tab would ask for them, on a clock short enough for a solve nobody waits for. */
-  const scratchRequest = (): SolveRequest => {
-    const limits = limitsFor(effort);
-    return {
-      kind: 'lab', from: { baseId, level }, targets: target, ...ownPrices,
-      effort: { ...limits, maxMillis: Math.min(limits.maxMillis, SCRATCH_MILLIS), withBonesMillis: Math.min(limits.withBonesMillis ?? SCRATCH_MILLIS, SCRATCH_MILLIS) },
-      ...(runes.length > 0 ? { runes } : {}),
-      ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
-      ...(freeSlots > 0 ? { spare } : {}),
-      ...(!rareOnly && engine !== null && fitsOnMagic(target, engine.data.mods) ? { magicCounts: true } : {}),
-    };
-  };
+  const scratchRequest = (): SolveRequest => ({
+    kind: 'lab', from: { baseId, level }, targets: target, ...ownPrices, effort: backgroundLimits(effort),
+    ...(runes.length > 0 ? { runes } : {}),
+    ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
+    ...(freeSlots > 0 ? { spare: asked } : {}),
+    ...(!rareOnly && engine !== null && fitsOnMagic(target, engine.data.mods) ? { magicCounts: true } : {}),
+  });
   const compute = () => {
     if (!engine || blockedBy !== null) return;
-    run({ req: requestNow(), scratchReq: scratchRequest(), spare, solvedFor: { baseId, targets: target } });
+    run({ req: requestNow(), scratchReq: scratchRequest(), spare: asked, solvedFor: { baseId, targets: target } });
   };
   /**
    * The answer on screen is for another item or target than the fields now hold — see `useLabCraft`. Until
@@ -528,7 +531,7 @@ export function useItemCraft() {
     itemMods, clearItem, fracturedIds, desecratedIds, heldTier, patchItemMod, toggleFractured,
     toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable, addModId, removeModId, setAddPick,
     setRemovePick, share,
-    target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, another, setAnother, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
+    target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, othersOk, allowOthers, canAllowOthers, another, setAnother, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,

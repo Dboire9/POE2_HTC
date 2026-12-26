@@ -100,6 +100,13 @@ describe('craftFromScratch', () => {
     expect(getWorkspace().lab.spare).toEqual({ prefixes: 0, suffixes: 0 });
   });
 
+  it('does not carry “Other modifiers are fine” onto a craft that never asked for it', () => {
+    const d = defaultWorkspace();
+    setWorkspace({ ...d, lab: { ...d.lab, othersOk: true } });
+    craftFromScratch(GOAL);
+    expect(getWorkspace().lab.othersOk).toBe(false);
+  });
+
   /** A slot of alternatives survives the trip: the Lab solves "Cold or Lightning" as one position. */
   it('carries a slot of alternatives across as one slot', () => {
     const slotted: CraftGoal = { ...GOAL, targets: [

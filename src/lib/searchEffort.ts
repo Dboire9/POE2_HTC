@@ -201,6 +201,16 @@ export function nextEffort(id: string): EffortPreset | undefined {
   return EFFORT_PRESETS[(at < 0 ? EFFORT_PRESETS.findIndex((p) => p.id === DEFAULT_EFFORT) : at) + 1];
 }
 
+/** The clock of a solve the page runs unasked, in the background: nobody waits for it, and it keeps the worker busy. */
+export const BACKGROUND_MILLIS = 15_000;
+export const backgroundLimits = (effortId: string): EffortLimits => {
+  const limits = limitsFor(effortId);
+  return {
+    ...limits, maxMillis: Math.min(limits.maxMillis, BACKGROUND_MILLIS),
+    withBonesMillis: Math.min(limits.withBonesMillis ?? BACKGROUND_MILLIS, BACKGROUND_MILLIS),
+  };
+};
+
 export function limitsFor(id: string): EffortLimits {
   // Retired ids resolve here too, not only in `read()` — anything holding a stored id (a worker
   // message, a test, a URL) must get the successor rather than be silently dropped to the default.

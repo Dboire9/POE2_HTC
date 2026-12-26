@@ -75,7 +75,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
     stale, runErr, markov, result, engine, solvedFor, alongSig, markovSpare, markovRun, fractured, markovEffort,
     computing, compute, playOut, desecrationNeedsRare, normalTargets, excludedKeys, freeSlots, alts, altBudget,
     budget, sale, setSale, saleKey, trueCostAnswered, spreading,
-    foundResult, starterResult, shownBasis, solveOn, solvedReq,
+    foundResult, starterResult, shownBasis, solveOn, solvedReq, looser,
   } = lab;
   // On the found sheet every cost is a weight, not an amount of any currency: whatever only means
   // something on a market — the step routes and their costs, the items to buy instead, the budget
@@ -233,7 +233,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
           markov={markov} rates={rates} spare={markovSpare} odds={odds}
           {...(engine ? { prices: priceBasis(engine) } : {})}
           along={engine && alongSig ? { engine, tab: 'lab', sig: alongSig, plain: 'A white base' } : undefined}
-          playOut={{ run: playOut, busy: computing, quiet: spreading }} budget={budgetEx} sale={sale?.ex}
+          playOut={{ run: playOut, busy: computing, quiet: spreading }} budget={budgetEx} sale={sale?.ex} looser={looser}
           about={<>
             <p>
               The average spend to reach this target following the best plan — it weighs orb strengths and

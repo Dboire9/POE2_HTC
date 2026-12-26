@@ -75,6 +75,7 @@ export function craftFromScratch(goal: CraftGoal): void {
       // …and so are free slots: they belong to the target, like the base's own clearCraft says.
       spare: NO_SPARE,
       rareOnly: false,
+      othersOk: false,
       runes: [...(goal.runes ?? [])],
     },
   });

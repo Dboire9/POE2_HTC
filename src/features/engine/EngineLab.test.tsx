@@ -64,6 +64,13 @@ import { AUTO_SPREAD_MS, spreadsItself } from './useLabCraft';
 import { DEFAULT_EFFORT, EFFORT_PRESETS, getEffort, limitsFor, nextEffort, setEffort } from '../../lib/searchEffort';
 import { EXAMPLE_CATEGORIES, EXAMPLE_CRAFTS, type ExampleCategory } from '../../lib/exampleCrafts';
 
+/**
+ * The solves of the craft itself. "Other modifiers are fine" is priced by itself after an answer (otherMods.test.tsx),
+ * and is the only solve these tests see that names free places.
+ */
+const ofTheCraft = (planner: { readonly mock: { readonly calls: unknown[][] } }): unknown[][] =>
+  planner.mock.calls.filter((c) => !c.some((a) => typeof a === 'object' && a !== null && 'spare' in a));
+
 async function loaded() {
   render(<EngineLab />);
   // Wait for loadEngine().then to resolve and the picker to appear.
@@ -377,7 +384,7 @@ describe('EngineLab — reset and compute routing', () => {
     await user.type(price(), '12');
     expect(price()).toHaveValue('12');
     // The play-out that follows an answer by itself is the same craft: it leaves what was typed alone.
-    await waitFor(() => expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(2));
     await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
     expect(price()).toHaveValue('12');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
@@ -394,13 +401,13 @@ describe('EngineLab — reset and compute routing', () => {
     // `waitFor`, because computing crosses a Worker boundary and is genuinely asynchronous. It used to
     // be a `setTimeout(…, 0)` that `user.click` happened to flush, so a bare assertion passed by luck —
     // then failed on CI once the extra hops didn't fit in the same tick.
-    await waitFor(() => expect(mocks.optimize).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(ofTheCraft(mocks.optimize)).toHaveLength(1));
     expect(mocks.optimizeItem).not.toHaveBeenCalled();
 
     // Fracture it and recompute → optimizeItem (from the carved Rare).
     await user.click(fractureBox('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    await waitFor(() => expect(mocks.optimizeItem).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(ofTheCraft(mocks.optimizeItem)).toHaveLength(1));
   });
 });
 
@@ -484,11 +491,11 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     expect(head).toHaveTextContent('needs a settled cost');
     await user.click(head);
     await user.click(await screen.findByRole('button', { name: `Compute again at ${next.label}` }));
-    await waitFor(() => expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(2));
     expect(getEffort()).toBe(next.id);
     // The second solve ran under the NEW preset's clock, not the one the click was made under — a
     // `compute` that read the effort from its closure would still pass Standard's here.
-    expect(mocks.optimizeItemMarkov.mock.calls[1]![3].maxMillis).toBeGreaterThan(limitsFor(DEFAULT_EFFORT).maxMillis);
+    expect((ofTheCraft(mocks.optimizeItemMarkov)[1]![3] as { maxMillis: number }).maxMillis).toBeGreaterThan(limitsFor(DEFAULT_EFFORT).maxMillis);
   });
 
   /**
@@ -860,8 +867,8 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await user.click(addButton('Normal Suffix'));
     mocks.optimizeItemMarkov.mockReturnValue(played);
     await user.click(play);
-    await waitFor(() => expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2));
-    const [first, again] = mocks.optimizeItemMarkov.mock.calls as unknown[][];
+    await waitFor(() => expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(2));
+    const [first, again] = ofTheCraft(mocks.optimizeItemMarkov);
     expect(again![2]).toEqual(first![2]);
     expect((first![3] as { replay?: unknown }).replay).toBeUndefined();
     expect((again![3] as { replay?: unknown }).replay).toMatchObject({ watch: [], maxMillis: 4_000 });
@@ -963,7 +970,7 @@ describe('EngineLab — crafts to try on an empty Plan tab', () => {
     expect(screen.getByText('New here? Start with a ready craft')).toBeInTheDocument();
     await user.click(chips().getByRole('button', { name: 'Caster' }));
     await user.click(screen.getByRole('button', { name: new RegExp(wand.name) }));
-    await waitFor(() => expect(mocks.optimize).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(ofTheCraft(mocks.optimize)).toHaveLength(1));
     // From a white Wand at the example's level, with exactly its targets.
     expect(mocks.optimize.mock.calls[0]!.slice(1, 4)).toEqual(['Wands', wand.goal.level, wand.goal.targets]);
     expect(await screen.findByText(/Average cost/)).toBeInTheDocument();
@@ -1113,9 +1120,9 @@ describe('EngineLab — the answer against the choices that made it', () => {
     const user = userEvent.setup();
     await solveOne(user);
     expect(await screen.findByText(/^Half finish under/)).toBeInTheDocument();
-    expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2);
+    expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(2);
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
-    expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(2);
+    expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(2);
   });
 
   it('leaves a bound alone: its spread would describe a plan nobody should follow', async () => {
@@ -1123,7 +1130,7 @@ describe('EngineLab — the answer against the choices that made it', () => {
     const user = userEvent.setup();
     await solveOne(user);
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
-    expect(mocks.optimizeItemMarkov).toHaveBeenCalledTimes(1);
+    expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(1);
   });
 
   it('spreadsItself: only past a quick solve', () => {

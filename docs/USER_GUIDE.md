@@ -196,7 +196,13 @@ Each row then has:
 | **Must have (for the budget)** | Shown once you type a Budget. The budget search never swaps or drops it |
 | **Or another modifier…** | Adds an alternative: the place counts as filled by whichever one lands. It can cut the cost by a lot. The average cost takes 9 modifiers at most, alternatives included; past that a tag says so beside the button |
 
-**Any prefix will do / Any suffix will do** is the last line of each list. It is a place on the finished item
+**Other modifiers are fine**, a tick box under your modifiers, says you only care about the ones you picked. The craft is then done
+as soon as the item holds them, whatever else is on it, and the places you did not name may also end empty. Unticked, every other modifier
+has to come off, which is often most of the cost: of 78 crafts players asked for, half were at least a third cheaper ticked. While it is
+unticked, a button beside the average cost says what the ticked craft costs, when that is clearly less ("146 ex if other modifiers are
+fine"): press it to switch. It comes a moment after the answer. The box is on **I have an item** too.
+
+**Any prefix will do / Any suffix will do** says the same for one place at a time; ticking the box above replaces it. It is the last line of each list. It is a place on the finished item
 whose content you do not care about: the craft is done with *anything* in it, and equally with *nothing* in it
 (you can Exalt or Desecrate it afterwards). Two things to know:
 
@@ -512,7 +518,7 @@ Under **What it should become**, say what the item should end up as:
 - **+ Prefix** and **+ Suffix** add others, and a row's **⋯** adds **Or another modifier…**.
 - Each row says **on your item**, or **needs a better tier than yours**. A line above counts what is there, what
   has to be rolled again and what has to be added.
-- Anything on your item that you did not ask for is unwanted and gets removed, unless a free place may keep it.
+- Anything on your item that you did not ask for is unwanted and gets removed, unless a free place may keep it or you tick **Other modifiers are fine**.
 
 **Another like it costs** (optional): type a price if you can buy more items like this one. The plan may then give yours
 up and buy the next where that is cheaper than fixing it, and it may take a reforge that can lock in the wrong modifier.

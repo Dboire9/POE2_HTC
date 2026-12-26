@@ -6610,3 +6610,16 @@ Time: the same, within what two runs of one craft differ by (the Ring 50.5 → 5
 - The three pinned Wand crafts that moved (`markovFromItem.test.ts`): 58.44 shown and 58.45 ± 0.15 played, 42.36 and 42.53 ± 0.11, 102.39 and 102.62 ± 0.26 (150,000 crafts each). The same
   costs with interchangeable modifiers kept apart.
 - Random crafts, seed 20261226, 60 of them: 58 agree with their play-out, 2 too long to play. The average gap is −0.03%, the widest −2.9%, and each is inside its own margin.
+
+## "Other modifiers are fine" (2026-12-26)
+
+Every craft players asked for on 2026-12-26 with a place left unnamed, 78 of them, solved from white twice: holding nothing but what was named, and with every
+other place free. Both exact on all 78.
+
+- **Cost:** never higher. 74 are at least 5% cheaper, 20 cost half as much or less, and the median is 66% of the strict cost. Staff with one Spell level, top tier: 284 → 146 ex;
+  Focus with three modifiers: 6,551 → 3,157 ex.
+- **Time:** 164 s for the 78 strict, 212 s free. The slowest, a Ring with nine choices, went from 60 to 77 s.
+- **Played out:** 25 of the free plans, on real items: 24 within two standard errors. The other, the Focus, played 12% low at one seed; ten more seeds gave −4% to +11%, seven of them above
+  the shown cost or level with it.
+- **Held items:** a full Rare Ring, Wand, Boots and Bow, keeping one or two modifiers and adding as many: exact both ways, 1.6 to 9 times cheaper, 2.1 s at most. An item already
+  holding everything asked for costs 0.

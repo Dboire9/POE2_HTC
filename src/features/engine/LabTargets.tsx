@@ -3,7 +3,7 @@ import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
 import { modTextAtTier } from '../../lib/engineMap';
 import { slotsOfTargets } from '../../lib/gearTrade';
-import { FreeSlotNote, FreeSlotRows, withSpare } from './FreeSlots';
+import { FreeSlotNote, FreeSlotRows, OtherModsBox, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import RuneHint from './RuneHint';
 import { Chip } from '../../components/ui/chip';
@@ -189,7 +189,7 @@ const TargetRow: React.FC<{
 const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode }> = ({ lab, alternativePicker }) => {
   const {
     targets, slots, engine, baseId, addingTo, modById, fractured, spare, setSpare, essenceFractureConflict,
-    desecratedUsed, normalTargets, craftFound,
+    desecratedUsed, normalTargets, craftFound, othersOk, allowOthers, canAllowOthers,
   } = lab;
   // The first row of each kind carries the explanation: the same ⓘ twice is two buttons with one name.
   const firstOf = (source: EngineMod['source']) => targets.find((t) => modById.get(t.modId)?.source === source)?.modId;
@@ -263,6 +263,7 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
       {/* Its second half compares the step-by-step plans with the average cost: neither is drawn
           for a craft counted in what drops, so it says only what a free slot is. */}
       <FreeSlotNote spare={spare} fromWhite={fractured.size === 0 && !craftFound} />
+      {canAllowOthers && <OtherModsBox checked={othersOk} onChange={allowOthers} fromWhite={fractured.size === 0} />}
       {essenceFractureConflict && (
         <p className="rounded-md border border-bad/50 bg-bad/10 px-2 py-1.5 text-xs text-bad">
           <span>

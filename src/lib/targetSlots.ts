@@ -64,6 +64,23 @@ export function fitsOnMagic(targets: readonly TargetInput[], mods: ReadonlyMap<s
   return positions.prefix.size <= 1 && positions.suffix.size <= 1;
 }
 
+/**
+ * Every place on the finished item the target does not name, as free slots: what "Other modifiers are fine" asks
+ * the planner for. Worked out from the target each time, so it follows as modifiers are added and removed.
+ * Reads the patch data, like `fitsOnMagic`, so it also answers for a craft another base's list does not hold.
+ */
+export function unnamedSlots(
+  targets: readonly TargetInput[], mods: ReadonlyMap<string, { readonly type: 'prefix' | 'suffix' }>,
+  limits: { readonly prefixes: number; readonly suffixes: number },
+): Spare {
+  const named = { prefix: new Set<string>(), suffix: new Set<string>() };
+  for (const t of targets) named[mods.get(t.modId)?.type ?? 'prefix'].add(t.slot === undefined ? t.modId : `slot ${t.slot}`);
+  return {
+    prefixes: Math.max(0, limits.prefixes - named.prefix.size),
+    suffixes: Math.max(0, limits.suffixes - named.suffix.size),
+  };
+}
+
 /** Slots in use per side — what the 3-per-side limit actually counts. */
 export function slotCounts(
   targets: readonly TargetInput[], modById: ReadonlyMap<string, EngineMod>,

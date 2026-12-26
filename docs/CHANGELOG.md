@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **"Other modifiers are fine".** A tick box under the modifiers you pick, on *Plan from scratch* and *I have an item*: the craft is done as soon as the item
+  holds everything you picked, whatever else is on it. Unticked, as before, every other modifier has to come off, and that is often most of the cost. *Plan from
+  scratch* now says so by itself: "146 ex if other modifiers are fine", beside the average cost, and one press switches. Of 78 crafts players asked for, 74 were at least 5% cheaper
+  this way and 20 cost half as much or less.
 - **Plans can use catalysts on Rings and Amulets.** Filled to 20% quality and used with an Omen of Catalysing Exaltation, they make an Exalted Orb likelier to
   add one kind of modifier. How much likelier is published nowhere, so the app takes the lower of the two figures players report, 4 times, and marks the
   plan as an estimate. The caster Amulet among the ready crafts fell from 20,373 to 17,221 ex; the other four ready Rings and Amulets did not change. To plan without

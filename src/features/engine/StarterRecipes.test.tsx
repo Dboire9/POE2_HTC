@@ -333,9 +333,11 @@ describe('a starter recipe, loaded', () => {
     await user.click(screen.getByRole('button', { name: /^Reset$/ }));
     openPicker('prefix');
     await user.click(screen.getAllByRole('button', { name: /^Add / })[0]!);
+    // Counted from here: the first request is the hand-built craft, and "Other modifiers are fine" is priced after it.
+    solveSpy.mockClear();
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    await waitFor(() => expect(labRequests()).toHaveLength(2));
-    const byHand = labRequests()[1]!;
+    await waitFor(() => expect(labRequests().length).toBeGreaterThan(0));
+    const byHand = labRequests()[0]!;
     expect(byHand.kind === 'lab' && byHand.priceBasis).toBeUndefined();
     // Reset clears the recipe's free slots with the rest of the target.
     expect(byHand.kind === 'lab' && byHand.spare).toBeUndefined();

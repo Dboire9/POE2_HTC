@@ -1187,6 +1187,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   step, so an "anything" step costs an orb and absorbs nothing, and a miss on a named step is still a
   miss. `optimizeFromItem` DOES: which junk to leave is chosen before any orb is spent, so it becomes
   one more expansion dimension crossed with slot alternatives and merged by `mergeParetoRuns`.
+- **"OTHER MODIFIERS ARE FINE" IS EVERY UNNAMED PLACE AS A FREE SLOT** (2026-12-26). Players named one to three modifiers and got the
+  price of an item holding nothing else, which is rarely what they meant. `othersOk` is a flag, and the counts are worked out from the target at
+  each solve (`unnamedSlots`), so they follow as modifiers come and go. Ticking clears the places picked one by one: two settings for one thing would disagree.
+  Off by default, so an old link or saved craft keeps its meaning; ticked, a link is version 5, for the reason free slots got version 4.
+  A base change keeps it, Reset and a ready craft clear it. A starter recipe brings its own free places, so the box is not drawn there.
+  The Plan tab's cheaper-cost button is a background solve after the spread, like the Item tab's from-scratch one: not counted, 15 s at most (`backgroundLimits`).
 
 - **The MDP models Chaos at BASE STRENGTH ONLY, and that is measured rather than missed.** The linear
   planner searches `chaos_greater` / `chaos_perfect` (real listings; the engine has always honoured the

@@ -3,6 +3,7 @@ import type { EngineMod, TargetInput } from './engineTypes.ts';
 import {
   MAX_PER_SIDE, MIXED_TIER_NOTE, mixedTierAlternatives, nextSlotId, roomOnSide, slotCounts, slotsOf, whyNotAdd,
   fitsOnMagic,
+  unnamedSlots,
 } from './targetSlots.ts';
 
 const tier = (d: number) => ({ display: d, name: `t${d}`, ilvl: 1, label: `T${d}`, range: '1–2', values: ['1–2'] });
@@ -75,6 +76,21 @@ describe('fitsOnMagic — one prefix and one suffix', () => {
     expect(fitsOnMagic(at(['p1', 0], ['p2', 0], 's1'), mods)).toBe(true);
     expect(fitsOnMagic(at(['p1', 0], ['p2', 1]), mods)).toBe(false);
     expect(fitsOnMagic(at('gone'), mods)).toBe(false);
+  });
+});
+
+describe('unnamedSlots — what "Other modifiers are fine" leaves free', () => {
+  const at = (...ids: (string | [string, number])[]) =>
+    ids.map((x) => (typeof x === 'string' ? { modId: x, tierDisplay: 1 } : { modId: x[0], tierDisplay: 1, slot: x[1] }));
+  const mods = new Map([['p1', { type: 'prefix' as const }], ['p2', { type: 'prefix' as const }], ['s1', { type: 'suffix' as const }]]);
+  const limits = { prefixes: 3, suffixes: 3 };
+  it('is every place no modifier names, alternatives counting once', () => {
+    expect(unnamedSlots(at('p1', 's1'), mods, limits)).toEqual({ prefixes: 2, suffixes: 2 });
+    expect(unnamedSlots(at(['p1', 0], ['p2', 0]), mods, limits)).toEqual({ prefixes: 2, suffixes: 3 });
+  });
+  it('follows the item’s own limits, and never goes below none', () => {
+    expect(unnamedSlots(at('p1'), mods, { prefixes: 3, suffixes: 4 })).toEqual({ prefixes: 2, suffixes: 4 });
+    expect(unnamedSlots(at('p1', 'p2'), mods, { prefixes: 1, suffixes: 1 })).toEqual({ prefixes: 0, suffixes: 1 });
   });
 });
 

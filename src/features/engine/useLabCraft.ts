@@ -9,14 +9,14 @@ import type { CraftGoal } from '../../lib/engineTypes';
 import { craftFromScratch } from '../../lib/importItem';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
-import { limitsFor, useEffort } from '../../lib/searchEffort';
+import { backgroundLimits, limitsFor, useEffort } from '../../lib/searchEffort';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
 import { limitsWithRunes } from '../../../packages/engine/src/runes.ts';
 import { shareUrl, useField } from '../../lib/workspace';
 import { toast } from 'sonner';
-import { fitsOnMagic, nextSlotId, roomOnSide, slotCounts, slotsOf, whyNotAdd } from '../../lib/targetSlots';
+import { fitsOnMagic, nextSlotId, roomOnSide, slotCounts, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
 import { formatChance } from '../../lib/currency';
 import { useSolveRunner } from './useSolveRunner';
 import type { SolveRequest } from '../../lib/solve';
@@ -46,6 +46,10 @@ interface CraftFields {
  * craft from scratch or an example has only ever been priced on the trade market).
  */
 export interface LabBasis { readonly found: boolean; readonly starter: boolean }
+/** What a craft costs when other modifiers may stay. */
+interface LooserCost { readonly exalts: number; readonly bound: 'exact' | 'upper' }
+/** The looser craft is offered only under this share of the cost on screen: a coin or two is not worth a choice. */
+const CLEARLY_CHEAPER = 0.95;
 /** Past this, a second solve for the spread would keep the worker busy too long to start unasked. */
 export const AUTO_SPREAD_MS = 5_000;
 
@@ -116,6 +120,7 @@ export function useLabCraft(engine: Engine | null) {
   // so it clears with the rest of the craft when the base changes.
   const [spare, setSpare] = useField('lab', 'spare');
   const [rareOnly, setRareOnly] = useField('lab', 'rareOnly');
+  const [othersOk, setOthersOk] = useField('lab', 'othersOk');
 
   const [result, setResult] = useState<EngineResult | null>(null);
   const [alts, setAlts] = useState<EngineAlternatives | null>(null);
@@ -124,6 +129,9 @@ export function useLabCraft(engine: Engine | null) {
   // Not by a play-out, which is the same craft again.
   const [markovRun, setMarkovRun] = useState(0);
   const [solved, setSolved] = useState<LabRun | null>(null);
+  // What the craft on screen costs when other modifiers may stay, worked out after the answer, and the solve it stands beside.
+  const [looser, setLooser] = useState<{ readonly job: LabRun; readonly cost: LooserCost } | null>(null);
+  const [comparing, setComparing] = useState(false);
   // The sheet the result on screen was planned on, as the solve reports it (`SolveResult.basis`):
   // present exactly on the found sheet, whose numbers are no amount of any currency.
   const [shownBasis, setShownBasis] = useState<EnginePriceBasis | undefined>(undefined);
@@ -268,8 +276,19 @@ export function useLabCraft(engine: Engine | null) {
       : `This side is full (max ${side === 'prefix' ? limits.prefixes : limits.suffixes})`);
   const addSpare = (side: 'prefix' | 'suffix') => { setSpare(withSpare(spare, side, 1)); setAddingTo(null); };
 
+  /** Places a craft leaves unnamed, on its own base: what "Other modifiers are fine" is about. */
+  const unnamedIn = (c: Pick<CraftFields, 'baseId' | 'targets' | 'runes'>): Spare =>
+    (data === null || c.targets.length === 0 ? NO_SPARE
+      : unnamedSlots(c.targets, data.mods, limitsWithRunes(bases.find((b) => b.id === c.baseId)?.category ?? '', c.runes)));
+  const unnamed = unnamedIn({ baseId, targets, runes });
+  // A starter recipe comes with its own free places, and its card says what they are.
+  const canAllowOthers = !basis.starter && unnamed.prefixes + unnamed.suffixes > 0;
+  /** The free places a solve is asked with: the ones picked one by one, or all of them. */
+  const asked = othersOk ? unnamed : spare;
+  // The tick covers every place picked one by one, so those go: two settings for one thing would disagree.
+  const allowOthers = (on: boolean) => { setOthersOk(on); setSpare(NO_SPARE); };
   /** Free slots across both sides — positions on the item, so counted with `slots` and not with mods. */
-  const freeSlots = spare.prefixes + spare.suffixes;
+  const freeSlots = asked.prefixes + asked.suffixes;
 
   /** What the picker offers: everything on the base that is not on the target yet. */
   const offered = useMemo(() => {
@@ -373,6 +392,7 @@ export function useLabCraft(engine: Engine | null) {
     setPinned(new Set());
     setSpare(NO_SPARE);
     setRareOnly(false);
+    setOthersOk(false);
     setResult(null);
     setMarkov(null);
     setAlts(null);
@@ -391,7 +411,24 @@ export function useLabCraft(engine: Engine | null) {
   // Runs in the same Web Worker as the from-item planner. These calls are fast (a few ms), so this is
   // about having ONE compute path rather than a fast one here and a slow one there — and about the main
   // thread never running the optimizer at all.
+  /**
+   * The same craft with every unnamed place free, in the background. Unticked, a short target pays to take every
+   * other modifier off, and nothing said so: of the crafts players asked for on 2026-12-26 with a place left,
+   * most were clearly cheaper this way.
+   */
+  const compareWithLooser = (job: LabRun) => {
+    const free = unnamedIn(job.craft);
+    if (job.basis.starter || free.prefixes + free.suffixes <= job.spare.prefixes + job.spare.suffixes) return;
+    if (job.req.kind !== 'lab') return;
+    const { budget: _budget, want: _want, ...req } = job.req;
+    setComparing(true);
+    runner.runQuietly({ ...req, spare: free, effort: backgroundLimits(job.effortId) }, (res) => {
+      if (res.kind !== 'lab' || !res.markov.applicable || !res.markov.feasible || res.markov.bound === 'lower') return;
+      setLooser({ job, cost: { exalts: res.markov.expectedCost, bound: res.markov.bound } });
+    }, () => setComparing(false));
+  };
   const run = (job: LabRun, playOut = false, ready = false) => {
+    setComparing(false);
     setRunErr(null);
     setStale(false);
     let answer: EngineMarkovResult | null = null;
@@ -415,13 +452,15 @@ export function useLabCraft(engine: Engine | null) {
       // What one craft costs, not only the average: the same craft again with its plan played out, in the
       // background. Not on the found sheet, whose costs are weights and whose spread is never drawn.
       onSettled: (ms) => {
-        if (playOut || job.basis.found || !spreadsItself(answer, ms)) return;
+        if (playOut || job.basis.found || answer === null || !answer.applicable || !answer.feasible) return;
+        const compare = () => compareWithLooser(job);
+        if (!spreadsItself(answer, ms)) { compare(); return; }
         runner.runQuietly({ ...job.req, playOut: true }, (res) => {
           if (res.kind !== 'lab' || !res.markov) return;
           const { replay, replayReason } = res.markov;
           // Only the play-out is taken: the plan on screen stays the object the panels already read.
           setMarkov((m) => (m === answer && m ? { ...m, ...(replay ? { replay } : {}), ...(replayReason ? { replayReason } : {}) } : m));
-        });
+        }, compare);
       },
     }, { tab: 'plan', ready: ready || job.basis.starter });
   };
@@ -463,10 +502,15 @@ export function useLabCraft(engine: Engine | null) {
     };
   };
 
-  const fields: CraftFields = { baseId, level, targets, fractured, pinned, runes, spare, rareOnly };
+  const fields: CraftFields = { baseId, level, targets, fractured, pinned, runes, spare: asked, rareOnly };
   const compute = (effortId: string = effort) => {
     if (!engine || targets.length === 0) return;
     run(jobFor(fields, effortId));
+  };
+  /** Tick "Other modifiers are fine" and solve, from the cheaper cost shown beside the answer. */
+  const solveLooser = () => {
+    allowOthers(true);
+    if (engine) run(jobFor({ ...fields, spare: unnamed }, effort));
   };
   /**
    * The answer on screen is for other choices than the fields now hold. Compared as the request the fields
@@ -547,7 +591,11 @@ export function useLabCraft(engine: Engine | null) {
     computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, canCompute, outdated,
     // The spread is being worked out by itself, in the background (`spreadsItself`).
-    spreading: runner.quiet,
+    spreading: runner.quiet && !comparing,
+    othersOk, allowOthers, canAllowOthers,
+    /** What the craft on screen costs when other modifiers may stay: only where that is clearly cheaper. */
+    looser: looser !== null && looser.job === solved && markov !== null && looser.cost.exalts < markov.expectedCost * CLEARLY_CHEAPER
+      ? { ...looser.cost, onPick: solveLooser, busy: !canCompute } : undefined,
     share, reset, outcome, tryExample,
     tryStarter, solveOn, forgetStarter, shownBasis,
     // The craft in the fields is a starter recipe counted in what drops (what its next solve runs on).

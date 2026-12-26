@@ -24,7 +24,7 @@ const filled = (): Workspace => ({
     runes: ['astrids-creativity'],
     // No FREE SLOTS here on purpose: the version tests below strip the runes off this fixture and
     // assert it falls back to version 1, which a free slot would silently prevent.
-    spare: { prefixes: 0, suffixes: 0 }, rareOnly: true,
+    spare: { prefixes: 0, suffixes: 0 }, rareOnly: true, othersOk: false,
   },
   item: {
     baseId: 'Wands', level: 81, rarity: 'rare',
@@ -34,7 +34,7 @@ const filled = (): Workspace => ({
     target: [{ modId: P[2]!, tierDisplay: 1 }],
     runes: ['serles-triumph'],
     another: '120',
-    spare: { prefixes: 0, suffixes: 0 }, rareOnly: true,
+    spare: { prefixes: 0, suffixes: 0 }, rareOnly: true, othersOk: false,
   },
 });
 
@@ -716,6 +716,27 @@ describe('“Must end as a Rare” in a link', () => {
     expect(decodeWorkspace(put(1), data)!.workspace.lab.rareOnly).toBe(true);
     for (const junk of [undefined, 0, true, 'yes', {}, [1]]) {
       expect(decodeWorkspace(put(junk), data)!.workspace.lab.rareOnly).toBe(false);
+    }
+  });
+});
+
+describe('“Other modifiers are fine” in a link', () => {
+  const ticked = (tab: 'lab' | 'item'): Workspace => ({ ...filled(), [tab]: { ...filled()[tab], othersOk: true } });
+  it('travels on its own tab, in a version no older build reads as the strict craft', () => {
+    for (const tab of ['lab', 'item'] as const) {
+      const link = encodeWorkspace(ticked(tab));
+      expect(wireOf(link).v).toBe(5);
+      const out = decodeWorkspace(link, data)!.workspace;
+      expect([out.lab.othersOk, out.item.othersOk]).toEqual([tab === 'lab', tab === 'item']);
+    }
+  });
+  it('is off when the link does not say, and only the encoder’s own value turns it on', () => {
+    expect(decodeWorkspace(encodeWorkspace(filled()), data)!.workspace.lab.othersOk).toBe(false);
+    for (const junk of [0, true, 'yes', {}, [1]]) {
+      const w = wireOf(encodeWorkspace(ticked('lab'))) as { l: { oo?: unknown } };
+      w.l.oo = junk;
+      const link = btoa(JSON.stringify(w)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      expect(decodeWorkspace(link, data)!.workspace.lab.othersOk).toBe(false);
     }
   });
 });

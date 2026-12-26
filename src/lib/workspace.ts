@@ -49,6 +49,8 @@ export interface LabState {
   readonly spare: Spare;
   /** The player wants a Rare even where every modifier fits on a Magic item (`magicCounts` in solve.ts). */
   readonly rareOnly: boolean;
+  /** "Other modifiers are fine": every place the target does not name is a free one (`unnamedSlots`). */
+  readonly othersOk: boolean;
 }
 
 export interface ItemTabState {
@@ -65,6 +67,8 @@ export interface ItemTabState {
   readonly spare: Spare;
   /** The player wants a Rare even where every modifier fits on a Magic item (`magicCounts` in solve.ts). */
   readonly rareOnly: boolean;
+  /** "Other modifiers are fine": every place the target does not name is a free one (`unnamedSlots`). */
+  readonly othersOk: boolean;
   /** What another item like this one costs, as typed ("" = there is no other: the plan never gives it up). */
   readonly another: string;
 }
@@ -80,11 +84,11 @@ export function defaultWorkspace(): Workspace {
     mode: 'plan',
     lab: {
       baseId: '', level: 82, targets: [], fractured: new Set(), pinned: new Set(), budget: '', baseCost: '',
-      runes: [], spare: NO_SPARE, rareOnly: false,
+      runes: [], spare: NO_SPARE, rareOnly: false, othersOk: false,
     },
     item: {
       baseId: '', level: 82, rarity: 'rare', prefixes: [], suffixes: [], subMode: 'plan', target: [],
-      runes: [], spare: NO_SPARE, rareOnly: false, another: '',
+      runes: [], spare: NO_SPARE, rareOnly: false, othersOk: false, another: '',
     },
   };
 }
@@ -135,7 +139,9 @@ const FORMAT_RUNES = 3;
  * cannot read them, and only those links pay for it.
  */
 const FORMAT_SPARE = 4;
-const READABLE: readonly number[] = [FORMAT_BASE, FORMAT_SLOTS, FORMAT_RUNES, FORMAT_SPARE];
+/** A craft with "Other modifiers are fine" ticked: free slots again, said another way, so refused for the same reason. */
+const FORMAT_OTHERS = 5;
+const READABLE: readonly number[] = [FORMAT_BASE, FORMAT_SLOTS, FORMAT_RUNES, FORMAT_SPARE, FORMAT_OTHERS];
 
 /**
  * Which top-level tab is showing.
@@ -173,6 +179,8 @@ interface Wire {
     readonly sp?: WireSpare;
     /** "Must end as a Rare". Written only when on; a reader without it plans the craft on the default. */
     readonly ro?: 1;
+    /** "Other modifiers are fine". Written only when on — see `FORMAT_OTHERS`. */
+    readonly oo?: 1;
     /** Added after FORMAT 1 shipped, so links written before it simply lack the key — the decoder
      *  reads it as "" and the craft plans on the default. Bumping FORMAT would REJECT those links
      *  instead, which is a far worse trade for one optional field. */
@@ -186,6 +194,8 @@ interface Wire {
     readonly sp?: WireSpare;
     /** "Must end as a Rare". Written only when on; a reader without it plans the craft on the default. */
     readonly ro?: 1;
+    /** "Other modifiers are fine". Written only when on — see `FORMAT_OTHERS`. */
+    readonly oo?: 1;
     /** What another item like it costs, as typed. Written only when typed; a reader without it plans for the only one. */
     readonly an?: string;
   };
@@ -218,6 +228,7 @@ interface WireIn {
     readonly ru?: unknown;
     readonly sp?: unknown;
     readonly ro?: unknown;
+    readonly oo?: unknown;
     readonly bc?: unknown;
   };
   readonly i: {
@@ -227,6 +238,7 @@ interface WireIn {
     readonly ru?: unknown;
     readonly sp?: unknown;
     readonly ro?: unknown;
+    readonly oo?: unknown;
     readonly an?: unknown;
   };
 }
@@ -337,7 +349,7 @@ export function encodeWorkspace(ws: Workspace): string {
   const wire: Wire = {
     // Highest first: a craft using both a rune and a free slot must be refused by a reader that can
     // read only one of them, so the version names the newest thing in the link rather than the first.
-    v: labSpare || itemSpare ? FORMAT_SPARE : usesRunes ? FORMAT_RUNES : usesSlots ? FORMAT_SLOTS : FORMAT_BASE,
+    v: ws.lab.othersOk || ws.item.othersOk ? FORMAT_OTHERS : labSpare || itemSpare ? FORMAT_SPARE : usesRunes ? FORMAT_RUNES : usesSlots ? FORMAT_SLOTS : FORMAT_BASE,
     m: WIRE_MODE[ws.mode],
     l: {
       b: lb, lv: ws.lab.level, t: t(lb, ws.lab.targets, labSlots),
@@ -347,6 +359,7 @@ export function encodeWorkspace(ws: Workspace): string {
       ...(ws.lab.runes.length ? { ru: [...ws.lab.runes] } : {}),
       ...(labSpare ? { sp: labSpare } : {}),
       ...(ws.lab.rareOnly ? { ro: 1 } : {}),
+      ...(ws.lab.othersOk ? { oo: 1 } : {}),
     },
     i: {
       b: ib, lv: ws.item.level, r: ws.item.rarity === 'magic' ? 'm' : 'r',
@@ -355,6 +368,7 @@ export function encodeWorkspace(ws: Workspace): string {
       ...(ws.item.runes.length ? { ru: [...ws.item.runes] } : {}),
       ...(itemSpare ? { sp: itemSpare } : {}),
       ...(ws.item.rareOnly ? { ro: 1 } : {}),
+      ...(ws.item.othersOk ? { oo: 1 } : {}),
       ...(ws.item.another !== '' ? { an: ws.item.another } : {}),
     },
   };
@@ -517,12 +531,14 @@ function decodeOrThrow(payload: string, data: PatchData): DecodeResult | null {
         baseId: lb, level: clampLevel(wire.l.lv, d.lab.level), targets: targets(lb, wire.l.t),
         fractured: ids(lb, wire.l.f), pinned: ids(lb, wire.l.p), budget: clampText(wire.l.bg),
         baseCost: clampText(wire.l.bc), runes: runeIds(wire.l.ru), spare: spareOf(wire.l.sp), rareOnly: wire.l.ro === 1,
+        othersOk: wire.l.oo === 1,
       },
       item: {
         baseId: ib, level: clampLevel(wire.i.lv, d.item.level), rarity: wire.i.r === 'm' ? 'magic' : 'rare',
         prefixes: itemMods(ib, wire.i.px), suffixes: itemMods(ib, wire.i.sx),
         subMode: wire.i.sm === 'p' ? 'plan' : 'check', target: targets(ib, wire.i.t),
         runes: runeIds(wire.i.ru), spare: spareOf(wire.i.sp), rareOnly: wire.i.ro === 1,
+        othersOk: wire.i.oo === 1,
         another: clampText(wire.i.an),
       },
     },

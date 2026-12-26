@@ -4,11 +4,11 @@ import { percentCheaper } from './saving';
 const exact = (cost: number) => ({ cost, bound: 'exact' as const });
 
 describe('how much cheaper one cost is than another', () => {
-  it('rounds down, and never says 100%', () => {
+  it('rounds down, and says 100% only where it costs nothing', () => {
     expect(percentCheaper(exact(284), exact(146))).toEqual({ percent: 48, atLeast: false });
     expect(percentCheaper(exact(126.06), exact(0.88))).toEqual({ percent: 99, atLeast: false });
     expect(percentCheaper(exact(100_000), exact(1))).toEqual({ percent: 99, atLeast: false });
-    expect(percentCheaper(exact(10), exact(0))).toEqual({ percent: 99, atLeast: false });
+    expect(percentCheaper(exact(10), exact(0))).toEqual({ percent: 100, atLeast: false });
     expect(percentCheaper(exact(10), exact(5))).toEqual({ percent: 50, atLeast: false });
   });
 

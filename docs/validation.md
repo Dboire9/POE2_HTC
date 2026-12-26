@@ -6623,6 +6623,9 @@ other place free. Both exact on all 78.
   the shown cost or level with it.
 - **Held items:** a full Rare Ring, Wand, Boots and Bow, keeping one or two modifiers and adding as many: exact both ways, 1.6 to 9 times cheaper, 2.1 s at most. An item already
   holding everything asked for costs 0.
+- **The short held crafts of that day,** one or two modifiers named, 22 of them, each on a full Rare of random modifiers (what players hold is never recorded): one cannot be made, the other 21 are 7 to
+  88% cheaper free (median 38%, six at half or less), under a second each. Played out, 19 are within 3 standard errors. Two are 3.5 and 4.3% dearer than shown (4 and 5 standard errors), both a
+  Chaos Orb played over and over beside free places: TODO 51.
 
 ## The Omen of Whittling by level bands (2026-12-26, TODO 12b)
 

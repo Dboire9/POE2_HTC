@@ -21,6 +21,7 @@ import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
 import { countUse } from '../../lib/craftCounts';
 import { spreadsItself } from './useLabCraft';
+import { clearlyCheaper, type LooserCost } from '../../lib/saving';
 
 /** What the same modifiers cost from a white base: exact, or at most this. */
 export interface FromScratch { readonly exalts: number; readonly bound: 'exact' | 'upper' }
@@ -37,6 +38,8 @@ interface ItemRun {
   readonly req: SolveRequest;
   /** The same modifiers from a white base (`compareWithScratch`). */
   readonly scratchReq?: SolveRequest;
+  /** The same item and target with every unnamed place free: what "Other modifiers are fine" would cost. */
+  readonly looserReq?: SolveRequest;
   /** The free slots it ran with — the policy graph's "Junk to clear" is a claim about that solve. */
   readonly spare: Spare;
   /** Its base and targets, for the result's trade searches. */
@@ -88,6 +91,8 @@ export function useItemCraft() {
   const [markov, setMarkov] = useState<EngineMarkovResult | null>(null);
   // What the same modifiers cost from a white base, worked out after the answer, and the solve it stands beside.
   const [scratch, setScratch] = useState<{ readonly job: ItemRun; readonly cost: FromScratch } | null>(null);
+  // What this item costs to finish when other modifiers may stay, and the solve it stands beside.
+  const [looser, setLooser] = useState<{ readonly job: ItemRun; readonly cost: LooserCost } | null>(null);
   const [comparing, setComparing] = useState(false);
   const [planErr, setPlanErr] = useState<string | null>(null);
   // Set when a solve failed because the site was redeployed under this tab — see AppUpdatedNotice.
@@ -435,6 +440,19 @@ export function useItemCraft() {
       setScratch({ job, cost: { exalts: res.markov.expectedCost, bound: res.markov.bound } });
     }, () => setComparing(false));
   };
+  /**
+   * This item with every unnamed place free, in the background, then the from-scratch comparison. Players name the one or two
+   * modifiers they want to ADD, and unticked the plan pays to strip the rest: 13 of the 22 such crafts of 2026-12-26 cost
+   * over 1,000 ex, and nothing said why.
+   */
+  const compare = (job: ItemRun) => {
+    if (job.looserReq === undefined) { compareWithScratch(job); return; }
+    setComparing(true);
+    runner.runQuietly(job.looserReq, (res) => {
+      if (res.kind !== 'item' || !res.markov?.applicable || !res.markov.feasible || res.markov.bound === 'lower') return;
+      setLooser({ job, cost: { exalts: res.markov.expectedCost, bound: res.markov.bound } });
+    }, () => { setComparing(false); compareWithScratch(job); });
+  };
   const run = (job: ItemRun, playOut = false) => {
     setPlanErr(null); setStale(false); setTookMs(null); setComparing(false);
     let answer: EngineMarkovResult | null = null;
@@ -460,13 +478,13 @@ export function useItemCraft() {
           setTookMs(ms);
           // The spread by itself, in the background — see `useLabCraft`, which does the same.
           if (playOut || answer === null || !answer.applicable || !answer.feasible) return;
-          const compare = () => { if (answer!.expectedCost > 0) compareWithScratch(job); };
-          if (!spreadsItself(answer, ms)) { compare(); return; }
+          const andCompare = () => { if (answer!.expectedCost > 0) compare(job); };
+          if (!spreadsItself(answer, ms)) { andCompare(); return; }
           runner.runQuietly({ ...job.req, playOut: true }, (res) => {
             if (res.kind !== 'item' || !res.markov) return;
             const { replay, replayReason } = res.markov;
             setMarkov((m) => (m === answer && m ? { ...m, ...(replay ? { replay } : {}), ...(replayReason ? { replayReason } : {}) } : m));
-          }, compare);
+          }, andCompare);
         },
       },
       { tab: 'item' },
@@ -483,24 +501,34 @@ export function useItemCraft() {
   const freeSlots = asked.prefixes + asked.suffixes;
   // The tick covers every place picked one by one, so those go: two settings for one thing would disagree.
   const allowOthers = (on: boolean) => { setOthersOk(on); setSpare(NO_SPARE); };
-  const requestNow = (): SolveRequest => ({
+  const requestNow = (free: Spare = asked): SolveRequest => ({
     kind: 'item', item, targets: target, effort: limitsFor(effort), uses: true, ...ownPrices,
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
-    ...(freeSlots > 0 ? { spare: asked } : {}),
+    ...(free.prefixes + free.suffixes > 0 ? { spare: free } : {}),
     ...(canEndMagic && !rareOnly ? { magicCounts: true } : {}),
     ...(anotherCost !== undefined ? { another: anotherCost } : {}),
   });
   /** The same modifiers from a white base, as the Plan tab would ask for them, on a clock short enough for a solve nobody waits for. */
-  const scratchRequest = (): SolveRequest => ({
+  const scratchRequest = (free: Spare): SolveRequest => ({
     kind: 'lab', from: { baseId, level }, targets: target, ...ownPrices, effort: backgroundLimits(effort),
     ...(runes.length > 0 ? { runes } : {}),
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
-    ...(freeSlots > 0 ? { spare: asked } : {}),
+    ...(free.prefixes + free.suffixes > 0 ? { spare: free } : {}),
     ...(!rareOnly && engine !== null && fitsOnMagic(target, engine.data.mods) ? { magicCounts: true } : {}),
+  });
+  const jobWith = (free: Spare): ItemRun => ({
+    req: requestNow(free), scratchReq: scratchRequest(free), spare: free, solvedFor: { baseId, targets: target },
+    ...(free.prefixes + free.suffixes < unnamed.prefixes + unnamed.suffixes
+      ? { looserReq: { ...requestNow(unnamed), effort: backgroundLimits(effort) } } : {}),
   });
   const compute = () => {
     if (!engine || blockedBy !== null) return;
-    run({ req: requestNow(), scratchReq: scratchRequest(), spare: asked, solvedFor: { baseId, targets: target } });
+    run(jobWith(asked));
+  };
+  /** Tick "Other modifiers are fine" and solve, from the cheaper cost shown beside the answer. */
+  const solveLooser = () => {
+    allowOthers(true);
+    if (engine && blockedBy === null) run(jobWith(unnamed));
   };
   /**
    * The answer on screen is for another item or target than the fields now hold — see `useLabCraft`. Until
@@ -538,6 +566,8 @@ export function useItemCraft() {
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, outdated, spreading: runner.quiet && !comparing,
     scratch: scratch !== null && scratch.job === solved ? scratch.cost : undefined,
+    looser: looser !== null && looser.job === solved && markov !== null && clearlyCheaper(looser.cost.exalts, markov.expectedCost)
+      ? { ...looser.cost, onPick: solveLooser, busy: runner.computing || blockedBy !== null } : undefined,
   };
 }
 

@@ -3,12 +3,10 @@ import { Button } from '../../components/ui/button';
 import { InfoTip } from '../../components/ui/info-tip';
 import { TONE_PANEL, TONE_TEXT } from '../../components/ui/tones';
 import { boundedIn, type CostUnit } from '../../lib/currency';
-import { percentCheaper } from '../../lib/saving';
+import { percentCheaper, type LooserCost } from '../../lib/saving';
 
 /** What the craft on screen costs when other modifiers may stay, and the press that asks for it instead. */
-export interface Looser {
-  readonly exalts: number;
-  readonly bound: 'exact' | 'upper';
+export interface Looser extends LooserCost {
   readonly onPick: () => void;
   readonly busy: boolean;
 }
@@ -22,7 +20,9 @@ const OthersOffer: React.FC<{
   readonly cost: number;
   readonly bound: 'exact' | 'upper' | 'lower';
   readonly unit: CostUnit;
-}> = ({ looser, cost, bound, unit }) => {
+  /** The craft starts from the player's own item. */
+  readonly held: boolean;
+}> = ({ looser, cost, bound, unit, held }) => {
   const saving = percentCheaper({ cost, bound }, { cost: looser.exalts, bound: looser.bound });
   const big = saving !== null && saving.percent >= 50;
   const figure = <span><strong className="tabular-nums">{boundedIn(looser.bound, unit, looser.exalts)}</strong> if other modifiers are fine</span>;
@@ -45,7 +45,9 @@ const OthersOffer: React.FC<{
         {figure}
       </Button>
       <InfoTip label="About the cheaper cost">
-        <p>The average cost above is for an item that holds only what you asked for. This one may hold other modifiers too.</p>
+        {held
+          ? <p>The average cost above also takes off everything on your item that you did not list. Here the rest may stay, or go. To be sure one stays, press <strong>Keep</strong> on it.</p>
+          : <p>The average cost above is for an item that holds only what you asked for. This one may hold other modifiers too.</p>}
         <p>It ticks <strong>Other modifiers are fine</strong> and plans the craft again.</p>
       </InfoTip>
     </div>

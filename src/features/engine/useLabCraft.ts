@@ -18,6 +18,7 @@ import { shareUrl, useField } from '../../lib/workspace';
 import { toast } from 'sonner';
 import { fitsOnMagic, nextSlotId, roomOnSide, slotCounts, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
 import { formatChance } from '../../lib/currency';
+import { clearlyCheaper, type LooserCost } from '../../lib/saving';
 import { useSolveRunner } from './useSolveRunner';
 import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
@@ -46,10 +47,6 @@ interface CraftFields {
  * craft from scratch or an example has only ever been priced on the trade market).
  */
 export interface LabBasis { readonly found: boolean; readonly starter: boolean }
-/** What a craft costs when other modifiers may stay. */
-interface LooserCost { readonly exalts: number; readonly bound: 'exact' | 'upper' }
-/** The looser craft is offered only under this share of the cost on screen: a coin or two is not worth a choice. */
-const CLEARLY_CHEAPER = 0.95;
 /** Past this, a second solve for the spread would keep the worker busy too long to start unasked. */
 export const AUTO_SPREAD_MS = 5_000;
 
@@ -594,7 +591,7 @@ export function useLabCraft(engine: Engine | null) {
     spreading: runner.quiet && !comparing,
     othersOk, allowOthers, canAllowOthers,
     /** What the craft on screen costs when other modifiers may stay: only where that is clearly cheaper. */
-    looser: looser !== null && looser.job === solved && markov !== null && looser.cost.exalts < markov.expectedCost * CLEARLY_CHEAPER
+    looser: looser !== null && looser.job === solved && markov !== null && clearlyCheaper(looser.cost.exalts, markov.expectedCost)
       ? { ...looser.cost, onPick: solveLooser, busy: !canCompute } : undefined,
     share, reset, outcome, tryExample,
     tryStarter, solveOn, forgetStarter, shownBasis,

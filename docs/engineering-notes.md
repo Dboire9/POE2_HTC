@@ -1195,6 +1195,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   The Plan tab's cheaper-cost button is a background solve after the spread, like the Item tab's from-scratch one: not counted, 15 s at most (`backgroundLimits`).
   At half the cost or less it is a wide button led by the saving (`OthersOffer.tsx`, 2026-12-26): a player asked for a Wand with one Essence modifier, read 126 ex, and the 0.88 ex was a
   small line under it. 20 of 78 player crafts are past that mark. The percent is rounded down, and left out where the dear cost is itself a ceiling (`percentCheaper`).
+  On the Item tab it is the same item with every unnamed place free (`looserReq`), solved after the spread and before the from-scratch comparison: players name the one modifier they want to
+  add, and 13 of the 22 such crafts of 2026-12-26 cost over 1,000 ex.
 
 - **The MDP models Chaos at BASE STRENGTH ONLY, and that is measured rather than missed.** The linear
   planner searches `chaos_greater` / `chaos_perfect` (real listings; the engine has always honoured the

@@ -193,7 +193,7 @@ const TrueCostCard: React.FC<{
             )}
           </div>
         </div>
-        {looser && <OthersOffer looser={looser} cost={markov.expectedCost} bound={markov.bound} unit={unit} />}
+        {looser && <OthersOffer looser={looser} cost={markov.expectedCost} bound={markov.bound} unit={unit} held={held} />}
         {children}
         <CostSpread markov={markov} rates={rates} unit={unit} playOut={playOut} budget={budget} sale={sale} held={held} />
         {move(false)}

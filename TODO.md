@@ -2036,3 +2036,9 @@ the solve, by name.
 
 Item level 75-81: the desecrated double Projectiles, flat Physical T1, Physical % T2, Critical Hit Chance T1, Critical Damage T1 and the Perfect Essence's Corrupted Blood. 20 s, then "the
 solver stopped before it could put a number on this craft". At Exhaustive it was still going when stopped after 560 s (2026-12-26). The player asked from an item they hold, which answered; what is missing there is only the from-scratch comparison.
+
+## 51. Chaos Orbs beside free places read up to 4% low on a held item — OPEN, found 2026-12-26
+
+A held Dagger wanting Physical % T8 with every other place free: shown 185.7 ex, played 4.3% dearer (5 standard errors); a Crossbow, 3.5%. Within what the nightly check allows (4.5%), so no
+red night. Neither the Omen of Whittling nor bones: 13 to 27 Chaos Orbs a craft. Likely cause: `loopShare` (`markovJunk.ts`) knows the loop that rolls at one unwanted modifier and removes at two. A Chaos
+on a full item rolls at whatever the removal left, so what stays settles on the product of the families' weights times the weight still OUTSIDE, for any number held, both sides together. Not tried.

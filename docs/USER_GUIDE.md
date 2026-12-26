@@ -200,7 +200,8 @@ Each row then has:
 as soon as the item holds them, whatever else is on it, and the places you did not name may also end empty. Unticked, every other modifier
 has to come off, which is often most of the cost: of 78 crafts players asked for, half were at least a third cheaper ticked. While it is
 unticked, a button beside the average cost says what the ticked craft costs, when that is clearly less ("146 ex if other modifiers are
-fine"): press it to switch. It comes a moment after the answer. The box is on **I have an item** too.
+fine"): press it to switch. It comes a moment after the answer. The box and the button are on **I have an item** too. There, the rest of your item
+may stay or go, whichever is cheaper: to be sure a modifier stays, press **Keep** on it.
 
 **Any prefix will do / Any suffix will do** says the same for one place at a time; ticking the box above replaces it. It is the last line of each list. It is a place on the finished item
 whose content you do not care about: the craft is done with *anything* in it, and equally with *nothing* in it

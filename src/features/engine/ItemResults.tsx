@@ -15,12 +15,14 @@ import { ItemWorth, itemWorth, shareWords } from './ItemWorth';
 import PlanPrices from './PlanPrices';
 import TrueCostCard from './TrueCostCard';
 import { InfoTip } from '../../components/ui/info-tip';
+import KeepOrStart from './KeepOrStart';
 import type { ItemCraft } from './useItemCraft';
+import type { WhiteCraft } from './useLabCraft';
 
 /** The Item tab's answers: the average cost of finishing your item and the step lists, as tabs. */
-const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
+const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) => void) | undefined }> = ({ it, onStartOver }) => {
   const {
-    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount, scratch, looser,
+    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount, scratch, scratchWorking, white, looser,
   } = it;
   const effort = useEffort();
   /**
@@ -122,7 +124,14 @@ const ItemResults: React.FC<{ it: ItemCraft }> = ({ it }) => {
           // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.
           boundAbout={markov.bound === 'lower'
             ? 'The solver stopped before this number settled, so the real cost is at least this and can be several times it.' : undefined}
-          priceList={priceList} own={ownCount} held {...(scratch ? { scratch } : {})} looser={looser}
+          priceList={priceList} own={ownCount} held looser={looser}
+          // Not for a finished item: there is nothing left to compare.
+          top={unit && markov.expectedCost > 0 && (
+            <KeepOrStart
+              keep={{ exalts: markov.expectedCost, bound: markov.bound }} unit={unit}
+              start={{ cost: scratch, working: scratchWorking, onOpen: onStartOver && white ? () => onStartOver(white) : undefined }}
+            />
+          )}
           aboveFolds={behind && <ItemWorth markov={markov} rates={rates} />}
           headStart={<>
             {(advice || (engine && solvedFor)) && (

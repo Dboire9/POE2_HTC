@@ -1,5 +1,6 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../../packages/optimizer/src/frozenPrices.ts';
@@ -15,7 +16,8 @@ vi.mock('../../lib/engine', async (orig) => ({ ...(await orig<typeof import('../
 
 import { DEFAULT_EFFORT, setEffort } from '../../lib/searchEffort';
 import { openPicker } from '../../test/lab';
-import { ItemActions } from '../../test/shells';
+import { ItemActions, LabWithTabs } from '../../test/shells';
+import { getWorkspace, setWorkspace } from '../../lib/workspace';
 
 const engine = { data: loadShippedPatch(SHIPPED_PATCH_DIR), prices: loadFrozenPrices() };
 const lists = { frontier: [], plansEvaluated: 0, assumedOdds: false };
@@ -65,12 +67,14 @@ const solveHeld = async (): Promise<ReturnType<typeof userEvent.setup>> => {
   await find(user);
   return user;
 };
+const whiteSide = () => screen.getByRole('group', { name: 'Start from white' });
+const fromWhite = (cost: string) => waitFor(() => { expect(whiteSide()).toHaveTextContent(cost); return whiteSide(); });
 const settle = () => new Promise((done) => setTimeout(done, 50));
 
 describe('a held item, compared with the same modifiers from scratch', () => {
   it('asks for them from a white base of the same kind once the answer is in, and is not counted as a craft', async () => {
     await solveHeld();
-    expect(await screen.findByText('cheaper from scratch: 419 ex')).toBeInTheDocument();
+    expect(await fromWhite('419 ex')).toBeInTheDocument();
     expect(asked.map((r) => r.kind)).toEqual(['item', 'item', 'lab']);
     const [first, , second] = asked as [Extract<SolveRequest, { kind: 'item' }>, SolveRequest, Extract<SolveRequest, { kind: 'lab' }>];
     expect(second.from).toEqual({ baseId: first.item.baseId, level: first.item.level });
@@ -87,12 +91,12 @@ describe('a held item, compared with the same modifiers from scratch', () => {
     expect(asked.map((r) => ('playOut' in r && r.playOut ? 'play out' : r.kind))).toEqual(['item', 'play out', 'item', 'lab']);
   });
 
-  it('says nothing when it fails, and nothing about an item already finished', async () => {
+  it('has no cost to show when it fails, and does not compare an item already finished', async () => {
     scratch = () => Promise.reject(new Error('no'));
     await solveHeld();
     await waitFor(() => { expect(asked).toHaveLength(3); });
     await settle();
-    expect(screen.queryByText(/from scratch/)).toBeNull();
+    expect(whiteSide()).toHaveTextContent(/^Start from whitenot worked out$/);
     expect(screen.getByText('Average cost')).toBeInTheDocument();
     cleanup();
     localStorage.clear();
@@ -101,17 +105,107 @@ describe('a held item, compared with the same modifiers from scratch', () => {
     await solveHeld();
     await settle();
     expect(asked.map((r) => r.kind)).toEqual(['item']);
+    expect(screen.queryByText('Start over or keep going?')).toBeNull();
   });
 
   it('never shows one craft’s comparison beside another’s answer', async () => {
     const user = await solveHeld();
-    await screen.findByText('cheaper from scratch: 419 ex');
+    await fromWhite('419 ex');
     scratch = () => new Promise(() => undefined); // still working
     held = answer(300);
     await find(user);
     await waitFor(() => { expect(screen.getByText('Average cost').nextElementSibling).toHaveTextContent('300 ex'); });
     await settle();
-    expect(screen.queryByText(/from scratch/)).toBeNull();
+    expect(whiteSide()).toHaveTextContent('working it out…');
+    expect(whiteSide()).not.toHaveTextContent('419');
+  });
+
+  it('is asked for again after a play-out that cut it short', async () => {
+    // No `routes`: not played out by itself, as after a slow solve.
+    scratch = () => new Promise(() => undefined); // still working
+    const user = await solveHeld();
+    await waitFor(() => { expect(asked.at(-1)!.kind).toBe('lab'); });
+    scratch = () => Promise.resolve(answer(419));
+    await user.click(screen.getByRole('button', { name: /Play it out/i }));
+    await fromWhite('419 ex');
+    expect(asked.slice(-2).map((r) => ('playOut' in r && r.playOut ? 'play out' : r.kind))).toEqual(['play out', 'lab']);
+  });
+});
+
+describe('"Plan it from white"', () => {
+  /** The whole lab: the button fills the other tab. */
+  const solveInLab = async (tick = false) => {
+    const user = userEvent.setup();
+    render(<LabWithTabs />);
+    await user.click(await screen.findByRole('button', { name: 'I have an item' }));
+    await user.click(await screen.findByRole('button', { name: /Finish this item/i }));
+    await waitFor(() => { openPicker('prefix'); });
+    await user.click((await screen.findAllByRole('button', { name: /^Add / })).find((b) => !b.hasAttribute('disabled'))!);
+    if (tick) await user.click(screen.getByRole('checkbox', { name: 'Other modifiers are fine' }));
+    await find(user);
+    await fromWhite('419 ex');
+    return user;
+  };
+  const press = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Plan it from white' }));
+  const lab = (over: object) => { const ws = getWorkspace(); setWorkspace({ ...ws, lab: { ...ws.lab, ...over } }); };
+  const scrolled = vi.fn();
+  beforeEach(() => { vi.stubGlobal('scrollTo', scrolled); });
+
+  it.each([false, true])('opens Plan from scratch on the craft that was compared, solved (other modifiers fine: %s)', async (tick) => {
+    lab({ targets: [], baseCost: '250' });
+    const user = await solveInLab(tick);
+    const compared = asked.at(-1) as Extract<SolveRequest, { kind: 'lab' }>;
+    const before = asked.length;
+    await press(user);
+    await waitFor(() => { expect(asked.length).toBeGreaterThan(before); });
+    const opened = asked[before] as Extract<SolveRequest, { kind: 'lab' }>;
+    // The same craft at the same prices, so the same cost: only how long it may take, and what it reports, differ.
+    const craft = ({ effort: _e, uses: _u, ...r }: Extract<SolveRequest, { kind: 'lab' }>) => r;
+    expect(craft(opened)).toEqual(craft(compared));
+    expect(opened.baseCost).toBeUndefined();
+    expect(getWorkspace().mode).toBe('plan');
+    expect(getWorkspace().lab.targets).toEqual(getWorkspace().item.target);
+    expect(getWorkspace().lab.othersOk).toBe(tick);
+    await waitFor(() => { expect(screen.getByText('Average cost').nextElementSibling).toHaveTextContent('419 ex'); });
+    expect(screen.queryByText('for your previous choices')).toBeNull();
+    expect(scrolled).toHaveBeenCalledWith(0, 0);
+    // The player asked for it once, on the other tab.
+    expect(notes.filter((n) => (n as { ready?: boolean }).ready !== true)).toHaveLength(1);
+  });
+
+  it('opens the craft of the answer it stands beside, not of fields changed since', async () => {
+    const user = await solveInLab();
+    const { target } = getWorkspace().item;
+    const ws = getWorkspace();
+    act(() => { setWorkspace({ ...ws, item: { ...ws.item, target: [], level: 40 } }); });
+    await press(user);
+    expect(getWorkspace().lab.targets).toEqual(target);
+    expect(getWorkspace().lab.level).toBe(ws.item.level);
+  });
+
+  it('says it replaced a craft, and puts that craft back', async () => {
+    const user = await solveInLab();
+    const mine = [{ modId: 'Wands/WandMoreSpellDamage', tierDisplay: 3 }];
+    act(() => { lab({ targets: mine, baseCost: '250' }); });
+    const said = vi.spyOn(toast, 'message').mockReturnValue(1);
+    await press(user);
+    expect(getWorkspace().lab.targets).not.toEqual(mine);
+    expect(said).toHaveBeenCalledTimes(1);
+    const { action } = said.mock.calls[0]![1] as { action: { label: string; onClick: () => void } };
+    act(() => { action.onClick(); });
+    expect(getWorkspace().lab.targets).toEqual(mine);
+    expect(getWorkspace().lab.baseCost).toBe('250');
+    expect(getWorkspace().mode).toBe('plan');
+    said.mockRestore();
+  });
+
+  it('says nothing when there was no craft to lose', async () => {
+    lab({ targets: [], baseCost: '' });
+    const user = await solveInLab();
+    const said = vi.spyOn(toast, 'message').mockReturnValue(1);
+    await press(user);
+    expect(said).not.toHaveBeenCalled();
+    said.mockRestore();
   });
 });
 
@@ -121,7 +215,7 @@ describe('a held item, when other modifiers may stay', () => {
   it('asks for the same item with every unnamed place free, on a short clock, and is not counted as a craft', async () => {
     setEffort('exhaustive');
     await solveHeld();
-    await screen.findByText('cheaper from scratch: 419 ex');
+    await fromWhite('419 ex');
     const [first, second] = asked as Extract<SolveRequest, { kind: 'item' }>[];
     expect(first!.spare).toBeUndefined();
     expect(second!.spare).toEqual({ prefixes: 2, suffixes: 3 });
@@ -163,7 +257,7 @@ describe('a held item, when other modifiers may stay', () => {
   ])('offers nothing on %s, and still compares with a craft from scratch', async (_name, other) => {
     looser = other;
     await solveHeld();
-    expect(await screen.findByText('cheaper from scratch: 419 ex')).toBeInTheDocument();
+    expect(await fromWhite('419 ex')).toBeInTheDocument();
     expect(offer()).toBeNull();
   });
 });

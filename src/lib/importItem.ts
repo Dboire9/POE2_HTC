@@ -1,5 +1,5 @@
 import type { CraftGoal, ImportedItem } from './engineTypes.ts';
-import { getWorkspace, setWorkspace } from './workspace';
+import { getWorkspace, setWorkspace, type LabState } from './workspace';
 import { NO_SPARE } from '../../packages/optimizer/src/slots.ts';
 
 /**
@@ -55,8 +55,10 @@ export function importToItem(it: ImportedItem): void {
  *
  * The item level comes across too, because it decides which tiers can roll at all — carrying the
  * targets without it would plan a craft the base cannot produce.
+ *
+ * `rest`: what else this craft comes with, in the same write.
  */
-export function craftFromScratch(goal: CraftGoal): void {
+export function craftFromScratch(goal: CraftGoal, rest: Partial<Pick<LabState, 'spare' | 'rareOnly' | 'othersOk' | 'baseCost'>> = {}): void {
   const ws = getWorkspace();
   setWorkspace({
     ...ws,
@@ -77,6 +79,7 @@ export function craftFromScratch(goal: CraftGoal): void {
       rareOnly: false,
       othersOk: false,
       runes: [...(goal.runes ?? [])],
+      ...rest,
     },
   });
 }

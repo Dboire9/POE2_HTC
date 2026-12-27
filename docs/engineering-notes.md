@@ -2100,7 +2100,9 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 
 - **A held item is compared with a white base by itself** (2026-12-26, `compareWithScratch` in `useItemCraft.ts`): a second quiet solve, after the play-out's, of the same modifiers as the Plan tab would ask for them.
   On its own short clock (15 s at most), never counted, replaced by any new solve, silent when it fails. It runs after a slow answer too: those are the items it matters for. It is kept with the very run it was for, so it never stands beside
-  another craft's cost. "Cheaper" is said only where the held cost is exact or a floor: one that is "at most" may still end under it.
+  another craft's cost. Since 2026-12-27 it is a box above the answer (`KeepOrStart.tsx`), there from the first moment so nothing moves when the second cost lands; a play-out that cut the comparison short asks for it again.
+  "Plan it from white" (`openFromWhite` in `useLabCraft.ts`) opens the craft of the ANSWER, not of the fields, clears the Plan tab's Base cost (typed for another base, it would change the cost the button stood beside) and offers
+  Undo when it replaced a craft. Its solve is not counted as another wish (`ready`). "Cheaper" is said only where the held cost is exact or a floor: one that is "at most" may still end under it.
   **What follows a quiet solve must not run when another solve cut that one short** (`runQuietly`'s `then`): each tab has its own runner, so its run id does not
   move when another tab starts a solve. The follow-up then cancelled the Tablets solve the player had just started, without a word. The browser tests caught it, not the unit tests.
 - **The play-out runs by itself after a quick exact answer** (2026-12-22, `spreadsItself` in `useLabCraft.ts`,

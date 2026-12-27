@@ -26,7 +26,7 @@ The short list. The [changelog](CHANGELOG.md) has every change; the rest of this
 - **The average cost can use the Omen of Whittling,** on the expensive crafts where it pays. See the
   [FAQ](USER_GUIDE.md#faq).
 - **Expensive crafts get an exact cost, and sooner,** where the page used to say "at most" or give up.
-- **"Cheaper from scratch".** For an item you hold, the page also says what the same modifiers cost on a white base. See
+- **Start over or keep going?** For an item you hold, the page compares finishing it with starting on a white base, and one press opens the other craft. See
   [Finish this item](USER_GUIDE.md#finish-this-item).
 - **Plans can use catalysts** on Rings and Amulets, with the odds marked as an estimate. See [Catalysts](USER_GUIDE.md#catalysts).
 - **Plans can use a Fracturing Orb,** where locking a rare modifier is worth its price. See

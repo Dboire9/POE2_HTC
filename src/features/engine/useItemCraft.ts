@@ -20,7 +20,7 @@ import { useSolveRunner } from './useSolveRunner';
 import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
 import { countUse } from '../../lib/craftCounts';
-import { spreadsItself } from './useLabCraft';
+import { spreadsItself, type WhiteCraft } from './useLabCraft';
 import { clearlyCheaper, type LooserCost } from '../../lib/saving';
 
 /** What the same modifiers cost from a white base: exact, or at most this. */
@@ -37,7 +37,9 @@ export const CAP: Record<'magic' | 'rare', number> = { magic: 1, rare: 3 };
 interface ItemRun {
   readonly req: SolveRequest;
   /** The same modifiers from a white base (`compareWithScratch`). */
-  readonly scratchReq?: SolveRequest;
+  readonly scratchReq: SolveRequest;
+  /** That craft as the Plan tab's fields hold it, to open it there. */
+  readonly white: WhiteCraft;
   /** The same item and target with every unnamed place free: what "Other modifiers are fine" would cost. */
   readonly looserReq?: SolveRequest;
   /** The free slots it ran with — the policy graph's "Junk to clear" is a claim about that solve. */
@@ -433,7 +435,6 @@ export function useItemCraft() {
    * cheaper craft, and nothing said so (22 of the 38 held crafts of 2026-12-26, six of them by 20 times or more).
    */
   const compareWithScratch = (job: ItemRun) => {
-    if (job.scratchReq === undefined) return;
     setComparing(true);
     runner.runQuietly(job.scratchReq, (res) => {
       if (res.kind !== 'lab' || !res.markov.applicable || !res.markov.feasible || res.markov.bound === 'lower') return;
@@ -477,7 +478,9 @@ export function useItemCraft() {
         onSettled: (ms) => {
           setTookMs(ms);
           // The spread by itself, in the background — see `useLabCraft`, which does the same.
-          if (playOut || answer === null || !answer.applicable || !answer.feasible) return;
+          if (answer === null || !answer.applicable || !answer.feasible) return;
+          // Played out at a press, which may have cut the comparison short: it is asked for again.
+          if (playOut) { if (answer.expectedCost > 0 && scratch?.job !== job) compareWithScratch(job); return; }
           const andCompare = () => { if (answer!.expectedCost > 0) compare(job); };
           if (!spreadsItself(answer, ms)) { andCompare(); return; }
           runner.runQuietly({ ...job.req, playOut: true }, (res) => {
@@ -516,19 +519,20 @@ export function useItemCraft() {
     ...(free.prefixes + free.suffixes > 0 ? { spare: free } : {}),
     ...(!rareOnly && engine !== null && fitsOnMagic(target, engine.data.mods) ? { magicCounts: true } : {}),
   });
-  const jobWith = (free: Spare): ItemRun => ({
+  const jobWith = (free: Spare, all: boolean): ItemRun => ({
     req: requestNow(free), scratchReq: scratchRequest(free), spare: free, solvedFor: { baseId, targets: target },
+    white: { baseId, level, targets: target, runes, spare: free, rareOnly, othersOk: all },
     ...(free.prefixes + free.suffixes < unnamed.prefixes + unnamed.suffixes
       ? { looserReq: { ...requestNow(unnamed), effort: backgroundLimits(effort) } } : {}),
   });
   const compute = () => {
     if (!engine || blockedBy !== null) return;
-    run(jobWith(asked));
+    run(jobWith(asked, othersOk));
   };
   /** Tick "Other modifiers are fine" and solve, from the cheaper cost shown beside the answer. */
   const solveLooser = () => {
     allowOthers(true);
-    if (engine && blockedBy === null) run(jobWith(unnamed));
+    if (engine && blockedBy === null) run(jobWith(unnamed, true));
   };
   /**
    * The answer on screen is for another item or target than the fields now hold — see `useLabCraft`. Until
@@ -566,6 +570,10 @@ export function useItemCraft() {
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, outdated, spreading: runner.quiet && !comparing,
     scratch: scratch !== null && scratch.job === solved ? scratch.cost : undefined,
+    /** The from-scratch cost may still be on its way: a solve is running, asked for or in the background. */
+    scratchWorking: runner.computing || runner.quiet,
+    /** The craft on screen from a white base instead, for the Plan tab to open. */
+    white: solved?.white,
     looser: looser !== null && looser.job === solved && markov !== null && clearlyCheaper(looser.cost.exalts, markov.expectedCost)
       ? { ...looser.cost, onPick: solveLooser, busy: runner.computing || blockedBy !== null } : undefined,
   };

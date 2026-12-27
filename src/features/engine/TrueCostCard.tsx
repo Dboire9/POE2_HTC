@@ -2,7 +2,7 @@ import React from 'react';
 import { Card } from '../../components/ui/card';
 import type { Engine, EngineMarkovResult, EnginePriceBasis } from '../../lib/engine';
 import type { CraftTab } from '../../lib/craftAlong';
-import { boundedIn, exactExalts, formatBoundedCost, formatIn, pickUnit, type Rates } from '../../lib/currency';
+import { exactExalts, formatBoundedCost, formatIn, pickUnit, type Rates } from '../../lib/currency';
 import { STOP_LINE } from '../../lib/foundUses';
 import { usePriceUnit } from '../../lib/priceUnit';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
@@ -71,8 +71,8 @@ const TrueCostCard: React.FC<{
   priceList?: React.ReactNode;
   /** The craft starts from the player's own item: `restartCost` is then what ANOTHER one costs, not a first base. */
   held?: boolean;
-  /** What the same modifiers cost from a white base, once worked out: the player's own item may be the dearer start. */
-  scratch?: { readonly exalts: number; readonly bound: 'exact' | 'upper' };
+  /** Above everything else: the question that comes before the plan (`KeepOrStart`, for an item in hand). */
+  top?: React.ReactNode;
   /** What this craft costs when other modifiers may stay, once worked out, and the press that asks for it instead. */
   looser?: Looser | undefined;
   /** How many prices this answer was solved on are the player's own. */
@@ -85,7 +85,7 @@ const TrueCostCard: React.FC<{
   children?: React.ReactNode;
 }> = ({
   markov, rates, spare, along, playOut, budget, sale, basis, prices, odds, about, boundAbout,
-  aboveFolds, priceList, held = false, scratch, looser, own = 0, headStart, sell, method, lists, children,
+  aboveFolds, priceList, held = false, top, looser, own = 0, headStart, sell, method, lists, children,
 }) => {
   const picked = useAnswerView();
   const orbUnit = usePriceUnit();
@@ -130,6 +130,7 @@ const TrueCostCard: React.FC<{
   const view = tabs.some((t) => t.view === picked) ? picked : 'plan';
   return (
     <HeldItem.Provider value={held}><Card className="p-4 space-y-4">
+      {top}
       {tabs.length > 1 && <AnswerTabs tabs={tabs} view={view} />}
       {/* Hidden, never unmounted: Craft along and the spread keep their place while another tab is read. */}
       <div hidden={view !== 'plan'} className={view === 'plan' ? 'space-y-4' : 'hidden'}>
@@ -166,15 +167,6 @@ const TrueCostCard: React.FC<{
               <Chip text={`another costs ${formatIn(unit, base)}`} tip="About buying another" tone="info">
                 Each time the plan starts over it buys another item like yours, and this figure counts it. The one you
                 hold is not counted.
-              </Chip>
-            )}
-            {scratch && (
-              <Chip
-                text={`${markov.bound !== 'upper' && scratch.exalts < markov.expectedCost ? 'cheaper from scratch:' : 'from scratch'} ${boundedIn(scratch.bound, unit, scratch.exalts)}`}
-                tip="About crafting it from scratch" tone="info"
-              >
-                The same modifiers on a new white base, counted as free. Your item’s cost includes taking off what you did
-                not keep. <strong>Plan from scratch</strong> shows that craft’s steps.
               </Chip>
             )}
             {!held && base !== undefined && (

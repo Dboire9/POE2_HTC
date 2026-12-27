@@ -534,9 +534,10 @@ runes, currency you don't have, **Copy link** and **Reset**.
 Then press **Find the cheapest craft**. The answer reads as on the Plan tab: average cost, spread, next move,
 Craft along, the steps, then **More about this craft**.
 
-Beside the average cost, a tag says what the same modifiers cost **from scratch**, on a white base counted as free. It comes a moment after the answer. When it says
-**cheaper from scratch**, your item costs more to fix than to replace, usually because of modifiers that have to come off first. **Plan from scratch** shows that
-craft's steps.
+At the top, **Start over or keep going?** puts two costs side by side: finishing your item, and the same modifiers on a white base, counted as free. The second comes a
+moment after the first, and the cheaper one is marked. When that is the white base, your item costs more to fix than to replace, usually because of modifiers that have to
+come off first. When a cost is only "at most" or "at least" and could still go either way, neither is marked. **Plan it from white** opens that craft on
+**Plan from scratch**, filled in and solved. If you had another craft there, **Undo** brings it back.
 
 **More about this craft** holds:
 

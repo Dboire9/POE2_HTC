@@ -21,7 +21,7 @@ call, 2026-12-23: a player should see what they can do without a click): the pas
   (`outdated`). Never drop an answer because a field moved, and never leave it unmarked.
 
 The answer is three tabs of equal weight, each with its key number (`AnswerTabs`; the maintainer's call, 2026-12-23):
-**Best plan**, **Fixed step lists**, **Every situation**. The site reopens on the one last picked. On Best plan: cost →
+**Best plan**, **Fixed step lists**, **Every situation**. The site reopens on the one last picked. Above them, for an item in hand, *Start over or keep going?* (`KeepOrStart`). On Best plan: cost →
 the risk in two lines (`RiskLines`: how often → how much, how much → how often) → the next move → the steps. The folds of "More about this craft" sit under all three.
 
 ## One word per thing
@@ -41,7 +41,8 @@ the risk in two lines (`RiskLines`: how often → how much, how much → how oft
 | about 1 in 12, about 7 in 10 | 8.3% onward |
 | modifier | mod (in a sentence; a tight label may keep it) |
 
-- The main cost is in one unit (`pickUnit`), with the same cost in the other two orbs small after it (`OtherUnits`). Nothing else on a screen says a price twice.
+- The main cost is in one unit (`pickUnit`), with the same cost in the other two orbs small after it (`OtherUnits`). Nothing else on a screen says a price twice, but for an item in hand: `KeepOrStart` repeats its cost
+  beside a white base's, because the two are read together.
 - Orb names come from `orbName` / `orbText`, chances from `chanceWords` (`src/lib/orbNames.ts`), tiers from `tierWords`,
   sides and sources from `SideTag` / `SourceTag` (`src/components/ui/tags.tsx`).
 - What a miss leads to comes from `missesOf` (`src/lib/policyPath.ts`): "start over on a new base", "play it again",

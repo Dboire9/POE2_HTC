@@ -14,12 +14,17 @@ import UserGuide from './UserGuide';
 import SolveProgress from './SolveProgress';
 import { answerSummary } from './answerSummary';
 import type { ItemCraft } from './useItemCraft';
+import type { WhiteCraft } from './useLabCraft';
 
 /**
  * The "I have an item" tab: the item you hold and what it should become, and the answer beside them — a plan
  * to finish it, or the odds of one orb. Its state is `EngineLab`'s (`useItemCraft`), so it outlives the tab.
  */
-const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
+const ItemActions: React.FC<{
+  it: ItemCraft;
+  /** Open a craft on the Plan tab, which `EngineLab` holds too. */
+  onStartOver?: ((craft: WhiteCraft) => void) | undefined;
+}> = ({ it, onStartOver }) => {
   const { engine, loadErr, retry, subMode, setSubMode, item, rates } = it;
 
   if (loadErr) {
@@ -63,7 +68,7 @@ const ItemActions: React.FC<{ it: ItemCraft }> = ({ it }) => {
           </p>
         )}
         {(!finish || !answered) && <UserGuide />}
-        {finish && <ItemResults it={it} />}
+        {finish && <ItemResults it={it} onStartOver={onStartOver} />}
       </>}
       answerKey={it.solvedFor}
       outdated={finish && it.outdated}

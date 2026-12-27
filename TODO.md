@@ -2019,8 +2019,7 @@ Now under 0.9 GB (`markovCompile.ts`; validation.md, "A six-modifier Amulet's me
 
 ## 47. A held item can cost far more than starting from scratch, and the page does not say so — DONE 2026-12-26
 
-A tag beside the average cost says what the same modifiers cost from a white base (`compareWithScratch`). Left: a button that opens that craft in Plan from scratch, without
-wiping what the tab holds in silence.
+*Start over or keep going?* sits above the answer: both costs, the cheaper one marked, and a button that opens the craft from white in Plan from scratch, with Undo (2026-12-27).
 
 ## 48. Catalysts make a big Ring craft ten times slower — PARTLY DONE 2026-12-26
 

@@ -107,7 +107,7 @@ const EngineLab: React.FC = () => {
   return (
     <div className="space-y-4">
       {blockedNotice}
-      {mode === 'item' && <ItemActions it={item} />}
+      {mode === 'item' && <ItemActions it={item} onStartOver={(craft) => { lab.openFromWhite(craft); window.scrollTo(0, 0); }} />}
       {tabletsOpened && (
         <div hidden={mode !== 'tablets'} className={mode === 'tablets' ? undefined : 'hidden'}>
           <LazyPart name="the Tablets tab" loading={<Spinner />}><TabletsTab /></LazyPart>

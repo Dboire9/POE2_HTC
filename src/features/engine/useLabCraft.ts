@@ -14,7 +14,7 @@ import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
 import { limitsWithRunes } from '../../../packages/engine/src/runes.ts';
-import { shareUrl, useField } from '../../lib/workspace';
+import { getWorkspace, setWorkspace, shareUrl, useField } from '../../lib/workspace';
 import { toast } from 'sonner';
 import { fitsOnMagic, nextSlotId, roomOnSide, slotCounts, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
 import { formatChance } from '../../lib/currency';
@@ -37,6 +37,19 @@ interface CraftFields {
   readonly runes: readonly string[];
   readonly spare: Spare;
   readonly rareOnly: boolean;
+}
+
+/** A craft another tab hands over, to be planned from a white base (`openFromWhite`). */
+export interface WhiteCraft {
+  readonly baseId: string;
+  readonly level: number;
+  readonly targets: readonly TargetInput[];
+  readonly runes: readonly string[];
+  /** Every free place, whether picked one by one or by the tick. */
+  readonly spare: Spare;
+  readonly rareOnly: boolean;
+  /** "Other modifiers are fine" is what freed them. */
+  readonly othersOk: boolean;
 }
 
 /**
@@ -467,7 +480,7 @@ export function useLabCraft(engine: Engine | null) {
    * moment (`tryExample`) — whose fields this render does not hold yet. Budget, base cost and exclusions
    * are the player's standing choices and come from the fields either way.
    */
-  const jobFor = (c: CraftFields, effortId: string, on: LabBasis = basis): LabRun => {
+  const jobFor = (c: CraftFields, effortId: string, on: LabBasis = basis, firstBase: string = baseCost): LabRun => {
     const fromItem = c.fractured.size > 0;
     const b = parsePrice(budget) ?? 0;
     // Budget and Base cost are typed in exalts, which mean nothing on the found sheet: neither reaches
@@ -477,7 +490,7 @@ export function useLabCraft(engine: Engine | null) {
     // A blank field means "no opinion", which is NOT the same as zero — it defers to the app's default.
     // 0 typed explicitly is a real answer (bases are free) and must reach the solver as one, so the
     // test is on what was read, not on the number being truthy.
-    const bc = parsePrice(baseCost);
+    const bc = parsePrice(firstBase);
     const req: SolveRequest = {
       kind: 'lab',
       from: fromItem ? { item: carvedItem(c) } : { baseId: c.baseId, level: c.level },
@@ -544,6 +557,32 @@ export function useLabCraft(engine: Engine | null) {
   };
 
   /**
+   * Plan from a white base what the player asked of an item they hold ("Plan it from white" on the Item tab), and go there.
+   * Base cost is cleared: it was typed for another base, and with it the answer would not be the cost the button stood beside.
+   * What the tab held is not lost in silence: it can be put back.
+   */
+  const openFromWhite = (c: WhiteCraft) => {
+    const before = getWorkspace().lab;
+    const basisBefore = basis;
+    const same = JSON.stringify([before.baseId, before.level, before.targets, before.runes, before.baseCost])
+      === JSON.stringify([c.baseId, c.level, c.targets, c.runes, '']);
+    craftFromScratch(c, { spare: c.othersOk ? NO_SPARE : c.spare, rareOnly: c.rareOnly, othersOk: c.othersOk, baseCost: '' });
+    setAddingTo(null);
+    setResult(null);
+    setMarkov(null);
+    setAlts(null);
+    setBasis(TRADE);
+    if (engine) {
+      run(jobFor({ ...c, fractured: new Set(), pinned: new Set() }, effort, TRADE, ''), false, true);
+    }
+    if ((before.targets.length > 0 || before.baseCost !== '') && !same) {
+      toast.message('This replaced the craft you had here', {
+        action: { label: 'Undo', onClick: () => { setWorkspace({ ...getWorkspace(), lab: before }); setBasis(basisBefore); } },
+      });
+    }
+  };
+
+  /**
    * Load a starter recipe at an item level, and solve it on the found sheet — the recipe's targets as
    * `targetsAt` gives them (each modifier at the best tier the level rolls or up to two below; a slot of
    * alternatives sharing one `slot` id), and the rest of the item left free (its `spare`) — the card's
@@ -599,6 +638,7 @@ export function useLabCraft(engine: Engine | null) {
     craftFound: basis.found,
     // The result on screen: counted on the found sheet, and whether it came from a starter recipe.
     foundResult: shownBasis?.found === true, starterResult: solved?.basis.starter === true,
+    openFromWhite,
   };
 }
 

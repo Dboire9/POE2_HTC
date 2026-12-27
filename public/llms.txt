@@ -11,12 +11,7 @@ It answers:
 - What can I finish with my budget? What does my own method cost against the best plan?
 - What does a Precursor Tablet cost to roll, and is it worth it?
 
-It does not:
-
-- plan Jewels, Charms or recombinators
-- find items worth crafting, or read trade listings
-- count the sale of missed items on gear (it does for Tablets)
-- know every modifier weight: some are estimated, and marked on screen
+The odds come from the game's modifier weights. Weights nobody has published are estimated, and marked on screen.
 
 Most crafts take a few seconds to work out; the biggest can take a minute or more.
 

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **The project page and the site's own description are up to date.** They left out *Sell it*, *Craft along*, Tablets and Forgemarks, still said big crafts take "several minutes", and claimed no other
-  tool works out the cost of playing well, which is no longer true. They now also say what the site does not do.
+  tool works out the cost of playing well, which is no longer true. The project page's known issues are up to date too.
 
 ### Fixed
 

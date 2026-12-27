@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Some plans that use the Omen of Whittling and a bone were shown too cheap.** The omen takes the modifier with the lowest level, and the plan took the level of what a bone left as known. It now
+  counts the worst it can be, as it does everywhere else. Two of 300 random crafts played last night cost more than shown: a Helmet 7.5% more, a Wand 10.2% more. They now show 2.2% and 1.3% more
+  than before. The 36 plans without a bone we compared did not change.
+
 ## [1.7.0] - 2026-12-26
 
 Plans that use the Omen of Whittling, Fracturing Orbs and catalysts, a cheaper cost when you only care about some modifiers, and bones that follow a real count.

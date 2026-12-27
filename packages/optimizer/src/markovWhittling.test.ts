@@ -9,12 +9,12 @@ import { buildLattice } from './markovLattice.ts';
 import type { Banded } from './markovLevels.ts';
 import { bandedKey, canonBands, createLevels, cutsOf, levelsOf } from './markovLevels.ts';
 import { keyOfItem } from './markovLocate.ts';
-import { FLAG_JUNK_PREFIX, FLAG_NONE, classifyStart, decodeState, encodeState, type McTarget } from './markovState.ts';
+import { FLAG_JUNK_PREFIX, FLAG_NONE, classifyStart, decodeState, encodeState, flagTarget, type McTarget } from './markovState.ts';
 import { resolveProblem } from './markovProblem.ts';
 import { solveLattice } from './markovSolve.ts';
 import { permutationClasses } from './markovSymmetry.ts';
 import type { WhittledOptions } from './markovWhittled.ts';
-import { bestCase, whittledLattice } from './markovWhittled.ts';
+import { bestCase, secondPass, whittledLattice } from './markovWhittled.ts';
 import { ceilingChoices, levelDistOf, lowestOdds, whittles, type LevelDist } from './markovWhittling.ts';
 
 /**
@@ -157,6 +157,30 @@ describe('the bands', () => {
   it('reads the unwanted modifier a bone placed at the desecrated level (65), above what is asked', () => {
     const [[off]] = levels.offLowest(item({ present: 0b01, jp: [0, 1], flagged: FLAG_JUNK_PREFIX })) as [[unknown]];
     expect(off).toEqual({ left: item({ jp: [0, 1], flagged: FLAG_JUNK_PREFIX }), p: 1 }); // A at 50 is lower
+  });
+
+  /** A modifier a bone puts on can be ordinary, at any level it rolls, or desecrated, at 65: the place it takes does not say. */
+  it('says every band a bone can leave a modifier in, and every level where it blocks a wanted one', () => {
+    const [b, d] = [data.mods.get('B')!, data.mods.get('D')!];
+    // A is good from 20 up, so the bands are under 20, 20 to 49, and from 50.
+    const wide = createLevels({ data, level: 82, pools: base.pools, list: [target(A), target(b)], maxBands: 3 });
+    expect(wide.info.cuts).toEqual([20, 50]);
+    expect(wide.boneBands(0, 'present', 0, false)).toEqual([1, 2]);
+    expect(wide.boneBands(0, 'present', 40, false)).toEqual([2]); // an ancient bone: no low roll
+    expect(wide.boneBands(1, 'present', 0, false)).toEqual([0]); // B sits at one level: no band to remember
+    // A asked at 50, and D of its family: what blocks it is A at 20, or D. A boss's omen deals D alone.
+    const sib = createLevels({ data, level: 82, pools: base.pools, list, sameSide: [[d], []] });
+    expect(sib.boneBands(0, 'blocked', 0, false)).toEqual([0, 1]);
+    expect(sib.boneBands(0, 'blocked', 0, true)).toEqual([1]);
+    // D (65) blocks A beside B (50): the omen takes B, not what is in the way.
+    const boned = item({ present: 0b10, blocked: 0b01, at: [1, 0], flagged: flagTarget(0) });
+    expect(sib.offLowest(boned)).toEqual([[{ left: { ...boned, present: 0 }, p: 1 }]]);
+  });
+
+  it('counts the levels of a held item that no roll gives', () => {
+    // Junk prefixes roll at 10 alone; the one held sits at 60, in the band of B (50): B is the lower.
+    const odd = createLevels({ data, level: 82, pools: base.pools, list, odd: [{ on: 'prefix', level: 60 }] });
+    expect(odd.offLowest(item({ present: 0b10, jp: [0, 1] }))).toEqual([[{ left: item({ jp: [0, 1] }), p: 1 }]]);
   });
 
   it('splits a roll over the bands by weight, and a stronger orb leaves the low ones out', () => {
@@ -394,6 +418,48 @@ describe('a real craft', () => {
     if (!rp.ok) throw new Error(rp.reason);
     expect(r.expectedCost).toBeLessThan(0.8 * r.whittled!.without);
     expect((rp.meanCost - r.expectedCost) / rp.stdErr).toBeLessThan(3);
+  }, 300_000);
+
+  /**
+   * A bone fills a place with an ordinary modifier at any of its levels, or a desecrated one, and the omen reads that level. Read as
+   * always desecrated (65, out of the omen's reach), a wanted one made this Helmet play 7.5% over its cost (2026-12-27).
+   */
+  it('counts what a bone leaves at the worst level it can have', async () => {
+    const { loadShippedPatch } = await import('../../engine/src/loadPatch.ts');
+    const { loadFrozenPrices } = await import('./frozenPrices.ts');
+    const real = loadShippedPatch('data/patches/0.5.0');
+    const frozen = loadFrozenPrices();
+    const sheet: Prices = { ...frozen, omens: { ...frozen.omens, OmenofWhittling: 30 } };
+    const tiers = (id: string): Mod['tiers'] => real.mods.get(id)!.tiers;
+    const start: ItemState = {
+      base: real.bases.get('Helmets_dex')!, level: 66, rarity: 'rare', prefixes: [],
+      suffixes: [{ modId: 'Helmets_dex/FireResistance', tierName: tiers('Helmets_dex/FireResistance').at(-7)!.name }],
+    };
+    const targets = ([['Helmets_dex/CriticalStrikeChance', 4], ['Helmets_dex/ChaosResistance', 3]] as const)
+      .map(([id, tier]) => ({ modId: id, minTierIndex: tiers(id).length - tier }));
+    const opts: MarkovOptions = { whittling: true, tolerance: 1e-9, solver: 'policy' };
+    const refuse = (reason: string): never => { throw new Error(reason); };
+    const p = resolveProblem(real, sheet, start, targets, opts, 'required', refuse);
+    if ('answer' in p) throw new Error('refused');
+    const l = buildLattice(p, opts, refuse);
+    if ('answer' in l) throw new Error('refused');
+    const first = solveLattice(p, l, opts, refuse);
+    if ('answer' in first) throw new Error('refused');
+    const second = secondPass(p, l, first, opts, refuse);
+    if (second.kind !== 'plan') throw new Error(second.kind);
+    const { w: { lattice }, solved: { V } } = second;
+    // The same item but for its levels: one name, up to the tag.
+    const plain = (i: number): string => String(lattice.allStates[i]!).split(':w')[0]!;
+    let open = 0;
+    for (const a of lattice.compiled.flat()) {
+      if (a.def.action.currency !== 'desecrate' || !a.others) continue;
+      for (const o of a.others()) {
+        const t = a.to.find((x) => plain(x) === plain(o))!;
+        expect(V[o]! / V[t]!).toBeLessThanOrEqual(1 + 1e-6);
+        if (V[o]! < 0.9 * V[t]!) open++;
+      }
+    }
+    expect(open).toBeGreaterThan(0);
   }, 300_000);
 
   /**

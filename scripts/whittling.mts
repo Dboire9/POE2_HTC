@@ -3,7 +3,7 @@
 //
 //   npx tsx scripts/whittling.mts [--only <text>[,<text>…]] [--runs 200000] [--replay-seconds 25] [--bands 3]
 //
-// Each craft is solved from white, item level 82, without bones, WITHOUT the omen and WITH it, and the plan with it is then
+// Each craft is solved from white, item level 82, without bones but in the last list, WITHOUT the omen and WITH it, and the plan with it is then
 // played out on real items with real tiers (markovReplay.ts, seed 7). The model remembers the level BAND of what is unwanted,
 // not the level, and reads what a band leaves open as badly as it can go, so a play-out may come in under the cost, never over.
 //
@@ -11,7 +11,8 @@
 //     and the play-out is long enough to see a small error;
 //   - today's sheet: five and six modifiers at their best tier, where the omen pays at real prices. Solved and ordered; most
 //     are too long to play out, and say so;
-//   - held items, only one of each, where a wrong guess at what the omen takes costs the most.
+//   - held items, only one of each, where a wrong guess at what the omen takes costs the most;
+//   - held items with bones allowed: a bone leaves a modifier whose level nobody chose, and the omen reads that level.
 //
 // The checks:
 //   1. without ≥ with ≥ the best case of any omen (`MarkovResult.whittled`), to a relative 1e-9;
@@ -46,7 +47,7 @@ const data = loadShippedPatch(SHIPPED_PATCH_DIR);
 const today = loadPrices(SHIPPED_PATCH_DIR);
 const frozen = loadFrozenPrices();
 
-interface Craft { readonly name: string; readonly sheet: Prices; readonly baseId: string; readonly targets: readonly TierTarget[]; /** Absent: an item held, and only one of it. */ readonly restartCost?: number; readonly start?: ItemState }
+interface Craft { readonly name: string; readonly sheet: Prices; readonly baseId: string; readonly targets: readonly TierTarget[]; /** Absent: an item held, and only one of it. */ readonly restartCost?: number; readonly start?: ItemState; /** Bones allowed. */ readonly bones?: true; readonly spare?: MarkovOptions['spare'] }
 
 /** The first `np` prefixes and `ns` suffixes of a base's normal pool, each at display tier `tier` (1 = best). */
 const firstMods = (baseId: string, np: number, ns: number, tier: number): TierTarget[] => {
@@ -98,6 +99,29 @@ for (const baseId of BASES) {
   }
 }
 
+/**
+ * The two random crafts that went over their cost on 2026-12-27 (seed 20261227, 91 and 232), at the day's omen price and cheaper: the
+ * wanted modifier a bone gave was read as too high to be taken, and the one in the way as sure to go.
+ */
+const tier = (modId: string, display: number): TierTarget => ({ modId, minTierIndex: data.mods.get(modId)!.tiers.length - display });
+const placed = (modId: string, display: number, fractured?: true): ItemState['prefixes'][number] =>
+  ({ modId, tierName: data.mods.get(modId)!.tiers.at(-display)!.name, ...(fractured ? { fractured } : {}) });
+for (const omen of [today.omens.OmenofWhittling ?? 1269, 300, 50]) {
+  const sheet = { ...today, omens: { ...today.omens, OmenofWhittling: omen } };
+  crafts.push({
+    name: `boned, omen ${omen} ex: Helmets_dex, one low suffix`, sheet, baseId: 'Helmets_dex', bones: true,
+    targets: [tier('Helmets_dex/CriticalStrikeChance', 4), tier('Helmets_dex/ChaosResistance', 3)],
+    start: { base: data.bases.get('Helmets_dex')!, level: 66, rarity: 'rare', prefixes: [], suffixes: [placed('Helmets_dex/FireResistance', 7)] },
+  }, {
+    name: `boned, omen ${omen} ex: Wands_physical, a fractured suffix`, sheet, baseId: 'Wands_physical', bones: true, spare: { prefixes: 1, suffixes: 0 },
+    targets: [tier('Wands/SpellCriticalStrikeMultiplier', 6), tier('Wands/CurseEffectiveness', 2), tier('Wands/SpellChanceToFireTwoAdditionalProjectiles', 2), tier('Wands/WandMoreSpellDamage', 8)],
+    start: {
+      base: data.bases.get('Wands_physical')!, level: 82, rarity: 'rare', prefixes: [placed('Wands/DamageGainedAsLightning', 6), placed('Wands/DamageGainedAsCold', 4)],
+      suffixes: [placed('Wands/SpellCriticalStrikeMultiplier', 2, true), placed('Wands/CurseEffectiveness', 1)],
+    },
+  });
+}
+
 const fmt = (x: number): string => x.toLocaleString('en', { maximumFractionDigits: x < 1000 ? 2 : 0 });
 const pct = (x: number): string => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(2)}%`;
 let failures = 0;
@@ -107,7 +131,7 @@ console.log('| craft | without | with | best case | Chaos with the omen, a craft
 for (const c of crafts.filter((x) => !only || only.some((s) => x.name.includes(s)))) {
   const solve = (whittling: boolean) => {
     const opts: MarkovOptions & WhittledOptions = {
-      ...(c.restartCost === undefined ? {} : { restartCost: c.restartCost }), solver: 'policy', maxIters: 20_000_000, tolerance: 1e-9, policy: { excluded: new Set<string>(BONE_KEYS) }, whittling, ...bands,
+      ...(c.restartCost === undefined ? {} : { restartCost: c.restartCost }), solver: 'policy', maxIters: 20_000_000, tolerance: 1e-9, ...(c.spare ? { spare: c.spare } : {}), ...(c.bones ? {} : { policy: { excluded: new Set<string>(BONE_KEYS) } }), whittling, ...bands,
       ...(whittling ? { replay: { runs, seed: 7, maxMillis: replayMs } } : {}),
     };
     return markovBoneFreeFirst(data, c.sheet, c.start ?? whiteItem(data.bases.get(c.baseId)!, 82), c.targets, opts);

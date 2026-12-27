@@ -1225,6 +1225,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     from white, and on a held Wand it promised 99,711 where playing it cost four times that. It is the same mistake as in November, one band wide: what survives a whittle is what sits high, whether
     it is wanted or only filling a place the plan counts on. So the solver solves, picks the worst removal again at those costs, and solves again until neither moves (up to a
     handful of rounds, each from the last plan). The cost can then be a little high, never low, and a round cut short is no answer.
+  - **What a bone leaves has no known level either** (2026-12-27, `boneBands`, `boneDoubts`). A bone's hands name PLACES, and a place does not say whether an ordinary modifier or a desecrated one
+    (65) took it. The first version read every one as desecrated. A wanted modifier then sat out of the omen's reach when it was in fact a low roll, and a desecrated one in the way of a wanted one was
+    read off the levels of the ordinary modifiers that could stand there: at the bottom of its band, so sure to go. The nightly random crafts caught both, +7.5% and +10.2%; the gate had never played a bone. Now each place
+    lists every state it could be, and the worst of them is played, like a whittle. `odd` adds the levels no roll gives (the held item's own modifiers, a remover's essence).
+    What found it: summing, at each move played, what it cost plus the value of where it led less the value of where it stood. That is nil on average at every state the model has right, so the total gap falls on the state and move that are wrong.
+    One case stays: a bone whose only desecrated modifier is not plain junk, where what is kept is an ordinary unwanted one. It is counted at 65, and the real item is then played without its bands.
   - **The first pass is the solve without the omen, untouched.** `bestCase` then lets the player NAME what the omen removes; where even that saves
     under 0.2% (`WORTH`) the pass stops there, and most crafts do. Otherwise `whittledLattice` lays the banded states over the first lattice and the
     solver runs again from the first plan.

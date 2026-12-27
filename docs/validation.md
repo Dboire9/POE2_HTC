@@ -6701,3 +6701,16 @@ shows 119,507 and plays at 118,937 ± 2,352, still 35% under the 183,968 without
 | Wand, 2P+2S, three on it | 144,704 | not tried in time | |
 
 The first attempt (2026-11-22, above) is gone from the code.
+
+## The Omen of Whittling beside a bone: two crafts played over their cost (2026-12-27)
+
+The nightly random crafts (seed 20261227, commit `2fd4543`) named two of 300, both held items whose plan uses the omen and bones. Without the omen both played right.
+
+| Craft | Shown before | Played | Shown now | Without the omen | Played now |
+|---|---|---|---|---|---|
+| #91, a Helmet with one low suffix | 23,354 | +7.5% | 23,876 | 23,938 | +0.4%, 0.3 SE |
+| #232, a Wand with a fractured suffix | 12,890 | +10.2% | 13,060 | 13,060 | the omen is no longer used |
+
+**The cause** was the level of what a bone leaves (engineering-notes, "What a bone leaves has no known level either"). The gate had never allowed a bone; it now plays both crafts at the day's omen
+price, 300 and 50 ex (`boned`): the Helmet at 300 ex +0.4 to +0.9%, at 50 ex −0.2%, all within one standard error. The 36 crafts it had before, none with a bone, pass again; those on the frozen
+sheet cost the same to the digit. GATE PASSED.

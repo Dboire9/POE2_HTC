@@ -159,6 +159,11 @@ export interface LevelsContext {
   readonly sameSide?: readonly (readonly Mod[])[];
   readonly forcedTier?: (i: number) => number | undefined;
   readonly maxBands?: number;
+  /**
+   * Unwanted modifiers no roll of this craft explains: the held item's own, and those a move forces (a remover's). A band's
+   * levels are read off the rolls, and one of these can sit at a level of the band no roll gives.
+   */
+  readonly odd?: readonly { readonly on: number | Side; readonly level: number }[];
 }
 
 /**
@@ -226,12 +231,41 @@ export function createLevels(ctx: LevelsContext) {
   const junkIn = { prefix: bands.map((k) => within(levelDistOf(pairs(junk.prefix, 0)), k)), suffix: bands.map((k) => within(levelDistOf(pairs(junk.suffix, 0)), k)) };
   const blockedIn = blocking.map((b) => bands.map((k) => within(levelDistOf(pairs(b, 0)), k)));
   const obstacleIn = landing.map((b) => bands.map((k) => within(levelDistOf(pairs(b, 0)) ?? levelDistOf(b.flatMap((m) => m.mod.tiers.map((t): [number, number] => [t.ilvl, 1]))), k)));
-  const middle = (k: number): LevelDist => ({ levels: [k === 0 ? 1 : cuts[k - 1]!], probs: [1] });
+  /** Nothing known to sit in the band: it could be anywhere in it. */
+  const anywhere = (k: number): LevelDist => {
+    const from = k === 0 ? 1 : cuts[k - 1]!;
+    const to = k < K - 1 ? cuts[k]! - 1 : Math.max(from, level);
+    return from === to ? { levels: [from], probs: [1] } : { levels: [from, to], probs: [0.5, 0.5] };
+  };
   // What a bone leaves unwanted is read as a desecrated modifier: it always offers one, and they share one level, so a
   // player with nothing better to keep can always keep that.
   const carvedLevel = Math.max(1, ...[...pools.desecrated.prefixes, ...pools.desecrated.suffixes].slice(0, 1).map((id) => data.mods.get(id)?.tiers[0]?.ilvl ?? 1));
   const carvedBand = bandOf(carvedLevel);
   const carved: LevelDist = { levels: [carvedLevel], probs: [1] };
+  /** By position: whether a desecrated modifier can block it, or be it. */
+  const carvedBlocks = list.map((_, i) => (ctx.sameSide?.[i] ?? []).some((m) => m.source === 'desecrated'));
+  const carvedLands = list.map((t) => t.mods.some((m) => m.mod.source === 'desecrated'));
+
+  /** The levels a band can hold, `more` beside those rolled. Only which levels there are is read, never how likely each. */
+  const widened = (d: LevelDist | undefined, k: number, more: readonly number[]): LevelDist => {
+    const here = more.filter((v) => bandOf(v) === k);
+    return here.length === 0 ? d ?? anywhere(k) : levelDistOf([...(d?.levels ?? []), ...here].map((v): [number, number] => [v, 1]))!;
+  };
+  const oddOn = (on: number | Side): number[] => (ctx.odd ?? []).filter((o) => o.on === on).map((o) => o.level);
+  const junkAt = {
+    prefix: bands.map((k) => widened(junkIn.prefix[k], k, oddOn('prefix'))), suffix: bands.map((k) => widened(junkIn.suffix[k], k, oddOn('suffix'))),
+  };
+  const blockedAt = blockedIn.map((b, i) => bands.map((k) => widened(b[k], k, oddOn(i))));
+  /** …and where a bone put it there, which can be a desecrated modifier too. */
+  const bonedAt = blockedIn.map((b, i) => bands.map((k) => widened(b[k], k, carvedBlocks[i] ? [...oddOn(i), carvedLevel] : oddOn(i))));
+
+  /** Every band a bone's modifier can be in at position `i`: an ordinary one rolls its tier, a desecrated one has one level. */
+  const boneBands = (i: number, as: 'present' | 'blocked', floor: number, bossOnly: boolean): readonly number[] => {
+    if (as === 'present' && !tracked[i]) return [0];
+    const rolled = bossOnly ? [] : pairs(as === 'present' ? landing[i]!.filter((m) => m.mod.source === 'normal') : blocking[i]!, floor).map(([v]) => bandOf(v));
+    const out = [...new Set([...rolled, ...((as === 'present' ? carvedLands : carvedBlocks)[i] ? [carvedBand] : [])])].sort((x, y) => x - y);
+    return out.length > 0 ? out : [carvedBand];
+  };
 
   const plus = (xs: readonly number[], k: number, by: number): number[] => xs.map((x, j) => (j === k ? x + by : x));
 
@@ -252,10 +286,10 @@ export function createLevels(ctx: LevelsContext) {
     for (let i = 0; i < n; i++) {
       const t = list[i]!;
       if (side && t.type !== side) continue;
-      if (has(x.blocked, i)) out.push({ count: 1, band: x.at[i]!, dist: blockedIn[i]![x.at[i]!] ?? middle(x.at[i]!), left: offPosition(x, i) });
+      if (has(x.blocked, i)) out.push({ count: 1, band: x.at[i]!, dist: (x.flagged === flagTarget(i) ? bonedAt : blockedAt)[i]![x.at[i]!]!, left: offPosition(x, i) });
       else if (has(x.present, i) && !t.fractured) {
         const k = tracked[i] ? x.at[i]! : targetBand[i]!;
-        out.push({ count: 1, band: k, dist: (tracked[i] ? obstacleIn[i]![k] : accepted[i]) ?? middle(k), left: offPosition(x, i) });
+        out.push({ count: 1, band: k, dist: (tracked[i] ? obstacleIn[i]![k] : accepted[i]) ?? anywhere(k), left: offPosition(x, i) });
       }
     }
     for (const sd of ['prefix', 'suffix'] as const) {
@@ -263,7 +297,7 @@ export function createLevels(ctx: LevelsContext) {
       (sd === 'prefix' ? x.jp : x.js).forEach((count, k) => {
         const flagged = marks(x, sd) && k === carvedBand ? 1 : 0;
         if (flagged && count > 0) out.push({ count: 1, band: k, dist: carved, left: offJunk(x, sd, k, true) });
-        if (count > flagged) out.push({ count: count - flagged, band: k, dist: junkIn[sd][k] ?? middle(k), left: offJunk(x, sd, k, false) });
+        if (count > flagged) out.push({ count: count - flagged, band: k, dist: junkAt[sd][k]!, left: offJunk(x, sd, k, false) });
       });
     }
     return out;
@@ -271,6 +305,7 @@ export function createLevels(ctx: LevelsContext) {
 
   return {
     info, bands: K, carvedBand,
+    boneBands,
     /** The band a modifier is read in where it arrives by a move that cannot say: the lowest a wanted one can have. */
     lowestBand: (i: number): number => targetBand[i]!, bandOf, tracked,
     tagOf: (x: Banded): SeenTag => tagIn(info, x), isPlain: (x: Banded): boolean => plainIn(info, x),

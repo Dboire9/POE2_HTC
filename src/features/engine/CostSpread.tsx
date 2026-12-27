@@ -3,9 +3,11 @@ import { Button } from '../../components/ui/button';
 import type { EngineMarkovResult } from '../../lib/engine';
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { shareWithin } from '../../lib/profit';
+import { cn } from '../../lib/utils';
 import { RiskChart } from '../profit/RiskChart';
 import { InfoTip } from '../../components/ui/info-tip';
 import { Fold } from '../../components/ui/fold';
+import { RiskLines } from './RiskLines';
 
 /** "Play it out" — solve the craft on screen again and play its plan out on real items. */
 export interface PlayOut {
@@ -27,7 +29,6 @@ export const spreadOf = (markov: EngineMarkovResult, held = false): readonly num
  * The spread itself, read off a play-out's percentiles (`first` already added): the median, the luckiest
  * and unluckiest 1 in 10, the share of crafts a Budget covers, the curve, and how many crafts it rests on.
  * Shared by the plan's spread and Check my method's (`following` names whose moves were played).
- * `brief`: the median and the unluckiest 1 in 10 are already on screen, so only the luckiest is said.
  */
 export const SpreadLines: React.FC<{
   spread: readonly number[];
@@ -35,21 +36,17 @@ export const SpreadLines: React.FC<{
   runs: number;
   first: number;
   fmt: (ex: number) => string;
+  /** Given by Check my method; the plan's own spread has the money box above it (`RiskLines`). */
   budget?: number | undefined;
   sale?: number | undefined;
   following: string;
-  brief?: boolean;
-}> = ({ spread, mean, runs, first, fmt, budget, sale, following, brief = false }) => (
+}> = ({ spread, mean, runs, first, fmt, budget, sale, following }) => (
   <>
-    {brief ? (
-      <p>The luckiest 1 in 10 costs under <span className="tabular-nums">{fmt(spread[10]!)}</span>.</p>
-    ) : (
-      <p>
-        Half the crafts cost less than <strong className="tabular-nums">{fmt(spread[50]!)}</strong>. The luckiest
-        1 in 10 costs under <span className="tabular-nums">{fmt(spread[10]!)}</span>; the unluckiest 1 in 10
-        more than <strong className="tabular-nums">{fmt(spread[90]!)}</strong>.
-      </p>
-    )}
+    <p>
+      Half the crafts cost less than <strong className="tabular-nums">{fmt(spread[50]!)}</strong>. The luckiest
+      1 in 10 costs under <span className="tabular-nums">{fmt(spread[10]!)}</span>; the unluckiest 1 in 10
+      more than <strong className="tabular-nums">{fmt(spread[90]!)}</strong>.
+    </p>
     {budget !== undefined && budget > 0 && (
       <p>
         Your budget of <span className="tabular-nums">{fmt(budget)}</span> covers{' '}
@@ -79,7 +76,7 @@ const CostSpread: React.FC<{
   rates: Rates | undefined;
   /** Absent ⇒ no button. */
   playOut: PlayOut | undefined;
-  /** The Plan tab's Budget, when one is typed: how often a craft finishes within it. */
+  /** The Plan tab's Budget, when one is typed: what the money box starts from (`RiskLines`). */
   budget?: number | undefined;
   /** What the finished item sells for, when typed: marked on the curve. */
   sale?: number | undefined;
@@ -102,18 +99,17 @@ const CostSpread: React.FC<{
 
   return (
     // The height of the answer, held from the start, so what is under it does not move when it arrives.
-    <section aria-label="What a craft can cost" className="min-h-[6.25rem] space-y-2 text-base sm:min-h-[4.75rem]">
+    <section
+      aria-label="What a craft can cost"
+      className={cn('space-y-2 text-base', (spread || playOut?.quiet) && 'min-h-[12rem] sm:min-h-[8rem]')}
+    >
       {replay && spread ? (
         <>
-          <p>
-            Half finish under about <strong className="tabular-nums">{fmt(spread[50]!)}</strong>; 1 in 10 goes over about{' '}
-            <strong className="tabular-nums">{fmt(spread[90]!)}</strong>.
-          </p>
+          <RiskLines spread={spread} runs={replay.runs} rates={rates} unit={unit} fmt={fmt} budget={budget} />
           <Fold title="Show the spread">
             <div className="space-y-2 text-sm">
               <SpreadLines
-                brief spread={spread} mean={mean} runs={replay.runs} first={first} fmt={fmt} budget={budget}
-                sale={sale} following="the plan below"
+                spread={spread} mean={mean} runs={replay.runs} first={first} fmt={fmt} sale={sale} following="the plan below"
               />
             </div>
           </Fold>

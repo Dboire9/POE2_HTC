@@ -2109,6 +2109,10 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   the plan on screen stays the same object, so nothing typed or opened beside it is reset. Past 5 s the button
   below stays.
 
+- **The risk is asked both ways under the cost, and neither way solves anything** (2026-12-27, `RiskLines.tsx`, `riskChoice.ts`). "To finish 80% of the time, have X ready" and "with X you finish P%
+  of the time" are both read off the percentiles the play-out already has. The plan never changes with the pick, and the ⓘ says so. No finish in the sample reads "less than 1%" and every finish "more than 99%":
+  a sample cannot say never or always. The share is remembered between visits; the money typed is not, since yesterday's stash would read as today's. The box starts from the Budget, and a Budget changed since then wins (`Purse.over`).
+
 - **"Play it out" is a button there, and it replays the request on screen** (2026-09-24, `CostSpread.tsx`,
   `CraftToSell.tsx`). Every exact gear plan can be played now — the replay learned a Desecration's offer
   (three draws, the cheapest to finish kept, an Echoes reroll once above `rerollAbove` with the omen

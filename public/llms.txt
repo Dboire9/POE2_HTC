@@ -7,7 +7,7 @@ It answers:
 - What is the cheapest way to craft this item, and what does it cost on average?
 - I already hold an item: what is the best next move, and would a white base be cheaper?
 - Does the craft pay at the price the finished item sells for? How often, and how many should I make?
-- How bad can it get? (what half of the crafts finish under, what 1 in 10 goes over)
+- How much should I have ready to finish 50%, 80% or 90% of the time? With 100 ex, how often do I finish?
 - What can I finish with my budget? What does my own method cost against the best plan?
 - What does a Precursor Tablet cost to roll, and is it worth it?
 

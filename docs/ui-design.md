@@ -22,7 +22,7 @@ call, 2026-12-23: a player should see what they can do without a click): the pas
 
 The answer is three tabs of equal weight, each with its key number (`AnswerTabs`; the maintainer's call, 2026-12-23):
 **Best plan**, **Fixed step lists**, **Every situation**. The site reopens on the one last picked. On Best plan: cost →
-the spread in one sentence → the next move → the steps. The folds of "More about this craft" sit under all three.
+the risk in two lines (`RiskLines`: how often → how much, how much → how often) → the next move → the steps. The folds of "More about this craft" sit under all three.
 
 ## One word per thing
 

@@ -56,7 +56,8 @@ nothing to install. Game version 1.0.1, prices from poe.ninja every hour.
   would be cheaper.
 - 💸 **Does it pay?** *Sell it*: type what the finished item sells for. You get the profit or loss per item, how often one
   craft pays for itself, how many to make to come out ahead 9 times in 10, and what to keep in reserve.
-- 🎲 **What if I am unlucky?** The plan is played out thousands of times: half of the crafts finish under one figure, 1 in 10 goes over another.
+- 🎲 **How much should I have ready?** Pick how often you want to finish, 50%, 80% or 90%, and it says how much to have. Or type what you
+  have, and it says how often you finish. It plays the plan out many times to work that out.
 - 🛒 **Should I buy a head start?** What finishing costs from an item that already has some of your modifiers, and what
   that item is worth paying for. Trade searches open in one click.
 - 💰 **What can I finish with my budget?** The closest items that money can finish, each with the chance of finishing inside it.

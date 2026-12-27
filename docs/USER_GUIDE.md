@@ -275,13 +275,16 @@ they save.
 
 ### The spread
 
-Under the cost: **Half finish under about X; 1 in 10 goes over about Y.** One craft is a draw: most cost less than the
-average, a few cost several times it. **Show the spread** adds the luckiest 1 in 10 and a curve of how often a
-craft finishes within a budget. With a **Budget** typed, it says what share of crafts it covers.
+One craft is a draw: most cost less than the average, a few cost several times it. So under the cost you choose your risk, either way round:
+
+- **To finish 50%, 80% or 90% of the time**, it says about how much to have ready. Your pick is remembered.
+- **With what you have**, it says how often you finish. Type it in ex, chaos or div; a **Budget** typed under Options fills it in.
+
+Both follow the same plan, the one that costs least on average, start overs included. **Show the spread** adds the median, the
+luckiest and unluckiest 1 in 10, and a curve of how often a craft finishes within a budget.
 
 It appears by itself after a quick answer. After a slow one, press **Play it out**. From a white base, every
-craft counts the base it starts from. A long craft fits only a few hundred tries, and the panel says it is *a
-rough read*. A bound ("at most", "at least") has no spread.
+craft counts the base it starts from. A long craft fits only a few hundred tries, and is marked **rough**. A bound ("at most", "at least") has no spread.
 
 ### Craft along
 

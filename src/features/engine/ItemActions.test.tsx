@@ -1029,9 +1029,9 @@ describe('ItemActions — playing the plan out', () => {
     expect(opts).toMatchObject({ replay: { watch: [], maxMillis: 4_000 } });
     expect(held.slice(1, 3)).toEqual([heldItem, wanted]);
     // Your item never starts over, so no base is added: the spread is finishing it alone.
-    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under about 5 ex; 1 in 10 goes over about 9 ex.');
+    expect(await screen.findByText(/^of the time, have about/)).toHaveTextContent('have about 8 ex ready.');
     await user.click(screen.getByRole('button', { name: 'Show the spread' }));
-    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 1 ex.');
+    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 1 ex; the unluckiest 1 in 10 more than 9 ex.');
     mocks.optimizeItemMarkov.mockReturnValue(okMarkov);
   });
 });

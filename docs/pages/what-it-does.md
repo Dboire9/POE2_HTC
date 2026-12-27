@@ -6,7 +6,7 @@
 
 - **It finds the steps for you.** Pick the base and the modifiers. It works out the best move for every item you could end up holding, bad rolls included, and what the craft costs on average.
 - **It starts from your item too.** Paste it from the game and the plan goes on from there.
-- **It shows the risk.** You see what half of the crafts finish under, and what 1 in 10 goes over.
+- **It shows the risk.** Pick how often you want to finish, 50%, 80% or 90%, and it says how much to have ready. Or type what you have, and it says how often you finish.
 - **It says if a craft pays.** Type what the finished item sells for: you get the profit or loss, how often one craft pays for itself, and how many to make to come out ahead 9 times in 10.
 
 POE2HTC has been public since October 2025. It is one of the first PoE2 tools that find the steps for you, and the oldest we know of.

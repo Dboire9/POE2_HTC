@@ -146,6 +146,25 @@ test('phone: the bottom bar holds the cost and the first orb until the plan is o
   await expect(bar).toHaveCount(0);
 });
 
+for (const width of [1280, 320]) {
+  test(`the risk under the cost at ${width}: what to have ready, and the odds with what you have`, async ({ page }) => {
+    const errors = watchForErrors(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });
+    await page.getByRole('button', { name: /A caster Wand/ }).click();
+    const ready = page.getByText(/^of the time, have about .*\d.* ready\.$/);
+    await expect(ready).toBeVisible({ timeout: 60_000 });
+    const at80 = await ready.textContent();
+    await page.getByRole('button', { name: '90%' }).click();
+    await expect(ready).not.toHaveText(at80!);
+    await page.getByRole('textbox', { name: 'What you have to spend' }).fill('1');
+    await expect(page.getByText(/^you finish .*\d% of the time\.$/)).toBeVisible();
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('an answer is marked once the choices change, and Update replaces it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('group', { name: 'Crafts to try' }).getByRole('button', { name: 'Caster' }).click({ timeout: 60_000 });

@@ -72,7 +72,7 @@ function expectNoMarket() {
   for (const gone of [
     'Average cost', 'Play it out', 'What a craft can cost', 'Buy it ready-made',
     'Buy an item that already has some', 'Fixed step lists', 'Step lists, likeliest first',
-    'The plan, as text', 'Search on trade', 'Buy a head start', 'More about this craft', 'Half finish under',
+    'The plan, as text', 'Search on trade', 'Buy a head start', 'More about this craft', 'To finish', 'you finish',
   ]) expect(screen.queryByText(new RegExp(gone, 'i')), gone).toBeNull();
   expect(screen.queryByRole('img', { name: 'Every situation of the plan, as a graph' })).toBeNull();
 }

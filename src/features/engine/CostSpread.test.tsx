@@ -4,8 +4,9 @@ import userEvent from '@testing-library/user-event';
 import type { Engine, EngineMarkovResult } from '../../lib/engine';
 import CostSpread, { spreadOf } from './CostSpread';
 import CraftToSell, { spendLines } from './CraftToSell';
+import { FINISH_SHARE_KEY, setFinishShare, setPurse } from '../../lib/riskChoice';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { setFinishShare('80'); setPurse(undefined); localStorage.clear(); });
 afterEach(cleanup);
 
 /** A settled craft of 499 ex on average; played out, the p-th percentile of rolling it costs 10p ex. */
@@ -71,13 +72,71 @@ describe('what a craft can cost', () => {
     expect(screen.getByText(/crafts played out/)).not.toHaveTextContent('base it starts from');
   });
 
-  it('says the median and the unluckiest 1 in 10 in one sentence, and the rest once opened', () => {
+  const ready = () => screen.getByText(/^of the time, have about/);
+  const odds = () => screen.getByText(/^you finish/);
+  const money = () => screen.getByRole('textbox', { name: 'What you have to spend' });
+
+  it('says what to have ready to finish as often as the player picks, and remembers the pick', async () => {
+    render(<CostSpread markov={{ ...settled, restartCost: 1, replay }} rates={undefined} playOut={undefined} />);
+    // The 80th percentile, 800 ex, and the first base.
+    expect(ready()).toHaveTextContent('of the time, have about 801 ex ready.');
+    await userEvent.click(screen.getByRole('button', { name: '50%' }));
+    expect(ready()).toHaveTextContent('have about 501 ex ready');
+    await userEvent.click(screen.getByRole('button', { name: '90%' }));
+    expect(ready()).toHaveTextContent('have about 901 ex ready');
+    expect(localStorage.getItem(FINISH_SHARE_KEY)).toBe('90');
+  });
+
+  it('says how often a craft finishes with what the player has, in the orb they typed it in', async () => {
+    render(<CostSpread markov={{ ...settled, replay }} rates={{ chaos: 10, divine: 400 }} playOut={undefined} />);
+    expect(odds()).toHaveTextContent('you finish … of the time.');
+    await userEvent.type(money(), '25');
+    expect(odds()).toHaveTextContent('you finish about 2% of the time.');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'What you have to spend: unit' }), 'chaos');
+    expect(odds()).toHaveTextContent('you finish about 25% of the time.');
+    await userEvent.type(money(), 'x');
+    expect(screen.queryByText(/^you finish/)).toBeNull();
+    expect(screen.getByText('not a number')).toBeInTheDocument();
+  });
+
+  it('never says never or always: the crafts played out are a sample', async () => {
+    const from5 = { ...replay, costPercentiles: replay.costPercentiles.map((c) => c + 5) };
+    render(<CostSpread markov={{ ...settled, replay: from5 }} rates={undefined} playOut={undefined} />);
+    await userEvent.type(money(), '1');
+    expect(odds()).toHaveTextContent('you finish less than 1% of the time.');
+    await userEvent.type(money(), '0000');
+    expect(odds()).toHaveTextContent('you finish more than 99% of the time.');
+  });
+
+  it('starts from the Budget, until something is typed over it, and again once the Budget changes', async () => {
+    const at = (budget: number) => <CostSpread markov={{ ...settled, replay }} rates={undefined} playOut={undefined} budget={budget} />;
+    const { rerender } = render(at(500));
+    expect(money()).toHaveValue('500');
+    expect(odds()).toHaveTextContent('about 50%');
+    await userEvent.clear(money());
+    await userEvent.type(money(), '300');
+    expect(odds()).toHaveTextContent('about 30%');
+    rerender(at(700));
+    expect(money()).toHaveValue('700');
+    expect(odds()).toHaveTextContent('about 70%');
+  });
+
+  it('marks figures that rest on a few hundred crafts, and only those', () => {
+    const { rerender } = render(<CostSpread markov={{ ...settled, replay }} rates={undefined} playOut={undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Why this is rough' }));
+    expect(screen.getByRole('note', { name: 'Why this is rough' })).toHaveTextContent('only 300 were played out');
+    rerender(<CostSpread markov={{ ...settled, replay: { ...replay, runs: 500 } }} rates={undefined} playOut={undefined} />);
+    expect(screen.queryByRole('button', { name: 'Why this is rough' })).toBeNull();
+  });
+
+  it('keeps the median and both ends one tap away', () => {
     render(<CostSpread markov={{ ...settled, replay }} rates={undefined} playOut={undefined} budget={500} />);
-    expect(screen.getByText(/^Half finish under/)).toHaveTextContent('Half finish under about 500 ex; 1 in 10 goes over about 900 ex.');
-    expect(screen.queryByText(/Your budget of|luckiest/)).toBeNull();
+    expect(screen.queryByText(/luckiest/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Show the spread' }));
-    expect(screen.getByText(/Your budget of/)).toHaveTextContent('Your budget of 500 ex covers 50% of crafts.');
-    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 100 ex.');
+    expect(screen.getByText(/luckiest/)).toHaveTextContent(
+      'Half the crafts cost less than 500 ex. The luckiest 1 in 10 costs under 100 ex; the unluckiest 1 in 10 more than 900 ex.');
+    // The money box above says the share: once is enough.
+    expect(screen.queryByText(/Your budget of/)).toBeNull();
   });
 
   it('shows one muted line, and no button, while the spread is worked out by itself', () => {

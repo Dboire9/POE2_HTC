@@ -872,9 +872,9 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     expect(again![2]).toEqual(first![2]);
     expect((first![3] as { replay?: unknown }).replay).toBeUndefined();
     expect((again![3] as { replay?: unknown }).replay).toMatchObject({ watch: [], maxMillis: 4_000 });
-    expect(await screen.findByText(/^Half finish under/)).toHaveTextContent('Half finish under about 501 ex; 1 in 10 goes over about 901 ex.');
+    expect(await screen.findByText(/^of the time, have about/)).toHaveTextContent('have about 801 ex ready.');
     await user.click(screen.getByRole('button', { name: 'Show the spread' }));
-    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 101 ex.');
+    expect(screen.getByText(/luckiest/)).toHaveTextContent('The luckiest 1 in 10 costs under 101 ex; the unluckiest 1 in 10 more than 901 ex.');
     expect(screen.queryByRole('button', { name: 'Play it out' })).toBeNull();
   });
 
@@ -891,8 +891,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await user.clear(box);
     await user.type(box, '0,5');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    await user.click(await screen.findByRole('button', { name: 'Show the spread' }));
-    expect(screen.getByText(/Your budget of/)).toHaveTextContent('Your budget of 0.5 ex');
+    expect(await screen.findByRole('textbox', { name: 'What you have to spend' })).toHaveValue('0.5');
   });
 
   it('reads the Budget against the spread, and a price typed for the item against all of it', async () => {
@@ -904,8 +903,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     // 501 ex covers the crafts up to the 50th percentile, the base included.
-    await user.click(await screen.findByRole('button', { name: 'Show the spread' }));
-    expect(screen.getByText(/Your budget of/)).toHaveTextContent('Your budget of 501 ex covers 50% of crafts.');
+    expect(await screen.findByText(/^you finish/)).toHaveTextContent('you finish about 50% of the time.');
     await user.click(screen.getByRole('button', { name: /^Sell it/ }));
 
     await user.type(screen.getByRole('textbox', { name: 'What the finished item sells for' }), '800');
@@ -955,7 +953,7 @@ describe('EngineLab — what a craft can cost, and whether it pays', () => {
     await user.type(await screen.findByRole('textbox', { name: /Trade price for Rare · Normal Prefix,/ }), '12');
     mocks.optimizeItemMarkov.mockReturnValue({ ...withStarts, replay: played.replay });
     await user.click(screen.getByRole('button', { name: 'Play it out' }));
-    expect(await screen.findByText(/^Half finish under/)).toBeInTheDocument();
+    expect(await screen.findByText(/^of the time, have about/)).toBeInTheDocument();
     expect(price()).toHaveValue('12');
   });
 });
@@ -1119,7 +1117,7 @@ describe('EngineLab — the answer against the choices that made it', () => {
     real();
     const user = userEvent.setup();
     await solveOne(user);
-    expect(await screen.findByText(/^Half finish under/)).toBeInTheDocument();
+    expect(await screen.findByText(/^of the time, have about/)).toBeInTheDocument();
     expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(2);
     await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
     expect(ofTheCraft(mocks.optimizeItemMarkov)).toHaveLength(2);

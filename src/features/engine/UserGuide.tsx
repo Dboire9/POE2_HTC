@@ -120,8 +120,8 @@ const Reading: React.FC = () => (
       “odds estimated” or “at most”, says what to be careful about.
     </li>
     <li>
-      The line under it gives the spread: one craft can cost far more than the average.{' '}
-      <UI>Show the spread</UI> draws it.
+      One craft can cost far more than the average. Under it, pick how often you want to finish to see what to have
+      ready, or type what you have to see your odds. <UI>Show the spread</UI> draws it.
     </li>
     <li>
       <UI>The steps</UI>: each orb, how often it does what you use it for, and what it aims for. No orb lets

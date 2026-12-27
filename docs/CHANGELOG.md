@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Choose your risk.** Under the average cost, pick how often you want to finish, 50%, 80% or 90%, and the page says how much to have ready. Or type what you have, in ex, chaos or
   div, and it says how often you finish. On both gear tabs. The median and the unluckiest 1 in 10 moved into *Show the spread*.
+- **A page that takes one craft from start to finish:** [poe2htc.com/how-to-craft](https://poe2htc.com/how-to-craft). What to buy, what to do first, and what to do on a miss.
 - **A page on what the site can do:** [poe2htc.com/what-it-does](https://poe2htc.com/what-it-does). What it does well, how far to trust the numbers, how long crafts take, and what changed since
   older reviews.
 

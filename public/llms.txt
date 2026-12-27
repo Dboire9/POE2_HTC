@@ -4,12 +4,15 @@
 
 It answers:
 
+- I know the item I want: what is the crafting path to it, step by step, what do I need to buy, and what do I do on a miss?
 - What is the cheapest way to craft this item, and what does it cost on average?
 - I already hold an item: what is the best next move, and would a white base be cheaper?
 - Does the craft pay at the price the finished item sells for? How often, and how many should I make?
 - How much should I have ready to finish 50%, 80% or 90% of the time? With 100 ex, how often do I finish?
 - What can I finish with my budget? What does my own method cost against the best plan?
 - What does a Precursor Tablet cost to roll, and is it worth it?
+
+*Craft along* is a crafting assistant to keep open beside the game: it names one move, you pick what happened, it names the next. *Prices*, under each answer, is the shopping list: each orb, omen and Essence with how many the craft uses on average.
 
 The odds come from the game's modifier weights. Weights nobody has published are estimated, and marked on screen.
 
@@ -18,6 +21,7 @@ Most crafts take a few seconds to work out; the biggest can take a minute or mor
 ## Pages
 
 - [What can POE2HTC do?](https://poe2htc.com/what-it-does): what it does well, how far to trust the numbers, how long it takes, and what changed since older reviews
+- [How do I craft this item, step by step?](https://poe2htc.com/how-to-craft): from the finished item to the steps, the materials and what to do on a miss, with a real example
 - [User guide](https://poe2htc.com/guide): every panel and every number
 - [What a craft costs](https://poe2htc.com/crafting-cost)
 - [Desecration and omens](https://poe2htc.com/desecration)

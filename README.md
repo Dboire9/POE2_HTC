@@ -81,6 +81,8 @@ nothing to install. Game version 1.0.1, prices from poe.ninja every hour.
   [changelog](docs/CHANGELOG.md), and every measurement is in the [validation log](docs/validation.md).
 - What it can't do is under [Known Issues](#-known-issues).
 
+Know the item you want? **[How do I craft it, step by step?](https://poe2htc.com/how-to-craft)** goes through a real one: what to buy, what to do first, what to do on a miss.
+
 Read an older review? **[What can POE2HTC do?](https://poe2htc.com/what-it-does)** says how fast it is and what changed since.
 
 **What leaves the page:** anonymous page-view counts, a count of which crafts are looked for (never by whom, with a switch at the

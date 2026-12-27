@@ -24,6 +24,12 @@ export const GUIDE: Page = {
 export const PAGES: readonly Page[] = [
   GUIDE,
   {
+    slug: 'how-to-craft', file: 'pages/how-to-craft.md', link: 'How do I craft this item, step by step?',
+    title: 'How to Craft an Item in PoE2, Step by Step | POE2HTC',
+    description: 'You know the Path of Exile 2 item you want: get the crafting path to it, what to buy, which orb to use first '
+      + 'and what to do on a miss.',
+  },
+  {
     slug: 'crafting-cost', file: 'pages/crafting-cost.md', link: 'How much does it cost to craft an item?',
     title: 'How Much Does It Cost to Craft an Item in PoE2? | POE2HTC',
     description: 'Real average costs for the same Path of Exile 2 boots: what each modifier, each tier and the price of your base add, '

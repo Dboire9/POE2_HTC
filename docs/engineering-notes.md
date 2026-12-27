@@ -2098,11 +2098,13 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   runs, never `disabled`, and `CraftAlong` puts the focus on the move it now shows. Only a real browser shows the
   first one: `e2e/features.spec.ts`, "keyboard only".
 
-- **A held item is compared with a white base by itself** (2026-12-26, `compareWithScratch` in `useItemCraft.ts`): a second quiet solve, after the play-out's, of the same modifiers as the Plan tab would ask for them.
+- **A held item is compared with a white base by itself** (2026-12-26, `compare` in `useStartOver.ts`): a second quiet solve, after the play-out's, of the same modifiers as the Plan tab would ask for them.
   On its own short clock (15 s at most), never counted, replaced by any new solve, silent when it fails. It runs after a slow answer too: those are the items it matters for. It is kept with the very run it was for, so it never stands beside
   another craft's cost. Since 2026-12-27 it is a box above the answer (`KeepOrStart.tsx`), there from the first moment so nothing moves when the second cost lands; a play-out that cut the comparison short asks for it again.
-  "Plan it from white" (`openFromWhite` in `useLabCraft.ts`) opens the craft of the ANSWER, not of the fields, clears the Plan tab's Base cost (typed for another base, it would change the cost the button stood beside) and offers
-  Undo when it replaced a craft. Its solve is not counted as another wish (`ready`). "Cheaper" is said only where the held cost is exact or a floor: one that is "at most" may still end under it.
+  "Plan it from white" (`openFromWhite` in `useLabCraft.ts`) opens the craft of the ANSWER, not of the fields, sets the Plan tab's Base cost to the one typed in the box, blank included (one typed there for another base would change the cost the button stood beside) and offers
+  Undo when it replaced a craft. Its solve is not counted as another wish (`ready`).
+  **What a white base costs is asked in the box** (`useStartOver.ts`): a one-modifier Gloves craft is 81 ex with bases free and 796 ex at 5 ex each, so "99% cheaper" could be wrong for the player reading it. The cost
+  then holds every base, the first included. A price typed waits for whatever solve is running (`solving` in `engineClient.ts`), on any tab: starting one would cancel it without a word. "Cheaper" is said only where the held cost is exact or a floor: one that is "at most" may still end under it.
   **What follows a quiet solve must not run when another solve cut that one short** (`runQuietly`'s `then`): each tab has its own runner, so its run id does not
   move when another tab starts a solve. The follow-up then cancelled the Tablets solve the player had just started, without a word. The browser tests caught it, not the unit tests.
 - **The play-out runs by itself after a quick exact answer** (2026-12-22, `spreadsItself` in `useLabCraft.ts`,

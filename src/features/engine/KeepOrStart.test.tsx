@@ -8,7 +8,7 @@ afterEach(cleanup);
 type Bound = 'exact' | 'upper' | 'lower';
 const show = (keep: [number, Bound], start: Partial<StartOver>) => {
   cleanup();
-  render(<KeepOrStart keep={{ exalts: keep[0], bound: keep[1] }} start={{ working: false, ...start }} unit={pickUnit(keep[0], { chaos: 15, divine: 400 })} />);
+  render(<KeepOrStart keep={{ exalts: keep[0], bound: keep[1] }} start={{ working: false, baseCost: '', setBaseCost: () => undefined, ...start }} unit={pickUnit(keep[0], { chaos: 15, divine: 400 })} />);
 };
 const white = (exalts: number, bound: 'exact' | 'upper' = 'exact') => ({ cost: { exalts, bound } });
 const side = (name: string) => screen.getByRole('group', { name });
@@ -46,6 +46,16 @@ describe('start over or keep going', () => {
     expect(marks()).toEqual([null, 'at least 94% cheaper']);
     show([419, 'upper'], white(7_340));
     expect(marks()).toEqual(['at least 94% cheaper', null]);
+  });
+
+  it('says whether the white bases are counted, and holds the button on what is not a price', () => {
+    show([7_340, 'exact'], white(419));
+    expect(side('Start from white')).toHaveTextContent('base free');
+    show([7_340, 'exact'], { ...white(419), baseCost: '5' });
+    expect(side('Start from white')).toHaveTextContent('incl. bases');
+    show([7_340, 'exact'], { baseCost: 'cheap', onOpen: () => undefined });
+    expect(side('Start from white')).toHaveTextContent('not a price');
+    expect(screen.getByRole('button', { name: 'Plan it from white' })).toBeDisabled();
   });
 
   it('is there before the second cost is, and says when there is none to come', () => {

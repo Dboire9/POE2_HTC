@@ -71,9 +71,14 @@ for (const width of [1280, 320]) {
     await expect(white).toContainText('cheaper', { timeout: 60_000 });
     const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(await sideways()).toBeLessThanOrEqual(0);
+    await page.getByRole('textbox', { name: 'A white base costs' }).fill('5');
+    await expect(white).toContainText('incl. bases');
+    await expect(white).toContainText(/\d/, { timeout: 60_000 });
+    expect(await sideways()).toBeLessThanOrEqual(0);
     await page.getByRole('button', { name: 'Plan it from white' }).click();
     await expect(page.getByRole('button', { name: 'Plan from scratch' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Average cost')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText('+ 5 ex base')).toBeVisible();
     await expect(page.getByText('for your previous choices')).toHaveCount(0);
     expect(await sideways()).toBeLessThanOrEqual(0);
   });

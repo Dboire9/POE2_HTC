@@ -8,9 +8,9 @@ import type { SolveRequest } from '../../lib/solve';
 import { forgetCounting, newVisit } from '../../lib/craftCounts';
 
 // The comparison is a solve nobody asked for: what it asks, when, and what it must never do to the answer.
-const mocks = vi.hoisted(() => ({ solve: vi.fn(), loadEngine: vi.fn() }));
+const mocks = vi.hoisted(() => ({ solve: vi.fn(), loadEngine: vi.fn(), solving: vi.fn() }));
 vi.mock('../../lib/engineClient', async (orig) => ({
-  ...(await orig<typeof import('../../lib/engineClient')>()), solve: mocks.solve, prewarm: () => undefined,
+  ...(await orig<typeof import('../../lib/engineClient')>()), solve: mocks.solve, solving: mocks.solving, prewarm: () => undefined,
 }));
 vi.mock('../../lib/engine', async (orig) => ({ ...(await orig<typeof import('../../lib/engine')>()), loadEngine: mocks.loadEngine }));
 
@@ -41,6 +41,7 @@ beforeEach(() => {
   held = answer(7_340);
   looser = () => Promise.resolve(answer(7_300)); // not clearly cheaper: no offer
   scratch = () => Promise.resolve(answer(419));
+  mocks.solving.mockReturnValue(false);
   mocks.loadEngine.mockResolvedValue(engine);
   mocks.solve.mockImplementation((req: SolveRequest) => {
     asked.push(req);
@@ -132,6 +133,66 @@ describe('a held item, compared with the same modifiers from scratch', () => {
   });
 });
 
+describe('what a white base costs', () => {
+  const field = () => screen.getByRole('textbox', { name: /^A white base costs/ });
+  const labs = () => asked.filter((r) => r.kind === 'lab');
+  beforeEach(() => {
+    // 419 ex of orbs with bases free; five bases more at a price, and the first one on top.
+    scratch = () => {
+      const { baseCost = 0 } = asked.at(-1) as Extract<SolveRequest, { kind: 'lab' }>;
+      return Promise.resolve(answer(419 + 5 * baseCost, { restartCost: baseCost }));
+    };
+  });
+
+  it('is counted in the cost beside it, the first base included, and only the last price typed is worked out', async () => {
+    const user = await solveHeld();
+    await fromWhite('419 ex');
+    await user.type(field(), '100');
+    expect(whiteSide()).toHaveTextContent('working it out…');
+    expect(whiteSide()).not.toHaveTextContent('419');
+    await fromWhite('1,019 ex');
+    expect(labs().map((r) => (r as { baseCost?: number }).baseCost)).toEqual([undefined, 100]);
+    expect(notes).toHaveLength(1); // still the one craft
+    await user.clear(field());
+    await fromWhite('419 ex');
+  });
+
+  it('waits for a solve that is running, which it would cancel', async () => {
+    const user = await solveHeld();
+    await fromWhite('419 ex');
+    mocks.solving.mockReturnValue(true);
+    await user.type(field(), '100');
+    await new Promise((done) => setTimeout(done, 1_200));
+    expect(labs()).toHaveLength(1);
+    expect(whiteSide()).toHaveTextContent('working it out…');
+    mocks.solving.mockReturnValue(false);
+    await fromWhite('1,019 ex');
+  });
+
+  it('works out nothing on what is not a price', async () => {
+    const user = await solveHeld();
+    await fromWhite('419 ex');
+    await user.type(field(), '100');
+    await fromWhite('1,019 ex');
+    await user.type(field(), 'x');
+    await new Promise((done) => setTimeout(done, 800));
+    expect(whiteSide()).toHaveTextContent('not a price');
+    expect(labs()).toHaveLength(2);
+  });
+
+  it('stays for the next answer on that base', async () => {
+    const user = await solveHeld();
+    await fromWhite('419 ex');
+    await user.type(field(), '100');
+    await fromWhite('1,019 ex');
+    held = answer(300);
+    await find(user);
+    await waitFor(() => { expect(labs()).toHaveLength(3); });
+    expect((labs()[2] as { baseCost?: number }).baseCost).toBe(100);
+    await fromWhite('1,019 ex');
+  });
+});
+
 describe('"Plan it from white"', () => {
   /** The whole lab: the button fills the other tab. */
   const solveInLab = async (tick = false) => {
@@ -171,6 +232,18 @@ describe('"Plan it from white"', () => {
     expect(scrolled).toHaveBeenCalledWith(0, 0);
     // The player asked for it once, on the other tab.
     expect(notes.filter((n) => (n as { ready?: boolean }).ready !== true)).toHaveLength(1);
+  });
+
+  it('takes the price of a white base with it', async () => {
+    const user = await solveInLab();
+    await user.type(screen.getByRole('textbox', { name: /^A white base costs/ }), '7');
+    await waitFor(() => { expect((asked.at(-1) as { baseCost?: number }).baseCost).toBe(7); });
+    const before = asked.length;
+    await press(user);
+    expect((asked[before] as { baseCost?: number }).baseCost).toBe(7);
+    expect(getWorkspace().lab.baseCost).toBe('7');
+    await waitFor(() => { expect(screen.getByText('Average cost').nextElementSibling).toHaveTextContent('419 ex'); });
+    expect(screen.queryByText('for your previous choices')).toBeNull();
   });
 
   it('opens the craft of the answer it stands beside, not of fields changed since', async () => {

@@ -5,7 +5,9 @@ import { InfoTip } from '../../components/ui/info-tip';
 import { TONE_PANEL, TONE_TEXT } from '../../components/ui/tones';
 import { boundedIn, exactExalts, type CostUnit } from '../../lib/currency';
 import { percentCheaper } from '../../lib/saving';
+import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import { cn } from '../../lib/utils';
+import { PriceField } from './PriceField';
 
 type Bound = 'exact' | 'upper' | 'lower';
 
@@ -14,6 +16,9 @@ export interface StartOver {
   readonly cost?: { readonly exalts: number; readonly bound: 'exact' | 'upper' } | undefined;
   /** The cost is still being worked out; without this and without a cost, it could not be. */
   readonly working: boolean;
+  /** What a white base costs, as typed; blank is free. */
+  readonly baseCost: string;
+  readonly setBaseCost: (text: string) => void;
   readonly onOpen?: (() => void) | undefined;
 }
 
@@ -48,6 +53,8 @@ const KeepOrStart: React.FC<{
 }> = ({ keep, start, unit }) => {
   const kept = { cost: keep.exalts, bound: keep.bound };
   const white = start.cost && { cost: start.cost.exalts, bound: start.cost.bound };
+  const unread = unreadPrice(start.baseCost);
+  const base = parsePrice(start.baseCost) ?? 0;
   const figure = 'text-lg font-bold leading-7 tabular-nums sm:text-xl sm:leading-7';
   return (
     <section aria-label="Start over or keep going?" className="space-y-2">
@@ -67,22 +74,30 @@ const KeepOrStart: React.FC<{
         </Side>
         <Side
           name="Start from white" saving={white ? percentCheaper(kept, white) : null}
-          note={(start.cost || start.working) && (
-            <Chip text="base free" tip="About the white base" tone="info">
-              The white base is counted as free. Set Base cost on Plan from scratch if it is not.
+          note={(start.cost || start.working) && !unread && (
+            <Chip text={base > 0 ? 'incl. bases' : 'base free'} tip="About the white base" tone="info">
+              {base > 0
+                ? 'Every white base the plan uses, the first one included.'
+                : 'White bases are counted as free. Type what one costs below: a plan can use many.'}
             </Chip>
           )}
         >
           {start.cost ? (
             <p className={figure} title={exactExalts(start.cost.exalts)}>{boundedIn(start.cost.bound, unit, start.cost.exalts)}</p>
           ) : (
-            <p className="text-sm leading-7 text-muted-foreground">{start.working ? 'working it out…' : 'not worked out'}</p>
+            <p className="text-sm leading-7 text-muted-foreground">{unread ? 'not a price' : start.working ? 'working it out…' : 'not worked out'}</p>
           )}
         </Side>
       </div>
-      {start.onOpen && (
-        <Button variant="outline" className="min-h-10 w-full sm:w-auto" onClick={start.onOpen}>Plan it from white</Button>
-      )}
+      <div className="flex flex-wrap items-end gap-3">
+        <PriceField
+          id="start-over-base" label="A white base costs" value={start.baseCost} placeholder="free" onChange={start.setBaseCost}
+          tip="Each time the plan from white starts over, it uses another base. The cost beside it is worked out again when you type."
+        />
+        {start.onOpen && (
+          <Button variant="outline" className="h-10 w-full sm:h-9 sm:w-auto" disabled={unread} onClick={start.onOpen}>Plan it from white</Button>
+        )}
+      </div>
     </section>
   );
 };

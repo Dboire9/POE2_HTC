@@ -50,6 +50,8 @@ export interface WhiteCraft {
   readonly rareOnly: boolean;
   /** "Other modifiers are fine" is what freed them. */
   readonly othersOk: boolean;
+  /** What a white base costs, as typed; blank is free. */
+  readonly baseCost: string;
 }
 
 /**
@@ -558,22 +560,23 @@ export function useLabCraft(engine: Engine | null) {
 
   /**
    * Plan from a white base what the player asked of an item they hold ("Plan it from white" on the Item tab), and go there.
-   * Base cost is cleared: it was typed for another base, and with it the answer would not be the cost the button stood beside.
+   * Base cost becomes the one typed there, blank included: with this tab's own, typed for another base, the answer would not
+   * be the cost the button stood beside.
    * What the tab held is not lost in silence: it can be put back.
    */
   const openFromWhite = (c: WhiteCraft) => {
     const before = getWorkspace().lab;
     const basisBefore = basis;
     const same = JSON.stringify([before.baseId, before.level, before.targets, before.runes, before.baseCost])
-      === JSON.stringify([c.baseId, c.level, c.targets, c.runes, '']);
-    craftFromScratch(c, { spare: c.othersOk ? NO_SPARE : c.spare, rareOnly: c.rareOnly, othersOk: c.othersOk, baseCost: '' });
+      === JSON.stringify([c.baseId, c.level, c.targets, c.runes, c.baseCost]);
+    craftFromScratch(c, { spare: c.othersOk ? NO_SPARE : c.spare, rareOnly: c.rareOnly, othersOk: c.othersOk, baseCost: c.baseCost });
     setAddingTo(null);
     setResult(null);
     setMarkov(null);
     setAlts(null);
     setBasis(TRADE);
     if (engine) {
-      run(jobFor({ ...c, fractured: new Set(), pinned: new Set() }, effort, TRADE, ''), false, true);
+      run(jobFor({ ...c, fractured: new Set(), pinned: new Set() }, effort, TRADE, c.baseCost), false, true);
     }
     if ((before.targets.length > 0 || before.baseCost !== '') && !same) {
       toast.message('This replaced the craft you had here', {

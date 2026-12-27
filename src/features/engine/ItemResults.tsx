@@ -22,7 +22,7 @@ import type { WhiteCraft } from './useLabCraft';
 /** The Item tab's answers: the average cost of finishing your item and the step lists, as tabs. */
 const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) => void) | undefined }> = ({ it, onStartOver }) => {
   const {
-    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount, scratch, scratchWorking, white, looser,
+    engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount, startOver, white, looser,
   } = it;
   const effort = useEffort();
   /**
@@ -129,7 +129,10 @@ const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) 
           top={unit && markov.expectedCost > 0 && (
             <KeepOrStart
               keep={{ exalts: markov.expectedCost, bound: markov.bound }} unit={unit}
-              start={{ cost: scratch, working: scratchWorking, onOpen: onStartOver && white ? () => onStartOver(white) : undefined }}
+              start={{
+                cost: startOver.cost, working: startOver.working, baseCost: startOver.baseCost, setBaseCost: startOver.setBaseCost,
+                onOpen: onStartOver && white ? () => onStartOver(white) : undefined,
+              }}
             />
           )}
           aboveFolds={behind && <ItemWorth markov={markov} rates={rates} />}

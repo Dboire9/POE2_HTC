@@ -194,6 +194,9 @@ export function prewarm(): void {
 /** Did the browser refuse to start the worker? Known right after `prewarm()`; the screen says so up front. */
 export const workerBlocked = (): WorkerBlocked | null => blocked;
 
+/** Is a solve running, on any tab? Starting another would cancel it. */
+export const solving = (): boolean => inFlight !== null;
+
 /** Kill the current worker and stand up a replacement, so the next solve starts warm. */
 function replaceWorker(): void {
   worker?.terminate();

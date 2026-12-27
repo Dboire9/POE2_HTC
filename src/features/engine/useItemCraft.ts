@@ -21,10 +21,8 @@ import type { SolveRequest } from '../../lib/solve';
 import { craftSig } from '../../lib/craftAlong';
 import { countUse } from '../../lib/craftCounts';
 import { spreadsItself, type WhiteCraft } from './useLabCraft';
+import { useStartOver } from './useStartOver';
 import { clearlyCheaper, type LooserCost } from '../../lib/saving';
-
-/** What the same modifiers cost from a white base: exact, or at most this. */
-export interface FromScratch { readonly exalts: number; readonly bound: 'exact' | 'upper' }
 
 /** Rarity → per-side slot cap (magic = 1 prefix + 1 suffix, rare = 3 + 3). */
 export const CAP: Record<'magic' | 'rare', number> = { magic: 1, rare: 3 };
@@ -36,10 +34,13 @@ export const CAP: Record<'magic' | 'rare', number> = { magic: 1, rare: 3 };
  */
 interface ItemRun {
   readonly req: SolveRequest;
-  /** The same modifiers from a white base (`compareWithScratch`). */
-  readonly scratchReq: SolveRequest;
+  /**
+   * The same modifiers from a white base (`useStartOver`): on a held item full of unwanted modifiers that is often the
+   * cheaper craft, and nothing said so (22 of the 38 held crafts of 2026-12-26, six of them by 20 times or more).
+   */
+  readonly scratchReq: Extract<SolveRequest, { kind: 'lab' }>;
   /** That craft as the Plan tab's fields hold it, to open it there. */
-  readonly white: WhiteCraft;
+  readonly white: Omit<WhiteCraft, 'baseCost'>;
   /** The same item and target with every unnamed place free: what "Other modifiers are fine" would cost. */
   readonly looserReq?: SolveRequest;
   /** The free slots it ran with — the policy graph's "Junk to clear" is a claim about that solve. */
@@ -91,15 +92,15 @@ export function useItemCraft() {
   const alongSig = solved ? craftSig('item', solved.req) : null;
   const [plan, setPlan] = useState<EngineResult | null>(null);
   const [markov, setMarkov] = useState<EngineMarkovResult | null>(null);
-  // What the same modifiers cost from a white base, worked out after the answer, and the solve it stands beside.
-  const [scratch, setScratch] = useState<{ readonly job: ItemRun; readonly cost: FromScratch } | null>(null);
   // What this item costs to finish when other modifiers may stay, and the solve it stands beside.
   const [looser, setLooser] = useState<{ readonly job: ItemRun; readonly cost: LooserCost } | null>(null);
-  const [comparing, setComparing] = useState(false);
   const [planErr, setPlanErr] = useState<string | null>(null);
   // Set when a solve failed because the site was redeployed under this tab — see AppUpdatedNotice.
   const [stale, setStale] = useState(false);
   const runner = useSolveRunner();
+  // What the same modifiers cost from a white base, worked out after the answer.
+  const startOver = useStartOver(runner, solved);
+  const { comparing, setComparing } = startOver;
   // How long the last solve took. The progress bar carries a live timer, but it unmounts on completion,
   // so the one moment you want the number — after it finishes — was the one moment it wasn't there.
   const [tookMs, setTookMs] = useState<number | null>(null);
@@ -431,28 +432,17 @@ export function useItemCraft() {
   // here would lock the page for its whole duration. The old `setTimeout(…, 0)` tried to let a spinner
   // paint first, but that is a race against the frame deadline and lost about half the time.
   /**
-   * The same modifiers from a white base, in the background: on a held item full of unwanted modifiers that is often the
-   * cheaper craft, and nothing said so (22 of the 38 held crafts of 2026-12-26, six of them by 20 times or more).
-   */
-  const compareWithScratch = (job: ItemRun) => {
-    setComparing(true);
-    runner.runQuietly(job.scratchReq, (res) => {
-      if (res.kind !== 'lab' || !res.markov.applicable || !res.markov.feasible || res.markov.bound === 'lower') return;
-      setScratch({ job, cost: { exalts: res.markov.expectedCost, bound: res.markov.bound } });
-    }, () => setComparing(false));
-  };
-  /**
    * This item with every unnamed place free, in the background, then the from-scratch comparison. Players name the one or two
    * modifiers they want to ADD, and unticked the plan pays to strip the rest: 13 of the 22 such crafts of 2026-12-26 cost
    * over 1,000 ex, and nothing said why.
    */
   const compare = (job: ItemRun) => {
-    if (job.looserReq === undefined) { compareWithScratch(job); return; }
+    if (job.looserReq === undefined) { startOver.compare(job); return; }
     setComparing(true);
     runner.runQuietly(job.looserReq, (res) => {
       if (res.kind !== 'item' || !res.markov?.applicable || !res.markov.feasible || res.markov.bound === 'lower') return;
       setLooser({ job, cost: { exalts: res.markov.expectedCost, bound: res.markov.bound } });
-    }, () => { setComparing(false); compareWithScratch(job); });
+    }, () => { setComparing(false); startOver.compare(job); });
   };
   const run = (job: ItemRun, playOut = false) => {
     setPlanErr(null); setStale(false); setTookMs(null); setComparing(false);
@@ -468,6 +458,7 @@ export function useItemCraft() {
           setMarkov(res.markov);
           answer = res.markov;
           setSolved(job);
+          startOver.answered(job);
         },
         onError: (e, appUpdated) => {
           setPlan(null); setMarkov(null);
@@ -480,7 +471,7 @@ export function useItemCraft() {
           // The spread by itself, in the background — see `useLabCraft`, which does the same.
           if (answer === null || !answer.applicable || !answer.feasible) return;
           // Played out at a press, which may have cut the comparison short: it is asked for again.
-          if (playOut) { if (answer.expectedCost > 0 && scratch?.job !== job) compareWithScratch(job); return; }
+          if (playOut) { if (answer.expectedCost > 0) startOver.compare(job); return; }
           const andCompare = () => { if (answer!.expectedCost > 0) compare(job); };
           if (!spreadsItself(answer, ms)) { andCompare(); return; }
           runner.runQuietly({ ...job.req, playOut: true }, (res) => {
@@ -512,7 +503,7 @@ export function useItemCraft() {
     ...(anotherCost !== undefined ? { another: anotherCost } : {}),
   });
   /** The same modifiers from a white base, as the Plan tab would ask for them, on a clock short enough for a solve nobody waits for. */
-  const scratchRequest = (free: Spare): SolveRequest => ({
+  const scratchRequest = (free: Spare): ItemRun['scratchReq'] => ({
     kind: 'lab', from: { baseId, level }, targets: target, ...ownPrices, effort: backgroundLimits(effort),
     ...(runes.length > 0 ? { runes } : {}),
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
@@ -569,11 +560,9 @@ export function useItemCraft() {
     plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, outdated, spreading: runner.quiet && !comparing,
-    scratch: scratch !== null && scratch.job === solved ? scratch.cost : undefined,
-    /** The from-scratch cost may still be on its way: a solve is running, asked for or in the background. */
-    scratchWorking: runner.computing || runner.quiet,
+    startOver,
     /** The craft on screen from a white base instead, for the Plan tab to open. */
-    white: solved?.white,
+    white: solved ? { ...solved.white, baseCost: startOver.baseCost } : undefined,
     looser: looser !== null && looser.job === solved && markov !== null && clearlyCheaper(looser.cost.exalts, markov.expectedCost)
       ? { ...looser.cost, onPick: solveLooser, busy: runner.computing || blockedBy !== null } : undefined,
   };

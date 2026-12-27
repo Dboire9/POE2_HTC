@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A page on which crafting tool to use:** [poe2htc.com/crafting-tools](https://poe2htc.com/crafting-tools). The tools by the question they answer, ours and others, where another one is the better
+  choice, how long our crafts take, and what changed since older reviews.
+
+### Changed
+
+- **The project page and the site's own description are up to date.** They left out *Sell it*, *Craft along*, Tablets and Forgemarks, still said big crafts take "several minutes", and claimed no other
+  tool works out the cost of playing well, which is no longer true. They now also say what the site does not do.
+
 ### Fixed
 
 - **Some plans that use the Omen of Whittling and a bone were shown too cheap.** The omen takes the modifier with the lowest level, and the plan took the level of what a bone left as known. It now

@@ -7,8 +7,8 @@ If you want the maths rather than the buttons, read [ALGORITHM.md](ALGORITHM.md)
 that one are meant to agree; if they ever don't, ALGORITHM.md is the one that's right.
 
 Short pages on one subject: [what a craft costs](https://poe2htc.com/crafting-cost),
-[Desecration and omens](https://poe2htc.com/desecration), [Forgemarks](https://poe2htc.com/forgemarks) and
-[a first weapon without trading](https://poe2htc.com/first-weapon).
+[Desecration and omens](https://poe2htc.com/desecration), [Forgemarks](https://poe2htc.com/forgemarks),
+[a first weapon without trading](https://poe2htc.com/first-weapon) and [which crafting tool to use](https://poe2htc.com/crafting-tools).
 
 ## Table of Contents
 

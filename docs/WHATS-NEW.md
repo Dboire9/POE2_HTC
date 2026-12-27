@@ -108,7 +108,7 @@ there. Then ask one of two questions:
 
 ### The average cost, and the plan behind it
 
-This is the part no other PoE2 tool does, and it is the honest number.
+This is the number to budget with.
 
 A fixed list commits to an order in advance and, when a step misses, has nothing to say. Real crafting isn't
 like that: you look at what landed and decide what to do next. So the app works out, for every item you could
@@ -198,9 +198,15 @@ Stated plainly, because a tool that hides its limits wastes your money:
 - **Charms and jewels aren't supported.** Both are built differently from ordinary gear in the game's
   own data, so neither fits the three-prefix/three-suffix rare this plans for.
 - **Recombinators aren't modelled.** They're a different mechanic, not a missing orb.
-- **Some odds are estimates, and the app marks them on screen.** How often a Desecration without a boss omen
-  produces a carved modifier isn't published anywhere: it was measured from 40 bone offerings on a single base.
-  And some 1.0.0 modifier weights aren't published yet, so they are inferred. If you use bones, [we'd like your counts](https://github.com/Dboire9/POE2_HTC/issues).
+- **It doesn't find you something to craft.** You choose the item. It opens trade searches, but never reads the listings.
+- **On gear, only the finished item has a sale price.** A miss you could sell counts for nothing; only the Tablets tab counts those.
+- **Cheap crafts on an item you hold can cost up to about 4% more than shown.** The cause is known, and written in the
+  [backlog](https://github.com/Dboire9/POE2_HTC/blob/main/TODO.md).
+- **Some odds are estimates, and the app marks them on screen.** What a bone offers isn't published: it follows a count of
+  200 bones on one bow. And some modifier weights aren't published yet, so they are inferred. If you use bones,
+  [we'd like your counts](https://github.com/Dboire9/POE2_HTC/issues).
+
+Another tool may suit your question better: [which crafting tool to use](https://poe2htc.com/crafting-tools).
 
 The full inventory of what the app claims and what enforces each claim is in
 [copy-audit.md](copy-audit.md).

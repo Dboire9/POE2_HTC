@@ -19,10 +19,10 @@
 
 </div>
 
-A web app that works out **how to craft the item you want in Path of Exile 2**, and what it will cost.
-It runs the probability math exactly — no simulation, no sampling — over the game’s real modifier pools (game version 1.0.1),
-prices every route from an hourly poe.ninja sheet, and shows you the trade-off between the cheapest way
-and the surest way. The crafting runs entirely in your browser, and there is nothing to install.
+A free web app that works out **the cheapest way to craft the item you want in Path of Exile 2**: which orb to
+use next, what to do when it misses, what the craft costs on average, and whether it pays at the price the item sells for.
+You can start from a white base or from an item you already hold. It runs in your browser, with no account and
+nothing to install. Game version 1.0.1, prices from poe.ninja every hour.
 
 **Try it now at [poe2htc.com](https://poe2htc.com)** · **Join us on [Discord](https://discord.gg/RvxCWyFF3D)**
 
@@ -47,35 +47,45 @@ and the surest way. The crafting runs entirely in your browser, and there is not
 
 ## ✨ Features
 
-- 🧠 **Average cost, played optimally** — the headline feature, and the one thing no other
-  PoE2 crafting tool does. Most calculators price a *fixed* recipe: do these five steps, and if step
-  three misses, start over. Real crafting isn't like that — after a bad roll you look at what you're
-  holding and pick the best move from *there*. The engine solves that as a Markov decision process, so
-  the cost it quotes is the cost of playing well, recovering in place, not of restarting.
-- 🎯 **Optimal crafting paths** — the currency sequence to reach the mods and tiers you asked for, with
-  exact per-step odds, cross-checked against Craft of Exile and a Monte-Carlo simulator
-- 💰 **Cost ↔ success trade-off** — a Pareto frontier of plans, cheapest through surest, each priced in
-  Exalted-Orb equivalents from [poe.ninja](https://poe.ninja)
-- 🛒 **Buy a head start** — every craft from scratch also lists the items already
-  carrying some of your targets, what finishing from each one costs, and what it is worth paying for.
-  Type the trade prices you find and it tags the best buy, and draws the steps from any of them.
-- 🎒 **"I already have this item"** — enter what's actually on your item, mid-craft, and get the best
-  move from where you are, not from a white base
-- 🦴 **The currency that matters** — Basic, Greater and Perfect orbs, Essences and Perfect Essences,
-  Desecration with every bone (Ancient included) and the Omen of Abyssal Echoes, omens, fractured mods
-- 💸 **Budget mode** — say what you can spend and get the *closest item that money can actually finish*,
-  with the probability of finishing it inside the budget
-- 🚫 **Currency exclusions** — don't own Perfect Exalts, or refuse to use Omens? Tick them off and the
-  planner routes around them
-- 🔗 **Share a craft** — *Copy link* reproduces the exact base, mods, tiers and budget in anyone's
-  browser, and your own workspace is kept between visits
-- ⏱️ **Search effort** — Quick, Standard or Exhaustive. When a big craft doesn't settle, the app says so
-  and offers to compute it again one level up, in one click
-- ⚡ **Runs in your browser** — every solve runs client-side, in a Web Worker. What leaves the page:
-  anonymous page-view counts, a count of which crafts are looked for (never by whom, with a switch at the
-  bottom of the page), an error report if the app breaks (with a replay of that session, so the
-  bug can be reproduced), and a rating if you choose to send one
-- 💛 **Rate the app** — stars and a few words, straight to the maintainer, with no email and no account
+**The questions it answers**
+
+- 🧠 **What is the cheapest way to craft this, and what does it cost?** After a bad roll you don't always start over: you look
+  at what you hold and pick the best move from there. The app works out that move for every item you could end up with
+  (a Markov decision process), so the average cost includes the bad rolls and how you recover from them.
+- 🎒 **I already have an item. What now?** Paste it from the game: the plan goes on from there, and says when a white base
+  would be cheaper.
+- 💸 **Does it pay?** *Sell it*: type what the finished item sells for. You get the profit or loss per item, how often one
+  craft pays for itself, how many to make to come out ahead 9 times in 10, and what to keep in reserve.
+- 🎲 **What if I am unlucky?** The plan is played out thousands of times: half of the crafts finish under one figure, 1 in 10 goes over another.
+- 🛒 **Should I buy a head start?** What finishing costs from an item that already has some of your modifiers, and what
+  that item is worth paying for. Trade searches open in one click.
+- 💰 **What can I finish with my budget?** The closest items that money can finish, each with the chance of finishing inside it.
+- 📋 **Is my own method any good?** *Check my method*: write it as rules and see what it costs against the best plan, and where.
+
+**What it covers**
+
+- 🦴 **Every equipment slot, and the season's currency:** Basic, Greater and Perfect orbs, Essences, Alloys, Desecration with
+  every bone, Forgemarks, Fracturing Orbs, catalysts and omens, the Omen of Whittling included
+- 🧱 **All eight Precursor Tablets:** what one costs to roll, whether it is worth it, and what the ones you miss sell for
+- 👣 **Craft along:** say what the orb did, and it shows the next move
+- 🚫 **Currency you don't have:** tick it off and the plan goes around it
+- 🏷️ **Your own prices:** type over any price and the plan is worked out again
+- 🔗 **Share a craft** with a link that opens the same base, modifiers and tiers
+
+**How far to trust it**
+
+- The odds are calculated from the game's modifier weights. Where a weight is not published it is estimated, and **marked on screen**.
+- A cost it could not finish working out says **"at most"** or **"at least"**.
+- Every night, 300 random crafts are planned, played out and compared with the cost shown. Mistakes found that way are in the
+  [changelog](docs/CHANGELOG.md), and every measurement is in the [validation log](docs/validation.md).
+- What it can't do is under [Known Issues](#-known-issues).
+
+Not sure it is the right tool for your question? **[Which PoE2 crafting tool should you use?](https://poe2htc.com/crafting-tools)**
+compares it with the others, including where they are the better choice.
+
+**What leaves the page:** anonymous page-view counts, a count of which crafts are looked for (never by whom, with a switch at the
+bottom of the page), an error report if the app breaks (with a replay of that session, so the bug can be reproduced), and a
+rating if you choose to send one.
 
 ## 🚀 Quick Start
 
@@ -138,7 +148,8 @@ and when it's to stop.
 
 The engine accounts for item rarity transitions, modifier weights, currency behaviours and strengths
 (Basic / Greater / Perfect), omens, family conflicts, item-level gates, fractured mods and slot limits.
-Monte-Carlo simulation is used only to *validate* the analytic math, never to produce the numbers you see.
+The average cost and the odds never come from simulation. Playing the plan out thousands of times is used to show how far
+bad luck can push the cost, and to check the maths.
 
 ### Two solvers, two questions
 
@@ -244,22 +255,23 @@ Everything in `docs/`, so nothing is only findable by knowing it exists.
 
 ## 🐛 Known Issues
 
-These are the real limits, named rather than hinted at. None of them make a shown number wrong — where
-the engine is uncertain, it says so on screen.
+These are the real limits, named rather than hinted at.
 
-- **The desecrated spawn weight is measured, not published.** poe2db reports a weight of 1 for every
-  desecrated mod, which cannot be right. The shipped value (2500) comes from 40 bone offerings on one
-  base — good enough to trust, not good enough to be sure it doesn't vary by item category. A plan that
-  uses a Desecration **without** a boss omen says so in the app and marks those odds as an estimate;
-  every other probability is exact.
-- **The step planner has no concept of filler.** Every step it emits names a target mod, so it cannot
-  express "roll junk, annul it off, then Desecrate" — a route that works in game. The policy solver
-  *can* find those, which is one reason the two models' numbers differ.
 - **Charms and Jewels are not supported.** Both are classed differently from ordinary gear (charms are
   flasks in the game data, jewels have their own affix model), so neither fits the 3-prefix/3-suffix
-  rare that this optimizer plans for. Every equipment slot IS supported.
-- **Big crafts need patience.** A six-mod target at top tiers can take the Exhaustive search effort and
-  several minutes to settle; until it does, the app shows a bound rather than a guess.
+  rare that this optimizer plans for. Every equipment slot is supported. Recombinators, Bloodvials and Fluxes are not modelled.
+- **It does not find you something to craft.** You choose the item. It opens trade searches but never reads the listings,
+  and on gear a miss you could sell counts for nothing (the Tablets tab does count those).
+- **Cheap crafts on an item you hold can cost up to about 4% more than shown.** The plan averages over the item's own unwanted
+  modifiers instead of using the ones it has. The cause and a way to fix it are in [TODO.md](TODO.md), item 51.
+- **Some odds are estimates.** poe2db has not published every weight, and what a bone offers follows a count of 200 bones on
+  one bow. The app marks both.
+- **The fixed step lists have no concept of filler.** Every step they hold names a modifier you want, so they cannot
+  express "roll something unwanted, annul it off, then Desecrate", which works in game. The average cost can play that,
+  which is one reason the two differ.
+- **The biggest crafts take longer.** Of 126 crafts players looked for, timed from a white base on a laptop on 2026-12-27, half
+  took under 2 seconds and 9 in 10 under 25; one stopped after 85 seconds with no cost. 14 were too big to also try the Omen of
+  Whittling, which the page says. The longest search setting can take over ten minutes.
 
 `docs/copy-audit.md` is the full inventory of what the app claims and what actually enforces it.
 See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported bugs.
@@ -276,8 +288,8 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
 - [x] **Budget mode** — the best item a given number of exalts can actually finish, with the
       probability of finishing it in budget
 - [x] **Orb strengths** — Basic, Greater and Perfect are searched for every add currency, on both the
-      step planner and the policy solver (Chaos strengths are searched by the step planner; the policy
-      solver models Chaos at basic strength, which was measured in 2026-09 to change no answer)
+      step planner and the policy solver (the policy solver
+      plays a Greater or Perfect Chaos only with the Omen of Whittling)
 - [x] **Currency exclusions** — plan around the currency and omens you don't have
 - [x] **Belts** — every equipment slot is now supported
 - [x] **Omen of Whittling** — the Chaos Orb that removes your lowest-level modifier
@@ -292,12 +304,16 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
 - [x] **Buy a head start** — which item to buy as a head start, with typed trade prices
       and the route from it
 - [x] **Rate the app** — feedback with no email and no account, protected by an invisible bot check
+- [x] **Sell it, Plan a run and the cost spread** — profit, risk, and how many to craft
+- [x] **Precursor Tablets** — all eight, with what the misses sell for
+- [x] **Craft along and Check my method** — follow the plan move by move, or price your own
+- [x] **Forgemarks, Alloys, Fracturing Orbs and catalysts** in the average cost, and the Omen of Whittling with them
 
 ### Short-Term (Next Release)
-- [ ] A measured desecrated spawn weight, from players' own bone counts rather than one 40-bone sample
+- [ ] The last few percent on cheap crafts from a held item (TODO 51)
+- [ ] More counts of what bones offer: today's come from 200 bones on one bow
 
 ### Long-Term
-- [ ] Integration with trade API for cost optimization
 - [ ] Crafting simulator with step-by-step execution
 
 ## 📄 License
@@ -313,7 +329,7 @@ This project is licensed under the GNU Affero General Public License v3.0 (AGPL-
   and for two [videos](https://www.youtube.com/@XTheFarmerX_POE2) that showed where the odds of Greater and Perfect orbs and
   of rune modifiers were wrong.
 - **Morce Faster** for the tablet rolling data — 19,147 modifiers counted across Ritual, Overseer and
-  Temple tablets. Every odds figure on the Tablets tab rests on it; nothing else publishes tablet weights.
+  Temple tablets. The odds of those three rest on it; the other five are estimated, and marked.
 - [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (MIT) for the trade-site stat ids the
   tablet and gear searches are built from, and the trade site's item categories.
 

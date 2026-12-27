@@ -6729,3 +6729,14 @@ Same dice, shipped sheet, each held item played out on real items before and aft
 The solves took the same time (227 s in all, before and after).
 
 **Not mended by this:** the Dagger of TODO 51, 205.1 ex, plays 3.6% and 3.9% over (± 0.5%), as before. Its cause is another one, written there.
+
+## How long players' crafts take (2026-12-27)
+
+The 126 different gear crafts players had looked for by the morning of 2026-12-27, each solved once from a white base at Standard effort by the code the site runs (`runSolve`, commit `31fac07`),
+under Node on a laptop (Ryzen 5 PRO 8640HS), two at a time.
+
+| Half | 3 in 4 | 9 in 10 | Slowest with an answer | No answer |
+|---|---|---|---|---|
+| 1.2 s | 9.8 s | 23.5 s | 34.6 s | 1, stopped at 85.3 s |
+
+125 got an exact cost. The one without is an Amulet with three "or" choices. 14 were too big to also try the Omen of Whittling, and say so. Not measured: a phone, a browser with the page open, held items.

@@ -194,5 +194,5 @@ Log In, Exile!
 - **Items Supported**: 50+ base types (with the hybrids)
 - **Modifiers Tracked**: 500+ unique modifiers
 - **Method**: exact analytic weight-pool probability + a cost/success Pareto optimizer, Monte-Carlo validated
-- **Compute Time**: milliseconds, entirely client-side (no server)
+- **Compute Time**: a few seconds for most crafts, a minute or more for the biggest, entirely client-side (no server)
 - **Contributors**: Open to all!

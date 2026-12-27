@@ -15,7 +15,7 @@
 | Can I practise without spending anything? | [PoE2 Crafting](https://poe2crafting.com), [Craft of Exile](https://www.craftofexile.com/?game=poe2), [PoE Toolbox](https://poexile.tools) |
 | I don't know which modifiers to aim for, or I play on a console | [Dads of Exile](https://dadsofexile.com/craft): it reads your item, from a photo too, and picks a plan that fits it |
 | Is this Precursor Tablet worth rolling? | [POE2HTC](/), [jjPoE2](https://poe2.junhots.com) |
-| How do I craft a Jewel? | [jjPoE2](https://poe2.junhots.com), [PoE Crafting Solver](https://poecraftingsolver.com). **Not POE2HTC** |
+| How do I craft a Jewel? | [jjPoE2](https://poe2.junhots.com), [PoE Crafting Solver](https://poecraftingsolver.com) |
 
 PoE Crafting Solver is built on POE2HTC's engine, by someone else. It adds Jewels, with odds it calls estimates, and nine languages.
 
@@ -29,15 +29,6 @@ PoE Crafting Solver is built on POE2HTC's engine, by someone else. It adds Jewel
 - **It checks itself.** Every night, 300 random crafts are planned, played out and compared with the cost shown. What was wrong is written in the [changelog](https://github.com/Dboire9/POE2_HTC/blob/main/docs/CHANGELOG.md).
 
 It is free, needs no account, and [the code is public](https://github.com/Dboire9/POE2_HTC). Prices come from poe.ninja every hour, and you can type your own.
-
-## What POE2HTC does not do
-
-- **No Jewels, Charms or recombinators.** Bloodvials and Fluxes are not in the plans either.
-- **It does not find you something to craft.** You choose the item. It opens trade searches for you, but never reads the listings.
-- **On gear, only the finished item has a sale price.** A miss you could sell counts for nothing. Only the Tablets tab counts those sales.
-- **Some odds are estimates.** The weights of some modifiers are not published.
-- **Cheap crafts on an item you hold can cost up to about 4% more than shown.** We know why, and it is on our list.
-- **No import from Path of Building.**
 
 ## How long does it take?
 

@@ -51,7 +51,7 @@ export const PAGES: readonly Page[] = [
     slug: 'crafting-tools', file: 'pages/crafting-tools.md', link: 'Which crafting tool should you use?',
     title: 'Which PoE2 Crafting Tool Should You Use? | POE2HTC',
     description: 'Path of Exile 2 crafting tools by the question they answer: cheapest route, odds, profit, practice, Jewels. '
-      + 'What POE2HTC does well, and what it does not do.',
+      + 'What POE2HTC does well, how fast it is, and what changed.',
   },
 ];
 

@@ -202,8 +202,8 @@ Stated plainly, because a tool that hides its limits wastes your money:
 - **On gear, only the finished item has a sale price.** A miss you could sell counts for nothing; only the Tablets tab counts those.
 - **Cheap crafts on an item you hold can cost up to about 4% more than shown.** The cause is known, and written in the
   [backlog](https://github.com/Dboire9/POE2_HTC/blob/main/TODO.md).
-- **Some odds are estimates, and the app marks them on screen.** What a bone offers isn't published: it follows a count of
-  200 bones on one bow. And some modifier weights aren't published yet, so they are inferred. If you use bones,
+- **Some odds are estimates, and the app marks them on screen.** What a bone offers isn't published: it was counted by
+  Krakenbul, of the Prohibited Library Discord, over 200 bones on a bow. And some modifier weights aren't published yet, so they are inferred. If you use bones,
   [we'd like your counts](https://github.com/Dboire9/POE2_HTC/issues).
 
 Another tool may suit your question better: [which crafting tool to use](https://poe2htc.com/crafting-tools).

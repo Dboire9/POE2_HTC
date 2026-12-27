@@ -264,8 +264,8 @@ These are the real limits, named rather than hinted at.
   and on gear a miss you could sell counts for nothing (the Tablets tab does count those).
 - **Cheap crafts on an item you hold can cost up to about 4% more than shown.** The plan averages over the item's own unwanted
   modifiers instead of using the ones it has. The cause and a way to fix it are in [TODO.md](TODO.md), item 51.
-- **Some odds are estimates.** poe2db has not published every weight, and what a bone offers follows a count of 200 bones on
-  one bow. The app marks both.
+- **Some odds are estimates.** poe2db has not published every weight. What a bone offers isn't published either: it was counted
+  by **Krakenbul**, of the Prohibited Library Discord, over 200 bones on a bow. The app marks both.
 - **The fixed step lists have no concept of filler.** Every step they hold names a modifier you want, so they cannot
   express "roll something unwanted, annul it off, then Desecrate", which works in game. The average cost can play that,
   which is one reason the two differ.
@@ -311,7 +311,7 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
 
 ### Short-Term (Next Release)
 - [ ] The last few percent on cheap crafts from a held item (TODO 51)
-- [ ] More counts of what bones offer: today's come from 200 bones on one bow
+- [ ] More counts of what bones offer, on other items than Krakenbul's bow
 
 ### Long-Term
 - [ ] Crafting simulator with step-by-step execution
@@ -330,6 +330,8 @@ This project is licensed under the GNU Affero General Public License v3.0 (AGPL-
   of rune modifiers were wrong.
 - **Morce Faster** for the tablet rolling data — 19,147 modifiers counted across Ritual, Overseer and
   Temple tablets. The odds of those three rest on it; the other five are estimated, and marked.
+- **Krakenbul**, of the Prohibited Library Discord, for using 200 bones to count what a Desecration offers. The Desecration
+  odds in the app follow that count.
 - [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (MIT) for the trade-site stat ids the
   tablet and gear searches are built from, and the trade site's item categories.
 

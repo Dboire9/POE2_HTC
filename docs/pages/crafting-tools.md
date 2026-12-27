@@ -25,8 +25,11 @@ PoE Crafting Solver is built on POE2HTC's engine, by someone else. It adds Jewel
 - **It starts from your item too.** Paste it from the game and the plan goes on from there.
 - **It shows the risk.** You see what half of the crafts finish under, and what 1 in 10 goes over.
 - **It says if a craft pays.** Type what the finished item sells for: you get the profit or loss, how often one craft pays for itself, and how many to make to come out ahead 9 times in 10.
+- **Its Desecration odds were counted in game.** Krakenbul, of the Prohibited Library Discord, used 200 bones to see what they offer.
 - **It says when it is not sure.** Estimated odds are marked. A cost it could not finish working out says "at most" or "at least".
 - **It checks itself.** Every night, 300 random crafts are planned, played out and compared with the cost shown. What was wrong is written in the [changelog](https://github.com/Dboire9/POE2_HTC/blob/main/docs/CHANGELOG.md).
+
+POE2HTC has been public since October 2025. It is one of the first PoE2 tools that find the steps for you, and the oldest we know of.
 
 It is free, needs no account, and [the code is public](https://github.com/Dboire9/POE2_HTC). Prices come from poe.ninja every hour, and you can type your own.
 
@@ -48,6 +51,7 @@ The site changed a lot in 2026, so an older post may describe a tool that is gon
 
 - **Since September,** everything runs in your browser. The first version ran on a server and gave fixed lists of steps. Now the plan says what to do after a miss.
 - **November and December** added *Craft along*, *Sell it*, Tablets, Forgemarks, Fracturing Orbs, catalysts, hourly prices and the Omen of Whittling in the average cost.
+- **Desecration odds** used to rest on 40 bones. Since December they follow Krakenbul's count of 200.
 - **Big crafts are faster.** Several times faster in November, and the biggest took half the time again in December. Many expensive ones that used to end on "at most" now get an exact cost.
 
 [What's new](https://github.com/Dboire9/POE2_HTC/blob/main/docs/WHATS-NEW.md) has the full list.

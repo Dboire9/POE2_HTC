@@ -122,7 +122,7 @@
   "bound": "exact",
   "expectedCost": 3829.651761221887,
   "routes": true,
-  "answer": "9aedc4e5347348c0bdad7182bf7e0f1087c2dac5506f8873d9796abc9f62a068",
+  "answer": "6b6357deec9438fb0b7945c6fa2b2d0877910caebf5771d2c23042acceed32b1",
   "progress": "d7bb33f2f05166d47eecb798db7e8b621c0b159d6fec893ae810e4e20c88ef22"
  },
  "two mods, value iteration, paid base": {
@@ -138,9 +138,9 @@
   "feasible": true,
   "reason": null,
   "bound": "upper",
-  "expectedCost": 129115.4244184626,
+  "expectedCost": 132052.8883945958,
   "routes": true,
-  "answer": "86763e82f2327dfbf9a6e11defd0688047096ac16de7fb02fb9937122657d8f6",
+  "answer": "69d5f80467ad546bb56b9dc089f4d1146fe4f24a68e96d991f17b7892d9da353",
   "progress": "a18a19dc5ebe89f38476a79edcfedf1e4999231c458239853a57c555a5758c3d"
  },
  "held rare, floor (two sweeps)": {
@@ -149,16 +149,16 @@
   "bound": "lower",
   "expectedCost": 1.2021,
   "routes": false,
-  "answer": "ccc097366502bd7946ae55c3e6081b158fd0d81c977a47de6e3be7d4b9ff5619",
+  "answer": "b18bf830ebc02ad126d225b16302d55f84e695c2faac0c82ecbcee5ece538a85",
   "progress": "876b708075f52eb4c85307e7996981c136cba63416a50be5349d2d9d93a0b98c"
  },
  "held rare, exact": {
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 192817.9065323513,
+  "expectedCost": 195078.53712267932,
   "routes": true,
-  "answer": "30e859326c0b68afb3dc6d3edd998b5bff0d2083d9b956e67d92a4ebde538f9a",
+  "answer": "ae03e48142b6565bdde4ab7f408adaacd11424ffd0e33274ab84f416036b0828",
   "progress": "bc67442eca54346eb50c419dd387f19f5f3e97411b3fe86b3ba7e39695624ed8"
  },
  "caster, seeded from its own plan": {
@@ -167,7 +167,7 @@
   "bound": "exact",
   "expectedCost": 3829.651761221887,
   "routes": true,
-  "answer": "9aedc4e5347348c0bdad7182bf7e0f1087c2dac5506f8873d9796abc9f62a068",
+  "answer": "6b6357deec9438fb0b7945c6fa2b2d0877910caebf5771d2c23042acceed32b1",
   "progress": "5054d8bb0161e1a8adbde8f602fe51aaec3e5c10f610d429de6bfe562003fec8"
  },
  "caster, heuristic seed": {
@@ -176,8 +176,8 @@
   "bound": "exact",
   "expectedCost": 3829.651761221887,
   "routes": false,
-  "answer": "3587075116eee12fe1f506996f4ff0ae5a585c228d649087375d1885df56dc17",
-  "progress": "64361e2c37aa608ca5450b75d809a0d85ba75a88b345af34ea1a6f4a8f97c2f8"
+  "answer": "40f7af22d361a6488c3526fde86b9db657644817542cded48de66d13c7016c49",
+  "progress": "5054d8bb0161e1a8adbde8f602fe51aaec3e5c10f610d429de6bfe562003fec8"
  },
  "two mods, iterative evaluation": {
   "feasible": true,

@@ -30,6 +30,8 @@ export interface Roll {
   readonly carved: 'prefix' | 'suffix' | undefined;
   /** The item is cleaned and rolled again rather than replaced (`JunkRoll.looped`). */
   readonly looped: boolean;
+  /** It is the add of a Chaos Orb (`JunkRoll.refill`). */
+  readonly refill: boolean;
   /** The level floor of the currency. */
   readonly floor: number;
   /** The sides it may land on: they have room, and no omen rules them out. */
@@ -60,7 +62,7 @@ export function createRolls({ data, pools, level, list, sameSide, junkTakesOut, 
   // poolTotalWeight's denominator, so counting it would let an Exalt conjure one.
   const rollable = (t: McTarget): boolean => representative(t).source === 'normal';
 
-  const workOut = ({ taken, junk, carved, looped, floor, open, catalyst }: Roll): Landing[] => {
+  const workOut = ({ taken, junk, carved, looped, refill, floor, open, catalyst }: Roll): Landing[] => {
     const boost = catalyst === undefined ? undefined : boosts.get(catalyst);
     const occ = occupiedFamilies(taken, 0, list);
     // What each free position draws: filling it, landing in its family at any tier, and its siblings (`sib`), which an
@@ -90,7 +92,7 @@ export function createRolls({ data, pools, level, list, sameSide, junkTakesOut, 
     const withoutJunk = (sd: 'prefix' | 'suffix', total: number, other: number): number => {
       if (!junkTakesOut || junk[sd] === 0 || total === 0) return total;
       const loose = Math.max(0, total - positionWeight[sd]);
-      return total - Math.min(loose, junkTakesOut({ side: sd, floor, held: junk[sd], carved: carved === sd, grand: total + other, looped }));
+      return total - Math.min(loose, junkTakesOut({ side: sd, floor, held: junk[sd], carved: carved === sd, grand: total + other, looped, refill }));
     };
     const wholeSuffix = whole('suffix');
     const wholePrefix = whole('prefix');
@@ -126,8 +128,8 @@ export function createRolls({ data, pools, level, list, sameSide, junkTakesOut, 
 
   const known = new Map<string, Map<number, readonly Landing[]>>();
   return (roll) => {
-    const { taken, junk, carved, looped, floor, open, catalyst } = roll;
-    const kind = `${floor}|${catalyst ?? ''}`;
+    const { taken, junk, carved, looped, refill, floor, open, catalyst } = roll;
+    const kind = `${floor}|${catalyst ?? ''}|${refill}`;
     let same = known.get(kind);
     if (same === undefined) known.set(kind, same = new Map<number, readonly Landing[]>());
     // A side holds at most seven mods here, so a count fits three bits. `taken` is multiplied: a shift would overflow.

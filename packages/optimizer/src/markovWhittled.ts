@@ -77,7 +77,7 @@ export function bestCase(p: McProblem, l: BuiltLattice, solved: McSolved, opts: 
     if (out) return out;
     refills.set(name, out = new Map<number, number>());
     const s = decodeState(mid);
-    for (const { as, i, p: q } of l.landingsOf(s, floor)) {
+    for (const { as, i, p: q } of l.landingsOf(s, floor, undefined, s.rarity, undefined, true)) {
       const to = l.idxOfState.get(p.encode(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
         as === 'prefix' ? s.jp + 1 : s.jp, as === 'suffix' ? s.js + 1 : s.js, s.flagged, s.rarity))!;
       out.set(to, (out.get(to) ?? 0) + q);
@@ -271,10 +271,10 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     });
   };
   /** One modifier added, wherever it can land and whatever band it lands in. */
-  const added = (from: Node, floor: number, only: Side | undefined, into: McState['rarity'], catalyst: Extract<McAction, { currency: 'exalt' }>['catalyst'], visit: (y: Node, q: number) => void): boolean => {
+  const added = (from: Node, floor: number, only: Side | undefined, into: McState['rarity'], catalyst: Extract<McAction, { currency: 'exalt' }>['catalyst'], visit: (y: Node, q: number) => void, refill = false): boolean => {
     const boost: Boost | undefined = catalyst === undefined ? undefined : { tag: catalyst, times: p.catalysts!.times };
     let any = false;
-    for (const { as, i, p: q } of l.landingsOf(from.s, floor, only, into, catalyst)) {
+    for (const { as, i, p: q } of l.landingsOf(from.s, floor, only, into, catalyst, refill)) {
       any = true;
       if (as === 'present' && !levels.tracked[i]) { visit(withOne(from, as, i, 0, into), q); continue; }
       const split = as === 'present' ? levels.obstacleShares(i, floor, boost) : as === 'blocked' ? levels.blockedShares(i, floor, boost) : levels.junkShares(as, floor, boost);
@@ -284,7 +284,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   };
   /** A Chaos Orb's add on what a removal left; where nothing can roll, the removal stands alone. */
   const refill = (out: Outcomes, left: Node, q: number, floor: number): void => {
-    if (!added(left, floor, undefined, left.x.rarity, undefined, (y, r) => { to(out, place(y), q * r); })) to(out, place(left), q);
+    if (!added(left, floor, undefined, left.x.rarity, undefined, (y, r) => { to(out, place(y), q * r); }, true)) to(out, place(left), q);
   };
   const fillOf = (left: Node, floor: number): Fill => {
     left.fills ??= [];

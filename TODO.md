@@ -2037,8 +2037,13 @@ the solve, by name.
 Item level 75-81: the desecrated double Projectiles, flat Physical T1, Physical % T2, Critical Hit Chance T1, Critical Damage T1 and the Perfect Essence's Corrupted Blood. 20 s, then "the
 solver stopped before it could put a number on this craft". At Exhaustive it was still going when stopped after 560 s (2026-12-26). The player asked from an item they hold, which answered; what is missing there is only the from-scratch comparison.
 
-## 51. Chaos Orbs beside free places read up to 4% low on a held item — OPEN, found 2026-12-26
+## 51. A cheap craft on a held item reads up to 4% low: its own unwanted modifiers are averaged — OPEN, found 2026-12-26, cause found 2026-12-27
 
-A held Dagger wanting Physical % T8 with every other place free: shown 185.7 ex, played 4.3% dearer (5 standard errors); a Crossbow, 3.5%. Within what the nightly check allows (4.5%), so no
-red night. Neither the Omen of Whittling nor bones: 13 to 27 Chaos Orbs a craft. Likely cause: `loopShare` (`markovJunk.ts`) knows the loop that rolls at one unwanted modifier and removes at two. A Chaos
-on a full item rolls at whatever the removal left, so what stays settles on the product of the families' weights times the weight still OUTSIDE, for any number held, both sides together. Not tried.
+A held Dagger (Elemental Damage with Attacks T5, flat Cold T3, Critical Hit Chance T3, Intelligence T6) wanting Physical % T8 with every other place free: 205.1 ex, played 3.6% and 3.9% dearer (± 0.5%). A Crossbow like it, 3.5%.
+
+**The cause:** the state counts two unwanted prefixes, and the plan averages over which two. But these are the player's own, and known: light families, that take less out of the pool than an average pair does. The first Exalt and
+the bone then look better than they are. Of the 7.5 ex missing, 4.3 is on the one bone played with both still there (visited 0.94 times a craft). Dear crafts leave the start behind after a few moves, so it is lost in them.
+
+**A way to do it:** the start's own unwanted modifiers as states of their own for as long as nothing has been taken off (few: only adds lead from one to the next), with their families taken out exactly.
+
+Two other causes were found and fixed on the way, 2026-12-27: engineering-notes, "Which junk is on the item is a matter of what PUT it there".

@@ -43,6 +43,8 @@ export {
 /** Where one add from a state can land (`createActionSpace`'s `landingsOf`). */
 export type LandingsOf = (
   s: McState, floor: number, constrainTo?: 'prefix' | 'suffix', into?: McRarity, catalyst?: CatalystTag,
+  /** The add of a Chaos Orb, onto what its removal left (`JunkRoll.refill`). */
+  refill?: boolean,
 ) => readonly Landing[];
 
 /** Everything the distribution builders close over — resolved once per solve. */
@@ -201,11 +203,13 @@ export function createActionSpace(params: ActionSpaceParams): {
     into: McRarity = s.rarity,
     /** The catalyst whose tag is made likelier (markovCatalyst.ts). */
     catalyst?: CatalystTag,
+    /** A Chaos Orb's add. */
+    refill = false,
   ): Dist => {
     const out: Dist = new Map();
     // Every add from one state lands on the same few items, only at other odds: each is spelt once.
     if (landing.from !== s || landing.into !== into) { landing.from = s; landing.into = into; landing.keys.fill(undefined); }
-    for (const { as, i, p } of landingsOf(s, floor, constrainTo, into, catalyst)) {
+    for (const { as, i, p } of landingsOf(s, floor, constrainTo, into, catalyst, refill)) {
       const at = as === 'present' ? i : as === 'blocked' ? n + i : as === 'prefix' ? 2 * n : 2 * n + 1;
       addTo(out, landing.keys[at] ??= encodeState(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
         as === 'prefix' ? s.jp + 1 : s.jp, as === 'suffix' ? s.js + 1 : s.js, s.flagged, into), p);
@@ -213,11 +217,11 @@ export function createActionSpace(params: ActionSpaceParams): {
     return out;
   };
   /** The same add as the places it can land, unspelt — what markovWhittled.ts splits by level band. */
-  const landingsOf: LandingsOf = (s, floor, constrainTo, into = s.rarity, catalyst) => rolls({
+  const landingsOf: LandingsOf = (s, floor, constrainTo, into = s.rarity, catalyst, refill = false) => rolls({
     taken: s.present | s.blocked,
     junk: { prefix: s.jp + fixedJunk.prefix, suffix: s.js + fixedJunk.suffix },
     carved: s.flagged === FLAG_JUNK_PREFIX ? 'prefix' : s.flagged === FLAG_JUNK_SUFFIX ? 'suffix' : undefined,
-    looped: looped(s), floor,
+    looped: looped(s), refill: refill && looped(s), floor,
     open: { prefix: constrainTo !== 'suffix' && prefixOpenIn(s, into), suffix: constrainTo !== 'prefix' && suffixOpenIn(s, into) },
     catalyst,
   });
@@ -316,7 +320,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     const out: Dist = new Map();
     for (const [midKey, pRem] of removals) {
       const mid = decodeState(midKey);
-      const adds = addOutcomes(mid, 0);
+      const adds = addOutcomes(mid, 0, undefined, mid.rarity, undefined, true);
       if (adds.size === 0) { addTo(out, midKey, pRem); continue; } // no add possible → just the removal
       for (const [toKey, pAdd] of adds) addTo(out, toKey, pRem * pAdd);
     }

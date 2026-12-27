@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Some plans that use the Omen of Whittling and a bone were shown too cheap.** The omen takes the modifier with the lowest level, and the plan took the level of what a bone left as known. It now
   counts the worst it can be, as it does everywhere else. Two of 300 random crafts played last night cost more than shown: a Helmet 7.5% more, a Wand 10.2% more. They now show 2.2% and 1.3% more
   than before. The 36 plans without a bone we compared did not change.
+- **An item you hold: two small guesses put right.** After a bone, or a Chaos Orb beside free places, the plan has to guess which unwanted modifier is on the item. It now guesses with the odds
+  that put it there. A Staff that cost about 5% more to play than shown now shows 2.3% more, and a Wand with free places 3.8% more. Of 163 held items compared, the Staff
+  among them, one other moved by 0.6% and the rest by less than half a percent.
 
 ## [1.7.0] - 2026-12-26
 

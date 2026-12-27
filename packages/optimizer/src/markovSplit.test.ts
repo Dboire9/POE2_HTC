@@ -41,6 +41,10 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // Re-recorded 2026-12-26: a bone deals its three offers by the game's rule (bone.ts), which moves every craft that may use one,
 // and a move's reroll line is one per side. With Desecration ruled out, 13 crafts of this list came back byte-identical.
 //
+// Re-recorded 2026-12-27, the four casters and the two held Rares: which junk a bone or a Chaos Orb left on the item (markovJunk.ts,
+// `landed` and `refill`). With those two switched off every craft came back byte-identical. The casters' exact cost did not move, only
+// states off the plan; the held Rare's rose by 1.2%.
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 

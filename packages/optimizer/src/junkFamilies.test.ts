@@ -93,6 +93,21 @@ describe('a bone’s junk mod, out of the next roll', () => {
     expect(landsAfter(FLAG_NONE)).toBeCloseTo(0.4375, 12);
   });
 
+  it('is what the bone drew at its own levels, not at those of the orb that rolls next', () => {
+    // A: 100 at level 1 and 500 at 60; B the other way round. A bone lands either half the time; at 50 and up A is five times B.
+    const two = (id: string, low: number, high: number): Mod => ({
+      ...mk(id, `F${id}`, 0), tiers: [{ name: `${id}1`, ilvl: 1, weight: low, ranges: [] }, { name: `${id}2`, ilvl: 60, weight: high, ranges: [] }],
+    });
+    const mods = new Map([['T', mk('T', 'FT', 100)], ['A', two('A', 100, 500)], ['B', two('B', 500, 100)]]);
+    const { actionsOf } = createActionSpace({
+      data: { ...data, mods }, prices: { currency: { exalt: 1, exalt_perfect: 1 }, omens: {} }, level: 82, pools: base.pools, list, side: sideIndexOf(list),
+      desecratable: true, bossTargetable: false, junkFamilies: true, ...replaceable,
+    });
+    const s = decodeState(encodeState(0, 0, 1, 0, FLAG_JUNK_PREFIX, 'rare'));
+    const a = actionsOf(s).find((x) => x.action.currency === 'exalt' && x.action.strength === 'perfect' && !x.action.side)!;
+    expect(a.dist.get(encodeState(1, 0, 1, 0, FLAG_JUNK_PREFIX, 'rare'))).toBeCloseTo(0.5 * (100 / 200) + 0.5 * (100 / 600), 12);
+  });
+
   it('is what the bone drew on a held item too: the Omen of Light takes that one off by name', () => {
     expect(landsAfter(FLAG_JUNK_PREFIX, true)).toBeCloseTo(1 / 15 + 1 / 4 + 1 / 24, 12);
   });
@@ -141,6 +156,43 @@ describe('the junk on an item that is cleaned and rolled again', () => {
     expect(lands(true)).toBeCloseTo(played, 12);
     // A fresh roll is the heavy family more often, so it reads the next Exalt as better than it is.
     expect(lands(false)).toBeGreaterThan(1.1 * played);
+  });
+
+  /**
+   * 2026-12-27: Chaos Orb after Chaos Orb, with places left free, the item never goes from two to one to two. A Wand was shown 3.6%
+   * under what it cost to play.
+   */
+  it('is, beside what a Chaos Orb adds, each family as often as the Chaos Orbs themselves settle on it', () => {
+    const w = [600, 100, 100, 75, 70, 25];
+    const target = 100;
+    const all = [...w, target]; // the last one is the wanted modifier
+    const total = all.reduce((a, b) => a + b, 0);
+    const kinds = all.length;
+    // Every pair the item can hold, played for 500 orbs: one of the two goes, and another lands on what is left.
+    let pairs = new Map<number, number>([[0 * kinds + 1, 1]]);
+    let left = all.map(() => 0);
+    for (let t = 0; t < 500; t++) {
+      left = all.map(() => 0);
+      for (const [key, p] of pairs) { left[Math.floor(key / kinds)]! += p / 2; left[key % kinds]! += p / 2; }
+      const next = new Map<number, number>();
+      left.forEach((p, a) => { all.forEach((v, b) => {
+        if (a === b) return;
+        const key = Math.min(a, b) * kinds + Math.max(a, b);
+        next.set(key, (next.get(key) ?? 0) + (p * v) / (total - all[a]!));
+      }); });
+      pairs = next;
+    }
+    // Of the times an unwanted one is left, how often the orb adds the wanted one.
+    const unwanted = left.slice(0, w.length);
+    const played = unwanted.reduce((x, p, a) => x + (p * target) / (total - w[a]!), 0) / unwanted.reduce((a, b) => a + b, 0);
+    const wide: ItemBase = { ...base, pools: { ...base.pools, normal: { prefixes: ['T', ...w.map((_, i) => `J${i}`)], suffixes: [] } } };
+    const mods = new Map([['T', mk('T', 'FT', target)], ...w.map((x, i) => [`J${i}`, mk(`J${i}`, `F${i}`, x)] as const)]);
+    const { actionsOf } = createActionSpace({
+      data: { patch: 't', mods, bases: new Map([['S', wide]]) }, prices: { currency: { chaos: 1 }, omens: {} }, level: 82, pools: wide.pools, list,
+      side: sideIndexOf(list), desecratable: false, bossTargetable: false, junkFamilies: true,
+    });
+    const chaos = actionsOf(decodeState(encodeState(0, 0, 2, 0, FLAG_NONE, 'rare'))).find((x) => x.action.currency === 'chaos')!;
+    expect(chaos.dist.get(encodeState(1, 0, 1, 0, FLAG_NONE, 'rare'))).toBeCloseTo(played, 12);
   });
 
   it('is fresh on a held Magic item, which never holds two on a side', () => {

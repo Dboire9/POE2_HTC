@@ -1150,6 +1150,13 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   starts over); tracking Increased Mana as an obstacle position (exact, −0.1%, and the plan plays 2.4% cheaper, but the
   solve went from 20 s to 64 s).
 
+- **Which junk is on the item is a matter of what PUT it there, not of the roll that asks** (2026-12-27). Two places read it wrong; a third, the item's own at the start, is open (TODO 51).
+  (1) What a bone left was weighed at the NEXT orb's level floor. On a lightning Staff, Increased Mana is 37% of the unwanted prefix weight at a plain bone's levels and 63% at a Perfect Exalt's, so the Exalt after a
+  bone looked better than it was: shown 47,902 ex, played 3.9 to 6.5% over. It is now weighed at a plain bone's levels (`familiesOn`, `landed`); an Ancient bone's, 52%, are not told apart, since the state does not say which bone it was.
+  Weighing ALL junk at one level was tried in 2026-12-24 and turned down (above): only the bone's is known to have come from one kind of roll.
+  (2) A Chaos Orb's add on a held item read the junk by the one-to-two-to-one loop. A Chaos never changes how many there are: what its removal left is the product of the weights times the weight still outside
+  (`refill`). `junkFamilies.test.ts` plays the orbs out and gets the same number to twelve digits. From white nothing moves by (2): there junk is read as fresh.
+
 - **A Magic item can be the finished one** (`magicCounts`, 2026-12-22, the maintainer's call). A craft of one prefix and
   one suffix used to go on through a Regal and pay to clear what the Regal added, while its step route stopped at the
   Augment. The rule for "finished" is built once, `isGoal` in markovProblem.ts, and read by the lattice, the replay and

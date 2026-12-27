@@ -6714,3 +6714,18 @@ The nightly random crafts (seed 20261227, commit `2fd4543`) named two of 300, bo
 **The cause** was the level of what a bone leaves (engineering-notes, "What a bone leaves has no known level either"). The gate had never allowed a bone; it now plays both crafts at the day's omen
 price, 300 and 50 ex (`boned`): the Helmet at 300 ex +0.4 to +0.9%, at 50 ex −0.2%, all within one standard error. The 36 crafts it had before, none with a bone, pass again; those on the frozen
 sheet cost the same to the digit. GATE PASSED.
+
+## Which unwanted modifier is on a held item: two corrections (2026-12-27)
+
+Same dice, shipped sheet, each held item played out on real items before and after (engineering-notes, "Which junk is on the item").
+
+| Craft | Shown before | Played | Shown now | Played |
+|---|---|---|---|---|
+| Random craft 18 (seed 20261227), an empty Rare Staff | 47,902 | +3.9%, +5.0%, +6.5% | 49,022 | +2.6%, +1.2%, +1.0% (each ± 1%) |
+| Wand, more Spell Damage T4, every other place free | 1,237 | +3.6% ± 1.1% | 1,284 | −0.3% ± 1.0% |
+| Seven others with every other place free | | −3.8% to +1.5% | within 0.4% | −3.9% to +1.4% |
+
+**All 164 held items of that night's 300**, solved with both: 163 exact with both, the other cut by the 8 s clock used here. The Staff moved by +2.3%, a Wand by +0.6% (played +0.0%, +0.6%, +1.1%), the rest by under 0.45%.
+The solves took the same time (227 s in all, before and after).
+
+**Not mended by this:** the Dagger of TODO 51, 205.1 ex, plays 3.6% and 3.9% over (± 0.5%), as before. Its cause is another one, written there.

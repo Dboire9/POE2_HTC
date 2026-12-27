@@ -34,6 +34,8 @@ export interface JunkRoll {
   readonly grand: number;
   /** The item is cleaned and rolled again rather than replaced: see `createJunk`. */
   readonly looped: boolean;
+  /** A Chaos Orb's add, onto what its removal left: see `createJunk`. */
+  readonly refill: boolean;
 }
 
 /**
@@ -55,8 +57,13 @@ export interface JunkRoll {
  * Read as fresh, a Wand whose Increased Mana is 62% of its unwanted weight was priced 8% under what it costs
  * to play: it holds Increased Mana 42% of the time, and the loop says 40%.
  *
+ * A Chaos Orb on such an item removes and adds in one go, so the number held never moves. Orb after orb, the families
+ * settle on the product of their weights (each step balances its reverse again), and what a removal LEFT for the new one to
+ * land beside is that product times the weight still outside it (`rest`): the `refill` case.
+ *
  * `carved`: one of the `held` is what a bone landed, one of its three offers (bone.ts): a desecrated one as often as
- * those are offered, each as likely as the next, an ordinary one by its weight. A desecrated family takes nothing out of an ordinary roll unless the normal pool has
+ * those are offered, each as likely as the next, an ordinary one by its weight at the BONE's levels (2026-12-27: at the next
+ * orb's, a Perfect Exalt read what a bone left on a Staff as Increased Mana far more often than it was, and the craft 5% low). A desecrated family takes nothing out of an ordinary roll unless the normal pool has
  * it too. Read as ordinary junk, a bone's miss made the next Exalt look better than it is, and the bone and
  * Omen of Light loop read 9% low (TODO 41). It is always read as fresh: the Omen of Light removes that one by
  * name.
@@ -78,10 +85,12 @@ export function createJunk(
         if (fams.some((f) => positionFamilies.has(f))) continue;
         const w = modTierWeight(mod, floor, level);
         if (w <= 0) continue;
+        // What a bone landed came at a bone's odds, whatever orb rolls next. A plain bone's: an ancient one's low levels are out.
+        const landed = carved && ordinary ? modTierWeight(mod, 0, level) : w;
         const k = fams.sort().join('|');
         const fam = byFamily.get(k) ?? { families: fams, rolls: 0, drawn: 0 };
         if (ordinary) fam.rolls += w;
-        fam.drawn += ordinary ? w : 1;
+        fam.drawn += ordinary ? landed : 1;
         byFamily.set(k, fam);
       }
     };
@@ -108,7 +117,8 @@ export function createJunk(
   const takesOut = (roll: JunkRoll): number => {
     const { side, floor, held, carved, grand } = roll;
     const looped = roll.looped && !carved;
-    const key = `${side}:${floor}:${held}:${carved}:${grand}:${looped}`;
+    const refill = looped && roll.refill;
+    const key = `${side}:${floor}:${held}:${carved}:${grand}:${looped}:${refill}`;
     const cached = takenOut.get(key);
     if (cached !== undefined) return cached;
     const ordinary = familiesOn(side, floor, false);
@@ -132,7 +142,7 @@ export function createJunk(
       let sum = 0;
       if (left > 0) for (let i = 0; i < pool.length; i++) if (!used.includes(i)) sum += pool[i]!.drawn;
       if (left === 0 || sum <= 0) {
-        const share = looped ? loopShare() : p;
+        const share = refill ? used.reduce((s, i) => s * ordinary[i]!.drawn, rest) : looped ? loopShare() : p;
         odds += share / rest;
         seen += share;
         return;

@@ -17,6 +17,8 @@
 | Is this Precursor Tablet worth rolling? | [POE2HTC](/), [jjPoE2](https://poe2.junhots.com) |
 | How do I craft a Jewel? | [jjPoE2](https://poe2.junhots.com), [PoE Crafting Solver](https://poecraftingsolver.com). **Not POE2HTC** |
 
+PoE Crafting Solver is built on POE2HTC's engine, by someone else. It adds Jewels, with odds it calls estimates, and nine languages.
+
 ## What POE2HTC does well
 
 - **It finds the steps for you.** Pick the base and the modifiers. It works out the best move for every item you could end up holding, bad rolls included, and what the craft costs on average.

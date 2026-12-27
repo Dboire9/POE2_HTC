@@ -8,7 +8,7 @@ that one are meant to agree; if they ever don't, ALGORITHM.md is the one that's 
 
 Short pages on one subject: [what a craft costs](https://poe2htc.com/crafting-cost),
 [Desecration and omens](https://poe2htc.com/desecration), [Forgemarks](https://poe2htc.com/forgemarks),
-[a first weapon without trading](https://poe2htc.com/first-weapon) and [which crafting tool to use](https://poe2htc.com/crafting-tools).
+[a first weapon without trading](https://poe2htc.com/first-weapon) and [what the site can do](https://poe2htc.com/what-it-does).
 
 ## Table of Contents
 

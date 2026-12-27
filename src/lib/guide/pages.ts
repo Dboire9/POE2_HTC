@@ -48,10 +48,10 @@ export const PAGES: readonly Page[] = [
       + 'Which modifiers to look for, step by step.',
   },
   {
-    slug: 'crafting-tools', file: 'pages/crafting-tools.md', link: 'Which crafting tool should you use?',
-    title: 'Which PoE2 Crafting Tool Should You Use? | POE2HTC',
-    description: 'Path of Exile 2 crafting tools by the question they answer: cheapest route, odds, profit, practice, Jewels. '
-      + 'What POE2HTC does well, how fast it is, and what changed.',
+    slug: 'what-it-does', file: 'pages/what-it-does.md', link: 'What can POE2HTC do?',
+    title: 'What Can POE2HTC Do? PoE2 Crafting Planner',
+    description: 'What the Path of Exile 2 crafting planner POE2HTC does: the cheapest steps, the risk, whether a craft pays, '
+      + 'how fast it is, and what changed.',
   },
 ];
 

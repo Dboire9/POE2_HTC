@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **A page on which crafting tool to use:** [poe2htc.com/crafting-tools](https://poe2htc.com/crafting-tools). The tools by the question they answer, ours and others, where another one is the better
-  choice, how long our crafts take, and what changed since older reviews.
+- **A page on what the site can do:** [poe2htc.com/what-it-does](https://poe2htc.com/what-it-does). What it does well, how far to trust the numbers, how long crafts take, and what changed since
+  older reviews.
 
 ### Changed
 

@@ -80,8 +80,7 @@ nothing to install. Game version 1.0.1, prices from poe.ninja every hour.
   [changelog](docs/CHANGELOG.md), and every measurement is in the [validation log](docs/validation.md).
 - What it can't do is under [Known Issues](#-known-issues).
 
-Not sure it is the right tool for your question? **[Which PoE2 crafting tool should you use?](https://poe2htc.com/crafting-tools)**
-compares it with the others, including where they are the better choice.
+Read an older review? **[What can POE2HTC do?](https://poe2htc.com/what-it-does)** says how fast it is and what changed since.
 
 **What leaves the page:** anonymous page-view counts, a count of which crafts are looked for (never by whom, with a switch at the
 bottom of the page), an error report if the app breaks (with a replay of that session, so the bug can be reproduced), and a

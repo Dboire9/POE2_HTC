@@ -22,7 +22,7 @@ Most crafts take a few seconds to work out; the biggest can take a minute or mor
 
 ## Pages
 
-- [Which PoE2 crafting tool should you use?](https://poe2htc.com/crafting-tools): the tools by question, what POE2HTC does well, how long it takes, and what changed since older reviews
+- [What can POE2HTC do?](https://poe2htc.com/what-it-does): what it does well, how far to trust the numbers, how long it takes, and what changed since older reviews
 - [User guide](https://poe2htc.com/guide): every panel and every number
 - [What a craft costs](https://poe2htc.com/crafting-cost)
 - [Desecration and omens](https://poe2htc.com/desecration)

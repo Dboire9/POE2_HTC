@@ -206,8 +206,6 @@ Stated plainly, because a tool that hides its limits wastes your money:
   Krakenbul, of the Prohibited Library Discord, over 200 bones on a bow. And some modifier weights aren't published yet, so they are inferred. If you use bones,
   [we'd like your counts](https://github.com/Dboire9/POE2_HTC/issues).
 
-Another tool may suit your question better: [which crafting tool to use](https://poe2htc.com/crafting-tools).
-
 The full inventory of what the app claims and what enforces each claim is in
 [copy-audit.md](copy-audit.md).
 

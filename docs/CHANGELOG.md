@@ -11,12 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Choose your risk.** Under the average cost, pick how often you want to finish, 50%, 80% or 90%, and the page says how much to have ready. Or type what you have, in ex, chaos or
   div, and it says how often you finish. On both gear tabs. The median and the unluckiest 1 in 10 moved into *Show the spread*.
+- **Report this item.** When the app can't read all of an item you paste, a button sends us its text, so we can fix it. You see what will be sent first, and nothing goes until you press Send.
 - **A page that takes one craft from start to finish:** [poe2htc.com/how-to-craft](https://poe2htc.com/how-to-craft). What to buy, what to do first, and what to do on a miss.
 - **A page on what the site can do:** [poe2htc.com/what-it-does](https://poe2htc.com/what-it-does). What it does well, how far to trust the numbers, how long crafts take, and what changed since
   older reviews.
 
 ### Changed
 
+- **The count of crafts now includes what is on an item you hold:** its modifiers, their tiers, and whether each is fractured or came from a bone, so a craft that went wrong can be tried again.
+  Never its name, its exact rolls or the text you pasted, and still never who you are. *Don't count mine*, at the bottom of every page, turns it all off.
 - **The project page and the site's own description are up to date.** They left out *Sell it*, *Craft along*, Tablets and Forgemarks, still said big crafts take "several minutes", and claimed no other
   tool works out the cost of playing well, which is no longer true. The project page's known issues are up to date too.
 

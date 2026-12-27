@@ -2,7 +2,7 @@
  * POST /api/craft — counts which crafts players look for, never who looks for them.
  *
  * The page sends one short note when a craft it was asked for ends (`src/lib/craftCounts.ts`): the tab, the base, the
- * item level, the modifiers wanted, how it ended, and the RANGE its cost and time fell in. A second note, when the
+ * item level, the modifiers wanted, those on an item already held, how it ended, and the RANGE its cost and time fell in. A second note, when the
  * page is left, names the parts of the site that visit used. This function adds 1 to that day's totals and keeps
  * nothing else: no address, no browser string, no time of day, and nothing that ties one total to another.
  *
@@ -33,12 +33,19 @@ export type Use = typeof USES[number];
 
 /** A modifier wanted: its id in our data, and the tier asked for as the page shows it (1 is the best). */
 export type NotedMod = readonly [id: string, tier: number];
+export const RARITIES = ['normal', 'magic', 'rare'] as const;
+/** What can be said of a modifier on an item: fractured, put there by a bone, or both. */
+export const MARKS = ['', 'f', 'd', 'fd'] as const;
+/** A modifier on the item held, and its marks. */
+export type HeldMod = readonly [id: string, tier: number, marks: typeof MARKS[number]];
 export interface CraftNote {
   readonly tab: typeof TABS[number];
   readonly base: string;
   readonly level: number;
   /** One entry per position on the item; several modifiers in one entry are "any one of these". */
   readonly slots: readonly (readonly NotedMod[])[];
+  /** The item the player already holds, on that tab: its modifiers and tiers, never its name, its rolls or its text. */
+  readonly held?: { readonly rarity: typeof RARITIES[number]; readonly mods: readonly HeldMod[] };
   readonly outcome: typeof OUTCOMES[number];
   readonly cost: typeof COSTS[number];
   readonly time: typeof TIMES[number];
@@ -59,6 +66,26 @@ export const KEEP_DAYS = 90;
 const ID = /^[A-Za-z0-9_/.%-]{1,120}$/;
 const oneOf = <T extends string>(all: readonly T[], v: unknown): T | null => all.find((x) => x === v) ?? null;
 
+const isId = (v: unknown): v is string => typeof v === 'string' && ID.test(v);
+const isTier = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 30;
+
+/** The item held, or null for anything that is not one. */
+function parseHeld(raw: unknown): NonNullable<CraftNote['held']> | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  const rarity = oneOf(RARITIES, r.rarity);
+  if (rarity === null || !Array.isArray(r.mods) || r.mods.length > MAX_SLOTS) return null;
+  const mods: HeldMod[] = [];
+  for (const m of r.mods as unknown[]) {
+    if (!Array.isArray(m) || m.length !== 3) return null;
+    const [id, tier, said] = m as unknown[];
+    const marks = oneOf(MARKS, said);
+    if (!isId(id) || !isTier(tier) || marks === null) return null;
+    mods.push([id, tier, marks]);
+  }
+  return { rarity, mods };
+}
+
 /** The note as the page sends it, or null for anything else. */
 export function parseNote(raw: unknown): CraftNote | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
@@ -69,7 +96,7 @@ export function parseNote(raw: unknown): CraftNote | null {
   const time = oneOf(TIMES, r.time);
   const { base, level } = r;
   if (tab === null || outcome === null || cost === null || time === null) return null;
-  if (typeof base !== 'string' || !ID.test(base)) return null;
+  if (!isId(base)) return null;
   if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > 100) return null;
   if (!Array.isArray(r.slots) || r.slots.length === 0 || r.slots.length > MAX_SLOTS) return null;
   const slots: NotedMod[][] = [];
@@ -80,13 +107,14 @@ export function parseNote(raw: unknown): CraftNote | null {
     for (const m of s as unknown[]) {
       if (!Array.isArray(m) || m.length !== 2 || ++mods > MAX_MODS) return null;
       const [id, tier] = m as unknown[];
-      if (typeof id !== 'string' || !ID.test(id)) return null;
-      if (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > 30) return null;
+      if (!isId(id) || !isTier(tier)) return null;
       slot.push([id, tier]);
     }
     slots.push(slot);
   }
-  return { tab, base, level, slots, outcome, cost, time, ready: r.ready === true };
+  const held = r.held === undefined ? undefined : parseHeld(r.held);
+  if (held === null || (held && tab !== 'item')) return null;
+  return { tab, base, level, slots, ...(held ? { held } : {}), outcome, cost, time, ready: r.ready === true };
 }
 
 /** The parts one visit used, each once, or null for anything else. */
@@ -113,9 +141,11 @@ export function fieldsOf(n: CraftNote): { readonly fixed: string[]; readonly ope
   const short = (id: string): string => (id.startsWith(`${n.base}/`) ? id.slice(n.base.length + 1) : id);
   // Sorted, so the same craft picked in another order is the same total.
   const craft = n.slots.map((s) => s.map(([id, t]) => `${short(id)}@${t}`).sort().join('|')).sort().join('+');
+  // After a "~", which no id holds: the item's rarity, then each of its modifiers with its marks.
+  const held = n.held ? `~${n.held.rarity[0]}~${n.held.mods.map(([id, t, marks]) => `${short(id)}@${t}${marks}`).sort().join('+')}` : '';
   return {
     fixed: [`${p}end:${n.tab}:${n.outcome}`, `${p}size:${n.cost}:${n.time}`],
-    open: [`${p}ask:${n.tab}:${n.base}:${levelBand(n.level)}:${n.outcome}:${n.cost}:${n.time}:${craft}`],
+    open: [`${p}ask:${n.tab}:${n.base}:${levelBand(n.level)}:${n.outcome}:${n.cost}:${n.time}:${craft}${held}`],
   };
 }
 

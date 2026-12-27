@@ -1,5 +1,5 @@
 /**
- * POST /api/feedback — "Rate the app" and "What do you want next?", and the only server code this
+ * POST /api/feedback — "Rate the app", "What do you want next?" and "Report this item", and the only server code this
  * otherwise static site runs.
  *
  * WHY A SERVER AT ALL. A form any stranger can post to is a spam target, and a static page cannot tell
@@ -11,7 +11,7 @@
  *      valid one — `curl`, or a script replaying a request — is refused before anything else is read.
  *   2. The inbox is configured (`FEEDBACK_SENTRY_DSN`); otherwise 503, and the page points at Discord.
  *   3. A small, strict body: 1–5 stars and/or at most `MAX_MESSAGE` characters — or, for "what next",
- *      the words alone (`topic: 'next'`). Nothing else is kept.
+ *      the words alone (`topic: 'next'`), and for an item the app read wrong, its text (`topic: 'item'`). Nothing else is kept.
  *   4. A hidden field no person sees. A form-filling bot fills it in and is answered "ok", told nothing.
  *   5. A per-address limit, per running instance — best effort; the layers above do the real work.
  *
@@ -26,8 +26,10 @@ import { checkBotId } from 'botid/server';
 
 /** The most a comment keeps, in characters. The page's box stops at the same (`RateApp.tsx`, pinned by its test). */
 export const MAX_MESSAGE = 1000;
-/** A ceiling on the whole request: stars, 1,000 characters at up to 4 bytes each, and a version. */
-const MAX_BODY = 8192;
+/** The most of an item's text kept: room for a six-modifier item copied with its tiers. */
+export const MAX_ITEM = 3000;
+/** A ceiling on the whole request: an item's 3,000 characters at up to 4 bytes each, and a version. */
+const MAX_BODY = 16_384;
 /** Per address, per running instance of this function. */
 export const LIMIT = { count: 5, windowMs: 10 * 60_000 } as const;
 
@@ -36,8 +38,8 @@ export interface Feedback {
   readonly rating: number | null;
   readonly message: string;
   readonly version: string;
-  /** Present for "What do you want next?" — words only, read apart from ratings. Absent: a rating. */
-  readonly topic?: 'next';
+  /** "What do you want next?", or an item's text the app read wrong: words only, read apart from ratings. Absent: a rating. */
+  readonly topic?: 'next' | 'item';
 }
 
 /** Control characters (a tab and a newline may stay) and the ones that silently reverse text direction. */
@@ -52,15 +54,15 @@ function clean(s: string, max: number): string {
 
 /**
  * The body as the page sends it, or null when it is neither: a rating needs stars or words; "what next"
- * (`topic: 'next'`) needs words and takes no stars; anything malformed is refused.
+ * (`topic: 'next'`) and an item (`topic: 'item'`) need words and take no stars; anything malformed is refused.
  */
 export function parseFeedback(raw: unknown): Feedback | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
   const { rating, message, version, topic } = raw as Record<string, unknown>;
-  if (topic !== undefined && topic !== 'next') return null;
-  if (topic === 'next') {
+  if (topic !== undefined && topic !== 'next' && topic !== 'item') return null;
+  if (topic !== undefined) {
     if (rating !== undefined && rating !== null) return null;
-    const words = typeof message === 'string' ? clean(message, MAX_MESSAGE) : '';
+    const words = typeof message === 'string' ? clean(message, topic === 'item' ? MAX_ITEM : MAX_MESSAGE) : '';
     return words === '' ? null : { rating: null, message: words, version: typeof version === 'string' ? clean(version, 32) : '', topic };
   }
   const stars = rating === null || rating === undefined ? null
@@ -75,6 +77,7 @@ export function parseFeedback(raw: unknown): Feedback | null {
 /** What the maintainer reads in Sentry's User Feedback list: the stars (or "What next?") first, then the words. */
 export function feedbackText(fb: Feedback): string {
   if (fb.topic === 'next') return `What next?\n\n${fb.message}`;
+  if (fb.topic === 'item') return `An item read wrong\n\n${fb.message}`;
   const head = fb.rating === null ? 'No stars given' : `${'★'.repeat(fb.rating)}${'☆'.repeat(5 - fb.rating)} ${fb.rating}/5`;
   return fb.message === '' ? head : `${head}\n\n${fb.message}`;
 }
@@ -101,7 +104,7 @@ export function sentryEnvelope(dsn: string, fb: Feedback, now: Date, eventId: st
     environment: 'production',
     ...(fb.version === '' ? {} : { release: `poe2htc@${fb.version}` }),
     tags: { topic: fb.topic ?? 'rating', rating: fb.rating === null ? 'none' : String(fb.rating) },
-    contexts: { feedback: { message: feedbackText(fb), source: fb.topic === 'next' ? 'what-next' : 'rate-the-app' } },
+    contexts: { feedback: { message: feedbackText(fb), source: fb.topic === 'next' ? 'what-next' : fb.topic === 'item' ? 'report-item' : 'rate-the-app' } },
   };
   const body = [
     JSON.stringify({ event_id: eventId, sent_at: now.toISOString() }),

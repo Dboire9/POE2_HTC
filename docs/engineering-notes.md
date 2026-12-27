@@ -2452,8 +2452,13 @@ is under Data pipeline and what ships.
     *What combinations share* lists groups held by several combinations, the longest where a shorter one is in the same crafts.
   - **Latest crafts, by day, each with a link** (`latestView`, `craftCountsLinks.ts`, 2026-12-25). The day is as fine as it goes: no time
     of day is kept (`docs/SECURITY.md` and the guide say what is), so the crafts of one day are in no order of time. A link is the site's own share link
-    (`encodeWorkspace`), at the top item level of the band, with the runes the modifiers cannot do without. An item somebody held opens as a craft from
-    scratch, and a tablet opens the Tablets tab alone: a share link carries no tablet.
+    (`encodeWorkspace`), at the top item level of the band, with the runes the modifiers cannot do without. An item somebody held opens on *I have an item* (before 2026-12-27 its
+    modifiers were not counted: those open from scratch), and a tablet opens the Tablets tab alone: a share link carries no tablet.
+  - **An item already held is counted with its craft** (2026-12-27, the maintainer's wish: to solve those crafts again). It follows the craft in the same
+    field, after a "~", so a craft still costs five commands: `…:Mana@3~r~Life@2f+Fire@1d` is a Rare with a fractured Life and a Fire from a bone. **Never its name, its rolls or
+    its text**: tiers leave many items alike, where the exact rolls would find one on trade, and its owner. A visit counts a craft once whatever
+    is on the item, or *Craft along* with a paste after each orb would count a craft per orb. A share link does not say a bone placed a modifier, so the page says it in words.
+    A paste the app cannot read never reaches the counts, so *Report this item* (`ReportItem.tsx`) sends that text to the feedback inbox, shown first, on Send only.
   - **Parts of the site used** (`countUse`): ten names, each once a visit, in one note sent when the page is hidden, so a visit costs
     one call however much it does. A new one goes in both `USES` lists and in the guide's FAQ, which says how many there are.
   - **The page concludes only what the count carries** (`findingsOf`, `craftCountsStats.ts`): nothing under 30 crafts, nothing of

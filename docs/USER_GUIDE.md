@@ -1172,11 +1172,12 @@ the average cost included.
 **Does it send my data anywhere?** Your crafts are worked out in your browser, not on a server. The site does
 send four things: visit counts (Vercel Web Analytics); when something breaks, an error report with a recording
 of what was on the page, and page-load timings from about one visit in ten (Sentry); what you type under
-**Rate the app** or **What next**, when you press Send; and a count of the crafts people look for, below.
+**Rate the app** or **What next**, and the text of an item under **Report this item**, when you press Send; and a count of the crafts people look for, below.
 
 **What is counted about my crafts?** When a craft you asked for ends, the site adds 1 to that day's totals for its
 base, item level, modifiers and tiers, for how it ended, and for the range its cost and time fell in ("100 to 1k",
-"1 to 5 s"). When you leave the page, it adds 1 for each of ten parts of the site you used: Craft along, Fixed step lists,
+"1 to 5 s"). For an item you already hold, the modifiers on it are in that total too: which ones, their tiers, and whether each is
+fractured or came from a bone. Never its name or its exact rolls. When you leave the page, it adds 1 for each of ten parts of the site you used: Craft along, Fixed step lists,
 Every situation, Buy a head start, Sell it, Check my method, Search on trade, Copy link, typing a price and pasting an item.
 No name, no cookie, no address, no price you typed and no pasted text is kept, and nothing links two crafts
 to one player. The totals show which crafts to improve first, and are deleted from the store after 90 days; a

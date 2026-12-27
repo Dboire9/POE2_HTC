@@ -1,14 +1,16 @@
 import React from 'react';
 import { DISCORD_URL } from './ReportProblem';
 
-// What "Rate the app" and "What do you want next?" share: the one server route they post to, the
+// What "Rate the app", "What do you want next?" and "Report this item" share: the one server route they post to, the
 // invisible bot check that route demands, the hidden field a bot fills in, and what a refusal says.
-// One copy, so the two panels cannot drift apart on any of it.
+// One copy, so the panels cannot drift apart on any of it.
 
 /** The server function (`api/feedback.ts`), and the one route BotID protects. */
 export const FEEDBACK_PATH = '/api/feedback';
 /** The most the server keeps. `api/feedback.ts` caps at the same, and a test pins the two together. */
 export const MAX_MESSAGE = 1000;
+/** …and the most of an item's text, pinned the same way. */
+export const MAX_ITEM = 3000;
 
 let started: Promise<void> | null = null;
 /**

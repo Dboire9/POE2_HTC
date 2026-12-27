@@ -45,11 +45,24 @@ describe('the note', () => {
     expect(parseNote(bodies()[0])).toMatchObject({ outcome: 'cancelled', cost: 'none', time: 'over 2 min', ready: true });
   });
 
-  it('of a held item names what is wanted, not what the item holds', () => {
-    const item = { baseId: 'Rings', level: 70, rarity: 'rare', prefixes: [{ modId: 'Rings/Held', tierDisplay: 1 }], suffixes: [] };
-    countCraft({ kind: 'item', item, targets: [{ modId: 'Rings/Want', tierDisplay: 1 }] } as unknown as SolveRequest, { tab: 'item' }, SOLVED, 10);
-    expect(bodies()[0]).toMatchObject({ tab: 'item', base: 'Rings', level: 70, slots: [[['Rings/Want', 1]]] });
-    expect(JSON.stringify(bodies())).not.toContain('Held');
+  const held = (prefixes: unknown[], suffixes: unknown[] = []): SolveRequest => ({
+    kind: 'item', item: { baseId: 'Rings', level: 70, rarity: 'rare', prefixes, suffixes }, another: 7.77, targets: [{ modId: 'Rings/Want', tierDisplay: 1 }],
+  }) as unknown as SolveRequest;
+
+  it('of a held item says its modifiers, their tiers and what is locked or from a bone, and nothing else of it', () => {
+    countCraft(held([{ modId: 'Rings/Life', tierDisplay: 3, fractured: true, roll: 'Storm Loop 129' }],
+      [{ modId: 'Rings/Fire', tierDisplay: 2, desecrated: true }, { modId: 'Rings/Cold', tierDisplay: 1 }]), { tab: 'item' }, SOLVED, 10);
+    expect(bodies()[0]).toEqual({
+      tab: 'item', base: 'Rings', level: 70, slots: [[['Rings/Want', 1]]], ready: false, outcome: 'solved', cost: '100 to 1k', time: 'under 1 s',
+      held: { rarity: 'rare', mods: [['Rings/Life', 3, 'f'], ['Rings/Fire', 2, 'd'], ['Rings/Cold', 1, '']] },
+    });
+    expect(parseNote(bodies()[0])).toEqual(bodies()[0]);
+  });
+
+  it('counts an item pasted again after each orb as the one craft', () => {
+    countCraft(held([]), { tab: 'item' }, SOLVED, 10);
+    countCraft(held([{ modId: 'Rings/Life', tierDisplay: 3 }]), { tab: 'item' }, SOLVED, 10);
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });
 

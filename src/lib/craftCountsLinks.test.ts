@@ -46,6 +46,20 @@ describe('a counted craft as a link to the site', () => {
     expect(opened({}).lab.runes).toEqual([]);
   });
 
+  it('opens an item held with what it had on it, its rune too', () => {
+    const suffixes = ['FireResistance', 'ColdResistance', 'LightningResistance', 'Strength'].map((m) => [`Boots_str/${m}`, 2, m === 'Strength' ? 'f' : ''] as const);
+    const { mode, item } = opened({
+      tab: 'item', base: 'Boots_str', level: 70, slots: [[['Boots_str/MovementVelocity', 2]]],
+      held: { rarity: 'rare', mods: [['Boots_str/IncreasedLife', 3, 'd'], ...suffixes] },
+    });
+    expect([mode, item.baseId, item.level, item.rarity, item.subMode]).toEqual(['item', 'Boots_str', 74, 'rare', 'plan']);
+    expect(item.prefixes).toEqual([{ modId: 'Boots_str/IncreasedLife', tierDisplay: 3 }]);
+    expect(item.suffixes.map((m) => [m.modId.split('/')[1], m.fractured === true]).sort()).toEqual(
+      [['ColdResistance', false], ['FireResistance', false], ['LightningResistance', false], ['Strength', true]]);
+    expect(item.target.map((t) => [t.modId, t.tierDisplay])).toEqual([['Boots_str/MovementVelocity', 2]]);
+    expect(item.runes).toEqual(['serles-triumph']);
+  });
+
   it('opens the Tablets tab for a tablet, whose craft no link can carry', () => {
     const { mode, lab } = opened({ tab: 'tablets' });
     expect([mode, lab.targets.length]).toEqual(['tablets', 0]);

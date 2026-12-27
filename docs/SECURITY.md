@@ -129,10 +129,13 @@ gained session replay.
 
 - **Vercel Analytics** — page views, served from this site's own domain. Aggregate; no profile of you.
 - **Craft counts**, when a craft you asked for ends: the tab, base, item level, modifiers and tiers, how it ended, and the
-  range its cost and time fell in. When you leave the page, which of ten parts of the site you used (`USES` in `api/craft.ts`:
+  range its cost and time fell in. For an item you already hold, also its rarity and its modifiers: which ones, their tiers, and whether each is fractured
+  or came from a bone. Never its name, its exact rolls or its text: with those, somebody could find the item on trade, and its owner. When you leave the page, which of ten parts of the site you used (`USES` in `api/craft.ts`:
   Craft along, Sell it, Search on trade…), by name only. This site's own function (`api/craft.ts`) adds 1 to that day's totals in a database
   (Upstash Redis) and keeps no list of requests, no address, no browser string and no cookie. Your address is read in
   memory, to limit how many one address can send, and the function never stores it (Vercel, the host, sees it as for any page). **Don't count mine**, at the bottom of every page, stops it.
+- **Report this item**, beside a pasted item the app could not read whole: the item's text and the app version, sent to the feedback
+  inbox (`api/feedback.ts`) only when you press **Send**. The page shows the text first.
 - **Sentry**, only when something goes wrong:
   - the error and its stack trace, your browser and OS, and **the page URL** — and a shared-workspace
     link carries your craft in that URL;

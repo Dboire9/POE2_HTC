@@ -62,6 +62,17 @@ describe('the crafts read back from the totals', () => {
     expect(t.runs).toEqual([]);
   });
 
+  it('reads the item a craft started from, and leaves out one with a modifier that is not in the data', () => {
+    const held = (id: string): CraftNote['held'] => ({ rarity: 'magic', mods: [[id, 2, 'fd'], ['Wands/IncreasedMana', 1, '']] });
+    const good = readTotals(data, day(note({ tab: 'item', base: 'Wands', slots: [[['Wands/IncreasedCastSpeed', 1]]], held: held('Wands/WandMoreSpellDamage') })));
+    const [c] = good.wanted;
+    expect(c!.slots[0]![0]!.id).toBe('Wands/IncreasedCastSpeed');
+    expect(c!.held!.rarity).toBe('magic');
+    expect(c!.held!.mods.map((m) => [m.id, m.tier, m.fractured, m.desecrated])).toEqual([['Wands/IncreasedMana', 1, false, false], ['Wands/WandMoreSpellDamage', 2, true, true]]);
+    const bad = readTotals(data, day(note({ tab: 'item', base: 'Wands', slots: [[['Wands/IncreasedCastSpeed', 1]]], held: held('Wands/Invented') })));
+    expect([bad.wanted.length, bad.unknown]).toEqual([0, 1]);
+  });
+
   it('keeps a modifier of two lines in one name', () => {
     const two = [...data.mods.values()].find((m) => m.id.startsWith('Wands/') && m.source === 'normal' && m.text?.includes('\n'))!;
     expect(labels(day(note({ base: 'Wands', slots: [[[two.id, 1]]] })))).toEqual([`${two.text!.split('\n').map(modWords).join(' and ')} (T1)`]);

@@ -1,7 +1,8 @@
 // Which crafts players look for: one short note to `/api/craft` when a craft the player asked for ends.
 //
 // COUNTED, never followed. No name, no id, no cookie, no price they typed, no pasted text: the tab, the base, the item
-// level, the modifiers wanted, how it ended, and the range its cost and time fell in. The server adds 1 to that day's
+// level, the modifiers wanted, the ones an item already held has (by id and tier, never its name or its rolls, which would
+// find it on trade, and its owner), how it ended, and the range its cost and time fell in. The server adds 1 to that day's
 // totals and keeps nothing else (`api/craft.ts`). Leaving the page also says which parts of the site the visit used
 // (`countUse`): names from a short list, each once a visit, in one note.
 //
@@ -61,6 +62,15 @@ export function craftOfRequest(req: SolveRequest, as: CountAs): Record<string, u
   return { tab: as.tab, base: at.baseId, level: at.level, slots: [...slots.values()], ready: as.ready === true };
 }
 
+/** What the item a player already holds has on it: enough to solve that craft again, too little to find the item. */
+export function heldOf(req: SolveRequest): { readonly rarity: string; readonly mods: readonly (readonly [id: string, tier: number, marks: string])[] } | null {
+  if (req.kind !== 'item') return null;
+  return {
+    rarity: req.item.rarity,
+    mods: [...req.item.prefixes, ...req.item.suffixes].map((m) => [m.modId, m.tierDisplay, `${m.fractured ? 'f' : ''}${m.desecrated ? 'd' : ''}`]),
+  };
+}
+
 /** Crafts this visit has counted, and whether the server has said it is not counting. */
 const counted = new Set<string>();
 let refused = false;
@@ -79,11 +89,13 @@ export function countCraft(req: SolveRequest, as: CountAs, end: { readonly outco
     if (!countsOn() || refused || !getCounting()) return;
     const craft = craftOfRequest(req, as);
     if (craft === null) return;
+    // Without the item: one pasted again after every orb is still the one craft, and one call.
     const sig = JSON.stringify(craft);
     if (counted.has(sig)) return;
     counted.add(sig);
+    const held = heldOf(req);
     const note = {
-      ...craft, outcome: end.outcome, time: rangeOf(TIME_RANGES, ms),
+      ...craft, ...(held ? { held } : {}), outcome: end.outcome, time: rangeOf(TIME_RANGES, ms),
       cost: end.cost === null ? 'none' : rangeOf(COST_RANGES, end.cost),
     };
     send(note);

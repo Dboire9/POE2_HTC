@@ -35,6 +35,17 @@ export interface Wanted {
 }
 export type ModFrom = 'Rolled' | 'Essence' | 'Perfect Essence' | 'Alloy' | 'Desecrated' | 'Rune';
 
+/** A modifier on an item somebody already held. */
+export interface HeldMod extends Wanted {
+  readonly fractured: boolean;
+  /** Put there by a bone. */
+  readonly desecrated: boolean;
+}
+export interface Held {
+  readonly rarity: 'normal' | 'magic' | 'rare';
+  readonly mods: readonly HeldMod[];
+}
+
 /** What was asked for on one base, how it ended, and how many times. */
 export interface Craft {
   readonly base: string;
@@ -46,6 +57,8 @@ export interface Craft {
   readonly time?: string;
   /** One entry per position; several modifiers in one are "any one of these". */
   readonly slots: readonly (readonly Wanted[])[];
+  /** The item it started from. Undefined from a white base, and for one counted before 2026-12-27. */
+  readonly held?: Held;
   readonly count: number;
 }
 /** A craft whose cost and time were counted with it. */
@@ -105,16 +118,31 @@ export function readTotals(data: PatchData, totals: DayTotals, ready = false): T
     // An Essence's and a rolled one can share their words, so where it comes from is said unless it is rolled.
     return { id: mod.id, words, side: mod.type, from, tier, label: `${words} (${from === 'Rolled' ? '' : `${from}, `}T${tier})` };
   };
+  const RARITY: Readonly<Record<string, Held['rarity']>> = { n: 'normal', m: 'magic', r: 'rare' };
+  // `r~id@tier+id@tierfd`: null when any of it is not in the data.
+  const heldOf = (text: string, base: string): Held | null => {
+    const rarity = RARITY[text[0] ?? ''];
+    if (!rarity || text[1] !== '~') return null;
+    const mods = text.slice(2).split('+').filter((m) => m !== '').map((m): HeldMod | null => {
+      const marks = /[fd]*$/.exec(m)![0];
+      const mod = wantedOf(m.slice(0, m.length - marks.length), base);
+      return mod && { ...mod, fractured: marks.includes('f'), desecrated: marks.includes('d') };
+    });
+    return mods.includes(null) ? null : { rarity, mods: mods as HeldMod[] };
+  };
   const out = {
     ends: [] as Totals['ends'][number][], sizes: [] as Totals['sizes'][number][], bases: [] as Totals['bases'][number][],
     wanted: [] as Craft[], runs: [] as Run[], uses: [] as Totals['uses'][number][],
   };
   let crafts = 0;
   let unknown = 0;
-  const addCraft = (base: string, craft: string, said: Pick<Craft, 'outcome' | 'tab' | 'band' | 'cost' | 'time'>, count: number): Craft | null => {
+  const addCraft = (base: string, whole: string, said: Pick<Craft, 'outcome' | 'tab' | 'band' | 'cost' | 'time'>, count: number): Craft | null => {
+    const cut = whole.indexOf('~');
+    const craft = cut < 0 ? whole : whole.slice(0, cut);
+    const held = cut < 0 ? undefined : heldOf(whole.slice(cut + 1), base);
     const slots = craft.split('+').map((slot) => slot.split('|').map((m) => wantedOf(m, base)));
-    if (!data.bases.has(base) || slots.some((s) => s.includes(null))) { unknown += count; return null; }
-    const c = { base, ...said, slots: slots as Wanted[][], count };
+    if (!data.bases.has(base) || held === null || slots.some((s) => s.includes(null))) { unknown += count; return null; }
+    const c = { base, ...said, slots: slots as Wanted[][], ...(held ? { held } : {}), count };
     out.wanted.push(c);
     return c;
   };

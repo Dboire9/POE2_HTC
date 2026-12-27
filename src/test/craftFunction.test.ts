@@ -9,6 +9,7 @@ const NOTE: CraftNote = {
   tab: 'plan', base: 'Wands', level: 82, slots: [[['Wands/SpellDamage', 2]], [['Wands/Mana', 3]]],
   outcome: 'solved', cost: '100 to 1k', time: '1 to 5 s', ready: false,
 };
+const HELD: NonNullable<CraftNote['held']> = { rarity: 'rare', mods: [['Wands/SpellDamage', 4, 'fd'], ['Wands/Mana', 3, 'f'], ['Wands/B', 1, '']] };
 
 let address = 0;
 const post = (body: unknown, headers: Record<string, string> = {}): Promise<Response> =>
@@ -36,6 +37,8 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.unstubAllEnvs();
 
 describe('what a note may hold', () => {
   it('keeps a craft as the page sends it, and nothing sent beside it', () => {
+    const item = { ...NOTE, tab: 'item', held: HELD };
+    expect(parseNote({ ...item, held: { ...HELD, name: 'Storm Loop' } })).toEqual(item);
     expect(parseNote({ ...NOTE, pasted: 'Item Class: Wands', email: 'a@b.c' })).toEqual(NOTE);
   });
 
@@ -47,6 +50,12 @@ describe('what a note may hold', () => {
     ['words for a modifier', { ...NOTE, slots: [[['hello there', 1]]] }], ['a tier that is no number', { ...NOTE, slots: [[['Wands/Mana', '1']]] }],
     ['nine positions', { ...NOTE, slots: Array.from({ length: 9 }, () => [['Wands/Mana', 1]]) }],
     ['twenty-five modifiers', { ...NOTE, slots: [Array.from({ length: 25 }, () => ['Wands/Mana', 1])] }],
+    ['an item held from white', { ...NOTE, held: HELD }], ['an item that is not one', { ...NOTE, tab: 'item', held: 'Item Class: Rings' }],
+    ['a made-up rarity', { ...NOTE, tab: 'item', held: { ...HELD, rarity: 'Storm Loop' } }],
+    ['a line of its text', { ...NOTE, tab: 'item', held: { ...HELD, mods: [['+129 to maximum Life', 1, '']] } }],
+    ['a made-up mark', { ...NOTE, tab: 'item', held: { ...HELD, mods: [['Wands/Mana', 1, '~b/o']] } }],
+    ['a modifier with a roll', { ...NOTE, tab: 'item', held: { ...HELD, mods: [['Wands/Mana', 1, '', 129]] } }],
+    ['nine modifiers held', { ...NOTE, tab: 'item', held: { ...HELD, mods: Array.from({ length: 9 }, () => ['Wands/Mana', 1, '']) } }],
   ])('refuses %s', (_what, raw) => { expect(parseNote(raw)).toBeNull(); });
 
   it('takes every base and modifier of the shipped data', () => {
@@ -80,9 +89,17 @@ describe('the parts of the site a visit used', () => {
 
 describe('what a note adds to', () => {
   // The store's free plan counts commands: this is what a craft costs of it.
-  it('takes five commands a craft', async () => {
+  it('takes five commands a craft, an item held or not', async () => {
     await post(NOTE);
-    expect(sent()).toHaveLength(5);
+    await post({ ...NOTE, tab: 'item', held: HELD });
+    expect([sent(0), sent(1)].map((s) => s.length)).toEqual([5, 5]);
+  });
+
+  it('keeps the item held after its craft, whatever the order of its modifiers', () => {
+    const field = (mods: typeof HELD.mods): string => fieldsOf({ ...NOTE, tab: 'item', held: { ...HELD, mods } }).open[0]!;
+    expect(field(HELD.mods)).toBe('ask:item:Wands:82+:solved:100 to 1k:1 to 5 s:Mana@3+SpellDamage@2~r~B@1+Mana@3f+SpellDamage@4fd');
+    expect(field([...HELD.mods].reverse())).toBe(field(HELD.mods));
+    expect(field([])).toMatch(/~r~$/);
   });
 
   it('adds to the day’s totals, one each', () => {

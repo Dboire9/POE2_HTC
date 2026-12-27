@@ -11,6 +11,7 @@ import {
   type PasteChoices, type PasteReading, type PasteRow,
 } from '../../lib/pasteItem';
 import type { ImportedItem } from '../../lib/engineTypes';
+import { ReportItem } from './ReportItem';
 
 /**
  * "Paste your item" — read a Ctrl+C block instead of rebuilding the item by hand.
@@ -181,6 +182,10 @@ const PasteItem: React.FC<{
     && reading.baseId !== undefined && reading.rarity !== undefined
     && (!requireSettled || (unsettled === 0 && (mods?.dropped ?? 0) === 0));
 
+  // Something of it the app could not make sense of. A line with a question left on it is not that: the player answers it.
+  const misread = text.trim() !== '' && (reading === null || reading.problems.length > 0 || reading.unresolved.length > 0
+    || (mods?.dropped ?? 0) > 0);
+
   const apply = () => {
     if (!reading || !mods || !canApply) return;
     onApply({
@@ -309,6 +314,9 @@ const PasteItem: React.FC<{
               </div>
             </>
           )}
+
+          {/* Keyed by the text: another item starts the report over, so what is shown is never the last one's. */}
+          {misread && <ReportItem key={text} text={text} />}
         </div>
       )}
     </div>

@@ -1,7 +1,13 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+const mocks = vi.hoisted(() => ({ initBotId: vi.fn() }));
+vi.mock('botid/client/core', () => ({ initBotId: mocks.initBotId }));
+
 import PasteItem from './PasteItem';
+import { FEEDBACK_PATH, MAX_ITEM } from './feedbackForm';
+import { MAX_ITEM as SERVER_KEEPS } from '../../../api/feedback';
 import { loadPatch } from '../../../packages/engine/src/index.ts';
 import { SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
 
@@ -201,4 +207,60 @@ Item Level: 81
     await user.click(screen.getByRole('button', { name: 'Use this item' }));
     expect(onApply.mock.calls[0]![0].runes).toEqual([]);
   });
+});
+
+describe('an item the app read wrong', () => {
+  const report = () => screen.queryByRole('button', { name: 'Report this item' });
+  const strange = `${HELMET}\n12% more Frogs`;
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const server = (status = 200) => {
+    const f = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(() => Promise.resolve(new Response('{}', { status })));
+    vi.stubGlobal('fetch', f);
+    return f;
+  };
+
+  it('can be reported where a line is not understood, or none is; not where every line is', async () => {
+    await paste(HELMET);
+    expect(report()).toBeNull();
+    cleanup();
+    await paste(strange);
+    expect(report()).toBeInTheDocument();
+    cleanup();
+    await paste('Gegenstandsklasse: Ringe');
+    expect(report()).toBeInTheDocument();
+  });
+
+  it('shows the text first, and sends it only on Send', async () => {
+    const f = server();
+    const { user } = await paste(strange);
+    await user.click(report()!);
+    expect(screen.getByRole('region', { name: 'What will be sent' }).textContent).toBe(strange);
+    expect(f).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Thank you!');
+    const [url, init] = f.mock.calls[0]!;
+    expect(url).toBe(FEEDBACK_PATH);
+    expect(JSON.parse(init.body as string)).toEqual({ topic: 'item', message: strange, version: expect.any(String) as string, website: '' });
+  });
+
+  it('sends nothing on Cancel, and says why when the server refuses', async () => {
+    const f = server(429);
+    const { user } = await paste(strange);
+    await user.click(report()!);
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(f).not.toHaveBeenCalled();
+    await user.click(report()!);
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Lots of messages/);
+  });
+
+  it('starts over for another item: what is shown is never the last one’s', async () => {
+    const { user } = await paste(strange);
+    await user.click(report()!);
+    await user.type(screen.getByLabelText(/Paste your item’s text/i), '!');
+    expect(screen.queryByRole('region', { name: 'What will be sent' })).toBeNull();
+    expect(report()).toBeInTheDocument();
+  });
+
+  it('shows no more than the server keeps', () => { expect(MAX_ITEM).toBe(SERVER_KEEPS); });
 });

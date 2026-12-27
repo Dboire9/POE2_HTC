@@ -319,6 +319,13 @@ function comboView({ data, rates, now, ready, before, byDay }: Range): string {
     ready.crafts === 0 ? '' : card('Ready-made crafts opened', bars(readyRows, countOf(ready.wanted), 15), 'What the site offers. In no other list')}`;
 }
 
+/** The item a craft started from, in words: "Held, rare: Mana (T3), Fire Resistance (T2), fractured". */
+export function heldWords(c: Craft): string {
+  if (!c.held) return '';
+  const mods = c.held.mods.map((m) => `${m.label}${m.fractured ? ', fractured' : ''}${m.desecrated ? ', from a bone' : ''}`).sort();
+  return `Held, ${c.held.rarity}: ${mods.length === 0 ? 'no modifiers' : mods.join('; ')}`;
+}
+
 /** The most crafts *Latest* lists. Past it the page grows for rows nobody scrolls to. */
 const MOST_LATEST = 300;
 /** What is kept says the day and no more, so the crafts of one day are in no order of time. */
@@ -327,7 +334,7 @@ function latestView({ data, rates, byDay, today }: Range): string {
   let left = 0;
   const cards = [...byDay].reverse().map(({ day, totals }) => {
     // The same craft from the same tab is one line, whatever its endings.
-    const all = [...groupBy(totals.wanted, (c) => `${c.tab ?? ''}\n${c.band ?? ''}\n${craftKey(c)}`).values()]
+    const all = [...groupBy(totals.wanted, (c) => `${c.tab ?? ''}\n${c.band ?? ''}\n${craftKey(c)}\n${heldWords(c)}`).values()]
       .sort((a, b) => countOf(b) - countOf(a) || craftKey(a[0]!).localeCompare(craftKey(b[0]!)));
     const its = all.slice(0, room);
     room -= its.length;
@@ -340,7 +347,7 @@ function latestView({ data, rates, byDay, today }: Range): string {
       return {
         name: baseWords(c.base), count: countOf(same), href: craftLink(data, c),
         parts: c.slots.map((s) => ({ words: s.map((m) => m.label).join(' or '), side: s[0]!.side })).sort((a, b) => a.side.localeCompare(b.side)),
-        on: [c.band === undefined ? '' : `Item level ${c.band}`, ...ends, c.tab === undefined || c.tab === 'plan' ? '' : said(TAB_WORDS, c.tab)].filter((w) => w !== '').join(' · '),
+        on: [c.band === undefined ? '' : `Item level ${c.band}`, ...ends, c.tab === undefined || c.tab === 'plan' ? '' : said(TAB_WORDS, c.tab), heldWords(c)].filter((w) => w !== '').join(' · '),
       };
     });
     return rows.length === 0 ? '' : card(`${dayWords(day)}${day === today ? ', so far' : ''}`, lines(rows), plural(countOf(totals.wanted), 'craft'), ' lead');

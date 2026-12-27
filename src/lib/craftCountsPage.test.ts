@@ -148,6 +148,14 @@ describe('the craft counts page', () => {
   });
 
   // Anybody can post to `/api/craft`, so the totals are not trusted: nothing in them may run, and nothing leaves.
+  it('says what the item held had, and keeps two items for the same craft apart', () => {
+    const on = (tier: number): CraftNote => note({ tab: 'item', held: { rarity: 'rare', mods: [['Wands/IncreasedMana', tier, 'f']] } });
+    const doc = show({ [today]: day(on(1), on(2)) });
+    const text = doc.querySelector('.today')?.textContent;
+    expect(text).toMatch(/Held, rare: .*Mana \(T1\), fractured/);
+    expect(text).toMatch(/Held, rare: .*Mana \(T2\), fractured/);
+  });
+
   it('runs nothing and asks nothing of the network, whatever the totals hold', () => {
     const evil = '<img src=x onerror=alert(1)>';
     const html = countsPage(data, { days: { [today]: {

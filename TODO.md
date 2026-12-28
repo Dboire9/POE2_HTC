@@ -2053,14 +2053,22 @@ The essence takes a modifier off and puts the Mark on; the next bone always take
 planner does, and it is most of the gap we could see on a Stoic Sceptre of item level 82 (Mana T1, Spirit % and Spirit + Mana at T4 or better, Effect of Socketed Augment Items; a new base at
 350 ex): 29.7 div here, 20 there, with about 35 essences and 35 Preserved Jawbones in the plan.
 
-**What "higher tier" means is not settled.** What was read (2026-12-28), none of it with counts:
+**The rule to build (the maintainer, 2026-12-28): a bone on the Mark leaves out modifiers under 40% of the item level.** Five reveals in game that day, patch 1.0, on sceptres (no desecrated modifiers, so
+all three choices are ordinary), Preserved Jawbone, no omen. The levels of the modifiers offered:
 
-- The PoE2 wiki, second-hand (its page could not be opened): modifiers under about 40% of the item level are left out. Maybe old.
-- poe2fun.com: level 33 and up, "observed behavior". 40% of 82 is 32.8, so the two agree, but one may come from the other. It also says that an Ancient bone adds nothing on top, that a reroll with
-  Abyssal Echoes keeps the effect, and that the Mark can be a prefix or a suffix.
-- Forum reveals of September and October 2025: levels 41, 54 and 64 on an item level 80 quiver, 46 and 50 with an Ancient bone. They fit. The tier of the modifier taken off does not matter.
+| Item level | Side | Levels | 40% |
+|---|---|---|---|
+| 80 | suffix | 79, 75, 44 | 32 |
+| 79 | prefix | 60, 60, 54 | 31.6 |
+| 78 | suffix | 35, 32, 33 | 31.2 |
+| 79 | prefix | 60, 60, 33 | 31.6 |
+| 79 | suffix | 33, 58, 42 | 31.6 |
 
-**What it is worth on that sceptre, if the floor is 33** (chance a bone offers it, on the last open prefix):
+About half of what a plain bone offers there is lower, so 15 of 15 above the line is about 1 in 25,000 by luck. The 32 rules out a fixed 33 (poe2fun.com) and an Ancient bone's 40. The PoE2 wiki is reported
+to say 40% too. **Not tested:** a low item level. A fixed 31 or 32 would have looked the same here, and would differ on an item under level 75 or so. Read, not tested: an Ancient bone adds nothing on
+top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also says a modifier with no tier high enough keeps its best one.
+
+**What it is worth on that sceptre, at item level 82, so from level 33** (chance a bone offers it, on the last open prefix):
 
 | Bone | Spirit % T4 or better | Spirit + Mana T4 or better | One try |
 |---|---|---|---|
@@ -2068,6 +2076,6 @@ planner does, and it is most of the gap we could see on a Stoic Sceptre of item 
 | Preserved, on the Mark | 19.5% | 34.1% | about 80 ex, the essence and its Crystallisation omen included |
 | Ancient | 27.4% | 25.9% | about 2,750 ex, with the Necromancy omen |
 
-**Before building:** about 10 reveals on patch 1.0 from an item with the Mark, noting each modifier's level. One under 33 at item level 82 says the rule is wrong. **To build:** in the true cost first,
+**To build:** in the true cost first,
 the floor in one place with its source beside it, every plan that plays it marked "estimated", and a row in `docs/copy-audit.md`. A held item that carries the Mark (item 37) is the same rule. Comes after
 the two fixes decided on 2026-12-28: a boss omen's three choices never repeat (item 43), and a catalyst omen works beside a side omen (item 42).

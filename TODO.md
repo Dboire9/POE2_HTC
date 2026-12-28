@@ -1802,7 +1802,7 @@ each to measure before building:
   stops at the states that play it. The editor is on the Plan tab only, where no measured plan plays the loop.
 - **The Mark of the Abyssal Lord.** A bone always replaces it with a desecrated modifier "of a higher tier" (poe2db);
   the odds are unpublished. The loop never uses it, but a craft that ASKS for the Mark and then plays a bone, or
-  a held item carrying it, still treats it as any modifier.
+  a held item carrying it, still treats it as any modifier. What players say about the odds: item 52.
 - **Marking before a Fracturing Orb** (a player's video, 2026-12-24): an item can be marked, fractured, then revealed, and so
   end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, so no plan does
   it. An item already in that shape is planned right.
@@ -2046,3 +2046,28 @@ the bone then look better than they are. Of the 7.5 ex missing, 4.3 is on the on
 **A way to do it:** the start's own unwanted modifiers as states of their own for as long as nothing has been taken off (few: only adds lead from one to the next), with their families taken out exactly.
 
 Two other causes were found and fixed on the way, 2026-12-27: engineering-notes, "Which junk is on the item is a matter of what PUT it there".
+
+## 52. The Mark of the Abyssal Lord: Essence of the Abyss, then a bone — OPEN, 2026-12-28
+
+The essence takes a modifier off and puts the Mark on; the next bone always takes the Mark off for an unrevealed desecrated modifier "of a higher tier" (poe2db). No planner plays it. Another
+planner does, and it is most of the gap we could see on a Stoic Sceptre of item level 82 (Mana T1, Spirit % and Spirit + Mana at T4 or better, Effect of Socketed Augment Items; a new base at
+350 ex): 29.7 div here, 20 there, with about 35 essences and 35 Preserved Jawbones in the plan.
+
+**What "higher tier" means is not settled.** What was read (2026-12-28), none of it with counts:
+
+- The PoE2 wiki, second-hand (its page could not be opened): modifiers under about 40% of the item level are left out. Maybe old.
+- poe2fun.com: level 33 and up, "observed behavior". 40% of 82 is 32.8, so the two agree, but one may come from the other. It also says that an Ancient bone adds nothing on top, that a reroll with
+  Abyssal Echoes keeps the effect, and that the Mark can be a prefix or a suffix.
+- Forum reveals of September and October 2025: levels 41, 54 and 64 on an item level 80 quiver, 46 and 50 with an Ancient bone. They fit. The tier of the modifier taken off does not matter.
+
+**What it is worth on that sceptre, if the floor is 33** (chance a bone offers it, on the last open prefix):
+
+| Bone | Spirit % T4 or better | Spirit + Mana T4 or better | One try |
+|---|---|---|---|
+| Preserved | 8.5% | 14.7% | 3 ex, omens aside |
+| Preserved, on the Mark | 19.5% | 34.1% | about 80 ex, the essence and its Crystallisation omen included |
+| Ancient | 27.4% | 25.9% | about 2,750 ex, with the Necromancy omen |
+
+**Before building:** about 10 reveals on patch 1.0 from an item with the Mark, noting each modifier's level. One under 33 at item level 82 says the rule is wrong. **To build:** in the true cost first,
+the floor in one place with its source beside it, every plan that plays it marked "estimated", and a row in `docs/copy-audit.md`. A held item that carries the Mark (item 37) is the same rule. Comes after
+the two fixes decided on 2026-12-28: a boss omen's three choices never repeat (item 43), and a catalyst omen works beside a side omen (item 42).

@@ -2050,8 +2050,8 @@ Two other causes were found and fixed on the way, 2026-12-27: engineering-notes,
 ## 52. The Mark of the Abyssal Lord: Essence of the Abyss, then a bone — OPEN, 2026-12-28
 
 The essence takes a modifier off and puts the Mark on; the next bone always takes the Mark off for an unrevealed desecrated modifier "of a higher tier" (poe2db). No planner plays it. Another
-planner does, and it is most of the gap we could see on a Stoic Sceptre of item level 82 (Mana T1, Spirit % and Spirit + Mana at T4 or better, Effect of Socketed Augment Items; a new base at
-350 ex): 29.7 div here, 20 there, with about 35 essences and 35 Preserved Jawbones in the plan.
+planner does, and it looks like most of the gap on a Stoic Sceptre of item level 82 (Mana T1, Spirit % and Spirit + Mana at T4 or better, Effect of Socketed Augment Items; a new base at
+350 ex; other modifiers allowed on both sides): 26.8 div here, 20 there, with about 35 essences and 35 Preserved Jawbones in the plan.
 
 **The rule to build (the maintainer, 2026-12-28): a bone on the Mark leaves out modifiers under 40% of the item level.** Five reveals in game that day, patch 1.0, on sceptres (no desecrated modifiers, so
 all three choices are ordinary), Preserved Jawbone, no omen. The levels of the modifiers offered:

@@ -2079,3 +2079,26 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 **To build:** in the true cost first,
 the floor in one place with its source beside it, every plan that plays it marked "estimated", and a row in `docs/copy-audit.md`. A held item that carries the Mark (item 37) is the same rule. Comes after
 the two fixes decided on 2026-12-28: a boss omen's three choices never repeat (item 43), and a catalyst omen works beside a side omen (item 42).
+
+## 53. "Any resistance" as one choice — OPEN, 2026-12-28
+
+The maintainer's idea. Most players want resistance, not Fire in particular. Asking for it today takes the ⋯ on a modifier, then "Or another modifier…" once per element, each with its tier.
+Two things to build, the first alone being worth having:
+
+1. **One choice in the picker.** "Any elemental resistance" puts Fire, Cold and Lightning in one place at one tier: a shortcut for what the planner already solves, so no new rule. To decide: whether
+   all Elemental Resistances and Chaos Resistance join in, since their tiers mean other values. "Any attribute" could work the same way.
+2. **Two different ones.** "Any two elemental resistances" cannot be asked at all: the same three in two places is refused ("two different slots both want family …"). It needs a place that counts,
+   k of these n, in the solver.
+
+**What it saves** (live prices of the day; a Ring of item level 82, Life T3 and Mana T3, one more prefix and suffix left free, a white base at 12.4 ex):
+
+| Asked for | Cost | Time to solve |
+|---|---|---|
+| Fire T3, Cold T3 or Lightning T3, each alone | 1.2 div | 1 s |
+| Any one of the three at T3 | 0.55 div | 12.5 s |
+| Fire T3 and Cold T3 | 3.4 div | 4.5 s |
+
+**Watch:** the time, measured once with a second solve beside it: a click that turns 1 s into 12 s needs looking at first. The true cost takes nine modifiers at most, alternatives included, so two such
+choices use six. The three elements roll alike on a Ring, so one state could stand for all three, which may win both back; not checked against the essences and catalysts, which tell them apart.
+
+Fluxes (item 45) would go further: any resistance could then be turned into the one wanted.

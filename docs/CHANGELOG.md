@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An item you hold: the plan could open by annulling at random when a safe move was there.** The Omen of Whittling takes the modifier with the lowest level. Where one you want to lose sat just
+  under those you want to keep, the plan could not tell them apart and gave the omen up. It now looks at your item's own levels. An Amulet that opened on an Annulment, two times in five hitting a
+  modifier to keep, now clears its unwanted modifiers safely first, and costs 27% less. Of 24 held items like it, 15 got cheaper, by up to 27%, and none dearer. These crafts can take up to half a minute longer.
+- **Counting what a big plan uses** no longer takes up to a minute after the cost is found.
 - **Some plans that use the Omen of Whittling and a bone were shown too cheap.** The omen takes the modifier with the lowest level, and the plan took the level of what a bone left as known. It now
   counts the worst it can be, as it does everywhere else. Two of 300 random crafts played last night cost more than shown: a Helmet 7.5% more, a Wand 10.2% more. They now show 2.2% and 1.3% more
   than before. The 36 plans without a bone we compared did not change.

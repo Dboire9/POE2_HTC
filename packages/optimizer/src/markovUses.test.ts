@@ -103,15 +103,15 @@ describe('the counts, priced back up, are the solve’s own expected cost', () =
     expect(countOf(u, 'chaos')).toBeGreaterThan(0);
   });
 
-  it('a chain too big to eliminate is swept to the same counts', () => {
+  it('a chain too big for a full table is solved to the same counts', () => {
     const { r } = solveAndCount(frozen, heldWand, heldTargets, TIGHT);
     const sheet = pricesForBase(frozen, wands);
     const dense = markovUses(r.routes!, sheet)!;
-    const swept = markovUses(r.routes!, sheet, { denseMax: 1 })!;
+    const sparse = markovUses(r.routes!, sheet, { denseMax: 1 })!;
     // By key: two counts that tie (here a bone and the Annulment that takes off what it placed) may swap places.
     const byKey = (u: MarkovUses) => [...u.uses].sort((a, b) => a.key.localeCompare(b.key));
-    expect(byKey(swept).map((x) => x.key)).toEqual(byKey(dense).map((x) => x.key));
-    byKey(swept).forEach((x, i) => { expect(x.count).toBeCloseTo(byKey(dense)[i]!.count, 9); });
+    expect(byKey(sparse).map((x) => x.key)).toEqual(byKey(dense).map((x) => x.key));
+    byKey(sparse).forEach((x, i) => { expect(x.count).toBeCloseTo(byKey(dense)[i]!.count, 9); });
   });
 
   it('gives no counts for a plan that reaches a state with no move', () => {

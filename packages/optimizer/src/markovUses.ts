@@ -18,8 +18,8 @@
 // where a start-over state is terminal (`x`), and scaled by the expected number of attempts, 1/(1 − q),
 // q being the chance an attempt ends in a start over. The per-attempt chain is solved exactly: its
 // strongly connected pieces in topological order, a piece of one state by division, a larger one by a
-// dense solve (`solveDenseInPlace`) — or, past `DENSE_MAX`, by sweeps to a relative 1e-13, and no answer
-// at all if those do not settle. Never from a floor: there is a table only on an exact solve or a ceiling
+// dense solve (`solveDenseInPlace`), or past `DENSE_MAX` by taking its states out one at a time (`loopVisits`). No answer
+// at all for a piece with no way out. Never from a floor: there is a table only on an exact solve or a ceiling
 // whose plan was checked to finish (`keepRoutes`, markovReadout.ts), and a plan that reaches a state with
 // no move gets no counts here either.
 //
@@ -41,6 +41,7 @@
 import { ECHOES_OMEN } from './cost.ts';
 import type { Prices } from './cost.ts';
 import { solveDenseInPlace } from './denseSolve.ts';
+import { loopVisits } from './markovLoop.ts';
 import type { McAction } from './markovActions.ts';
 import { actionPriceParts } from './markovActions.ts';
 import type { RouteTable } from './markovRoute.ts';
@@ -75,11 +76,11 @@ export interface MarkovUses {
   readonly expectedCost: number;
 }
 
-/** The largest strongly connected piece solved by elimination: ~0.3 s at the limit, as in the solve. */
+/**
+ * The largest strongly connected piece solved as a full table, ~0.3 s at the limit. A larger one keeps only what is there
+ * (`loopVisits`). It was swept until it settled: 54 s on a held Amulet whose plan plays the Omen of Whittling (2026-12-29).
+ */
 const DENSE_MAX = 1_000;
-/** Sweeps past `DENSE_MAX`: relative change at which a piece is settled, and the cap before giving up. */
-const SWEEP_TOL = 1e-13;
-const SWEEP_CAP = 1_000_000;
 
 /** The orb a move spends, its omens taken off — the name its count is shown under. */
 function orbOf(a: McAction): McAction {
@@ -110,7 +111,7 @@ export type VisitTable = Pick<RouteTable, 'keys' | 'act' | 'actions' | 'outStart
  */
 export function markovVisits(
   table: VisitTable,
-  /** The largest piece solved by elimination — lowered only by the test that pins the two paths together. */
+  /** The largest piece solved as a full table — lowered only by the test that pins the two paths together. */
   opts: { readonly denseMax?: number } = {},
 ): { readonly visits: Float64Array; readonly order: readonly number[] } | undefined {
   const denseMax = opts.denseMax ?? DENSE_MAX;
@@ -203,8 +204,16 @@ export function markovVisits(
       }
       if (!solveDenseInPlace(A, m, [b])) return undefined;
       for (let r = 0; r < m; r++) x[piece[r]!] = b[r]!;
-    } else if (!sweepPiece(table, piece, inPiece, inflow, x)) {
-      return undefined;
+    } else {
+      const to: number[][] = [];
+      const prob: Float64Array[] = [];
+      for (const u of piece) {
+        to[u] = Array.from(outTo.subarray(outStart[u], outStart[u + 1]));
+        prob[u] = Float64Array.from(outProb.subarray(outStart[u], outStart[u + 1]));
+      }
+      const seen = new Float64Array(m);
+      if (!loopVisits({ to, prob }, piece, new Int32Array(n).fill(-1), Float64Array.from(piece, (u) => inflow[u]!), seen)) return undefined;
+      for (let r = 0; r < m; r++) x[piece[r]!] = seen[r]!;
     }
     for (const u of piece) {
       for (let o = outStart[u]!; o < outStart[u + 1]!; o++) {
@@ -236,7 +245,7 @@ export function markovVisits(
  */
 export function markovUses(
   table: RouteTable, prices: Prices,
-  /** The largest piece solved by elimination — lowered only by the test that pins the two paths together. */
+  /** The largest piece solved as a full table — lowered only by the test that pins the two paths together. */
   opts: { readonly denseMax?: number } = {},
 ): MarkovUses | undefined {
   const counted = markovVisits(table, opts);
@@ -293,45 +302,4 @@ function upFront(prices: Prices, a: McAction): number {
   let c = 0;
   for (const part of actionPriceParts(prices, a)) c += part.price * (part.count ?? 1);
   return c;
-}
-
-/**
- * Visits for a piece too large to eliminate: Gauss-Seidel sweeps of x_r = (inflow_r + Σ p(u→r)·x_u) /
- * (1 − p(r→r)) until no state moves by more than `SWEEP_TOL` of itself. False if it does not settle.
- */
-function sweepPiece(
-  table: VisitTable, piece: readonly number[], inPiece: Int32Array, inflow: Float64Array, x: Float64Array,
-): boolean {
-  const { outStart, outTo, outProb } = table;
-  const m = piece.length;
-  // Predecessors within the piece, by position: who sends visits to r, and with what odds.
-  const preds: { from: number[]; prob: number[]; self: number }[] = piece.map(() => ({ from: [], prob: [], self: 0 }));
-  for (let c = 0; c < m; c++) {
-    const u = piece[c]!;
-    for (let o = outStart[u]!; o < outStart[u + 1]!; o++) {
-      const r = inPiece[outTo[o]!]!;
-      if (r < 0) continue;
-      if (r === c) preds[r]!.self += outProb[o]!;
-      else { preds[r]!.from.push(c); preds[r]!.prob.push(outProb[o]!); }
-    }
-  }
-  const v = new Float64Array(m);
-  for (let sweep = 0; sweep < SWEEP_CAP; sweep++) {
-    let worst = 0;
-    for (let r = 0; r < m; r++) {
-      const pr = preds[r]!;
-      if (!(1 - pr.self > 1e-12)) return false;
-      let acc = inflow[piece[r]!]!;
-      for (let k = 0; k < pr.from.length; k++) acc += pr.prob[k]! * v[pr.from[k]!]!;
-      const next = acc / (1 - pr.self);
-      const change = Math.abs(next - v[r]!) / Math.max(Math.abs(next), 1e-300);
-      if (change > worst) worst = change;
-      v[r] = next;
-    }
-    if (worst <= SWEEP_TOL) {
-      for (let r = 0; r < m; r++) x[piece[r]!] = v[r]!;
-      return true;
-    }
-  }
-  return false;
 }

@@ -1228,6 +1228,11 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   modifiers it wanted. What a plan asks of a level is only whether it is below, among or above the wanted ones, so levels are cut
   at the wanted modifiers' own levels into at most `MAX_BANDS` = 3 bands, and a state remembers the band of each unwanted modifier (`seen`, spelt `:w…` at
   the end of its key). A fourth band took 0.1% off a Dagger for twice the time, and nothing off two other crafts.
+  - **A held item can ask for a cut of its own** (2026-12-29, `Held`, `cutsOf`, `pass`). The cuts sit at the lowest and the highest wanted level. On a player's Amulet that was 40 and 77, so Cold
+    Resistance (50), to lose, shared a band with Critical Hit (72) and Melee (75), to keep. The omen was costed as taking those, saved 0.05%, and was dropped: the plan opened on a bare Annulment, 1,942,659 ex
+    where 1,413,322 is right (634 play-outs: 1,392,430 ± 49,978). Now, where something to lose hides under the lowest level to keep, the pass is made a second time with the highest cut moved there, on a
+    clock of its own (twice the usual), and the cheaper plan is given. Not instead of the usual cut: alone, it left three of 22 held items dearer, out of time. Not as a fourth band either: slower, and given the time no cheaper. Of 24 such items the two passes made 15 cheaper, by up to 27%, and none dearer.
+    `markovUses` had to follow: loops over 1,000 states were swept, 54 s on one such plan. `loopVisits` (`markovLoop.ts`) takes the states out one at a time, as the solve does.
   - **What the bands leave open is costed at its WORST, never averaged** (`offLowest`, `doubts`). The first version of this averaged inside a band. It passed its gate on 28 crafts
     from white, and on a held Wand it promised 99,711 where playing it cost four times that. It is the same mistake as in November, one band wide: what survives a whittle is what sits high, whether
     it is wanted or only filling a place the plan counts on. So the solver solves, picks the worst removal again at those costs, and solves again until neither moves (up to a

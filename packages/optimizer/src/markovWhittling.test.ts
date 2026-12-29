@@ -115,6 +115,18 @@ describe('the bands', () => {
     expect(cutsOf([], 3)).toEqual([]);
   });
 
+  it('cuts at what a held item should keep, where something under it would share its band', () => {
+    const accepted = [at([75, 1]), at([72, 1]), at([77, 1]), at([40, 1])];
+    expect(cutsOf(accepted, 3)).toEqual([40, 77]);
+    // 50 shares the band from 40 to 76 with the 72 and 75 to keep: the cut goes between them.
+    expect(cutsOf(accepted, 3, { keep: [75, 72], lose: [54, 65, 50] })).toEqual([40, 72]);
+    // Already told apart, nothing to keep, nothing lower to lose: as ever.
+    expect(cutsOf(accepted, 3, { keep: [77], lose: [50] })).toEqual([40, 77]);
+    expect(cutsOf(accepted, 3, { keep: [75, 72], lose: [30, 78] })).toEqual([40, 77]);
+    expect(cutsOf(accepted, 3, { keep: [], lose: [50] })).toEqual([40, 77]);
+    expect(cutsOf(accepted, 3, { keep: [40], lose: [30] })).toEqual([40, 77]);
+  });
+
   // A is asked at 50 and B sits at 50: the bands are under 50, and from 50 up.
   const levels = createLevels({ data, level: 82, pools: base.pools, list });
   const item = (x: Partial<Banded>): Banded => ({ present: 0, blocked: 0, flagged: FLAG_NONE, rarity: 'rare', at: [0, 0], jp: [0, 0], js: [0, 0], ...x });
@@ -494,5 +506,36 @@ describe('a real craft', () => {
     const opened = solveLattice(w.problem, w.lattice, { ...opts, maxRounds: 0 }, refuse, w.seed);
     if ('answer' in opened) throw new Error('refused');
     expect(opened.V[w.lattice.idxOfState.get(w.problem.restartKey)!]! / was).toBeCloseTo(1, 9);
+  }, 300_000);
+
+  /**
+   * A player's Amulet (2026-12-29): a fractured Rarity prefix, Melee (75) and Critical Hit (72) to keep, Cold Resistance (50) to
+   * lose. The omen takes the Cold for certain, and the plan opened on a bare Annulment, two times in five a modifier to keep.
+   */
+  it('takes the low modifier off a held item for certain, rather than annul at random', async () => {
+    const { loadShippedPatch } = await import('../../engine/src/loadPatch.ts');
+    const { loadFrozenPrices } = await import('./frozenPrices.ts');
+    const { BONE_KEYS } = await import('./markovBoneFree.ts');
+    const real = loadShippedPatch('data/patches/0.5.0');
+    const frozen = loadFrozenPrices();
+    const sheet: Prices = { ...frozen, omens: { ...frozen.omens, OmenofWhittling: 300 } };
+    const id = (name: string): string => `Amulets/${name}`;
+    const on = (name: string, display: number, fractured?: true): ItemState['prefixes'][number] =>
+      ({ modId: id(name), tierName: real.mods.get(id(name))!.tiers.at(-display)!.name, ...(fractured ? { fractured } : {}) });
+    const start: ItemState = {
+      base: real.bases.get('Amulets')!, level: 79, rarity: 'rare',
+      prefixes: [on('GlobalEnergyShieldPercent', 3), on('GlobalPhysicalDamageReductionRatingPercent', 2), on('ItemFoundRarityIncreasePrefix', 1, true)],
+      suffixes: [on('GlobalIncreaseMeleeSkillGemLevel', 1), on('CriticalStrikeChance', 1), on('ColdResistance', 4)],
+    };
+    const targets = ['ItemFoundRarityIncreasePrefix', 'GlobalIncreaseMeleeSkillGemLevel', 'CriticalStrikeChance', 'GlobalEvasionRatingPercent', 'ItemFoundRarityIncrease']
+      .map((name) => ({ modId: id(name), minTierIndex: real.mods.get(id(name))!.tiers.length - 1 }));
+    const r = markovFromItem(real, sheet, start, targets, { whittling: true, solver: 'policy', tolerance: 1e-9, policy: { excluded: new Set(BONE_KEYS) } });
+    expect(r.bound).toBe('exact');
+    // Cut as ever, the omen saved 2% here; cut between the 50 and the 72, it saves 87%.
+    expect(r.expectedCost).toBeLessThan(0.2 * r.whittled!.without);
+    // Nothing to keep leaves the item on the first move, whatever that move is.
+    const first = r.nodes.find((x) => x.isStart)!;
+    const keeps = (key: string): number => r.nodes.find((x) => x.key === key)!.present.length;
+    for (const e of r.edges.filter((x) => x.from === first.key)) expect(keeps(e.to)).toBeGreaterThanOrEqual(first.present.length);
   }, 300_000);
 });

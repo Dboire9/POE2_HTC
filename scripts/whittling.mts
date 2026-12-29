@@ -122,6 +122,31 @@ for (const omen of [today.omens.OmenofWhittling ?? 1269, 300, 50]) {
   });
 }
 
+/**
+ * A player's Amulet (2026-12-29) and a Dagger like it: what the item should lose sits right under what it should keep, so the levels are
+ * cut between them (`cutsOf`), and the plan counts on the omen taking the one and never the other.
+ */
+for (const omen of [today.omens.OmenofWhittling ?? 1269, 100]) {
+  const sheet = { ...today, omens: { ...today.omens, OmenofWhittling: omen } };
+  crafts.push({
+    name: `held close, omen ${omen} ex: Amulets, a fractured prefix`, sheet, baseId: 'Amulets',
+    targets: ['ItemFoundRarityIncreasePrefix', 'GlobalIncreaseMeleeSkillGemLevel', 'CriticalStrikeChance', 'BaseSpirit', 'ItemFoundRarityIncrease'].map((m) => tier(`Amulets/${m}`, 1)),
+    start: {
+      base: data.bases.get('Amulets')!, level: 79, rarity: 'rare',
+      prefixes: [placed('Amulets/GlobalEnergyShieldPercent', 3), placed('Amulets/GlobalPhysicalDamageReductionRatingPercent', 2), placed('Amulets/ItemFoundRarityIncreasePrefix', 1, true)],
+      suffixes: [placed('Amulets/GlobalIncreaseMeleeSkillGemLevel', 1), placed('Amulets/CriticalStrikeChance', 1), placed('Amulets/ColdResistance', 4)],
+    },
+  }, {
+    name: `held close, omen ${omen} ex: Daggers, one free prefix`, sheet, baseId: 'Daggers', spare: { prefixes: 1, suffixes: 0 },
+    targets: ['LocalPhysicalDamagePercent', 'LocalPhysicalDamage', 'GlobalIncreaseMeleeSkillGemLevel', 'LocalCriticalStrikeChance'].map((m) => tier(`Daggers/${m}`, 2)),
+    start: {
+      base: data.bases.get('Daggers')!, level: 82, rarity: 'rare',
+      prefixes: [placed('Daggers/LocalPhysicalDamagePercent', 1), placed('Daggers/LocalFireDamage', 4)],
+      suffixes: [placed('Daggers/GlobalIncreaseMeleeSkillGemLevel', 1), placed('Daggers/Dexterity', 3)],
+    },
+  });
+}
+
 const fmt = (x: number): string => x.toLocaleString('en', { maximumFractionDigits: x < 1000 ? 2 : 0 });
 const pct = (x: number): string => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(2)}%`;
 let failures = 0;

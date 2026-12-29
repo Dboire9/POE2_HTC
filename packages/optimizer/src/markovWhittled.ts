@@ -24,7 +24,7 @@ import type { CompiledAction } from './markovCompile.ts';
 import { forEachOutcome, oddsPool } from './markovCompile.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { BuiltLattice, McLattice } from './markovLattice.ts';
-import type { Banded, Levels } from './markovLevels.ts';
+import type { Banded, Held, Levels } from './markovLevels.ts';
 import { bandedKey, canonBands, createLevels, readBands } from './markovLevels.ts';
 import { ceilingChoices, whittles } from './markovWhittling.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
@@ -138,33 +138,56 @@ export interface Whittled {
   readonly worst: (costs: Float64Array) => number;
 }
 
+/** The level of a modifier as it sits on a real item. */
+const levelOn = (p: McProblem, m: ItemState['prefixes'][number]): number | undefined => {
+  const mod = p.data.mods.get(m.modId);
+  return (mod?.tiers.find((t) => t.name === m.tierName) ?? mod?.tiers[0])?.ilvl;
+};
+
+/** What the omen could take off the item the craft starts from: the levels of what it should keep, and of what it should lose. */
+function heldLevels(p: McProblem): Held {
+  const keep: number[] = [];
+  const lose: number[] = [];
+  for (const m of [...p.start.prefixes, ...p.start.suffixes]) {
+    const level = levelOn(p, m);
+    if (m.fractured === true || level === undefined) continue;
+    const i = p.idxOf.get(m.modId);
+    (i !== undefined && has(p.s0.present, i) && p.list[i]!.obstacle !== true ? keep : lose).push(level);
+  }
+  return { keep, lose };
+}
+
 /** The unwanted modifiers no roll explains, with their levels: the item's own, and what a remover's essence leaves. */
 function oddOnes(p: McProblem, l: BuiltLattice): { readonly on: number | Side; readonly level: number }[] {
   const { data, start, idxOf, siblings: { blocks } } = p;
   const own = ([['prefix', start.prefixes], ['suffix', start.suffixes]] as const).flatMap(([side, mods]) => mods.flatMap((m) => {
-    const mod = data.mods.get(m.modId);
-    const tier = mod?.tiers.find((t) => t.name === m.tierName) ?? mod?.tiers[0];
-    return m.fractured === true || tier === undefined ? [] : [{ on: idxOf.get(m.modId) ?? blocks.get(m.modId) ?? side, level: tier.ilvl }];
+    const level = levelOn(p, m);
+    return m.fractured === true || level === undefined ? [] : [{ on: idxOf.get(m.modId) ?? blocks.get(m.modId) ?? side, level }];
   }));
   const forced = new Set(l.compiled.flatMap((acts) => acts.flatMap(({ def: { action: a } }) => (a.currency === 'perfect-essence' && a.remover ? [a.target] : []))));
   return [...own, ...[...forced].map((id) => { const mod = resolveMod(data, id); return { on: mod.type, level: mod.tiers[0]?.ilvl ?? 0 }; })];
 }
 
-export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved, best: BestCase, opts: WhittledOptions): Whittled | undefined {
-  const omened = whittles(p.prices, opts.policy);
-  if (omened.length === 0) return undefined;
-  const { data, list, level, pools, siblings, classes, side, limits, prices } = p;
-  const n = list.length;
-  const { V, offers: { valueOf } } = solved;
-  const levels = createLevels({
+/** How the levels are cut for this craft: as ever, or with `held` at what the held item should keep (`cutsOf`). */
+function levelsFor(p: McProblem, l: BuiltLattice, opts: WhittledOptions, held?: Held): Levels {
+  const { data, list, level, pools, siblings, prices } = p;
+  return createLevels({
     data, level, pools, list, sameSide: siblings.sameSide, ...(opts.bands ? { maxBands: opts.bands } : {}),
     forcedTier: (i) => {
       const t = list[i]!;
       const mod = representative(t);
       return mod.source === 'essence' ? cheapestEssenceLevel(prices, mod, t.mods[0]!.minIndex, level, opts.policy) : t.mods[0]!.minIndex;
     },
-    odd: oddOnes(p, l),
+    odd: oddOnes(p, l), ...(held ? { held } : {}),
   });
+}
+
+export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved, best: BestCase, opts: WhittledOptions, levels = levelsFor(p, l, opts)): Whittled | undefined {
+  const omened = whittles(p.prices, opts.policy);
+  if (omened.length === 0) return undefined;
+  const { data, list, siblings, classes, side, limits } = p;
+  const n = list.length;
+  const { V, offers: { valueOf } } = solved;
 
   // ── Naming an item ──────────────────────────────────────────────────────────────────────────────
   const canon = (x: Banded): Banded => canonBands(x, classes);
@@ -530,25 +553,50 @@ export function secondPass(p: McProblem, l: BuiltLattice, solved: McSolved, opts
   return got;
 }
 
-function pass(p: McProblem, l: BuiltLattice, solved: McSolved, opts: MarkovOptions, fail: Refuse): SecondPass {
-  const { replay: _replay, onProgress, seedFrom: _seedFrom, ...same } = opts;
+function pass(p: McProblem, l: BuiltLattice, solved: McSolved, opts: WhittledOptions, fail: Refuse): SecondPass {
   const clock = opts.whittlingMillis ?? opts.maxMillis;
   const deadline = clock === undefined ? undefined : Date.now() + clock;
-  /** The options for one step of it, on what is left of the clock, over its slice of the bar. */
-  const step = (lo: number, hi: number): MarkovOptions => ({
+  const best = bestCase(p, l, solved, slice(opts, deadline, 0, 200), fail);
+  if (best === undefined) return { kind: 'none' };
+  if (best === 'cut' || l.N > MAX_FIRST) return { kind: 'untried' };
+  const levels = levelsFor(p, l, opts);
+  const byItem = levelsFor(p, l, opts, heldLevels(p));
+  const most = opts.most ?? MAX_BANDED;
+  if (byItem.info.cuts.join() === levels.info.cuts.join()) return tried(p, l, solved, best, levels, opts, fail, { deadline, most, bar: [200, 1000] });
+  // A held item whose own levels ask for another cut: both, and the cheaper of the two. The new cut tells more apart, so it
+  // builds more states and needs longer. Neither cut is always the better one, so the usual one is never given up for it.
+  const usual = tried(p, l, solved, best, levels, opts, fail, { deadline, most, bar: [200, 500] });
+  const room = most - (usual.kind === 'plan' ? usual.w.lattice.N - l.N : 0);
+  const own = tried(p, l, solved, best, byItem, opts, fail, { deadline: clock === undefined ? undefined : Date.now() + 2 * clock, most: room, bar: [500, 1000] });
+  if (own.kind !== 'plan') return usual.kind === 'plan' ? usual : own;
+  return usual.kind === 'plan' && !(startCost(own) < startCost(usual)) ? usual : own;
+}
+
+/** What the craft costs by a plan with the omen. */
+const startCost = ({ w, solved }: Extract<SecondPass, { kind: 'plan' }>): number => solved.V[w.lattice.idxOfState.get(w.problem.restartKey)!]!;
+
+/** The options for one step of the pass: what is left of its clock, and its slice of the bar. */
+function slice(opts: MarkovOptions, deadline: number | undefined, lo: number, hi: number): MarkovOptions {
+  const { replay: _replay, onProgress, seedFrom: _seedFrom, ...same } = opts;
+  return {
     ...same,
     ...(deadline === undefined ? {} : { maxMillis: Math.max(1, deadline - Date.now()) }),
     ...(onProgress ? { onProgress: (e) => { onProgress({ phase: 'omen', done: Math.round(lo + ((hi - lo) * e.done) / Math.max(1, e.total)), total: 1000 }); } } : {}),
-  });
-  const best = bestCase(p, l, solved, step(0, 200), fail);
-  if (best === undefined) return { kind: 'none' };
-  if (best === 'cut' || l.N > MAX_FIRST) return { kind: 'untried' };
-  const w = whittledLattice(p, l, solved, best, { ...same, ...(deadline === undefined ? {} : { deadline }) });
+  };
+}
+
+/** The pass with the levels cut one way. */
+function tried(
+  p: McProblem, l: BuiltLattice, solved: McSolved, best: BestCase, levels: Levels, opts: MarkovOptions, fail: Refuse,
+  { deadline, most, bar: [lo, hi] }: { readonly deadline: number | undefined; readonly most: number; readonly bar: readonly [number, number] },
+): SecondPass {
+  const { replay: _replay, onProgress: _onProgress, seedFrom: _seedFrom, ...same } = opts;
+  const w = whittledLattice(p, l, solved, best, { ...same, most, ...(deadline === undefined ? {} : { deadline }) }, levels);
   if (!w) return { kind: 'untried' };
   let { seed } = w;
   let second: ReturnType<typeof solveLattice>;
-  for (let from = 400; ; from += (1000 - from) / 2) {
-    second = solveLattice(w.problem, w.lattice, step(from, from + (1000 - from) / 2), fail, seed);
+  for (let from = lo + (hi - lo) / 4; ; from += (hi - from) / 2) {
+    second = solveLattice(w.problem, w.lattice, slice(opts, deadline, from, from + (hi - from) / 2), fail, seed);
     if ('answer' in second) return { kind: 'untried' };
     const next: KnownPlan = { moves: greedy(w.lattice, second.offers.valueOf), costs: second.V };
     if (w.worst(second.V) === 0) break;

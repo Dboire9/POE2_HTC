@@ -42,12 +42,33 @@ export function eliminate(
   return true;
 }
 
+/**
+ * How often each state of a loop is passed through: `flow[r]` arrives at `loop[r]` from outside, and `seen[r]` is filled with
+ * the visits. The same elimination read the other way: what arrives at a state taken out goes on to where it leads, and a
+ * state's visits are what arrived and what the states still in sent it, over its chance of leaving. False when the loop has
+ * no way out. Only the loop's own rows of `chain` are read. `at` is scratch, as in `eliminate`.
+ */
+export function loopVisits(chain: Pick<Chain, 'to' | 'prob'>, loop: readonly number[], at: Int32Array, flow: Float64Array, seen: Float64Array): boolean {
+  const m = loop.length;
+  loop.forEach((i, r) => { at[i] = r; });
+  const none = new Float64Array(at.length);
+  const e: Exits = { out: new Float64Array(m), paid: new Float64Array(m), over: new Float64Array(m) };
+  const v: Flow = { flow, seen, stuck: false };
+  solveSparse({ ...chain, cost: none }, loop, at, none, none, e, new Float64Array(m), new Float64Array(m), () => false, v);
+  for (const i of loop) at[i] = -1;
+  return !v.stuck;
+}
+
+interface Entries { readonly rows: number[]; readonly p: number[] }
+/** What `loopVisits` asks of the elimination, by row: what arrives (it moves on as states go), and the visits it makes. */
+interface Flow { readonly flow: Float64Array; readonly seen: Float64Array; stuck: boolean }
+
 /** By row: the chance of leaving the loop, what is paid from here before it is left (and after), and the chance of starting over. */
 interface Exits { readonly out: Float64Array; readonly paid: Float64Array; readonly over: Float64Array }
 
 /** One state's moves: those that leave the loop go into `e`, the others to `inside`. */
 function readRow(
-  chain: Chain, i: number, r: number, at: Int32Array, c: Float64Array, q: Float64Array, e: Exits,
+  chain: Pick<Chain, 'to' | 'prob' | 'cost'>, i: number, r: number, at: Int32Array, c: Float64Array, q: Float64Array, e: Exits,
   inside: (col: number, p: number) => void,
 ): void {
   const to = chain.to[i]!;
@@ -74,14 +95,15 @@ function inherit(e: Exits, r: number, k: number, f: number): void {
 }
 
 /** Solve the `m` × `m` table `P` in place, last state out first. */
-function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Float64Array): void {
+function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Float64Array, v?: Flow): void {
   const leave = new Float64Array(m);
   for (let k = m - 1; k >= 0; k--) {
     const kk = k * m;
     let s = e.out[k]!;
     for (let j = 0; j < k; j++) s += P[kk + j]!;
     leave[k] = s;
-    if (s <= 0) continue; // nothing leads out: read back below
+    if (s <= 0) { if (v) v.stuck = true; continue; } // nothing leads out: read back below
+    if (v) for (let j = 0; j < k; j++) v.flow[j] = v.flow[j]! + (v.flow[k]! * P[kk + j]!) / s;
     for (let r = 0; r < k; r++) {
       const rr = r * m;
       const f = P[rr + k]! / s;
@@ -90,6 +112,15 @@ function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Fl
       for (let j = 0; j < k; j++) P[rr + j] = P[rr + j]! + f * P[kk + j]!;
       inherit(e, r, k, f);
     }
+  }
+  if (v) {
+    // Column k still holds what each state before it led to k with when k was taken out.
+    for (let k = 0; k < m; k++) {
+      let n = v.flow[k]!;
+      for (let r = 0; r < k; r++) n += v.seen[r]! * P[r * m + k]!;
+      v.seen[k] = n / leave[k]!;
+    }
+    return;
   }
   for (let k = 0; k < m; k++) {
     // No way out ends nowhere. In a loop only the first state is left when that shows, and every other leads to it.
@@ -106,8 +137,8 @@ function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Fl
 }
 
 function solveSparse(
-  chain: Chain, loop: readonly number[], at: Int32Array, c: Float64Array, q: Float64Array, e: Exits,
-  x: Float64Array, y: Float64Array, late: () => boolean,
+  chain: Pick<Chain, 'to' | 'prob' | 'cost'>, loop: readonly number[], at: Int32Array, c: Float64Array, q: Float64Array, e: Exits,
+  x: Float64Array, y: Float64Array, late: () => boolean, v?: Flow,
 ): boolean {
   const m = loop.length;
   // Row r leads to `cols[r][0..len[r])`, each once. `into[k]` lists the rows leading to k, those already out included.
@@ -139,6 +170,8 @@ function solveSparse(
   const gone = new Uint8Array(m);
   const leave = new Float64Array(m);
   const order: number[] = [];
+  /** For the visits, by state taken out: the rows then still in that led to it, and with what chance. */
+  const from: Entries[] = [];
   while (heap.size > 0) {
     const was = heap.lowest;
     const k = heap.pop();
@@ -155,7 +188,10 @@ function solveSparse(
     let s = e.out[k]!;
     for (let j = 0; j < lk; j++) { s += vk[j]!; ways[ck[j]!] = ways[ck[j]!]! - 1; }
     leave[k] = s;
-    if (s <= 0) continue;
+    const back: Entries | undefined = v && { rows: [], p: [] };
+    if (back) from[k] = back;
+    if (s <= 0) { if (v) v.stuck = true; continue; }
+    if (v) for (let j = 0; j < lk; j++) v.flow[ck[j]!] = v.flow[ck[j]!]! + (v.flow[k]! * vk[j]!) / s;
     for (const r of into[k]!) {
       if (gone[r] === 1) continue; // it can be read back through k as it is
       let n = len[r]!;
@@ -171,6 +207,7 @@ function solveSparse(
       // k leaves the row, the last entry takes its place, and what k leads to joins it.
       const here = pos[k]!;
       const f = vr[here]! / s;
+      if (back) { back.rows.push(r); back.p.push(vr[here]!); }
       pos[k] = -1;
       n--;
       if (here !== n) { cr[here] = cr[n]!; vr[here] = vr[n]!; pos[cr[n]!] = here; }
@@ -196,11 +233,18 @@ function solveSparse(
     core.forEach((k, r) => { for (let j = 0; j < len[k]!; j++) P[r * w + pos[cols[k]![j]!]!] = vals[k]![j]!; });
     const of = (all: Float64Array): Float64Array => Float64Array.from(core, (k) => all[k]!);
     const [cx, cy] = [new Float64Array(w), new Float64Array(w)];
-    solveTable(P, w, { out: of(e.out), paid: of(e.paid), over: of(e.over) }, cx, cy);
+    const inner: Flow | undefined = v && { flow: of(v.flow), seen: new Float64Array(w), stuck: false };
+    solveTable(P, w, { out: of(e.out), paid: of(e.paid), over: of(e.over) }, cx, cy, inner);
+    if (v && inner) { v.stuck ||= inner.stuck; core.forEach((k, r) => { v.seen[k] = inner.seen[r]!; }); }
     core.forEach((k, r) => { x[k] = cx[r]!; y[k] = cy[r]!; });
   }
   for (let o = order.length - 1; o >= 0; o--) {
     const k = order[o]!;
+    if (v) {
+      const { rows, p } = from[k]!;
+      v.seen[k] = rows.reduce((n, r, j) => n + v.seen[r]! * p[j]!, v.flow[k]!) / leave[k]!;
+      continue;
+    }
     if (leave[k]! <= 0) { x[k] = Infinity; y[k] = 1; continue; }
     let paid = e.paid[k]!;
     let over = e.over[k]!;

@@ -164,24 +164,41 @@ export interface LevelsContext {
    * levels are read off the rolls, and one of these can sit at a level of the band no roll gives.
    */
   readonly odd?: readonly { readonly on: number | Side; readonly level: number }[];
+  /** What is on the held item, for the cuts (`cutsOf`). */
+  readonly held?: Held;
 }
 
 /**
  * Where to cut: at the lowest level any wanted modifier is accepted at, always (below it nothing wanted is ever taken), then
  * at the highest levels a wanted modifier can sit at. Those are the ones a plan can put out of the omen's reach.
+ *
+ * `held`: a held item's own modifiers, fractured ones left out. Where one it should lose sits under all those it should keep,
+ * the omen takes it for certain, and a cut between them is what says so. If no cut above does, the lowest level to keep
+ * takes the place of the highest cut. Without it an Amulet's Cold Resistance (50) shared a band with the Critical Hit (72)
+ * and Melee (75) it was to keep, and the plan annulled at random instead (2026-12-29).
  */
-export function cutsOf(accepted: readonly LevelDist[], most: number): number[] {
+export function cutsOf(accepted: readonly LevelDist[], most: number, held?: Held): number[] {
   if (accepted.length === 0) return [];
   const floor = Math.min(...accepted.map((d) => d.levels[0]!));
   const rest = [...new Set(accepted.flatMap((d) => d.levels))].filter((c) => c !== floor).sort((x, y) => y - x);
-  return [floor, ...rest.slice(0, Math.max(0, most - 2))].sort((x, y) => x - y);
+  const cuts = [floor, ...rest.slice(0, Math.max(0, most - 2))].sort((x, y) => x - y);
+  if (!held || held.keep.length === 0 || cuts.length < 2) return cuts;
+  const lowest = Math.min(...held.keep);
+  const hidden = held.lose.some((v) => v < lowest && bandIn(cuts, v) === bandIn(cuts, lowest));
+  return hidden ? [...new Set([...cuts.slice(0, -1), lowest])].sort((x, y) => x - y) : cuts;
+}
+
+/** The levels of what a held item should keep, and of what it should lose. */
+export interface Held {
+  readonly keep: readonly number[];
+  readonly lose: readonly number[];
 }
 
 export function createLevels(ctx: LevelsContext) {
   const { data, level, pools, list } = ctx;
   const n = list.length;
   const accepted = list.map((t, i) => (t.obstacle || t.fractured ? undefined : presentLevels(t, level, ctx.forcedTier?.(i))));
-  const cuts = cutsOf(accepted.filter((d) => d !== undefined), ctx.maxBands ?? MAX_BANDS);
+  const cuts = cutsOf(accepted.filter((d) => d !== undefined), ctx.maxBands ?? MAX_BANDS, ctx.held);
   const K = cuts.length + 1;
   const bandOf = (lvl: number): number => bandIn(cuts, lvl);
   const targetBand = accepted.map((d) => (d ? bandOf(d.levels[0]!) : 0));

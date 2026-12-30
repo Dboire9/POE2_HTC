@@ -913,7 +913,7 @@ describe('PolicyGraph — a desecrated mod the junk counts do not show', () => {
 
   it('says it came off, and went on, rather than "no change"', async () => {
     const { container } = render(<PolicyGraph result={loop} />);
-    // No way through that only gets closer, so the graph is drawn outright.
+    await expand();
     await showEveryState();
     const open = (action: string) => fireEvent.click(container.querySelector(`svg g[role="button"][aria-label*=", ${action}"]`)!);
     open('Runic Alloy');

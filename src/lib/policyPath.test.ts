@@ -310,6 +310,15 @@ describe('mainLine — routes that can actually finish', () => {
     expect(mainLine(r).steps[0]!.next.key).toBe('b');
   });
 
+  it('takes the likeliest way through where none only moves closer', () => {
+    // Every way out of `s` first goes sideways or back. The longer one is likelier over all: 0.6 · 0.9 against 0.4 · 0.5.
+    const r = result(
+      [nd('s', 2, { isStart: true }), nd('a', 3), nd('b', 2), nd('c', 1), nd('g', 0, { isGoal: true })],
+      [edge('s', 'b', 0.4), edge('s', 'a', 0.6, true), edge('a', 'c', 0.9), edge('a', 's', 0.1), edge('b', 'g', 0.5), edge('b', 's', 0.5), edge('c', 'g', 1)],
+    );
+    expect(mainLine(r).steps.map((x) => x.next.key)).toEqual(['a', 'c', 'g']);
+  });
+
   it('gives up when nothing can finish, rather than drawing a route into a dead end', () => {
     const r = result(
       [nd('s', 2, { isStart: true }), nd('trap', 1), nd('g', 0, { isGoal: true })],

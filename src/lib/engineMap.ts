@@ -662,7 +662,9 @@ function mapNode(
     // of the same expression, and it silently went wrong the moment rarity joined the formula: a Magic
     // item is at least a Regal and an Annulment away however good its mods are, and a UI that didn't
     // know that would draw the solver's forward steps as steps backwards.
-    depth: nd.depth,
+    // The Mark of the Abyssal Lord is half a step on: the next bone is bound to turn it into something, but it swaps one
+    // unwanted modifier for another, so on an item you hold the step list saw no way forward and left the page.
+    depth: nd.depth - (nd.abyssalMark ? 0.5 : 0),
     visitRate: nd.visitRate,
     expectedCost: nd.expectedCost,
     ...(nd.action ? { action: actionLabel(data, nd.action) + replaceNote(nd, after) } : {}),

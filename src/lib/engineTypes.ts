@@ -392,7 +392,7 @@ export interface EnginePolicyNode {
   /** The white base a route from a BOUGHT item ends at when the policy starts over — drawn, never
    *  walked, because what follows is the from-scratch plan. Only on a Lab route from a starting item. */
   readonly isRestart?: true;
-  /** Steps-to-goal ranking (0 = goal); used to lay the graph out left→right. */
+  /** Steps-to-goal ranking (0 = goal); used to lay the graph out left→right. A half for an item with the Mark on. */
   readonly depth: number;
   /**
    * How much this state matters to a run that SUCCEEDS — expected visits per successful attempt.

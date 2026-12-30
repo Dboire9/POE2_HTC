@@ -262,6 +262,15 @@ describe('a plan that plays an Exalt with catalysts', () => {
     expect(mapMarkov(data, solved({ currency: 'desecrate' })).marked).toBeUndefined();
   });
 
+  it('counts the Mark as half a step on, so the step list of an item you hold goes through it', () => {
+    const at = (abyssalMark?: 'prefix') => mapMarkov(data, {
+      ...solved({ currency: 'annul' }),
+      nodes: [{ key: 's', present: [], blocked: [], junkPrefixes: 1, junkSuffixes: 0, isStart: true, isGoal: false, expectedCost: 1, rarity: 'rare',
+        visitRate: 1, depth: 2, ...(abyssalMark ? { abyssalMark } : {}) }],
+    } as unknown as Parameters<typeof mapMarkov>[1]).nodes[0]!.depth;
+    expect([at(), at('prefix')]).toEqual([2, 1.5]);
+  });
+
   it('is marked on a route from a bought item too', () => {
     const node = {
       key: 's', present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'rare', isStart: true, isGoal: false,

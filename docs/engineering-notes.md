@@ -285,6 +285,9 @@ Enforced in `packages/engine` (mostly `probability.ts`).
     offered where a bone's modifier or another crafted one could stay: that bone would be refused, or the item would hold two crafted modifiers.
   - A held item that carries the Mark must be read as marked before the lattice is built (`classifyStart` in `resolveProblem`). Read as plain junk, the plan annulled what a bone takes off for nothing.
   - The plan that remembers levels takes the Mark off before it writes down what the bone put on (`bonePlaces`). Left on, no such plan was ever cheaper and the craft lost the Omen of Whittling without a word.
+  - The step list of an item you hold follows moves that come strictly closer, and putting the Mark on is a step sideways: the list vanished and the page showed the graph alone. A marked item
+    now counts as half a step on (`depth` in `engineMap.ts`), and where no way only comes closer, `mainLine` takes the likeliest way through (`likeliestWeight`). Found by the graph's own tests, not by
+    any cost check: a new move needs a look at a held item's page.
   - Not played: an Ancient bone on the Mark (read to add nothing), the Mark in step routes, a rule for it in *Check my method*.
 
 ## Game mechanics: essences

@@ -151,7 +151,9 @@ export interface MainLine {
  *
  * On an item you HOLD nothing can fail — every state finishes eventually — so that weighting is just
  * probability and the line wandered through 13 likeliest-but-sideways rolls. There it keeps to the
- * likeliest outcome that moves strictly closer and can still finish by doing so, as it always did.
+ * likeliest outcome that moves strictly closer and can still finish by doing so, as it always did. Where
+ * no such way leads from the start (an Essence that has to take a wanted modifier first), it is the way
+ * through whose outcomes are likeliest together (`likeliestWeight`).
  *
  * Either way a state is entered once and a dead end gives way to the next best outcome, so the walk
  * ends: at the goal, or — with no way through — with no steps, and the caller shows the full graph
@@ -170,7 +172,7 @@ export function mainLine(result: EngineMarkovResult): MainLine {
     else out.set(e.from, [e]);
   }
   const canStartOver = start.rarity === 'normal' || result.nodes.some((n) => n.isRestart === true);
-  const worth = canStartOver ? successWeight(result, byKey, out, start) : closerWeight(result, byKey);
+  const worth = canStartOver ? successWeight(result, byKey, out, start) : closerWeight(result, byKey, start);
 
   // Depth-first from the start, each state's outcomes tried best first, a state entered at most once
   // — so a branch that only leads back where the line has been gives way to the next best rather than
@@ -236,7 +238,7 @@ function successWeight(
  * be reached by moving closer. Without the second half the walk followed the likeliest closer outcome
  * into a state whose own best move is to go BACKWARDS and stalled, and the route disappeared.
  */
-function closerWeight(result: EngineMarkovResult, byKey: ReadonlyMap<string, EnginePolicyNode>): Worth {
+function closerWeight(result: EngineMarkovResult, byKey: ReadonlyMap<string, EnginePolicyNode>, start: EnginePolicyNode): Worth {
   // Every finished box: a plan can end on a Magic item in one and on a Rare in another.
   const canFinish = new Set<string>(result.nodes.filter((n) => n.isGoal).map((n) => n.key));
   for (let grew = true; grew;) {
@@ -250,7 +252,23 @@ function closerWeight(result: EngineMarkovResult, byKey: ReadonlyMap<string, Eng
       grew = true;
     }
   }
+  if (!canFinish.has(start.key)) return likeliestWeight(result);
   return (node, edge, to) => (to.depth < node.depth && canFinish.has(to.key) ? edge.prob : 0);
+}
+
+/** The one way to the goal whose outcomes are likeliest together: each step's chance times the rest's. Short, as every step costs. */
+function likeliestWeight(result: EngineMarkovResult): Worth {
+  const best = new Map<string, number>(result.nodes.map((n) => [n.key, n.isGoal ? 1 : 0]));
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const e of result.edges) {
+      const through = e.prob * (best.get(e.to) ?? 0);
+      if (e.from === e.to || through <= (best.get(e.from) ?? 0)) continue;
+      best.set(e.from, through);
+      grew = true;
+    }
+  }
+  return (_node, edge, to) => edge.prob * (best.get(to.key) ?? 0);
 }
 
 /** A fresh base: the restart node, or — on a craft from a white base — a step back onto that base. */

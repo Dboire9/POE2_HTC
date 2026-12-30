@@ -10,7 +10,7 @@ Last reviewed: 2026-09-01 — sections 7–17 are that review; see the note abov
 2. Talismans — item 56.
 3. Any TWO elemental resistances — item 53. It makes solves bigger.
 
-Any time: item 61. **On hold until the maintainer says so:** Bloodvials — item 54.
+**On hold until the maintainer says so:** Bloodvials — item 54.
 
 ---
 
@@ -2135,12 +2135,10 @@ Left, if it comes up again:
 - The craft with three unwanted modifiers on it (row 5) still takes 48 s: 37 of them are the Omen of Whittling's own solve, which only sometimes ends in time.
 - The two biggest still say "at most": with locks they are 340,000 and 439,000 states.
 
-## 61. Development packages with known warnings — OPEN, 2026-12-30
+## 61. ~~Development packages with known warnings~~ — DONE 2026-12-30
 
-`npm audit` lists three, in tools used to build and test only (`npm audit --omit=dev` is clean, so players get none of it). `npm audit fix` on `beta`, read what it changes in `package-lock.json`, then the whole
-chain of checks.
+`npm audit fix`: six packages in `package-lock.json`, all used to build and test only. `npm audit` finds nothing now.
 
-## 62. A share link forgets which modifier came from a bone — OPEN, found 2026-12-30
+## 62. ~~A share link forgets which modifier came from a bone~~ — DONE 2026-12-30
 
-An ordinary modifier placed by a Desecration is marked by the player ("from a bone"). The browser keeps the mark, a link does not carry it (`WireItemModIn`, `workspace.ts`), so the item opened from the link can be
-desecrated again and the Omen of Light has nothing to take. Add an optional field to the wire format: an old link must still open.
+A fourth field on the item's modifiers in the link (`WireItemMod`, `workspace.ts`). An old link opens as it did, and an old page opens a new link without the mark.

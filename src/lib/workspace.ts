@@ -164,7 +164,8 @@ const modeOf = (m: unknown): Mode =>
 type WireTarget = readonly [string, number, number?];
 /** `[prefixes, suffixes]` — free slots per side. Written only when one of them is non-zero. */
 type WireSpare = readonly [number, number];
-type WireItemMod = readonly [string, number, 1?];
+/** `[id, tier, fractured, from a bone]`. The last was added 2026-12-30: a reader from before it takes the item without the mark. */
+type WireItemMod = readonly [string, number, (0 | 1)?, 1?];
 
 interface Wire {
   readonly v: number;
@@ -216,7 +217,7 @@ interface Wire {
  * noise, not safety.
  */
 type WireTargetIn = readonly [string, unknown, unknown?];
-type WireItemModIn = readonly [string, unknown, 1?];
+type WireItemModIn = readonly [string, unknown, unknown?, unknown?];
 
 interface WireIn {
   readonly v: number;
@@ -343,7 +344,8 @@ export function encodeWorkspace(ws: Workspace): string {
   const labSpare = sp(ws.lab.spare);
   const itemSpare = sp(ws.item.spare);
   const im = (list: readonly ItemModInput[]): WireItemMod[] =>
-    list.map((x) => (x.fractured ? [strip(ib, x.modId), x.tierDisplay, 1] : [strip(ib, x.modId), x.tierDisplay]));
+    list.map((x) => (x.desecrated ? [strip(ib, x.modId), x.tierDisplay, x.fractured ? 1 : 0, 1]
+      : x.fractured ? [strip(ib, x.modId), x.tierDisplay, 1] : [strip(ib, x.modId), x.tierDisplay]));
 
   const wire: Wire = {
     // Highest first: a craft using both a rune and a free slot must be refused by a reader that can
@@ -462,12 +464,15 @@ function decodeOrThrow(payload: string, data: PatchData): DecodeResult | null {
    * What the item holds: any modifier the base has, an Essence's or an Alloy's included. Those were dropped here until
    * 2026-12-30, from when the planner could not hold one; a pasted item has kept them since, so its link described another item.
    */
+  let marked = false; // a bone leaves its mark on one modifier, whatever a link says
   const itemMods = (base: string, list: readonly WireItemModIn[] | undefined): ItemModInput[] =>
-    (list ?? []).flatMap(([id, tier, frac]) => {
+    (list ?? []).flatMap(([id, tier, frac, bone]) => {
       const full = base ? keep(base, id) : null;
       if (!full) return [];
       const t = clampTier(tier);
-      return [frac ? { modId: full, tierDisplay: t, fractured: true } : { modId: full, tierDisplay: t }];
+      const placed = bone === 1 && !marked;
+      marked ||= placed;
+      return [{ modId: full, tierDisplay: t, ...(frac ? { fractured: true } : {}), ...(placed ? { desecrated: true } : {}) }];
     });
   /**
    * The runes a link names, checked against the table.

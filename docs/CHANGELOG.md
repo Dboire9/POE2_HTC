@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "can't be made", and one with it loose paid to roll it again. It now shows as "on your item", and the other way round too.
 - **"Your item" lists an Essence's modifier.** A pasted one took its place without a row, so you could not see it, keep it or mark it fractured.
 - **Craft along no longer breaks on a pasted item the plan has no way on from.** It says so instead.
+- **Copy link keeps the mark of a modifier that came from a bone.** Without it, whoever opened the link could be told to use a Desecration on an item that can't take another.
 - **Copy link keeps an Essence's or an Alloy's modifier on the item you hold.** It was left out, so the link planned another item.
 - **Items you paste, from your reports.** An item your character can't use is read now. So are bases 1.0 renamed or stopped dropping, like the Rattling Sceptre or the Mail Coat. An item copied in
   another language says to switch the game to English first, and Jewels and Talismans say they can't be planned here yet, where both used to talk about a newer patch.

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { loadPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { PREFS_PREFIX } from './currencyPrefs';
+import type { ItemModInput } from './engineTypes';
 import {
   STORAGE_KEY, decodeWorkspace, defaultWorkspace, encodeWorkspace, getWorkspace, migrateWorkspace, renamedNote,
   setWorkspace, useField, type Workspace,
@@ -570,6 +571,30 @@ describe('decodeWorkspace — every fractured modifier survives', () => {
     const got = decodeWorkspace(b64(wire), data)?.workspace;
     expect(got?.item.prefixes[0]?.fractured).toBe(true);
     expect(got?.item.suffixes[0]?.fractured).toBeUndefined();
+    expect(got?.item.prefixes[0]?.desecrated).toBeUndefined();
+  });
+
+  // Without it the plan desecrates an item that can't be, and the Omen of Light has nothing to take (TODO 62).
+  it('keeps the mark of the modifier a bone placed, on its own and beside a fracture', () => {
+    const ws = filled();
+    const mana = { modId: 'Wands/IncreasedMana', tierDisplay: 1 };
+    const attr = { modId: 'Wands/LocalAttributeRequirements', tierDisplay: 1 };
+    const there = (prefixes: ItemModInput[], suffixes: ItemModInput[]) => {
+      const got = decodeWorkspace(encodeWorkspace({ ...ws, item: { ...ws.item, baseId: 'Wands', prefixes, suffixes } }), data)!.workspace.item;
+      return [got.prefixes, got.suffixes];
+    };
+    expect(there([mana], [{ ...attr, desecrated: true }])).toEqual([[mana], [{ ...attr, desecrated: true }]]);
+    expect(there([{ ...mana, fractured: true, desecrated: true }], [attr])).toEqual([[{ ...mana, fractured: true, desecrated: true }], [attr]]);
+  });
+
+  it('takes one bone mark from a link that names two', () => {
+    const wire = {
+      v: 1, m: 'i', l: { b: 'Wands', lv: 82, t: [], f: [], p: [] },
+      i: { b: 'Wands', lv: 82, r: 'r', px: [['IncreasedMana', 1, 0, 1]], sx: [['LocalAttributeRequirements', 1, 0, 1]] },
+    };
+    const got = decodeWorkspace(b64(wire), data)!.workspace.item;
+    expect([...got.prefixes, ...got.suffixes].filter((m) => m.desecrated)).toHaveLength(1);
+    expect([...got.prefixes, ...got.suffixes].some((m) => m.fractured)).toBe(false);
   });
 });
 

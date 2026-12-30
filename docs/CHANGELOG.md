@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An item you hold gets a cost where it got none.** When a big craft runs out of time, the app now solves smaller versions of it: each "or" choice alone, without Forgemarks. The cheapest shows
+  as "at most". Boots with six modifiers and a seventh to add had no answer after a minute and a half, and now say at most 52,439 ex.
+- **A fractured modifier you didn't ask for: "Keep it and solve again".** An item keeps it whatever you do, so a target without it has no plan. The page said why; now one press puts it right.
+- **Copy link keeps an Essence's or an Alloy's modifier on the item you hold.** It was left out, so the link planned another item.
 - **Items you paste, from your reports.** An item your character can't use is read now. So are bases 1.0 renamed or stopped dropping, like the Rattling Sceptre or the Mail Coat. An item copied in
   another language says to switch the game to English first, and Jewels and Talismans say they can't be planned here yet, where both used to talk about a newer patch.
 

@@ -10,7 +10,7 @@ import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
 import { backgroundLimits, limitsFor, useEffort } from '../../lib/searchEffort';
 import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import { shareUrl, useField } from '../../lib/workspace';
-import { fitsOnMagic, nextSlotId, roomOnSide, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
+import { fitsOnMagic, lockedWithoutPlace, nextSlotId, roomOnSide, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
@@ -495,36 +495,43 @@ export function useItemCraft() {
   };
 
   /** Whether the finished item can still be Magic: it is now, and every modifier fits on one. */
-  const canEndMagic = rarity === 'magic' && target.length > 0 && engine !== null && fitsOnMagic(target, engine.data.mods);
+  const endsMagic = (wanted: readonly TargetInput[]): boolean =>
+    rarity === 'magic' && wanted.length > 0 && engine !== null && fitsOnMagic(wanted, engine.data.mods);
+  const canEndMagic = endsMagic(target);
   /** Places the target leaves unnamed: what "Other modifiers are fine" is about, and nothing without any. */
-  const unnamed = engine === null || target.length === 0 ? NO_SPARE : unnamedSlots(target, engine.data.mods, limits);
+  const unnamedIn = (wanted: readonly TargetInput[]): Spare =>
+    (engine === null || wanted.length === 0 ? NO_SPARE : unnamedSlots(wanted, engine.data.mods, limits));
+  const unnamed = unnamedIn(target);
   const canAllowOthers = unnamed.prefixes + unnamed.suffixes > 0;
   /** The free places a solve is asked with: the ones picked one by one, or all of them. */
   const asked = othersOk ? unnamed : spare;
   const freeSlots = asked.prefixes + asked.suffixes;
   // The tick covers every place picked one by one, so those go: two settings for one thing would disagree.
   const allowOthers = (on: boolean) => { setOthersOk(on); setSpare(NO_SPARE); };
-  const requestNow = (free: Spare = asked): SolveRequest => ({
-    kind: 'item', item, targets: target, effort: limitsFor(effort), uses: true, ...ownPrices,
+  const requestNow = (free: Spare = asked, wanted: readonly TargetInput[] = target): SolveRequest => ({
+    kind: 'item', item, targets: wanted, effort: limitsFor(effort), uses: true, ...ownPrices,
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
     ...(free.prefixes + free.suffixes > 0 ? { spare: free } : {}),
-    ...(canEndMagic && !rareOnly ? { magicCounts: true } : {}),
+    ...(endsMagic(wanted) && !rareOnly ? { magicCounts: true } : {}),
     ...(anotherCost !== undefined ? { another: anotherCost } : {}),
   });
   /** The same modifiers from a white base, as the Plan tab would ask for them, on a clock short enough for a solve nobody waits for. */
-  const scratchRequest = (free: Spare): ItemRun['scratchReq'] => ({
-    kind: 'lab', from: { baseId, level }, targets: target, ...ownPrices, effort: backgroundLimits(effort),
+  const scratchRequest = (free: Spare, wanted: readonly TargetInput[]): ItemRun['scratchReq'] => ({
+    kind: 'lab', from: { baseId, level }, targets: wanted, ...ownPrices, effort: backgroundLimits(effort),
     ...(runes.length > 0 ? { runes } : {}),
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
     ...(free.prefixes + free.suffixes > 0 ? { spare: free } : {}),
-    ...(!rareOnly && engine !== null && fitsOnMagic(target, engine.data.mods) ? { magicCounts: true } : {}),
+    ...(!rareOnly && engine !== null && fitsOnMagic(wanted, engine.data.mods) ? { magicCounts: true } : {}),
   });
-  const jobWith = (free: Spare, all: boolean): ItemRun => ({
-    req: requestNow(free), scratchReq: scratchRequest(free), spare: free, solvedFor: { baseId, targets: target },
-    white: { baseId, level, targets: target, runes, spare: free, rareOnly, othersOk: all },
-    ...(free.prefixes + free.suffixes < unnamed.prefixes + unnamed.suffixes
-      ? { looserReq: { ...requestNow(unnamed), effort: backgroundLimits(effort) } } : {}),
-  });
+  const jobWith = (free: Spare, all: boolean, wanted: readonly TargetInput[] = target): ItemRun => {
+    const open = unnamedIn(wanted);
+    return {
+      req: requestNow(free, wanted), scratchReq: scratchRequest(free, wanted), spare: free, solvedFor: { baseId, targets: wanted },
+      white: { baseId, level, targets: wanted, runes, spare: free, rareOnly, othersOk: all },
+      ...(free.prefixes + free.suffixes < open.prefixes + open.suffixes
+        ? { looserReq: { ...requestNow(open, wanted), effort: backgroundLimits(effort) } } : {}),
+    };
+  };
   const compute = () => {
     if (!engine || blockedBy !== null) return;
     run(jobWith(asked, othersOk));
@@ -533,6 +540,14 @@ export function useItemCraft() {
   const solveLooser = () => {
     allowOthers(true);
     if (engine && blockedBy === null) run(jobWith(unnamed, true));
+  };
+  /** Fractured modifiers no place was left for: nothing takes one off, so the target can only be made with them in it. */
+  const stuck = lockedWithoutPlace(itemMods.filter((m) => fracturedIds.has(m.id)), target, asked, modById, limits);
+  /** Put them in the target and solve, from the card that says why there is no cost. */
+  const keepStuck = () => {
+    const wanted = [...target, ...stuck.map((m) => ({ modId: m.id, tierDisplay: heldTier.get(m.id) ?? 1 }))];
+    setTarget(wanted);
+    if (engine && !unreadPrice(another)) run(jobWith(othersOk ? unnamedIn(wanted) : spare, othersOk, wanted));
   };
   /**
    * The answer on screen is for another item or target than the fields now hold — see `useLabCraft`. Until
@@ -570,6 +585,7 @@ export function useItemCraft() {
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, outdated, spreading: runner.quiet && !comparing,
     startOver,
+    stuck, keepStuck,
     /** The craft on screen from a white base instead, for the Plan tab to open. */
     white: solved ? { ...solved.white, baseCost: startOver.baseCost } : undefined,
     looser: looser !== null && looser.job === solved && markov !== null && clearlyCheaper(looser.cost.exalts, markov.expectedCost)

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { priceBasis } from '../../lib/engine';
 import { EFFORT_PRESETS, isTopEffort, useEffort } from '../../lib/searchEffort';
@@ -23,6 +24,7 @@ import type { WhiteCraft } from './useLabCraft';
 const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) => void) | undefined }> = ({ it, onStartOver }) => {
   const {
     engine, rates, stale, plan, planErr, markov, trueCostAnswered, solvedFor, alongSig, markovSpare, excludedKeys, playOut, computing, spreading, ownCount, startOver, white, looser,
+    stuck, keepStuck, outdated,
   } = it;
   const effort = useEffort();
   /**
@@ -91,6 +93,11 @@ const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) 
         <Card className="p-4">
           <p className="text-sm font-medium">No average cost for this craft</p>
           <p className="text-sm text-muted-foreground mt-1">{markov.reason}</p>
+          {stuck.length > 0 && !outdated && (
+            <Button variant="outline" size="sm" className="mt-2 min-h-10" disabled={computing} onClick={keepStuck}>
+              {stuck.length === 1 ? 'Keep it and solve again' : 'Keep them and solve again'}
+            </Button>
+          )}
         </Card>
       )}
       {carded && markov && (

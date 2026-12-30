@@ -289,3 +289,24 @@ export function whyNotAdd(
   }
   return null;
 }
+
+/**
+ * The fractured modifiers of an item that the target neither names nor leaves a free place for — what stops the solver, since
+ * the finished item keeps them (`resolveProblem`, markovProblem.ts). None where one of them could not be added to the target
+ * either: a side already full, or a family it wants another modifier of.
+ */
+export function lockedWithoutPlace(
+  locked: readonly EngineMod[], targets: readonly TargetInput[], spare: Spare, modById: ReadonlyMap<string, EngineMod>, limits: SideLimits,
+): readonly EngineMod[] {
+  const unnamed = locked.filter((m) => !targets.some((t) => t.modId === m.id));
+  const over = [
+    ...unnamed.filter((m) => m.type === 'prefix').slice(spare.prefixes),
+    ...unnamed.filter((m) => m.type === 'suffix').slice(spare.suffixes),
+  ];
+  let wanted = targets;
+  for (const m of over) {
+    if (whyNotAdd(m, wanted, modById, { spare, limits }) !== null) return [];
+    wanted = [...wanted, { modId: m.id, tierDisplay: 1 }];
+  }
+  return over;
+}

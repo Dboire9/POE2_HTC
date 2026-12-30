@@ -436,6 +436,15 @@ describe('progress reporting', () => {
     expect(off.got.markov.expectedCost).toBeGreaterThan(on.got.markov.expectedCost);
   });
 
+  it('goes on through the smaller crafts of a held item that ran out, and never back', () => {
+    const seen: SolveProgress[] = [];
+    runSolve(eng, { kind: 'item', item, targets, effort: { maxMillis: 60_000, maxNodes: 100, maxSweeps: 3 } }, (p) => seen.push(p));
+    for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
+    expect(seen.some((p) => p.phase === 'solve')).toBe(true);
+    expect(seen.some((p) => p.phase === 'narrowed' && p.fraction < 1)).toBe(true);
+    expect(seen.at(-1)).toEqual({ phase: 'narrowed', fraction: 1 });
+  });
+
   it('never divides by zero when a phase has nothing to do', () => {
     for (const phase of ['actions', 'solve'] as const) {
       const f = toFraction({ phase, done: 0, total: 0 } satisfies MarkovProgress);

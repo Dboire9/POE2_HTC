@@ -2113,3 +2113,8 @@ Three of nine reported items were in Portuguese, Russian and Japanese. The page 
 
 "use Essence of Hysteria to get the increased Damage with Bow Skills." On a Quiver that modifier can be rolled or come from the Perfect Essence. The planner swaps in a regular Essence by itself
 (`essenceTwins.ts`), never a Perfect one: the player has to pick the Essence's row. To check first: how many modifiers have both, and whether the plan gets cheaper.
+
+## 59. Exhaustive runs out of memory on the biggest held items — OPEN, found 2026-12-28
+
+Boots with six modifiers, a fourth suffix from Serle's Triumph and two choices for it, at Exhaustive: about 250,000 states, and the solver's process ran out of memory before it answered. At Standard the
+smaller crafts answer "at most" (`markovNarrowed.ts`). Exhaustive has to know the size beforehand and say so, or solve the smaller crafts first and use the full one only where it fits.

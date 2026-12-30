@@ -38,7 +38,8 @@ import { withEssenceTwins } from '../../packages/optimizer/src/essenceTwins.ts';
 import { limitsOf } from '../../packages/engine/src/item.ts';
 import type { TierTarget } from '../../packages/optimizer/src/optimize.ts';
 import { markovFromItem, type MarkovOptions } from '../../packages/optimizer/src/markovFromItem.ts';
-import { boneFreeCraft, markovBoneFreeFirst, type BoneFreeOptions } from '../../packages/optimizer/src/markovBoneFree.ts';
+import { markovNarrowed } from '../../packages/optimizer/src/markovNarrowed.ts';
+import { BUILD_MILLIS, boneFreeCraft, markovBoneFreeFirst, type BoneFreeOptions } from '../../packages/optimizer/src/markovBoneFree.ts';
 import { slotIndexGroups } from '../../packages/optimizer/src/slots.ts';
 import { routeFrom, stepFrom } from '../../packages/optimizer/src/markovRoute.ts';
 import { keyOfItem, type Located } from '../../packages/optimizer/src/markovLocate.ts';
@@ -373,7 +374,10 @@ export function optimizeItemMarkov(
 ): EngineMarkovResult {
   const { data, prices } = eng;
   const state = buildItemState(data, item);
-  const opts = asGear(state, asked);
+  const gear = asGear(state, asked);
+  // An item there is only one of falls back on smaller crafts (below), so its own building is not waited for without end.
+  const opts = gear.restartCost === undefined && gear.maxMillis !== undefined && gear.buildMillis === undefined
+    ? { ...gear, buildMillis: Math.max(BUILD_MILLIS, gear.maxMillis) } : gear;
   const named = toTierTargets(data, targets);
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
   const solve = (t: readonly TierTarget[]) => (withoutBones
@@ -392,6 +396,8 @@ export function optimizeItemMarkov(
     const settled = plain.feasible && plain.bound === 'exact';
     if (settled && (!res.feasible || plain.expectedCost <= res.expectedCost)) res = plain;
   }
+  // An item there is only one of, and no number still: what smaller crafts that finish it cost (markovNarrowed.ts).
+  res = markovNarrowed(data, prices, state, named, opts, res);
   // `targets` is handed on so every position can carry the tier it was ASKED at. It is the UI-shaped
   // list, which is the only place `tierDisplay` survives — `toTierTargets` converts it to the engine's
   // worst-first index on the way in, and the graph needs it back the way the player wrote it. A twin

@@ -255,11 +255,12 @@ function within(span: Span, done: number, total: number): number {
  *   costed   the craft can be started over, so each plan is costed outright: building the moves is about three quarters
  *   swept    a held item that cannot be: values are swept until they settle. 4-45% builds, and a hard one sweeps to its clock
  *
- * Where the Omen of Whittling is in play (`playsWhittling`) a second pass follows, over the last of the bar.
+ * Where the Omen of Whittling is in play (`playsWhittling`) a second pass follows, over the last of the bar. The smaller crafts of
+ * one that ran out (`narrowed`) take what is left of it, wherever it stopped.
  */
 const MDP_SPAN: Record<'costed' | 'swept', Record<MarkovProgress['phase'], Span>> = {
-  costed: { actions: [0, 0.8], solve: [0.8, 1], omen: [1, 1] },
-  swept: { actions: [0, 0.2], solve: [0.2, 1], omen: [1, 1] },
+  costed: { actions: [0, 0.8], solve: [0.8, 1], omen: [1, 1], narrowed: [0, 1] },
+  swept: { actions: [0, 0.2], solve: [0.2, 1], omen: [1, 1], narrowed: [0, 1] },
 };
 
 /**
@@ -352,12 +353,18 @@ const METHOD_SPANS: Record<'best' | 'check', Record<MethodPhase | 'playMethod', 
   check: { rebuild: [0, 0.3], bestPlan: [0.3, 0.35], shorten: [0.35, 0.35], check: [0.35, 0.4], playMethod: [0.4, 1] },
 };
 
+/**
+ * An item there is only one of leaves this last of the bar to the smaller crafts tried if it runs out (markovNarrowed.ts). Whether
+ * they are is known only then, so a craft that settles goes over it in one step.
+ */
+const BEFORE_NARROWED = 0.85;
+
 /** The share of the bar before the second pass, where there is one. */
 const BEFORE_OMEN = 0.8;
 
 /** Map the MDP's raw counts onto one monotone 0–1 fraction. `omened`: the Omen of Whittling's pass comes last. */
 export function toFraction(p: MarkovProgress, how: 'costed' | 'swept' = 'costed', omened = false): number {
-  if (!omened) return within(MDP_SPAN[how][p.phase], p.done, p.total);
+  if (!omened || p.phase === 'narrowed') return within(MDP_SPAN[how][p.phase], p.done, p.total);
   return p.phase === 'omen' ? within([BEFORE_OMEN, 1], p.done, p.total) : BEFORE_OMEN * within(MDP_SPAN[how][p.phase], p.done, p.total);
 }
 
@@ -503,8 +510,12 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     // stage counts from nothing, so the bar takes its share of the span and never moves back.
     const again = req.another !== undefined;
     let furthest = 0;
+    let stoppedAt: number | undefined;
+    const own = again ? 1 : BEFORE_NARROWED;
     const stage = (from: number, to: number, omened = false) => (p: MarkovProgress): void => {
-      furthest = Math.max(furthest, from + (to - from) * toFraction(p, again ? 'costed' : 'swept', omened));
+      const f = toFraction(p, again ? 'costed' : 'swept', omened);
+      if (p.phase === 'narrowed') stoppedAt ??= furthest; // where the craft itself ran out: early, or on its clock
+      furthest = stoppedAt === undefined ? Math.max(furthest, (from + (to - from) * f) * own) : stoppedAt + (to - stoppedAt) * f;
       onProgress?.({ phase: p.phase, fraction: within(mdpSpan, furthest, 1) });
     };
     const mdpReport = onProgress ? { onProgress: stage(again ? 0.3 : 0, 1, playsWhittling(eng, req.item.baseId, policy)) } : {};
@@ -530,7 +541,7 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     } : undefined;
     const markov = markovOrReason(() => optimizeItemMarkov(eng, runed(req.item), req.targets,
       remaining === undefined ? mdpOpts : { ...mdpOpts, maxMillis: remaining }, first, req.uses === true));
-    if (req.playOut) onProgress?.({ phase: 'playout', fraction: 1 });
+    onProgress?.({ phase: req.playOut ? 'playout' : stoppedAt === undefined ? 'solve' : 'narrowed', fraction: 1 });
     return { kind: 'item', plan, markov };
   }
 

@@ -17,6 +17,9 @@ import type { McProblem, Refuse } from './markovProblem.ts';
 /** How often the O(states) loops report. Frequent enough to animate, rare enough to cost nothing. */
 const PROGRESS_STRIDE = 64;
 
+/** How long a building runs before its pace says how long the whole will take, in milliseconds. */
+const JUDGED_AFTER = 10_000;
+
 /** The share of the building that finding the forged classes takes, where there are any: about a tenth on a six-modifier Amulet. */
 const FORGING_SHARE = 0.1;
 
@@ -175,10 +178,20 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const N = allStates.length;
   const compiler = createCompiler(idxOfState);
   const found = forge ? FORGING_SHARE : 0;
+  const buildingSince = Date.now();
+  /**
+   * An item there is only one of has smaller crafts to turn to (markovNarrowed.ts), and how much there is to build is known by
+   * now: once it is plain that the clock will not do, the rest of it is not waited for. A held pair of Boots took 75 s to find out.
+   */
+  const hopeless = (i: number): boolean => {
+    if (opts.restartCost !== undefined || giveUpAt === Infinity || i === 0 || i % PROGRESS_STRIDE !== 0) return false;
+    const spent = Date.now() - buildingSince;
+    return spent > JUDGED_AFTER && spent * (N / i) > opts.buildMillis! * 1.25;
+  };
   const clock = { ranOut: false };
   const build = (first: number, end: number, movesOf: (s: McState, i: number) => ActionDef[]): string | undefined => {
     for (let i = first; i < end; i++) {
-      clock.ranOut = clock.ranOut || late(i);
+      clock.ranOut = clock.ranOut || late(i) || hopeless(i);
       if (clock.ranOut) return undefined;
       const key = allStates[i]!;
       const wrong = compiler.add(i, key, goalKeys.has(key) ? [] : movesOf(decodeState(key), i));

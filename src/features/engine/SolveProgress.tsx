@@ -14,6 +14,7 @@ const PHASE_LABEL: Record<Progress['phase'], string> = {
   actions: 'Mapping out every move…',
   solve: 'Finding the cheapest route…',
   omen: 'Trying the Omen of Whittling…',
+  narrowed: 'Too big: solving smaller versions of it…',
   replay: 'Counting what else can land…',
   playout: 'Playing the plan out…',
   smaller: 'Solving smaller crafts first…',

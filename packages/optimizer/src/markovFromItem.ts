@@ -175,8 +175,11 @@ export interface MarkovResult {
  * belongs to the caller, not here.
  */
 export interface MarkovProgress {
-  /** `omen`: the second pass, which adds the Omen of Whittling (markovWhittled.ts). */
-  readonly phase: 'actions' | 'solve' | 'omen';
+  /**
+   * `omen`: the second pass, which adds the Omen of Whittling (markovWhittled.ts). `narrowed`: the smaller crafts tried once
+   * this one ran out (markovNarrowed.ts), after whatever the bar had reached.
+   */
+  readonly phase: 'actions' | 'solve' | 'omen' | 'narrowed';
   readonly done: number;
   readonly total: number;
 }

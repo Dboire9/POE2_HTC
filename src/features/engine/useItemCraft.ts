@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 import {
   listBases, listMods, listPerfectEssences, listDesecrated, priceBasis, modFamilies, isRollable,
@@ -18,8 +19,12 @@ import { limitsWithRunes } from '../../../packages/engine/src/runes.ts';
 import { useDefaultBase, useEngine } from './useEngine';
 import { useSolveRunner } from './useSolveRunner';
 import type { SolveRequest } from '../../lib/solve';
+import { heldTierOf } from '../../lib/heldTwins';
 import { craftSig } from '../../lib/craftAlong';
 import { countUse } from '../../lib/craftCounts';
+import { craftWantedItem } from '../../lib/importItem';
+import type { ImportedItem } from '../../lib/engineTypes';
+import type { WantedItem } from '../../lib/wantedItems';
 import { spreadsItself, type WhiteCraft } from './useLabCraft';
 import { useStartOver } from './useStartOver';
 import { clearlyCheaper, type LooserCost } from '../../lib/saving';
@@ -139,11 +144,19 @@ export function useItemCraft() {
     () => (engine && baseId ? listDesecrated(engine.data, baseId) : []),
     [engine, baseId],
   );
+  // Mods only an ESSENCE can place. Not in `pool` (which is the item builder's list, and no essence is
+  // put on an item by way of the builder) but a real answer to "what adds this" — and a pasted item holds them.
+  const essenceMods = useMemo(() => {
+    if (!engine || !baseId) return [] as EngineMod[];
+    const m = listMods(engine.data, baseId);
+    return [...m.prefixes, ...m.suffixes].filter((x) => x.source === 'essence');
+  }, [engine, baseId]);
   const modById = useMemo(() => {
     const m = new Map<string, EngineMod>();
-    for (const x of [...pool.prefixes, ...pool.suffixes, ...perfect, ...desecratedTargets]) m.set(x.id, x);
+    // An Essence's too: without them one on a pasted item had no row, so it could be neither seen nor kept (until 2026-12-30).
+    for (const x of [...pool.prefixes, ...pool.suffixes, ...essenceMods, ...perfect, ...desecratedTargets]) m.set(x.id, x);
     return m;
-  }, [pool, perfect, desecratedTargets]);
+  }, [pool, essenceMods, perfect, desecratedTargets]);
 
   /**
    * Empty the craft, keeping the base and item level — the same contract as the Lab tab's Reset.
@@ -277,8 +290,14 @@ export function useItemCraft() {
    * not be told about.
    */
   const heldTier = useMemo(
-    () => new Map([...prefixes, ...suffixes].map((m) => [m.modId, m.tierDisplay])),
-    [prefixes, suffixes],
+    () => {
+      const held = [...prefixes, ...suffixes];
+      const tiers = new Map(held.map((m) => [m.modId, m.tierDisplay]));
+      // …and a wanted modifier the item has from an Essence, or the other way round (heldTwins.ts).
+      if (engine) for (const t of target) { const tier = heldTierOf(engine.data, held, t.modId); if (tier !== undefined) tiers.set(t.modId, tier); }
+      return tiers;
+    },
+    [prefixes, suffixes, target, engine],
   );
   const patchItemMod = (modId: string, tierDisplay: number): void => {
     const set = (l: readonly ItemModInput[]) => l.map((x) => (x.modId === modId ? { ...x, tierDisplay } : x));
@@ -310,13 +329,6 @@ export function useItemCraft() {
     () => [...prefixes, ...suffixes].map((m) => modById.get(m.modId)).filter((m): m is EngineMod => !!m),
     [prefixes, suffixes, modById],
   );
-  // Mods only an ESSENCE can place. Not in `pool` (which is the item builder's list, and no essence is
-  // on an item you already hold by way of the builder) but a real answer to "what adds this".
-  const essenceMods = useMemo(() => {
-    if (!engine || !baseId) return [] as EngineMod[];
-    const m = listMods(engine.data, baseId);
-    return [...m.prefixes, ...m.suffixes].filter((x) => x.source === 'essence');
-  }, [engine, baseId]);
   // The Quick check's own add list: every mod SOME currency can place, which is the question the panel
   // answers. Carved mods came first, because a Desecration is the only thing that places one and
   // leaving them out left the panel silent on exactly what a player holding a bone was asking. The
@@ -536,6 +548,16 @@ export function useItemCraft() {
     if (!engine || blockedBy !== null) return;
     run(jobWith(asked, othersOk));
   };
+  const latest = useRef(compute);
+  useLayoutEffect(() => { latest.current = compute; });
+  /**
+   * Put a wanted item on the tab, with the item that dropped, and solve it: one press from a pasted drop to its plan. The fields
+   * land first (`flushSync`), so the solve asks for exactly what they then show, like any other press of the main button.
+   */
+  const craftWanted = (wanted: WantedItem, held?: ImportedItem, solve = true) => {
+    flushSync(() => { craftWantedItem(wanted, held); setAddingTo(null); });
+    if (solve) latest.current();
+  };
   /** Tick "Other modifiers are fine" and solve, from the cheaper cost shown beside the answer. */
   const solveLooser = () => {
     allowOthers(true);
@@ -585,7 +607,9 @@ export function useItemCraft() {
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
     compute, playOut, outdated, spreading: runner.quiet && !comparing,
     startOver,
-    stuck, keepStuck,
+    stuck, keepStuck, craftWanted,
+    /** What the tab asks for now, as a wanted item. */
+    wanted: { baseId, level, targets: target, runes, spare, othersOk } satisfies WantedItem,
     /** The craft on screen from a white base instead, for the Plan tab to open. */
     white: solved ? { ...solved.white, baseCost: startOver.baseCost } : undefined,
     looser: looser !== null && looser.job === solved && markov !== null && clearlyCheaper(looser.cost.exalts, markov.expectedCost)

@@ -11,7 +11,9 @@ import {
   type PasteChoices, type PasteReading, type PasteRow,
 } from '../../lib/pasteItem';
 import type { ImportedItem } from '../../lib/engineTypes';
+import type { WantedItem } from '../../lib/wantedItems';
 import { ReportItem } from './ReportItem';
+import { PastedAgainstWanted } from './WantedItems';
 
 /**
  * "Paste your item" — read a Ctrl+C block instead of rebuilding the item by hand.
@@ -158,9 +160,11 @@ const PasteItem: React.FC<{
   requireSettled?: boolean;
   /** The box itself, with no line to open it: where pasting is the first thing to do. */
   bare?: boolean;
+  /** Plan a wanted item from the one just pasted. Without it the box says nothing of wanted items. */
+  onCraftWanted?: (wanted: WantedItem, item: ImportedItem) => void;
 }> = ({
   data, onApply, inputId = 'paste-item', applyLabel = 'Use this item', applyNote, requireSettled = false,
-  bare = false,
+  bare = false, onCraftWanted,
 }) => {
   const [opened, setOpen] = useState(false);
   const open = bare || opened;
@@ -187,21 +191,21 @@ const PasteItem: React.FC<{
   const misread = text.trim() !== '' && !otherLanguage && (reading === null || reading.unknownBase || reading.unresolved.length > 0
     || (mods?.dropped ?? 0) > 0);
 
-  const apply = () => {
-    if (!reading || !mods || !canApply) return;
-    onApply({
-      baseId: reading.baseId,
-      level: reading.level ?? 82,
-      rarity: reading.rarity,
-      prefixes: mods.prefixes,
-      suffixes: mods.suffixes,
-      // Always said, even when empty: the pasted item replaces the one there, and its runes with it.
-      runes: reading.runes,
-    });
+  const ready: ImportedItem | null = !reading || !mods || !canApply ? null : {
+    baseId: reading.baseId,
+    level: reading.level ?? 82,
+    rarity: reading.rarity,
+    prefixes: mods.prefixes,
+    suffixes: mods.suffixes,
+    // Always said, even when empty: the pasted item replaces the one there, and its runes with it.
+    runes: reading.runes,
+  };
+  const used = () => {
     setOpen(false);
     // A box that never closes would go on showing the item just used.
     if (bare) { setText(''); setChoices(NO_CHOICES); }
   };
+  const apply = () => { if (ready) { onApply(ready); used(); } };
 
   return (
     <div className={bare ? undefined : 'rounded-md border border-border'}>
@@ -315,6 +319,13 @@ const PasteItem: React.FC<{
                   </span>
                 )}
               </div>
+              {ready && onCraftWanted && (
+                <PastedAgainstWanted
+                  data={data} item={ready}
+                  waits={unsettled > 0 ? 'Answer the questions above first.' : null}
+                  onCraft={(wanted, item) => { onCraftWanted(wanted, item); used(); }}
+                />
+              )}
             </>
           )}
 

@@ -1065,6 +1065,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   `Crafted`. The parser wanted exactly one word before "Modifier", so such a header fell into the group above and
   its flags spread over the whole of it. Any `{ … }` line now ends the group, known or not. The format is Exiled
   Exchange 2's reading, not a live paste of ours: **if a real one differs, fix `GROUP`, not the caller**.
+- **An Essence's modifier on the item is the rolled one the player asks for** (`src/lib/heldTwins.ts`, 2026-12-30). The planners compare ids and the data has two for one line, so a Helmet with
+  Rarity fractured from an Essence was told plain Rarity "can't be made" (three tries by one player). Fractured, or rolled where the Essence's was asked: the wanted id is swapped for the held one.
+  **Loose from an Essence it is offered beside the plain one, never swapped:** a Rare can't take that Essence again, so a plan that loses it must be free to roll. A loose one can cost more than a
+  rolled one, and that is right: an item holds one crafted modifier, so it leaves no room for the Mark of the Abyssal Lord; without that move both cost the same to the last digit.
 - **`(crafted)` is evidence** (2026-12-22): 361 Essence modifiers print exactly as their rolled twin, and
   `resolveMods` prefers the rolled one. The mark, and the side an advanced header states, narrow the candidates
   first; when nothing agrees with them the plain reading stands.
@@ -2020,6 +2024,15 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 ## The app
 
 `src/`.
+
+- **Wanted items: a drop against the player's own list** (2026-12-30, a player's idea; `wantedItems.ts`, `WantedItems.tsx`). The idea came as "a tab with best in slot items". The app has no
+  such list: what is best depends on the build, and poe.ninja's builds are closed to third parties. So the player saves theirs (the maintainer's call), in `localStorage` only.
+  - **Read like a share link**: every field checked on load, a renamed base carried over, a lost modifier left out, nothing deleted from the browser for it.
+  - **One write, one press.** `craftWantedItem` puts the drop and the target in the store together; `craftWanted` (`useItemCraft.ts`) lands them with `flushSync` and then runs the main
+    button's own `compute` through a ref, so the request is built from what the fields show. Calling the `compute` of the render before it solved the item that was there.
+  - **Closest is by modifiers, not by cost.** A cost is a solve of seconds each. The guide says so.
+  - **A drop with a question left on a line can't be planned or saved**: half an item is another item.
+  - The list is the last card of the tab, so the main button stays where it was.
 
 - **The planner cannot run inside Google Translate's web proxy — `WorkerBlocked` (2026-12-11).** Sentry,
   Chrome 159 / Windows: `SecurityError: Failed to construct 'Worker': Script at

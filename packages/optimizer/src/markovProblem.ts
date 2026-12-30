@@ -104,6 +104,10 @@ export function resolveProblem(
   for (const t of targets) {
     const want = resolveMod(data, t.modId);
     const by = locked.find(({ mod }) => familiesOf(mod).some((f) => familiesOf(want).includes(f)));
+    // The same modifier, one from an Essence and one rolled: as good as asked, the app names the held one (heldTwins.ts).
+    if (by && by.mod.text !== null && by.mod.text === want.text && [by.mod.source, want.source].sort().join() === 'essence,normal') {
+      return fail(`${want.id} is fractured below the tier asked for, and a fractured mod can never be removed or rerolled`);
+    }
     if (by) {
       return fail(`${by.mod.id} is fractured, so it can never be removed — and it shares a family with ${want.id}, `
         + 'which can therefore never be added to this item');

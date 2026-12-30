@@ -8,6 +8,7 @@ import QuickCurrencyCheck from './QuickCurrencyCheck';
 import QuickPick from './QuickPick';
 import ReforgeOdds from './ReforgeOdds';
 import YourItemCard from './YourItemCard';
+import { WantedItemsCard } from './WantedItems';
 import ItemFullPlan from './ItemFullPlan';
 import ItemResults from './ItemResults';
 import UserGuide from './UserGuide';
@@ -58,6 +59,8 @@ const ItemActions: React.FC<{
           onChange={setSubMode}
         />
         {finish ? <ItemFullPlan it={it} /> : <QuickPick it={it} />}
+        {/* Last, so the main button stays where it was: a drop is held against the list in the paste box itself. */}
+        <WantedItemsCard it={it} />
       </>}
       answer={<>
         {!finish && <QuickCurrencyCheck engine={engine} item={item} addModId={it.addModId} removeModId={it.removeModId} rates={rates} />}

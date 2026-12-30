@@ -409,6 +409,8 @@ for (const [width, height] of [[1280, 720], [844, 390]] as const) {
     for (let i = 0; i < count; i++) {
       const tip = tips.nth(i);
       await tip.evaluate((el) => {
+        // The left half scrolls by itself where it is taller than the screen, and the page under it does not.
+        el.scrollIntoView({ block: 'end', behavior: 'instant' });
         window.scrollBy({ top: el.getBoundingClientRect().bottom - window.innerHeight, behavior: 'instant' });
         (el as HTMLElement).focus({ preventScroll: true });
       });

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Wanted items: is this drop close to something good?** Save the items you would like to own, from either gear tab or straight from a pasted item. Then paste what drops: the ones for that base
+  show how many of their modifiers it already has, the closest first, and **Craft it** works out the plan in one press. The list stays in your browser. A player's idea.
 - **Any elemental resistance, in one press.** The Suffix list opens with it: Fire, Cold or Lightning, whichever lands, at one tier. A Ring with Life, Mana and one of the three at tier 3 costs
   195 ex where Fire alone costs 401. On both gear tabs.
 - **Plans can use a Fracturing Orb on a Forgemarked item.** Mark one or two unwanted modifiers, use the orb, then reveal: the modifier you want can end up locked, and so do the revealed ones. The
@@ -26,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An item you hold gets a cost where it got none.** When a big craft runs out of time, the app now solves smaller versions of it: each "or" choice alone, without Forgemarks. The cheapest shows
   as "at most". Boots with six modifiers and a seventh to add had no answer after a minute and a half, and now say at most 52,439 ex.
 - **A fractured modifier you didn't ask for: "Keep it and solve again".** An item keeps it whatever you do, so a target without it has no plan. The page said why; now one press puts it right.
+- **A modifier your item has from an Essence counts as the one you ask for.** An Essence's Rarity and a rolled one are the same line, yet a Helmet with the first fractured was told the second
+  "can't be made", and one with it loose paid to roll it again. It now shows as "on your item", and the other way round too.
+- **"Your item" lists an Essence's modifier.** A pasted one took its place without a row, so you could not see it, keep it or mark it fractured.
 - **Copy link keeps an Essence's or an Alloy's modifier on the item you hold.** It was left out, so the link planned another item.
 - **Items you paste, from your reports.** An item your character can't use is read now. So are bases 1.0 renamed or stopped dropping, like the Rattling Sceptre or the Mail Coat. An item copied in
   another language says to switch the game to English first, and Jewels and Talismans say they can't be planned here yet, where both used to talk about a newer patch.

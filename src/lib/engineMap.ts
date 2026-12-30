@@ -187,7 +187,7 @@ export function toEngineMod(data: PatchData, modId: string, type: 'prefix' | 'su
 // ── Target mapping ──────────────────────────────────────────────────────────
 
 /** UI tier display (1 = best) → engine minTierIndex (worst acceptable tier; display n ⇒ any tier). */
-const minTierIndexOf = (data: PatchData, t: TargetInput): number => {
+export const minTierIndexOf = (data: PatchData, t: TargetInput): number => {
   // For an essence mod the tiers are its levels, so this picks the exact Lesser/Normal/Greater level.
   const n = resolveMod(data, t.modId).tiers.length;
   return Math.max(0, Math.min(n - 1, n - t.tierDisplay));

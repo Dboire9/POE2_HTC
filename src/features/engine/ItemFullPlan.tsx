@@ -7,6 +7,7 @@ import { SideTag, SourceTag, tierWords } from '../../components/ui/tags';
 import { RunButton, RunSpot } from '../../components/ui/workbench';
 import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
 import { modTextAtTier } from '../../lib/engineMap';
+import { isTwin } from '../../lib/heldTwins';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
 import { anyResistanceSlot, placeName } from '../../lib/modGroups';
 import { slotsOfTargets } from '../../lib/gearTrade';
@@ -19,6 +20,7 @@ import ModPicker from './ModPicker';
 import { PriceField } from './PriceField';
 import RuneHint from './RuneHint';
 import { TooManyChip } from './TooManyChip';
+import { SaveWanted } from './WantedItems';
 import { FOCUS_RING, selectCls } from './ui';
 import type { ItemCraft } from './useItemCraft';
 
@@ -105,7 +107,8 @@ const TargetRow: React.FC<{ it: ItemCraft; target: TargetInput; mod: EngineMod; 
 /** What is on the item and not yet asked for: one press keeps it, at the tier it is rolled. */
 const Keep: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const { itemMods, target, heldTier, blockFor, addTarget, copyItemToTarget, addingTo } = it;
-  const left = itemMods.filter((m) => !target.some((t) => t.modId === m.id));
+  const named = target.flatMap((t) => it.modById.get(t.modId) ?? []);
+  const left = itemMods.filter((m) => !named.some((n) => n.id === m.id || isTwin(n, m)));
   // While an alternative is being picked, a press here would join that slot without saying so.
   if (left.length === 0 || addingTo !== null) return null;
   return (
@@ -310,6 +313,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
           {blockedBy && <span className="text-center text-xs text-muted-foreground">{blockedBy}</span>}
         </RunSpot>
         {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
+        {target.length > 0 && <SaveWanted wanted={it.wanted} className="w-full" />}
         {!computing && tookMs !== null && (
           <p className="text-center text-xs text-muted-foreground" role="status">
             <span>{`Last solve took ${(tookMs / 1000).toFixed(1)}s.`}</span>

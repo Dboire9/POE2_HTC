@@ -10,6 +10,7 @@
 
 import type { EngineMod, TargetInput } from './engineTypes.ts';
 import { modFamilies } from './engineTypes.ts';
+import { isTwin } from './heldTwins.ts';
 import type { Spare } from '../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../packages/optimizer/src/slots.ts';
 
@@ -298,7 +299,8 @@ export function whyNotAdd(
 export function lockedWithoutPlace(
   locked: readonly EngineMod[], targets: readonly TargetInput[], spare: Spare, modById: ReadonlyMap<string, EngineMod>, limits: SideLimits,
 ): readonly EngineMod[] {
-  const unnamed = locked.filter((m) => !targets.some((t) => t.modId === m.id));
+  // Named under its own id, or as the same modifier rolled or from an Essence (heldTwins.ts).
+  const unnamed = locked.filter((m) => !targets.some((t) => { const w = modById.get(t.modId); return t.modId === m.id || (w !== undefined && isTwin(m, w)); }));
   const over = [
     ...unnamed.filter((m) => m.type === 'prefix').slice(spare.prefixes),
     ...unnamed.filter((m) => m.type === 'suffix').slice(spare.suffixes),

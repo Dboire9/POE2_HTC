@@ -1,4 +1,5 @@
 import type { CraftGoal, ImportedItem } from './engineTypes.ts';
+import type { WantedItem } from './wantedItems';
 import { getWorkspace, setWorkspace, type LabState } from './workspace';
 import { NO_SPARE } from '../../packages/optimizer/src/slots.ts';
 
@@ -114,6 +115,28 @@ export function useAsTarget(goal: CraftGoal): void {
       // this route keeps YOUR item, and an item that cannot hold the target is not a plan, it is a
       // refusal. Where the goal names none, the base rule decides as before.
       runes: goal.runes ? [...goal.runes] : keep ? ws.item.runes : [],
+    },
+  });
+}
+
+/**
+ * Aim at a wanted item, from the item that just dropped (`held`) or from the one already on the tab. One write, so nothing ever
+ * shows the new item with the old target. On another base than the tab's, and with nothing dropped, the item starts empty.
+ */
+export function craftWantedItem(w: WantedItem, held?: ImportedItem): void {
+  const ws = getWorkspace();
+  const now: ImportedItem = held ?? (sameBase(ws.item.baseId, w.baseId)
+    ? { ...ws.item, prefixes: [...ws.item.prefixes], suffixes: [...ws.item.suffixes] }
+    : { baseId: w.baseId, level: w.level, rarity: 'rare', prefixes: [], suffixes: [] });
+  setWorkspace({
+    ...ws,
+    mode: 'item',
+    item: {
+      ...ws.item,
+      baseId: now.baseId, level: now.level, rarity: now.rarity, prefixes: now.prefixes, suffixes: now.suffixes,
+      // The wanted item may only fit with its runes in, and a socket is the player's to fill.
+      runes: [...new Set([...(now.runes ?? []), ...w.runes])],
+      subMode: 'plan', target: [...w.targets], spare: w.spare, othersOk: w.othersOk, rareOnly: false, another: '',
     },
   });
 }

@@ -35,6 +35,7 @@ import { stepProbability, type PlanStep } from '../../packages/engine/src/plan.t
 import { optimizePareto, type OptimizeParetoOptions } from '../../packages/optimizer/src/optimize.ts';
 import { optimizeFromItem } from '../../packages/optimizer/src/fromItem.ts';
 import { withEssenceTwins } from '../../packages/optimizer/src/essenceTwins.ts';
+import { asHeld, looseTwins } from './heldTwins.ts';
 import { limitsOf } from '../../packages/engine/src/item.ts';
 import type { TierTarget } from '../../packages/optimizer/src/optimize.ts';
 import { markovFromItem, type MarkovOptions } from '../../packages/optimizer/src/markovFromItem.ts';
@@ -347,7 +348,7 @@ export function optimizeItem(
 ): EngineResult {
   const { data, prices } = eng;
   const start = buildItemState(data, item);
-  const res = optimizeFromItem(data, prices, start, toTierTargets(data, targets), opts);
+  const res = optimizeFromItem(data, prices, start, toTierTargets(data, asHeld(data, item, targets)), opts);
   return mapFrontier(data, res, usesAssumedPool(item.runes ?? []), pricesForBase(prices, start.base));
 }
 
@@ -363,7 +364,7 @@ export function optimizeItem(
  * the mod and the rule instead of speaking for every essence craft at once.
  */
 export function optimizeItemMarkov(
-  eng: Engine, item: ExistingItem, targets: readonly TargetInput[], asked: MarkovOptions = {},
+  eng: Engine, item: ExistingItem, wanted: readonly TargetInput[], asked: MarkovOptions = {},
   /** A from-white craft whose bones are optional is solved without them first, on this clock of its own,
    *  and that plan seeds the solve with them — or answers as a ceiling (`markovBoneFree.ts`); a big one is
    *  built up from smaller crafts first, reporting through `smaller` (`markovBuildUp.ts`). Absent ⇒ the
@@ -378,6 +379,8 @@ export function optimizeItemMarkov(
   // An item there is only one of falls back on smaller crafts (below), so its own building is not waited for without end.
   const opts = gear.restartCost === undefined && gear.maxMillis !== undefined && gear.buildMillis === undefined
     ? { ...gear, buildMillis: Math.max(BUILD_MILLIS, gear.maxMillis) } : gear;
+  // A modifier the item has from an Essence is the one asked for, and the other way round (heldTwins.ts).
+  const targets = asHeld(data, item, wanted);
   const named = toTierTargets(data, targets);
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
   const solve = (t: readonly TierTarget[]) => (withoutBones
@@ -457,7 +460,7 @@ export function checkItemMethod(
 ): MethodAnswer {
   const { data, prices } = eng;
   const state = buildItemState(data, item);
-  const named = toTierTargets(data, targets);
+  const named = toTierTargets(data, asHeld(data, item, targets));
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
   const { onProgress: _solveProgress, ...gear } = asGear(state, opts);
   // The locks the solve left out are left out here too, or the craft rebuilt is not the one it solved.
@@ -527,13 +530,13 @@ function sameSlots(all: readonly TierTarget[], rest: readonly TierTarget[]): boo
 
 /**
  * A rolled target may also be met by its Essence (essenceTwins.ts) — on an item a regular Essence can
- * still go on: Normal or Magic, carrying no crafted modifier. A Rare you hold cannot take one, so its
- * targets go through as asked.
+ * still go on: Normal or Magic, carrying no crafted modifier. A Rare you hold cannot take one, so all it
+ * is offered is the Essence's modifier it already holds (`looseTwins`).
  */
 function twinsFor(
   data: PatchData, state: ItemState, tiers: TierTarget[], available: (modId: string, tierName: string) => boolean,
 ): TierTarget[] {
-  if (state.rarity === 'rare') return tiers;
+  if (state.rarity === 'rare') return looseTwins(data, state, tiers);
   const held = [...state.prefixes, ...state.suffixes].some((m) => isEssenceMod(resolveMod(data, m.modId)));
   if (held) return tiers;
   return withEssenceTwins(data, state.base, tiers, state.level, limitsOf(state.base).crafted, available);
@@ -780,5 +783,5 @@ export function alternativesForItem(
 ): EngineAlternatives {
   const { data, prices } = eng;
   const start = buildItemState(data, item);
-  return mapAlternatives(data, alternativesFromItem(data, prices, start, toAltTargets(data, targets), budget, opts), pricesForBase(prices, start.base));
+  return mapAlternatives(data, alternativesFromItem(data, prices, start, toAltTargets(data, asHeld(data, item, targets)), budget, opts), pricesForBase(prices, start.base));
 }

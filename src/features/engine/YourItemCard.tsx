@@ -184,14 +184,14 @@ const ByHand: React.FC<{ it: ItemCraft }> = ({ it }) => {
  * both ways in at once.
  */
 const YourItemCard: React.FC<{ it: ItemCraft }> = ({ it }) => {
-  const { engine, bases, baseId, itemMods } = it;
+  const { engine, bases, baseId, itemMods, craftWanted } = it;
   const first = (test: (m: EngineMod) => boolean): string | undefined => itemMods.find(test)?.id;
   const firstFractured = first((m) => it.fracturedIds.has(m.id));
   const firstDesecrated = first((m) => m.source === 'desecrated' || it.desecratedIds.has(m.id));
   return (
     <Card className="space-y-3 p-3 sm:p-4">
       <h3 className="text-base font-semibold">Your item</h3>
-      {engine && <PasteItem data={engine.data} onApply={(it) => { countUse('paste'); importToItem(it); }} bare />}
+      {engine && <PasteItem data={engine.data} onApply={(it) => { countUse('paste'); importToItem(it); }} onCraftWanted={(wanted, item) => { countUse('paste'); craftWanted(wanted, item); }} bare />}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3">
         <h4 className="text-sm font-semibold">Or build it by hand</h4>
         <BaseOddsHint bases={bases} value={baseId} inline />

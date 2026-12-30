@@ -37,6 +37,7 @@ Short pages on one subject: [a craft step by step](https://poe2htc.com/how-to-cr
   - [Finish this item](#finish-this-item)
   - [Odds of one orb](#odds-of-one-orb)
   - [Reforge odds](#reforge-odds)
+  - [Wanted items](#wanted-items)
 - [Search effort](#search-effort)
 - [Currency I don't have](#currency-i-dont-have)
 - [Sharing a workspace](#sharing-a-workspace)
@@ -662,6 +663,21 @@ get the chance that every mark lands on one of them, and that at least one does.
 
 Type what a base like yours costs to get the average spend until every mark hits: one base and its marks, divided by that
 chance. An item is reforged once. What comes out is locked, so a miss means another base.
+
+### Wanted items
+
+Is this drop close to something good? Keep a list of the items you would like to own, and hold every drop against it.
+
+1. **Save the items you want.** Press **Save as a wanted item** on **Plan from scratch** or on **I have an item**, under the main button, once the
+   modifiers are in. Or paste a finished item, one you saw for sale for example, and press it there: every modifier on it is saved at the tier it is rolled.
+2. **Paste a drop.** Under it, your wanted items for that base show, the closest first: **✓** is on it, **↻** is on it at too low a tier, **+** is still to add.
+3. **Craft it** puts the drop and the wanted item on the tab and works out the plan, in one press.
+
+**Wanted items**, at the bottom of the tab, is the whole list. **Craft it** there starts from the item on the tab, **Open** shows an item of another base, **✕** takes
+one off. The closest item is not always the cheapest to finish: only the plan says what it costs.
+
+The list stays in this browser. Clearing the site's data removes it, and another computer has its own. To send one item, use
+[a link](#sharing-a-workspace).
 
 ---
 

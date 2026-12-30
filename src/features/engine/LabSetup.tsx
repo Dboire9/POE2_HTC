@@ -10,6 +10,7 @@ import LabOptions from './LabOptions';
 import { placeName } from '../../lib/modGroups';
 import ModPicker from './ModPicker';
 import { TooManyChip } from './TooManyChip';
+import { SaveWanted } from './WantedItems';
 import { FOCUS_RING } from './ui';
 import type { LabCraft } from './useLabCraft';
 
@@ -119,6 +120,9 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         </RunSpot>
         {why !== null && <p className="text-center text-xs text-muted-foreground">{why}</p>}
         {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
+        {targets.length > 0 && (
+          <SaveWanted wanted={{ baseId, level, targets, runes: lab.runes, spare, othersOk }} className="w-full" />
+        )}
       </div>
 
       {/* Below the button: open from the start, it would push the one press that matters off the screen. */}

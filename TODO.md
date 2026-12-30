@@ -979,7 +979,7 @@ Whittling by level bands".
 
 **Still open:**
 
-- A whittle on a Forgemarked item, and together with an Erasure omen (12c).
+- A whittle on a Forgemarked item.
 - *Check my method* compares without the omen: its rules have no word for a level.
 - Crafts too big for the first pass gain nothing, since the second starts from it. The Bow below is one.
 - Six of 38 players' crafts say "Whittling not tried" at Standard. Laying out the banded states is most of the time (`whittledLattice`), and it is spread thin: no one hot spot.
@@ -1013,7 +1013,7 @@ the field, or model the Erasure omens properly as a removal constraint (the chao
 Sinistral/Dextral Annulment, which `annulProbability` already does). `stepOmenIds` now carries that
 warning at the call site.
 
-**Planned in §27** (ladder planner), phases 0–1. **Phase 0 done 2026-12-10:** the Erasure omens are traced, priced by the bot and modelled in `chaosRemovalProbability` / `stepOmenIds` (`omen: 'sinistral' | 'dextral' | 'whittling-sinistral' | 'whittling-dextral'`); the step planners and the MDP still do not emit them (phase 1).
+**Planned in §27** (ladder planner), phases 0–1. **Phase 0 done 2026-12-10:** the Erasure omens are traced, priced by the bot and modelled in `chaosRemovalProbability` / `stepOmenIds` (`omen: 'sinistral' | 'dextral' | 'whittling-sinistral' | 'whittling-dextral'`); the step planners and the MDP play them since 2026-12-30.
 
 ---
 
@@ -1552,7 +1552,7 @@ legal ladder at all; the value arrives with phase 3.
 0. **DONE 2026-12-10 — Price and trace the Erasure omens.** Traced (ids `OmenOnChaosPrefix` / `OmenOnChaosSuffix`; stacking, fractured and empty-side behaviour untraced, so rulings), priced (`OMEN_KEYS`; both lines on the Ritual feed), modelled (`ChaosOmen`, `chaosRemovalProbability`, `stepOmenIds`) and tested; no planner emits them yet. Was: Neither Sinistral nor Dextral Erasure is in `prices.json`'s
    omens (Whittling is, via poe.ninja `type=Ritual`). Trace exact text and internal ids on poe2db
    first — §12 had Whittling's mechanic wrong until it was traced.
-1. **Erasure in the step planners** (closes §12c): a removal constraint on a chaos step, the chaos
+1. **DONE 2026-12-30 — Erasure in the step planners, and in the MDP** (closes §12c): a removal constraint on a chaos step, the chaos
    analogue of `annulProbability`'s side omens, priced through `stepOmenIds`, gated in `levers.ts`.
    Do not price `constrainTo` as Erasure (§12c says why).
 2. **DONE 2026-12-10 — The ladder core, with today's moves only** (exalt, chaos, annul and its side omens,
@@ -2158,3 +2158,12 @@ Whittling solve ends "at most" with time left (validation.md, "Exhaustive by def
 
 To do: never solve the same craft twice, and give that time to the first solve; then see why 18,468 states take 30 s; then whether a craft with `bones: 'required'` should have the longer clock. Check that a plan cut
 short never opens on a risk where a safe move costs less.
+
+## 64. The nightly random crafts never ask for a Perfect Essence's or an Alloy's modifier — OPEN, found 2026-12-30
+
+`randomCraft` draws one in ten wanted modifiers from `['perfect', 'alloy']`, but from `listMods`, which holds neither (they are in `listPerfectEssences`). So the draw finds nothing and falls back to a rolled one: 0 such crafts of
+320. Add that list for held items, then play a few hundred before trusting the nightly run: every craft of every seed changes.
+
+## 65. Ancient bones, catalysts and Abyssal Echoes in the fixed step lists — OPEN, found 2026-12-30
+
+The average cost plays all three; a `PlanStep` has no field for any. Echoes is one reroll of a bone's offer, which a list can price (`boneOffers`, `reroll`) though it cannot say when. Measure what they change first.

@@ -195,7 +195,7 @@ export interface Held {
 }
 
 /** One group of modifiers that can come off an item: how many, the levels they can have, and the item without one of them. */
-export interface Removable { readonly count: number; readonly band: number; readonly dist: LevelDist; readonly left: Banded }
+export interface Removable { readonly side: Side; readonly count: number; readonly band: number; readonly dist: LevelDist; readonly left: Banded }
 
 export function createLevels(ctx: LevelsContext) {
   const { data, level, pools, list } = ctx;
@@ -306,18 +306,18 @@ export function createLevels(ctx: LevelsContext) {
     for (let i = 0; i < n; i++) {
       const t = list[i]!;
       if (side && t.type !== side) continue;
-      if (has(x.blocked, i)) out.push({ count: 1, band: x.at[i]!, dist: (x.flagged === flagTarget(i) ? bonedAt : blockedAt)[i]![x.at[i]!]!, left: offPosition(x, i) });
+      if (has(x.blocked, i)) out.push({ side: t.type, count: 1, band: x.at[i]!, dist: (x.flagged === flagTarget(i) ? bonedAt : blockedAt)[i]![x.at[i]!]!, left: offPosition(x, i) });
       else if (has(x.present, i) && !t.fractured) {
         const k = tracked[i] ? x.at[i]! : targetBand[i]!;
-        out.push({ count: 1, band: k, dist: (tracked[i] ? obstacleIn[i]![k] : accepted[i]) ?? anywhere(k), left: offPosition(x, i) });
+        out.push({ side: t.type, count: 1, band: k, dist: (tracked[i] ? obstacleIn[i]![k] : accepted[i]) ?? anywhere(k), left: offPosition(x, i) });
       }
     }
     for (const sd of ['prefix', 'suffix'] as const) {
       if (side && sd !== side) continue;
       (sd === 'prefix' ? x.jp : x.js).forEach((count, k) => {
         const flagged = marks(x, sd) && k === carvedBand ? 1 : 0;
-        if (flagged && count > 0) out.push({ count: 1, band: k, dist: carved, left: offJunk(x, sd, k, true) });
-        if (count > flagged) out.push({ count: count - flagged, band: k, dist: junkAt[sd][k]!, left: offJunk(x, sd, k, false) });
+        if (flagged && count > 0) out.push({ side: sd, count: 1, band: k, dist: carved, left: offJunk(x, sd, k, true) });
+        if (count > flagged) out.push({ side: sd, count: count - flagged, band: k, dist: junkAt[sd][k]!, left: offJunk(x, sd, k, false) });
       });
     }
     return out;

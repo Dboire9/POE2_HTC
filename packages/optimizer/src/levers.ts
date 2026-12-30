@@ -65,37 +65,41 @@ export function atStrength(step: PlanStep, tier: CurrencyTier): PlanStep | undef
   }
 }
 
+/** The omen side of the modifier a removal names, read off the ITEM: a throwaway's id names no mod for `resolveMod`. */
+const removedSide = (state: ItemState, id: string): 'sinistral' | 'dextral' =>
+  (state.prefixes.some((p) => p.modId === id) ? 'sinistral' : 'dextral');
+
 /**
- * The step with its omen spent, or `undefined` where no omen applies.
+ * The step with its omens spent, once for each choice of omens the game sells for it: none where none applies.
  *
- * Lifted from `withOmenVariants` (optimize.ts) unchanged, deliberately: this is meant to offer exactly
- * the omens that planner already offers, so the only NEW axis a caller gains is orb strength. A
- * Necromancy omen on an UNOMENED desecration is a real, priced lever that neither offers — left alone
- * here so this change stays one change.
+ * EVERY such choice belongs here. One left out is a list that takes worse odds than the player could buy, and nothing
+ * else says so: until 2026-12-30 an Annulment was only offered Light, a Chaos Orb only Whittling, and a bone no side
+ * without a boss omen. `src/test/stepOmens.test.ts` holds this list against the price sheet's own.
+ *
+ * An unpriced omen, and one that can't do what the step names, are dropped by `leverOptions` below.
  */
-function withOmen(data: PatchData, prices: Prices, state: ItemState, step: PlanStep): PlanStep | undefined {
+function withOmen(data: PatchData, state: ItemState, step: PlanStep): PlanStep[] {
   switch (step.currency) {
-    // Omen of Whittling: the Chaos Orb removes the LOWEST-LEVEL modifier instead of a uniform one. An
-    // unpriced Whittling is dropped below by `stepAvailable`, like every other unpriced omen.
-    case 'chaos': return { ...step, omen: 'whittling' };
-    case 'exalt': return { ...step, constrainTo: resolveMod(data, step.add).type };
+    // Erasure confines the removal to a side, Whittling to the lowest-level modifier, both to that side's lowest.
+    case 'chaos': {
+      const side = removedSide(state, step.remove);
+      return [{ ...step, omen: side }, { ...step, omen: 'whittling' }, { ...step, omen: `whittling-${side}` }];
+    }
+    case 'exalt': return [{ ...step, constrainTo: resolveMod(data, step.add).type }];
     // Forcing the throwaway's side with the Exaltation omen makes it land wherever that side has room.
-    case 'throwaway': return step.orb === 'exalt' ? { ...step, constrainTo: step.throwaway.side } : undefined;
-    // The Crystallisation omen goes on the side the removed mod SITS — read off the item, never by
-    // resolving `remove`: a throwaway's id names no mod, and `resolveMod` would throw on it at run time,
-    // past anything the type checker can see.
-    case 'perfect-essence':
-      return { ...step, omen: state.prefixes.some((p) => p.modId === step.remove) ? 'sinistral' : 'dextral' };
-    // Only a BOSS-targeted desecration takes a side omen here, matching withOmenVariants. One whose side
-    // is already set (a bone replacing on a full side, loopUnits.ts) has nothing left to choose.
-    case 'desecrate':
-      return step.boss && step.constrainTo === undefined
-        ? { ...step, constrainTo: resolveMod(data, step.add).type } : undefined;
-    // Omen of Light. No legality gate: `annulProbability` returns 1 only on a desecrated item holding a
-    // desecrated mod and 0 otherwise, so the wrong case prunes itself below. withOmenVariants gates on
-    // the START item instead, which is a proxy for the evolving one — right in practice, but a proxy.
-    case 'annul': return { ...step, omen: 'light' };
-    default: return undefined;
+    case 'throwaway': return step.orb === 'exalt' ? [{ ...step, constrainTo: step.throwaway.side }] : [];
+    case 'perfect-essence': return [{ ...step, omen: removedSide(state, step.remove) }];
+    // The routes name a desecrated modifier's boss omen; the bone alone can land it too, for less. One whose side is already
+    // set (a bone replacing on a full side, loopUnits.ts) keeps it.
+    case 'desecrate': {
+      const { boss, ...plain } = step;
+      const ways: PlanStep[] = boss === undefined ? [step] : [step, plain];
+      const side = resolveMod(data, step.add).type;
+      return [...ways.slice(1), ...(step.constrainTo === undefined ? ways.map((w) => ({ ...w, constrainTo: side }) as PlanStep) : [])];
+    }
+    // Light needs no legality gate: `annulProbability` is 0 unless the item holds a desecrated mod and it is the one named.
+    case 'annul': return [{ ...step, omen: removedSide(state, step.remove) }, { ...step, omen: 'light' }];
+    default: return [];
   }
 }
 
@@ -144,8 +148,7 @@ export function leverOptions(
       if (at === undefined || prices.currency[currencyKey(at)] === undefined) continue;
     }
     variants.push(at);
-    const omened = withOmen(data, prices, state, at);
-    if (omened !== undefined) variants.push(omened);
+    variants.push(...withOmen(data, state, at));
   }
 
   const kept: StepLever[] = [];

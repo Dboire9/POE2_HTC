@@ -75,6 +75,7 @@ describe('what a rule can name on a craft', () => {
     const noSinistral = withExcluded(['OmenofSinistralExaltation']);
     expect(omenOptions({ currency: 'exalt', strength: 'base' }, noSinistral).map((o) => o.value)).toEqual(['', 'suffix']);
     expect(omenOptions({ currency: 'annul' }, all).map((o) => o.value)).toEqual(['', 'prefix', 'suffix', 'light']);
+    expect(omenOptions({ currency: 'chaos' }, all).map((o) => o.label)).toEqual(['no side omen', 'Omen of Sinistral Erasure', 'Omen of Dextral Erasure']);
   });
 
   it('keeps a rule’s own choice listed, marked, rather than silently changing it', () => {

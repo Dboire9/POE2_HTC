@@ -127,6 +127,13 @@ describe('toExcludedKeys — group settings become price-sheet keys', () => {
    * did this week — read from source rather than imported, because `tools/refresh/prices.mjs` calls
    * `main()` at the top level and importing it would run the whole refresh.
    */
+  // Erasure was priced from 2026-12-10 and played nowhere, so nobody saw it had no switch; the day it was played it needed one.
+  it('has a switch for every omen the sheet prices', () => {
+    const sheet = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')) as { omens: Record<string, number> };
+    const switches = new Set(OMEN_GROUP.members.flatMap((m) => m.keys));
+    expect(Object.keys(sheet.omens).filter((id) => !switches.has(id))).toEqual([]);
+  });
+
   it('only ever emits keys the price model knows', () => {
     const sheet = JSON.parse(readFileSync(`${SHIPPED_PATCH_DIR}/prices.json`, 'utf8')) as { prices: Record<string, number>; omens?: Record<string, number> };
     const engineSource = readFileSync(

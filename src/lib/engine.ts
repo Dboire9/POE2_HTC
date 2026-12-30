@@ -17,7 +17,7 @@ import type { RuneOpportunity } from '../../packages/engine/src/runeConvert.ts';
 import type { ItemState, Mod, PatchData } from '../../packages/engine/src/types.ts';
 import { TABLET_CATEGORY } from '../../packages/engine/src/types.ts';
 import {
-  annulProbability, augmentationProbability, bossOmenAllowed, chaosProbability,
+  annulProbability, augmentationProbability, bossOmenAllowed, chaosProbability, desecrationOmenForMod,
   essenceRivals, exaltProbability, isEssenceMod, regalProbability,
 } from '../../packages/engine/src/probability.ts';
 // Whether a Desecration on this base can be boss-targeted ("Weapon or Jewellery" only). Re-exported
@@ -30,6 +30,7 @@ import {
 import { withOwnPrices, type OwnPrices } from '../../packages/optimizer/src/ownPrices.ts';
 import { atStrength } from '../../packages/optimizer/src/levers.ts';
 import { forgemarkRows } from './forgemarkRows.ts';
+import { omenRows } from './omenRows.ts';
 import { desecrationRows } from './desecrationRows.ts';
 import { stepProbability, type PlanStep } from '../../packages/engine/src/plan.ts';
 import { optimizePareto, type OptimizeParetoOptions } from '../../packages/optimizer/src/optimize.ts';
@@ -607,6 +608,7 @@ export function locateItem(eng: Engine, markov: EngineMarkovResult, item: Existi
  *     orb-strength axis shipped, and a check that only knew base orbs disagreed with them on one screen.
  *   • **Forgemark** rows (Magic or Rare + add + removeModId, on a base that takes one): mark the sacrifice, the odds
  *     the reveal lands the add — one per grade the sheet prices (`forgemarkRows`).
+ *   • Exalted, Chaos and Annulment again with each **omen** worth buying there (`omenRows`).
  *   • An **Essence** row: Perfect (Rare — adds its mod for certain while eating one at random, with the
  *     Crystallisation omens that choose the side) and regular (Magic — the forced add, P=1).
  */
@@ -660,6 +662,10 @@ export function currencyActions(
       push(at, `${adjective} ${name}`, `${detail} — ${adjective.toLowerCase()} orbs only roll the better tiers`, prob);
     }
   };
+  /** The same orb with the omens worth buying for it (omenRows.ts). */
+  const pushOmens = (step: PlanStep, name: string, detail: string): void => {
+    for (const row of omenRows(data, state, sheet, step, name, detail)) push(row.step, row.label, row.detail, row.prob);
+  };
 
   const { addModId, removeModId } = sel;
   if (addModId) {
@@ -675,16 +681,22 @@ export function currencyActions(
       const exalt = `${adds(addModId)} to an open ${add.type}`;
       push({ currency: 'exalt' }, 'Exalted Orb', exalt, p, p > 0 ? undefined : reason());
       pushStrengths({ currency: 'exalt', add: addModId }, 'Exalted Orb', exalt);
+      pushOmens({ currency: 'exalt', add: addModId }, 'Exalted Orb', exalt);
       if (removeModId) {
         const c = chaosProbability(data, state, removeModId, addModId);
         const swap = `removes ${text(removeModId)}, ${adds(addModId)}`;
         push({ currency: 'chaos' }, 'Chaos Orb', swap, c,
           c > 0 ? undefined : swapReason(removeModId));
         pushStrengths({ currency: 'chaos', add: addModId, remove: removeModId }, 'Chaos Orb', swap);
+        pushOmens({ currency: 'chaos', add: addModId, remove: removeModId }, 'Chaos Orb', swap);
         // A Forgemark marks the sacrifice and reveals in its place (forgemarkRows.ts) — one row per grade.
         for (const row of forgemarkRows(data, state, sheet, add, removeModId)) push(row.step, row.label, row.detail, row.prob, row.reason);
       }
       for (const row of desecrationRows(data, state, add, sheet, removeModId)) push(row.step, row.label, row.detail, row.prob, row.reason, row.extraCost);
+      const boss = bossOmenAllowed(state.base.category) ? desecrationOmenForMod(add) : undefined;
+      for (const owner of boss === undefined ? [undefined] : [undefined, boss]) {
+        pushOmens({ currency: 'desecrate', add: addModId, ...(owner ? { boss: owner } : {}) }, 'Desecration', `offers 3 modifiers — the odds one of them is ${text(addModId)}`);
+      }
       // A Perfect Essence adds its mod for CERTAIN and takes one at random in exchange, so the only
       // uncertainty — and the only thing worth quoting — is which mod it eats. That makes a sacrifice
       // mandatory to the question, not optional to it: `PlanStep`'s perfect-essence variant requires
@@ -742,6 +754,7 @@ export function currencyActions(
     const p = annulProbability(data, state, removeModId);
     push({ currency: 'annul' }, 'Orb of Annulment', `removes one random modifier — odds it’s ${text(removeModId)}`, p,
       p > 0 ? undefined : removeBlockedReason(data, state, removeModId));
+    pushOmens({ currency: 'annul', remove: removeModId }, 'Orb of Annulment', `odds it removes ${text(removeModId)}`);
     // Omen of Light makes the Annulment remove the DESECRATED mod for certain (P=1) — the targeted-
     // removal lever. Only meaningful when the sacrifice is the mod a bone placed, ordinary ones included.
     const lp = annulProbability(data, state, removeModId, { omen: 'light' });

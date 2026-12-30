@@ -326,12 +326,14 @@ export function mapFrontier(
       // uniform one. Named in full because "+ Whittling" alone would not tell a player which orb it
       // modifies, and this is the only omen here that changes a REMOVAL on an adding currency.
       const whittling = step.currency === 'chaos' && (step.omen === 'whittling' || step.omen === 'whittling-sinistral' || step.omen === 'whittling-dextral');
-      // The Erasure omens (traced 2026-12-10) name the side a Chaos Orb removes from. No planner emits
-      // one yet, so this label is for the day one does: an omen on a step must never go unnamed.
+      // The Erasure omens (traced 2026-12-10) name the side a Chaos Orb removes from.
       const erasure = step.currency === 'chaos'
         ? (step.omen === 'sinistral' || step.omen === 'whittling-sinistral' ? ' + Omen of Sinistral Erasure'
           : step.omen === 'dextral' || step.omen === 'whittling-dextral' ? ' + Omen of Dextral Erasure' : '')
         : '';
+      // An Annulment's: its side's, or the Omen of Light. Unnamed until 2026-12-30, so a list charged for one it never mentioned.
+      const annulOmen = step.currency !== 'annul' || !step.omen || step.omen === 'none' ? ''
+        : step.omen === 'light' ? ' + Omen of Light' : step.omen === 'sinistral' ? ' + Sinistral' : ' + Dextral';
       // Omen of Greater Exaltation: the orb adds TWO modifiers. Not optional on this step — it IS the
       // step — so it is derived from the currency rather than from a field, unlike every omen above.
       const doubled = step.currency === 'greater-exalt';
@@ -345,6 +347,7 @@ export function mapFrontier(
       const omen = doubled ? ' + Omen of Greater Exaltation'
         : whittling ? ` + Omen of Whittling${erasure}`
         : erasure ? erasure
+        : annulOmen ? annulOmen
         : constrainTo ? (constrainTo === 'prefix' ? ' + Sinistral' : ' + Dextral')
         : peOmen ? (peOmen === 'sinistral' ? ' + Sinistral' : ' + Dextral')
         : `${boss ? ` + Omen of the ${BOSS_LABEL[boss]}` : ''}${necromancy}`;
@@ -521,8 +524,11 @@ export function actionLabel(data: PatchData, action: McAction): string {
     return marks.length > 0 ? `${name} · mark ${marks.join(' + ')}, ${action.fracture ? `use a ${FRACTURING_ORB}, ` : ''}reveal` : name;
   }
   if (action.currency === 'fracture') return FRACTURING_ORB;
-  // Named in full as the step planners name it: "+ Whittling" alone would not say which orb it modifies.
-  if (action.currency === 'chaos' && action.whittling) return `Chaos${ORB_SUFFIX[action.strength ?? 'base']} + Omen of Whittling`;
+  // Its omens named in full, as the step planners name them: "+ Whittling" alone would not say which orb it modifies.
+  if (action.currency === 'chaos') {
+    const erasure = action.side ? ` + Omen of ${action.side === 'prefix' ? 'Sinistral' : 'Dextral'} Erasure` : '';
+    return `Chaos${ORB_SUFFIX[action.strength ?? 'base']}${action.whittling ? ' + Omen of Whittling' : ''}${erasure}`;
+  }
   return 'Chaos';
 }
 

@@ -61,8 +61,14 @@ export function loopChoices(input: LoopInput): LoopChoice[] {
       ...(mod.source === 'normal' ? { minTierIndex: input.tierOf.get(target) ?? 0 } : {}),
     };
     const offer = (unit: PlanStep[], used?: string): void => {
-      // Unpriced is unavailable, never free.
-      if (!unit.every((step) => stepAvailable(prices, policy, step))) return;
+      // Unpriced is unavailable, never free. A boss omen is a lever (levers.ts): the bone without it will do.
+      const buyable = (step: PlanStep): boolean => {
+        if (stepAvailable(prices, policy, step)) return true;
+        if (step.currency !== 'desecrate' || step.boss === undefined) return false;
+        const { boss: _boss, ...plain } = step;
+        return stepAvailable(prices, policy, plain);
+      };
+      if (!unit.every(buyable)) return;
       out.push({ target, unit, ...(used === undefined ? {} : { junk: used }) });
     };
 

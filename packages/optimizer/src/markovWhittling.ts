@@ -182,10 +182,13 @@ export function ceilingChoices(
   return out;
 }
 
-/** The Chaos Orbs with the omen this player can play, cheapest strength first. Empty: the omen is no part of the craft. */
-export function whittles(prices: Prices, policy: CurrencyPolicy | undefined): { readonly action: McAction; readonly cost: number; readonly floor: number }[] {
+/**
+ * The Chaos Orbs with the omen this player can play, cheapest strength first. Empty: the omen is no part of the craft.
+ * `side`: with an Omen of Erasure as well, which takes the lowest of that side (a ruling: `ChaosOmen`, probability.ts).
+ */
+export function whittles(prices: Prices, policy: CurrencyPolicy | undefined, side?: 'prefix' | 'suffix'): { readonly action: McAction; readonly cost: number; readonly floor: number }[] {
   return (['base', 'greater', 'perfect'] as const).flatMap((strength) => {
-    const action: McAction = { currency: 'chaos', whittling: true, ...(strength === 'base' ? {} : { strength }) };
+    const action: McAction = { currency: 'chaos', whittling: true, ...(side ? { side } : {}), ...(strength === 'base' ? {} : { strength }) };
     // The Exalted Orb's ladder: poe2db gives a Chaos Orb the same minimum levels (`chaosProbability` reads it too).
     return stepIsPriced(prices, pricedStepOf(action)) && allowsAction(policy, action)
       ? [{ action, cost: actionCostOf(prices, action), floor: CURRENCY_FLOOR.exalt[strength] }] : [];

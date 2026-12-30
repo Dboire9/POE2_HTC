@@ -6914,3 +6914,18 @@ The seven Rings of "Big crafts on a held Ring" at Exhaustive, up to three at a t
 At Standard, row 3 peaks at 1.2 GB and row 1 at 1.8. In Chromium, rows 1 and 3 answer in 55 and 72 s and the page stays up; a phone was not tried. The Amulet of TODO 63 answers exactly in 63 s.
 
 Rows 3 and 5 stay "at most" with time left: something other than the clock ends the Whittling solve there. Not looked into.
+
+## Every omen a step can take (2026-12-30)
+
+**Fixed step lists**, 1,200 random crafts (seed 20261230, three held ones in four given a desecrated or a Perfect Essence's modifier, as in `stepOmens.test.ts`), today's sheet, old omens against new. 1,183 have a list.
+
+| | Crafts | Surer likeliest list | Cheaper cheapest list | Worse on either |
+|---|---|---|---|---|
+| Held item | 572 | 262, half of them by 2.0 times or more, up to 8.4 | 200, down to 0.18 of the cost | 0 |
+| White base | 611 | 0 | 0 | 0 |
+
+All 1,200 take 8.0 s against 6.9.
+
+**Erasure in the average cost**, random crafts of the same seed, with the two omens on the sheet and without: 7 of 112 cost less (0.953, 0.959, 0.983, 0.986, 0.996, 0.998 and 0.999 of it), none more. Time: 1.12 times at the
+median, 1.11 in all. Six of the seven played out on real items: +0.4%, -0.6%, +0.2%, +1.1%, +0.5% and -1.1% off the cost shown, all within 1.8 standard errors.
+Beside Whittling it moved one of the seven, by a further 0.1%. The seven big Rings answer the same or a hair less, and six of them take 3 to 24% longer at Standard (one run each, two sheets one after the other); row 2 falls on either side of its clock as before.

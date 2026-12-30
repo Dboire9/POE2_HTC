@@ -374,7 +374,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
         if (action.named) return undefined;
         // Remove — the lowest-level mod under an Omen of Whittling — then roll one at base strength on
         // what is left; if nothing can roll, the removal stands alone, exactly as `chaosOutcomes` has it.
-        const mid = action.whittling ? remove(item, undefined, new Set(lowestLevelMods(data, item))) : remove(item);
+        const mid = action.whittling ? remove(item, undefined, new Set(lowestLevelMods(data, item, action.side))) : remove(item, action.side);
         return add(mid, CURRENCY_FLOOR.exalt[action.strength ?? 'base'], undefined, mid.rarity) ?? mid;
       }
       case 'restart':

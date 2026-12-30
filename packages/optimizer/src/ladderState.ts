@@ -86,7 +86,7 @@ export function ladderPlays(def: ActionDef): boolean {
   const a = def.action;
   if (a.currency === 'exalt') return true;
   if (a.currency === 'annul') return a.light !== true;
-  if (a.currency === 'chaos') return a.whittling !== true && a.named === undefined;
+  if (a.currency === 'chaos') return a.whittling !== true && a.named === undefined && a.side === undefined;
   return false;
 }
 

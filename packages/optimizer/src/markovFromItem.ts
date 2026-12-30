@@ -29,8 +29,7 @@
 //     crafts measured (TODO 23, 2026-09-24).
 //   • The Omen of Whittling removes the lowest-LEVEL mod, and the state keeps no levels. A second pass adds
 //     states that remember level BANDS and plays it there (`whittling: true`, markovWhittled.ts), within the
-//     replay's reach (scripts/whittling.mts). Not played: the Erasure omens (12c), and Greater Exaltation
-//     (14a, measured).
+//     replay's reach (scripts/whittling.mts). Not played: Greater Exaltation (14a, measured).
 
 import type { ItemState, PatchData } from '../../engine/src/types.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';

@@ -1939,6 +1939,15 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   which since 2026-09-23 is the way most crafts that FINISH go — often not the step's likeliest outcome.
   So it read "most likely lands X" until 2026-11-10, beside odds like "0.6% onward · 91% back" that
   contradicted it; "aims for" stays true at any odds.
+- **Every omen a step can take is offered, named and charged** (2026-12-30; `stepOmens.test.ts`). A player saw an Annulment at 1 in 4 in a list where an omen makes it certain. `withOmen` (levers.ts) gave each step at
+  most one omen, and for an Annulment that was Light. `annulProbability`, `stepOmenIds` and the true cost all knew the side omens. The same look at every other step found four more: Erasure on a Chaos Orb (left as "phase 1"
+  of the ladder plan), a Necromancy omen without a boss omen ("left alone so this change stays one change"), a desecrated modifier's bone without its boss omen, and the Omen of Light missing from its label.
+  Each was known to the odds and the prices, and no test could see it, as each test asked about an omen somebody had thought of. The new one plays random crafts at three omen prices and asks: is what is paid named; does every omen of
+  `OMEN_GROUP` turn up; does any other omen or strength, read off the step's TYPE, beat the likeliest or the cheapest list. What stays out is listed there with its reason.
+  - Greater Exaltation beside a side omen is not offered anywhere: how the two act together is untraced.
+  - Ancient bones, catalysts and Abyssal Echoes are in the average cost and not in the lists: a `PlanStep` has no field for them.
+- **Erasure in the average cost** (`side` on a Chaos Orb, markovActions.ts): not built where one side holds nothing to lose, as it is then the plain orb. Beside Whittling it takes the lowest of its side (a ruling, `ChaosOmen`), built in the
+  second pass only where the other side could hold the lowest. The best case (`bestCase`) needs no sided choice: it already names what goes, for less.
 
 ## Prices
 

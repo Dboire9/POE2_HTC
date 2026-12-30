@@ -584,6 +584,7 @@ are counted as free until you type what one costs in **A white base costs**: a p
 | **Forgemark** (each grade the sheet prices) | Magic or Rare, you named both: it marks the one to remove, and the odds are that the reveal lands your add |
 | **Orb of Annulment** | you named a modifier to remove |
 | **Annulment + Omen of Light** | …and a bone placed that modifier |
+| **Exalted, Chaos, Annulment or Desecration + its omens** (a side omen, Whittling, or both) | …where that is surer than the orb alone, and nothing as sure costs less |
 
 Every orb that adds a modifier also appears at **Greater** and **Perfect** strength, when the price sheet
 lists one and it can actually land the modifier you asked for.

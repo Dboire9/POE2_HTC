@@ -101,7 +101,8 @@ const ORB_LABEL = {
 const ORBS = ['chaos', 'exalt', 'annul', 'alchemy', 'regal', 'transmute', 'augment'] as const;
 
 /** Each side omen a move can take, by the move — the omens' own names (OMEN_GROUP). */
-const SIDE_OMENS: Record<'exalt' | 'annul' | 'perfect-essence' | 'desecrate', readonly { value: Side; label: string }[]> = {
+const SIDE_OMENS: Record<'chaos' | 'exalt' | 'annul' | 'perfect-essence' | 'desecrate', readonly { value: Side; label: string }[]> = {
+  chaos: [{ value: 'prefix', label: 'Omen of Sinistral Erasure' }, { value: 'suffix', label: 'Omen of Dextral Erasure' }],
   exalt: [{ value: 'prefix', label: 'Omen of Sinistral Exaltation' }, { value: 'suffix', label: 'Omen of Dextral Exaltation' }],
   annul: [{ value: 'prefix', label: 'Omen of Sinistral Annulment' }, { value: 'suffix', label: 'Omen of Dextral Annulment' }],
   'perfect-essence': [
@@ -232,7 +233,7 @@ export function gradeOptions(m: MoveSpec, info: MethodCraftInfo): Option[] {
 
 /** The side omen (or Light) a move can take: '' for none. Empty when the move takes none. */
 export function omenOptions(m: MoveSpec, info: MethodCraftInfo): Option[] {
-  if (m.currency !== 'exalt' && m.currency !== 'annul' && m.currency !== 'perfect-essence' && m.currency !== 'desecrate') return [];
+  if (m.currency !== 'chaos' && m.currency !== 'exalt' && m.currency !== 'annul' && m.currency !== 'perfect-essence' && m.currency !== 'desecrate') return [];
   const now = omenOf(m);
   const base = withOmen(m, '');
   const all: { value: string; label: string; spec: MoveSpec }[] = [
@@ -407,7 +408,8 @@ function isMove(v: unknown): v is MoveSpec {
   switch (m.currency) {
     case 'transmute': case 'augment': case 'regal': return strength;
     case 'exalt': return strength && isSide(m.side);
-    case 'chaos': case 'alchemy': case 'restart': return true;
+    case 'chaos': return isSide(m.side);
+    case 'alchemy': case 'restart': return true;
     case 'annul': return isSide(m.side) && (m.light === undefined || m.light === true);
     case 'essence': return isNum(m.slot);
     case 'perfect-essence': return isNum(m.slot) && isSide(m.side);

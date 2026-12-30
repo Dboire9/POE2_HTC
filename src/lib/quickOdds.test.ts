@@ -134,3 +134,37 @@ describe('Step routes — an Essence-only mod on an item you hold', () => {
   });
   it('a Rare item still is', () => { expect(plan('rare')).toThrow(/a regular essence needs a Magic item/); });
 });
+
+describe('Quick odds — an orb with its omens', () => {
+  const sheet: Prices = { ...full, omens: {
+    ...full.omens, OmenofSinistralExaltation: 2, OmenofDextralExaltation: 2, OmenofSinistralAnnulment: 3, OmenofDextralAnnulment: 3,
+    OmenofSinistralErasure: 3, OmenofDextralErasure: 3, OmenofWhittling: 50, OmenofSinistralNecromancy: 1, OmenofDextralNecromancy: 1,
+  } };
+  const rows = (it_: ExistingItem, sel: Parameters<typeof currencyActions>[2], prices = sheet) =>
+    currencyActions({ data, prices }, it_, sel).filter((r) => r.label.includes('Omen')).map((r) => r.label);
+  const held = item(['P1', 'P2'], ['S1']);
+
+  it('takes only a prefix with an Omen of Sinistral Annulment: 1 in 2 where the orb alone is 1 in 3', () => {
+    expect(row(held, { removeModId: 'P1' }, 'Orb of Annulment', sheet).prob).toBeCloseTo(1 / 3, 12);
+    const omened = row(held, { removeModId: 'P1' }, 'Orb of Annulment + Omen of Sinistral Annulment', sheet);
+    expect(omened).toMatchObject({ prob: 1 / 2, cost: 4 });
+    expect(omened.detail).toBe('odds it removes P1 — it can only take a prefix');
+  });
+
+  it('adds one for a Chaos Orb, an Exalted Orb and a bone too', () => {
+    const swap = rows(held, { addModId: 'P3', removeModId: 'P1' });
+    expect(swap).toContain('Chaos Orb + Omen of Sinistral Erasure');
+    expect(swap).toContain('Exalted Orb + Omen of Sinistral Exaltation');
+    expect(swap).toContain('Desecration + Omen of Sinistral Necromancy');
+    expect(row(held, { addModId: 'P3', removeModId: 'P1' }, 'Chaos Orb + Omen of Sinistral Erasure', sheet).prob)
+      .toBeCloseTo(1.5 * row(held, { addModId: 'P3', removeModId: 'P1' }, 'Chaos Orb', sheet).prob, 12);
+  });
+
+  it('leaves out one that changes nothing, one that costs more for no better odds, and one with no price', () => {
+    // Nothing on the other side to spare, and no room there to miss into.
+    expect(rows(item(['P1', 'P2'], []), { removeModId: 'P1' })).toEqual([]);
+    // All of one level: Whittling and Erasure together do what Erasure alone does.
+    expect(rows(held, { addModId: 'P3', removeModId: 'P1' }).filter((l) => l.includes('Whittling'))).toEqual([]);
+    expect(rows(held, { removeModId: 'P1' }, full)).toEqual([]);
+  });
+});

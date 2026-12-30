@@ -85,7 +85,7 @@ export type MoveSpec =
   | { readonly currency: 'transmute' | 'augment' | 'regal'; readonly strength: ExaltStrength }
   | { readonly currency: 'exalt'; readonly strength: ExaltStrength; readonly side?: Side }
   | { readonly currency: 'alchemy' }
-  | { readonly currency: 'chaos' }
+  | { readonly currency: 'chaos'; readonly side?: Side }
   | { readonly currency: 'annul'; readonly side?: Side; readonly light?: true }
   /** The regular Essence that gives this slot's modifier, at the level the solve buys. */
   | { readonly currency: 'essence'; readonly slot: number }
@@ -654,7 +654,7 @@ function whyNot(
     case 'annul':
       if (a.light) return st.flagged === 0 ? 'no-desecrated-mod' : 'no-effect';
       return held(a.side) ? 'no-effect' : 'nothing-to-remove';
-    case 'chaos': return held() ? 'no-effect' : 'nothing-to-remove';
+    case 'chaos': return held(a.side) ? 'no-effect' : 'nothing-to-remove';
     case 'desecrate':
       if (!p.desecratable) return 'no-desecration';
       if (hasDesecrated(st)) return 'already-desecrated';
@@ -753,7 +753,7 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
   };
   switch (a.currency) {
     case 'restart': return { currency: 'restart' };
-    case 'chaos': return a.whittling ? undefined : { currency: 'chaos' };
+    case 'chaos': return a.whittling ? undefined : { currency: 'chaos', ...(a.side ? { side: a.side } : {}) };
     case 'forgemark': case 'fracture': return undefined; // no rule names either yet (v1)
     case 'exalt': { // nor a catalysed Exalt
       if (a.catalyst !== undefined) return undefined;

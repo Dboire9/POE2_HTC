@@ -41,8 +41,8 @@ const SIDE_OMEN: Record<string, string> = {
 export function orbName(label: string): OrbName {
   const [head = label, ...rest] = label.split(' · ');
   const note = rest.length > 0 ? { note: rest.join(' · ') } : {};
-  const whittled = /^Chaos(?: \((Greater|Perfect)\))? \+ Omen of Whittling$/.exec(head);
-  if (whittled) return { name: [whittled[1], ORB.Chaos].filter(Boolean).join(' '), omens: ['Omen of Whittling'], ...note };
+  const chaos = /^Chaos(?: \((Greater|Perfect)\))?((?: \+ Omen of [^+]+)+)$/.exec(head);
+  if (chaos) return { name: [chaos[1], ORB.Chaos].filter(Boolean).join(' '), omens: chaos[2]!.split(' + ').slice(1), ...note };
   const m = /^([^()]+?)(?: \(([^()]*)\))?$/.exec(head);
   const verb = m?.[1] ?? '';
   const plain = ORB[verb];

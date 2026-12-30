@@ -318,8 +318,8 @@ export function createActionSpace(params: ActionSpaceParams): {
   };
 
   /** Chaos = remove one uniformly-random mod, then add one weighted mod (base strength) on the freed item. */
-  const chaosOutcomes = (s: McState): Dist => {
-    const removals = removeOutcomes(s);
+  const chaosOutcomes = (s: McState, side?: 'prefix' | 'suffix'): Dist => {
+    const removals = removeOutcomes(s, side);
     const out: Dist = new Map();
     for (const [midKey, pRem] of removals) {
       const mid = decodeState(midKey);
@@ -701,6 +701,9 @@ export function createActionSpace(params: ActionSpaceParams): {
     };
   };
 
+  /** The sides an Omen of Erasure can be bought for. */
+  const erasures = (['prefix', 'suffix'] as const).filter((side) => omenOk(side === 'prefix' ? 'OmenofSinistralErasure' : 'OmenofDextralErasure'));
+
   let alchemised: Dist | undefined;
 
   /** Strengths this add currency can be bought at: base always, the rest only if priced and allowed. */
@@ -796,6 +799,10 @@ export function createActionSpace(params: ActionSpaceParams): {
     }
     if (lightOk) push({ currency: 'annul', light: true }, lightOutcomes(s));
     push({ currency: 'chaos' }, chaosOutcomes(s));
+    // Only where both sides have something to lose: elsewhere the omen changes nothing, and working that out costs as much as a real move.
+    if (erasures.length > 0 && removeOutcomes(s, 'prefix').size > 0 && removeOutcomes(s, 'suffix').size > 0) {
+      for (const side of erasures) push({ currency: 'chaos', side }, chaosOutcomes(s, side));
+    }
     if (desecratable) {
       // The untargeted draw is always available: it needs no omen, so nothing about the base or the
       // player's omen stock can gate it. On armour it is the ONLY desecration (see

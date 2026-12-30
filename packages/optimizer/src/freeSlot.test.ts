@@ -208,14 +208,19 @@ describe('a free slot — what the step planner does with it', () => {
   /**
    * …and it is strictly better here, which is the point of running both and letting dominance decide
    * rather than assuming: one fewer Annulment, and the suffix side had room for the missing target
-   * anyway.
+   * anyway. An Omen of Dextral Annulment makes that Annulment certain, so there the odds tie and the cost says it.
    */
-  it('wins on probability when the side has room for it', () => {
+  it('wins when the side has room for it: on odds without an omen, on cost beside one', () => {
     const held = rare(['TP'], ['JS']);
-    const best = (r: ReturnType<typeof optimizeFromItem>): number =>
-      Math.max(...r.frontier.map((p) => p.probability));
-    expect(best(optimizeFromItem(data, prices, held, WANT, { spare: { prefixes: 0, suffixes: 1 } })))
-      .toBeGreaterThan(best(optimizeFromItem(data, prices, held, WANT)));
+    const best = (sheet: typeof prices, spare: boolean) => {
+      const all = optimizeFromItem(data, sheet, held, WANT, spare ? { spare: { prefixes: 0, suffixes: 1 } } : {}).frontier;
+      const probability = Math.max(...all.map((p) => p.probability));
+      return { probability, expected: Math.min(...all.filter((p) => p.probability === probability).map((p) => p.cost.expected)) };
+    };
+    const plain = { ...prices, omens: {} };
+    expect(best(plain, true).probability).toBeGreaterThan(best(plain, false).probability);
+    expect(best(prices, true).probability).toBe(best(prices, false).probability);
+    expect(best(prices, true).expected).toBeLessThan(best(prices, false).expected);
   });
 });
 

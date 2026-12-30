@@ -174,8 +174,8 @@ describe('optimizeFromItem — desecrated mods (kept and crafted, hand-computed)
       .toThrow(/no boss omen/i);
   });
 
-  it('offers both the wide boss draw and the Necromancy-locked one, dearer but surer (D8)', () => {
-    // Base with a kurgal desecrated mod on BOTH sides (DS1 suffix + DP1 prefix): with no side omen a Blackblooded bone lands
+  it('offers both the wide draw and the Necromancy-locked one, dearer but surer (D8)', () => {
+    // Base with a kurgal desecrated mod on BOTH sides (DS1 suffix + DP1 prefix): with no side omen a bone lands
     // on the prefixes half the time, and there DP1 is all it can show; a Sinistral Necromancy omen makes the side certain.
     const bothSides: PatchData = {
       patch: 't',
@@ -192,8 +192,10 @@ describe('optimizeFromItem — desecrated mods (kept and crafted, hand-computed)
       omens: { OmenoftheBlackblooded: 1, OmenofSinistralNecromancy: 2 },
     };
     // The plan is: annul NS1 (the item's only mod ⇒ P=1, cost 1.5), then Desecrate for DP1.
-    //   wide   — desecrate 0.5 + boss 1     = 3.0/attempt at P=½ ⇒ E = 6
-    //   locked — the same plus Necromancy 5 = 8.0/attempt at P=1 ⇒ E = 8
+    //   wide   — desecrate 0.5              = 2.0/attempt at P=½ ⇒ E = 4
+    //   locked — the same plus Necromancy 5 = 7.0/attempt at P=1 ⇒ E = 7
+    // The Blackblooded omen (1) buys nothing here, each side having one desecrated mod, and no plan pays for it: until
+    // 2026-12-30 every plan did, at 6 and 8.
     // so the wide draw is cheaper but not certain, the lock is certain but dearer: both non-dominated.
     const dear: Prices = { ...prices, omens: { OmenoftheBlackblooded: 1, OmenofSinistralNecromancy: 5 } };
     const r = optimizeFromItem(bothSides, dear, start, [{ modId: 'DP1' }]);
@@ -204,16 +206,16 @@ describe('optimizeFromItem — desecrated mods (kept and crafted, hand-computed)
     expect(wide, 'the unconstrained draw is on the frontier').toBeDefined();
     expect(locked, 'the Necromancy-locked draw is on the frontier').toBeDefined();
     expect(wide!.probability).toBeCloseTo(1 / 2, 9);
-    expect(wide!.cost.expected).toBeCloseTo(6, 9);
+    expect(wide!.cost.expected).toBeCloseTo(4, 9);
     expect(locked!.probability).toBeCloseTo(1, 9);
-    expect(locked!.cost.expected).toBeCloseTo(8, 9);
-    // 8 = 1.5 annul + (0.5 desecrate + 1 boss + 5 Necromancy) — the boss omen is charged ON TOP of
-    // the side omen, which the old single-omen pricing could not express.
-    expect(locked!.cost.perAttempt).toBeCloseTo(8, 9);
+    expect(locked!.cost.expected).toBeCloseTo(7, 9);
+    // 7 = 1.5 annul + (0.5 desecrate + 5 Necromancy)
+    expect(locked!.cost.perAttempt).toBeCloseTo(7, 9);
+    expect(r.frontier.flatMap((p) => p.steps).some((s) => 'boss' in s)).toBe(false);
   });
 
   it('takes the side-lock outright when the omen is cheap enough to dominate', () => {
-    // Same shapes, Necromancy at 0.4 instead of 5: locked E = 3.4 beats wide E = 6 AND is surer, so the wide draw is
+    // Same shapes, Necromancy at 0.4 instead of 5: locked E = 2.4 beats wide E = 4 AND is surer, so the wide draw is
     // strictly dominated and the frontier collapses to the certain plan.
     const bothSides: PatchData = {
       patch: 't',
@@ -231,7 +233,7 @@ describe('optimizeFromItem — desecrated mods (kept and crafted, hand-computed)
     const r = optimizeFromItem(bothSides, cheap, start, [{ modId: 'DP1' }]);
     expect(r.frontier).toHaveLength(1);
     expect(r.frontier[0]!.probability).toBeCloseTo(1, 9);
-    expect(r.frontier[0]!.cost.expected).toBeCloseTo(3.4, 9);
+    expect(r.frontier[0]!.cost.expected).toBeCloseTo(2.4, 9);
     expect(r.frontier[0]!.steps.some((s) => s.currency === 'desecrate' && s.constrainTo === 'prefix')).toBe(true);
   });
 
@@ -534,7 +536,9 @@ describe('optimizeFromItem — orb strength on real 0.5.0 data', () => {
    * collapse to one row.
    */
   it('puts the stronger orbs at the surer, dearer end of the frontier', () => {
-    const r = optimizeFromItem(real, rp, start, [hi(P[1]!), hi(S[0]!)]);
+    // Orb strength alone: an omen bought for the last step raises the odds and is seldom reached, so it need not cost more a run.
+    const { OmenofSinistralAnnulment: _sinistral, OmenofDextralAnnulment: _dextral, ...omens } = rp.omens;
+    const r = optimizeFromItem(real, { ...rp, omens }, start, [hi(P[1]!), hi(S[0]!)]);
     expect(r.frontier.length).toBeGreaterThan(1);
     for (let k = 1; k < r.frontier.length; k++) {
       expect(r.frontier[k]!.probability).toBeGreaterThan(r.frontier[k - 1]!.probability);

@@ -51,10 +51,13 @@ describe('crafts without a Perfect Essence are untouched', () => {
   const searchedSince: Record<string, number> = {
     'wands, white, tier target': 216,
     'rings, white, currencies excluded': 180, // 108 until 2026-12-23: Perfect orbs can land its low-level mods now
-    'wands, white, desecration': 648,
+    'wands, white, desecration': 1296, // 648 until 2026-12-30: the bone without its boss omen is tried too, and does not win
     'sceptres, white, four targets': 5293,
   };
-  it.each(identityCrafts(data, prices).map((c) => [c.name, c] as const))('%s', (_name, craft) => {
+  // The recording predates the Annulment's side omens (offered since 2026-12-30, levers.ts), so it is replayed on a sheet
+  // that sells none: what it pins is the search around them, and `leverOmens.test.ts` pins the omens.
+  const { OmenofSinistralAnnulment: _sinistral, OmenofDextralAnnulment: _dextral, ...omens } = prices.omens;
+  it.each(identityCrafts(data, { ...prices, omens }).map((c) => [c.name, c] as const))('%s', (_name, craft) => {
     // Through JSON, as it was recorded: `undefined` fields and number formatting then compare alike.
     const recorded = before.identity[craft.name] as { plansEvaluated: number };
     const expected = craft.name in searchedSince ? { ...recorded, plansEvaluated: searchedSince[craft.name] } : recorded;

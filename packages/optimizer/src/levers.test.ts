@@ -84,8 +84,21 @@ describe('leverOptions — what it refuses to sell', () => {
 
   it('drops an Omen of Light on an item no Desecration has touched', () => {
     const opts = leverOptions(data, prices, held([P[0]!, P[1]!]), { currency: 'annul', remove: P[0]! });
-    expect(opts.length).toBe(1);
-    expect('omen' in opts[0]!.step ? opts[0]!.step.omen : undefined).toBeUndefined();
+    expect(opts.map((o) => ('omen' in o.step ? o.step.omen : undefined))).not.toContain('light');
+  });
+
+  // The omen that spares the other side. Until 2026-12-30 an Annulment was only ever offered Light: a list took 1 in 4 on an
+  // Amulet where Sinistral Annulment, beside a fractured prefix to keep, cannot miss.
+  it('offers an Annulment the omen of the side to clear, which a fractured modifier there makes certain', () => {
+    const item = held([P[0]!, P[1]!], [S[0]!, S[1]!]);
+    const locked: ItemState = { ...item, prefixes: item.prefixes.map((p, i) => (i === 1 ? { ...p, fractured: true } : p)) };
+    const sheet: Prices = { currency: { annul: 100 }, omens: { OmenofSinistralAnnulment: 1_000, OmenofDextralAnnulment: 2_000 } };
+    const of = (s: ItemState, remove: string, p: Prices = sheet) => leverOptions(data, p, s, { currency: 'annul', remove })
+      .map((o) => [('omen' in o.step && o.step.omen) || 'none', o.prob, o.cost]);
+    expect(of(locked, P[0]!)).toEqual([['none', 1 / 3, 100], ['sinistral', 1, 1_100]]);
+    expect(of(locked, S[0]!)).toEqual([['none', 1 / 3, 100], ['dextral', 1 / 2, 2_100]]);
+    // A sheet that lists no such omen offers none, never a free one.
+    expect(of(locked, P[0]!, { currency: { annul: 100 }, omens: {} })).toEqual([['none', 1 / 3, 100]]);
   });
 });
 

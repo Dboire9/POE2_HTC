@@ -115,7 +115,13 @@ describe('b: the loose slot holds junk', () => {
     expect(plan!.steps).toEqual([step]);
     expect(plan!.probability).toBeCloseTo(1, 12);
     expect(plan!.cost.expected).toBeCloseTo(35, 9);
-    expect(leverOptions(data, prices, start, step)).toHaveLength(1);
+    // The side is the route's own; the boss omen may be left out, for less and less surely.
+    const [omened, bare, ...rest] = leverOptions(data, prices, start, step);
+    expect(rest).toHaveLength(0);
+    expect(omened).toMatchObject({ prob: 1, cost: 35 });
+    expect(bare!.step).not.toHaveProperty('boss');
+    expect(bare!.cost).toBe(15);
+    expect(bare!.prob).toBeLessThan(1);
   });
 });
 

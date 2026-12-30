@@ -157,9 +157,10 @@ describe('engine facade — existing-item currency actions (Option 1)', () => {
   it('offers an Exalt at every strength the sheet prices', () => {
     const acts = currencyActions(eng, rare([MANA], []), { addModId: 'Wands/INTELLIGENCE' });
     const ex = acts.filter((a) => a.currency === 'exalt');
-    expect(ex.map((a) => a.label)).toEqual(['Exalted Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb']);
+    const bare = ex.filter((a) => !a.label.includes('Omen'));
+    expect(bare.map((a) => a.label)).toEqual(['Exalted Orb', 'Greater Exalted Orb', 'Perfect Exalted Orb']);
     // Priced through `stepCost`, so each row is the orb's own price and not the base one.
-    expect(ex.map((a) => a.cost)).toEqual([1, 5, 20]);
+    expect(bare.map((a) => a.cost)).toEqual([1, 5, 20]);
     for (const a of ex) expect(a.prob).toBeGreaterThan(0);
   });
 

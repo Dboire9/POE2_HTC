@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A modifier your item has from an Essence counts as the one you ask for.** An Essence's Rarity and a rolled one are the same line, yet a Helmet with the first fractured was told the second
   "can't be made", and one with it loose paid to roll it again. It now shows as "on your item", and the other way round too.
 - **"Your item" lists an Essence's modifier.** A pasted one took its place without a row, so you could not see it, keep it or mark it fractured.
+- **Fixed step lists try every omen a step can take, and name each one.** Missing were the side omens of an Annulment, the two Omens of Erasure on a Chaos Orb, a bone's side omen without a boss omen,
+  and a bone without its boss omen. A list with the Omen of Light also charged for it without saying so. On held items nearly half the crafts tried have a surer list, typically twice as likely.
+- **The average cost plays the Omens of Erasure**, alone or beside Whittling. A few crafts on held items cost up to 5% less. *Check my method* and *Currency I don't have* know them too.
+- ***Odds of one orb* shows an orb with its omens**, wherever one is surer and nothing cheaper is as sure.
 - **Craft along no longer breaks on a pasted item the plan has no way on from.** It says so instead.
 - **Copy link keeps the mark of a modifier that came from a bone.** Without it, whoever opened the link could be told to use a Desecration on an item that can't take another.
 - **Copy link keeps an Essence's or an Alloy's modifier on the item you hold.** It was left out, so the link planned another item.

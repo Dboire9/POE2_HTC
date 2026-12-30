@@ -133,6 +133,8 @@ export const OMEN_GROUP: CurrencyGroup = {
     { id: 'catalysing', label: 'Catalysing Exaltation', keys: ['OmenofCatalysingExaltation'] },
     { id: 'sinCryst', label: 'Sinistral Crystallisation', keys: ['OmenofSinistralCrystallisation'] },
     { id: 'dexCryst', label: 'Dextral Crystallisation', keys: ['OmenofDextralCrystallisation'] },
+    { id: 'sinErasure', label: 'Sinistral Erasure', keys: ['OmenofSinistralErasure'] },
+    { id: 'dexErasure', label: 'Dextral Erasure', keys: ['OmenofDextralErasure'] },
     { id: WHITTLING_MEMBER, label: 'Whittling', keys: ['OmenofWhittling'] },
     { id: 'sinNecro', label: 'Sinistral Necromancy', keys: ['OmenofSinistralNecromancy'] },
     { id: 'dexNecro', label: 'Dextral Necromancy', keys: ['OmenofDextralNecromancy'] },

@@ -404,7 +404,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
         return out;
       }
       case 'chaos': {
-        for (const { left, p: q } of offAny(from)) refill(out, left, q, 0);
+        for (const { left, p: q } of act.side ? named(levels.offAtRandom(x, act.side)) : offAny(from)) refill(out, left, q, 0);
         return out;
       }
       case 'alchemy': {
@@ -479,6 +479,10 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   const build = (def: CompiledAction['def'], out: Outcomes, self: number): CompiledAction => compiledOf(def, out, self, share);
 
   const chaosDefs = omened.map((o): CompiledAction['def'] => ({ action: o.action, cost: o.cost }));
+  const erasing = (['prefix', 'suffix'] as const).map((sd) => {
+    const sided = whittles(p.prices, opts.policy, sd);
+    return { side: sd, defs: omened.map((o) => sided.find((s) => s.floor === o.floor)).map((s) => s && { action: s.action, cost: s.cost }) };
+  }).filter((e) => e.defs.some((d) => d !== undefined));
   /** Where the craft starts, and starts over: with its bands known, the start is a state of its own. */
   const s0 = readBands(levels.info, data, p.s0, p.start, p.idxOf, siblings.blocks);
   const from = l.idxOfState.get(p.restartKey)!;
@@ -560,13 +564,23 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
       return build(a.def, kept, i);
     });
     if (x.rarity === 'rare' && markSideOf(x) === undefined) {
-      const lowest = levels.offLowest(x, groupsOf(node)).map((way) => without(node, way));
-      omened.forEach((o, k) => {
-        if (!omens[k] || lowest[0]!.length === 0) return;
-        const d: Doubt = { i, k: acts.length, def: chaosDefs[k]!, ways: lowest.map((w) => w.map(({ left, p: r }) => ({ fill: fillOf(left, o.floor), p: r }))), way: 0 };
-        if (d.ways.length > 1) doubts.push(d);
-        acts.push(play(d, 0));
-      });
+      const whittle = (groups: readonly Removable[], defs: readonly (CompiledAction['def'] | undefined)[]): void => {
+        if (groups.length === 0) return;
+        const lowest = levels.offLowest(x, groups).map((way) => without(node, way));
+        omened.forEach((o, k) => {
+          if (!omens[k] || defs[k] === undefined) return;
+          const d: Doubt = { i, k: acts.length, def: defs[k], ways: lowest.map((w) => w.map(({ left, p: r }) => ({ fill: fillOf(left, o.floor), p: r }))), way: 0 };
+          if (d.ways.length > 1) doubts.push(d);
+          acts.push(play(d, 0));
+        });
+      };
+      const groups = groupsOf(node);
+      whittle(groups, chaosDefs);
+      // An Omen of Erasure beside it: that side's lowest. Nothing new where the other side could not have held the lowest.
+      for (const { side: sd, defs } of erasing) {
+        const ceiling = Math.min(...groups.map((g) => g.dist.levels.at(-1)!));
+        if (groups.some((g) => g.side !== sd && g.dist.levels[0]! <= ceiling)) whittle(groups.filter((g) => g.side === sd), defs);
+      }
     }
     delete node.groups; // its own moves are built: only what leads to it is asked for again
     delete node.lefts;

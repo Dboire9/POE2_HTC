@@ -25,6 +25,9 @@ export interface SolveRunner {
    */
   readonly run: (req: SolveRequest, handlers: SolveHandlers, countAs?: CountAs) => void;
   readonly cancel: () => void;
+  /** The player cancelled the last run (`CancelledNote`): until the next one, or until they close the note. */
+  readonly cancelled: boolean;
+  readonly closeCancelled: () => void;
   /** When the running solve started, so its timer survives the progress bar leaving the screen. */
   readonly startedAt: number | null;
   /**
@@ -50,6 +53,7 @@ export function useSolveRunner(): SolveRunner {
   const [progress, setProgress] = useState<SolveProgress | null>(null);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [quiet, setQuiet] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
   // Refs, not state: changing them must not re-render.
   const cancelRef = useRef<(() => void) | null>(null);
   const runIdRef = useRef(0);
@@ -59,6 +63,7 @@ export function useSolveRunner(): SolveRunner {
     const current = (): boolean => runIdRef.current === runId;
     const began = Date.now();
     setComputing(true);
+    setCancelled(false);
     setStartedAt(began);
     setQuiet(false);
     setProgress(null);
@@ -73,12 +78,12 @@ export function useSolveRunner(): SolveRunner {
       .catch((e: unknown) => {
         // Superseded: the player went on to another craft, which is counted in its own turn.
         if (!current()) return;
-        const cancelled = isCancelled(e);
+        const stopped = isCancelled(e);
         // A site redeployed under this tab says nothing about the craft.
         if (countAs && !isAppUpdated(e)) {
-          countCraft(req, countAs, { outcome: cancelled ? 'cancelled' : 'failed', cost: null }, Date.now() - began);
+          countCraft(req, countAs, { outcome: stopped ? 'cancelled' : 'failed', cost: null }, Date.now() - began);
         }
-        if (!cancelled) handlers.onError(e, isAppUpdated(e));
+        if (!stopped) handlers.onError(e, isAppUpdated(e));
       })
       .finally(() => {
         if (!current()) return;
@@ -108,7 +113,12 @@ export function useSolveRunner(): SolveRunner {
 
   // Cancelling leaves the run current, so its rejection still reaches the `finally` above and resets
   // the page — nothing to unwind here.
-  const cancel = (): void => { cancelRef.current?.(); };
+  // Said here and not where it rejects: another tab's solve rejects this one the same way, and nobody pressed Cancel.
+  const cancel = (): void => {
+    if (!cancelRef.current) return;
+    setCancelled(true);
+    cancelRef.current();
+  };
 
-  return { computing, progress, startedAt, run, cancel, runQuietly, quiet };
+  return { computing, progress, startedAt, run, cancel, cancelled, closeCancelled: () => setCancelled(false), runQuietly, quiet };
 }

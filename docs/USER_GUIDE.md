@@ -688,8 +688,8 @@ Under **Options**, with three settings:
 | Setting | Time | Use |
 |---|---|---|
 | **Quick** | a couple of seconds | Likeliest to come back asking for longer instead of an answer |
-| **Standard** | seconds for most crafts; up to a minute for the biggest, or one with a budget | The default |
-| **Exhaustive** | minutes, over ten on the hardest | For crafts nothing shorter can finish |
+| **Standard** | seconds for most crafts; up to a minute for the biggest, or one with a budget | To wait less on a big craft |
+| **Exhaustive** | seconds for most crafts; minutes for the hardest, over ten at worst | The default |
 
 Effort is not about accuracy of the maths: every probability shown is exact at every setting. It is about
 whether the search finishes. A higher setting turns "at most" and "at least" into settled figures and finds
@@ -958,7 +958,7 @@ for a complete list.
 ### It's taking a long time
 
 Big targets are genuinely expensive to solve — six T1 modifiers is an enormous state space. The solve runs off
-the main thread, so you can keep using the page, and **Cancel** always works. Lower Search effort, or
+the main thread, so you can keep using the page, and **Cancel** always works: it then offers the same craft at a lower Search effort. You can also
 relax a tier, or add **Or another modifier…** (under ⋯).
 
 ### The numbers changed since last time

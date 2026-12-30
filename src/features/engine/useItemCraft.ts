@@ -8,7 +8,7 @@ import {
 } from '../../lib/engine';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
-import { backgroundLimits, limitsFor, useEffort } from '../../lib/searchEffort';
+import { backgroundLimits, limitsFor, setEffort, useEffort } from '../../lib/searchEffort';
 import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import { shareUrl, useField } from '../../lib/workspace';
 import { fitsOnMagic, lockedWithoutPlace, nextSlotId, roomOnSide, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
@@ -605,6 +605,10 @@ export function useItemCraft() {
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
+    /** The player cancelled the last solve: how to wait less, and the same craft again that way (`CancelledNote`). */
+    cancelled: runner.cancelled && target.length > 0 ? {
+      onLower: (id: string) => { flushSync(() => setEffort(id)); latest.current(); }, onClose: runner.closeCancelled,
+    } : undefined,
     compute, playOut, outdated, spreading: runner.quiet && !comparing,
     startOver,
     stuck, keepStuck, craftWanted,

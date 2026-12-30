@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { EngineMod, EngineResult } from '../../lib/engine';
 
@@ -61,7 +61,7 @@ vi.mock('../../lib/engine', async (importOriginal) => {
 import { LabWithTabs as EngineLab } from '../../test/shells';
 import { addButton, fractureBox, openChoices, openOptions, openPicker, slotsOn } from '../../test/lab';
 import { AUTO_SPREAD_MS, spreadsItself } from './useLabCraft';
-import { DEFAULT_EFFORT, EFFORT_PRESETS, getEffort, limitsFor, nextEffort, setEffort } from '../../lib/searchEffort';
+import { DEFAULT_EFFORT, EFFORT_PRESETS, getEffort, limitsFor, lowerEffort, nextEffort, setEffort } from '../../lib/searchEffort';
 import { EXAMPLE_CATEGORIES, EXAMPLE_CRAFTS, type ExampleCategory } from '../../lib/exampleCrafts';
 
 /**
@@ -105,8 +105,8 @@ beforeEach(() => {
   mocks.optimizeItemMarkov.mockReset().mockReturnValue(labMarkov);
   // The effort preset lives in a module-level store backed by localStorage, so a test that changes it
   // leaks into every test after it — and the one that does change it turns off the "raise Search
-  // effort" advice the tests above assert on.
-  setEffort(DEFAULT_EFFORT);
+  // effort" advice the tests above assert on. Standard, not the default: nothing is above the default.
+  setEffort('standard');
 });
 
 describe('EngineLab — loads and lists', () => {
@@ -479,6 +479,42 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     expect(screen.queryByText('at most')).toBeNull();
   });
 
+  // The default looks for as long as it takes, so a cancel most often means "too long" (2026-12-30).
+  it('says how to wait less once the player cancels, and computes again that way in one press', async () => {
+    setEffort(DEFAULT_EFFORT);
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(addButton('Normal Prefix'));
+    fireEvent.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect((await screen.findByText(/^Cancelled\./)).textContent).toBe('Cancelled. A lower Search effort takes less time.');
+    const before = ofTheCraft(mocks.optimizeItemMarkov).length;
+    const lower = lowerEffort(DEFAULT_EFFORT)!;
+    await user.click(screen.getByRole('button', { name: `Try at ${lower.label}` }));
+    await screen.findByText('Average cost');
+    expect(screen.queryByText(/^Cancelled\./)).toBeNull();
+    expect(getEffort()).toBe(lower.id);
+    const clock = (ofTheCraft(mocks.optimizeItemMarkov)[before]![3] as { maxMillis: number }).maxMillis;
+    expect(clock).toBeLessThanOrEqual(lower.limits.maxMillis);
+  });
+
+  it('closes that note, and says nothing at the lowest setting', async () => {
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(addButton('Normal Prefix'));
+    const cancelOne = () => {
+      fireEvent.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    };
+    cancelOne();
+    await user.click(await screen.findByRole('button', { name: 'Dismiss this note' }));
+    expect(screen.queryByText(/^Cancelled\./)).toBeNull();
+    act(() => setEffort('quick'));
+    cancelOne();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull());
+    expect(screen.queryByText(/^Cancelled\./)).toBeNull();
+  });
+
   /** The start panel answers a solve that stopped early with the next Search effort, in one click. */
   it('computes the craft again one effort up from the start panel', async () => {
     mocks.optimizeItemMarkov.mockReturnValue({ ...labMarkov, converged: false, bound: 'upper' });
@@ -486,7 +522,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     await loaded();
     await user.click(addButton('Normal Prefix'));
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
-    const next = nextEffort(DEFAULT_EFFORT)!;
+    const next = nextEffort('standard')!;
     const head = await screen.findByRole('button', { name: /^Buy a head start/ });
     expect(head).toHaveTextContent('needs a settled cost');
     await user.click(head);
@@ -495,7 +531,7 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
     expect(getEffort()).toBe(next.id);
     // The second solve ran under the NEW preset's clock, not the one the click was made under — a
     // `compute` that read the effort from its closure would still pass Standard's here.
-    expect((ofTheCraft(mocks.optimizeItemMarkov)[1]![3] as { maxMillis: number }).maxMillis).toBeGreaterThan(limitsFor(DEFAULT_EFFORT).maxMillis);
+    expect((ofTheCraft(mocks.optimizeItemMarkov)[1]![3] as { maxMillis: number }).maxMillis).toBeGreaterThan(limitsFor('standard').maxMillis);
   });
 
   /**

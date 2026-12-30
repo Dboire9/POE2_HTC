@@ -86,6 +86,7 @@ vi.mock('../../lib/engine', async (importOriginal) => {
 
 import { ItemWorth } from './ItemWorth';
 import { ItemActions } from '../../test/shells';
+import { getEffort, limitsFor, setEffort } from '../../lib/searchEffort';
 
 /** An item tab, ready: the base and the two pickers that build the item by hand are open from the start. */
 async function loaded() {
@@ -133,6 +134,7 @@ beforeEach(() => {
   mocks.currencyActions.mockReturnValue([]);
   mocks.optimizeItem.mockReturnValue(okFrontier);
   mocks.optimizeItemMarkov.mockReturnValue(okMarkov);
+  setEffort('standard'); // below the default, so there is something to raise it to
 });
 
 describe('ItemActions — item builder', () => {
@@ -356,6 +358,19 @@ describe('ItemActions — search effort', () => {
     addTargetMod('Normal Prefix');
     await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
     await waitFor(() => expect(screen.getByText(/Last solve took/i)).toBeInTheDocument());
+  });
+
+  it('says how to wait less once the player cancels, and computes again that way in one press', async () => {
+    const user = userEvent.setup();
+    await toPlanMode(user);
+    addTargetMod('Normal Prefix');
+    fireEvent.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(await screen.findByRole('button', { name: 'Try at Quick' }));
+    await screen.findByText('Average cost');
+    expect(getEffort()).toBe('quick');
+    const asked = mocks.optimizeItemMarkov.mock.calls.map((c) => (c as unknown[]).find((a) => typeof a === 'object' && a !== null && 'maxMillis' in a) as { maxMillis: number });
+    expect(asked[asked.length - 1]!.maxMillis).toBeLessThanOrEqual(limitsFor('quick').maxMillis);
   });
 
   it('says what the current preset costs you', async () => {

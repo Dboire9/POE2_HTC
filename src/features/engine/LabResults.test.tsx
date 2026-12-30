@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import LabResults from './LabResults';
 import type { LabCraft } from './useLabCraft';
-import { DEFAULT_EFFORT, nextEffort, setEffort } from '../../lib/searchEffort';
+import { nextEffort, setEffort } from '../../lib/searchEffort';
 
 /** Only what the no-cost state reads; the rest of the tab's state is left empty. */
 const lab = (over: Record<string, unknown>): LabCraft => ({
   stale: false, runErr: null, engine: null, solvedFor: null, alts: null, budget: '', fractured: new Set(), excludedKeys: [],
-  freeSlots: 0, markovEffort: DEFAULT_EFFORT, computing: false, foundResult: false, starterResult: false, solvedReq: null,
+  freeSlots: 0, markovEffort: 'standard', computing: false, foundResult: false, starterResult: false, solvedReq: null,
   result: { frontier: [], plansEvaluated: 0, assumedOdds: false },
   markov: {
     applicable: true, feasible: false, expectedCost: Infinity, converged: false, bound: 'exact', assumedOdds: false,
@@ -22,10 +22,10 @@ describe('LabResults — no average cost', () => {
     render(<LabResults lab={lab({ compute })} />);
     expect(screen.getByRole('heading', { name: 'No average cost for this craft' })).toBeInTheDocument();
     expect(screen.getByText('the solve ran out of time')).toBeInTheDocument();
-    const next = nextEffort(DEFAULT_EFFORT)!;
+    const next = nextEffort('standard')!;
     fireEvent.click(screen.getByRole('button', { name: `Compute again at ${next.label}` }));
     expect(compute).toHaveBeenCalledWith(next.id);
-    setEffort(DEFAULT_EFFORT);
+    setEffort('standard');
   });
 
   it('offers no second run for a reason more time cannot fix', () => {

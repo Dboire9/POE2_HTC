@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   elemental resistance went from 11 seconds to 1.
 - **Big crafts on an item you hold solve faster.** Seven Rings with four to six modifiers wanted took 33 to 95 seconds, and now take 16 to 48. Two that only got "at most" now get an exact cost, and
   the two biggest get an "at most" about 45% lower.
+- **The app now looks for as long as it takes: Search effort starts at Exhaustive.** Most crafts still take seconds; a big one can take minutes, and gets a cheaper plan more often. If you cancel, one
+  press tries the same craft at a lower setting. A setting you picked yourself stays.
 - **A step with a Fracturing Orb says what it aims to fracture,** and an unwanted modifier it locks is no longer said to be cleared.
 - **Steps count every modifier that would do.** Where several can fill one place, the steps say "aims for any elemental resistance" with the chance of all three, not of Fire alone.
 

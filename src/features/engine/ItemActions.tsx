@@ -13,6 +13,7 @@ import ItemFullPlan from './ItemFullPlan';
 import ItemResults from './ItemResults';
 import UserGuide from './UserGuide';
 import SolveProgress from './SolveProgress';
+import { CancelledNote } from './CancelledNote';
 import { answerSummary } from './answerSummary';
 import type { ItemCraft } from './useItemCraft';
 import type { WhiteCraft } from './useLabCraft';
@@ -82,7 +83,7 @@ const ItemActions: React.FC<{
         idle: !finish || it.target.length === 0,
         ...(it.computing ? {
           progress: <SolveProgress progress={it.progress} startedAt={it.startedAt} onCancel={it.cancel} />,
-        } : {}),
+        } : it.cancelled ? { progress: <CancelledNote {...it.cancelled} /> } : {}),
         summary: finish && it.plan ? answerSummary(it.markov, engine) : undefined,
       }}
     />

@@ -70,6 +70,24 @@ describe('counting the crafts a player asks for', () => {
   });
 });
 
+describe('a cancel the player pressed', () => {
+  it('is said until the next solve, and not where another tab’s solve cut this one short', async () => {
+    const { result } = renderHook(() => useSolveRunner());
+    act(() => { result.current.cancel(); }); // nothing runs
+    expect(result.current.cancelled).toBe(false);
+    act(() => { result.current.run(REQ, handlers()); });
+    await act(async () => { solves[0]!.reject(new SolveCancelled()); await Promise.resolve(); });
+    await waitFor(() => { expect(result.current.computing).toBe(false); });
+    expect(result.current.cancelled).toBe(false);
+    act(() => { result.current.run(REQ, handlers()); });
+    act(() => { result.current.cancel(); });
+    await waitFor(() => { expect(result.current.computing).toBe(false); });
+    expect(result.current.cancelled).toBe(true);
+    act(() => { result.current.run(REQ, handlers()); });
+    expect(result.current.cancelled).toBe(false);
+  });
+});
+
 describe('a solve nobody asked for, and what follows it', () => {
   it('goes on to the next once it is over, answered or failed', async () => {
     const { result } = renderHook(() => useSolveRunner());

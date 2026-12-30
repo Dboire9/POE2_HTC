@@ -11,7 +11,7 @@ export interface WorkbenchBar {
   readonly canRun: boolean;
   /** Nothing to run yet, so the button is left out rather than shown greyed. */
   readonly idle?: boolean;
-  /** Set while a solve runs: its progress and Cancel take the bar over. */
+  /** Set while a solve runs: its progress and Cancel take the bar over. After a cancel, what to do next does. */
   readonly progress?: React.ReactNode;
   /** The answer in one glance: the cost, and the first orb. */
   readonly summary?: { readonly cost: string; readonly next?: string | undefined } | undefined;

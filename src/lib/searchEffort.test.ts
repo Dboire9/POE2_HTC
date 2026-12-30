@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  DEFAULT_EFFORT, EFFORT_PRESETS, EFFORT_STORAGE_KEY, getEffort, isTopEffort, limitsFor, nextEffort, setEffort,
+  DEFAULT_EFFORT, EFFORT_PRESETS, EFFORT_STORAGE_KEY, getEffort, isTopEffort, limitsFor, lowerEffort, nextEffort, setEffort,
 } from './searchEffort.ts';
 import { runSolve } from './solve.ts';
 import { optimize } from './engine.ts';
@@ -50,7 +50,6 @@ describe('the effort presets', () => {
   it('knows which preset is the top one, and only that one', () => {
     const ids = EFFORT_PRESETS.map((p) => p.id);
     expect(ids.filter(isTopEffort)).toEqual([ids[ids.length - 1]]);
-    expect(isTopEffort(DEFAULT_EFFORT)).toBe(false);
     expect(isTopEffort('nonsense')).toBe(false);
   });
 
@@ -60,6 +59,19 @@ describe('the effort presets', () => {
     for (let i = 0; i < ids.length - 1; i++) expect(nextEffort(ids[i]!)?.id).toBe(ids[i + 1]);
     expect(nextEffort(ids[ids.length - 1]!)).toBeUndefined();
     expect(nextEffort('nonsense')?.id).toBe(nextEffort(DEFAULT_EFFORT)?.id);
+  });
+
+  // The maintainer's call, 2026-12-30: a plan cut short at Standard opened on a risky move a longer look avoids.
+  it('looks for as long as it takes unless the player says otherwise', () => {
+    expect(DEFAULT_EFFORT).toBe('exhaustive');
+  });
+
+  // What a player who cancels is offered.
+  it('offers the next preset down, and nothing below the lowest one', () => {
+    const ids = EFFORT_PRESETS.map((p) => p.id);
+    for (let i = 1; i < ids.length; i++) expect(lowerEffort(ids[i]!)?.id).toBe(ids[i - 1]);
+    expect(lowerEffort(ids[0]!)).toBeUndefined();
+    expect(lowerEffort('patient')?.id).toBe('standard');
   });
 
   // A preset renamed in a later version must not wedge the app on limits that no longer exist.
@@ -166,7 +178,7 @@ describe('the setting reaches the planners', () => {
   it('maps a retired rung to its successor rather than dropping to the default', () => {
     for (const retired of ['thorough', 'patient']) {
       expect(limitsFor(retired)).toEqual(limitsFor('exhaustive'));
-      expect(limitsFor(retired)).not.toEqual(limitsFor(DEFAULT_EFFORT));
+      expect(limitsFor(retired)).not.toEqual(limitsFor('standard'));
     }
     // …while a value that never was a rung still falls back, which is the other half of the contract.
     expect(limitsFor('not-a-preset')).toEqual(limitsFor(DEFAULT_EFFORT));

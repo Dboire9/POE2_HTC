@@ -16,6 +16,7 @@ import LabSetup from './LabSetup';
 import ExampleCrafts from './ExampleCrafts';
 import LabResults from './LabResults';
 import SolveProgress from './SolveProgress';
+import { CancelledNote } from './CancelledNote';
 import { answerSummary } from './answerSummary';
 import { useItemCraft } from './useItemCraft';
 import { useDefaultBase, useEngine } from './useEngine';
@@ -138,7 +139,7 @@ const EngineLab: React.FC = () => {
             idle: lab.targets.length === 0,
             ...(lab.computing ? {
               progress: <SolveProgress progress={lab.progress} startedAt={lab.startedAt} onCancel={lab.cancel} />,
-            } : {}),
+            } : lab.cancelled ? { progress: <CancelledNote {...lab.cancelled} /> } : {}),
             summary: answerSummary(lab.markov, engine, lab.foundResult),
           }}
         />

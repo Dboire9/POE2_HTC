@@ -29,7 +29,7 @@ export const SearchEffort: React.FC = () => {
           <p><strong>{EFFORT_PRESETS.find((p) => p.id === effort)?.label}:</strong> {EFFORT_PRESETS.find((p) => p.id === effort)?.hint}</p>
           <p>
             {isTopEffort(effort)
-              ? 'This is the highest setting — a result that still stops early has nothing left to raise.'
+              ? 'This is the highest setting. Lower it to wait less: a big craft may then only say "at most".'
               : 'Raise it if a result says the search stopped early.'}
           </p>
         </InfoTip>

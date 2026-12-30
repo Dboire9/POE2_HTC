@@ -12,6 +12,7 @@ import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
 import { anyResistanceSlot, placeName } from '../../lib/modGroups';
 import { slotsOfTargets } from '../../lib/gearTrade';
 import SolveProgress from './SolveProgress';
+import { CancelledNote } from './CancelledNote';
 import { AnyResistanceTarget } from './AnyResistance';
 import { FreeSlotNote, FreeSlotRows, OtherModsBox, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
@@ -313,8 +314,9 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
           {blockedBy && <span className="text-center text-xs text-muted-foreground">{blockedBy}</span>}
         </RunSpot>
         {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
+        {!computing && it.cancelled && <CancelledNote {...it.cancelled} />}
         {target.length > 0 && <SaveWanted wanted={it.wanted} className="w-full" />}
-        {!computing && tookMs !== null && (
+        {!computing && !it.cancelled && tookMs !== null && (
           <p className="text-center text-xs text-muted-foreground" role="status">
             <span>{`Last solve took ${(tookMs / 1000).toFixed(1)}s.`}</span>
           </p>

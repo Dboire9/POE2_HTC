@@ -9,7 +9,7 @@ import type { CraftGoal } from '../../lib/engineTypes';
 import { craftFromScratch } from '../../lib/importItem';
 import { toExcludedKeys, useExclusions } from '../../lib/currencyPrefs';
 import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
-import { backgroundLimits, limitsFor, useEffort } from '../../lib/searchEffort';
+import { backgroundLimits, limitsFor, setEffort, useEffort } from '../../lib/searchEffort';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
@@ -637,6 +637,10 @@ export function useLabCraft(engine: Engine | null) {
     trueCostAnswered,
     sale, setSale, saleKey,
     computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,
+    /** The player cancelled the last solve: how to wait less, and the same craft again that way (`CancelledNote`). */
+    cancelled: runner.cancelled && targets.length > 0 ? {
+      onLower: (id: string) => { setEffort(id); compute(id); }, onClose: runner.closeCancelled,
+    } : undefined,
     compute, playOut, canCompute, outdated,
     // The spread is being worked out by itself, in the background (`spreadsItself`).
     spreading: runner.quiet && !comparing,

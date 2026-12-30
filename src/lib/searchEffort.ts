@@ -148,13 +148,13 @@ export const EFFORT_PRESETS: readonly EffortPreset[] = [
   {
     id: 'standard',
     label: 'Standard',
-    hint: 'The default. Most crafts take seconds; the biggest, or one with a budget, up to a minute.',
+    hint: 'Most crafts take seconds; the biggest, or one with a budget, up to a minute.',
     limits: { maxMillis: 15_000, withBonesMillis: 60_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' },
   },
   {
     id: 'exhaustive',
     label: 'Exhaustive',
-    hint: 'Minutes, over ten on the hardest. For crafts nothing shorter can finish.',
+    hint: 'The default. Most crafts take seconds; the hardest, minutes: over ten at worst.',
     limits: {
       maxMillis: 900_000, withBonesMillis: 900_000, maxNodes: 4_000, maxSweeps: 20_000_000, solver: 'policy',
     },
@@ -177,7 +177,12 @@ export const EFFORT_PRESETS: readonly EffortPreset[] = [
  */
 const RETIRED_EFFORT: Record<string, string> = { thorough: 'exhaustive', patient: 'exhaustive' };
 
-export const DEFAULT_EFFORT = 'standard';
+/**
+ * The maintainer's call, 2026-12-30: a held Amulet's plan opened on a risky Annulment at Standard, which ran out of time, and on
+ * a safe one at Exhaustive. A solve stops when it settles, so most crafts take no longer. One who cancels is told that a lower
+ * setting takes less time (`CancelledNote`).
+ */
+export const DEFAULT_EFFORT = 'exhaustive';
 
 /**
  * Is this already the hardest the solver will look?
@@ -199,6 +204,12 @@ export function isTopEffort(id: string): boolean {
 export function nextEffort(id: string): EffortPreset | undefined {
   const at = EFFORT_PRESETS.findIndex((p) => p.id === (RETIRED_EFFORT[id] ?? id));
   return EFFORT_PRESETS[(at < 0 ? EFFORT_PRESETS.findIndex((p) => p.id === DEFAULT_EFFORT) : at) + 1];
+}
+
+/** The preset one step below `id`, or `undefined` at the bottom: what a player who cancelled is offered. */
+export function lowerEffort(id: string): EffortPreset | undefined {
+  const at = EFFORT_PRESETS.findIndex((p) => p.id === (RETIRED_EFFORT[id] ?? id));
+  return EFFORT_PRESETS[(at < 0 ? EFFORT_PRESETS.findIndex((p) => p.id === DEFAULT_EFFORT) : at) - 1];
 }
 
 /** The clock of a solve the page runs unasked, in the background: nobody waits for it, and it keeps the worker busy. */

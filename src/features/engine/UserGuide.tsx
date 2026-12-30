@@ -235,7 +235,7 @@ const UserGuide: React.FC = () => {
             <Fold title="If the answer looks unfinished">
               <p className={P}>
                 <UI>Search effort</UI> is how long the app may look: <UI>Quick</UI> is seconds,{' '}
-                <UI>Standard</UI> is the default, <UI>Exhaustive</UI> is minutes. It does <em>not</em> change
+                <UI>Standard</UI> about a minute, <UI>Exhaustive</UI>, the default, as long as it takes. It does <em>not</em> change
                 the maths: every probability is exact at every setting. It changes whether the search
                 finishes. A cost marked <UI>at most</UI> (≤) or <UI>at least</UI> (≥), or “No steps to show
                 yet”, means it ran out of time: raise it and run again.

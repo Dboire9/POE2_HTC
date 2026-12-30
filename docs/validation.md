@@ -6896,3 +6896,21 @@ cost, and one ran out of its clock on a busy machine and is the same alone. The 
 
 **What a big Ring with a wanted modifier fractured no longer shows:** what an empty one would cost, and which to buy. That is a craft of its own: working it out took row 7 from 16 s and exact to 37 s
 and "at most".
+
+## Exhaustive by default (2026-12-30)
+
+The seven Rings of "Big crafts on a held Ring" at Exhaustive, up to three at a time, one run each. Peak memory is of the whole Node process.
+
+| | Standard | Exhaustive | Time at Exhaustive | Peak memory |
+|---|---|---|---|---|
+| 1 | at most 61,184 | 43,886 | 94 s | 2.3 GB |
+| 2 | at most 63,105 | 48,833 | 90 s | 1.8 GB |
+| 3 | 49,483 (omen not tried) | at most 49,183 | 159 s | 3.2 GB |
+| 4 | 40,268 (omen not tried) | 40,128 | 48 s | 2.3 GB |
+| 5 | at most 43,447 or 48,801 (omen not tried) | at most 46,528 | 40 s | 2.5 GB |
+| 6 | 62,233 | 62,233 | 21 s | 1.4 GB |
+| 7 | 62,609 | 62,609 | 21 s | 1.1 GB |
+
+At Standard, row 3 peaks at 1.2 GB and row 1 at 1.8. In Chromium, rows 1 and 3 answer in 55 and 72 s and the page stays up; a phone was not tried. The Amulet of TODO 63 answers exactly in 63 s.
+
+Rows 3 and 5 stay "at most" with time left: something other than the clock ends the Whittling solve there. Not looked into.

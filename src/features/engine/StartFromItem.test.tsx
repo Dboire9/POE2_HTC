@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { EngineHolding, EngineMarkovResult, PolicyMod } from '../../lib/engineTypes';
-import { DEFAULT_EFFORT, EFFORT_PRESETS, getEffort, nextEffort, setEffort } from '../../lib/searchEffort';
+import { EFFORT_PRESETS, getEffort, nextEffort, setEffort } from '../../lib/searchEffort';
 
 const mocks = vi.hoisted(() => ({ routeFor: vi.fn(), recompute: vi.fn() }));
 vi.mock('../../lib/engine', async (importOriginal) => ({
@@ -38,7 +38,7 @@ const rates = { chaos: 5, divine: 50 };
 const show = (markov: EngineMarkovResult = lab(), over: { carved?: boolean; ranAt?: string; computing?: boolean } = {}) =>
   render(
     <StartFromItem
-      markov={markov} engine={engine} rates={rates} carved={false} ranAt={DEFAULT_EFFORT}
+      markov={markov} engine={engine} rates={rates} carved={false} ranAt="standard"
       computing={false} recompute={mocks.recompute} {...over}
     />,
   );
@@ -75,7 +75,7 @@ beforeEach(() => {
   mocks.routeFor.mockReset().mockReturnValue(route);
   mocks.recompute.mockReset();
   // The one-click recompute moves the shared effort setting; put it back for the next test.
-  setEffort(DEFAULT_EFFORT);
+  setEffort('standard');
 });
 
 describe('StartFromItem — the items you could buy instead of a white base', () => {
@@ -133,7 +133,7 @@ describe('StartFromItem — the items you could buy instead of a white base', ()
     render(
       <StartFromItem
         markov={lab({ holdings: [h([], 95), h(['Fire'], 40), h(['Fire', 'Int'], 0)] })} engine={engine} rates={rates}
-        carved={false} ranAt={DEFAULT_EFFORT} computing={false} recompute={mocks.recompute}
+        carved={false} ranAt="standard" computing={false} recompute={mocks.recompute}
         solvedFor={{ baseId: 'Wands', targets: [{ modId: 'Fire', tierDisplay: 2 }] }}
       />,
     );
@@ -227,7 +227,7 @@ describe('StartFromItem — when there is no list', () => {
     show(unsettled());
     expect(screen.queryByRole('list', { name: 'Items to buy' })).not.toBeInTheDocument();
     expect(screen.getByText(/stopped before its costs settled/)).toBeInTheDocument();
-    const next = nextEffort(DEFAULT_EFFORT)!;
+    const next = nextEffort('standard')!;
     await user.click(screen.getByRole('button', { name: `Compute again at ${next.label}` }));
     expect(mocks.recompute).toHaveBeenCalledWith(next.id);
     expect(getEffort()).toBe(next.id); // the dropdown follows, so the next Find the cheapest craft keeps it

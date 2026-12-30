@@ -3,6 +3,7 @@ import { Card } from '../../components/ui/card';
 import { RunButton, RunSpot } from '../../components/ui/workbench';
 import { unreadPrice } from '../../lib/startingItem';
 import SolveProgress from './SolveProgress';
+import { CancelledNote } from './CancelledNote';
 import BaseSelect, { BaseOddsHint, baseWords } from './BaseSelect';
 import LevelInput from './LevelInput';
 import LabTargets from './LabTargets';
@@ -120,6 +121,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         </RunSpot>
         {why !== null && <p className="text-center text-xs text-muted-foreground">{why}</p>}
         {computing && <SolveProgress progress={progress} startedAt={startedAt} onCancel={cancel} />}
+        {!computing && lab.cancelled && <CancelledNote {...lab.cancelled} />}
         {targets.length > 0 && (
           <SaveWanted wanted={{ baseId, level, targets, runes: lab.runes, spare, othersOk }} className="w-full" />
         )}

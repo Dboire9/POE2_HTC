@@ -2153,5 +2153,8 @@ Omen of Sinistral Annulment, which can't miss (the prefix to keep is fractured).
 Why, measured: only 18,468 states, built in 1.4 s, but the first solve takes 30 s and Standard gives it 15. The 60 s of `withBonesMillis` need a plan without bones first, and there is none here (`bones: 'required'`, one is
 on the item). The Whittling pass (30 s more) then never starts. And `markovNarrowed` solves the very same craft again for 15 s: with no "or" and no locks there is nothing to narrow.
 
+**Since 2026-12-30 the default is Exhaustive, which gives the right plan in about a minute.** What follows still holds at Standard, and would make the wait shorter at both. Also open: on two big Rings the
+Whittling solve ends "at most" with time left (validation.md, "Exhaustive by default"), and what a phone does with a solve of 1 to 3 GB was never tried.
+
 To do: never solve the same craft twice, and give that time to the first solve; then see why 18,468 states take 30 s; then whether a craft with `bones: 'required'` should have the longer clock. Check that a plan cut
 short never opens on a risk where a safe move costs less.

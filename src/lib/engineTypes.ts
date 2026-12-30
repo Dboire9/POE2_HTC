@@ -377,6 +377,8 @@ export interface EnginePolicyNode {
   /** Set when the mod a Desecration placed is JUNK, naming the side it sits on. It blocks
    *  re-desecrating until it's removed. */
   readonly desecratedJunk?: 'prefix' | 'suffix';
+  /** One of the unwanted modifiers, on this side, is the Mark of the Abyssal Lord: the next bone replaces it. */
+  readonly abyssalMark?: 'prefix' | 'suffix';
   /** What a Forgemark reveal or a Fracturing Orb fractured here: wanted mods kept for good, and junk locked on each side (not
    *  in `junkPrefixes` / `junkSuffixes`). `brick`: a wanted mod fractured below its tier — start over. */
   readonly fractured?: {
@@ -503,6 +505,8 @@ export interface EngineMarkovResult {
   readonly assumedFrom?: AssumedFrom;
   /** The plan plays an Exalt with catalysts, whose boost is an estimate (`CATALYST_TIMES`, markovCatalyst.ts). */
   readonly catalysed?: true;
+  /** The plan uses a bone on the Mark of the Abyssal Lord, whose lowest level is an estimate (`MARK_FLOOR_SHARE`, bone.ts). */
+  readonly marked?: true;
   /**
    * What the same craft would cost from a BARE item of this rarity — none of the targets, no junk.
    *

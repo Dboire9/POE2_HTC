@@ -26,7 +26,7 @@ export type TableFrame = Omit<RouteTable, 'value' | 'act' | 'actions' | 'actCost
 
 /** The frame of any plan over this lattice — the solved one (`readOut`) or a player's (markovMethod.ts). */
 export function tableFrame(p: McProblem, l: McLattice): TableFrame {
-  const { start, level, locked, list, slotMasks, siblings, idsOf, classes, restartKey } = p;
+  const { start, level, locked, list, slotMasks, siblings, idsOf, classes, restartKey, mark } = p;
   const { allStates, goalKey, magicGoalKey, idxOfState, isGoalIdx, canRestart } = l;
   return {
     keys: allStates, goal: isGoalIdx, goalIdx: idxOfState.get(goalKey)!,
@@ -40,6 +40,7 @@ export function tableFrame(p: McProblem, l: McLattice): TableFrame {
       blocks: [...siblings.blocks],
       classes,
       locked: locked.map((lk) => lk.mod.id).sort(),
+      ...(mark ? { marks: true as const } : {}),
     },
   };
 }
@@ -122,7 +123,7 @@ export function readOut(
     if (last.throw > 0) return { action: d, cost: a.cost + last.throw * a.rerollCost };
     const plain: McAction = {
       currency: 'desecrate',
-      ...(d.boss ? { boss: d.boss } : {}), ...(d.side ? { side: d.side } : {}), ...(d.ancient ? { ancient: true } : {}),
+      ...(d.boss ? { boss: d.boss } : {}), ...(d.side ? { side: d.side } : {}), ...(d.ancient ? { ancient: true } : {}), ...(d.marked ? { marked: true } : {}),
     };
     return { action: plain, cost: a.cost };
   };
@@ -202,7 +203,7 @@ export function readOut(
         ((baseLimits.prefixes - item.prefixes.length) + (baseLimits.suffixes - item.suffixes.length)) * exaltPrice! } : {}),
       costOf: (a) => actionCostOf(prices, a),
       ...(banded ? { bandedKey: banded.keyOf } : {}),
-      ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}),
+      ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}), ...(p.mark ? { marks: true } : {}),
       // An omened Desecration rerolls where the plan does, at the line the table records.
       ...(prices.omens[ECHOES_OMEN] !== undefined ? { reroll: {
         cost: prices.omens[ECHOES_OMEN],

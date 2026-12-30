@@ -276,6 +276,17 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   cost "exactly". Every real bone now goes through `bonePools` (`bone.ts`), with the side for
   the Necromancy omen; the port stays for its fixture alone, and the true cost refuses the target by name.
 
+- **The Mark of the Abyssal Lord** (built 2026-12-30, `MarkovOptions.abyssalMark`: off in the optimizer, on for gear through `asGear`). Two moves: the Essence of the Abyss (`perfect-essence` with
+  `mark`), then a bone (`desecrate` with `marked`). What rests on what:
+  - *The floor, 40% of the item level* (`markBoneFloor`): the maintainer's rule, from five reveals of the maintainer's at item level 78 to 80. A lower item level is untested.
+  - *The Mark lands on either side with room, as often*: assumed, as for a bone. A Crystallisation omen picks the side the essence takes from.
+  - *The bone's three are on the Mark's own side*: read from "replacing it" (poe2db), not confirmed.
+  - The Mark is junk with a flag of its own (`FLAG_MARK_PREFIX`, `FLAG_MARK_SUFFIX`), so no state axis was added. From a marked item the only moves are the bone and starting over, and the essence is not
+    offered where a bone's modifier or another crafted one could stay: that bone would be refused, or the item would hold two crafted modifiers.
+  - A held item that carries the Mark must be read as marked before the lattice is built (`classifyStart` in `resolveProblem`). Read as plain junk, the plan annulled what a bone takes off for nothing.
+  - The plan that remembers levels takes the Mark off before it writes down what the bone put on (`bonePlaces`). Left on, no such plan was ever cheaper and the craft lost the Omen of Whittling without a word.
+  - Not played: an Ancient bone on the Mark (read to add nothing), the Mark in step routes, a rule for it in *Check my method*.
+
 ## Game mechanics: essences
 
 - **Essence of the Infinite gives a random attribute among those the base can roll** (the maintainer's ruling,

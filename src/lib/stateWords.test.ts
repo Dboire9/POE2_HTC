@@ -118,3 +118,38 @@ describe('a Fracturing Orb, in words', () => {
       .toBe('A modifier in the way of a wanted one is fractured — start over');
   });
 });
+
+describe('the Mark of the Abyssal Lord, in words', () => {
+  const next = (over: Partial<EnginePolicyNode>) => node({ key: 'n', ...over });
+  const marked = node({ junkPrefixes: 1, abyssalMark: 'prefix' });
+  it('names it on the item', () => {
+    expect(describeItem(marked, 'x')).toBe('Rare · one prefix you did not ask for; the unwanted prefix is the Mark of the Abyssal Lord');
+  });
+
+  it('says it lands, and what the essence took off for it', () => {
+    // On the same side the counts alone read as no change.
+    expect(outcomeWords(node({ junkPrefixes: 1 }), next({ junkPrefixes: 1, abyssalMark: 'prefix' }), edge('n')))
+      .toBe('A prefix you did not want is removed · the Mark of the Abyssal Lord lands as a prefix');
+    expect(outcomeWords(node({ present: [mod('Life')] }), next({ junkSuffixes: 1, abyssalMark: 'suffix' }), edge('n')))
+      .toBe('Life is removed · the Mark of the Abyssal Lord lands as a suffix');
+  });
+
+  it('says what a bone put in its place', () => {
+    expect(outcomeWords(marked, next({ present: [mod('Spirit')], desecratedTarget: 'Spirit' }), edge('n'))).toBe('The Mark is replaced · Spirit lands');
+    // One unwanted modifier for another: once, not again as "a desecrated prefix".
+    expect(outcomeWords(marked, next({ junkPrefixes: 1, desecratedJunk: 'prefix' }), edge('n')))
+      .toBe('The Mark is replaced · a prefix you did not ask for lands');
+    expect(outcomeWords(marked, next({ isGoal: true, present: [mod('Spirit')] }), edge('n'))).toBe('The Mark is replaced · Spirit lands — finished');
+  });
+
+  it('keeps the level of what was removed, and never the Mark’s own', () => {
+    const none = { prefix: [], suffix: [], present: [], blocked: [], obstacles: [] };
+    const [low, high] = [{ count: 1, to: 71 }, { count: 1, from: 72 }];
+    const on = next({ junkPrefixes: 1, abyssalMark: 'prefix', levels: { ...none, prefix: [high] } });
+    expect(outcomeWords(node({ junkPrefixes: 1, levels: { ...none, prefix: [low] } }), on, edge('n')))
+      .toBe('A prefix you did not want (level 71 or lower) is removed · the Mark of the Abyssal Lord lands as a prefix');
+    // Of one level with the Mark, the two cancel out in the lists: the removal is still said.
+    expect(outcomeWords(node({ junkPrefixes: 1, levels: { ...none, prefix: [high] } }), on, edge('n')))
+      .toBe('A prefix you did not want is removed · the Mark of the Abyssal Lord lands as a prefix');
+  });
+});

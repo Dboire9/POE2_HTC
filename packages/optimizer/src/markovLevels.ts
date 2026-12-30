@@ -15,7 +15,7 @@
 import type { ItemBase, ItemState, Mod, PatchData } from '../../engine/src/types.ts';
 import { familiesOf, floorFor } from '../../engine/src/pool.ts';
 import type { McState, McTarget, SeenTag, StateKey } from './markovState.ts';
-import { bit, encodeState, flagJunkSide, flagTarget, flaggedTarget, has, occupiedFamilies, seenKey } from './markovState.ts';
+import { bit, encodeState, flagJunkSide, flagTarget, flaggedTarget, has, markSideOf, occupiedFamilies, seenKey } from './markovState.ts';
 import type { LevelDist } from './markovWhittling.ts';
 import { levelDistOf, presentLevels } from './markovWhittling.ts';
 
@@ -347,6 +347,8 @@ export function createLevels(ctx: LevelsContext) {
       }
       return could.map((g) => [{ left: g.left, p: 1 }]);
     },
+    /** The Mark of the Abyssal Lord off, which sits in band `k`. */
+    offMark: (x: Banded, k: number): Banded => offJunk(x, markSideOf(x)!, k, true),
     offFlagged(x: Banded): Banded | undefined {
       for (const sd of ['prefix', 'suffix'] as const) if (marks(x, sd)) return offJunk(x, sd, carvedBand, true);
       return x.flagged >= 3 ? offPosition(x, x.flagged - 3) : undefined;

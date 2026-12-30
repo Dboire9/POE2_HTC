@@ -2,11 +2,12 @@ import React from 'react';
 import type { EnginePriceBasis } from '../../lib/engine';
 import type { AssumedFrom } from '../../lib/engineTypes';
 import { CATALYST_TIMES } from '../../../packages/optimizer/src/markovCatalyst';
+import { MARK_FLOOR_SHARE } from '../../../packages/engine/src/bone';
 import { Chip } from '../../components/ui/chip';
 
 /** The assumed weight a plan leans on, said beside estimated odds. */
-export const alsoAssumedLine = (from: AssumedFrom = 'desecration', catalysed = false): string =>
-  [...(from === 'catalyst' ? [] : [otherLine(from)]), ...(catalysed || from === 'catalyst' ? [CATALYST_LINE] : [])].join(' ');
+export const alsoAssumedLine = (from: AssumedFrom = 'desecration', catalysed = false, marked = false): string =>
+  [...(from === 'catalyst' ? [] : [otherLine(from)]), ...(marked ? [MARK_LINE] : []), ...(catalysed || from === 'catalyst' ? [CATALYST_LINE] : [])].join(' ');
 
 /** What the app takes a catalyst to do, and that nobody has published it. */
 const CATALYST_LINE = `How much a catalyst helps is published nowhere: the app counts its modifiers as ${CATALYST_TIMES} times likelier at 20% quality, and each catalyst as 1% or 2%.`;
@@ -18,6 +19,9 @@ const otherLine = (from: Exclude<AssumedFrom, 'catalyst'>): string =>
 
 /** Where the odds of a Desecration come from, and the part nobody has confirmed (bone.ts). */
 const BONE_LINE = 'What a Desecration offers was counted by Krakenbul (Prohibited Library Discord) over 200 bones: one desecrated modifier for certain, and 8% for each of the other two. With a boss omen all three are that boss’s. Not confirmed: that both sides are as likely.';
+
+/** What a bone on the Mark of the Abyssal Lord leaves out, and how little that rests on (`MARK_FLOOR_SHARE`, bone.ts). */
+const MARK_LINE = `A bone on the Mark of the Abyssal Lord offers higher modifiers, but the game does not say how high: the app leaves out those below ${MARK_FLOOR_SHARE * 100}% of the item’s level, from five tests.`;
 
 /**
  * The honesty label for every cost figure in the app.
@@ -53,6 +57,8 @@ const PriceBasisNote: React.FC<{
   assumedFrom?: AssumedFrom;
   /** The plan also plays an Exalt with catalysts, whose boost is an estimate. */
   catalysed?: boolean;
+  /** The plan also uses a bone on the Mark of the Abyssal Lord. */
+  marked?: boolean;
   /**
    * The base's own weights are partly estimates (`EstimatedOddsNote` says which). Then "the odds are
    * exact" would be false whatever else holds, so it is replaced — never added to — and any other assumption
@@ -66,12 +72,13 @@ const PriceBasisNote: React.FC<{
    * estimated" beside "odds assumed" read as two different warnings.
    */
   estimatedBeside?: boolean;
-}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', catalysed = false, oddsEstimated = false, estimatedBeside = false }) => {
+}> = ({ basis, className, exactOdds = true, assumedFrom = 'desecration', catalysed = false, marked = false, oddsEstimated = false, estimatedBeside = false }) => {
   // Three whole sentences rather than one frame with the cause spliced in, because the TAIL differs
   // too. A Desecration qualifies its own steps and leaves every other probability exact; a
   // socketed pool rune changes the denominator of every weighted draw, so nothing in the craft is
   // left exact and saying otherwise would be the more comfortable lie.
-  const alsoAssumed = exactOdds ? null : <> {alsoAssumedLine(assumedFrom, catalysed)}</>;
+  const alsoAssumed = exactOdds ? null : <> {alsoAssumedLine(assumedFrom, catalysed, marked)}</>;
+  const markLine = marked ? ` ${MARK_LINE}` : '';
   const oddsLine = oddsEstimated ? (
     <>The <strong>odds are estimates</strong>, not exact — see the note on this base.{alsoAssumed}</>
   ) : exactOdds ? (
@@ -85,9 +92,9 @@ const PriceBasisNote: React.FC<{
       treat the odds as estimates.</>
   ) : assumedFrom === 'both' ? (
     <>The weights of the socketed <strong>rune's modifiers</strong> come from players' tests, and count in{' '}
-      <strong>every</strong> random step in this craft — treat the odds as estimates. {BONE_LINE}</>
+      <strong>every</strong> random step in this craft — treat the odds as estimates. {BONE_LINE}{markLine}</>
   ) : (
-    <>This plan uses a <strong>Desecration</strong>. {BONE_LINE} {catalysed
+    <>This plan uses a <strong>Desecration</strong>. {BONE_LINE}{markLine} {catalysed
         ? <>{CATALYST_LINE} Treat those steps as estimates.</>
         : <>Treat those steps as an estimate; every other probability here is exact.</>}</>
   );

@@ -16,7 +16,7 @@
 
 import type { AffixType, ItemState, Mod, PatchData, PlacedMod, Rarity } from '../../engine/src/types.ts';
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR } from '../../engine/src/types.ts';
-import { BONE_CARVED_CHANCE, bonePools } from '../../engine/src/bone.ts';
+import { BONE_CARVED_CHANCE, bonePools, isAbyssalMark, markBoneFloor } from '../../engine/src/bone.ts';
 import { familiesOf, familyAvailable, floorFor, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
 import {
   ALCHEMY_MOD_COUNT, ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, essenceRivals, lowestLevelMods,
@@ -160,6 +160,8 @@ export interface ReplayContext {
   readonly finishCost?: (item: ItemState) => number;
   /** The state of an item in a plan that remembers level bands (markovWhittled.ts); undefined for one it does not hold. */
   readonly bandedKey?: (s: McState, item: ItemState) => StateKey | undefined;
+  /** The craft plays the Mark of the Abyssal Lord: read as such on an item. */
+  readonly marks?: boolean;
   /** How many times likelier a catalysed Exalt makes its tag (markovCatalyst.ts), exactly as the solve had it. */
   readonly catalystTimes?: number;
   /**
@@ -170,7 +172,7 @@ export interface ReplayContext {
 }
 
 export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayReport {
-  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll, catalystTimes, bandedKey } = ctx;
+  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll, catalystTimes, bandedKey, marks = false } = ctx;
   const runs = Math.max(1, Math.floor(opts.runs));
   const rng = mulberry32(opts.seed ?? 1);
   const maxActions = opts.maxActions ?? 1_000_000;
@@ -190,7 +192,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
    * fractured, so a fractured mod is one of theirs: its state carries the tag, spelt raw as the forged classes are.
    */
   const forging = [...policy.values()].some((a) => a.currency === 'forgemark' || a.currency === 'fracture');
-  const stateOf = (item: ItemState): McState => classifyStart(data, item, list, idxOf, blocks, forging);
+  const stateOf = (item: ItemState): McState => classifyStart(data, item, list, idxOf, blocks, forging, marks);
   const keyOf = (s: McState, item: ItemState): StateKey => bandedKey?.(s, item) ?? (s.forge === undefined
     ? encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity)
     : isBrick(s) ? BRICK_KEY : forgedKey(encodeStateRaw(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity), s.forge));
@@ -239,6 +241,12 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     const lock = (arr: readonly PlacedMod[]): PlacedMod[] => arr.map((p) => (p === hit ? { ...p, fractured: true } : p));
     return { ...item, prefixes: lock(item.prefixes), suffixes: lock(item.suffixes) };
   };
+  const markOn = (item: ItemState): { readonly on: PlacedMod; readonly side: AffixType } | undefined => {
+    const of = (arr: readonly PlacedMod[]): PlacedMod | undefined => arr.find((p) => isAbyssalMark(resolveMod(data, p.modId)));
+    const pre = of(item.prefixes);
+    const suf = of(item.suffixes);
+    return pre ? { on: pre, side: 'prefix' } : suf ? { on: suf, side: 'suffix' } : undefined;
+  };
   type Desecrate = Extract<McAction, { readonly currency: 'desecrate' }>;
   interface Offer { readonly side: AffixType; readonly item: ItemState }
   const sideFull = (item: ItemState, sd: AffixType): boolean => (sd === 'prefix' ? item.prefixes : item.suffixes).length >= capOf('rare', sd);
@@ -259,7 +267,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
    * Every family on the item is out, the unwanted modifiers' included, which the lattice cannot see. Empty when nothing can land.
    */
   const reveal = (item: ItemState, a: Desecrate, on?: AffixType): Offer[] => {
-    const floor = a.ancient ? ANCIENT_BONE_FLOOR : 0;
+    const floor = a.marked ? markBoneFloor(level) : a.ancient ? ANCIENT_BONE_FLOOR : 0;
     const taken = new Set([...item.prefixes, ...item.suffixes].flatMap((p) => familiesOf(resolveMod(data, p.modId))));
     const may = (sd: AffixType): boolean => (a.side === undefined || a.side === sd) && (on === undefined || on === sd) && !sideFull(item, sd);
     const open = { prefix: may('prefix'), suffix: may('suffix') };
@@ -291,8 +299,12 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     // A full side (the omen's, or the whole item with none): the bone first REPLACES — one removal, then
     // every offer dealt onto what is left (`replacing` in markovActions.ts).
     const full = a.side !== undefined ? sideFull(item, a.side) : sideFull(item, 'prefix') && sideFull(item, 'suffix');
-    const onto = full ? remove(item, a.side) : item;
-    const best = (on?: AffixType): (Offer & { readonly v: number }) | undefined => {
+    // On the Mark of the Abyssal Lord it takes the Mark off, and the three are of the side it sat on (bone.ts).
+    const mark = a.marked ? markOn(item) : undefined;
+    if (a.marked && mark === undefined) return undefined;
+    const onto = mark ? { ...item, prefixes: item.prefixes.filter((p) => p !== mark.on), suffixes: item.suffixes.filter((p) => p !== mark.on) }
+      : full ? remove(item, a.side) : item;
+    const best = (on: AffixType | undefined = mark?.side): (Offer & { readonly v: number }) | undefined => {
       let kept: (Offer & { readonly v: number }) | undefined;
       for (const o of reveal(onto, a, on)) {
         const v = valueOf(keyOf(stateOf(o.item), o.item)) ?? Infinity;
@@ -378,6 +390,12 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
         // A FULL add side: the removal comes off that side only (the maintainer's ruling, 2026-12-21). A
         // remover's mod is no target's, so it lands at its one tier and the state reads it as junk.
         const mod = resolveMod(data, action.target);
+        if (action.mark) {
+          // The Mark is a prefix or a suffix: either side with room, evenly (`markOutcomes`).
+          const left = remove(item, action.side);
+          const open = (['prefix', 'suffix'] as const).filter((sd) => !sideFull(left, sd));
+          return place(left, open[Math.floor(rng() * open.length)]!, { modId: mod.id, tierName: mod.tiers[0]!.name }, left.rarity);
+        }
         const i = idxOf.get(action.target);
         const minIndex = i === undefined ? 0 : list[i]!.mods.find((m) => m.mod.id === mod.id)?.minIndex ?? 0;
         const addFull = (mod.type === 'prefix' ? item.prefixes : item.suffixes).length >= capOf(item.rarity, mod.type);
@@ -431,7 +449,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   const replacement = opts.replaceCost ?? restartCost;
   const sellAt = opts.sell && valueOf && restartCost !== undefined ? opts.sell : undefined;
   const startOver = sellAt ? (() => {
-    const s0 = classifyStart(data, start, list, idxOf, blocks);
+    const s0 = classifyStart(data, start, list, idxOf, blocks, false, marks);
     return replacement! + (valueOf!(encode(s0.present, s0.blocked, s0.jp, s0.js, s0.flagged, s0.rarity)) ?? Infinity);
   })() : Infinity;
   const sold = new Array<number>(watch.length).fill(0);

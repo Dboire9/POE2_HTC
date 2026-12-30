@@ -373,7 +373,7 @@ export function optimizeItemMarkov(
 ): EngineMarkovResult {
   const { data, prices } = eng;
   const state = buildItemState(data, item);
-  const opts = withWhittling(state, asked);
+  const opts = asGear(state, asked);
   const named = toTierTargets(data, targets);
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
   const solve = (t: readonly TierTarget[]) => (withoutBones
@@ -411,11 +411,11 @@ export function optimizeItemMarkov(
 }
 
 /**
- * Gear is solved with the Omen of Whittling in play (markovWhittled.ts), a Precursor Tablet without: nothing read says the
- * omen works on one. A caller that says otherwise is obeyed.
+ * Gear is solved with the Omen of Whittling (markovWhittled.ts) and the Mark of the Abyssal Lord in play, a Precursor Tablet
+ * without: nothing read says the omen works on one, and no Essence gives a tablet the Mark. A caller that says otherwise is obeyed.
  */
-const withWhittling = (state: ItemState, opts: MarkovOptions): MarkovOptions =>
-  (state.base.category === TABLET_CATEGORY ? opts : { whittling: true, ...opts });
+const asGear = (state: ItemState, opts: MarkovOptions): MarkovOptions =>
+  (state.base.category === TABLET_CATEGORY ? opts : { whittling: true, abyssalMark: true, ...opts });
 
 /** Whether a solve on this base ends with that second pass: the sheet prices the omen, and the player has not excluded it. */
 export const playsWhittling = (eng: Engine, baseId: string, policy: CurrencyPolicy | undefined): boolean =>
@@ -453,7 +453,7 @@ export function checkItemMethod(
   const state = buildItemState(data, item);
   const named = toTierTargets(data, targets);
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
-  const { onProgress: _solveProgress, ...model } = withWhittling(state, opts);
+  const { onProgress: _solveProgress, ...model } = asGear(state, opts);
   // Rebuilding reports per lattice: a second one (when the first is not the solve's) starts the bar over.
   const building: MarkovOptions = report
     ? { ...model, onProgress: (p) => { report('rebuild', p.phase === 'actions' ? p.done / p.total : 1); } }

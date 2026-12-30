@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Plans can use the Mark of the Abyssal Lord.** An Essence of the Abyss swaps a modifier for the Mark, and the next bone replaces the Mark with higher modifiers. Good tiers get
+  cheaper: a Sceptre with Mana, two Spirit modifiers and a Perfect Essence's went from 28.6 to 16.0 div, a Ring with five modifiers from 18,354 to 12,401 ex, boots with Life and Movement Speed
+  from 373 to 322. How high the bone goes comes from five tests in game, so these costs say so. An item you hold that already carries the Mark is planned from there.
 - **Choose your risk.** Under the average cost, pick how often you want to finish, 50%, 80% or 90%, and the page says how much to have ready. Or type what you have, in ex, chaos or
   div, and it says how often you finish. On both gear tabs. The median and the unluckiest 1 in 10 moved into *Show the spread*.
 - **Start over or keep going?** For an item you hold, the answer now opens with two costs side by side: keep this item, or start from a white base. The cheaper one is marked, by how

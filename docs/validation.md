@@ -6800,3 +6800,29 @@ The solver averaged the unwanted modifiers at their plain weights and scaled the
 | Side omen, junk at the catalysed weights | 19,769 | 19,373 (−2.0%) |
 
 What is left is that the plan does not remember a catalyst put the junk there. It reads high, never low, on this craft.
+
+## The Mark of the Abyssal Lord (2026-12-30)
+
+Essence of the Abyss, then a bone that leaves out modifiers under 40% of the item level (TODO 52 has the reveals behind the rule). The loop is worked out by hand in `abyssalMark.test.ts`: a craft
+whose only chance is the bone costs (essence + bone) / P, and the solver gives that to six decimals.
+
+Shipped prices of the day, item level 82, base free unless said, Standard:
+
+| Craft | Without | With | Played against shown |
+|---|---|---|---|
+| Sceptre: Mana T1, Spirit % T4, Spirit + Mana T4, Socketed Augments; base 350 ex, 2 free suffixes | 10,845 ex | 6,087 ex | −1.4% (0.7 SE) |
+| Ring, five modifiers T2 | 18,355 ex | 12,401 ex | −3.9% (1.8 SE) |
+| Amulet, five modifiers T2 | 138,605 ex | 77,424 ex | not played: too long |
+| Amulet, Melee, attributes, Life | 17,599 ex | 13,960 ex | +1.7% (0.7 SE) |
+| Amulet, Spirit, Life, attributes, quality | 18,512 ex | 18,448 ex | −2.5% (1.2 SE) |
+| Amulet, Spirit T1, Life T2 | 1,947 ex | 1,756 ex | −2.1% (1.1 SE) |
+| Bow, additional arrow | 1,705 ex | 1,542 ex | +1.2% (0.7 SE) |
+| Bow, Physical T1 twice | 12,341 ex | 11,347 ex | |
+| Boots, Life T2, Movement Speed T1 | 373 ex | 322 ex | +0.4% (0.5 SE) |
+| Wand, three modifiers | 5,393 ex | 5,094 ex | |
+| Ring, three modifiers | 2,235 ex | 2,185 ex | +2.2% (0.9 SE) |
+
+The other planner puts that Sceptre at 20 div; it is 16.0 here (28.6 before). **The time:** no slower. The five-modifier Amulet took 5 s against 19, the five-modifier Ring 4 against 3, the rest the same.
+
+**A video that plays it** (Zero To Mirror, episode 6, by xthefarmerx): on a Ring with five modifiers he puts the Mark on, then a bone, so the Fracturing Orb picks among four and not five, a
+desecrated modifier being neither picked nor counted. That is this move and the rule the app had.

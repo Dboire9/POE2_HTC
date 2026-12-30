@@ -70,6 +70,8 @@ export interface StepChanges {
    * step. Absent when there is one way to finish; `junk` then says it.
    */
   readonly finishes?: readonly { readonly junk: JunkChange; readonly share: number }[];
+  /** The step puts the Mark of the Abyssal Lord on, or takes it off. The Mark is not counted in `junk`. */
+  readonly mark?: 'on' | 'off';
 }
 
 export interface JunkChange { readonly prefixes: number; readonly suffixes: number }
@@ -102,7 +104,14 @@ const without = (a: readonly PolicyMod[], b: readonly PolicyMod[]): string[] => 
  * did — and they nearly did, the moment a position stopped being a bare string.
  */
 export function changesBetween(node: EnginePolicyNode, next: EnginePolicyNode, edge?: EnginePolicyEdge): StepChanges {
-  const from = (jp: number, js: number): JunkChange => ({ prefixes: jp - node.junkPrefixes, suffixes: js - node.junkSuffixes });
+  // The Mark of the Abyssal Lord is named for itself: as one more unwanted modifier, a bone that turns it into one would read
+  // as no change.
+  const [had, has] = [node.abyssalMark, next.abyssalMark];
+  const mark = has && !had ? 'on' : had && !has ? 'off' : undefined;
+  const off = (side: 'prefix' | 'suffix'): number => (had === side ? 1 : 0) - (has === side ? 1 : 0);
+  const from = (jp: number, js: number): JunkChange => ({
+    prefixes: jp - node.junkPrefixes + off('prefix'), suffixes: js - node.junkSuffixes + off('suffix'),
+  });
   // Every finished state is drawn as ONE goal, the clean one (`routeFrom`'s fold), so its junk counts
   // say nothing about the item a step finishes on — which keeps whatever junk the spare slots allow.
   // Compared against them, a Chaos that swaps one junk suffix for the target read "clears 2 junk
@@ -113,6 +122,7 @@ export function changesBetween(node: EnginePolicyNode, next: EnginePolicyNode, e
     gained: without(next.present, node.present),
     lost: without(node.present, next.present),
     blocked: without(next.blocked, node.blocked),
+    ...(mark ? { mark } : {}),
     // No `finishes` on a goal edge means every item it finishes on is clean — which the goal box is.
     junk: fin?.[0] ? from(fin[0].junkPrefixes, fin[0].junkSuffixes) : from(next.junkPrefixes, next.junkSuffixes),
     ...(fin && fin.length > 1

@@ -10,6 +10,7 @@
 // collapses the space to 3^|target| × slots: a few thousand states, small enough to enumerate whole.
 
 import type { ItemState, Mod, PatchData } from '../../engine/src/types.ts';
+import { isAbyssalMark } from '../../engine/src/bone.ts';
 import { familiesOf, modTierWeight } from '../../engine/src/pool.ts';
 import type { Spare } from './slots.ts';
 import { NO_SPARE } from './slots.ts';
@@ -133,6 +134,16 @@ export type FlagCode = number;
 export const FLAG_NONE: FlagCode = 0;
 export const FLAG_JUNK_PREFIX: FlagCode = 1;
 export const FLAG_JUNK_SUFFIX: FlagCode = 2;
+/**
+ * The Mark of the Abyssal Lord, on the prefix or the suffix side: junk there, which the next bone replaces (bone.ts). On this
+ * axis because an item carrying it is only ever built with no bone-placed mod (`markOutcomes`, markovActions.ts).
+ */
+export const FLAG_MARK_PREFIX: FlagCode = -1;
+export const FLAG_MARK_SUFFIX: FlagCode = -2;
+export const flagMarkSide = (side: 'prefix' | 'suffix'): FlagCode => (side === 'prefix' ? FLAG_MARK_PREFIX : FLAG_MARK_SUFFIX);
+/** Where the Mark sits, if the item carries it. */
+export const markSideOf = (s: { readonly flagged: FlagCode }): 'prefix' | 'suffix' | undefined =>
+  (s.flagged === FLAG_MARK_PREFIX ? 'prefix' : s.flagged === FLAG_MARK_SUFFIX ? 'suffix' : undefined);
 /** A flagged TARGET is `FLAG_TARGET + its index`, so the axis is 3 + n wide at its very widest. */
 export const FLAG_TARGET: FlagCode = 3;
 
@@ -358,6 +369,8 @@ export function enumerateStates(
    * it had before.
    */
   limits: { readonly prefixes: number; readonly suffixes: number } = { prefixes: MAX_PER_SIDE, suffixes: MAX_PER_SIDE },
+  /** The craft can put the Mark of the Abyssal Lord on a Rare: junk on either side can be it. */
+  marks = false,
 ): StateKey[] {
   const out: StateKey[] = [];
   for (const rarity of rarities) {
@@ -387,6 +400,10 @@ export function enumerateStates(
               if (jp > 0) flags.push(FLAG_JUNK_PREFIX);
               if (js > 0) flags.push(FLAG_JUNK_SUFFIX);
               for (let i = 0; i < n; i++) if (has(onItem, i)) flags.push(flagTarget(i));
+            }
+            if (marks && rarity === 'rare') {
+              if (jp > 0) flags.push(FLAG_MARK_PREFIX);
+              if (js > 0) flags.push(FLAG_MARK_SUFFIX);
             }
             for (const flagged of flags) out.push(encodeState(present, blocked, jp, js, flagged, rarity));
           }
@@ -466,7 +483,7 @@ export function slotsFilled(present: number, slotMasks: readonly number[]): numb
  * actually blocks you), and it flagged a desecrated-pool target that a bone had not placed.
  */
 export function hasDesecrated(s: McState): boolean {
-  return s.flagged !== FLAG_NONE;
+  return s.flagged > FLAG_NONE;
 }
 
 /**
@@ -491,6 +508,8 @@ export function classifyStart(
    * fractured junk `fjp` / `fjs`, and a fractured roll that blocks a target is the BRICK.
    */
   forged = false,
+  /** Read the Mark of the Abyssal Lord as such, in a craft that plays it; anywhere else it is plain junk. */
+  marks = false,
 ): McState {
   let present = 0;
   let blocked = 0;
@@ -501,6 +520,7 @@ export function classifyStart(
   let fjp = 0;
   let fjs = 0;
   let bricks = 0;
+  const isMark = (id: string): boolean => { const m = data.mods.get(id); return m !== undefined && isAbyssalMark(m); };
   const place = (arr: ItemState['prefixes'], side: 'prefix' | 'suffix'): void => {
     for (const p of arr) {
       const fromDesecration = p.desecrated === true || data.mods.get(p.modId)?.source === 'desecrated';
@@ -527,6 +547,7 @@ export function classifyStart(
         if (side === 'prefix') jp++;
         else js++;
         if (fromDesecration && flagged === FLAG_NONE) flagged = flagJunkSide(side);
+        else if (marks && flagged === FLAG_NONE && isMark(p.modId)) flagged = flagMarkSide(side);
         continue;
       }
       // Judge the mod that is actually ON THE ITEM against ITS OWN floor. A merged position holds

@@ -1801,8 +1801,8 @@ each to measure before building:
   Nor the essence-cycle remover (an Alloy played to take the desecrated mod off): "Start from the best plan"
   stops at the states that play it. The editor is on the Plan tab only, where no measured plan plays the loop.
 - **The Mark of the Abyssal Lord.** A bone always replaces it with a desecrated modifier "of a higher tier" (poe2db);
-  the odds are unpublished. The loop never uses it, but a craft that ASKS for the Mark and then plays a bone, or
-  a held item carrying it, still treats it as any modifier. What players say about the odds: item 52.
+  the average cost plays it since 2026-12-30, from a held item that carries it too (item 52). The reforging odds and the step routes
+  still treat it as any modifier.
 - **Marking before a Fracturing Orb** (a player's video, 2026-12-24): an item can be marked, fractured, then revealed, and so
   end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, so no plan does
   it. An item already in that shape is planned right.
@@ -2045,7 +2045,7 @@ the bone then look better than they are. Of the 7.5 ex missing, 4.3 is on the on
 
 Two other causes were found and fixed on the way, 2026-12-27: engineering-notes, "Which junk is on the item is a matter of what PUT it there".
 
-## 52. The Mark of the Abyssal Lord: Essence of the Abyss, then a bone — OPEN, 2026-12-28
+## 52. The Mark of the Abyssal Lord: Essence of the Abyss, then a bone — in the true cost since 2026-12-30; four points OPEN
 
 The essence takes a modifier off and puts the Mark on; the next bone always takes the Mark off for an unrevealed desecrated modifier "of a higher tier" (poe2db). No planner plays it. Another
 planner does, and it looks like most of the gap on a Stoic Sceptre of item level 82 (Mana T1, Spirit % and Spirit + Mana at T4 or better, Effect of Socketed Augment Items; a new base at
@@ -2074,9 +2074,10 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 | Preserved, on the Mark | 19.5% | 34.1% | about 80 ex, the essence and its Crystallisation omen included |
 | Ancient | 27.4% | 25.9% | about 2,750 ex, with the Necromancy omen |
 
-**To build:** in the true cost first,
-the floor in one place with its source beside it, every plan that plays it marked "estimated", and a row in `docs/copy-audit.md`. A held item that carries the Mark (item 37) is the same rule. The two
-fixes it waited for are in since 2026-12-30 (items 42 and 43).
+**Built** 2026-12-30 (engineering-notes, "desecration and bones"; validation.md has the costs). That Sceptre went from 28.6 to 16.0 div.
+
+**Open:** a test on an item of a low level (say 40); whether the three choices are on the side the Mark was on; whether the Mark lands on either side equally often; an Ancient bone on the Mark, and the
+Mark in step routes.
 
 ## 53. "Any resistance" as one choice — OPEN, 2026-12-28
 
@@ -2100,3 +2101,14 @@ Two things to build, the first alone being worth having:
 choices use six. The three elements roll alike on a Ring, so one state could stand for all three, which may win both back; not checked against the essences and catalysts, which tell them apart.
 
 Fluxes (item 45) would go further: any resistance could then be turned into the one wanted.
+
+## 54. Bloodvials — OPEN, asked by a player 2026-12-30
+
+Season currency that marks an item with a "Bloodforged" suffix: about 70 of them, by vial (Komaki 27 for weapons, Eldra 17 for armour, Rithva 11 for amulets and rings, Sevira 13 for amulets and belts),
+listed with their levels at poe2db.tw/us/Bloodmarks. No weights are published, and no other tool read on 2026-12-30 gives any. The plan: even odds, marked "estimated", as was done for a boss's
+modifiers. What is known of how a Bloodmark behaves is in item 37.
+
+## 55. Modifiers only a Breach ring can have — OPEN, found 2026-12-30
+
+A video shows "otherworldly" ring modifiers, such as a Mana Cost Efficiency prefix up to 26%, that he says cannot be rolled: only found on the drop. The poe2db pages read do not list them, so a pasted ring
+that has one reads as not recognised. The same rings can go to 40% quality, which the catalysts of item 42 do not count either.

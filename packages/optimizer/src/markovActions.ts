@@ -22,11 +22,12 @@ import type { Siblings } from './markovSiblings.ts';
 import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from './cost.ts';
 import type { ActionDef, DesecrateAction, ExaltStrength, McAction } from './markovActionTypes.ts';
 import { actionCostOf, addPriceKey, allowsAction, pricedStepOf, strengthPriceKey } from './markovActionTypes.ts';
+import { markBoneFloor } from '../../engine/src/bone.ts';
 import type { Dist, FlagCode, McRarity, McState, McTarget, SideIndex, StateEncoder, StateKey } from './markovState.ts';
 import type { EssenceFillers } from './essenceFillers.ts';
 import {
   FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState,
-  encodeState as encodeStateRaw, flagJunkSide, flagTarget, flaggedTarget, has, hasDesecrated,
+  encodeState as encodeStateRaw, flagJunkSide, flagMarkSide, flagTarget, flaggedTarget, has, hasDesecrated, markSideOf,
   occupiedFamilies, perSideCap, popcount, prefUsed, representative, sufUsed,
 } from './markovState.ts';
 
@@ -107,6 +108,8 @@ export interface ActionSpaceParams {
   /** The full-side rules (`MarkovOptions.fullSideRules`): ON unless `false`. Off, a full side refuses a bone
    *  and an un-omened Perfect Essence, and the remover is never offered — the model before 2026-12-21. */
   readonly fullSideRules?: boolean;
+  /** The Mark of the Abyssal Lord is in the craft: its mod, and whether an Essence of the Abyss can be bought. */
+  readonly mark?: { readonly id: string; readonly buy: boolean };
   readonly remover?: {
     readonly mods: { readonly prefix?: string; readonly suffix?: string };
     readonly baseLimits: { readonly prefixes: number; readonly suffixes: number };
@@ -429,6 +432,32 @@ export function createActionSpace(params: ActionSpaceParams): {
     return out;
   };
 
+  // ── The Mark of the Abyssal Lord ─────────────────────────────────────────────────────────────────
+  // An Essence of the Abyss takes one mod off and puts the Mark on, a prefix or a suffix; the bone after it takes the Mark
+  // off and offers three on that side, low ones left out (bone.ts). Two moves, because what the essence took is seen before
+  // the bone is spent. From a marked item only the bone, or starting over, is offered: nobody pays for a Mark to craft around it.
+  const craftedOn = (s: McState): boolean => popcount(s.present & craftedPositions) >= (limits.crafted ?? 1)
+    // Junk that may be the remover's Alloy: the counts do not say, and an item holds one crafted mod.
+    || (removerSide === 'prefix' ? s.jp : removerSide === 'suffix' ? s.js : 0) > 0;
+  const markOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix'): Dist => {
+    const out: Dist = new Map();
+    for (const [key, p] of removeOutcomes(s, constrainTo)) {
+      const mid = decodeState(key);
+      // Worth nothing where the bone could not follow: one it placed is still on the item.
+      if (hasDesecrated(mid) || craftedOn(mid)) return new Map();
+      const open = (['prefix', 'suffix'] as const).filter((sd) => (sd === 'prefix' ? prefixOpenIn(mid) : suffixOpenIn(mid)));
+      for (const sd of open) { // either side with room, taken as even
+        addTo(out, encodeState(mid.present, mid.blocked, mid.jp + (sd === 'prefix' ? 1 : 0), mid.js + (sd === 'suffix' ? 1 : 0),
+          flagMarkSide(sd), s.rarity), p / open.length);
+      }
+    }
+    return out;
+  };
+  /** The bone on a marked item: the Mark off, then the three, on its side. */
+  const markedDraw = (s: McState, side: 'prefix' | 'suffix', boss?: DesecrationBossOmen): BoneDraw | undefined =>
+    desecrateDraw({ ...s, jp: s.jp - (side === 'prefix' ? 1 : 0), js: s.js - (side === 'suffix' ? 1 : 0), flagged: FLAG_NONE },
+      side, markBoneFloor(level), boss);
+
   // ── Perfect Essence ────────────────────────────────────────────────────────────────────────────
   // Forces its own mod on while eating one existing mod at random — so the removal half is exactly the
   // uniform draw removeOutcomes already computes (perfectEssenceProbability's 1/(pf+sf), 1/pf and 1/sf
@@ -719,6 +748,28 @@ export function createActionSpace(params: ActionSpaceParams): {
       return acts;
     }
 
+    // Where the player has an Omen of Abyssal Echoes every draw is offered WITH it, and not also
+    // without: the omen is spent only if they reroll, and they are free not to, so the omened draw is
+    // worth at least the plain one in every state. Offering both would double the work for nothing.
+    // Where the reroll is never worth taking, the solve publishes the step as the plain draw it then
+    // is (`published` in markovFromItem.ts).
+    const offerDraw = (action: DesecrateAction, draw: BoneDraw | undefined): void => {
+      if (draw === undefined) return;
+      if (echoesOk) push({ ...action, echoes: true }, draw.dist, draw.hands, { cost: echoesPrice });
+      else push(action, draw.dist, draw.hands);
+    };
+    const bosses = bossTargetable ? (['blackblooded', 'liege', 'sovereign'] as const).filter((boss) => bossesWanted.has(boss)) : [];
+    const marked = markSideOf(s);
+    if (marked !== undefined) {
+      // Preserved bones only: an Ancient one is reported to add nothing on the Mark (TODO 52), and costs more.
+      if (bonesOffered.some((grade) => !grade.ancient)) {
+        offerDraw({ currency: 'desecrate', marked: true }, markedDraw(s, marked));
+        for (const boss of bosses) offerDraw({ currency: 'desecrate', marked: true, boss }, markedDraw(s, marked, boss));
+      }
+      if (restart) push({ currency: 'restart', cost: restart.cost }, restart.dist);
+      return acts;
+    }
+
     const exaltSides: (undefined | 'prefix' | 'suffix')[] = [undefined];
     if (sinistralExaltOk) exaltSides.push('prefix');
     if (dextralExaltOk) exaltSides.push('suffix');
@@ -756,17 +807,6 @@ export function createActionSpace(params: ActionSpaceParams): {
       // the one that survives to the solver at all: same odds, same cost, one fewer thing the player
       // must own. (It used to survive only by winning `bestAction`'s strict `<`, after both had been
       // evaluated on every sweep.)
-      //
-      // Where the player has an Omen of Abyssal Echoes every draw is offered WITH it, and not also
-      // without: the omen is spent only if they reroll, and they are free not to, so the omened draw is
-      // worth at least the plain one in every state. Offering both would double the work for nothing.
-      // Where the reroll is never worth taking, the solve publishes the step as the plain draw it then
-      // is (`published` in markovFromItem.ts).
-      const offerDraw = (action: DesecrateAction, draw: BoneDraw | undefined): void => {
-        if (draw === undefined) return;
-        if (echoesOk) push({ ...action, echoes: true }, draw.dist, draw.hands, { cost: echoesPrice });
-        else push(action, draw.dist, draw.hands);
-      };
       // Preserved first, then Ancient: where the floor changes nothing (every outcome of the draw already
       // at ilvl 40 or above) the two draws are identical, and the fold keeps the cheaper bone.
       for (const grade of bonesOffered) {
@@ -781,14 +821,18 @@ export function createActionSpace(params: ActionSpaceParams): {
       // Boss targeting is "Weapon or Jewellery" only — offering it on armour would plan a step the
       // game refuses. Preserved bones only: a boss draw is count-uniform over carved mods, all ilvl 65,
       // so an Ancient bone's floor cannot change it — the same odds for a dearer bone.
-      if (bossTargetable) {
-        for (const boss of ['blackblooded', 'liege', 'sovereign'] as const) {
-          if (!bossesWanted.has(boss)) continue;
-          offerDraw({ currency: 'desecrate', boss }, desecrateOutcomes(s, undefined, 0, boss));
-          for (const sd of ['prefix', 'suffix'] as const) {
-            if (necromancyOk(sd)) offerDraw({ currency: 'desecrate', boss, side: sd }, desecrateOutcomes(s, sd, 0, boss));
-          }
+      for (const boss of bosses) {
+        offerDraw({ currency: 'desecrate', boss }, desecrateOutcomes(s, undefined, 0, boss));
+        for (const sd of ['prefix', 'suffix'] as const) {
+          if (necromancyOk(sd)) offerDraw({ currency: 'desecrate', boss, side: sd }, desecrateOutcomes(s, sd, 0, boss));
         }
+      }
+    }
+    if (params.mark?.buy) {
+      const { id: target } = params.mark;
+      push({ currency: 'perfect-essence', target, mark: true }, markOutcomes(s));
+      for (const sd of ['prefix', 'suffix'] as const) {
+        if (crystallisationOk(sd)) push({ currency: 'perfect-essence', target, side: sd, mark: true }, markOutcomes(s, sd));
       }
     }
     for (const i of perfectTargets) {

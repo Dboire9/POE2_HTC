@@ -637,6 +637,11 @@ from either side. Say which modifier you want removed and the row counts both ha
 the chance your modifier is among the three. poe2db says a full item loses a random modifier; that the omen keeps the
 removal on its own side is the maintainer's reading.
 
+**The Mark of the Abyssal Lord makes a bone better.** An *Essence of the Abyss* removes a random modifier and puts the Mark
+on, as a prefix or a suffix. The next bone always replaces the Mark, and its three offers leave out low modifiers: those under 40% of the item's
+level, so under level 33 on an item of level 82. The average cost plays the two together where that is cheaper. The app takes the Mark to land on either side equally often, and
+the bone to offer modifiers of the side the Mark was on.
+
 Two rules it will tell you about rather than hide: an item holds **at most one desecrated modifier**, so
 the row is refused while a carved modifier is still on the item; and the boss omens read *"your next
 **Weapon or Jewellery** Desecration attempt"*, so on armour there is no way to target a boss's pool at
@@ -879,7 +884,8 @@ when the data is refreshed with weights poe2db has published.
 **What a Desecration offers is counted, not published, and the app flags it.** The 8% was read in the game's
 files by a player on a data-mining channel. **Krakenbul**, of the Prohibited Library Discord, then used 200 bones on a bow: 170 offered one desecrated modifier,
 30 offered two, and none offered zero or three. With a boss omen all three are that boss's, none twice: 24 of 24 offers in
-eight filmed reveals. Nobody has confirmed that a bone lands on either side equally often. Every plan that uses a Desecration says so.
+eight filmed reveals. Nobody has confirmed that a bone lands on either side equally often. On the Mark of the Abyssal Lord, the 40% comes from five
+reveals on sceptres of item level 78 to 80; lower levels are not tested. Every plan that uses a Desecration says so.
 
 ### Videos that helped
 

@@ -22,6 +22,18 @@ import { prefixesFull, suffixesFull } from './item.ts';
 import { carvedInReach, desecrationOmenForMod, type DesecrationBossOmen } from './probability.ts';
 import type { AffixType, ItemBase, ItemState, Mod, PatchData } from './types.ts';
 
+/**
+ * THE MARK OF THE ABYSSAL LORD (Perfect Essence of the Abyss, prefix or suffix). "Desecrating an item with the Mark of the
+ * Abyssal Lord modifier always removes that modifier, replacing it with an Unrevealed Desecrated modifier of a higher tier"
+ * (poe2db). What "higher" means is published nowhere: the maintainer's rule (2026-12-28) is that modifiers under 40% of the
+ * item level are left out, on five reveals at item level 78 to 80 (15 offers, none lower, 32 to 79; TODO 52).
+ * NOT CONFIRMED: the rule at a low item level. Taken as read: "replacing it" puts the three on the Mark's own side.
+ */
+export const isAbyssalMark = (mod: Mod): boolean => mod.family === 'EssenceAbyss';
+export const MARK_FLOOR_SHARE = 0.4;
+/** The lowest modifier level a bone on the Mark offers. */
+export const markBoneFloor = (level: number): number => MARK_FLOOR_SHARE * level;
+
 /** How often each of the other two offers is a desecrated modifier. */
 export const BONE_CARVED_CHANCE = 0.08;
 

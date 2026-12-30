@@ -55,7 +55,7 @@ export function keyOfItem(table: RouteTable, data: PatchData, item: ItemState): 
     };
   }
 
-  const s = classifyStart(data, item, list, idxOf, new Map(at.blocks));
+  const s = classifyStart(data, item, list, idxOf, new Map(at.blocks), false, at.marks === true);
   const key = encoderFor(at.classes.map((c) => [...c]))(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity);
   // A plan that remembers level bands keeps the item under its own name where it holds that state.
   const banded = at.bands && bandedKey(at.bands, at.classes, data, s, item, idxOf, new Map(at.blocks));

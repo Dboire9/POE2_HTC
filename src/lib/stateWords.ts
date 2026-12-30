@@ -9,6 +9,9 @@ import { FRACTURING_ORB, changesBetween } from './policyPath';
 
 export { START_OVER } from './policyPath';
 
+/** The modifier the Essence of the Abyss gives, for a bone to replace. */
+export const ABYSSAL_MARK = 'the Mark of the Abyssal Lord';
+
 const WORDS = ['no', 'one', 'two', 'three'];
 const count = (n: number, one: string): string => `${WORDS[n] ?? n} ${one}${n > 1 ? 'es' : ''}`;
 
@@ -60,7 +63,8 @@ export function describeItem(n: EnginePolicyNode, plain: string, blockers = true
     ...(n.obstacles ?? []).map((m, i) => `${modWords(m.text)}${inLevels(n.levels?.obstacles[i])} blocks a modifier you want`),
   ];
   const carved = n.desecratedTarget ? `${modWords(n.desecratedTarget)} came from a Desecration`
-    : n.desecratedJunk ? `the unwanted ${n.desecratedJunk} came from a Desecration` : '';
+    : n.desecratedJunk ? `the unwanted ${n.desecratedJunk} came from a Desecration`
+      : n.abyssalMark ? `the unwanted ${n.abyssalMark} is ${ABYSSAL_MARK}` : '';
   return [item, ...stuck, carved, fracturedWords(n)].filter(Boolean).join('; ');
 }
 
@@ -88,7 +92,8 @@ const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 export function desecratedChange(
   node: EnginePolicyNode, next: EnginePolicyNode,
 ): { readonly kind: 'removed' | 'placed'; readonly side: 'prefix' | 'suffix' } | null {
-  if (next.isGoal || node.isGoal) return null;
+  // On or off the Mark, the step says so itself (`StepChanges.mark`), and its counts leave the Mark out.
+  if (next.isGoal || node.isGoal || node.abyssalMark || next.abyssalMark) return null;
   const junkDelta = (side: 'prefix' | 'suffix'): number => (side === 'prefix'
     ? next.junkPrefixes - node.junkPrefixes : next.junkSuffixes - node.junkSuffixes);
   const was = node.desecratedJunk
@@ -135,6 +140,7 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   const c = changesBetween(node, next, edge);
   const parts: string[] = [];
   const carved = desecratedChange(node, next);
+  if (c.mark === 'off') parts.push('the Mark is replaced');
   if (carved?.kind === 'removed') parts.push(`the desecrated ${carved.side} is removed`);
   if (carved?.kind === 'placed') parts.push(`a desecrated ${carved.side} you did not ask for lands`);
   /** A modifier by name, with its level where the plan reads it. */
@@ -147,8 +153,10 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   if (!next.isGoal) {
     for (const side of ['prefix', 'suffix'] as const) {
       const d = side === 'prefix' ? c.junk.prefixes : c.junk.suffixes;
-      const by = carved ? undefined : levelMoves(node, next, side);
-      if (by) {
+      const moved = carved ? undefined : levelMoves(node, next, side);
+      // The Mark is one of the side's levels too. The essence puts nothing else on and the bone takes nothing else off.
+      const by = moved && { on: next.abyssalMark === side ? [] : moved.on, off: node.abyssalMark === side ? [] : moved.off };
+      if (by && (d === 0 || by.on.length + by.off.length > 0)) {
         for (const r of by.on) parts.push(`${some(r.count, side)} you did not ask for${inLevels(r)} ${verb(r.count, 'lands', 'land')}`);
         for (const r of by.off) parts.push(`${some(r.count, side)} you did not want${inLevels(r)} ${verb(r.count, 'is', 'are')} removed`);
         continue;
@@ -157,6 +165,7 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
       if (d < 0) parts.push(`${some(-d, side)} you did not want ${verb(-d, 'is', 'are')} removed`);
     }
   }
+  if (c.mark === 'on') parts.push(`${ABYSSAL_MARK} lands as a ${next.abyssalMark}`);
   // The same modifiers, one of them rolled again at a level the plan tells apart.
   if (parts.length === 0) {
     for (const as of ['present', 'blocked'] as const) {

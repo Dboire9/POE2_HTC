@@ -146,6 +146,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   Costs are exalt-equivalents, formatted only by `src/lib/currency.ts` (`pickUnit`: one unit per view).
 - **A bone deals a hand of three** (`bone.ts`): one side, one desecrated for certain where the side has any; with a boss omen all three are that boss's, none twice. Never one draw to a
   power, and never one line for an Echoes reroll: it is per side.
+- **A bone on the Mark of the Abyssal Lord leaves out modifiers under 40% of the item level** (`markBoneFloor`), on the Mark's own side; from a marked item only that bone or a restart.
 - **What the Omen of Whittling takes is costed at its worst wherever the plan can't tell, never averaged** (`markovWhittled.ts`): an average promised held items a
   quarter of what they cost. `scripts/whittling.mts` must end GATE PASSED, held items included.
 - **A step has one price.** Every planner prices through `stepCost` / `currencyKey` /

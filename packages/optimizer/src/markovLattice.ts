@@ -6,7 +6,7 @@ import { bossOmenAllowed, forgemarkMaterialFor } from '../../engine/src/probabil
 import type { ActionDef } from './markovActions.ts';
 import { createActionSpace } from './markovActions.ts';
 import type { ForgeTag, McRarity, McState, StateKey } from './markovState.ts';
-import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, popcount } from './markovState.ts';
+import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, markSideOf, popcount } from './markovState.ts';
 import { createForgemark, loopSides } from './markovForgemark.ts';
 import { fractureActions } from './markovFracture.ts';
 import type { CompiledAction } from './markovCompile.ts';
@@ -23,11 +23,12 @@ const FORGING_SHARE = 0.1;
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const {
     data, start, prices, level, limits, spare, pools, list, n, siblings, desecratedBit, conflicts, side,
-    fillCostOf, encode, isGoal, onlyCanonical, restartKey, desecratable, forgemarkGrades, fracturing, exaltPrice, remover, fillers, catalysts,
+    fillCostOf, encode, isGoal, onlyCanonical, restartKey, desecratable, forgemarkGrades, fracturing, exaltPrice, remover, mark, fillers, catalysts,
   } = p;
   const spaceParams = {
     data, prices, level, pools, list, side, desecratable, limits, siblings,
     ...(remover ? { remover } : {}),
+    ...(mark ? { mark } : {}),
     ...(catalysts ? { catalysts: { ...catalysts, slotMasks: p.slotMasks } } : {}),
     ...(fillers ? { fillers } : {}),
     junkFamilies: opts.junkFamilies !== false,
@@ -52,7 +53,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const rarities: McRarity[] = start.rarity === 'rare' ? ['rare']
     : start.rarity === 'magic' ? ['magic', 'rare']
     : ['normal', 'magic', 'rare'];
-  const allStates = enumerateStates(n, side, desecratable, rarities, conflicts, onlyCanonical, limits);
+  const allStates = enumerateStates(n, side, desecratable, rarities, conflicts, onlyCanonical, limits, mark !== undefined);
   const unforgedCount = allStates.length;
 
   /*
@@ -132,6 +133,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
       const key = allStates[i]!;
       if (goalKeys.has(key)) continue;
       const s = decodeState(key);
+      if (markSideOf(s) !== undefined) continue; // its next move is the bone
       const defs = [...forge.forgemarkActions(s), ...(fracturing ? fractureActions(s, list, prices, opts.restartCost !== undefined) : [])];
       if (defs.length === 0) continue;
       forging[i] = defs;
@@ -150,7 +152,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
       const cls = forge.classOf(tag);
       const first = allStates.length;
       let finishes = false;
-      for (const base of enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, cls.limits)) {
+      for (const base of enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, cls.limits, mark !== undefined)) {
         const st = decodeState(base);
         if ((st.present & tag.fp) !== tag.fp || (st.blocked & tag.fp) !== 0) continue;
         const key = forgedKey(base, tag);

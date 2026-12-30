@@ -5,7 +5,7 @@ import { formatIn, type CostUnit, type Rates } from '../../lib/currency';
 import { unitFor, type PriceUnitKey } from '../../lib/priceUnit';
 import { chanceWords, orbName, orbText } from '../../lib/orbNames';
 import { modWords } from '../../lib/modWords';
-import { desecratedChange } from '../../lib/stateWords';
+import { ABYSSAL_MARK, desecratedChange } from '../../lib/stateWords';
 import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import { HeldItem } from './heldItem';
@@ -53,6 +53,7 @@ export function describeStep(c: StepChanges): string {
     const words = unwantedWords(c.junk);
     if (words) parts.push(words);
   }
+  if (c.mark) parts.push(c.mark === 'on' ? `puts ${ABYSSAL_MARK} on` : 'replaces the Mark');
   if (c.lost.length > 0) parts.push(`loses ${c.lost.map(modWords).join(', ')}`);
   if (c.gained.length > 0) parts.push(`aims for ${c.gained.map(modWords).join(', ')}`);
   if (c.blocked.length > 0) parts.push(`blocks ${c.blocked.map(modWords).join(', ')}`);

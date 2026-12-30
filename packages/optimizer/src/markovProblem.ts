@@ -8,7 +8,7 @@ import { excluded, familiesOf, modTierWeight, resolveMod } from '../../engine/sr
 import { carvedInReach, essenceRivals, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { Prices } from './cost.ts';
-import { CATALYSING_OMEN, catalystKey, pricesForBase } from './cost.ts';
+import { CATALYSING_OMEN, catalystKey, pricesForBase, stepAvailable } from './cost.ts';
 import { whittles } from './markovWhittling.ts';
 import { CATALYST_TAGS, CATALYST_TIMES, takesCatalysts } from './markovCatalyst.ts';
 import { cheapestRemover, removerSides } from './removerPick.ts';
@@ -21,6 +21,7 @@ import type { ResolvedCandidate } from './markovSymmetry.ts';
 import {
   canonicalFilterFor, encoderFor, familiesOfTarget, mergeSlots, permutationClasses, slotMasksOf,
 } from './markovSymmetry.ts';
+import { isAbyssalMark } from '../../engine/src/bone.ts';
 import type { McRarity, McState, McTarget } from './markovState.ts';
 import { bit, classifyStart, encodeState, has, isAccepting, popcount, prefUsed, representative, sideIndexOf, sufUsed } from './markovState.ts';
 import { flagFieldsOf } from './markovRoute.ts';
@@ -458,7 +459,21 @@ export function resolveProblem(
       && popcount(present & craftedMask) <= limits.crafted
       && (canonical ? canonical(present, blocked) : true);
 
-  const s0 = classifyStart(data, start, list, idxOf, siblings.blocks);
+  /*
+   * The Mark of the Abyssal Lord (markovActions.ts `markOutcomes`): only where a bone can follow, where the player did not ask
+   * for the Mark itself, and where nothing held is another crafted mod (an item holds one) nor, beside a held Mark, from a bone.
+   */
+  const markMod = !desecratable || opts.abyssalMark !== true ? undefined
+    : [...pools.essence.prefixes, ...pools.essence.suffixes].map((id) => resolveMod(data, id)).find((m) => isAbyssalMark(m) && !idxOf.has(m.id));
+  const heldMods = [...start.prefixes, ...start.suffixes];
+  const markHeld = markMod !== undefined && heldMods.some((m) => m.modId === markMod.id);
+  const mark = markMod === undefined
+    || heldMods.some((m) => m.modId !== markMod.id && !idxOf.has(m.modId) && isEssenceMod(resolveMod(data, m.modId)))
+    || (markHeld && heldMods.some((m) => m.desecrated === true || resolveMod(data, m.modId).source === 'desecrated')) ? undefined
+    : { id: markMod.id, buy: (markMod.tiers[0]?.ilvl ?? Infinity) <= level && stepAvailable(prices, opts.policy, { currency: 'perfect-essence', add: markMod.id }) };
+  const marked = mark?.buy || markHeld ? mark : undefined;
+
+  const s0 = classifyStart(data, start, list, idxOf, siblings.blocks, false, marked !== undefined);
   /** What finished means for this craft — the one rule the lattice, the replay and a player's method all read. */
   const isGoal = (s: McState): boolean => isAccepting(s, slotMasks, spare, siblings.obstacles, opts.magicCounts === true);
 
@@ -569,12 +584,12 @@ export function resolveProblem(
   const fillers = opts.essenceFillers === false || start.rarity === 'rare' ? undefined : essenceFillers({
     data, prices, policy: opts.policy, level, pool: pools.essence, spare, isGoal,
     targets: list.flatMap((t) => t.mods.map((m) => m.mod)),
-    // A second crafted mod can only come from a target's own Essence or from the remover's Alloy.
-    anywhere: remover === undefined && !list.some((t) => t.twin === true || isEssenceMod(representative(t))),
+    // A second crafted mod can only come from a target's own Essence or from the remover's Alloy, or be the Mark.
+    anywhere: remover === undefined && marked === undefined && !list.some((t) => t.twin === true || isEssenceMod(representative(t))),
   });
 
   return {
-    remover, fillers, catalysts,
+    remover, fillers, catalysts, mark: marked,
     data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
     restartKey, isGoal, desecratable,

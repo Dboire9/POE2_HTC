@@ -16,7 +16,7 @@ import type { BandInfo, LevelRange } from './markovLevels.ts';
 import { levelsOf } from './markovLevels.ts';
 import type { McRarity, McState, ObstacleMasks, StateKey } from './markovState.ts';
 import {
-  FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, decodeState, flaggedTarget, has, popcount, slotsFilled,
+  FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, decodeState, flaggedTarget, has, markSideOf, popcount, slotsFilled,
 } from './markovState.ts';
 
 export interface PolicyNode {
@@ -43,6 +43,8 @@ export interface PolicyNode {
   readonly obstacles?: readonly (readonly string[])[];
   readonly junkPrefixes: number;
   readonly junkSuffixes: number;
+  /** One of them, on this side, is the Mark of the Abyssal Lord. */
+  readonly abyssalMark?: 'prefix' | 'suffix';
   /**
    * On a plan that plays the Omen of Whittling, what it remembers of the levels on the item: the unwanted modifiers of each
    * side by level, and one entry per `present`, `blocked` and `obstacles` (undefined where the level does not matter).
@@ -235,6 +237,8 @@ export interface LocateInfo {
   readonly locked: readonly string[];
   /** How the level bands of a plan with the Omen of Whittling are read off an item (markovLevels.ts). */
   readonly bands?: BandInfo;
+  /** The plan can put the Mark of the Abyssal Lord on: read it as such, not as plain junk. */
+  readonly marks?: true;
 }
 
 /**
@@ -309,9 +313,11 @@ export function distanceToGoal(st: McState, slotMasks: readonly number[], obstac
  */
 export function flagFieldsOf(
   st: McState, positions: readonly (readonly string[])[], obstacles: ObstacleMasks,
-): { desecratedJunk?: 'prefix' | 'suffix'; desecratedTarget?: readonly string[] } {
+): { desecratedJunk?: 'prefix' | 'suffix'; desecratedTarget?: readonly string[]; abyssalMark?: 'prefix' | 'suffix' } {
   if (st.flagged === FLAG_JUNK_PREFIX) return { desecratedJunk: 'prefix' };
   if (st.flagged === FLAG_JUNK_SUFFIX) return { desecratedJunk: 'suffix' };
+  const marked = markSideOf(st);
+  if (marked !== undefined) return { abyssalMark: marked };
   const i = flaggedTarget(st.flagged);
   // A bone that placed an OBSTACLE placed a mod nobody wanted — junk, to the reader, on its side.
   if (i >= 0 && has(obstacles.prefix, i)) return { desecratedJunk: 'prefix' };

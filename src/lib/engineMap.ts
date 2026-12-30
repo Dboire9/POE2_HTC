@@ -442,6 +442,9 @@ function toEngineSlot(data: PatchData, slot: SlotChange): EngineSlot {
 
 const popcountOf = (m: number): number => { let c = 0; for (let x = m; x; x >>= 1) c += x & 1; return c; };
 
+/** The essence that puts the Mark of the Abyssal Lord on. The game's name has no "Perfect", which our data's has. */
+export const ABYSS_ESSENCE = 'Essence of the Abyss';
+
 export function actionLabel(data: PatchData, action: McAction): string {
   if (action.currency === 'exalt') {
     const sideLabel = action.side === 'prefix' ? 'Sinistral' : action.side === 'suffix' ? 'Dextral' : null;
@@ -484,7 +487,8 @@ export function actionLabel(data: PatchData, action: McAction): string {
     // off a full side — its own mod is junk, so the label never says it aims for it.
     if (action.remover) return `${data.mods.get(action.target)?.tiers[0]?.name ?? 'Perfect Essence'} · removes the desecrated mod`;
     const sideLabel = action.side === 'prefix' ? 'Sinistral' : action.side === 'suffix' ? 'Dextral' : null;
-    return sideLabel ? `Perfect Essence (${sideLabel})` : 'Perfect Essence';
+    const essence = action.mark ? ABYSS_ESSENCE : 'Perfect Essence';
+    return sideLabel ? `${essence} (${sideLabel})` : essence;
   }
   // A regular Essence is bought BY NAME, and the name is the tier: an essence mod's tiers are its
   // levels, so `tiers[tierIndex].name` is literally "Greater Essence of Alacrity" — the thing the
@@ -648,6 +652,7 @@ function mapNode(
     ...(nd.levels ? { levels: nd.levels } : {}),
     ...(nd.worst ? { worst: nd.worst } : {}),
     ...(nd.desecratedJunk ? { desecratedJunk: nd.desecratedJunk } : {}),
+    ...(nd.abyssalMark ? { abyssalMark: nd.abyssalMark } : {}),
     ...(nd.desecratedTarget ? { desecratedTarget: label(nd.desecratedTarget) } : {}),
     ...(nd.fractured ? { fractured: { ...nd.fractured, mods: nd.fractured.mods.map(label) } } : {}),
     isStart: nd.isStart,
@@ -684,6 +689,10 @@ const assumedFromOf = (pool: boolean, desecrate: boolean): Exclude<AssumedFrom, 
 /** Whether a plan plays a catalysed Exalt, whose boost is an estimate (`CATALYST_TIMES`). */
 const playsCatalyst = (actions: Iterable<McAction>): boolean =>
   [...actions].some((a) => a.currency === 'exalt' && a.catalyst !== undefined);
+
+/** Whether a plan uses a bone on the Mark of the Abyssal Lord, whose lowest level is an estimate (`MARK_FLOOR_SHARE`). */
+const playsMark = (actions: Iterable<McAction>): boolean =>
+  [...actions].some((a) => a.currency === 'desecrate' && a.marked === true);
 
 /** A planner's reason with every modifier id in it replaced by the modifier's own words. */
 export const inModWords = (data: PatchData, reason: string): string =>
@@ -733,7 +742,7 @@ export function mapMarkov(
     converged: res.converged, bound: res.bound,
     assumedOdds: poolAssumed || desecrateAssumed || catalysed,
     ...(assumedFrom ? { assumedFrom } : {}),
-    ...(catalysed ? { catalysed: true as const } : {}),
+    ...(catalysed ? { catalysed: true as const } : {}), ...(playsMark(moves) ? { marked: true as const } : {}),
     nodes: res.nodes.map((nd) => mapNode(data, nd, askedTierOf(targets), name, after.get(nd.key))),
     edges: res.edges.map((e) => mapEdge(data, e)),
     ...(res.bareCost !== undefined ? { bareCost: res.bareCost } : {}),
@@ -812,7 +821,7 @@ export function mapRoute(
     expectedCost: route.nodes[0]!.expectedCost,
     assumedOdds: assumedFrom !== undefined,
     ...(assumedFrom ? { assumedFrom } : {}),
-    ...(catalysed ? { catalysed: true as const } : {}),
+    ...(catalysed ? { catalysed: true as const } : {}), ...(playsMark(moves) ? { marked: true as const } : {}),
     /**
      * Labelled from the craft's OWN graph rather than from a target list this function was never given.
      *

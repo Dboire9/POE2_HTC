@@ -17,6 +17,8 @@ the tour.
 The short list. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour.
 
+- **Plans can use the Mark of the Abyssal Lord:** an Essence of the Abyss, then a bone that offers higher modifiers. See
+  [the Desecration rows](USER_GUIDE.md#odds-of-one-orb).
 - **Choose your risk.** Under the average cost, pick how often you want to finish (50%, 80% or 90%) to see how much to have ready, or type what you
   have to see how often you finish. See [the spread](USER_GUIDE.md#the-spread).
 - **"Other modifiers are fine".** One tick when you only care about the modifiers you picked. It is often much cheaper, and the page says by how much. See

@@ -23,6 +23,12 @@ describe('orbName — the solver’s labels in the game’s own words', () => {
     expect(orbText(label({ currency: 'chaos', whittling: true, strength: 'perfect' }))).toBe('Perfect Chaos Orb with Omen of Whittling');
   });
 
+  it('names the Essence of the Abyss as the game does, not as a Perfect Essence', () => {
+    const mark = { currency: 'perfect-essence', target: 'Rings/PerfectEssence_EssenceAbyss', mark: true };
+    expect(orbText(label(mark))).toBe('Essence of the Abyss');
+    expect(orbText(label({ ...mark, side: 'prefix' }))).toBe('Essence of the Abyss with Omen of Sinistral Crystallisation');
+  });
+
   it('keeps every part of a Desecration, the bone’s grade in its name', () => {
     expect(orbName(label({ currency: 'desecrate' }))).toEqual({ name: 'Preserved bone', omens: [] });
     expect(orbName(label({ currency: 'desecrate', ancient: true, boss: 'lich', side: 'suffix', echoes: true })))

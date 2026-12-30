@@ -162,7 +162,7 @@ const TrueCostCard: React.FC<{
                 Rare, tick <strong>Must end as a Rare</strong> under Options.
               </Chip>
             )}
-            {odds && <EstimatedOddsNote odds={odds} also={markov.assumedOdds ? alsoAssumedLine(markov.assumedFrom, markov.catalysed) : undefined} />}
+            {odds && <EstimatedOddsNote odds={odds} also={markov.assumedOdds ? alsoAssumedLine(markov.assumedFrom, markov.catalysed, markov.marked) : undefined} />}
             {held && base !== undefined && (
               <Chip text={`another costs ${formatIn(unit, base)}`} tip="About buying another" tone="info">
                 Each time the plan starts over it buys another item like yours, and this figure counts it. The one you
@@ -179,7 +179,7 @@ const TrueCostCard: React.FC<{
             {own > 0 && <OwnPricesChip count={own} />}
             {prices && (
               <PriceBasisNote
-                basis={prices} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom} catalysed={markov.catalysed}
+                basis={prices} exactOdds={!markov.assumedOdds} assumedFrom={markov.assumedFrom} catalysed={markov.catalysed} marked={markov.marked}
                 oddsEstimated={oddsEstimated(odds)} estimatedBeside={odds !== undefined}
               />
             )}

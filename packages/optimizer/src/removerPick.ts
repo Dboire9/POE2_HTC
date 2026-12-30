@@ -1,18 +1,12 @@
 // Which Perfect Essence or Alloy the essence-cycle loop spends as its remover. One choice for both planners
 // (markovProblem.ts and loopUnits.ts): two pickers would let a route name a cheaper one than the true cost plays.
 
-import type { AffixType, ItemState, Mod, PatchData } from '../../engine/src/types.ts';
+import type { AffixType, ItemState, PatchData } from '../../engine/src/types.ts';
+import { isAbyssalMark } from '../../engine/src/bone.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
 import { essenceRivals, isEssenceMod } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, Prices, PricedStep } from './cost.ts';
 import { stepAvailable, stepCost } from './cost.ts';
-
-/**
- * The Mark of the Abyssal Lord (Perfect Essence of the Abyss). A bone always takes the Mark and leaves a
- * desecrated modifier "of a higher tier" in its place (poe2db, 2026-12-21). No published odds say what that does
- * to the three offers, so the bone after it is not the plain bone the loop prices: never a remover.
- */
-const isAbyssalMark = (m: Mod): boolean => m.family === 'EssenceAbyss';
 
 /**
  * The sides a remover may be played on. It lands a crafted mod, and an item holds one at a time: so on none
@@ -33,6 +27,7 @@ export function removerSides(
 /**
  * The cheapest priced and allowed Perfect Essence or Alloy mod among `ids` (one side of a base's essence
  * pool, already without the wanted ones) that the item level allows. A tie keeps the first in pool order.
+ * Never the Mark of the Abyssal Lord: the bone after it is not the plain bone the loop prices (`markOutcomes` plays it).
  * Never one whose mod lands fractured (Essence of the Breach): the next bone could not take it off.
  * Never one that picks its mod at random (Essence of the Infinite): the loop's next bone replaces the mod BY NAME.
  */

@@ -12,7 +12,7 @@ import { limitsOf, prefixesFull, suffixesFull, whiteItem, withAffix } from './it
 import { boneOffers } from './bone.ts';
 import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTarget, EssenceOmen } from './probability.ts';
 import {
-  alchemyProbability, annulProbability, augmentationProbability, chaosProbability, 
+  alchemyProbability, annulProbability, augmentationProbability, chaosProbability,
   essenceForcedProbability, essencePickChance, exaltProbability,
   forgemarkProbability, greaterExaltProbability, isEssenceMod, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
 } from './probability.ts';

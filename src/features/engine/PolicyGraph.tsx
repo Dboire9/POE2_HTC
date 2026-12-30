@@ -2,7 +2,7 @@ import React from 'react';
 import type { EngineMarkovResult, EnginePolicyNode, PolicyMod } from '../../lib/engine';
 import { formatIn, pickUnit, type CostUnit, type Rates } from '../../lib/currency';
 import { START_OVER, changesBetween, mainLine } from '../../lib/policyPath';
-import { levelWords } from '../../lib/stateWords';
+import { ABYSSAL_MARK, levelWords } from '../../lib/stateWords';
 import { usePriceUnit } from '../../lib/priceUnit';
 import { chanceWords } from '../../lib/orbNames';
 import { HeldItem, useMoveText } from './heldItem';
@@ -70,6 +70,7 @@ function stateLabel(nd: EnginePolicyNode): string {
   // The mod a Desecration placed, called out wherever it landed: it blocks desecrating again until it
   // is removed, which is what makes this state different from an otherwise identical one. A flagged
   // JUNK mod is already inside the junk count above — the note says it is marked, not that it is extra.
+  if (nd.abyssalMark) parts.push('Mark of the Abyssal Lord');
   if (nd.desecratedJunk) parts.push('1 unwanted desecrated');
   else if (nd.desecratedTarget) parts.push('desecrated');
   // A Forgemark reveal's: locked junk is not in the junk count above, so it is named here with the rest.
@@ -359,6 +360,7 @@ const StateDetail: React.FC<{
               </>
             );
           })()}
+          {node.abyssalMark && <span className="text-muted-foreground">&nbsp;· 1 is {ABYSSAL_MARK}</span>}
           {node.desecratedJunk && (
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
               <span>&nbsp;· 1 desecrated</span>
@@ -631,6 +633,7 @@ const FullGraph: React.FC<{
               + `${node.blocked.length > 0 ? ` · blocked: ${positionsText(node.blocked)}` : ''}`
               + `${node.obstacles ? ` · in the way: ${positionsText(node.obstacles)}` : ''}`
               + `${node.junkPrefixes + node.junkSuffixes > 0 ? ` · ${node.junkPrefixes + node.junkSuffixes} unwanted` : ''}`
+              + `${node.abyssalMark ? ` · the unwanted ${node.abyssalMark} is ${ABYSSAL_MARK}` : ''}`
               + `${node.desecratedJunk ? ` · an unwanted ${node.desecratedJunk} was placed by a Desecration` : ''}`
               + `${node.desecratedTarget ? ` · ${node.desecratedTarget} was placed by a Desecration` : ''}`
               + ` · cost to finish ${fmtCost(node.expectedCost)}${node.action ? ` · ${moveText(node.action)}` : ''}`;

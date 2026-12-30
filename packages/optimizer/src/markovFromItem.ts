@@ -266,6 +266,11 @@ export interface MarkovOptions {
    * anything cheaper leaves the answer as it was, marked `omenUntried`.
    */
   readonly whittling?: boolean;
+  /**
+   * Play the Mark of the Abyssal Lord: an Essence of the Abyss, then a bone that leaves out low modifiers (`markOutcomes`,
+   * markovActions.ts). OFF unless `true`, which the app passes for gear: its floor is an estimate (bone.ts).
+   */
+  readonly abyssalMark?: boolean;
   /** The clock of that second pass, where it is not `maxMillis`: a solve with bones may be given longer (markovBoneFree.ts). */
   readonly whittlingMillis?: number;
   /**

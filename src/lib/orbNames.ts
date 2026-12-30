@@ -26,6 +26,7 @@ const ORB: Record<string, string> = {
   Chaos: 'Chaos Orb',
   Desecrate: 'Preserved bone',
   'Perfect Essence': 'Perfect Essence',
+  'Essence of the Abyss': 'Essence of the Abyss',
 };
 
 /** The omen that steers a move to one side; Sinistral takes prefixes and Dextral suffixes, on every orb. */
@@ -34,6 +35,7 @@ const SIDE_OMEN: Record<string, string> = {
   Annul: 'Annulment',
   Desecrate: 'Necromancy',
   'Perfect Essence': 'Crystallisation',
+  'Essence of the Abyss': 'Crystallisation',
 };
 
 export function orbName(label: string): OrbName {

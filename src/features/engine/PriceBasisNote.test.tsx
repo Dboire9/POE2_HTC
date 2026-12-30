@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
-import PriceBasisNote from './PriceBasisNote';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import PriceBasisNote, { alsoAssumedLine } from './PriceBasisNote';
 import { indexPrices } from '../../../packages/optimizer/src/cost.ts';
 import { loadPrices } from '../../../packages/optimizer/src/loadPrices.ts';
 import { SHIPPED_PATCH, SHIPPED_PATCH_DIR } from '../../../packages/engine/src/loadPatch.ts';
@@ -184,6 +184,16 @@ describe('PriceBasisNote — which assumption it names', () => {
     expect(both).toMatch(/How much a catalyst helps is published nowhere/);
     // The sentence it follows must not have just called everything else exact.
     expect(both).not.toMatch(/every other probability here is exact/i);
+  });
+
+  it('says a bone on the Mark of the Abyssal Lord rests on five tests, only where the plan uses one', () => {
+    const mark = /leaves out those below 40% of the item’s level, from five tests/;
+    expect(textOf(<PriceBasisNote basis={basis} exactOdds={false} assumedFrom="desecration" marked />)).toMatch(mark);
+    cleanup();
+    expect(textOf(<PriceBasisNote basis={basis} exactOdds={false} assumedFrom="both" marked />)).toMatch(mark);
+    cleanup();
+    expect(textOf(<PriceBasisNote basis={basis} exactOdds={false} assumedFrom="desecration" />)).not.toMatch(mark);
+    expect(alsoAssumedLine('desecration', false, true)).toMatch(mark);
   });
 
   /** The default is deliberate: it is what every caller meant before a second assumption existed, so

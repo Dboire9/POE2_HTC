@@ -257,6 +257,11 @@ describe('a plan that plays an Exalt with catalysts', () => {
     expect(mapMarkov(data, solved(exalt), false, [], uses as unknown as Parameters<typeof mapMarkov>[4]).uses?.[0]?.label).toBe('Flesh Catalyst');
   });
 
+  it('says when a bone is used on the Mark of the Abyssal Lord, whose lowest level is an estimate', () => {
+    expect(mapMarkov(data, solved({ currency: 'desecrate', marked: true }))).toMatchObject({ assumedFrom: 'desecration', marked: true });
+    expect(mapMarkov(data, solved({ currency: 'desecrate' })).marked).toBeUndefined();
+  });
+
   it('is marked on a route from a bought item too', () => {
     const node = {
       key: 's', present: [], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'rare', isStart: true, isGoal: false,

@@ -30,10 +30,11 @@ import { ceilingChoices, whittles } from './markovWhittling.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
 import type { KnownPlan, McSolved } from './markovSolve.ts';
 import { solveLattice } from './markovSolve.ts';
+import { markBoneFloor } from '../../engine/src/bone.ts';
 import type { McState, StateKey } from './markovState.ts';
 import {
   FLAG_NONE, bit, decodeState, encodeState, has, perSideCap, popcount, prefUsed,
-  representative, seenKey, sufUsed,
+  representative, seenKey, sufUsed, flagMarkSide, markSideOf,
 } from './markovState.ts';
 
 type Side = 'prefix' | 'suffix';
@@ -163,7 +164,7 @@ function oddOnes(p: McProblem, l: BuiltLattice): { readonly on: number | Side; r
     const level = levelOn(p, m);
     return m.fractured === true || level === undefined ? [] : [{ on: idxOf.get(m.modId) ?? blocks.get(m.modId) ?? side, level }];
   }));
-  const forced = new Set(l.compiled.flatMap((acts) => acts.flatMap(({ def: { action: a } }) => (a.currency === 'perfect-essence' && a.remover ? [a.target] : []))));
+  const forced = new Set(l.compiled.flatMap((acts) => acts.flatMap(({ def: { action: a } }) => (a.currency === 'perfect-essence' && (a.remover || a.mark) ? [a.target] : []))));
   return [...own, ...[...forced].map((id) => { const mod = resolveMod(data, id); return { on: mod.type, level: mod.tiers[0]?.ilvl ?? 0 }; })];
 }
 
@@ -377,6 +378,13 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
         const mod = resolveMod(data, act.target);
         const mine = levels.bandOf(mod.tiers[0]?.ilvl ?? 0);
         if (act.remover) { const left = levels.offFlagged(x); if (left) to(out, place(nodeOf(levels.onJunk(left, mod.type, mine))), 1); return out; }
+        if (act.mark) {
+          for (const { left, p: q } of named(levels.offAtRandom(x, act.side))) {
+            const open = (['prefix', 'suffix'] as const).filter((sd) => !sideFull(left.x, sd));
+            for (const sd of open) to(out, place(nodeOf({ ...levels.onJunk(left.x, sd, mine), flagged: flagMarkSide(sd) })), q / open.length);
+          }
+          return out;
+        }
         const full = sideFull(x, mod.type);
         const offs = named(levels.offAtRandom(x, full ? mod.type : act.side));
         const mids = offs.map(({ left, p: q }) => ({ left: left.x, q, s: left.s }));
@@ -405,7 +413,8 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     if (act.currency !== 'desecrate') return undefined;
     const full = act.side ? sideFull(x, act.side) : sideFull(x, 'prefix') && sideFull(x, 'suffix');
     let onto = x;
-    if (full) {
+    if (act.marked) onto = levels.offMark(x, levels.bandOf(p.data.mods.get(p.mark!.id)?.tiers[0]?.ilvl ?? 0));
+    else if (full) {
       const offs = levels.offAtRandom(x, act.side);
       if (offs.length !== 1) return undefined; // which one goes is not certain here: the first pass's outcomes stand
       onto = offs[0]!.left;
@@ -416,7 +425,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
       const s = decodeState(allStates[t]!);
       const [filled, blocked] = [s.present & ~from.present, s.blocked & ~from.blocked];
       const bands = (filled | blocked) === 0 ? [undefined]
-        : levels.boneBands(31 - Math.clz32(filled | blocked), filled !== 0 ? 'present' : 'blocked', act.ancient ? ANCIENT_BONE_FLOOR : 0, act.boss !== undefined);
+        : levels.boneBands(31 - Math.clz32(filled | blocked), filled !== 0 ? 'present' : 'blocked', act.marked ? markBoneFloor(p.level) : act.ancient ? ANCIENT_BONE_FLOOR : 0, act.boss !== undefined);
       return [...new Set(bands.map((k) => place(nodeOf(placed(from, s, levels.carvedBand, k)))))];
     });
   };
@@ -499,7 +508,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
       forEachOutcome(a, plain, (t, r) => { to(kept, t, r); });
       return build(a.def, kept, i);
     });
-    if (x.rarity === 'rare') {
+    if (x.rarity === 'rare' && markSideOf(x) === undefined) {
       const lowest = levels.offLowest(x).map(named);
       omened.forEach((o, k) => {
         if (!omens[k] || lowest[0]!.length === 0) return;

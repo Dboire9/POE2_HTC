@@ -19,7 +19,7 @@ import { stepIsPriced } from './cost.ts';
 import type { McAction } from './markovActionTypes.ts';
 import { actionCostOf, allowsAction, pricedStepOf } from './markovActionTypes.ts';
 import type { FlagCode, McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
-import { FLAG_NONE, bit, flagJunkSide, flaggedTarget, has, representative } from './markovState.ts';
+import { FLAG_NONE, bit, flagJunkSide, flaggedTarget, has, markSideOf, representative } from './markovState.ts';
 
 /** One mod's level as a distribution: distinct levels ascending, and the chance of each (summing to 1). */
 export interface LevelDist {
@@ -160,6 +160,7 @@ export function ceilingChoices(
   s: McState, list: readonly McTarget[], encode: StateEncoder,
 ): { choice: WhittlingChoice; mid: StateKey }[] {
   const out: { choice: WhittlingChoice; mid: StateKey }[] = [];
+  if (markSideOf(s) !== undefined) return out; // its next move is the bone (markovActions.ts)
   const flaggedIdx = flaggedTarget(s.flagged);
   const after = (i: number): FlagCode => (flaggedIdx === i ? FLAG_NONE : s.flagged);
   for (const side of ['prefix', 'suffix'] as const) {

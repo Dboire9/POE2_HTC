@@ -25,6 +25,8 @@ There are two other grades:
 - **Gnawed** bones only work on items up to item level 64, so they never give a desecrated modifier.
 - **Ancient** bones skip the tiers below level 40. A modifier with no tier that high can still be offered, at its best tier. An [Ancient Jawbone](https://poe2db.tw/us/Ancient_Jawbone) costs {{bones.jawbone_ancient}}.
 
+**Want high tiers? Use an [Essence of the Abyss](https://poe2db.tw/us/Essence_of_the_Abyss) first.** It replaces a random modifier with the Mark of the Abyssal Lord, and the next bone replaces the Mark with higher modifiers. In five reveals on sceptres of item level 78 to 80, nothing under level 32 was offered. We take it as 40% of the item level.
+
 ## Which omen?
 
 | Omen | What it does | Price today |

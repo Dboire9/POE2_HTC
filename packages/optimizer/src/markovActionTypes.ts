@@ -38,6 +38,8 @@ export type McAction =
   | {
     readonly currency: 'desecrate'; readonly boss?: DesecrationBossOmen; readonly side?: 'prefix' | 'suffix';
     readonly ancient?: true; readonly echoes?: true;
+    /** Used on the Mark of the Abyssal Lord: it takes the Mark off and leaves out low modifiers (`markBoneFloor`). */
+    readonly marked?: true;
   }
   // A Perfect Essence forces one specific mod on while removing one at random. `side` is a
   // Sinistral/Dextral Crystallisation omen constraining WHICH mod the essence eats.
@@ -46,6 +48,8 @@ export type McAction =
   | {
     readonly currency: 'perfect-essence'; readonly target: string; readonly side?: 'prefix' | 'suffix';
     readonly remover?: true;
+    /** Essence of the Abyss, played for its Mark: the next bone replaces it (`markOutcomes`). `target` is the Mark. */
+    readonly mark?: true;
   }
   // A REGULAR Essence: forces one specific mod on and converts the item Magic → Rare, removing nothing.
   // `tierIndex` picks the essence LEVEL — an essence mod's tiers ARE its levels (Lesser / Essence /

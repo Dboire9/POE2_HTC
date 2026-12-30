@@ -209,7 +209,7 @@ export function junkOf(st: McState, obstacles: ObstacleMasks): { prefix: number;
 
 /** Where the Desecration's mark sits — `flagFieldsOf`'s reading, so a marked sibling counts as junk as it reads. */
 export function boneOf(st: McState, obstacles: ObstacleMasks): 'none' | 'junk' | 'wanted' {
-  if (st.flagged === 0) return 'none';
+  if (!hasDesecrated(st)) return 'none';
   return flagFieldsOf(st, [], obstacles).desecratedJunk !== undefined ? 'junk' : 'wanted';
 }
 
@@ -244,7 +244,7 @@ export function ruleFor(method: Method, st: McState, f: MethodFrame): { rule: Ru
 /** One spelling per move, whatever order its fields were written in. */
 export function actionId(a: McAction): string {
   const x = a as Partial<Record<string, unknown>>;
-  return ['currency', 'strength', 'side', 'light', 'whittling', 'boss', 'ancient', 'echoes', 'target', 'tierIndex']
+  return ['currency', 'strength', 'side', 'light', 'whittling', 'boss', 'ancient', 'marked', 'echoes', 'target', 'tierIndex']
     .map((k) => (x[k] === undefined ? '' : JSON.stringify(x[k]))).join('|');
 }
 
@@ -708,7 +708,7 @@ function replayMethod(
     ...(mo.fillOnFinish ? { finishCost: (item: ItemState) =>
       ((p.baseLimits.prefixes - item.prefixes.length) + (p.baseLimits.suffixes - item.suffixes.length)) * p.exaltPrice! } : {}),
     costOf: (a) => actionCostOf(p.prices, a),
-    ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}),
+    ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}), ...(p.mark ? { marks: true } : {}),
     ...(echoes !== undefined ? { reroll: { cost: echoes, above: (key: StateKey, side: 'prefix' | 'suffix') => reroll.get(key)?.[side] } } : {}),
   }, opts);
 }
@@ -764,6 +764,7 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
       const slot = slotOfMod(a.target);
       return slot < 0 ? undefined : { currency: 'perfect-essence', slot, ...(a.side ? { side: a.side } : {}) };
     }
+    case 'desecrate': return a.marked ? undefined : a; // nor the essence before it: its modifier is no slot's
     default: return a;
   }
 }

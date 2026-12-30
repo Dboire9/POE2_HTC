@@ -1803,9 +1803,8 @@ each to measure before building:
 - **The Mark of the Abyssal Lord.** A bone always replaces it with a desecrated modifier "of a higher tier" (poe2db);
   the average cost plays it since 2026-12-30, from a held item that carries it too (item 52). The reforging odds and the step routes
   still treat it as any modifier.
-- **Marking before a Fracturing Orb** (a player's video, 2026-12-24): an item can be marked, fractured, then revealed, and so
-  end with three fractured modifiers, one of them wanted. Marking and revealing is one move here, so no plan does
-  it. An item already in that shape is planned right.
+- **Marking before a Fracturing Orb** — DONE in the true cost 2026-12-30 (`markedOrb`; engineering-notes "The Fracturing Orb"). Still open: whether an orb that lands on a mark
+  leaves it to reveal as usual, which no source says.
 - **What a sword video shows (2026-12-26, `pioLXgyrdxw` on YouTube; three screenshots from the maintainer).** poe2db: "Bloodmarks behave identically to Forgemarks", one an item.
   - **A Bloodmark goes on a MAGIC item:** a blue sword holds one prefix and "Bloodmarked by Komaki". It is then reforged and is still Magic, with the Bloodforged suffix
     drawn as a fractured modifier is. So a Forgemark takes a Magic item too (the maintainer, 2026-12-26). The odds allow it; the true cost does not play it, since it never paid (validation.md).
@@ -2002,7 +2001,6 @@ The true cost plays it (`markovFracture.ts`; engineering-notes "The Fracturing O
 - **The fixed step lists** (`optimize.ts`, `fromItem.ts`): a list that counts on locking a named modifier has a one-in-four step in it.
 - **Check my method** names no Fracturing Orb.
 - **Odds of one orb** has no row for it. The answer is 1 in the number of modifiers it can lock.
-- **Marking before fracturing** (TODO 37).
 
 ## 45. Fluxes — OPEN, found missing 2026-12-25
 

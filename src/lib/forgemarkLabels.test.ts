@@ -28,6 +28,9 @@ describe('Forgemark labels', () => {
     expect(actionLabel(data, { ...des, markJp: 0, markJs: 2, markBlocked: 0 }))
       .toBe('Crimson Iron · mark the desecrated mod + any unwanted suffix, reveal');
     expect(actionLabel(data, { ...des, markJp: 0, markJs: 0, markBlocked: 0b10 })).toBe('Crimson Iron · mark the desecrated mod, reveal');
+    // With a Fracturing Orb between the marks and the reveal, in the order they are played.
+    expect(actionLabel(data, { currency: 'forgemark', strength: 'greater', markJp: 1, markJs: 1, markBlocked: 0, material: 'hide', fracture: true }))
+      .toBe('Incurable Hide · mark any unwanted prefix + any unwanted suffix, use a Fracturing Orb, reveal');
     // An orb row marks nothing.
     expect(actionLabel(data, { currency: 'forgemark', strength: 'perfect', markJp: 0, markJs: 0, markBlocked: 0, material: 'gold' }))
       .toBe('Eternal Gold');

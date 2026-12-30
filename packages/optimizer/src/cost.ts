@@ -83,7 +83,12 @@ export interface PricedStep {
    * (`orbCount`). Only its length is read — the MDP, which names no mods, passes `{ length: k }`.
    */
   readonly marks?: { readonly length: number };
+  /** A Fracturing Orb used on the item while it is marked (markovForgemark.ts): one more orb, priced and excluded as its own. */
+  readonly fracture?: true;
 }
+
+/** The key a Fracturing Orb is priced and excluded under: its currency name, which `currencyKey` falls through to. */
+export const FRACTURE_KEY = 'fracture';
 
 /** How many of its orb a step spends: one per mark on a Forgemark, one otherwise. */
 function orbCount(step: PricedStep): number {
@@ -384,6 +389,7 @@ export function allowsStep(policy: CurrencyPolicy | undefined, step: PricedStep)
   // until 2026-11-13 only the per-essence key was read, and excluding a level excluded nothing.
   if (key.startsWith('essence:') && policy.excluded.has(legacyEssenceKey(step))) return false;
   if (step.catalyst !== undefined && policy.excluded.has(catalystKey(step.catalyst))) return false;
+  if (step.fracture && policy.excluded.has(FRACTURE_KEY)) return false;
   return !stepOmenIds(step).some((id) => policy.excluded.has(id));
 }
 
@@ -401,6 +407,7 @@ export function stepIsPriced(prices: Prices, step: PricedStep): boolean {
   const key = currencyKey(step);
   const orb = prices.currency[key] !== undefined
     || (key.startsWith('essence:') && prices.currency[legacyEssenceKey(step)] !== undefined);
+  if (step.fracture && prices.currency[FRACTURE_KEY] === undefined) return false;
   return orb && (step.catalyst === undefined || prices.currency[catalystKey(step.catalyst)] !== undefined) && stepOmenIds(step).every((id) => prices.omens[id] !== undefined);
 }
 
@@ -486,7 +493,7 @@ export function stepCost(prices: Prices, step: PricedStep): number {
   // Up front only: the Echoes omen is paid on a reroll, if one happens — see ECHOES_OMEN.
   const omens = stepOmenIds(step).reduce((sum, id) => (id === ECHOES_OMEN ? sum : sum + (prices.omens[id] ?? 0)), 0);
   const catalysts = step.catalyst === undefined ? 0 : (prices.currency[catalystKey(step.catalyst)] ?? 0) * CATALYSTS_TO_FULL;
-  return base + omens + catalysts;
+  return base + omens + catalysts + (step.fracture ? prices.currency[FRACTURE_KEY] ?? 0 : 0);
 }
 
 /** One thing a step spends, by its sheet key, and what the sheet charges for it. */
@@ -511,6 +518,7 @@ export function stepPriceParts(prices: Prices, step: PricedStep): PricePart[] {
   const key = currencyKey(step);
   // One part per orb SPENT, so a two-mark Forgemark counts two Forgemarks wherever parts are counted.
   const parts: PricePart[] = Array.from({ length: orbCount(step) }, () => ({ key, kind: 'orb' as const, price: orbPrice(prices, step, key) }));
+  if (step.fracture) parts.push({ key: FRACTURE_KEY, kind: 'orb', price: prices.currency[FRACTURE_KEY] ?? 0 });
   for (const id of stepOmenIds(step)) if (id !== ECHOES_OMEN) parts.push({ key: id, kind: 'omen', price: prices.omens[id] ?? 0 });
   if (step.catalyst !== undefined) {
     const catalyst = catalystKey(step.catalyst);

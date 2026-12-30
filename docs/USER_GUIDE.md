@@ -1054,6 +1054,10 @@ It pays on expensive crafts with one very rare modifier: get that one, fill the 
 Chaos Orb or Annulment can take it. **Average cost** plays it where that is cheaper. The [fixed step lists](#fixed-step-lists),
 **Check my method** and **Odds of one orb** leave it out for now.
 
+**With Forgemarks.** An item with a fractured modifier takes no Forgemark, so the order matters: mark first, use the orb, then reveal. The orb can still lock the
+modifier you want, and the marked ones come back as new fractured modifiers. **Average cost** plays it as one move, with one or two marks, where it is cheaper.
+The orb can also land on a mark, which then reveals as usual. That last part is our reading: no source spells it out.
+
 If you locked a modifier yourself, tick **Already fractured on my base** and the plan starts from there.
 
 ### Catalysts
@@ -1099,7 +1103,7 @@ reading, not yet confirmed in game:
 **How the planners use it.**
 - **Average cost.** A Forgemark is offered where it is cheaper. Marking and revealing count as one
   move, so the app never crafts between them. It marks Rares only: on a Magic item it never paid on the 62 crafts we tried, except by up to 4% below item level 65. It marks one modifier at a time, or two on one side to set up
-  [the essence cycle](#the-essence-cycle).
+  [the essence cycle](#the-essence-cycle), or one or two before a [Fracturing Orb](#fracturing-orb).
 - **A bad reveal.** A reveal can fracture a modifier you want *below* the tier you asked for, and nothing can
   remove it. From a white base the plan simply starts over. On an item you hold, the app never offers a
   reveal that risks it, unless you said what another like it costs.

@@ -25,6 +25,13 @@
 // mark, so the item can take a bone again. Which junk mod is marked then matters, so it is a move of its own
 // (`markFlagged`) beside marking an ordinary one.
 //
+// A FRACTURING ORB BETWEEN THE MARKS AND THE REVEAL (2026-12-30; two players' videos). An item with a fractured modifier
+// takes no Forgemark, so an orb used first ends the reforging; used on a MARKED item it does not. The orb picks among every modifier
+// a bone did not place, the marked ones included (a mark "behaves like a normal modifier before it is reforged", the maintainer,
+// 2026-12-28), and the reveal then fractures the marked ones as ever: up to three locked at once, one of them wanted. One move,
+// `fracture` on the action (`markedOrb`), and like the reveal alone it crafts nothing in between.
+// Two marks at most (`MARKED_ORB_MAX_MARKS`): a third moved no cost.
+//
 // THE BRICK RULE (the maintainer's, 2026-12-19). A reveal that lands a target BELOW its tier fractures it
 // there for good — no route finishes the craft. Where the craft can be begun again (from white, or a
 // rebuyable item) that outcome is a `BRICK` state whose one move is to start over; where it cannot (a held
@@ -36,6 +43,7 @@ import type { CurrencyPolicy, Prices } from './cost.ts';
 import { stepIsPriced } from './cost.ts';
 import type { ActionDef, ActionSpaceParams, ExaltStrength, McAction } from './markovActions.ts';
 import { actionCostOf, allowsAction, createActionSpace, pricedStepOf } from './markovActions.ts';
+import { FRACTURE_MIN_MODS } from './markovFracture.ts';
 import type { Dist, ForgeTag, McState, McTarget, SideIndex, StateKey } from './markovState.ts';
 import {
   BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState, encodeState, flaggedTarget, forgedKey,
@@ -44,6 +52,9 @@ import {
 
 /** At most this many marks per move: a pruning, not a rule (the game takes any number). See `loopSides`. */
 export const FORGEMARK_MAX_MARKS = 1;
+
+/** …and at most this many where a Fracturing Orb follows them, on any side: three cost the same on seven crafts (2026-12-30). */
+export const MARKED_ORB_MAX_MARKS = 2;
 
 /**
  * The sides where ONE move may mark two junk mods: where the essence-cycle loop can follow (markovActions.ts
@@ -83,6 +94,8 @@ export interface ForgemarkParams extends ActionSpaceParams {
   readonly grades: readonly ExaltStrength[];
   /** Sides where a move may mark two junk mods (`loopSides`). */
   readonly twoMarks: { readonly prefix: boolean; readonly suffix: boolean };
+  /** A Fracturing Orb may be used on the marked item where the whole move costs less than this (`lockCeiling`). Absent ⇒ never. */
+  readonly orbBelow?: number;
 }
 
 /** One forged class: its action space and what finishing in it takes. */
@@ -96,7 +109,7 @@ export function createForgemark(params: ForgemarkParams): {
   forgemarkActions: (s: McState) => ActionDef[];
   classOf: (tag: ForgeTag) => ForgedClass;
 } {
-  const { list, side, limits, twoMarks, grades, material, prices, policy, restart, ...rest } = params;
+  const { list, side, limits, twoMarks, grades, material, prices, policy, restart, orbBelow, ...rest } = params;
   const n = list.length;
   // The reveal's draw is an Exalt's add, both sides, at the grade's floor — named raw, so the result can
   // be read back position by position. The canonicalising encoder may swap interchangeable positions,
@@ -159,7 +172,7 @@ export function createForgemark(params: ForgemarkParams): {
     if (s.rarity !== 'rare' || s.forge !== undefined || grades.length === 0) return [];
     // Fractured already, by the essence that placed it (`Mod.fractures`): the item takes no Forgemark.
     if (list.some((t, i) => t.fractured && has(s.present, i))) return [];
-    const acts = marking(s, false);
+    const acts = [...marking(s, false), ...(orbBelow === undefined ? [] : markedOrb(s, orbBelow))];
     const i = flaggedTarget(s.flagged);
     // What the bone placed: junk, or a wanted mod below its tier. A wanted one at its tier is never marked.
     if (s.flagged === FLAG_JUNK_PREFIX || s.flagged === FLAG_JUNK_SUFFIX || (i >= 0 && has(s.blocked, i))) {
@@ -199,6 +212,66 @@ export function createForgemark(params: ForgemarkParams): {
               addTo(r.dist, BRICK_KEY, r.brick);
             }
             acts.push({ action, cost: actionCostOf(prices, action), dist: r.dist });
+          }
+        }
+      }
+    }
+    return acts;
+  };
+
+  /**
+   * Mark, use a Fracturing Orb, reveal. The orb locks one of the modifiers no bone placed, evenly, and needs four of them. On a
+   * wanted one it is kept for good; on a marked one nothing changes, since that one is revealed locked anyway; on unwanted junk
+   * it stays; on what blocks a wanted one the attempt is over. The reveal's draw is the same in every case: a lock moves no slot
+   * and no family.
+   */
+  const markedOrb = (s: McState, below: number): ActionDef[] => {
+    const flaggedIdx = flaggedTarget(s.flagged);
+    const lockable = (mask: number): number[] => list.flatMap((t, i) =>
+      (has(mask, i) && i !== flaggedIdx && representative(t).source !== 'desecrated' ? [i] : []));
+    const present = lockable(s.present);
+    const blocked = lockable(s.blocked);
+    const jp = s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0);
+    const js = s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0);
+    const open = present.length + blocked.length + jp + js;
+    // With nothing wanted to lock, the orb only adds a price to what the marks do alone.
+    if (open < FRACTURE_MIN_MODS || present.length === 0) return [];
+    const mayMark = markableBlocked(s);
+    const acts: ActionDef[] = [];
+    for (let m = 0; m < 1 << mayMark.length; m++) {
+      const marks = mayMark.reduce((mask, i, j) => (m & (1 << j) ? mask | bit(i) : mask), 0);
+      const inTheWay = blocked.length - popcount(marks);
+      if (inTheWay > 0 && !restart) continue;
+      for (let a = 0; a <= jp; a++) {
+        for (let b = 0; b <= js; b++) {
+          const k = a + b + popcount(marks);
+          if (k < 1 || k > MARKED_ORB_MAX_MARKS) continue;
+          for (const strength of grades) {
+            const action: ForgemarkAction = {
+              currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks, material, fracture: true,
+            };
+            if (!allowsAction(policy, action) || !stepIsPriced(prices, pricedStepOf(action))) continue;
+            const cost = actionCostOf(prices, action);
+            if (cost >= below) continue;
+            const r = reveal(s, a, b, marks, FORGEMARK_FLOOR[strength]);
+            if (!r || (r.brick > 0 && !restart)) continue;
+            const dist: Dist = new Map();
+            const locking = (p: number, fp: number, onP: number, onS: number): void => {
+              if (p <= 0) return;
+              for (const [key, q] of r.dist) {
+                const t = decodeState(key);
+                const tag = t.forge!;
+                addTo(dist, forgedKey(encodeState(t.present, t.blocked, t.jp - onP, t.js - onS, t.flagged, 'rare'),
+                  { fp: tag.fp | fp, fjp: tag.fjp + onP, fjs: tag.fjs + onS }), p * q);
+              }
+              if (r.brick > 0) addTo(dist, BRICK_KEY, p * r.brick);
+            };
+            for (const i of present) locking(1 / open, bit(i), 0, 0);
+            locking((jp - a) / open, 0, 1, 0);
+            locking((js - b) / open, 0, 0, 1);
+            locking(k / open, 0, 0, 0);
+            if (inTheWay > 0) addTo(dist, BRICK_KEY, inTheWay / open);
+            acts.push({ action, cost, dist });
           }
         }
       }

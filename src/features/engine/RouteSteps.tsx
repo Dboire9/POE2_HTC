@@ -54,6 +54,7 @@ export function describeStep(c: StepChanges): string {
     if (words) parts.push(words);
   }
   if (c.mark) parts.push(c.mark === 'on' ? `puts ${ABYSSAL_MARK} on` : 'replaces the Mark');
+  if (c.locked) parts.push(`aims to fracture ${c.locked.map(modWords).join(', ')}`);
   if (c.lost.length > 0) parts.push(`loses ${c.lost.map(modWords).join(', ')}`);
   if (c.gained.length > 0) parts.push(`aims for ${c.gained.map(modWords).join(', ')}`);
   if (c.blocked.length > 0) parts.push(`blocks ${c.blocked.map(modWords).join(', ')}`);
@@ -121,7 +122,7 @@ export const NextMove: React.FC<{ result: EngineMarkovResult; priceUnit?: CostUn
   if (!step) return children ? <>{children}</> : null;
   const { name, omens, note } = orbName(step.action);
   const white = step.node.rarity === 'normal' && step.node.present.length === 0;
-  const aims = step.changes.gained.length > 0
+  const aims = step.changes.gained.length > 0 && !step.changes.locked
     ? `aims for ${step.changes.gained.map(modWords).join(', ')}` : stepWords(step);
   return (
     <div role="group" aria-label="Next move" className={cn('space-y-1 rounded-md border p-3', TONE_PANEL.gold)}>

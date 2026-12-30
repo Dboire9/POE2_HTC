@@ -13,7 +13,7 @@
 // family) ends the attempt. Where the craft can be begun again that outcome is the `BRICK` state; on a held item an
 // orb with any chance of it is not offered.
 
-import type { Prices } from './cost.ts';
+import { FRACTURE_KEY, type Prices } from './cost.ts';
 import type { ActionDef, McAction } from './markovActionTypes.ts';
 import { actionCostOf } from './markovActionTypes.ts';
 import type { Dist, ForgeTag, McState, McTarget } from './markovState.ts';
@@ -24,8 +24,7 @@ import {
 /** The orb refuses an item with fewer modifiers it could lock. */
 export const FRACTURE_MIN_MODS = 4;
 
-/** The key the orb is priced and excluded under — its currency name, which `currencyKey` falls through to. */
-export const FRACTURE_KEY = 'fracture';
+export { FRACTURE_KEY };
 
 const ORB: McAction = { currency: 'fracture' };
 

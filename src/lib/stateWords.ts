@@ -123,6 +123,23 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
     const what = f.mods.length > 0 ? f.mods.map(modWords).join(' and ') : `${f.junkPrefixes > 0 ? 'a prefix' : 'a suffix'} you did not ask for`;
     return cap(`${what} is fractured: nothing can remove it`);
   }
+  // An orb on a marked item, then the reveal: one modifier it had is locked beside the revealed ones, or a mark took the orb. Which
+  // unwanted one was there before is not known, so the two are said together.
+  if (edge.action.includes(FRACTURING_ORB) && next.fractured) {
+    const f = next.fractured;
+    if (f.brick) return 'A modifier in the way of a wanted one is fractured — start over';
+    const had = f.mods.filter((m) => node.present.some((p) => p.text === m)).map(modWords);
+    const landed = f.mods.filter((m) => !node.present.some((p) => p.text === m)).map(modWords);
+    const parts = [
+      ...(had.length > 0 ? [`${had.join(' and ')} ${verb(had.length, 'is', 'are')} fractured: nothing can remove it`] : []),
+      ...(landed.length > 0 ? [`${landed.join(' and ')} ${verb(landed.length, 'lands', 'land')} fractured`] : []),
+      ...(['prefix', 'suffix'] as const).flatMap((side) => {
+        const d = side === 'prefix' ? f.junkPrefixes : f.junkSuffixes;
+        return d > 0 ? [`${some(d, side)} you did not ask for ${verb(d, 'is', 'are')} fractured`] : [];
+      }),
+    ];
+    return cap(`${parts.join(' · ')}${next.isGoal ? ' — finished' : ''}`);
+  }
   // A Forgemark reveal: what it fractured is the whole story — the marked mods are what it replaced.
   if (next.fractured && !node.fractured) {
     const f = next.fractured;

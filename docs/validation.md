@@ -6846,3 +6846,27 @@ The Amulet stays slow because a Greater Forgemark of Gold (721 ex) costs less th
 
 **Old against new, 268 random crafts** (seeds 778 at their own item levels, 779 all at item level 60, where the cheap Forgemark works), each solved by both, side by side: no cost and no `bound` differs.
 Together 50.2 s to 41.0 and 40.7 to 36.4; the slowest loss is 0.2 s.
+
+## A Fracturing Orb on a marked item (2026-12-30)
+
+`markedOrb` (`markovForgemark.ts`), on and off, by the solve the site runs, on 27 random crafts of 3 to 5 modifiers at tier 1 or 2. Shipped prices: the orb 1,445 ex, a Greater Forgemark 138 ex on
+armour and 721 on jewellery, a Perfect one about 2,500. Every answer exact. **Ten crafts cost 7 to 26% less, one 4.6%, eight play it for under 2%, eight never play it, and none costs more.**
+The ten:
+
+| Craft | Without | With | | Time |
+|---|---|---|---|---|
+| Boots, 4 modifiers T1, base 30 | 26,479 | 19,681 | −26% | 1.2 → 2.6 s |
+| Ring, 3 T1, base 300 | 58,515 | 44,027 | −25% | 0.5 → 0.8 |
+| Gloves, 3 T1, base 30 | 18,134 | 14,201 | −22% | 0.5 → 0.8 |
+| Body Armour, 3 T2, base 30 | 15,154 | 12,817 | −15% | 0.3 → 0.6 |
+| Wand, 5 T1, base 1 | 235,059 | 199,384 | −15% | 2.5 → 5.7 |
+| Amulet, 5 T2, base 1 | 190,385 | 167,531 | −12% | 3.2 → 7.0 |
+| Boots, 3 T1, base 30 | 18,638 | 16,598 | −11% | 0.4 → 0.7 |
+| Belt, 5 T2, base 30 | 26,727 | 24,164 | −10% | 2.4 → 5.8 |
+| Wand, 5 T1, base 30 | 268,061 | 247,912 | −8% | 2.7 → 5.8 |
+| Belt, 4 T2, base 300 | 16,311 | 15,165 | −7% | 1.1 → 2.4 |
+
+The cheapest craft seen to play it costs 7,007 ex (Gloves with a free place on each side): below that the orb costs too much. The time about doubles where the orb and the marks could pay, and does not move elsewhere.
+
+**Against the replay** (real items, 3,000 crafts a seed, four seeds): Belt 4 T2 +0.8, +1.3, +2.4, −0.6%, and without the move −0.8, +0.8, +4.5, +1.0%; Boots 4 T1 −1.5, +0.5, +0.8, +0.9%, and without
+−1.8, +1.6, −0.4, +0.4%. Four more crafts at 400 a seed: both signs. By value iteration a small craft costs the same to four decimals.

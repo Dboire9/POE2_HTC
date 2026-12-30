@@ -518,7 +518,7 @@ export function actionLabel(data: PatchData, action: McAction): string {
       jp > 0 ? unwanted(jp, 'prefix') : '', js > 0 ? unwanted(js, 'suffix') : '',
       others === 1 ? 'the blocking mod' : others > 1 ? `${others} blocking mods` : '',
     ].filter((x) => x !== '');
-    return marks.length > 0 ? `${name} · mark ${marks.join(' + ')}, reveal` : name;
+    return marks.length > 0 ? `${name} · mark ${marks.join(' + ')}, ${action.fracture ? `use a ${FRACTURING_ORB}, ` : ''}reveal` : name;
   }
   if (action.currency === 'fracture') return FRACTURING_ORB;
   // Named in full as the step planners name it: "+ Whittling" alone would not say which orb it modifies.

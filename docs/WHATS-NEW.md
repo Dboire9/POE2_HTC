@@ -17,6 +17,8 @@ the tour.
 The short list. The [changelog](CHANGELOG.md) has every change; the rest of this page is the
 1.0 tour.
 
+- **Plans can use a Fracturing Orb on a Forgemarked item,** then reveal the marks. On expensive crafts it can save a quarter of the cost. See
+  [the Fracturing Orb](USER_GUIDE.md#fracturing-orb).
 - **Plans can use the Mark of the Abyssal Lord:** an Essence of the Abyss, then a bone that offers higher modifiers. See
   [the Desecration rows](USER_GUIDE.md#odds-of-one-orb).
 - **Choose your risk.** Under the average cost, pick how often you want to finish (50%, 80% or 90%) to see how much to have ready, or type what you

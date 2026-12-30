@@ -4,6 +4,7 @@ import { describeItem, levelWords, outcomeWords } from './stateWords';
 import type { PatchData } from '../../packages/engine/src/types.ts';
 import { actionLabel } from './engineMap';
 import { orbName } from './orbNames';
+import { changesBetween } from './policyPath';
 
 const mod = (text: string, type: 'prefix' | 'suffix' = 'prefix'): PolicyMod => ({ text, type });
 const node = (over: Partial<EnginePolicyNode> = {}): EnginePolicyNode => ({
@@ -116,6 +117,34 @@ describe('a Fracturing Orb, in words', () => {
       .toBe('A suffix you did not ask for is fractured: nothing can remove it');
     expect(after({ mods: [], junkPrefixes: 0, junkSuffixes: 0, brick: true }))
       .toBe('A modifier in the way of a wanted one is fractured — start over');
+  });
+});
+
+describe('a Fracturing Orb on a marked item, in words', () => {
+  const action = actionLabel({ mods: new Map() } as unknown as PatchData,
+    { currency: 'forgemark', strength: 'base', material: 'iron', markJp: 1, markJs: 1, markBlocked: 0, fracture: true });
+  const here = node({ present: [mod('Spell Damage')], junkPrefixes: 1, junkSuffixes: 2 });
+  const after = (fractured: NonNullable<EnginePolicyNode['fractured']>, over: Partial<EnginePolicyNode> = {}) =>
+    node({ key: 'n', present: [mod('Spell Damage')], junkPrefixes: 0, junkSuffixes: 1, fractured, ...over });
+  const says = (n: EnginePolicyNode) => outcomeWords(here, n, { ...edge('n'), action });
+
+  it('says what the orb locked apart from what the reveal landed', () => {
+    expect(says(after({ mods: ['Spell Damage'], junkPrefixes: 1, junkSuffixes: 1 }))).toBe('Spell Damage is fractured: nothing can remove it · '
+      + 'a prefix you did not ask for is fractured · a suffix you did not ask for is fractured');
+    expect(says(after({ mods: ['Spell Damage', 'Mana'], junkPrefixes: 0, junkSuffixes: 1 }, { present: [mod('Spell Damage'), mod('Mana')] })))
+      .toBe('Spell Damage is fractured: nothing can remove it · Mana lands fractured · a suffix you did not ask for is fractured');
+    // The orb took an unwanted one: which of the two it was, nobody can tell, so none "lands".
+    expect(says(after({ mods: [], junkPrefixes: 1, junkSuffixes: 2 }, { junkSuffixes: 0 })))
+      .toBe('A prefix you did not ask for is fractured · two suffixes you did not ask for are fractured');
+    expect(says(after({ mods: [], junkPrefixes: 0, junkSuffixes: 0, brick: true }))).toBe('A modifier in the way of a wanted one is fractured — start over');
+  });
+
+  it('counts a fractured unwanted modifier as still on the item, and names what the step is for', () => {
+    expect(changesBetween(here, after({ mods: ['Spell Damage'], junkPrefixes: 1, junkSuffixes: 1 })))
+      .toMatchObject({ gained: [], lost: [], locked: ['Spell Damage'], junk: { prefixes: 0, suffixes: 0 } });
+    // Fractured already: no later step is said to do it.
+    const on = after({ mods: ['Spell Damage'], junkPrefixes: 1, junkSuffixes: 1 });
+    expect(changesBetween(on, { ...on, key: 'm', junkSuffixes: 0 })).toEqual({ gained: [], lost: [], blocked: [], junk: { prefixes: 0, suffixes: -1 } });
   });
 });
 

@@ -224,7 +224,11 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
       if (!on) return undefined;
       marked.push(on);
     }
-    let it: ItemState = { ...item, prefixes: item.prefixes.filter((p) => !marked.includes(p)), suffixes: item.suffixes.filter((p) => !marked.includes(p)) };
+    // A Fracturing Orb on the marked item, if the move has one: on a mark it locks what is revealed locked anyway.
+    const orbed = a.fracture ? fracture(item) : item;
+    if (!orbed) return undefined;
+    const left = (arr: readonly PlacedMod[]): PlacedMod[] => arr.filter((p) => !marked.some((m) => m.modId === p.modId));
+    let it: ItemState = { ...orbed, prefixes: left(orbed.prefixes), suffixes: left(orbed.suffixes) };
     for (let k = 0; k < marked.length; k++) {
       const next = add(it, FORGEMARK_FLOOR[a.strength], undefined, 'rare', true);
       if (!next) return 'nothing-rolls';

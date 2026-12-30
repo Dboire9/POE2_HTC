@@ -78,6 +78,8 @@ export type McAction =
     readonly markJp: number; readonly markJs: number; readonly markBlocked: number;
     /** One of the marks is on the modifier a bone placed (counted above like the rest): the item can take a bone again. */
     readonly markFlagged?: true;
+    /** A Fracturing Orb is used once the marks are on and before the reveal: it may lock what is not marked. */
+    readonly fracture?: true;
     /** Which Forgemark the base takes — read only to NAME it (the price is `pricesForBase`'s). */
     readonly material: ForgemarkMaterial;
   }
@@ -158,7 +160,7 @@ export function pricedStepOf(action: McAction): PricedStep {
       // only which mod and which level, and `PricedStep` carries exactly that.
       return { currency: 'essence', add: action.target, essenceLevel: action.level };
     case 'forgemark':
-      return { currency: 'forgemark', tier: action.strength, marks: { length: forgemarkCount(action) } };
+      return { currency: 'forgemark', tier: action.strength, marks: { length: forgemarkCount(action) }, ...(action.fracture ? { fracture: true as const } : {}) };
     case 'transmute':
     case 'augment':
     case 'regal':

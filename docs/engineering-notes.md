@@ -584,7 +584,16 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **In the true cost only** (`markovFracture.ts`, 2026-12-25). It adds and removes nothing, so its outcomes are the forged classes one Forgemark
   already reaches (`ForgeTag`), built by `createForgemark`'s `classOf`. Same gates: priced, not excluded, nothing fractured, positions not
   interchangeable, and gear only: nothing read says it works on a Precursor Tablet, and there is no fallback for a new kind of base. Same brick rule: locking a modifier that blocks a wanted one is a start over, and a held item is never offered the risk.
-- **Not played**: the fixed step lists, Check my method (`specOf` → undefined), the Quick check, and marking before fracturing (TODO 37).
+- **Not played**: the fixed step lists, Check my method (`specOf` → undefined), the Quick check, and marking before fracturing outside the true cost.
+- **On a marked item** (`markedOrb`, `markovForgemark.ts`, 2026-12-30; two players' videos). A fractured item takes no Forgemark, so the orb goes between the marks and the
+  reveal, and up to three modifiers end locked. ONE move, the Forgemark action with `fracture: true`, for the reason a reveal is one: nothing is crafted in between, and no
+  state for a marked item is needed. Its outcomes are the orb's even pick times the plain reveal's own draw, which a lock cannot change (it moves no slot and no family).
+  **A mark counts among the four and can be picked** (a mark "behaves like a normal modifier before it is reforged", the maintainer, 2026-12-28); it then reveals as ever, which
+  no source states. Only with a wanted modifier on the item to lock: without one the orb is a price on top of the marks.
+  - **Two marks at most** (`MARKED_ORB_MAX_MARKS`), on any side, where a plain reveal has one: a third moved no cost on seven crafts.
+  - **The ceiling is read on the whole move** (`orbBelow`): the orb and the marks may each pay alone and not together.
+  - **Price**: the step carries the orb (`PricedStep.fracture`), so `allowsStep`, `stepIsPriced`, `stepCost` and `stepPriceParts` all see two currencies, and what a plan uses counts them apart.
+  - **On screen a locked unwanted modifier is still on the item.** Its state counts it apart, so the step list said "clears an unwanted suffix"; `changesBetween` adds it back.
 - **Value iteration never finished on a fractured item until this was built.** Phase A pins forged states at Infinity, and the finished ones were
   pinned with them; no sweep writes a goal, so they stayed there. Every plan through a reveal or the orb read as worthless, and the wrong cost was
   called exact (2,075 against 355 on a small craft). The app always solves by policy iteration, which was right; `solver: 'value'` is the

@@ -48,7 +48,8 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   const material = forgemarkMaterialFor(start.base.category);
   const forge = (forgemarkGrades.length === 0 && !fracturing) || material === undefined ? undefined
     : createForgemark({ ...spaceParams, rolls, grades: forgemarkGrades, material,
-      twoMarks: loopSides(remover, opts.fullSideRules, spare, list) });
+      twoMarks: loopSides(remover, opts.fullSideRules, spare, list),
+      ...(fracturing && opts.markedFracture !== false ? { orbBelow: opts.lockCeiling ?? Infinity } : {}) });
 
   // Only enumerate the rarities the craft can actually occupy. A from-item craft is Rare throughout,
   // so it keeps exactly the state space (and solve time) it had before rarity existed; a craft that

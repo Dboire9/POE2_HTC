@@ -11,11 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Any elemental resistance, in one press.** The Suffix list opens with it: Fire, Cold or Lightning, whichever lands, at one tier. A Ring with Life, Mana and one of the three at tier 3 costs
   195 ex where Fire alone costs 401. On both gear tabs.
+- **Plans can use a Fracturing Orb on a Forgemarked item.** Mark one or two unwanted modifiers, use the orb, then reveal: the modifier you want can end up locked, and so do the revealed ones. The
+  average cost plays it where it is cheaper, on expensive crafts only. Of 27 we tried, 10 got 7 to 26% cheaper, and none got dearer. Two players' videos showed us the trick.
 
 ### Changed
 
 - **Most crafts solve faster.** The app no longer works through a Forgemark or a Fracturing Orb that costs more than the whole craft. The answers are the same. Boots with Movement Speed, Life and any
   elemental resistance went from 11 seconds to 1.
+- **A step with a Fracturing Orb says what it aims to fracture,** and an unwanted modifier it locks is no longer said to be cleared.
 - **Steps count every modifier that would do.** Where several can fill one place, the steps say "aims for any elemental resistance" with the chance of all three, not of Fire alone.
 
 ### Fixed

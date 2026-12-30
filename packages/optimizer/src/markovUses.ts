@@ -38,7 +38,7 @@
 // with every count within three standard errors (markovUses.test.ts); and it costs a median 0.14 ms on a
 // four-target Wand (2,737 states, a 1.4 s solve) and 1.6 ms on a six-target one (15,729 states, 106 s).
 
-import { ECHOES_OMEN } from './cost.ts';
+import { ECHOES_OMEN, FRACTURE_KEY } from './cost.ts';
 import type { Prices } from './cost.ts';
 import { solveDenseInPlace } from './denseSolve.ts';
 import { loopVisits } from './markovLoop.ts';
@@ -279,7 +279,7 @@ export function markovUses(
     if (a.currency === 'restart') { restarts += visits; restartCost = a.cost; continue; }
     for (const part of actionPriceParts(prices, a)) {
       // A catalyst is named by its key: the move's own name is its orb's.
-      add(part.key, part.kind, part.price, visits * (part.count ?? 1), part.kind === 'orb' && part.count === undefined ? orbOf(a) : undefined);
+      add(part.key, part.kind, part.price, visits * (part.count ?? 1), part.kind !== 'orb' || part.count !== undefined ? undefined : part.key === FRACTURE_KEY ? { currency: 'fracture' } : orbOf(a));
     }
     // The Echoes omen is paid on a reroll only, at the chance this state rerolls: the table's per-play
     // cost is the up-front price plus exactly that expected spend (`published`, markovReadout.ts).

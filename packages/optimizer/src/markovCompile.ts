@@ -167,6 +167,20 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
       }
       return undefined;
     },
+    /** State `i`'s moves as another lattice of this craft has them, compiled there against the same numbers, before what `add` puts after. */
+    adopt(i: number, key: StateKey, moves: readonly CompiledAction[], defs: readonly ActionDef[]): string | undefined {
+      const wrong = this.add(i, key, defs);
+      if (wrong) return wrong;
+      compiled[i] = compiled[i]!.length === 0 ? [...moves] : [...moves, ...compiled[i]!];
+      for (const a of moves) {
+        if (a.hands && a.to.length > widestOffer) widestOffer = a.to.length;
+        if (!a.isRestart && a.cost > 0 && a.cost < cheapestAction) cheapestAction = a.cost;
+      }
+      return undefined;
+    },
+    movesOf: (i: number): readonly CompiledAction[] => compiled[i]!,
+    /** State `i` is never met: no move is worked out for it. */
+    none(i: number): void { compiled[i] = []; },
     result: () => ({ compiled, cheapestAction, widestOffer }),
   };
 }

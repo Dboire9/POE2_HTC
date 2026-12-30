@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Most crafts solve faster.** The app no longer works through a Forgemark or a Fracturing Orb that costs more than the whole craft. The answers are the same. Boots with Movement Speed, Life and any
   elemental resistance went from 11 seconds to 1.
+- **Big crafts on an item you hold solve faster.** Seven Rings with four to six modifiers wanted took 33 to 95 seconds, and now take 16 to 48. Two that only got "at most" now get an exact cost, and
+  the two biggest get an "at most" about 45% lower.
 - **A step with a Fracturing Orb says what it aims to fracture,** and an unwanted modifier it locks is no longer said to be cleared.
 - **Steps count every modifier that would do.** Where several can fill one place, the steps say "aims for any elemental resistance" with the chance of all three, not of Fire alone.
 
@@ -31,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A modifier your item has from an Essence counts as the one you ask for.** An Essence's Rarity and a rolled one are the same line, yet a Helmet with the first fractured was told the second
   "can't be made", and one with it loose paid to roll it again. It now shows as "on your item", and the other way round too.
 - **"Your item" lists an Essence's modifier.** A pasted one took its place without a row, so you could not see it, keep it or mark it fractured.
+- **Craft along no longer breaks on a pasted item the plan has no way on from.** It says so instead.
 - **Copy link keeps an Essence's or an Alloy's modifier on the item you hold.** It was left out, so the link planned another item.
 - **Items you paste, from your reports.** An item your character can't use is read now. So are bases 1.0 renamed or stopped dropping, like the Rattling Sceptre or the Mail Coat. An item copied in
   another language says to switch the game to English first, and Jewels and Talismans say they can't be planned here yet, where both used to talk about a newer patch.

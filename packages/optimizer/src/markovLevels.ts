@@ -194,6 +194,9 @@ export interface Held {
   readonly lose: readonly number[];
 }
 
+/** One group of modifiers that can come off an item: how many, the levels they can have, and the item without one of them. */
+export interface Removable { readonly count: number; readonly band: number; readonly dist: LevelDist; readonly left: Banded }
+
 export function createLevels(ctx: LevelsContext) {
   const { data, level, pools, list } = ctx;
   const n = list.length;
@@ -298,8 +301,8 @@ export function createLevels(ctx: LevelsContext) {
     ...x, ...(sd === 'prefix' ? { jp: plus(x.jp, k, -1) } : { js: plus(x.js, k, -1) }), ...(flagged ? { flagged: 0 } : {}),
   });
   /** What can come off, each group with how many modifiers it holds, its levels, and the item without one of them. */
-  const removable = (x: Banded, side?: Side): { readonly count: number; readonly band: number; readonly dist: LevelDist; readonly left: Banded }[] => {
-    const out: { count: number; band: number; dist: LevelDist; left: Banded }[] = [];
+  const removable = (x: Banded, side?: Side): Removable[] => {
+    const out: Removable[] = [];
     for (let i = 0; i < n; i++) {
       const t = list[i]!;
       if (side && t.type !== side) continue;
@@ -326,9 +329,9 @@ export function createLevels(ctx: LevelsContext) {
     /** The band a modifier is read in where it arrives by a move that cannot say: the lowest a wanted one can have. */
     lowestBand: (i: number): number => targetBand[i]!, bandOf, tracked,
     tagOf: (x: Banded): SeenTag => tagIn(info, x), isPlain: (x: Banded): boolean => plainIn(info, x),
-    /** Any one modifier off, each as likely, optionally from one side. */
-    offAtRandom(x: Banded, side?: Side): { readonly left: Banded; readonly p: number }[] {
-      const groups = removable(x, side);
+    removable,
+    /** Any one modifier off, each as likely, optionally from one side. `groups`: what can come off, where already known. */
+    offAtRandom(x: Banded, side?: Side, groups: readonly Removable[] = removable(x, side)): { readonly left: Banded; readonly p: number }[] {
       const all = groups.reduce((a, g) => a + g.count, 0);
       return groups.map((g) => ({ left: g.left, p: g.count / all }));
     },
@@ -337,8 +340,7 @@ export function createLevels(ctx: LevelsContext) {
      * tie are one way too, each as likely), else one for each group that could hold the lowest. Never an average: what earlier
      * omens left on the item IS what sits high, wanted or not, and an average forgets it.
      */
-    offLowest(x: Banded): (readonly { readonly left: Banded; readonly p: number }[])[] {
-      const groups = removable(x);
+    offLowest(x: Banded, groups: readonly Removable[] = removable(x)): (readonly { readonly left: Banded; readonly p: number }[])[] {
       const ceiling = Math.min(...groups.map((g) => g.dist.levels.at(-1)!));
       const could = groups.filter((g) => g.dist.levels[0]! <= ceiling);
       if (could.every((g) => g.dist.levels[0] === ceiling && g.dist.levels.length === 1)) {

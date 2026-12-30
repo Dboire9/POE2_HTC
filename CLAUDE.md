@@ -208,6 +208,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - A synthetic fixture prices every currency the policy might reach (missing = free).
 - React: `waitFor` after a click; never assert on a mock in the same tick.
 - An MDP test that walks `r.nodes` guards the policy's path, not the state space.
+- Profile a slow solve before naming its cause: TODO 60 blamed the sweeps, and most of the time went elsewhere.
 - Timing: interleave the runs and take medians — single runs spread ~40%. Monte Carlo against V: read
   the sign across seeds, never the z of one.
 - `e2e/` asserts that a cost appears, never its value.

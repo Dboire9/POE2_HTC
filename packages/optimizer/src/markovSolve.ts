@@ -4,11 +4,13 @@
 // file's header and docs/ALGORITHM.md.
 
 import { isCheaper, solveChain } from './markovChain.ts';
+import { flatMoves, type FlatMoves } from './markovFlat.ts';
 import type { RouteTable } from './markovRoute.ts';
 import { projectPlan } from './markovSeed.ts';
 import { forgeSuffixOf } from './markovState.ts';
 import { offerValuer } from './markovOffer.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
+import { surePlan, type SurePlan } from './markovSure.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
 import type { McLattice } from './markovLattice.ts';
 
@@ -388,43 +390,6 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   };
 
   /**
-   * A plan that surely finishes WITHOUT starting over, for an item there is only one of.
-   *
-   * `canReachPushForward` holds the states some plan finishes from with certainty, so each has a move that never leaves
-   * them and may lead closer to a goal. Levels are counted along such moves only, and the plan always plays one: every
-   * step may come closer and none can strand it, so it ends. It is often a dear plan, which improvement then puts right.
-   */
-  const surePolicy = (): Int32Array => {
-    const pol = new Int32Array(N).fill(-1);
-    const level = new Int32Array(N).fill(-1);
-    const preds: number[][] = Array.from({ length: N }, () => []);
-    const safe = (a: (typeof compiled)[number][number]): boolean =>
-      !a.isRestart && a.to.every((t, j) => a.prob[j]! <= 0 || canReachPushForward[t] === 1);
-    for (let i = 0; i < N; i++) {
-      if (isGoalIdx[i] === 1 || canReachPushForward[i] !== 1) continue;
-      for (const a of compiled[i]!) if (safe(a)) for (let j = 0; j < a.to.length; j++) if (a.prob[j]! > 0) preds[a.to[j]!]!.push(i);
-    }
-    const queue: number[] = [];
-    for (let i = 0; i < N; i++) if (isGoalIdx[i] === 1) { level[i] = 0; queue.push(i); }
-    for (let head = 0; head < queue.length; head++) {
-      const t = queue[head]!;
-      for (const from of preds[t]!) if (level[from] === -1) { level[from] = level[t]! + 1; queue.push(from); }
-    }
-    for (let i = 0; i < N; i++) {
-      if (isGoalIdx[i] === 1 || level[i]! < 0) continue;
-      // Per exalt spent, the likeliest to come closer: each try costs the move, and it takes 1/closer of them.
-      let best = Infinity;
-      compiled[i]!.forEach((a, k) => {
-        if (!safe(a)) return;
-        let closer = 0;
-        for (let j = 0; j < a.to.length; j++) if (level[a.to[j]!]! < level[i]!) closer += a.prob[j]!;
-        if (closer > 0 && (pol[i]! < 0 || a.cost / closer < best)) { best = a.cost / closer; pol[i] = k; }
-      });
-    }
-    return pol;
-  };
-
-  /**
    * Sweep DOWN from a plan's exact cost, taking the cheapest move at every state as it goes.
    *
    * With no way to start over, a miss is undone by hand, so a plan's loops are thousands of states and each exact costing
@@ -432,21 +397,20 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
    * of better moves does: a held Amulet settled in 8 rounds, not 14. V stays the cost of a plan or more, and the moves
    * taken cost no more than V says, so the plan they make still finishes; the next costing checks it all the same.
    */
+  let flat: FlatMoves | undefined;
+  const moves = (): FlatMoves => flat ??= flatMoves(compiled, V, valueOf);
   const SWEEPS_DOWN = 10;
   const sweepDown = (pol: Int32Array): void => {
+    const { cheaper, best } = moves();
     for (let i = 0; i < N; i++) {
       if (isGoalIdx[i] === 1 || canReach[i] !== 1) continue;
-      const acts = compiled[i]!;
-      let best = V[i]!;
-      for (let k = 0; k < acts.length; k++) {
-        const v = valueOf(acts[k]!);
-        if (isCheaper(v, best)) { best = v; pol[i] = k; }
-      }
-      V[i] = best;
+      const k = cheaper(i, V[i]!);
+      if (k >= 0) { pol[i] = k; V[i] = best.value; }
     }
   };
 
-  const iteratePolicy = (pLo: number, pHi: number, seedPol?: Int32Array, evalCap?: number): boolean => {
+  /** `under`: what the seed cannot cost more than, by state. V comes down from there, and the seed itself is never costed. */
+  const iteratePolicy = (pLo: number, pHi: number, seedPol?: Int32Array, evalCap?: number, under?: Float64Array): boolean => {
     const pol = seedPol ?? new Int32Array(N).fill(-1);
     let evaluated = 0;
     /**
@@ -464,24 +428,24 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     // A seeded run starts from a policy nobody has costed yet, so V still holds whatever the caller
     // left there. Evaluate FIRST: improvement compares action values against V, and comparing against
     // a stale V would pick a policy for a problem that is not this one.
-    if (seedPol) {
+    if (under) {
+      for (let i = 0; i < N; i++) if (isGoalIdx[i] !== 1 && canReach[i] === 1) V[i] = under[i]!;
+    } else if (seedPol) {
       settled = evaluateClosedForm(pol, evalCap);
       if (!settled) return false;
     }
 
+    const { cheapest, best: found } = moves();
     for (let round = 0; round < maxRounds; round++) {
       // ── improve ──────────────────────────────────────────────────────────────
       let changed = 0;
       for (let i = 0; i < N; i++) {
         if (isGoalIdx[i] === 1 || canReach[i] !== 1) continue;
-        const acts = compiled[i]!;
-        let best = Infinity, bestK = -1;
-        for (let k = 0; k < acts.length; k++) {
-          const v = valueOf(acts[k]!);
-          if (v < best) { best = v; bestK = k; }
-        }
         const held = pol[i]!;
-        if (bestK !== held && (held < 0 || isCheaper(best, valueOf(acts[held]!)))) { pol[i] = bestK; changed++; }
+        const now = held < 0 ? Infinity : valueOf(compiled[i]![held]!);
+        const bestK = cheapest(i, now);
+        const best = found.value;
+        if (bestK !== held && (held < 0 || isCheaper(best, now))) { pol[i] = bestK; changed++; }
         else if (!opts.iterativeEval && best < V[i]! * (1 - SETTLED)) changed++; // sweeping only settles to `tol`
       }
       // The certificate. Not "the numbers stopped moving" — no action anywhere improves on the policy, nor does re-ranking
@@ -554,15 +518,17 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     }
     return pol;
   };
-  const guess = (): Int32Array | undefined => {
-    if (canRestart && opts.seedFrom) return seededPolicy(opts.seedFrom);
+  const guess = (): SurePlan | undefined => {
+    if (canRestart && opts.seedFrom) return { moves: seededPolicy(opts.seedFrom) };
     if (opts.heuristicSeed === false) return undefined;
-    return canRestart ? heuristicPolicy() : surePolicy();
+    return canRestart ? { moves: heuristicPolicy() } : surePlan(l);
   };
-  const seedPol = plan?.moves ?? (opts.solver === 'policy' && !opts.iterativeEval ? guess() : undefined);
+  const seed: SurePlan | undefined = plan ?? (opts.solver === 'policy' && !opts.iterativeEval ? guess() : undefined);
   // The cap is a budget for the GUESS, not for the answer: cheap enough that a bad seed costs a
   // fraction of a second, generous enough that a good one settles inside it.
-  const fastSeeded = seedPol ? iteratePolicy(0, 1000, seedPol, 20_000) : false;
+  const fastSeeded = seed !== undefined && (iteratePolicy(0, 1000, seed.moves.slice(), 20_000, seed.atMost)
+    // A ceiling so high that a move's own cost was lost in rounding: the plan costed outright, as slow as that may be.
+    || (seed.atMost !== undefined && !costed && !late() && iteratePolicy(0, 1000, seed.moves, 20_000)));
 
   // A plan handed over is costed or nothing is: there is no other way in from here worth its time.
   if (plan && !costed) return fail('the plan it started from could not be costed');
@@ -614,13 +580,13 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     // form costs exactly: an upper bound for value iteration to descend from, and a starting policy
     // for policy iteration to improve.
     const startsStuck = !Number.isFinite(V[idxOfState.get(restartKey)!]!);
-    const seed = startsStuck ? heuristicPolicy() : undefined;
-    if (seed && opts.solver !== 'policy' && !evaluateClosedForm(seed)) {
+    const restarting = startsStuck ? heuristicPolicy() : undefined;
+    if (restarting && opts.solver !== 'policy' && !evaluateClosedForm(restarting)) {
       return fail(opts.policy
         ? 'no route reaches this target with the currencies you have — allow more and try again'
         : 'no policy reaches the target');
     }
-    converged = opts.solver === 'policy' ? iteratePolicy(500, 1000, seed) : iterate(true, 500, 1000);
+    converged = opts.solver === 'policy' ? iteratePolicy(500, 1000, restarting) : iterate(true, 500, 1000);
     bound = converged ? 'exact' : 'upper';
   }
   emitSolve(1000);

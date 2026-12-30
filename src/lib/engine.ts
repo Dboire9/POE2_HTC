@@ -392,9 +392,10 @@ export function optimizeItemMarkov(
    * position, and a craft that settles as asked can run out of its clock with them — the caster Wand
    * example did at Quick (3,934 as asked, nothing with its two twins; docs/validation.md, 2026-11-13). So
    * a craft whose twins did not settle is solved again as asked, and that answer stands when it is exact
-   * and no dearer than what the twins reached. Only a craft that already ran out pays the second solve.
+   * and no dearer than what the twins reached. Only a craft that already ran out pays the second solve, and not one so far
+   * beyond the clock that it would run out again (`outOfReach`): 20 to 30 s on a held Ring for nothing.
    */
-  if (tiers.length !== named.length && !(res.feasible && res.bound === 'exact')) {
+  if (tiers.length !== named.length && !(res.feasible && (res.bound === 'exact' || res.outOfReach))) {
     const plain = solve(named);
     const settled = plain.feasible && plain.bound === 'exact';
     if (settled && (!res.feasible || plain.expectedCost <= res.expectedCost)) res = plain;

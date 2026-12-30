@@ -94,10 +94,11 @@ function inherit(e: Exits, r: number, k: number, f: number): void {
   e.over[r] = e.over[r]! + f * e.over[k]!;
 }
 
-/** Solve the `m` × `m` table `P` in place, last state out first. */
-function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Float64Array, v?: Flow): void {
+/** Solve the `m` × `m` table `P` in place, last state out first. False when `late` cut it short: 3,300 states take over 20 s. */
+function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Float64Array, v?: Flow, late?: () => boolean): boolean {
   const leave = new Float64Array(m);
   for (let k = m - 1; k >= 0; k--) {
+    if (k % CLOCK_EVERY === 0 && late?.()) return false;
     const kk = k * m;
     let s = e.out[k]!;
     for (let j = 0; j < k; j++) s += P[kk + j]!;
@@ -120,7 +121,7 @@ function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Fl
       for (let r = 0; r < k; r++) n += v.seen[r]! * P[r * m + k]!;
       v.seen[k] = n / leave[k]!;
     }
-    return;
+    return true;
   }
   for (let k = 0; k < m; k++) {
     // No way out ends nowhere. In a loop only the first state is left when that shows, and every other leads to it.
@@ -134,6 +135,7 @@ function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Fl
     x[k] = paid / leave[k]!;
     y[k] = over / leave[k]!;
   }
+  return true;
 }
 
 function solveSparse(
@@ -234,7 +236,7 @@ function solveSparse(
     const of = (all: Float64Array): Float64Array => Float64Array.from(core, (k) => all[k]!);
     const [cx, cy] = [new Float64Array(w), new Float64Array(w)];
     const inner: Flow | undefined = v && { flow: of(v.flow), seen: new Float64Array(w), stuck: false };
-    solveTable(P, w, { out: of(e.out), paid: of(e.paid), over: of(e.over) }, cx, cy, inner);
+    if (!solveTable(P, w, { out: of(e.out), paid: of(e.paid), over: of(e.over) }, cx, cy, inner, late)) return false;
     if (v && inner) { v.stuck ||= inner.stuck; core.forEach((k, r) => { v.seen[k] = inner.seen[r]!; }); }
     core.forEach((k, r) => { x[k] = cx[r]!; y[k] = cy[r]!; });
   }

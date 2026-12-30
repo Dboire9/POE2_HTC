@@ -1677,7 +1677,7 @@ modifier below its tier is offered only where a restart exists.
 With no restart, only value iteration from zero was left (phase A). It climbs, so out of time it gives "at least", and on the crafts players asked for
 that was as little as a twentieth of the truth. Policy iteration needs a plan that surely finishes to start from, and gets one now:
 
-- **`surePolicy`.** `canReachPushForward` holds the states some plan finishes from with certainty. Every one of them has a move that never leaves them and may
+- **A plan that surely finishes** (`surePlan`, `markovSure.ts`; costed outright until 2026-12-30). `canReachPushForward` holds the states some plan finishes from with certainty. Every one of them has a move that never leaves them and may
   come closer to a goal; a plan made of such moves ends. It is absurdly dear (2e10 ex on an Amulet) and right after one or two rounds. The moves that could strand the item have to be
   left out: a Forgemark reveal is the shortest way to a goal and can lock an unwanted modifier in.
 - **Its loops are huge.** Every miss is undone by hand, so 14,000 states of an Amulet lead back to one another, where a craft with a restart has at most 1,300. A full
@@ -1690,6 +1690,20 @@ that was as little as a twentieth of the truth. Policy iteration needs a plan th
 - **Smaller crafts when even that runs out** (`markovNarrowed.ts`, 2026-12-30). Boots with six modifiers, a fourth suffix from Serle's Triumph and an "or" for it are 250,000 states: over a
   minute of building, then no number, where one Ancient bone after another does it. Each "or" choice alone, without Forgemarks or a Fracturing Orb, is a plan of the full craft, so the cheapest is
   "at most" (52,439 ex, 103 s in all). At most three are tried. The building is given up early once its pace says it will not end in time (`hopeless`), which only a slow machine sees here.
+- **Big held Rings, 2026-12-30 (TODO 60).** The backlog blamed the sweeps. A profile blamed other things first, in this order:
+  - *Costing the first plan.* It is absurdly dear and replaced at once, yet its loop is the biggest of all: 42 s of a 95 s solve, against 8 s for the seven rounds after it. `surePlan` now gives
+    a ceiling read off the plan level by level, and V comes down from that. Where the ceiling does not hold, the plan is costed as before.
+  - *Copies of the craft that cannot finish.* With locks, the model holds one copy of the craft per modifier that can be locked. For an only item many of them, or most of their states, lead
+    nowhere. A lock that may land there is not offered (`strands`), and a big craft is laid out only as far as the item can go (`fromTheItem`). Under 20,000 states it is still laid out whole:
+    recordings are byte-identical there, and it costs nothing.
+  - *The craft without locks first* (`markovStages.ts`), from 15,000 states. It settles where the full one runs out of time, so the answer is a whole plan of the craft instead of one choice per
+    "or". The full craft then starts from its moves. If the locks do not settle, the cheaper of the lock-free plan and the one reached with
+    locks is "at most" (`MarkovResult.underLockFree`): no smaller craft can beat it, so none is tried.
+  - *The sweeps*, 2.7 times faster from flat arrays (`markovFlat.ts`), bit for bit the same.
+- **Two stages cost twice where the first runs out.** The biggest Ring went from 71 s to 153: the craft without locks ran out of its clock, the one with locks (three times the states) got a whole
+  clock of its own, and the twins' second solve did both again. So the locks are not tried after a first stage that ran out, and that second solve is skipped where they are far out of reach (`FAR`).
+- **A state's value can be Infinity in a plan that works.** Whatever reads the table must ask: Craft along broke on an item the plan has no move for (`keyOfItem` refuses it now).
+- **A solve that carries over a lock-free answer must carry its `lockCeiling` too** (0): "Check my method" rebuilds the craft from it.
 - **Sweeps stop short.** A held test item read 18,416.53 `exact` by sweeps at the default tolerance and is 18,419.68 (sweeps at 1e-7 say so too).
 
 **A test chain whose states all leave at one rate and cost the same tests nothing**: every state then costs one constant, and the elimination passed with a step taken out. Give each its own.

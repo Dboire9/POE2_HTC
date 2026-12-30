@@ -20,10 +20,16 @@ const PROGRESS_STRIDE = 64;
 /** How long a building runs before its pace says how long the whole will take, in milliseconds. */
 const JUDGED_AFTER = 10_000;
 
+/** A craft of more states than this has only those its item can turn into built. A smaller one is laid out whole, in a second or two. */
+const WHOLE_BELOW = 20_000;
+
 /** The share of the building that finding the forged classes takes, where there are any: about a tenth on a six-modifier Amulet. */
 const FORGING_SHARE = 0.1;
 
-export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
+/** The craft already built without locks (markovFromItem.ts): its moves are taken over, and `fits` says whether this many states are worth building. */
+export interface WithoutLocks { readonly lattice: McLattice; readonly fits: (states: number) => boolean }
+
+export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, free?: WithoutLocks) {
   const {
     data, start, prices, level, limits, spare, pools, list, n, siblings, desecratedBit, conflicts, side,
     fillCostOf, encode, isGoal, onlyCanonical, restartKey, desecratable, forgemarkGrades, fracturing, exaltPrice, remover, mark, fillers, catalysts,
@@ -44,13 +50,6 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
       : { restart: { cost: opts.restartCost, dist: new Map([[restartKey, 1]]) } }),
   };
   const { actionsOf, rolls, landingsOf } = createActionSpace({ ...spaceParams, encode });
-  // Built only where a Forgemark or a Fracturing Orb is in play, so every other craft keeps its lattice to the state.
-  const material = forgemarkMaterialFor(start.base.category);
-  const forge = (forgemarkGrades.length === 0 && !fracturing) || material === undefined ? undefined
-    : createForgemark({ ...spaceParams, rolls, grades: forgemarkGrades, material,
-      twoMarks: loopSides(remover, opts.fullSideRules, spare, list),
-      ...(fracturing && opts.markedFracture !== false ? { orbBelow: opts.lockCeiling ?? Infinity } : {}) });
-
   // Only enumerate the rarities the craft can actually occupy. A from-item craft is Rare throughout,
   // so it keeps exactly the state space (and solve time) it had before rarity existed; a craft that
   // starts lower has to carry the rungs it climbs through.
@@ -85,6 +84,27 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   // free orbs it had been routing through stopped being free (TODO 12d). Excluding it from the goal set
   // moves no reachable value, and makes the game rule hold in the state space rather than on one path.
   const carvedMask = list.reduce((m, _, i) => (desecratedBit(i) ? m | bit(i) : m), 0);
+  /** A forged class's states, unforged, as they are numbered. */
+  const statesOf = (tag: ForgeTag): StateKey[] =>
+    enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined,
+      { ...limits, prefixes: limits.prefixes - tag.fjp, suffixes: limits.suffixes - tag.fjs }, mark !== undefined).filter((base) => {
+      const st = decodeState(base);
+      return (st.present & tag.fp) === tag.fp && (st.blocked & tag.fp) === 0;
+    });
+  const finishedIn = (base: StateKey, tag: ForgeTag): boolean => {
+    const s: McState = { ...decodeState(base), forge: tag };
+    return popcount(s.present & carvedMask) <= 1 && isGoal(s);
+  };
+  /** No item with this locked in is a finished one. More junk locked in never makes room for one. */
+  const strands = (tag: ForgeTag): boolean => !statesOf(tag).some((base) => finishedIn(base, tag));
+  // Built only where a Forgemark or a Fracturing Orb is in play, so every other craft keeps its lattice to the state.
+  const material = forgemarkMaterialFor(start.base.category);
+  const forge = (forgemarkGrades.length === 0 && !fracturing) || material === undefined ? undefined
+    : createForgemark({ ...spaceParams, rolls, grades: forgemarkGrades, material,
+      ...(opts.restartCost === undefined ? { noJunkOn: { prefix: strands({ fp: 0, fjp: 1, fjs: 0 }), suffix: strands({ fp: 0, fjp: 0, fjs: 1 }) } } : {}),
+      twoMarks: loopSides(remover, opts.fullSideRules, spare, list),
+      ...(fracturing && opts.markedFracture !== false ? { orbBelow: opts.lockCeiling ?? Infinity } : {}) });
+
   const goalKeys = new Set<StateKey>();
   /** What finishing costs in a forged goal: its fractured junk fills slots `fillCostOf` counts as empty. */
   const forgedFill = new Map<StateKey, number>();
@@ -129,6 +149,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
   if (forge) {
     const perSlot = opts.fillOnFinish ? exaltPrice ?? 0 : 0;
     const tags = new Map<string, ForgeTag>();
+    const idOf = (t: ForgeTag): string => `${t.fp}.${t.fjp}.${t.fjs}`;
     let brick = false;
     for (let i = 0; i < unforgedCount; i++) {
       // How many forged states there will be is what this finds out, so until then the bar is given a fixed share.
@@ -145,8 +166,22 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
         for (const k of def.dist.keys()) {
           const t = decodeState(k).forge!;
           if (t.fp < 0) brick = true;
-          else tags.set(`${t.fp}.${t.fjp}.${t.fjs}`, t);
+          else tags.set(idOf(t), t);
         }
+      }
+    }
+    // An item there is only one of is never locked where a lock may strand it: a class with no finished item costs Infinity, and
+    // so does any move that can land there. So neither is built. They were 58% of the states of a held Ring (2026-12-30).
+    if (!restartOnly) {
+      const stranded = new Set([...tags].filter(([, t]) => strands(t)).map(([id]) => id));
+      if (stranded.size > 0) {
+        const reached = new Set<string>();
+        forging.forEach((defs, i) => {
+          const safe = defs!.filter((d) => ![...d.dist.keys()].some((k) => stranded.has(idOf(decodeState(k).forge!))));
+          forging[i] = safe.length > 0 ? safe : undefined;
+          for (const d of safe) for (const k of d.dist.keys()) reached.add(idOf(decodeState(k).forge!));
+        });
+        for (const id of [...tags.keys()]) if (!reached.has(id)) tags.delete(id);
       }
     }
     // In a class with no finished item (fractured junk where the target leaves no free slot) every move only delays the
@@ -156,15 +191,12 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
       const cls = forge.classOf(tag);
       const first = allStates.length;
       let finishes = false;
-      for (const base of enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, cls.limits, mark !== undefined)) {
-        const st = decodeState(base);
-        if ((st.present & tag.fp) !== tag.fp || (st.blocked & tag.fp) !== 0) continue;
+      for (const base of statesOf(tag)) {
         const key = forgedKey(base, tag);
-        const s: McState = { ...st, forge: tag };
+        const s: McState = { ...decodeState(base), forge: tag };
         idxOfState.set(key, allStates.length);
         allStates.push(key);
-        const goal = popcount(s.present & carvedMask) <= 1 && isGoal(s);
-        if (goal) { finishes = true; goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
+        if (finishedIn(base, tag)) { finishes = true; goalKeys.add(key); forgedFill.set(key, Math.max(0, fillCostOf(s) - (tag.fjp + tag.fjs) * perSlot)); }
       }
       classes.push({ first, end: allStates.length, actionsOf: finishes || !restartOnly ? cls.actionsOf : () => restartOnly });
     }
@@ -177,6 +209,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
 
   // The dominant cost of building: one full action set, with its outcome distribution, per state.
   const N = allStates.length;
+  if (free && !free.fits(N)) return tooSlow();
   const compiler = createCompiler(idxOfState);
   const found = forge ? FORGING_SHARE : 0;
   const buildingSince = Date.now();
@@ -184,32 +217,77 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse) {
    * An item there is only one of has smaller crafts to turn to (markovNarrowed.ts), and how much there is to build is known by
    * now: once it is plain that the clock will not do, the rest of it is not waited for. A held pair of Boots took 75 s to find out.
    */
-  const hopeless = (i: number): boolean => {
-    if (opts.restartCost !== undefined || giveUpAt === Infinity || i === 0 || i % PROGRESS_STRIDE !== 0) return false;
+  const hopeless = (done: number, of: number): boolean => {
+    if (opts.restartCost !== undefined || giveUpAt === Infinity || done === 0 || done % PROGRESS_STRIDE !== 0) return false;
     const spent = Date.now() - buildingSince;
-    return spent > JUDGED_AFTER && spent * (N / i) > opts.buildMillis! * 1.25;
+    return spent > JUDGED_AFTER && spent * (of / done) > opts.buildMillis! * 1.25;
   };
   const clock = { ranOut: false };
-  const build = (first: number, end: number, movesOf: (s: McState, i: number) => ActionDef[]): string | undefined => {
-    for (let i = first; i < end; i++) {
-      clock.ranOut = clock.ranOut || late(i) || hopeless(i);
-      if (clock.ranOut) return undefined;
-      const key = allStates[i]!;
-      const wrong = compiler.add(i, key, goalKeys.has(key) ? [] : movesOf(decodeState(key), i));
-      if (wrong) return wrong;
-      if (report && i % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: found * N + (1 - found) * i, total: N });
+  /** One state's moves, built and compiled. Says what is wrong with them, or nothing. */
+  const buildOne = (i: number, movesOf: (s: McState, i: number) => ActionDef[]): string | undefined => {
+    const key = allStates[i]!;
+    return compiler.add(i, key, goalKeys.has(key) ? [] : movesOf(decodeState(key), i));
+  };
+  const lockingAt = (i: number): ActionDef[] => {
+    const locking = forging[i];
+    forging[i] = undefined; // each holds a table of outcomes: not kept once compiled
+    return locking ?? [];
+  };
+  const unforgedMoves = (s: McState, i: number): ActionDef[] => [...actionsOf(s), ...lockingAt(i)];
+  /** The moves the craft without locks has there, and after them those that lock. One it never met is worked out here. */
+  const takenOver = (i: number, { compiled: had }: McLattice): string | undefined => (had[i]!.length === 0 ? buildOne(i, unforgedMoves)
+    : compiler.adopt(i, allStates[i]!, had[i]!, lockingAt(i)));
+  const progress = (done: number): void => {
+    if (report && done % PROGRESS_STRIDE === 0) report({ phase: 'actions', done: found * N + (1 - found) * done, total: N });
+  };
+  const everything = (): string | undefined => {
+    const parts = [
+      { first: 0, end: unforgedCount, actionsOf: unforgedMoves }, ...classes,
+      ...(brickAt >= 0 ? [{ first: brickAt, end: N, actionsOf: () => restartOnly ?? [] }] : []),
+    ];
+    for (const { first, end, actionsOf: movesOf } of parts) {
+      for (let i = first; i < end; i++) {
+        clock.ranOut = clock.ranOut || late(i) || hopeless(i, N);
+        if (clock.ranOut) return undefined;
+        const wrong = i < unforgedCount && free ? takenOver(i, free.lattice) : buildOne(i, movesOf);
+        if (wrong) return wrong;
+        progress(i);
+      }
     }
     return undefined;
   };
-  let wrong = build(0, unforgedCount, (s, i) => {
-    const locking = forging[i];
-    forging[i] = undefined; // each holds a table of outcomes: not kept once compiled
-    return locking ? [...actionsOf(s), ...locking] : actionsOf(s);
-  });
-  for (const c of classes) wrong ??= build(c.first, c.end, c.actionsOf);
-  if (brickAt >= 0) {
-    wrong ??= build(brickAt, N, () => restartOnly ?? []);
-  }
+  /**
+   * An item there is only one of: only what it can turn into is built, outwards from it. The rest keeps its number and no
+   * move. No move leads there from here, so the answer is the same without it: 56,000 of 68,000 states on a Ring with a
+   * modifier fractured, 33,000 of 94,000 on another (2026-12-30).
+   */
+  const fromTheItem = (): string | undefined => {
+    const known = new Uint8Array(N);
+    const queue: number[] = [];
+    const meet = (i: number): void => { if (known[i] === 0) { known[i] = 1; queue.push(i); } };
+    meet(idxOfState.get(restartKey)!);
+    // …and from every clean item, whose costs the page shows beside this one's (`holdings`, `bareCost`): nearly free, but where
+    // a WANTED modifier is fractured. It is on everything this item can become, so the clean items without it are a craft of their
+    // own: with it a held Ring went from 16 s and exact to 37 s and "at most". Where an unwanted one is, the item turns
+    // into every clean item by itself.
+    if (![...start.prefixes, ...start.suffixes].some((m) => m.fractured)) {
+      for (let i = 0; i < unforgedCount; i++) { const s = decodeState(allStates[i]!); if (s.blocked === 0 && s.jp === 0 && s.js === 0) meet(i); }
+    }
+    let part = 0;
+    for (let done = 0; done < queue.length; done++) {
+      clock.ranOut = clock.ranOut || late(done) || hopeless(done, queue.length);
+      if (clock.ranOut) return undefined;
+      const i = queue[done]!;
+      if (i >= unforgedCount && !(i >= classes[part]!.first && i < classes[part]!.end)) part = classes.findIndex((c) => i >= c.first && i < c.end);
+      const wrong = i >= unforgedCount ? buildOne(i, classes[part]!.actionsOf) : free ? takenOver(i, free.lattice) : buildOne(i, unforgedMoves);
+      if (wrong) return wrong;
+      for (const a of compiler.movesOf(i)) for (const t of a.to) meet(t);
+      progress(done);
+    }
+    for (let i = 0; i < N; i++) if (known[i] === 0) compiler.none(i);
+    return undefined;
+  };
+  const wrong = restartOnly || N <= WHOLE_BELOW ? everything() : fromTheItem();
   if (wrong) return fail(wrong);
   if (clock.ranOut) return tooSlow();
   const { compiled, cheapestAction, widestOffer } = compiler.result();

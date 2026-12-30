@@ -21,6 +21,8 @@ const prices: Prices = { ...loadFrozenPrices(), forgemarks: { gold: 40, gold_gre
 /** One of its kind: Life as wanted, and a suffix nobody asked for. */
 const ring: ItemState = { base, level: 82, rarity: 'rare', prefixes: [on('IncreasedLife', 3)], suffixes: [on('Strength', 8)] };
 const either = [at('IncreasedLife', 3), at('FireResistance', 3, 1), at('ColdResistance', 1, 1)];
+/** Too much to build in a minute by the clock below, where `either` is not. */
+const wide = [...either, at('IncreasedMana', 3)];
 const opts: MarkovOptions = { solver: 'policy', heuristicSeed: true };
 const none: MarkovResult = { expectedCost: Infinity, feasible: false, converged: true, bound: 'exact', nodes: [], edges: [], policy: new Map() };
 const ranOut: MarkovResult = { ...none, stoppedEarly: true };
@@ -74,7 +76,7 @@ describe('a held item whose craft ran out of time (markovNarrowed.ts)', () => {
       let now = from;
       const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += step));
       try {
-        const r = markovFromItem(data, prices, ring, either, { ...opts, buildMillis: 60_000, ...more });
+        const r = markovFromItem(data, prices, ring, wide, { ...opts, buildMillis: 60_000, ...more });
         return { early: r.stoppedEarly === true, spent: now - from };
       } finally { clock.mockRestore(); }
     };

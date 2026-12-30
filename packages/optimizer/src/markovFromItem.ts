@@ -43,7 +43,8 @@ import type { Holding } from './markovStarts.ts';
 import type { ReplayOptions, ReplayReport } from './markovReplay.ts';
 import type { Answer, Why } from './markovProblem.ts';
 import { resolveProblem } from './markovProblem.ts';
-import { buildLattice } from './markovLattice.ts';
+import { buildLattice, type BuiltLattice, type McLattice } from './markovLattice.ts';
+import { withoutLocks } from './markovStages.ts';
 import { isWhittledMove, secondPass, whittledKeyOf } from './markovWhittled.ts';
 import { solveLattice } from './markovSolve.ts';
 import { readOut } from './markovReadout.ts';
@@ -94,6 +95,14 @@ export interface MarkovResult {
    * `bound` is then `upper`.
    */
   readonly withoutBones?: true;
+  /**
+   * The answer is no dearer than the best plan that locks no modifier, which was solved to the end: on an item there is only one
+   * of, where the solve with locks was too much for the clock (markovStages.ts). `bound` is then `upper`, and no smaller craft
+   * without locks can be cheaper.
+   */
+  readonly underLockFree?: true;
+  /** With locks this craft is so far beyond the clock that they were not tried (`far`, markovStages.ts). */
+  readonly outOfReach?: true;
   /**
    * Whether value iteration actually reached `tolerance`, or gave up at `maxIters`.
    *
@@ -227,7 +236,7 @@ export interface MarkovOptions {
   /**
    * Start policy iteration from a guessed plan instead of computing phase A's optimal push-forward value. ON unless `false`,
    * for the policy solver; a guess that does not hold falls back to phase A. A craft that can start over guesses freely, one
-   * that cannot takes a plan that surely finishes (`surePolicy`, markovSolve.ts).
+   * that cannot takes a plan that surely finishes (`surePlan`, markovSure.ts).
    *
    * It was off until 2026-12-25: a worse start takes more rounds, and each round swept the whole plan, so a six-target craft
    * went 264 s -> 445 s. A plan is now costed in milliseconds (markovChain.ts), and phase A is what is slow: three-modifier
@@ -435,9 +444,22 @@ export function markovFromItem(
   // outright — a refusal by name, or an item that is already finished.
   const problem = resolveProblem(data, rawPrices, start, targets, opts, bones, refuse);
   if ('answer' in problem) return problem.answer;
-  const lattice = buildLattice(problem, opts, refuse);
+  const free = withoutLocks(problem, (o) => resolveProblem(data, rawPrices, start, targets, o, bones, refuse), opts, refuse);
+  if (free && 'answer' in free) return free.answer;
+  const lattice = buildLattice(problem, free?.then ?? opts, refuse, free);
+  const solved = 'answer' in lattice ? lattice : solveLattice(problem, lattice, free?.then ?? opts, refuse);
+  if (free?.plan && ('answer' in solved || solved.bound !== 'exact')) {
+    // The locks were too much for the clock. What the craft costs without them is what a plan really costs, so it is a ceiling,
+    // unless a plan with some of them had already been costed lower.
+    const bare = readOut(free.problem, plain(free.lattice), { ...free.plan, converged: false, bound: 'upper' }, opts, bones, refuse);
+    const reached = 'answer' in lattice || 'answer' in solved || solved.bound !== 'upper' ? undefined
+      : readOut(problem, plain(lattice), solved, opts, bones, refuse);
+    if (!('answer' in bare)) {
+      const best = reached && !('answer' in reached) && reached.expectedCost < bare.expectedCost ? reached : bare;
+      return { ...best, ...(free.plan.bound === 'exact' ? { underLockFree: true } : {}), ...(free.far() ? { outOfReach: true } : {}) };
+    }
+  }
   if ('answer' in lattice) return lattice.answer;
-  const solved = solveLattice(problem, lattice, opts, refuse);
   if ('answer' in solved) return solved.answer;
   // Then again with the Omen of Whittling in play, from that plan (markovWhittled.ts).
   const omen = secondPass(problem, lattice, solved, opts, refuse);
@@ -448,8 +470,9 @@ export function markovFromItem(
       return { ...better, whittled: { without: solved.V[lattice.idxOfState.get(problem.restartKey)!]!, atBest: omen.atBest } };
     }
   }
-  const { landingsOf: _landingsOf, ...plain } = lattice;
-  const result = readOut(problem, plain, solved, opts, bones, refuse);
+  const result = readOut(problem, plain(lattice), solved, opts, bones, refuse);
   if ('answer' in result) return result.answer;
   return omen.kind === 'untried' ? { ...result, omenUntried: true } : result;
 }
+
+const plain = ({ landingsOf: _landingsOf, ...lattice }: BuiltLattice): McLattice => lattice;

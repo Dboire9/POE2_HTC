@@ -24,7 +24,7 @@ import type { CompiledAction } from './markovCompile.ts';
 import { forEachOutcome, oddsPool } from './markovCompile.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { BuiltLattice, McLattice } from './markovLattice.ts';
-import type { Banded, Held, Levels } from './markovLevels.ts';
+import type { Banded, Held, Levels, Removable } from './markovLevels.ts';
 import { bandedKey, canonBands, createLevels, readBands } from './markovLevels.ts';
 import { ceilingChoices, whittles } from './markovWhittling.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
@@ -39,17 +39,42 @@ import {
 
 type Side = 'prefix' | 'suffix';
 
-const compiledOf = (def: CompiledAction['def'], out: ReadonlyMap<number, number>, self: number, share: ReturnType<typeof oddsPool>): CompiledAction => {
+/** Where a move leads: each state once, in the order first met, and how likely. */
+interface Outcomes { forEach(visit: (q: number, state: number) => void): void }
+
+const compiledOf = (def: CompiledAction['def'], out: Outcomes, self: number, share: ReturnType<typeof oddsPool>): CompiledAction => {
   let selfProb = 0;
   let selfAt = -1;
   const at: number[] = [];
   const prob: number[] = [];
-  for (const [t, q] of out) { if (t === self) { selfProb = q; selfAt = at.length; } else { at.push(t); prob.push(q); } }
+  out.forEach((q, t) => { if (t === self) { selfProb = q; selfAt = at.length; } else { at.push(t); prob.push(q); } });
   return {
     def, cost: def.cost, selfProb, selfAt, hands: undefined, rerollCost: Infinity, isRestart: def.action.currency === 'restart',
     to: at, prob: share(Float64Array.from(prob)),
   };
 };
+
+/** One move's outcomes added up at a time, in arrays it keeps: a table made for each of a million moves was a fifth of the building. */
+function createTally(states: number) {
+  const sum = new Float64Array(states);
+  const metIn = new Int32Array(states);
+  let met: number[] = [];
+  let move = 0;
+  return {
+    /** Forget the last move's: what was read of them has to be kept by whoever read it. */
+    begin(): void { move++; met = []; },
+    add(state: number, q: number): void {
+      if (!(q > 0)) return;
+      if (metIn[state] === move) { sum[state]! += q; return; }
+      metIn[state] = move;
+      sum[state] = q;
+      met.push(state);
+    },
+    has: (state: number): boolean => metIn[state] === move && move > 0,
+    states: (): readonly number[] => met,
+    forEach(visit: (q: number, state: number) => void): void { for (const t of met) visit(sum[t]!, t); },
+  };
+}
 
 /** Each state's cheapest move against the values as they stand. */
 const greedy = (l: McLattice, valueOf: (a: CompiledAction) => number): Int32Array => Int32Array.from(l.compiled, (acts, i) => {
@@ -123,6 +148,9 @@ export const MAX_BANDED = 150_000;
  */
 const MAX_FIRST = 150_000;
 
+/** How long the building runs before its pace says how long the whole will take, in milliseconds. */
+const JUDGED_AFTER = 3_000;
+
 /** `bands` and `most` are for measuring; `deadline` is a time, past which no more states are built. */
 export type WhittledOptions = MarkovOptions & { readonly bands?: number; readonly most?: number; readonly deadline?: number };
 
@@ -189,6 +217,8 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   const n = list.length;
   const { V, offers: { valueOf } } = solved;
 
+  const RARITIES = { normal: 0, magic: 1, rare: 2 } as const;
+
   // ── Naming an item ──────────────────────────────────────────────────────────────────────────────
   const canon = (x: Banded): Banded => canonBands(x, classes);
   const sum = (xs: readonly number[]): number => { let t = 0; for (const x of xs) t += x; return t; };
@@ -217,19 +247,25 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     /** By place, band and rarity: the item with one more modifier there. */
     readonly adds: (Node | undefined)[];
     offs?: readonly { readonly left: Node; readonly p: number }[];
+    /** What can come off it, with the item each leaves. */
+    groups?: readonly Removable[];
+    lefts?: Map<Banded, Node>;
     /** By level floor: where a Chaos Orb's add leads from it. */
     fills?: Fill[];
   }
   interface Fill { readonly floor: number; readonly at: readonly number[]; readonly p: readonly number[] }
-  const nodes = new Map<string, Node>();
+  const nodes = new Map<number, Map<number, Node>>(); // by what is on it, then by the bands of that
   const items: { readonly i: number; readonly plain: number; readonly node: Node }[] = [];
   const nodeOf = (raw: Banded): Node => {
     const x = canon(raw);
-    const key = plainKey(x);
+    // Numbers, not the names the states go by: spelling one out for each time an item is met was as much work again.
+    const plain = ((((x.present * 2 ** n + x.blocked) * 8 + sum(x.jp)) * 8 + sum(x.js)) * 32 + x.flagged + 8) * 4 + RARITIES[x.rarity];
+    let alike = nodes.get(plain);
+    if (!alike) nodes.set(plain, alike = new Map<number, Node>());
     const { at, p: jp, s: js } = levels.tagOf(x);
-    const name = `${key}w${at}.${jp}.${js}`;
-    let node = nodes.get(name);
-    if (!node) nodes.set(name, node = { x, s: stateOf(x), key, at: -1, adds: [] });
+    const bands = (at * 4096 + jp) * 4096 + js;
+    let node = alike.get(bands);
+    if (!node) alike.set(bands, node = { x, s: stateOf(x), key: plainKey(x), at: -1, adds: [] });
     return node;
   };
   const place = (node: Node): number => (node.at >= 0 ? node.at : (node.at = placeNew(node)));
@@ -280,10 +316,11 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   };
 
   // ── The moves ───────────────────────────────────────────────────────────────────────────────────
-  type Outcomes = Map<number, number>;
-  const to = (out: Outcomes, i: number, q: number): void => { if (q > 0) out.set(i, (out.get(i) ?? 0) + q); };
+  // One move at a time: `fresh` starts the next, and nothing reads the one before it any more.
+  const tally = createTally(l.N + most);
+  const fresh = (): typeof tally => { tally.begin(); return tally; };
+  const to = (out: typeof tally, i: number, q: number): void => { out.add(i, q); };
   type Boost = { readonly tag: string; readonly times: number };
-  const RARITIES = { normal: 0, magic: 1, rare: 2 } as const;
   const K = levels.bands;
   /** `from` with one more modifier: at position `i`, wanted or in the way, or junk on a side, in band `k`. */
   const withOne = (from: Node, as: 'present' | 'blocked' | Side, i: number, k: number, into: McState['rarity']): Node => {
@@ -306,21 +343,29 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     return any;
   };
   /** A Chaos Orb's add on what a removal left; where nothing can roll, the removal stands alone. */
-  const refill = (out: Outcomes, left: Node, q: number, floor: number): void => {
+  const refill = (out: typeof tally, left: Node, q: number, floor: number): void => {
     if (!added(left, floor, undefined, left.x.rarity, undefined, (y, r) => { to(out, place(y), q * r); }, true)) to(out, place(left), q);
   };
   const fillOf = (left: Node, floor: number): Fill => {
     left.fills ??= [];
     let fill = left.fills.find((f) => f.floor === floor);
     if (!fill) {
-      const out: Outcomes = new Map();
+      const out = fresh();
       refill(out, left, 1, floor);
-      left.fills.push(fill = { floor, at: [...out.keys()], p: [...out.values()] });
+      const p: number[] = [];
+      out.forEach((q) => { p.push(q); });
+      left.fills.push(fill = { floor, at: out.states(), p });
     }
     return fill;
   };
   const named = (offs: readonly { readonly left: Banded; readonly p: number }[]): { readonly left: Node; readonly p: number }[] => offs.map((o) => ({ left: nodeOf(o.left), p: o.p }));
-  const offAny = (from: Node): readonly { readonly left: Node; readonly p: number }[] => from.offs ??= named(levels.offAtRandom(from.x));
+  /** …of what comes off `from`, whichever way it is chosen: the items left are the same, so each is looked for once. */
+  const without = (from: Node, offs: readonly { readonly left: Banded; readonly p: number }[]): { readonly left: Node; readonly p: number }[] => {
+    const lefts = from.lefts ??= new Map<Banded, Node>();
+    return offs.map((o) => { let left = lefts.get(o.left); if (!left) lefts.set(o.left, left = nodeOf(o.left)); return { left, p: o.p }; });
+  };
+  const groupsOf = (from: Node): readonly Removable[] => from.groups ??= levels.removable(from.x);
+  const offAny = (from: Node): readonly { readonly left: Node; readonly p: number }[] => from.offs ??= without(from, levels.offAtRandom(from.x, undefined, groupsOf(from)));
   const sideFull = (x: Banded, sd: Side): boolean => (sd === 'prefix' ? prefUsed(stateOf(x), side) >= perSideCap(x.rarity, limits.prefixes)
     : sufUsed(stateOf(x), side) >= perSideCap(x.rarity, limits.suffixes));
   let alchemised: readonly (readonly [Node, number])[] | undefined;
@@ -345,7 +390,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   const lift = (from: Node, plain: number, a: CompiledAction): Outcomes | undefined => {
     const act = a.def.action;
     const { x } = from;
-    const out: Outcomes = new Map();
+    const out = fresh();
     switch (act.currency) {
       case 'transmute': case 'augment': case 'regal': case 'exalt': {
         const into = act.currency === 'regal' || act.currency === 'exalt' ? 'rare' : 'magic';
@@ -446,10 +491,10 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   const doubts: Doubt[] = [];
   const play = (d: Doubt, way: number): CompiledAction => {
     d.way = way;
-    const out: Outcomes = new Map();
+    const out = fresh();
     for (const { fill, p: q } of d.ways[way]!) fill.at.forEach((t, j) => { to(out, t, q * fill.p[j]!); });
     const a = build(d.def, out, d.i);
-    return d.ways.length < 2 ? a : { ...a, others: () => [...new Set(d.ways.flatMap((w) => w.flatMap(({ fill }) => fill.at)))].filter((t) => !out.has(t)) };
+    return d.ways.length < 2 ? a : { ...a, others: () => [...new Set(d.ways.flatMap((w) => w.flatMap(({ fill }) => fill.at)))].filter((t) => t !== d.i && !a.to.includes(t)) };
   };
   /** A bone whose places leave a level open, the same way. */
   interface BoneDoubt { readonly i: number; readonly k: number; readonly ways: readonly (readonly number[])[]; readonly now: number[] }
@@ -487,8 +532,14 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   const first = greedy(l, valueOf);
   const seed: number[] = [...first];
 
+  const since = Date.now();
+  /** Past its time; or sure to be, at this pace, with only the items met so far: the rest is not waited for. */
+  const late = (done: number, deadline: number): boolean => {
+    const now = Date.now();
+    return now > deadline || (done > 0 && now - since > JUDGED_AFTER && ((now - since) / done) * items.length > (deadline - since) * 1.25);
+  };
   for (let q = 0; q < items.length; q++) {
-    if (opts.deadline !== undefined && q % 256 === 0 && Date.now() > opts.deadline) return undefined;
+    if (opts.deadline !== undefined && q % 256 === 0 && late(q, opts.deadline)) return undefined;
     const { i, plain, node } = items[q]!;
     const { x } = node;
     const { keep, omens } = worth(plain);
@@ -504,12 +555,12 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
       if (out) return build(a.def, out, i);
       if (a.hands) return a;
       // Unbanded outcomes: the move's own, whose "nothing changed" is the first pass's state, not this one.
-      const kept: Outcomes = new Map();
+      const kept = fresh();
       forEachOutcome(a, plain, (t, r) => { to(kept, t, r); });
       return build(a.def, kept, i);
     });
     if (x.rarity === 'rare' && markSideOf(x) === undefined) {
-      const lowest = levels.offLowest(x).map(named);
+      const lowest = levels.offLowest(x, groupsOf(node)).map((way) => without(node, way));
       omened.forEach((o, k) => {
         if (!omens[k] || lowest[0]!.length === 0) return;
         const d: Doubt = { i, k: acts.length, def: chaosDefs[k]!, ways: lowest.map((w) => w.map(({ left, p: r }) => ({ fill: fillOf(left, o.floor), p: r }))), way: 0 };
@@ -517,6 +568,8 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
         acts.push(play(d, 0));
       });
     }
+    delete node.groups; // its own moves are built: only what leads to it is asked for again
+    delete node.lefts;
     again[i] = acts;
     seed[i] = keep.indexOf(first[plain]!);
   }

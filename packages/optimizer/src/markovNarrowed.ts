@@ -40,7 +40,8 @@ export function markovNarrowed(
   data: PatchData, prices: Prices, start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions, res: MarkovResult,
 ): MarkovResult {
   const ranOut = res.stoppedEarly === true || (res.feasible && res.bound !== 'exact');
-  if (opts.restartCost !== undefined || !ranOut) return res;
+  // The craft without locks, solved to the end, costs no more than any smaller one.
+  if (opts.restartCost !== undefined || !ranOut || res.underLockFree) return res;
   const { replay: _replay, onProgress, ...same } = opts;
   let best = res;
   const tries = narrowings(start, targets);

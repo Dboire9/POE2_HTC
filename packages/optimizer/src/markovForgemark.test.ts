@@ -79,13 +79,18 @@ describe('Forgemarks in the true cost (markovForgemark.ts)', () => {
     expect([...withFm.policy.values()].some((a) => a.currency === 'forgemark')).toBe(true);
   });
 
-  // A reveal can lock an unwanted modifier in, and an only item with no free slot is then lost. It is also the shortest way
-  // to a finished item, so the first plan has to pass it by: `maxIters: 1` leaves nothing else to settle on.
-  it('starts an only item on a plan that never takes the reveal that could strand it', () => {
+  // A reveal can lock an unwanted modifier in, and an only item with no free slot is then lost: it is not offered, nor is any
+  // state it leads to built. Where the item can be replaced it is, and the states it strands are.
+  it('never offers an only item a reveal that could strand it', () => {
     const r = markovFromItem(data, prices, held, any, { solver: 'policy', maxIters: 1 });
     expect(r).toMatchObject({ feasible: true, bound: 'exact' });
     const { l } = latticeOf(held, any, {});
-    expect(forgemarkMoves(l).some(({ a }) => a.to.some((t) => l.canReachPushForward[t] !== 1))).toBe(true);
+    expect(forgemarkMoves(l)).toHaveLength(0);
+    expect(l.allStates.some((k) => decodeState(k).forge !== undefined)).toBe(false);
+    const { l: again } = latticeOf(held, any, { restartCost: 5 });
+    expect(forgemarkMoves(again).some(({ a }) => a.to.some((t) => again.canReachPushForward[t] !== 1))).toBe(true);
+    // With room for the junk it locks, it is offered.
+    expect(forgemarkMoves(latticeOf(held, any, { spare }).l).length).toBeGreaterThan(0);
     expect(r.expectedCost).toBeCloseTo(markovFromItem(data, prices, held, any, { tolerance: 1e-10 }).expectedCost, 5);
   });
 

@@ -125,7 +125,7 @@ const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) 
               still an estimate.
             </p>
           </>}
-          // An item there is only one of ends at "at most" once a whole plan was costed (`surePolicy`, markovSolve.ts), and at
+          // An item there is only one of ends at "at most" once a whole plan was costed (`surePlan`, markovSure.ts), and at
           // "at least" where none was. That one is not an estimate. Measured on a four-target Wand craft with three
           // prefixes, Standard's was 5.08e6 against a settled 2.33e7: out by 4.6x, and it settles at ~2.3M
           // sweeps in ~262s, which Exhaustive allows and Standard does not. So there IS something to do.

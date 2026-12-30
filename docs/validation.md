@@ -6870,3 +6870,29 @@ The cheapest craft seen to play it costs 7,007 ex (Gloves with a free place on e
 
 **Against the replay** (real items, 3,000 crafts a seed, four seeds): Belt 4 T2 +0.8, +1.3, +2.4, −0.6%, and without the move −0.8, +0.8, +4.5, +1.0%; Boots 4 T1 −1.5, +0.5, +0.8, +0.9%, and without
 −1.8, +1.6, −0.4, +0.4%. Four more crafts at 400 a seed: both signs. By value iteration a small craft costs the same to four decimals.
+
+## Big crafts on a held Ring (2026-12-30)
+
+`scripts/ring-speed.mts`: seven Rings a player already holds, item level 82, nothing bought again, prices of `2b2a3c3`, Standard, through the app's own path. Old code and new in turn, three rounds,
+nothing else running; medians. The unwanted modifiers of rows 5 and 6 and the fractured ones of row 7 are a guess at the ones first measured.
+
+| | Held | Wanted | Before | After | Answer before | After |
+|---|---|---|---|---|---|---|
+| 1 | Magic: Adds Physical T1, Fire Res T2 | those two, Life T3, Rarity suffix T1, (Adds Fire T5 or Fire Damage T3), (Cold or Lightning Res T5) | 60.8 s | 23.2 s | at most 109,813 | at most 61,184 |
+| 2 | the same | those two, Life T3, Rarity suffix T1, (Adds Fire T5 or Fire Damage T3), (all Res T5, Cold or Lightning Res T8) | 82.7 | 37.6 | at most 118,772 | at most 63,105 † |
+| 3 | the same | those two, Life T2, Rarity suffix T1, (all Res, Cold or Lightning Res T2) | 95.2 | 29.9 | at most 49,483 | 49,483 |
+| 4 | the same | those two, Life T3, Rarity suffix T1, (Adds Fire T5 or Fire Damage T3) | 51.1 | 29.0 | 40,268 | 40,268 |
+| 5 | Rare: Adds Physical T2 and three unwanted | Adds Physical T2, Chaos Res T2, Attack Speed (Alloy), (Adds Cold, Fire or Lightning T2) | 57.6 | 47.7 | 48,801 | at most 43,447 ‡ |
+| 6 | the same | Adds Physical T2, Chaos Res T2, Attack Speed (Alloy), Adds Lightning T2 | 32.7 | 20.7 | 62,233 | 62,233 |
+| 7 | Rare: Adds Physical T2 and Mana T6 fractured, Accuracy, Cold Res T2, all Res T2 | those but Accuracy, (Adds Cold, Fire or Lightning T1), Attack Speed (Alloy) | 35.0 | 15.8 | at most 66,904 to 84,136 | 62,609 |
+
+† One round of three ran slow and gave the old answer, 118,772, in 48 s. ‡ One round of three gave the old answer: the solve with the Omen of Whittling ends just inside its clock or just outside.
+Both answers are right. "48,801" is the cost without the omen, and says so (`omenUntried`).
+
+**Where the time went**, by profile: 42 s of row 1 costed the first plan alone. Row 7 worked out 56,000 states of 68,000 that the Ring can never be in.
+
+**Old against new, 61 random crafts**, 31 of them held (seed 20261230): 58 cost the same. One is cheaper (89,500 to 85,578 ex, its omen solve ends now), one went from "at most" to exact at the same
+cost, and one ran out of its clock on a busy machine and is the same alone. The held ones took 205 s together, against 264.
+
+**What a big Ring with a wanted modifier fractured no longer shows:** what an empty one would cost, and which to buy. That is a craft of its own: working it out took row 7 from 16 s and exact to 37 s
+and "at most".

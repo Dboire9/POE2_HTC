@@ -74,5 +74,7 @@ export function keyOfItem(table: RouteTable, data: PatchData, item: ItemState): 
         : `This plan never holds a ${item.rarity === 'magic' ? 'Magic' : item.rarity === 'rare' ? 'Rare' : 'Normal'} item, so it cannot pick up from that one.`,
     };
   }
+  // Nothing finishes from there, or it was never worked out: an item there is only one of never turns into it (`buildLattice`).
+  if (!Number.isFinite(table.value[index]!)) return { ok: false, reason: 'This plan has no way on from an item like that one. Plan it on the Item tab instead.' };
   return { ok: true, key, index, ...(item.level !== at.level ? { level: item.level } : {}) };
 }

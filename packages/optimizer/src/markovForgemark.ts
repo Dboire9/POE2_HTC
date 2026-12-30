@@ -94,6 +94,8 @@ export interface ForgemarkParams extends ActionSpaceParams {
   readonly grades: readonly ExaltStrength[];
   /** Sides where a move may mark two junk mods (`loopSides`). */
   readonly twoMarks: { readonly prefix: boolean; readonly suffix: boolean };
+  /** Sides where junk locked in leaves no finished item: a reveal with any chance of it is not offered (`stranded`, markovLattice.ts). */
+  readonly noJunkOn?: { readonly prefix: boolean; readonly suffix: boolean };
   /** A Fracturing Orb may be used on the marked item where the whole move costs less than this (`lockCeiling`). Absent ⇒ never. */
   readonly orbBelow?: number;
 }
@@ -109,7 +111,7 @@ export function createForgemark(params: ForgemarkParams): {
   forgemarkActions: (s: McState) => ActionDef[];
   classOf: (tag: ForgeTag) => ForgedClass;
 } {
-  const { list, side, limits, twoMarks, grades, material, prices, policy, restart, orbBelow, ...rest } = params;
+  const { list, side, limits, twoMarks, grades, material, prices, policy, restart, orbBelow, noJunkOn, ...rest } = params;
   const n = list.length;
   // The reveal's draw is an Exalt's add, both sides, at the grade's floor — named raw, so the result can
   // be read back position by position. The canonicalising encoder may swap interchangeable positions,
@@ -130,7 +132,7 @@ export function createForgemark(params: ForgemarkParams): {
 
   /**
    * Where revealing `a` junk prefixes, `b` junk suffixes and the blocked positions `marks` lands, at `floor`:
-   * forged keys, and the BRICK mass. Null when the reveal cannot place every mark.
+   * forged keys, and the BRICK mass. Null when the reveal cannot place every mark, or may lock junk where `noJunkOn` says not to.
    */
   const reveal = (s: McState, a: number, b: number, marks: number, floor: number): { dist: Dist; brick: number } | null => {
     const k = a + b + popcount(marks);
@@ -146,7 +148,9 @@ export function createForgemark(params: ForgemarkParams): {
         const kept: [StateKey, McState, number][] = [];
         let mass = 0;
         for (const [toKey, q] of raw.addOutcomes(st, floor)) {
-          kept.push([toKey, decodeState(toKey), q]);
+          const to = decodeState(toKey);
+          if ((noJunkOn?.prefix && to.jp > st.jp) || (noJunkOn?.suffix && to.js > st.js)) return null;
+          kept.push([toKey, to, q]);
           mass += q;
         }
         if (mass <= 0) return null;

@@ -37,7 +37,9 @@ export const LOOP_MAX_STATES = 30_000;
  * changes with every evaluation: an Amulet's plan swapped two of them for 190 rounds with nothing left to gain. So a gain
  * under one part in a million million is rounding.
  */
-export const isCheaper = (cost: number, held: number): boolean => cost < held * (1 - 1e-12);
+export const isCheaper = (cost: number, held: number): boolean => cost < held * CHEAPER;
+/** …as what the other's cost is multiplied by. */
+export const CHEAPER = 1 - 1e-12;
 
 /**
  * Fill `c` (expected cost until the chain ends) and `q` (chance it ends in a terminal weighted by its `q`: a start over)

@@ -55,6 +55,12 @@ describe('keyOfItem — an item lands where the solve put it', () => {
     }
   });
 
+  it('refuses an item the plan has no way on from, where there is no next step to show', () => {
+    const t = solveFromWhite(wands, CASTER).routes!;
+    const none = { ...t, value: t.value.map(() => Infinity) };
+    expect(keyOfItem(none, data, whiteItem(wands, 82))).toMatchObject({ ok: false, reason: expect.stringContaining('no way on') });
+  });
+
   it('writes interchangeable alternatives the way the solve does — one spelling', () => {
     // Extra Cold or Extra Lightning in one slot: the data cannot tell them apart, so both spell one state.
     const r = solveFromWhite(wands, [

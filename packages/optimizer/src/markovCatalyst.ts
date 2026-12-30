@@ -6,8 +6,7 @@
 //
 // One move, not two: the omen spends all the quality on the next Exalt, so catalysts are put on just before it.
 //
-// NEVER BESIDE ANOTHER EXALTATION OMEN: nothing read says two of them work on one Exalt (TODO 42), so a Sinistral or
-// Dextral Exaltation is a move of its own.
+// WITH A SINISTRAL OR DEXTRAL EXALTATION too, both omens spent on the one Exalt (the maintainer, 2026-12-28).
 
 import type { Mod, PatchData } from '../../engine/src/types.ts';
 import { modTierWeight, poolTotalWeight, resolveMod } from '../../engine/src/pool.ts';

@@ -121,7 +121,7 @@ describe('PriceBasisNote — what a Desecration offers', () => {
     expect(text).toMatch(/uses a Desecration/);
     expect(text).toMatch(/counted by Krakenbul \(Prohibited Library Discord\) over 200 bones/);
     expect(text).toMatch(/8% for each of the other two/);
-    expect(text).toMatch(/Not confirmed: that both sides are as likely, and that with a boss omen all three/);
+    expect(text).toMatch(/With a boss omen all three are that boss’s\. Not confirmed: that both sides are as likely/);
     // It must not simultaneously insist the odds are exact — here or behind the prices chip.
     expect(text).not.toMatch(/odds are exact/i);
     expect(tip(PRICES)).not.toMatch(/odds are exact/i);

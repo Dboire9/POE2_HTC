@@ -257,12 +257,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
       if (k < 0) { isTerm[i] = 1; cOf[i] = Infinity; continue; }
       const a = compiled[i]![k]!;
       if (a.isRestart) { isTerm[i] = 1; cOf[i] = a.cost; qOf[i] = 1; continue; }
-      if (a.offer <= 1) {
+      if (!a.hands) {
         wTo[i] = a.to; wPr[i] = a.prob; moveCost[i] = a.cost;
       } else {
         // `keepWeights`, frozen at V as it stands.
         const w = new Float64Array(a.to.length);
-        keepWeights(a, w, true);
+        keepWeights(a, w);
         wTo[i] = a.to; wPr[i] = w; moveCost[i] = a.cost + (last.throw > 0 ? last.throw * a.rerollCost : 0);
       }
     }

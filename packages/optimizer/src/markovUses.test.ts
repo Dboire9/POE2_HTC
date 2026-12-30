@@ -127,21 +127,23 @@ describe('the counts, priced back up, are the solve’s own expected cost', () =
 
 describe('every charge the solve makes is attributed to a count', () => {
   // The hand-computed Desecration fixture (markovEssenceDesecrate.test.ts, markovReplay.test.ts): keep the
-  // best of three offers, and with an Omen of Abyssal Echoes at 0.1 throw a bad offer back once — E = 47/45,
+  // best of three offers, and with an Omen of Abyssal Echoes at 0.1 throw three bad prefixes back once — E = 49.4/15,
   // the omen spent on one offer in eight.
   const mk = (id: string, type: 'prefix' | 'suffix', family: string, source: Mod['source']): Mod => ({
     id, source, type, family, tags: source === 'desecrated' ? ['kurgal_mod'] : [], text: id,
     tiers: [{ name: 't1', ilvl: 1, weight: source === 'normal' ? 100 : 1, ranges: [] }],
   });
+  const MORE = ['DK2', 'DK3', 'DK4'];
   const base: ItemBase = {
     id: 'S', name: 'S', category: 'Wands',
-    pools: { normal: { prefixes: ['NP1'], suffixes: ['NS1'] }, desecrated: { prefixes: ['DP1'], suffixes: ['DS1'] }, essence: { prefixes: [], suffixes: [] } },
+    pools: { normal: { prefixes: ['NP1'], suffixes: ['NS1'] }, desecrated: { prefixes: ['DP1', ...MORE], suffixes: ['DS1'] }, essence: { prefixes: [], suffixes: [] } },
   };
   const fixture: PatchData = {
     patch: 't',
     mods: new Map([
       ['NP1', mk('NP1', 'prefix', 'Fp1', 'normal')], ['NS1', mk('NS1', 'suffix', 'Fs1', 'normal')],
       ['DP1', mk('DP1', 'prefix', 'FdP', 'desecrated')], ['DS1', mk('DS1', 'suffix', 'FdS', 'desecrated')],
+      ...MORE.map((id): [string, Mod] => [id, mk(id, 'prefix', `F${id}`, 'desecrated')]),
     ]),
     bases: new Map([['S', base]]),
   };
@@ -153,9 +155,9 @@ describe('every charge the solve makes is attributed to a count', () => {
     };
     const start: ItemState = { base, level: 100, rarity: 'rare', prefixes: [{ modId: 'NP1', tierName: 't1', fractured: true }], suffixes: [] };
     const r = markovFromItem(fixture, prices, start, [{ modId: 'NP1' }, { modId: 'DP1' }], { ...TIGHT, keepRoutes: true });
-    expect(r.expectedCost).toBeCloseTo(47 / 45, 9);
+    expect(r.expectedCost).toBeCloseTo(49.4 / 15, 9);
     const u = markovUses(r.routes!, prices)!;
-    expect(priced(u)).toBeCloseTo(47 / 45, 9);
+    expect(priced(u)).toBeCloseTo(49.4 / 15, 9);
     expect(countOf(u, ECHOES_OMEN)).toBeCloseTo(countOf(u, 'desecrate') / 8, 9);
   });
 

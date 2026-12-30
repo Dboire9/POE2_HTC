@@ -24,6 +24,8 @@ const key = (name: string): StateKey => name as unknown as StateKey;
 const numbered = (o: Record<string, number>): Map<StateKey, number> => new Map(Object.entries(o).map(([k, i]) => [key(k), i]));
 const annul = (dist: [string, number][], extra: Partial<ActionDef> = {}): ActionDef =>
   ({ action: { currency: 'annul' }, cost: 2, dist: new Map(dist.map(([k, p]) => [key(k), p])), ...extra });
+/** One hand of three, its cards the first outcome and the second twice. */
+const HANDS = { cards: Uint8Array.from([0, 1, 1]), p: Float64Array.from([1]), sides: [{ side: 'prefix' as const, from: 0, to: 1, chance: 1 }] };
 const read = (c: ReturnType<typeof createCompiler>, i: number, k = 0): [number, number][] => {
   const out: [number, number][] = [];
   forEachOutcome(c.result().compiled[i]![k]!, i, (to, p) => out.push([to, p]));
@@ -46,8 +48,8 @@ describe('a move compiled', () => {
 
   it('keeps staying put among the outcomes of an offer, where the player may not choose it', () => {
     const c = createCompiler(idx);
-    c.add(0, key('a'), [annul([['b', 0.4], ['a', 0.6]], { offer: 3 })]);
-    expect(c.result().compiled[0]![0]).toMatchObject({ to: [1, 0], selfProb: 0, selfAt: -1, offer: 3 });
+    c.add(0, key('a'), [annul([['b', 0.4], ['a', 0.6]], { hands: HANDS })]);
+    expect(c.result().compiled[0]![0]).toMatchObject({ to: [1, 0], selfProb: 0, selfAt: -1, hands: HANDS });
     expect(c.result().widestOffer).toBe(2);
   });
 
@@ -63,7 +65,7 @@ describe('what is stored once', () => {
     const exalt = (more: object = {}) => ({ currency: 'exalt', strength: 'base', ...more }) as ActionDef['action'];
     const moves: Partial<ActionDef>[] = [
       { action: exalt() }, { action: exalt({ side: 'prefix' }) }, { action: exalt({ side: 'suffix' }) }, { action: exalt(), cost: 3 },
-      { action: exalt(), offer: 3 }, { action: exalt(), offer: 3, reroll: { cost: 1 } }, { action: exalt(), offer: 3, reroll: { cost: 2 } },
+      { action: exalt(), reroll: { cost: 1 } }, { action: exalt(), reroll: { cost: 2 } },
       { action: exalt(), aliases: [exalt({ side: 'prefix' })] }, { action: exalt(), aliases: [exalt({ side: 'suffix' })] },
     ];
     const c = createCompiler(numbered({ a: 0, b: 1 }));

@@ -1,6 +1,6 @@
 import { modWords } from './modWords';
 import { describe, it, expect } from 'vitest';
-import { mapMarkov, mapRoute } from './engineMap';
+import { actionLabel, mapMarkov, mapRoute } from './engineMap';
 import type { EngineMarkovResult } from './engineTypes';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
@@ -245,6 +245,11 @@ describe('a plan that plays an Exalt with catalysts', () => {
     expect(mapMarkov(data, reaching({ currency: 'annul' })).assumedOdds).toBe(false);
     // A boss omen's three offers are an assumption too.
     expect(mapMarkov(data, reaching({ currency: 'desecrate', boss: 'liege' }))).toMatchObject({ assumedOdds: true, assumedFrom: 'desecration' });
+  });
+
+  it('names both omens where a side omen is used beside the catalysts', () => {
+    expect(actionLabel(data, { currency: 'exalt', strength: 'perfect', catalyst: 'life', side: 'prefix' }))
+      .toBe('Exalt (Perfect, Flesh Catalyst, Omen of Catalysing Exaltation, Sinistral)');
   });
 
   it('counts the catalysts by name', () => {

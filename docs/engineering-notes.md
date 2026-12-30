@@ -193,14 +193,18 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 
 - **A Desecration OFFERS three modifiers and you keep one** (`DESECRATION_OFFER_COUNT`,
   `packages/engine/src/probability.ts`), and you cannot decline — all three bad means you still take
-  one. Confirmed by the user 2026-08-24. With a boss omen the three are independent draws,
-  applied where the bone is SPENT (`plan.ts`'s desecrate step; `offer` on the MDP's actions), never inside
-  `desecrationBossProbability`, a port of Java's `DesProbability` pinned by a differential fixture. Without one they are a hand (next).
+  one. Confirmed by the user 2026-08-24. The three are one hand, with a boss omen or without (next),
+  dealt where the bone is SPENT (`plan.ts`'s desecrate step; `hands` on the MDP's actions), never inside
+  `desecrationBossProbability`, a port of Java's `DesProbability` pinned by a differential fixture.
 
-- **A bone with no boss omen deals a HAND, not three draws** (`bone.ts`, 2026-12-26). The side is settled when the bone is used; where it
+- **A bone deals a HAND, not three draws** (`bone.ts`, 2026-12-26; boss omens since 2026-12-30). With no boss omen: The side is settled when the bone is used; where it
   has desecrated modifiers, one offer is one for certain and each of the other two is one 8% of the time; the rest are ordinary, by weight; none twice.
   From Krakenbul (Prohibited Library Discord), who counted 200 bones; the evidence, and why every one-pool model is out, is in validation.md, "What a bone offers".
-  Not confirmed, and said on screen: that the sides are even, that every kind of bone has the 8%, and that a boss omen makes all three that boss's.
+  Not confirmed, and said on screen: that the sides are even. Not confirmed either: that every kind of bone has the 8%.
+  - **With a boss omen all three are that boss's, each as likely, none twice** (24 of 24 offers in eight filmed reveals, 2026-12-28; validation.md, "A boss
+    omen deals a hand too"). The side is settled first, evenly among those where that boss has a modifier the item can take; with three or fewer there, all are
+    shown. **Side first is our reading, not a count:** it is what a plain bone does, and dealing three from both sides at once would contradict "all prefixes or
+    all suffixes". Until then the three were independent draws over both sides, which missed a wanted modifier 3 times in 10 on a side that holds only three, where it is certain.
   - **So there is no per-draw number to raise to a power.** A bone move carries every hand it can deal with its chance (`Hands`, `markovBone.ts`), and
     `keepOfHands` (`markovOffer.ts`) keeps the best card of each. The hands match `boneOffers` to 1e-16.
   - **An Echoes reroll stays on the side,** so the line under which a hand goes back is one per side (`rerollAbove.prefix`, `.suffix`). Craft along
@@ -214,10 +218,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 
 - **An offer cannot be folded into a probability distribution ahead of time.** Which of the three a
   player keeps is whichever leads to the cheapest state, so a Desecration's value is
-  `E[min over the offer]`, which depends on V. Under a boss omen, `valueOf` (`markovOffer.ts`) evaluates it inside value
-  iteration with the tail-sum identity `P(keep k) = T_k^m − T_(k+1)^m` over outcomes sorted by V
-  ascending (`T_k` = tail sum, `m` = offers). At `m = 1` that collapses to `p_k`, so it is one formula,
-  not a special case. `realizedDist` applies the same weights to the GRAPH's edges: publishing the
+  `E[min over the offer]`, which depends on V. `keepOfHands` (`markovOffer.ts`) works it out inside value iteration, hand by
+  hand. (Until 2026-12-30 boss draws used a tail-sum identity for independent draws; it went with them.) `realizedDist` applies the same weights to the GRAPH's edges: publishing the
   per-draw odds there would put a 50% on an arrow that is really 12.5%, and the Monte-Carlo validator
   — which samples those edges — would then "confirm" a cost the solver never computed.
 
@@ -265,13 +267,13 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 
 - **(Superseded) The desecrated spawn weight is MEASURED, not published.** poe2db reports a literal 1 for every row, so it cannot be read off the data. As of 2026-08-24 all 527 are set to `DESECRATED_ASSUMED_WEIGHT = 2500` in `tools/refresh/apply_pools.mjs`, from an in-game sample: 40 bones on an empty Rare `Helmets_dex_int` showing 120 modifiers, **22 of them carved**, inverted by a script since replaced by `scripts/bone-count.mts` (ML 2,512; range 1,995–3,981). Count MODIFIERS, not offers — reading that 22 as "offers holding one" overstates the weight by ~50% and did, once. It matters enormously — at poe2db's literal 1 a bone produced a desecrated mod about 1 in 121,510 on a Body Armour. Only the UNOMENED draw uses weights, so only it depends on this — the boss-omen path is count-uniform and stays exact. The UI must still say which, since one base is not every base: `assumedOdds` (engineMap) → `PriceBasisNote`'s `exactOdds`. See docs/validation.md D4.
 
-- **Two desecrations, not one.** With a boss omen the draw is count-uniform over that boss's pool (`desecrationBossProbability` / `desecrationBossAnySideProbability`); *without* one it is the hand of `bone.ts` (`boneOffers`, and `markovBone.ts` in the MDP). Armour only ever gets the second. Both planners must offer both, or a base loses the ability to desecrate entirely — that bug reported `feasible: false` for 342 of 527 desecrated mods for a day (fixed 2026-08-22).
+- **Two desecrations, not one.** With a boss omen the hand is that boss's modifiers alone; *without* one it is mixed. Both are `bone.ts` (`boneOffers`, and `markovBone.ts` in the MDP). Armour only ever gets the second. Both planners must offer both, or a base loses the ability to desecrate entirely — that bug reported `feasible: false` for 342 of 527 desecrated mods for a day (fixed 2026-08-22).
 
 - **A boss draw counts only what can land** (fixed 2026-12-21, found by `ruleOracle.test.ts`). The Java port
   reads no item, and pricing with it went wrong twice: a side-omened boss bone counted carved mods whose
   family was already on the item (0.2917 shown where the odds were 0.3333), and no boss bone checked the
   item's level, so every tab priced a carved mod (all ilvl 65, `carvedInReach`) on an item below 65, the true
-  cost "exactly". Every real bone now goes through `desecrationBossAnySideProbability`, with `constrainTo` for
+  cost "exactly". Every real bone now goes through `bonePools` (`bone.ts`), with the side for
   the Necromancy omen; the port stays for its fixture alone, and the true cost refuses the target by name.
 
 ## Game mechanics: essences
@@ -588,7 +590,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   So on a Ring wanting "any of these resistances", catalysts also switch the Forgemarks and the Fracturing Orb on, which are off where positions are interchangeable: three quarters of its states are
   locked ones, and they are most of its time.
 - **Not offered where it cannot help** (`usefulTags`, 2026-12-26): for a slot another choice already fills, or on a side with no room. It was a fifth of that Ring's moves.
-- **Never beside another Exaltation omen.** One forum post reports 0 hits in 3 with a second omen; nothing else read says either way.
+- **Beside a Sinistral or Dextral Exaltation since 2026-12-30** (the maintainer's ruling, 2026-12-28: the two work together). Offered only where both sides have room, else the side omen
+  buys nothing, and only for a kind that helps a modifier wanted on that side. Both omens are charged (`stepOmenIds`). Before, one forum post of 0 hits in 3 had kept them apart. Not beside Greater Exaltation.
 - **Not played**: always 20%, never less; the 40% cap of a Breach Ring or of the "+20% to Maximum Quality" Essence; quality already on a held item; the step lists,
   Check my method (`specOf` → undefined), the Quick check.
 - **It pays less than the odds suggest.** From white, most wanted modifiers are rolled on a cheap Magic item, where no Exalt is used; on a held item a bone with an Omen of Light

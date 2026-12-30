@@ -80,8 +80,8 @@ export function buildLadder(b: LadderBuild): LadderLattice | LadderTooLarge {
         else { to.push(j); prob.push(o.p); }
       }
       acts.push({
-        def: m.def, cost: m.def.cost, selfProb, selfAt: -1, offer: 1, hands: undefined, rerollCost: Infinity, isRestart: false,
-        to, prob: Float64Array.from(prob), order: new Int32Array(0),
+        def: m.def, cost: m.def.cost, selfProb, selfAt: -1, hands: undefined, rerollCost: Infinity, isRestart: false,
+        to, prob: Float64Array.from(prob),
       });
       if (m.def.cost > 0 && m.def.cost < cheapest) cheapest = m.def.cost;
     }

@@ -817,11 +817,7 @@ export function desecrationOmenForMod(mod: Mod): DesecrationBossOmen | undefined
  * A bone does not apply a random mod — it OFFERS this many and you take one (you cannot decline; if
  * every offer is bad you still take one). Confirmed by the user, 2026-08-24.
  *
- * This lives OUTSIDE the three probability primitives on purpose. Those answer "what does one draw
- * produce" — `desecrationBossProbability` and `desecrationBossAnySideProbability` are faithful ports
- * of Java's `DesProbability` and are pinned by a differential fixture, which is the oracle for the
- * per-draw number and must stay untouched. The offer is a property of SPENDING a bone, so it is
- * applied by the callers that spend one (`plan.ts`'s desecrate step, and the MDP's desecrate actions).
+ * What the three can be is `bone.ts`'s, with a boss omen or without: they are dealt together, so no single draw stands for them.
  */
 export const DESECRATION_OFFER_COUNT = 3;
 
@@ -832,21 +828,6 @@ export const DESECRATION_OFFER_COUNT = 3;
  * bone the player actually uses, 2026-09-10.
  */
 export const ANCIENT_BONE_FLOOR = 40;
-
-/**
- * P(the mod you want is somewhere in the offer) under a BOSS omen, from the chance that one draw is it: the three are
- * taken as independent draws from that boss's modifiers. Not confirmed: the omen "will guarantee a random" modifier of
- * that boss, which may be one of the three only. A bone without a boss omen is dealt otherwise (`boneOffers`, bone.ts).
- *
- * `rerolls` is the Omen of Abyssal Echoes: see the three, and if none is the mod, reroll all three once
- * (confirmed 2026-09-10). Wanting one mod, you reroll exactly when it is missing, so it is kept if it
- * shows in either set of three — six draws.
- */
-export function desecrationOffered(pSingleDraw: number, rerolls = 0): number {
-  if (pSingleDraw <= 0) return 0;
-  if (pSingleDraw >= 1) return 1;
-  return 1 - (1 - pSingleDraw) ** (DESECRATION_OFFER_COUNT * (1 + rerolls));
-}
 
 /**
  * Whether the item level reaches a carved mod's one tier. They are all ilvl 65, and a bone, boss-omened or
@@ -868,8 +849,7 @@ export function carvedInReach(mod: Mod, level: number): boolean {
  *
  * It reads no item: not the families already on it, nor its level. Java models only this narrow path, so the
  * function (and its differential fixture) stays exactly as ported, and nothing prices a step with it: a real
- * bone goes through `desecrationBossAnySideProbability`, whose `constrainTo` is the Necromancy omen's one
- * side (D8, see docs/validation.md).
+ * bone goes through `boneOffers` (bone.ts).
  */
 export function desecrationBossProbability(
   data: PatchData, item: ItemState, desiredModId: string, opts: { omen: DesecrationBossOmen },
@@ -883,44 +863,6 @@ export function desecrationBossProbability(
   for (const id of pool) {
     const pm = data.mods.get(id);
     if (pm && pm.tags.includes(tag)) count++;
-  }
-  return count > 0 ? 1 / count : 0;
-}
-
-/**
- * Boss-omen desecration with NO side omen: the draw spans BOTH sides of that boss's desecrated pool
- * (D8), so the denominator is every candidate the desecration could actually land —
- *   P = 1 / (count of that boss's desecrated mods, both sides, that are LEGAL on this item)
- * where legal means the mod's family isn't already present, its side isn't full and the item level reaches
- * its tier. `constrainTo` (a Necromancy omen) keeps the same filter and narrows it to one side. Filtering rather
- * than counting the whole pool is what keeps this a real distribution: an illegal candidate can't be
- * the result, so including it would understate every legal one. This mirrors the MDP's own
- * `desecrateOutcomes` exactly, so the two planners agree.
- *
- * Returns 0 if the desired mod doesn't carry the boss tag or isn't itself legal here. Count-uniform
- * for the same reason as `desecrationBossProbability` — Java ignores weights on this path.
- * Not differential-tested: Java has no unconstrained desecration to compare against.
- */
-export function desecrationBossAnySideProbability(
-  data: PatchData, item: ItemState, desiredModId: string,
-  opts: { omen: DesecrationBossOmen; constrainTo?: AffixType },
-): number {
-  const mod = data.mods.get(desiredModId);
-  if (!mod) return 0;
-  const tag = DES_BOSS_TAG[opts.omen];
-  if (!mod.tags.includes(tag)) return 0;
-  const sideOpen = {
-    prefix: opts.constrainTo !== 'suffix' && !prefixesFull(item),
-    suffix: opts.constrainTo !== 'prefix' && !suffixesFull(item),
-  };
-  const legal = (m: Mod): boolean => m.tags.includes(tag) && sideOpen[m.type] && familyAvailable(data, item, m)
-    && carvedInReach(m, item.level);
-  if (!legal(mod)) return 0;
-  const des = item.base.pools.desecrated;
-  let count = 0;
-  for (const id of [...des.prefixes, ...des.suffixes]) {
-    const pm = data.mods.get(id);
-    if (pm && legal(pm)) count++;
   }
   return count > 0 ? 1 / count : 0;
 }

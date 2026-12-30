@@ -2,11 +2,13 @@
 //
 // The player keeps the best of a hand, and which one is best is only known while solving. So the hand itself is what a
 // move carries (`Hands`), and `keepWeights` (markovOffer.ts) picks from it. The rules are bone.ts's, exactly: one side,
-// one desecrated modifier for certain where there is one, 8% each for the other two, nothing offered twice.
+// one desecrated modifier for certain where there is one, 8% each for the other two, nothing offered twice. With a boss omen all
+// three are that boss's.
 //
 // Worked out once for all the states alike in what it reads: the families taken, and the junk beside them.
 
 import type { ItemBase, PatchData } from '../../engine/src/types.ts';
+import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import { bonePools, carvedCounts, type BonePool } from '../../engine/src/bone.ts';
 import { familiesOf, modTierWeight } from '../../engine/src/pool.ts';
 import type { Junk } from './markovJunk.ts';
@@ -47,6 +49,7 @@ export interface BoneRoll {
   readonly junk: { readonly prefix: number; readonly suffix: number };
   readonly looped: boolean;
   readonly floor: number;
+  readonly boss?: DesecrationBossOmen | undefined;
   readonly open: { readonly prefix: boolean; readonly suffix: boolean };
 }
 
@@ -125,7 +128,7 @@ export function createBone({ data, pools, level, list, blocks, junkHolds }: {
 
   let dealtSoFar = 0;
   /** Every hand of one side, averaged over what the `held` junk on it can be: each takes its own families out. */
-  const deal = (pool: BonePool, side: 'prefix' | 'suffix', floor: number, held: number, looped: boolean): SideHands => {
+  const deal = (pool: BonePool, side: 'prefix' | 'suffix', floor: number, held: number, looped: boolean, boss: boolean): SideHands => {
     const ordinary = pool.ordinary.map(({ mod, weight }) => ({ w: weight, to: landing(mod.id, floor), families: familiesOf(mod) }));
     const carved = pool.carved.map((mod) => ({ to: landing(mod.id, floor), families: familiesOf(mod) }));
     const found = new Float64Array(B * B * B);
@@ -138,14 +141,17 @@ export function createBone({ data, pools, level, list, blocks, junkHolds }: {
       found[(x * B + y) * B + z]! += p;
     };
     const holdings = held === 0 || junkHolds === undefined ? [{ families: new Set<string>(), share: 1 }] : junkHolds(side, floor, held, looped);
+    let shown = 0; // junk that takes a boss's every modifier leaves nothing to reveal: the hands are those of the rest
     for (const { families, share } of holdings) {
       const free = <T extends { readonly families: readonly string[] }>(from: readonly T[]): T[] => from.filter((m) => !m.families.some((f) => families.has(f)));
       const [plain, desecrated] = [free(ordinary), free(carved)];
+      if (plain.length + desecrated.length === 0) continue;
+      shown += share;
       const named = plain.filter((m) => m.to !== LOOSE);
       const loose = plain.filter((m) => m.to === LOOSE).map((m) => m.w);
       const namedCarved = desecrated.filter((m) => m.to !== LOOSE).map((m) => m.to);
       const N = named.length + 1;
-      carvedCounts(desecrated.length).forEach((chance, k) => {
+      carvedCounts(desecrated.length, boss).forEach((chance, k) => {
         if (chance === 0) return;
         const draws = Math.min(3 - k, plain.length);
         const falls = new Float64Array(N ** draws);
@@ -164,7 +170,7 @@ export function createBone({ data, pools, level, list, blocks, junkHolds }: {
     found.forEach((q, key) => {
       if (q === 0) return;
       cards.push([Math.floor(key / (B * B)), Math.floor(key / B) % B, key % B]);
-      p.push(q);
+      p.push(boss ? q / shown : q);
     });
     return { id: ++dealtSoFar, cards, p };
   };
@@ -178,13 +184,13 @@ export function createBone({ data, pools, level, list, blocks, junkHolds }: {
   const reach = { prefix: reaches('prefix'), suffix: reaches('suffix') };
 
   const dealt = new Map<string, SideHands | null>();
-  const sideHands = (side: 'prefix' | 'suffix', { taken, junk, looped, floor }: BoneRoll): SideHands | null => {
+  const sideHands = (side: 'prefix' | 'suffix', { taken, junk, looped, floor, boss }: BoneRoll): SideHands | null => {
     const held = junkHolds === undefined ? 0 : junk[side];
-    const id = `${side}|${floor}|${taken & reach[side]}|${held}|${held > 0 && looped}`;
+    const id = `${side}|${floor}|${boss ?? ''}|${taken & reach[side]}|${held}|${held > 0 && looped}`;
     let hands = dealt.get(id);
     if (hands === undefined) {
-      const pool = bonePools(data, pools, level, floor, occupiedFamilies(taken, 0, list), { prefix: side === 'prefix', suffix: side === 'suffix' })[side];
-      const found = pool === undefined ? null : deal(pool, side, floor, held, looped);
+      const pool = bonePools(data, pools, level, floor, occupiedFamilies(taken, 0, list), { prefix: side === 'prefix', suffix: side === 'suffix' }, boss)[side];
+      const found = pool === undefined ? null : deal(pool, side, floor, held, looped, boss !== undefined);
       dealt.set(id, hands = found !== null && found.p.length > 0 ? found : null);
     }
     return hands;

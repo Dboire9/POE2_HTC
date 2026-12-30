@@ -34,6 +34,8 @@ describe('orbName — the solver’s labels in the game’s own words', () => {
     expect(orbText('Greater Essence of Haste')).toBe('Greater Essence of Haste');
     expect(orbText('Exalt (Perfect, Flesh Catalyst, Omen of Catalysing Exaltation)'))
       .toBe('Perfect Exalted Orb with 20% quality from Flesh Catalysts and Omen of Catalysing Exaltation');
+    expect(orbText('Exalt (Perfect, Flesh Catalyst, Omen of Catalysing Exaltation, Sinistral)'))
+      .toBe('Perfect Exalted Orb with 20% quality from Flesh Catalysts, Omen of Catalysing Exaltation and Omen of Sinistral Exaltation');
     expect(orbText('Start over with a new base')).toBe('Start over with a new base');
   });
 

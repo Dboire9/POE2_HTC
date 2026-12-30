@@ -34,6 +34,7 @@ describe('crafts without a Perfect Essence are untouched', () => {
   // is part of the comparison, so this proves the SEARCH is unchanged, not merely its winners.
   // The frontiers of `identity` were re-recorded 2026-12-23: a minimum modifier level no longer removes a mod entirely (`floorFor`, pool.ts), which moves
   // the odds on purpose; the plan counts are the first recording's, corrected below.
+  // Re-recorded 2026-12-30, "wands, white, desecration" only: a boss omen shows three different modifiers of one side (bone.ts).
   const before = JSON.parse(readFileSync(
     join(import.meta.dirname, '__fixtures__', 'pre-throwaway-frontiers.json'), 'utf8')) as {
     identity: Record<string, unknown>; withPerfect: Record<string, ReturnType<typeof frontierSnapshot>>;

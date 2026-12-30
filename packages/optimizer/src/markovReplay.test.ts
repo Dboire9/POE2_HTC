@@ -369,19 +369,20 @@ describe('replayPolicy — the solved policy played on real items', () => {
 /**
  * The moves only a solve with bones or essences plays, played concretely — on the hand-computed crafts of
  * markovEssenceDesecrate.test.ts, where nothing is abstracted away, so the crafts played must average the
- * solver's own figure: a Desecration's offer (keep the best of three) at 9/7, with an Omen of Abyssal
- * Echoes rerolling a bad offer once at 47/45, an Omen of Light at 1.3, a Perfect Essence at 15.
+ * solver's own figure: a Desecration's offer (keep the best of three) at 13/3, with an Omen of Abyssal
+ * Echoes rerolling a bad offer once at 49.4/15, an Omen of Light at 1.3, a Perfect Essence at 15.
  */
 describe('replayPolicy — Desecrations, the Omen of Light and a Perfect Essence', () => {
   const mk = (id: string, type: 'prefix' | 'suffix', family: string, source: Mod['source']): Mod => ({
     id, source, type, family, tags: source === 'desecrated' ? ['kurgal_mod'] : [], text: id,
     tiers: [{ name: 't1', ilvl: 1, weight: source === 'normal' ? 100 : source === 'perfect_essence' ? 0 : 1, ranges: [] }],
   });
+  const MORE = ['DK2', 'DK3', 'DK4'];
   const base: ItemBase = {
     id: 'S', name: 'S', category: 'Wands',
     pools: {
       normal: { prefixes: ['NP1'], suffixes: ['NS1'] },
-      desecrated: { prefixes: ['DP1'], suffixes: ['DS1'] },
+      desecrated: { prefixes: ['DP1', ...MORE], suffixes: ['DS1'] },
       essence: { prefixes: ['PE1'], suffixes: [] },
     },
   };
@@ -391,6 +392,7 @@ describe('replayPolicy — Desecrations, the Omen of Light and a Perfect Essence
       ['NP1', mk('NP1', 'prefix', 'Fp1', 'normal')], ['NS1', mk('NS1', 'suffix', 'Fs1', 'normal')],
       ['DP1', mk('DP1', 'prefix', 'FdP', 'desecrated')], ['DS1', mk('DS1', 'suffix', 'FdS', 'desecrated')],
       ['PE1', mk('PE1', 'prefix', 'Fpe', 'perfect_essence')],
+      ...MORE.map((id): [string, Mod] => [id, mk(id, 'prefix', `F${id}`, 'desecrated')]),
     ]),
     bases: new Map([['S', base]]),
   };
@@ -404,9 +406,9 @@ describe('replayPolicy — Desecrations, the Omen of Light and a Perfect Essence
   });
 
   it.each([
-    ['a plain offer', {}, 9 / 7],
-    ['an Omen of Abyssal Echoes at 0.1, rerolling a bad offer once', { OmenofAbyssalEchoes: 0.1 }, 47 / 45],
-  ] as const)('keeps the best of three draws and averages V: %s', (_, omens, v) => {
+    ['a plain offer', {}, 13 / 3],
+    ['an Omen of Abyssal Echoes at 0.1, rerolling a bad offer once', { OmenofAbyssalEchoes: 0.1 }, 49.4 / 15],
+  ] as const)('keeps the best of the three and averages V: %s', (_, omens, v) => {
     const r = markovFromItem(data, bones(omens), rare([placed('NP1', true)], []), [{ modId: 'NP1' }, { modId: 'DP1' }],
       { tolerance: 1e-12, replay: { runs: 100_000, seed: 3 } });
     expect(r.expectedCost).toBeCloseTo(v, 9);

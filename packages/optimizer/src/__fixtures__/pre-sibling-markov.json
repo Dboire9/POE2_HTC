@@ -40,12 +40,12 @@
   "sha256": "d0935851570a5f4fbd82e01ceeb6e146e4b0ba82468bba199b9c931df7639b4f"
  },
  "wands, held rare, desecrated target": {
-  "expectedCost": 142.69141068762573,
+  "expectedCost": 1.945,
   "bound": "exact",
-  "bareCost": 371.434746227941,
-  "nodes": 6,
-  "edges": 13,
-  "sha256": "a92330dc3de101e4aa3d28decabeb4700ca683345a7283ad51fddef0f06fc35d"
+  "bareCost": 230.68843025815443,
+  "nodes": 2,
+  "edges": 1,
+  "sha256": "b2f3144620a991812725f1d077ef82831a35ec90b5768235acd72f61f8c2d8c1"
  },
  "wands, white, regular essence": {
   "expectedCost": 15.314585595679503,

@@ -90,30 +90,19 @@ export type DesecrateAction = Extract<McAction, { readonly currency: 'desecrate'
 export interface ActionDef {
   readonly action: McAction;
   readonly cost: number;
-  /**
-   * Outcome distribution of ONE draw.
-   *
-   * For an ordinary action that is the outcome distribution, full stop. When `offer` is set it is
-   * still the per-draw distribution — the action shows `offer` draws and the player keeps the best,
-   * so the solver combines these entries rather than sampling one. See `offer`. With `hands` it only says where
-   * the bone can land.
-   */
+  /** Where the action leads and how often. With `hands` it only says where the bone can land. */
   readonly dist: Dist;
   /**
-   * How many draws from `dist`, independent unless `hands` says otherwise, the player is shown, of which they keep ONE (they cannot
-   * decline). Absent means the ordinary single-outcome action.
+   * A Desecration's three offers, dealt together (markovBone.ts), of which the player keeps ONE; they cannot decline.
    *
-   * Only a Desecration has this, and it cannot be folded into `dist` ahead of time: which draw a
-   * player keeps is whichever leads to the cheapest state from here, so the value of the action is
-   * `E[min over the offer]`, which depends on V and has to be evaluated inside value iteration. See
-   * the tail-sum identity in markovFromItem's `valueOf`.
+   * It cannot be folded into `dist` ahead of time: which offer a player keeps is whichever leads to the cheapest state
+   * from here, so the value of the action is `E[min over the hand]`, which depends on V and has to be evaluated inside
+   * value iteration (`keepWeights`, markovOffer.ts).
    */
-  readonly offer?: number;
-  /** The three offers of a bone with no boss omen, dealt together (markovBone.ts): what `offer`'s independent draws are to a boss omen. */
   readonly hands?: Hands;
   /**
    * The player may throw the whole offer back ONCE for a fresh one — an Omen of Abyssal Echoes — paying
-   * `cost` only if they do. Absent means no reroll. Only meaningful with `offer`; see `keepWeights`.
+   * `cost` only if they do. Absent means no reroll. Only meaningful with `hands`; see `keepWeights`.
    */
   readonly reroll?: { readonly cost: number };
   /** Dearer spellings `pusher` folded into this one (same outcomes): a player's move resolves to them, at its own price (markovMethod.ts). */

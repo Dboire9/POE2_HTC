@@ -48,10 +48,10 @@
   "feasible": true,
   "reason": null,
   "bound": "exact",
-  "expectedCost": 142.69141068762573,
+  "expectedCost": 1.945,
   "routes": true,
-  "answer": "ce3222a204264a67b045ae10f509b91ab484e8af95114ca1376354f2b9a377cb",
-  "progress": "650cdd7f80420dddf42b65bf1bfe6d3f823e7912f06f5cabdf20002b766ac2fa"
+  "answer": "52c7b298c3aa4af66632dbf0f641bc6bbc941a136965b2f84420bb3db2721873",
+  "progress": "331256011fed74bb0443c714600a2faa01824f93baa4162594766f66c2b4cb0f"
  },
  "identity: wands, white, regular essence": {
   "feasible": true,

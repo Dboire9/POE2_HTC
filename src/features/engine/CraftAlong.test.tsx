@@ -222,18 +222,19 @@ Item Level: 82
 /**
  * A Desecration, where the player chooses: the hand-computed craft of markovEssenceDesecrate.test.ts —
  * a Rare with NP1 fractured, wanting the desecrated DP1, an Omen of Abyssal Echoes at 0.1. Kept: the
- * target whenever it is offered, and when all three are the junk DS1, the plan throws them back once.
+ * target whenever it is offered, and three prefixes without it the plan throws back once.
  */
 describe('Craft along on a Desecration', () => {
   const mk = (id: string, type: 'prefix' | 'suffix', family: string, source: Mod['source']): Mod => ({
     id, source, type, family, tags: source === 'desecrated' ? ['kurgal_mod'] : [], text: id,
     tiers: [{ name: 't1', ilvl: 1, weight: source === 'normal' ? 100 : 1, ranges: [] }],
   });
+  const MORE = ['K2', 'K3', 'K4'];
   const base: ItemBase = {
     id: 'S', name: 'S', category: 'Wands',
     pools: {
       normal: { prefixes: ['NP1'], suffixes: [] },
-      desecrated: { prefixes: ['DP1', 'DP2'], suffixes: ['DS1'] },
+      desecrated: { prefixes: ['DP1', 'DP2', ...MORE.map((k) => `P${k}`)], suffixes: ['DS1', ...MORE.map((k) => `S${k}`)] },
       essence: { prefixes: [], suffixes: [] },
     },
   };
@@ -244,39 +245,45 @@ describe('Craft along on a Desecration', () => {
       ['DP1', mk('DP1', 'prefix', 'FdP', 'desecrated')],
       ['DP2', { ...mk('DP2', 'prefix', 'FdP2', 'desecrated'), tags: ['amanamu_mod'] }],
       ['DS1', mk('DS1', 'suffix', 'FdS', 'desecrated')],
+      ...MORE.flatMap((k): [string, Mod][] => [[`P${k}`, mk(`P${k}`, 'prefix', `FP${k}`, 'desecrated')], [`S${k}`, mk(`S${k}`, 'suffix', `FS${k}`, 'desecrated')]]),
     ]),
     bases: new Map([['S', base]]),
   };
   /** The panel's words, with a boss omen that costs this. */
-  const panelAt = (boss: number): string => {
+  const panelAt = (boss: number, sameLine = false): string => {
     const prices: Prices = {
       currency: { exalt: 1, annul: 1, chaos: 99, desecrate: 1 }, omens: { OmenofAbyssalEchoes: 0.1, OmenoftheBlackblooded: boss },
     };
     const res = markovFromItem(synthetic, prices,
       { base, level: 100, rarity: 'rare', prefixes: [{ modId: 'NP1', tierName: 't1', fractured: true }], suffixes: [] },
       [{ modId: 'NP1' }, { modId: 'DP1' }], { tolerance: 1e-12, keepRoutes: true });
+    const lines = res.routes!.rerollAbove; // two per state: three prefixes, three suffixes
+    if (sameLine) for (let i = 0; i < lines.length; i += 2) lines[i + 1] = lines[i]!;
     render(<CraftAlong engine={{ data: synthetic, prices }} markov={mapMarkov(synthetic, res)} tab="item" sig="bone" rates={undefined} plain="x" />);
     fireEvent.click(screen.getByRole('button', { name: /Craft along/ }));
     return screen.getByRole('region', { name: 'Craft along' }).textContent;
   };
 
-  it('lists what to keep best first, with the line to reroll below', () => {
-    const panel = panelAt(0);
+  it('lists what to keep best first, with the line to reroll below: one line where it is the same for both sides', () => {
+    const panel = panelAt(0, true);
     expect(panel).toContain('Keep the first of these on offer, then pick it:');
     const keep = panel.indexOf('DP1 lands — finished');
     const line = panel.indexOf('All three below this line?');
-    const junk = panel.indexOf('A suffix you did not ask for lands');
+    const junk = panel.indexOf('you did not ask for lands');
     expect(keep).toBeGreaterThan(-1);
     expect(line).toBeGreaterThan(keep);
     expect(junk).toBeGreaterThan(line);
   });
 
-  // With no boss omen the bone has settled its side: three suffixes thrown back come back as suffixes, never as DP1.
+  // The bone has settled its side: three suffixes thrown back come back as suffixes, never as DP1.
   it('says to throw back three prefixes, where only those can come back better', () => {
-    const panel = panelAt(99);
-    expect(panel).toContain('Three prefixes, all below this line?');
-    expect(panel).not.toContain('Three suffixes');
-    expect(panel).not.toContain('All three below');
+    for (const boss of [0, 99]) {
+      const panel = panelAt(boss);
+      expect(panel).toContain('Three prefixes, all below this line?');
+      expect(panel).not.toContain('Three suffixes');
+      expect(panel).not.toContain('All three below');
+      cleanup();
+    }
   });
 });
 

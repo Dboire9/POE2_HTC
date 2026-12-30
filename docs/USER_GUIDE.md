@@ -878,8 +878,8 @@ when the data is refreshed with weights poe2db has published.
 
 **What a Desecration offers is counted, not published, and the app flags it.** The 8% was read in the game's
 files by a player on a data-mining channel. **Krakenbul**, of the Prohibited Library Discord, then used 200 bones on a bow: 170 offered one desecrated modifier,
-30 offered two, and none offered zero or three. Two things nobody has confirmed: that a bone lands on either side equally
-often, and that with a boss omen all three offers are that boss's. Every plan that uses a Desecration says so.
+30 offered two, and none offered zero or three. With a boss omen all three are that boss's, none twice: 24 of 24 offers in
+eight filmed reveals. Nobody has confirmed that a bone lands on either side equally often. Every plan that uses a Desecration says so.
 
 ### Videos that helped
 
@@ -1055,8 +1055,8 @@ With an **Omen of Catalysing Exaltation** active, the next Exalted Orb spends th
 figures players report (4 and 5). Each catalyst adds 1% or 2%, so it counts about 14 of them to reach 20%.
 
 **Average cost** plays this where it is cheaper: mostly for the last modifiers of an expensive Ring or Amulet, when a kind of modifier you want is
-rare. The plan then says *odds assumed* or *odds estimated*. It never uses a second Exaltation omen on the same orb, because nobody has shown the two work
-together. The Exalted Orb can still add something else, and all the quality is gone either way.
+rare. The plan then says *odds assumed* or *odds estimated*. It can use an Omen of Sinistral or Dextral Exaltation on the same orb, to pick the side as
+well. The Exalted Orb can still add something else, and all the quality is gone either way.
 
 Some modifiers have no catalyst, such as Spirit and Rarity of Items found. The [fixed step lists](#fixed-step-lists), **Check my method** and
 **Odds of one orb** leave catalysts out for now. To plan without them, tick *Catalysts* under *Currency I don't have*.

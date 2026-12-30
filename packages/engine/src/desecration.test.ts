@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { ItemState, PatchData, PlacedMod } from './index.ts';
 import {
-  desecrationBossAnySideProbability, desecrationBossProbability, loadPatch,
+  boneOffers, desecrationBossProbability, loadPatch,
 } from './index.ts';
 
 const data: PatchData = loadPatch('data/patches/0.5');
@@ -33,45 +33,46 @@ describe('desecration boss omen — hand-computed', () => {
   });
 });
 
-// --- D8: WITHOUT a Necromancy side omen the boss draw spans BOTH sides ---------------------------
-// The per-slot 1/N above is what a Desecration yields once a Sinistral/Dextral Necromancy omen has
-// locked it to one side. Unconstrained, every one of that boss's mods is a candidate regardless of
-// side, so the denominator is the whole boss pool. Amulets/amanamu = 4 prefixes + 6 suffixes, which
-// makes the two models plainly distinguishable (1/4 or 1/6 constrained vs 1/10 unconstrained).
-describe('desecration boss omen, unconstrained (D8) — hand-computed', () => {
+// --- what a bone with a boss omen shows ----------------------------------------------------------
+// The side first, evenly among those where the boss has something; then three of that side's modifiers of that boss, none
+// twice. Amulets/amanamu = 4 prefixes + 6 suffixes.
+describe('a bone with a boss omen — hand-computed', () => {
   const amulet = rare('Amulets');
-  const amanamuPrefix = 'Amulets/DESECRATED_GLOBAL_DEFENCES';                              // family AllDefences
-  const amanamuSuffix = 'Amulets/DESECRATED_INCREASED_MINION_DAMAGE_IF_YOU_HIT_ENEMY';
-  const otherAmanamuPrefix = 'Amulets/DESECRATED_REMNANT_EFFECT';                          // family RemnantEffect
+  const prefix = 'Amulets/DESECRATED_GLOBAL_DEFENCES';                              // family AllDefences
+  const suffix = 'Amulets/DESECRATED_STRENGTH_AND_INTELLIGENCE';
+  const others = ['Amulets/DESECRATED_REMNANT_EFFECT', 'Amulets/DESECRATED_BODY_ARMOUR_FROM_BODY_ARMOUR'];
+  const p = (id: string): PlacedMod => ({ modId: id, tierName: data.mods.get(id)!.tiers[0]!.name });
 
-  it('draws 1-of-10 across both sides, where the side-locked draw would be 1/4 or 1/6', () => {
-    expect(desecrationBossAnySideProbability(data, amulet, amanamuPrefix, { omen: 'liege' })).toBeCloseTo(1 / 10, 12);
-    expect(desecrationBossAnySideProbability(data, amulet, amanamuSuffix, { omen: 'liege' })).toBeCloseTo(1 / 10, 12);
-    // …and the constrained figures it replaces, for contrast.
-    expect(desecrationBossProbability(data, amulet, amanamuPrefix, { omen: 'liege' })).toBeCloseTo(1 / 4, 12);
-    expect(desecrationBossProbability(data, amulet, amanamuSuffix, { omen: 'liege' })).toBeCloseTo(1 / 6, 12);
+  it('shows three of the boss’s modifiers of one side, all different', () => {
+    expect(boneOffers(data, amulet, prefix, { boss: 'liege', constrainTo: 'prefix' })).toBeCloseTo(3 / 4, 12);
+    expect(boneOffers(data, amulet, suffix, { boss: 'liege', constrainTo: 'suffix' })).toBeCloseTo(3 / 6, 12);
+    // With no Necromancy omen each side comes up half the time.
+    expect(boneOffers(data, amulet, prefix, { boss: 'liege' })).toBeCloseTo(3 / 8, 12);
+    expect(boneOffers(data, amulet, suffix, { boss: 'liege' })).toBeCloseTo(3 / 12, 12);
   });
 
-  it('an occupied family shrinks the denominator (that candidate can no longer be drawn)', () => {
-    // Put one amanamu prefix on the item: its family is taken, so it drops out of the pool and the
-    // remaining 9 candidates each get 1/9 rather than 1/10.
-    const withOne: ItemState = {
-      ...amulet, prefixes: [{ modId: otherAmanamuPrefix, tierName: data.mods.get(otherAmanamuPrefix)!.tiers[0]!.name }],
-    };
-    expect(desecrationBossAnySideProbability(data, withOne, amanamuPrefix, { omen: 'liege' })).toBeCloseTo(1 / 9, 12);
-    // The mod already on the item can't be drawn again at all.
-    expect(desecrationBossAnySideProbability(data, withOne, otherAmanamuPrefix, { omen: 'liege' })).toBe(0);
+  it('throws all three back onto the same side', () => {
+    expect(boneOffers(data, amulet, suffix, { boss: 'liege', constrainTo: 'suffix', reroll: true })).toBeCloseTo(3 / 4, 12);
+    expect(boneOffers(data, amulet, suffix, { boss: 'liege', reroll: true })).toBeCloseTo(3 / 8, 12);
   });
 
-  it('0 when the mod lacks the boss tag, and 0 once its own side is full', () => {
-    expect(desecrationBossAnySideProbability(data, amulet, amanamuPrefix, { omen: 'blackblooded' })).toBe(0);
-    const p = (id: string): PlacedMod => ({ modId: id, tierName: data.mods.get(id)!.tiers[0]!.name });
-    const fullPrefixes: ItemState = {
-      ...amulet,
-      prefixes: [p('Amulets/DESECRATED_REMNANT_EFFECT'), p('Amulets/DESECRATED_BODY_ARMOUR_FROM_BODY_ARMOUR'),
-                 p('Amulets/DESECRATED_INCREASED_MINION_DAMAGE_IF_YOU_HIT_ENEMY')],
-    };
-    expect(desecrationBossAnySideProbability(data, fullPrefixes, amanamuPrefix, { omen: 'liege' })).toBe(0);
+  it('leaves out a family the item holds, and shows every one where three or fewer are left', () => {
+    const held = (n: number): ItemState => ({ ...amulet, prefixes: others.slice(0, n).map(p) });
+    expect(boneOffers(data, held(1), prefix, { boss: 'liege', constrainTo: 'prefix' })).toBe(1);
+    expect(boneOffers(data, held(2), prefix, { boss: 'liege', constrainTo: 'prefix' })).toBe(1);
+    expect(boneOffers(data, held(1), others[0]!, { boss: 'liege', constrainTo: 'prefix' })).toBe(0);
+  });
+
+  it('is certain of the one side left when the other is full', () => {
+    const full: ItemState = { ...amulet, prefixes: [...others, 'Amulets/BASE_MAXIMUM_LIFE'].map(p) };
+    expect(boneOffers(data, full, prefix, { boss: 'liege' })).toBe(0);
+    expect(boneOffers(data, full, suffix, { boss: 'liege' })).toBeCloseTo(3 / 6, 12);
+  });
+
+  it('never shows another boss’s modifier, an ordinary one, or any below item level 65', () => {
+    expect(boneOffers(data, amulet, prefix, { boss: 'blackblooded' })).toBe(0);
+    expect(boneOffers(data, amulet, 'Amulets/BASE_MAXIMUM_LIFE', { boss: 'liege' })).toBe(0);
+    expect(boneOffers(data, { ...amulet, level: 64 }, prefix, { boss: 'liege' })).toBe(0);
   });
 });
 

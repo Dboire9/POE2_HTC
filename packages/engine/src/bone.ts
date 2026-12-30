@@ -13,10 +13,13 @@
 // (2026-08-24): 23 with the sides even.
 // NOT CONFIRMED: that the sides are even, and that every kind of bone has the 8%. docs/validation.md, "What a bone offers".
 //
-// A bone with a BOSS omen is not modelled here (`desecrationBossAnySideProbability`): all three are taken as that boss's.
+// With a BOSS omen the side is settled the same way, among the sides where that boss has a modifier the item can take, and
+// all three are that boss's, each as likely, none twice: a player filmed eight reveals under an Omen of the Blackblooded,
+// 24 offers, all Kurgal's, no hand with a repeat (2026-12-28). Fewer than three left: those are what it shows.
 
 import { excluded, itemFamilies, modTierWeight } from './pool.ts';
 import { prefixesFull, suffixesFull } from './item.ts';
+import { carvedInReach, desecrationOmenForMod, type DesecrationBossOmen } from './probability.ts';
 import type { AffixType, ItemBase, ItemState, Mod, PatchData } from './types.ts';
 
 /** How often each of the other two offers is a desecrated modifier. */
@@ -33,10 +36,10 @@ export interface BonePool {
 /** The two sides of a bone, those with room and something to offer. */
 export type BonePools = { readonly [S in AffixType]?: BonePool };
 
-/** What a bone can deal, given the families on the item and the sides it may land on. */
+/** What a bone can deal, given the families on the item and the sides it may land on. A boss omen leaves only that boss's. */
 export function bonePools(
   data: PatchData, pools: ItemBase['pools'], level: number, floor: number, occupied: ReadonlySet<string>,
-  open: Readonly<Record<AffixType, boolean>>,
+  open: Readonly<Record<AffixType, boolean>>, boss?: DesecrationBossOmen,
 ): BonePools {
   const out: { [S in AffixType]?: BonePool } = {};
   for (const side of ['prefix', 'suffix'] as const) {
@@ -46,16 +49,17 @@ export function bonePools(
       const mod = data.mods.get(id);
       return mod === undefined || excluded(mod, occupied) ? [] : [mod];
     });
-    const ordinary = free(pools.normal[at]).map((mod) => ({ mod, weight: modTierWeight(mod, floor, level) })).filter((m) => m.weight > 0);
-    // A desecrated modifier has one tier, at item level 65; the item must reach it.
-    const carved = free(pools.desecrated[at]).filter((mod) => (mod.tiers[0]?.ilvl ?? Infinity) <= level);
+    const ordinary = boss !== undefined ? [] : free(pools.normal[at]).map((mod) => ({ mod, weight: modTierWeight(mod, floor, level) })).filter((m) => m.weight > 0);
+    const carved = free(pools.desecrated[at])
+      .filter((mod) => carvedInReach(mod, level) && (boss === undefined || desecrationOmenForMod(mod) === boss));
     if (ordinary.length + carved.length > 0) out[side] = { ordinary, carved };
   }
   return out;
 }
 
-/** P(0, 1, 2, 3 of the three are desecrated), on a side with this many desecrated modifiers to offer. */
-export function carvedCounts(available: number): readonly [number, number, number, number] {
+/** P(0, 1, 2, 3 of the three are desecrated), on a side with this many desecrated modifiers to offer. All of them with a boss omen. */
+export function carvedCounts(available: number, boss = false): readonly [number, number, number, number] {
+  if (boss) return available === 0 ? [1, 0, 0, 0] : available === 1 ? [0, 1, 0, 0] : available === 2 ? [0, 0, 1, 0] : [0, 0, 0, 1];
   const c = BONE_CARVED_CHANCE;
   if (available === 0) return [1, 0, 0, 0];
   if (available === 1) return [0, 1, 0, 0];
@@ -85,11 +89,13 @@ export interface BoneOptions {
   readonly minTierIndex?: number;
   /** A Necromancy omen's one side. */
   readonly constrainTo?: AffixType;
+  /** A boss omen: only that boss's modifiers. The caller checks that the base takes one (`bossOmenAllowed`). */
+  readonly boss?: DesecrationBossOmen;
   /** An Omen of Abyssal Echoes: the three thrown back once when `modId` is not among them. */
   readonly reroll?: boolean;
 }
 
-/** P(a bone with no boss omen offers this modifier). The caller checks that the item takes a bone at all. */
+/** P(a bone offers this modifier). The caller checks that the item takes a bone at all. */
 export function boneOffers(data: PatchData, item: ItemState, modId: string, opts: BoneOptions = {}): number {
   const mod = data.mods.get(modId);
   if (!mod) return 0;
@@ -97,10 +103,10 @@ export function boneOffers(data: PatchData, item: ItemState, modId: string, opts
   const pools = bonePools(data, item.base.pools, item.level, floor, itemFamilies(data, item), {
     prefix: opts.constrainTo !== 'suffix' && !prefixesFull(item),
     suffix: opts.constrainTo !== 'prefix' && !suffixesFull(item),
-  });
+  }, opts.boss);
   const pool = pools[mod.type];
   if (!pool) return 0;
-  const counts = carvedCounts(pool.carved.length);
+  const counts = carvedCounts(pool.carved.length, opts.boss !== undefined);
   let p = 0;
   if (pool.carved.some((m) => m.id === modId)) {
     if ((opts.minTierIndex ?? 0) > 0) return 0; // it has one tier

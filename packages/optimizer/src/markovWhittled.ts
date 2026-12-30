@@ -37,7 +37,6 @@ import {
 } from './markovState.ts';
 
 type Side = 'prefix' | 'suffix';
-const NO_ORDER = new Int32Array(0);
 
 const compiledOf = (def: CompiledAction['def'], out: ReadonlyMap<number, number>, self: number, share: ReturnType<typeof oddsPool>): CompiledAction => {
   let selfProb = 0;
@@ -46,8 +45,8 @@ const compiledOf = (def: CompiledAction['def'], out: ReadonlyMap<number, number>
   const prob: number[] = [];
   for (const [t, q] of out) { if (t === self) { selfProb = q; selfAt = at.length; } else { at.push(t); prob.push(q); } }
   return {
-    def, cost: def.cost, selfProb, selfAt, offer: 1, hands: undefined, rerollCost: Infinity, isRestart: def.action.currency === 'restart',
-    to: at, prob: share(Float64Array.from(prob)), order: NO_ORDER,
+    def, cost: def.cost, selfProb, selfAt, hands: undefined, rerollCost: Infinity, isRestart: def.action.currency === 'restart',
+    to: at, prob: share(Float64Array.from(prob)),
   };
 };
 
@@ -447,7 +446,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   interface BoneDoubt { readonly i: number; readonly k: number; readonly ways: readonly (readonly number[])[]; readonly now: number[] }
   const boneDoubts: BoneDoubt[] = [];
   const dealt = (a: CompiledAction, d: Pick<BoneDoubt, 'ways' | 'now'>): CompiledAction => ({
-    ...a, to: [...d.now], order: Int32Array.from(a.order.keys()),
+    ...a, to: [...d.now],
     ...(d.ways.some((w) => w.length > 1) ? { others: () => [...new Set(d.ways.flat())].filter((t) => !d.now.includes(t)) } : {}),
   });
   const worst = (costs: Float64Array): number => {
@@ -494,7 +493,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
       }
       const out = lift(node, plain, a);
       if (out) return build(a.def, out, i);
-      if (a.offer > 1) return { ...a, order: Int32Array.from(a.order.keys()) };
+      if (a.hands) return a;
       // Unbanded outcomes: the move's own, whose "nothing changed" is the first pass's state, not this one.
       const kept: Outcomes = new Map();
       forEachOutcome(a, plain, (t, r) => { to(kept, t, r); });

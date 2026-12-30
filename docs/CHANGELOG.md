@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A boss omen's three choices are never the same modifier twice.** In eight filmed reveals all 24 choices were that boss's and none came twice in a reveal, so plans now count it that way. Most
+  crafts with a Sovereign, Liege or Blackblooded get cheaper: a Bow with an additional arrow went from 2,167 to 1,705 ex, a Spear with pierce from 836 to 607. A few get dearer: an Amulet from
+  242 to 322 ex.
+- **Plans can use a catalyst and a side omen on the same Exalted Orb.** An Omen of Catalysing Exaltation now works beside a Sinistral or Dextral Exaltation. It helps expensive Rings and Amulets:
+  with both changes, two Amulets we tried got 18 and 20% cheaper, a Ring with five modifiers 5%.
 - **The count of crafts now includes what is on an item you hold:** its modifiers, their tiers, and whether each is fractured or came from a bone, so a craft that went wrong can be tried again.
   Never its name, its exact rolls or the text you pasted, and still never who you are. *Don't count mine*, at the bottom of every page, turns it all off.
 - **The project page and the site's own description are up to date.** They left out *Sell it*, *Craft along*, Tablets and Forgemarks, still said big crafts take "several minutes", and claimed no other

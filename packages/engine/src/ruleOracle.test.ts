@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 import { stepProbability, planStates, type PlanStep } from './plan.ts';
 import { runesFor, withRunes } from './runes.ts';
-import { alchemyProbability, desecrationOffered } from './probability.ts';
+import { alchemyProbability } from './probability.ts';
 import type { ItemState, PatchData } from './types.ts';
 import * as R from './ruleOracleRules.ts';
 
@@ -275,9 +275,9 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
         }
         for (const boss of ['blackblooded', 'liege', 'sovereign'] as const) {
           if (['Body_Armours', 'Boots', 'Gloves', 'Helmets', 'Shields', 'Tower_Shields', 'Targes', 'Crest_Shields', 'Bucklers', 'Foci'].includes(base.category)) continue;
-          const cands = R.bossCandidates(raw, item, boss, only);
+          const shown = R.bossBone(raw, item, boss, only);
           for (const id of desIds.filter((x) => raw.mods.get(x)!.tags.includes(R.BOSS[boss]))) {
-            const want = item.rarity === 'rare' && !anyCarved && cands.includes(id) ? R.offered(1 / cands.length) : 0;
+            const want = item.rarity === 'rare' && !anyCarved ? shown.get(id) ?? 0 : 0;
             check(only ? 'boss bone + side omen' : 'boss bone', { currency: 'desecrate', add: id, boss, ...(only ? { constrainTo: only } : {}) }, want);
           }
         }
@@ -369,10 +369,4 @@ describe('rule oracle', () => {
       expect(r.bad.slice(0, 5)).toEqual([]);
     }, 600_000);
   }
-  it('an offer of three, and of six with a reroll', () => {
-    for (const p of [0, 0.001, 0.2, 0.9, 1]) {
-      expect(desecrationOffered(p)).toBeCloseTo(1 - (1 - p) ** 3, 12);
-      expect(desecrationOffered(p, 1)).toBeCloseTo(1 - (1 - p) ** 6, 12);
-    }
-  });
 });

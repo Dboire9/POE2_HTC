@@ -64,7 +64,7 @@ describe('the action space never offers two spellings of one move', () => {
           for (const a of acts) {
             // Restart is deliberately excluded from the fold; see the `isRestart` note on `sameMove`.
             if (a.action.currency === 'restart') continue;
-            const k = `${a.offer ?? 1}|${a.reroll ? 1 : 0}|${distKey(a.dist)}`;
+            const k = `${a.hands ? 'hands' : ''}|${a.reroll ? 1 : 0}|${distKey(a.dist)}`;
             const prev = seen.get(k);
             expect(prev, `${JSON.stringify(a.action)} duplicates ${JSON.stringify(prev?.action)} at `
               + `present=${present} jp=${jp} js=${js}`).toBeUndefined();
@@ -123,8 +123,8 @@ describe('the action space never offers two spellings of one move', () => {
    *
    * Two actions with the same outcome distribution but different offer counts are NOT the same move —
    * `E[min of three draws]` is not `E[one draw]` — so folding them would be wrong. Mutation-testing the
-   * `offer` term out of `sameMove` changes nothing on the shipped data, and this is the reason: the
-   * only action with `offer > 1` is a Desecration, and a Desecration is the only thing that FLAGS what
+   * `hands` term out of `sameMove` changes nothing on the shipped data, and this is the reason: the
+   * only action with `hands` is a Desecration, and a Desecration is the only thing that FLAGS what
    * it placed. Every one of its outcomes therefore differs from every unflagged action's outcome in the
    * state key itself, so the collision the term guards against cannot arise.
    *
@@ -138,7 +138,7 @@ describe('the action space never offers two spellings of one move', () => {
       for (let js = 0; js <= 2; js++) {
         for (const a of actionsOf(st(0, 0, jp, js))) {
           const flags = [...a.dist.keys()].map((k) => decodeState(k).flagged);
-          if ((a.offer ?? 1) > 1) {
+          if (a.hands) {
             expect(a.action.currency).toBe('desecrate');
             expect(flags.every((f) => f !== FLAG_NONE)).toBe(true); // every outcome carries the bone's mark
             offers++;

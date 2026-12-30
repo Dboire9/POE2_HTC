@@ -45,6 +45,8 @@ import { markovIdentityCrafts, markovSiblingCrafts } from './__fixtures__/siblin
 // `landed` and `refill`). With those two switched off every craft came back byte-identical. The casters' exact cost did not move, only
 // states off the plan; the held Rare's rose by 1.2%.
 //
+// Re-recorded 2026-12-30, "wands, held rare, desecrated target" only: a boss omen shows three different modifiers of one side (bone.ts).
+//
 // Re-record (only for a deliberate change of answer, never to make a refactor pass):
 //   RECORD_SPLIT=1 npx vitest run packages/optimizer/src/markovSplit.test.ts
 

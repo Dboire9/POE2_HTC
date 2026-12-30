@@ -117,7 +117,7 @@ export const FLOORS = {
 
 export const BOSS = { blackblooded: 'kurgal_mod', liege: 'amanamu_mod', sovereign: 'ulaman_mod' } as const;
 
-/** What one bone draw can produce under a boss omen: that boss's carved mods that can legally land. */
+/** What a boss omen can show: that boss's carved mods that can legally land. */
 export function bossCandidates(raw: Raw, it: Item, boss: keyof typeof BOSS, only?: 'prefix' | 'suffix'): string[] {
   const occ = occupied(raw, held(it));
   return [...it.base.pools.desecrated.prefixes, ...it.base.pools.desecrated.suffixes].filter((id) => {
@@ -127,8 +127,12 @@ export function bossCandidates(raw: Raw, it: Item, boss: keyof typeof BOSS, only
   });
 }
 
-/** The chance a boss-omened bone's three offers include `id`, each a draw of its own. */
-export const offered = (p: number): number => 1 - (1 - p) ** 3;
+/** The chance a boss-omened bone shows each: one side, evenly among those with any of them; three of that side's, all different. */
+export function bossBone(raw: Raw, it: Item, boss: keyof typeof BOSS, only?: 'prefix' | 'suffix'): Map<string, number> {
+  const cands = bossCandidates(raw, it, boss, only);
+  const sides = (['prefix', 'suffix'] as const).map((s) => cands.filter((id) => raw.mods.get(id)!.type === s)).filter((ids) => ids.length > 0);
+  return new Map(sides.flatMap((ids) => ids.map((id): [string, number] => [id, (ids.length <= 3 ? 1 : 3 / ids.length) / sides.length])));
+}
 
 /**
  * The chance each modifier is among the three a bone with no boss omen offers (maintainer, 2026-12-26). One side, evenly

@@ -13,7 +13,7 @@ describe('the best of a hand of three', () => {
   ];
   const bone = (rerollCost: number): CompiledAction => ({
     def: { action: { currency: 'desecrate' } } as unknown as CompiledAction['def'], cost: 0, selfProb: 0, selfAt: -1,
-    to: [0, 1, 2, 3, 4], prob: new Float64Array(5), isRestart: false, offer: 3, rerollCost, order: new Int32Array(5),
+    to: [0, 1, 2, 3, 4], prob: new Float64Array(5), isRestart: false, rerollCost,
     hands: {
       cards: Uint8Array.from(HANDS.flatMap(([, cards]) => cards)), p: Float64Array.from(HANDS.map(([, , p]) => p)),
       sides: [{ side: 'prefix', from: 0, to: 2, chance: 0.5 }, { side: 'suffix', from: 2, to: 4, chance: 0.5 }],
@@ -38,7 +38,7 @@ describe('the best of a hand of three', () => {
         const { keepWeights } = offerValuer(Float64Array.from(V), 5);
         for (const splitTies of [false, true]) {
           const w = new Float64Array(5);
-          expect(keepWeights(bone(rerollCost), w, true, splitTies), V.join()).toBeCloseTo(byHand(V, rerollCost), 12);
+          expect(keepWeights(bone(rerollCost), w, splitTies), V.join()).toBeCloseTo(byHand(V, rerollCost), 12);
           expect(w.reduce((s, x) => s + x, 0), V.join()).toBeCloseTo(1, 12);
         }
       }

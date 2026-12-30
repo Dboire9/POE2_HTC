@@ -57,8 +57,8 @@ describe('Quick odds — a bone that replaces the sacrifice', () => {
     expect(rows[0]!.prob).toBeCloseTo(0.1442, 12);
     // The omen's side has one removable prefix: 1 × 0.5768.
     expect(rows[1]!.prob).toBeCloseTo(0.5768, 12);
-    // The Liege's prefixes are D1 and D2: 1/2 a draw, 1 − (1/2)³ = 0.875.
-    expect(rows[2]!.prob).toBeCloseTo(0.875, 12);
+    // The Liege's prefixes are D1 and D2, never one twice: both are shown.
+    expect(rows[2]!.prob).toBe(1);
     expect(rows.map((r) => r.cost)).toEqual([10, 15, 22]);
     expect(rows[0]!.detail).toBe('removes one random modifier — odds it’s A, then offers 3 modifiers — the odds one of them is D1');
     expect(rows[1]!.detail).toBe('removes one random prefix — odds it’s A, then offers 3 modifiers — the odds one of them is D1');

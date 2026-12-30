@@ -24,7 +24,7 @@ export interface CompiledAction {
   /** Where the self-loop stood among the outcomes, to read them back in the order they were built; -1 for none. */
   readonly selfAt: number;
   /** Destination indices, self-loop EXCLUDED — its probability lives in `selfProb`.
-   *  For an OFFER action nothing is hoisted: see `offer`. */
+   *  For a Desecration nothing is hoisted: see `hands`. */
   readonly to: readonly number[];
   /** Shared with every other move of the same odds. */
   readonly prob: Float64Array;
@@ -32,18 +32,12 @@ export interface CompiledAction {
   readonly isRestart: boolean;
   /** Where else it could lead, on a move costed at its worst (markovWhittled.ts): states with no odds of their own. */
   readonly others?: () => readonly number[];
-  /** Draws shown to the player, of which they keep the best; 1 for an ordinary action. See `valueOf`. */
-  readonly offer: number;
-  /** The hands of three a bone with no boss omen deals, each card a place in `to`; undefined where the draws are independent. */
+  /** The hands of three a bone deals, each card a place in `to`: the player keeps the best. Undefined for an ordinary action. */
   readonly hands: Hands | undefined;
   /** What throwing the whole offer back once costs — an Omen of Abyssal Echoes, spent only on the
    *  throw. Infinity for an offer with no reroll, and for every ordinary action. */
   readonly rerollCost: number;
-  /** An offer's outcomes, KEPT sorted by V between calls, so re-sorting is near-linear. Empty otherwise. */
-  readonly order: Int32Array;
 }
-
-const NO_ORDER = new Int32Array(0);
 
 /** One stored copy of each set of odds: `share(p, n)` is the first array seen with exactly the first `n` numbers of `p`, in that order. */
 export function oddsPool(): (prob: Float64Array, n?: number) => Float64Array {
@@ -82,7 +76,7 @@ function sameAction(a: McAction, b: McAction): boolean {
 
 /** Everything but the outcomes. Compared rather than spelt out: a string for each of a million moves took a second. */
 function sameDef(a: CompiledAction['def'], b: CompiledAction['def']): boolean {
-  return a.cost === b.cost && a.offer === b.offer && a.reroll?.cost === b.reroll?.cost && sameAction(a.action, b.action)
+  return a.cost === b.cost && a.reroll?.cost === b.reroll?.cost && sameAction(a.action, b.action)
     && (a.aliases?.length ?? 0) === (b.aliases?.length ?? 0) && (a.aliases ?? []).every((x, i) => sameAction(x, b.aliases![i]!));
 }
 
@@ -95,7 +89,7 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
   const keys: StateKey[] = [];
   let odds = new Float64Array(64);
   let cheapestAction = Infinity;
-  let widestOffer = 0; // biggest outcome count among offer actions, to size the sort scratch once
+  let widestOffer = 0; // biggest outcome count among Desecrations, to size the scratch once
 
   // Every Exalt from one state leads to the same few items at other odds: they share one list, found without asking
   // the table of all states again.
@@ -111,17 +105,16 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
 
   /** The move compiled, or the first state it leads to that has no number. */
   const compile = (key: StateKey, def: ActionDef): CompiledAction | StateKey => {
-    const offer = def.offer ?? 1;
     const isRestart = def.action.currency === 'restart';
     let selfProb = 0;
     let selfAt = -1;
     let n = 0;
     if (def.dist.size > odds.length) odds = new Float64Array(2 * def.dist.size);
     for (const [toKey, p] of def.dist) {
-      // The self-loop is hoisted out and divided away — but only for a single-draw action, where
-      // "the state did not change" is a fixed probability. Under an offer it is whichever share of
+      // The self-loop is hoisted out and divided away — but only for an ordinary action, where
+      // "the state did not change" is a fixed probability. Under a hand it is whichever share of
       // the offers the player would keep, which moves with V, so there is nothing constant to hoist.
-      if (toKey === key && offer === 1) { selfProb = p; selfAt = n; continue; }
+      if (toKey === key && !def.hands) { selfProb = p; selfAt = n; continue; }
       keys[n] = toKey;
       odds[n++] = p;
     }
@@ -135,7 +128,7 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
       }
       near.push({ keys: keys.slice(0, n), to: to = found });
     }
-    if (n > widestOffer && offer > 1) widestOffer = n;
+    if (n > widestOffer && def.hands) widestOffer = n;
     // The cheapest thing the craft can do, restart excluded — it sets both the default tolerance and
     // the factor that repairs the seed. Restart is left out because it is not in phase A, and because
     // a white base is free: a zero would make both meaningless.
@@ -145,9 +138,8 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
     let kept = priced.find((d) => sameDef(d, def));
     if (!kept) { const { dist: _dist, hands: _hands, ...rest } = def; priced.push(kept = rest); }
     return {
-      def: kept, cost: def.cost, selfProb, selfAt, offer, hands: def.hands, rerollCost: def.reroll?.cost ?? Infinity, isRestart,
+      def: kept, cost: def.cost, selfProb, selfAt, hands: def.hands, rerollCost: def.reroll?.cost ?? Infinity, isRestart,
       to, prob: share(odds, n),
-      order: offer > 1 ? Int32Array.from({ length: n }, (_, j) => j) : NO_ORDER,
     };
   };
 

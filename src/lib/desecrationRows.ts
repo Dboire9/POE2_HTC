@@ -7,7 +7,7 @@ import type { ItemState, Mod, PatchData } from '../../packages/engine/src/types.
 import { boneOffers, type BoneOptions } from '../../packages/engine/src/bone.ts';
 import { stepProbability, type PlanStep } from '../../packages/engine/src/plan.ts';
 import {
-  ANCIENT_BONE_FLOOR, bossOmenAllowed, desecrationBossAnySideProbability, desecrationOffered,
+  ANCIENT_BONE_FLOOR, bossOmenAllowed,
   desecrationOmenForMod,
 } from '../../packages/engine/src/probability.ts';
 import { ECHOES_OMEN, stepIsPriced, type PricedStep, type Prices } from '../../packages/optimizer/src/cost.ts';
@@ -72,12 +72,12 @@ function replaceable(data: PatchData, state: ItemState, add: Mod, sheet: Prices)
  * because the bone's own text says so: "Desecrates a **Rare** Weapon or Quiver" / "…a **Rare** Armour".
  *
  * Every row is the chance the modifier is among the THREE a bone offers, of which you keep one: `boneOffers`
- * for a bone alone, `desecrationOffered` over the boss's own draw with a boss omen. **An item holds at most
+ * with or without a boss omen. **An item holds at most
  * one desecrated mod**, so a bone is refused outright while a carved mod is still on it — the
  * `hasDesecrated` gate in `markovActions`.
  *
- * The boss omens are separate rows because they are a different draw (1/N
- * over one boss's carved pool, not bone.ts's hand of three), and their text is "your
+ * The boss omens are separate rows because they are a different hand (three
+ * of one boss's carved modifiers, bone.ts), and their text is "your
  * next **Weapon or Jewellery** Desecration attempt" — so on armour they are impossible, said out loud
  * rather than left as a missing row, because that gap is the most confusing part of the mechanic.
  *
@@ -146,10 +146,9 @@ export function desecrationRows(
   if (boss !== undefined) { // only a carved mod: no boss owns any other, so no omen can target it
     const allowed = bossOmenAllowed(state.base.category);
     const name = bossOmenLabel(boss);
-    const draw = carried || !allowed ? 0 : desecrationBossAnySideProbability(data, state, add.id, { omen: boss });
     offer({ currency: 'desecrate', boss }, `Desecration + Omen of the ${name}`,
       `draws only from the ${name}’s carved pool, then offers 3`,
-      [desecrationOffered(draw), desecrationOffered(draw, 1), 1 - desecrationOffered(draw)],
+      allowed ? bone({ boss }) : [0, 0, 0],
       allowed ? undefined : 'the boss omens only work on a Weapon or Jewellery');
   }
   return [...rows, ...replaces];

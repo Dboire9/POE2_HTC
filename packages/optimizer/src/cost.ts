@@ -231,10 +231,10 @@ export function currencyKey(step: PricedStep): string {
 export function stepOmenIds(step: PricedStep): string[] {
   switch (step.currency) {
     case 'exalt':
-      if (step.catalyst !== undefined) return [CATALYSING_OMEN];
-      if (step.constrainTo === 'prefix') return ['OmenofSinistralExaltation'];
-      if (step.constrainTo === 'suffix') return ['OmenofDextralExaltation'];
-      return [];
+      return [
+        ...(step.catalyst !== undefined ? [CATALYSING_OMEN] : []),
+        ...(step.constrainTo === 'prefix' ? ['OmenofSinistralExaltation'] : step.constrainTo === 'suffix' ? ['OmenofDextralExaltation'] : []),
+      ];
     // A throwaway Exalt forced onto one side spends the same Exaltation omen. A Regal takes no side
     // omen here — none is modelled for a named Regal either — and its odds ignore the field to match.
     case 'throwaway':

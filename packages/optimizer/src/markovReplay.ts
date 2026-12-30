@@ -19,7 +19,7 @@ import { CURRENCY_FLOOR, FORGEMARK_FLOOR } from '../../engine/src/types.ts';
 import { BONE_CARVED_CHANCE, bonePools } from '../../engine/src/bone.ts';
 import { familiesOf, familyAvailable, floorFor, modTierWeight, resolveMod } from '../../engine/src/pool.ts';
 import {
-  ALCHEMY_MOD_COUNT, ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, lowestLevelMods,
+  ALCHEMY_MOD_COUNT, ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, essenceRivals, lowestLevelMods,
 } from '../../engine/src/probability.ts';
 import { limitsOf } from '../../engine/src/item.ts';
 import type { McAction } from './markovActions.ts';
@@ -253,9 +253,9 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   };
 
   /**
-   * What a bone shows on a real item. With no boss omen, a real hand by bone.ts's rules: the side first (`on` keeps a
+   * What a bone shows on a real item, a real hand by bone.ts's rules: the side first (`on` keeps a
    * reroll to it), one desecrated modifier for certain where there is one, each of the other two one 8% of the time, the
-   * rest ordinary by weight, none twice. With a boss omen, three draws of that boss's modifiers, each as likely as the next.
+   * rest ordinary by weight, none twice. With a boss omen, all three are that boss's.
    * Every family on the item is out, the unwanted modifiers' included, which the lattice cannot see. Empty when nothing can land.
    */
   const reveal = (item: ItemState, a: Desecrate, on?: AffixType): Offer[] => {
@@ -263,17 +263,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     const taken = new Set([...item.prefixes, ...item.suffixes].flatMap((p) => familiesOf(resolveMod(data, p.modId))));
     const may = (sd: AffixType): boolean => (a.side === undefined || a.side === sd) && (on === undefined || on === sd) && !sideFull(item, sd);
     const open = { prefix: may('prefix'), suffix: may('suffix') };
-    if (a.boss) {
-      const { prefixes, suffixes } = start.base.pools.desecrated;
-      const ofBoss = [...(open.prefix ? prefixes : []), ...(open.suffix ? suffixes : [])].map((id) => resolveMod(data, id))
-        .filter((m) => desecrationOmenForMod(m) === a.boss && !familiesOf(m).some((f) => taken.has(f)));
-      if (ofBoss.length === 0) return [];
-      return Array.from({ length: DESECRATION_OFFER_COUNT }, () => {
-        const mod = ofBoss[Math.floor(rng() * ofBoss.length)]!;
-        return { side: mod.type, item: boned(item, mod, floor) };
-      });
-    }
-    const pools = bonePools(data, start.base.pools, level, floor, taken, open);
+    const pools = bonePools(data, start.base.pools, level, floor, taken, open, a.boss);
     const sides = (['prefix', 'suffix'] as const).filter((sd) => pools[sd] !== undefined);
     if (sides.length === 0) return [];
     const side = sides[Math.floor(rng() * sides.length)]!;
@@ -281,7 +271,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     const ordinary = [...pools[side]!.ordinary];
     const hand: Mod[] = [];
     for (let k = 0; k < DESECRATION_OFFER_COUNT; k++) {
-      const desecrated = carved.length > 0 && (k === 0 || rng() < BONE_CARVED_CHANCE);
+      const desecrated = carved.length > 0 && (k === 0 || a.boss !== undefined || rng() < BONE_CARVED_CHANCE);
       if (desecrated) hand.push(...carved.splice(Math.floor(rng() * carved.length), 1));
       else if (ordinary.length > 0) hand.push(...ordinary.splice(ordinary.indexOf(byWeight(ordinary)), 1).map((m) => m.mod));
     }
@@ -314,8 +304,8 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
     if (!first) return 'nothing-rolls';
     const line = a.echoes && reroll ? reroll.above(key, first.side) : undefined;
     if (line === undefined || !(first.v > line)) return { item: first.item, extra: 0 };
-    // A bone settles its side before the reveal; a boss omen's three are drawn over both.
-    const again = best(a.boss ? undefined : first.side);
+    // A bone settles its side before the reveal, so the fresh three are of the same one.
+    const again = best(first.side);
     return again ? { item: again.item, extra: reroll!.cost } : 'nothing-rolls';
   };
 

@@ -9,7 +9,6 @@
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { stepProbability } from '../packages/engine/src/plan.ts';
 import { boneOffers } from '../packages/engine/src/bone.ts';
-import { desecrationBossAnySideProbability, desecrationOffered } from '../packages/engine/src/probability.ts';
 import type { ItemState } from '../packages/engine/src/types.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
 import { fitsOnMagic } from '../src/lib/targetSlots.ts';
@@ -84,7 +83,7 @@ const parts: Readonly<Record<string, () => void>> = {
       const only = side ? { constrainTo: side } : {};
       const odds = (p: number): string => `${(100 * p).toFixed(1)}%`;
       console.log(`${side ?? 'either side'}, ${rerolls} reroll: bone alone ${odds(boneOffers(data, state, id, { ...only, reroll: rerolls === 1 }))}, `
-        + `Sovereign ${odds(desecrationOffered(desecrationBossAnySideProbability(data, state, id, { omen: 'sovereign', ...only }), rerolls))}`);
+        + `Sovereign ${odds(boneOffers(data, state, id, { ...only, boss: 'sovereign', reroll: rerolls === 1 }))}`);
     }
     cost('Wand: Cast Speed on Full Mana, Spell Damage T3', 'Wands', [['Desecrated_IncreasedCastSpeed_2', 1], ['WandMoreSpellDamage', 3]], 1);
   },

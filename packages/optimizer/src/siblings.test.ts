@@ -25,6 +25,7 @@ describe('family siblings — crafts that have none are untouched', () => {
   // its family, so that craft does have siblings (no plain Essence of a Wand is without). The others matched to the byte.
   // Re-recorded 2026-12-26: a bone deals its three offers by the game's rule (bone.ts). The Ring, where a bone is ruled out, matched
   // to the byte; the others may all use one.
+  // Re-recorded 2026-12-30, "wands, held rare, desecrated target" only: a boss omen shows three different modifiers of one side (bone.ts).
   const recorded = JSON.parse(readFileSync(
     join(import.meta.dirname, '__fixtures__', 'pre-sibling-markov.json'), 'utf8')) as Record<string, unknown>;
 

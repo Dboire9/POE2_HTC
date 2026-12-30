@@ -99,9 +99,9 @@ export function readOut(
    * settled V.
    */
   const eachRealized = (i: number, a: CompiledAction, visit: (to: number, p: number) => void): void => {
-    if (a.offer <= 1) { forEachOutcome(a, i, visit); return; }
+    if (!a.hands) { forEachOutcome(a, i, visit); return; }
     const w = new Float64Array(a.to.length);
-    keepWeights(a, w, true);
+    keepWeights(a, w);
     // Published cheapest-first, the order these edges have always come out in.
     const byV = Array.from({ length: a.to.length }, (_, j) => j).sort((x, y) => V[a.to[x]!]! - V[a.to[y]!]!);
     for (const j of byV) visit(a.to[j]!, w[j]!);
@@ -117,8 +117,8 @@ export function readOut(
    */
   const published = (a: CompiledAction): { action: McAction; cost: number } => {
     const d = a.def.action;
-    if (a.offer <= 1 || a.rerollCost === Infinity || d.currency !== 'desecrate') return { action: d, cost: a.cost };
-    keepWeights(a, scratch, true);
+    if (!a.hands || a.rerollCost === Infinity || d.currency !== 'desecrate') return { action: d, cost: a.cost };
+    keepWeights(a, scratch);
     if (last.throw > 0) return { action: d, cost: a.cost + last.throw * a.rerollCost };
     const plain: McAction = {
       currency: 'desecrate',

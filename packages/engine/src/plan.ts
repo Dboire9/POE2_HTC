@@ -12,8 +12,8 @@ import { limitsOf, prefixesFull, suffixesFull, whiteItem, withAffix } from './it
 import { boneOffers } from './bone.ts';
 import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTarget, EssenceOmen } from './probability.ts';
 import {
-  alchemyProbability, annulProbability, augmentationProbability, chaosProbability, desecrationBossAnySideProbability,
-  desecrationOffered, essenceForcedProbability, essencePickChance, exaltProbability,
+  alchemyProbability, annulProbability, augmentationProbability, chaosProbability, 
+  essenceForcedProbability, essencePickChance, exaltProbability,
   forgemarkProbability, greaterExaltProbability, isEssenceMod, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
 } from './probability.ts';
 
@@ -200,28 +200,18 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
         return (1 / removable.length) * stepProbability(data, removeMod(state, remove), draw);
       }
       // A desecration acts on a RARE item and adds a mod to an OPEN slot of its side (family free). The
-      // boss-omen primitive is count-uniform and doesn't gate rarity/slot/family (it mirrors Java's
-      // narrow model), so the plan layer enforces legality here — mirroring the perfect-essence case.
+      // plan layer enforces legality here — mirroring the perfect-essence case.
       if (state.rarity !== 'rare') return 0;
       const mod = resolveMod(data, step.add);
       const sideFull = mod.type === 'prefix' ? prefixesFull(state) : suffixesFull(state);
       if (sideFull || !familyAvailable(data, state, mod)) return 0;
       // A bone offers three modifiers and you take one, so the chance this step delivers `step.add` is the
       // chance it is offered at all.
-      if (!step.boss) {
-        return boneOffers(data, state, step.add, {
-          ...(step.constrainTo ? { constrainTo: step.constrainTo } : {}),
-          ...(step.minTierIndex === undefined ? {} : { minTierIndex: step.minTierIndex }),
-        });
-      }
-      // A boss draw cannot weigh tiers, so a tier above "any" is never claimed.
-      if ((step.minTierIndex ?? 0) > 0) return 0;
-      // D8: a boss draw spans BOTH sides unless a Sinistral/Dextral Necromancy omen locks it to one (0 when
-      // that is not the added mod's side). Either way only the mods that can land here are counted: family
-      // free, side open, item level high enough.
-      return desecrationOffered(desecrationBossAnySideProbability(data, state, step.add, {
-        omen: step.boss, ...(step.constrainTo ? { constrainTo: step.constrainTo } : {}),
-      }));
+      return boneOffers(data, state, step.add, {
+        ...(step.boss ? { boss: step.boss } : {}),
+        ...(step.constrainTo ? { constrainTo: step.constrainTo } : {}),
+        ...(step.minTierIndex === undefined ? {} : { minTierIndex: step.minTierIndex }),
+      });
     }
     case 'essence': return essenceForcedProbability(data, state, step.add, step.essenceTier);
     case 'forgemark':

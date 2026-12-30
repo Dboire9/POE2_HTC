@@ -377,7 +377,7 @@ export function mapFrontier(
     };
   });
   // Does anything here depend on what a bone offers? No source publishes it: bone.ts's rules are players'
-  // counts, and a boss omen's three offers an assumption. Computed here from the actual steps rather than
+  // counts, with a boss omen or without. Computed here from the actual steps rather than
   // "did the target mention a desecrated mod", so the caveat appears exactly when the numbers it
   // qualifies are on screen.
   // A socketed POOL rune makes the whole solve lean on an assumption, which is why it arrives as a
@@ -446,7 +446,7 @@ export function actionLabel(data: PatchData, action: McAction): string {
   if (action.currency === 'exalt') {
     const sideLabel = action.side === 'prefix' ? 'Sinistral' : action.side === 'suffix' ? 'Dextral' : null;
     const strengthLabel = action.strength === 'base' ? null : action.strength === 'greater' ? 'Greater' : 'Perfect';
-    if (action.catalyst) return `Exalt (${[...(strengthLabel ? [strengthLabel] : []), catalystName(action.catalyst), omenLabel(CATALYSING_OMEN)].join(', ')})`;
+    if (action.catalyst) return `Exalt (${[...(strengthLabel ? [strengthLabel] : []), catalystName(action.catalyst), omenLabel(CATALYSING_OMEN), ...(sideLabel ? [sideLabel] : [])].join(', ')})`;
     if (sideLabel && strengthLabel) return `Exalt (${sideLabel}, ${strengthLabel})`;
     if (sideLabel) return `Exalt (${sideLabel})`;
     if (strengthLabel) return `Exalt (${strengthLabel})`;
@@ -673,7 +673,7 @@ const mapEdge = (data: PatchData, e: PolicyEdge): EnginePolicyEdge =>
     ...(e.finishes ? { finishes: e.finishes } : {}),
   });
 
-/** What a bone offers is not published: its rules are players' counts (bone.ts), a boss omen's an assumption. */
+/** What a bone offers is not published: its rules are players' counts (bone.ts), with a boss omen or without. */
 const leansOnAssumedOdds = (actions: Iterable<McAction>): boolean =>
   [...actions].some((a) => a.currency === 'desecrate');
 

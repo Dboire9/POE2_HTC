@@ -250,19 +250,16 @@ describe('a method costed against the best plan', () => {
     expect(Math.abs(r.meanCost - c.cost)).toBeLessThan(3 * r.stdErr);
   });
 
-  it('outcomes tied on value are kept in proportion to their draw odds — the first of them drawn', () => {
-    // Three outcomes, the first two worth the same: the pair is kept unless all three draws miss it.
+  it('outcomes tied on value are kept each as often as the other — the first of them drawn', () => {
+    // Two hands, the first two outcomes worth the same: each is kept half the time it is shown beside the other.
     const V = Float64Array.from([5, 5, 9]);
     const a = {
-      to: [0, 1, 2], prob: Float64Array.from([0.2, 0.3, 0.5]), offer: 3, rerollCost: Infinity,
-      order: Int32Array.from([0, 1, 2]),
+      to: [0, 1, 2], prob: new Float64Array(3), rerollCost: Infinity,
+      hands: { cards: Uint8Array.from([0, 1, 2, 1, 2, 2]), p: Float64Array.from([0.6, 0.4]), sides: [{ side: 'prefix', from: 0, to: 2, chance: 1 }] },
     } as unknown as CompiledAction;
     const w = new Float64Array(3);
-    offerValuer(V, 3).keepWeights(a, w, true, true);
-    const pair = 1 - 0.5 ** 3;
-    expect(w[0]!).toBeCloseTo(pair * 0.4, 12);
-    expect(w[1]!).toBeCloseTo(pair * 0.6, 12);
-    expect(w[2]!).toBeCloseTo(0.5 ** 3, 12);
+    offerValuer(V, 3).keepWeights(a, w, true);
+    expect([...w]).toEqual([0.3, 0.7, 0]);
   });
 
   it('a folded spelling resolves, and is costed at its own price', () => {
@@ -545,7 +542,6 @@ describe('a Desecration where the solve plays every one with an Omen of Abyssal 
       // The solve has no plain Desecration here — each one it offers carries the omen.
       const offered = craft.lattice.compiled[i]!.filter((x) => x.def.action.currency === 'desecrate');
       expect(offered.every((x) => x.def.action.currency === 'desecrate' && x.def.action.echoes === true)).toBe(true);
-      expect(ca.offer).toBe(3);
       expect(plain.table.actCost[i]).toBe(bone);
       expect(plain.table.rerollAbove[2 * i]).toBeNaN();
       expect(plain.table.rerollAbove[2 * i + 1]).toBeNaN();

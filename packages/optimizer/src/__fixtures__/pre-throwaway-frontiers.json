@@ -212,8 +212,8 @@
    "truncated": false,
    "frontier": [
     {
-     "probability": 0.0012593060661344577,
-     "expected": 121.22506728130674,
+     "probability": 0.0017895401992437032,
+     "expected": 85.30652882758622,
      "perAttempt": 2.3498900000000003,
      "steps": [
       {

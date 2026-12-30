@@ -44,6 +44,8 @@ const currency = {
   catalyst_life: 0.2, catalyst_minion: 0.2, catalyst_speed: 0.2,
 };
 const prices: Prices = { currency, omens: { [CATALYSING_OMEN]: 1 } };
+/** …with the omens that send an Exalt to one side. */
+const sided: Prices = { ...prices, omens: { ...prices.omens, OmenofSinistralExaltation: 2, OmenofDextralExaltation: 2 } };
 const without = (key: string): Prices =>
   ({ ...prices, currency: Object.fromEntries(Object.entries(currency).filter(([k]) => k !== key)) });
 const targets: TierTarget[] = [{ modId: 'A', minTierIndex: 1 }, { modId: 'B' }];
@@ -54,20 +56,23 @@ const position = (id: string, minIndex = 0): McTarget =>
   ({ type: data.mods.get(id)!.type, mods: [{ mod: data.mods.get(id)!, minIndex }], fractured: false });
 const list = [position('A', 1), position('B')];
 const rare = (o: Partial<McState> = {}): McState => ({ present: 0, blocked: 0, jp: 0, js: 0, flagged: FLAG_NONE, rarity: 'rare', ...o });
-const spaceOf = (times = 4, junkFamilies = false) => createActionSpace({
-  data, prices, level: 82, pools: base.pools, list, side: sideIndexOf(list), desecratable: false, bossTargetable: false, junkFamilies,
+const spaceOf = (times = 4, junkFamilies = false, sheet = prices) => createActionSpace({
+  data, prices: sheet, level: 82, pools: base.pools, list, side: sideIndexOf(list), desecratable: false, bossTargetable: false, junkFamilies,
   siblings: resolveSiblings(data, base.pools, list, false), catalysts: { tags: ['life', 'minion'], times, slotMasks: [0b01, 0b10] },
 });
-const exalts = (s: McState, times?: number, junkFamilies?: boolean) => spaceOf(times, junkFamilies).actionsOf(s)
+const exalts = (s: McState, times?: number, junkFamilies?: boolean, sheet?: Prices) => spaceOf(times, junkFamilies, sheet).actionsOf(s)
   .flatMap((d) => (d.action.currency === 'exalt' ? [{ ...d, action: d.action }] : []));
 
 describe('the odds of an Exalt with catalysts', () => {
   it('are a count of the open pool with the tagged modifiers weighing more', () => {
+    // A side omen beside it leaves that side's modifiers alone; A is a prefix with the life tag, B a suffix with minion's.
     for (const [strength, floor] of [['base', 0], ['perfect', 50]] as const) {
-      for (const tag of ['life', 'minion'] as const) {
-        const def = exalts(rare()).find((d) => d.action.catalyst === tag && d.action.strength === strength)!;
+      for (const [tag, side] of [['life', undefined], ['minion', undefined], ['life', 'prefix'], ['minion', 'suffix']] as const) {
+        const def = exalts(rare(), 4, false, sided)
+          // Where no suffix has a tier the Perfect orb leaves out, the two orbs are one move under two names.
+          .find((d) => [d.action, ...(d.aliases ?? [])].some((a) => a.currency === 'exalt' && a.catalyst === tag && a.strength === strength && a.side === side))!;
         let all = 0; let hitA = 0; let below = 0; let hitB = 0;
-        for (const id of [...base.pools.normal.prefixes, ...base.pools.normal.suffixes]) {
+        for (const id of [...(side === 'suffix' ? [] : base.pools.normal.prefixes), ...(side === 'prefix' ? [] : base.pools.normal.suffixes)]) {
           const m = data.mods.get(id)!;
           // An orb's floor leaves a modifier with nothing above it at its best tier (`floorFor`, pool.ts).
           const reach = m.tiers.filter((t) => t.ilvl >= floor);
@@ -110,8 +115,17 @@ describe('the odds of an Exalt with catalysts', () => {
     expect(tags(rare({ blocked: bit(1) }))).toEqual(new Set(['life']));
     // …with room to land: a full side takes nothing, and the tag would only make something unwanted likelier.
     expect(tags(rare({ jp: 3 }))).toEqual(new Set(['minion']));
-    // …and never beside a side omen.
-    expect(exalts(rare()).some((d) => d.action.catalyst !== undefined && d.action.side !== undefined)).toBe(false);
+  });
+
+  it('come with a side omen for a modifier wanted on that side, while the other side has room', () => {
+    // Folded ones included: a move no better than another is still work.
+    const both = (s: McState, sheet = sided) => new Set(exalts(s, 4, false, sheet)
+      .flatMap((d) => [d.action, ...(d.aliases ?? [])])
+      .flatMap((a) => (a.currency === 'exalt' && a.catalyst && a.side ? [`${a.catalyst} ${a.side}`] : [])));
+    expect(both(rare())).toEqual(new Set(['life prefix', 'minion suffix']));
+    expect(both(rare({ present: bit(0) }))).toEqual(new Set(['minion suffix']));
+    expect(both(rare({ js: 3 }))).toEqual(new Set()); // only prefixes can land: the omen would change nothing
+    expect(both(rare(), prices)).toEqual(new Set()); // the side omens have no price
   });
 });
 
@@ -155,6 +169,15 @@ describe('what an Exalt with catalysts costs', () => {
   });
 });
 
+it('beside a side omen pays for both omens, and needs both', () => {
+  const step = { currency: 'exalt', tier: 'perfect', catalyst: 'life', constrainTo: 'prefix' } as const;
+  expect(stepCost(sided, step)).toBeCloseTo(30 + 1 + 2 + 0.2 * CATALYSTS_TO_FULL, 12);
+  expect(stepPriceParts(sided, step).map((p) => p.key)).toEqual(['exalt_perfect', CATALYSING_OMEN, 'OmenofSinistralExaltation', 'catalyst_life']);
+  expect(stepIsPriced(sided, step)).toBe(true);
+  expect(stepIsPriced(prices, step)).toBe(false);
+  for (const key of [CATALYSING_OMEN, 'OmenofSinistralExaltation']) expect(allowsStep({ excluded: new Set([key]) }, step), key).toBe(false);
+});
+
 it('is a step only where the omen and the catalyst are both priced, and neither is left out', () => {
   const step = { currency: 'exalt', tier: 'perfect', catalyst: 'life' } as const;
   expect(stepIsPriced(prices, step)).toBe(true);
@@ -188,6 +211,16 @@ describe('the true cost with catalysts', () => {
       expect(r.replay.spendByMove.some((m) => m.action.currency === 'exalt' && m.action.catalyst !== undefined)).toBe(true);
       expect(Math.abs(r.replay.meanCost - r.expectedCost)).toBeLessThan(4 * r.replay.stdErr);
     }
+  });
+
+  it('uses both omens on one Exalt where that is cheaper, and costs what playing it costs', () => {
+    const playsBoth = (r: ReturnType<typeof solve>) => [...r.policy.values()].some((a) => a.currency === 'exalt' && a.catalyst !== undefined && a.side !== undefined);
+    const alone = solve(held, sided, { catalysts: false });
+    const r = solve(held, sided, { replay: { runs: 3_000, seed: 5 } });
+    expect(playsBoth(r)).toBe(true);
+    expect(r.expectedCost).toBeLessThan(Math.min(alone.expectedCost, solve(held).expectedCost));
+    if (!r.replay?.ok) throw new Error(r.replay?.reason ?? 'not replayed');
+    expect(Math.abs(r.replay.meanCost - r.expectedCost)).toBeLessThan(4 * r.replay.stdErr);
   });
 
   it('counts every catalyst the plan spends', () => {

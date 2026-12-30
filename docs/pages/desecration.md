@@ -49,12 +49,12 @@ Example: you want "increased Cast Speed while on Full Mana" on a [Rare wand](htt
 |---|---|
 | A bone alone | 6% |
 | + Dextral Necromancy | 13% |
-| + Sovereign | 42% |
-| + Sovereign and Dextral Necromancy | 58% |
-| + Sovereign and Abyssal Echoes | 66% |
-| All three | 82% |
+| + Sovereign | 38% |
+| + Sovereign and Dextral Necromancy | 75% |
+| + Sovereign and Abyssal Echoes | 47% |
+| All three | 94% |
 
-**The Sovereign does most of the work.** Add the other two only when a miss would cost you more than they do.
+**The Sovereign does most of the work, and Dextral Necromancy doubles it here.** Add an omen only when a miss would cost you more than it does.
 
 [Plan this wand, with Spell Damage](/?s=eyJ2IjoxLCJtIjoicCIsImwiOnsiYiI6IldhbmRzIiwibHYiOjgyLCJ0IjpbWyJEZXNlY3JhdGVkX0luY3JlYXNlZENhc3RTcGVlZF8yIiwxXSxbIldhbmRNb3JlU3BlbGxEYW1hZ2UiLDNdXSwiZiI6W10sInAiOltdLCJiZyI6IiIsImJjIjoiMSJ9LCJpIjp7ImIiOiIiLCJsdiI6ODIsInIiOiJyIiwicHgiOltdLCJzeCI6W10sInNtIjoicCIsInQiOltdfX0)
 
@@ -64,4 +64,4 @@ Example: you want "increased Cast Speed while on Full Mana" on a [Rare wand](htt
 - **Looking for a desecrated prefix on boots, gloves, helmets or body armour.** Their desecrated modifiers are all suffixes, so a bone that lands on the prefix side offers three ordinary ones.
 - **Forgetting that a miss stays on the item.** You have to remove it before you try again, and that can cost more than the bone.
 
-> Prices are from [poe.ninja](https://poe.ninja), {{date}}. What a bone offers was counted by **Krakenbul**, of the Prohibited Library Discord, over 200 bones on a bow. Two things nobody has confirmed yet: that a bone lands on either side equally often, and that with a boss omen all three offers are that boss's. That is why the odds above say estimated.
+> Prices are from [poe.ninja](https://poe.ninja), {{date}}. What a bone offers was counted by **Krakenbul**, of the Prohibited Library Discord, over 200 bones on a bow. With a boss omen, all 24 offers in eight filmed reveals were that boss's, and no modifier came twice in one reveal. Nobody has confirmed yet that a bone lands on either side equally often. That is why the odds above say estimated.

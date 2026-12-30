@@ -1954,7 +1954,7 @@ desecrated-bone counts (§15), which is now the only item left in the README's S
 ## 42. Catalysts and the Omen of Catalysing Exaltation — in the true cost since 2026-12-25 (estimated); the rest OPEN
 
 **Built 2026-12-25** (`markovCatalyst.ts`; engineering-notes "Catalysts", validation "Catalysts in the true cost"): 20% quality and the omen as one move, ×4,
-marked as an estimate. **Still open:** a real count of the boost; whether it works beside a second Exaltation omen or on both modifiers of a Greater Exaltation; less than 20%, and 40%
+marked as an estimate. **Still open:** a real count of the boost; whether it works on both modifiers of a Greater Exaltation (beside a side omen it does: the maintainer, 2026-12-28; planned since 2026-12-30); less than 20%, and 40%
 on a Breach Ring or with the "+20% to Maximum Quality" Essence, which players ask for; quality already on a held item; the step lists, Check my method and
 Odds of one orb. What was read before building:
 
@@ -1984,15 +1984,13 @@ modifiers with the catalyst's tag likelier (its own text). A player's video buil
 - **What it could be worth:** at ×5, a Perfect Exalt on an open prefix (Spirit on the item, item level 82) lands Life or % Life 35% of the time instead
   of 10%; at ×7.4 (40% quality) 45%.
 
-## 43. What a bone offers — BUILT 2026-12-26; three points OPEN
+## 43. What a bone offers — BUILT 2026-12-26, boss omens 2026-12-30; two points OPEN
 
 Rebuilt on the 8% a player read in the game's files and Krakenbul (Prohibited Library Discord) counted over 200 bones: one side; one desecrated modifier for certain where the side has
 any; 8% for each of the other two (`bone.ts`, docs/validation.md "What a bone offers"). Left, each needing counts from the game
 (`scripts/bone-count.mts` reads them):
 
-- **A boss omen.** We take all three offers as that boss's. Craft of Exile's code guarantees only the first: with five modifiers to land, about 20%
-  instead of 49%, so our boss-omen crafts may read too cheap. About ten bones with a boss omen on a weapon, ring or amulet settle it: note how many
-  of the three are that boss's. Every plan that uses one says "estimated".
+- **(Settled 2026-12-28) A boss omen.** All three are that boss's, none twice: 24 of 24 offers in eight filmed reveals. In the planners since 2026-12-30.
 - **The side.** Taken as even when both are open. Needed: bones on items with a free prefix and a free suffix, noting which side came up.
 - **Every kind of bone.** The 200 were on a bow. 40 bones on a helmet fit (22 seen, 23 expected). Not counted: ribs and collarbones where the
   side has desecrated modifiers.
@@ -2077,8 +2075,8 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 | Ancient | 27.4% | 25.9% | about 2,750 ex, with the Necromancy omen |
 
 **To build:** in the true cost first,
-the floor in one place with its source beside it, every plan that plays it marked "estimated", and a row in `docs/copy-audit.md`. A held item that carries the Mark (item 37) is the same rule. Comes after
-the two fixes decided on 2026-12-28: a boss omen's three choices never repeat (item 43), and a catalyst omen works beside a side omen (item 42).
+the floor in one place with its source beside it, every plan that plays it marked "estimated", and a row in `docs/copy-audit.md`. A held item that carries the Mark (item 37) is the same rule. The two
+fixes it waited for are in since 2026-12-30 (items 42 and 43).
 
 ## 53. "Any resistance" as one choice — OPEN, 2026-12-28
 

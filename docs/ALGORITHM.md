@@ -73,8 +73,8 @@ The currencies, as modelled:
 | Perfect Essence | on a Rare, replaces a mod with its own |
 | Desecration (a bone) | adds a desecrated or ordinary mod — see below |
 
-**Desecration** is two different draws. With a boss omen it picks uniformly among that boss's carved
-mods, three times over. Without one (`packages/engine/src/bone.ts`) the three are dealt together: all on one side;
+**Desecration** deals three mods together (`packages/engine/src/bone.ts`), all on one side. With a boss omen all three are
+that boss's, each as likely, none twice; a side with three or fewer shows them all. Without one,
 one of them desecrated for certain where that side has a desecrated mod to give; each of the other two desecrated
 8% of the time, otherwise ordinary, by weight; none twice. The player keeps one of the three, so its value is the
 best of the hand, not one draw. An item carries at most one bone-placed mod at a time.
@@ -164,8 +164,8 @@ move at a time.
 **Assumed, and shown on screen when it matters:**
 
 - **What a bone offers.** The 8% is from the game's files and was counted over 200 bones on one bow
-  (docs/validation.md, "What a bone offers"). Not confirmed: that both sides are as likely, that every kind of bone
-  has the same 8%, and that all three offers are the boss's under a boss omen.
+  (docs/validation.md, "What a bone offers"). Not confirmed: that both sides are as likely, and that every kind of bone
+  has the same 8%.
 - **Rune modifier pools.** A rune that adds its own pool has no published weight either.
 - **Prices** are poe.ninja's, refreshed hourly. A few are inferred or hand-copied when nothing trades; the
   price note names them.

@@ -17,7 +17,7 @@ const otherLine = (from: Exclude<AssumedFrom, 'catalyst'>): string =>
     : BONE_LINE);
 
 /** Where the odds of a Desecration come from, and the part nobody has confirmed (bone.ts). */
-const BONE_LINE = 'What a Desecration offers was counted by Krakenbul (Prohibited Library Discord) over 200 bones: one desecrated modifier for certain, and 8% for each of the other two. Not confirmed: that both sides are as likely, and that with a boss omen all three are that boss’s.';
+const BONE_LINE = 'What a Desecration offers was counted by Krakenbul (Prohibited Library Discord) over 200 bones: one desecrated modifier for certain, and 8% for each of the other two. With a boss omen all three are that boss’s. Not confirmed: that both sides are as likely.';
 
 /**
  * The honesty label for every cost figure in the app.
@@ -40,8 +40,7 @@ const BONE_LINE = 'What a Desecration offers was counted by Krakenbul (Prohibite
 /**
  * `exactOdds` defaults TRUE because it normally is: the probabilities are analytic weight-pool maths,
  * differential-tested and cross-checked against Craft of Exile. Pass `false` only where a shown number
- * leans on what a bone offers: its rules (bone.ts) come from players' counts, on one kind of base, and
- * what a boss omen makes of the three offers has not been counted at all.
+ * leans on what a bone offers: its rules (bone.ts) come from players' counts, on few kinds of base.
  *
  * The flag is computed from the actual plan steps (`assumedOdds` in engineMap.ts), not from "the target
  * mentions a desecrated mod". Warning on every craft would be the overclaim in the

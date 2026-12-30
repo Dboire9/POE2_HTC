@@ -144,7 +144,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **Analytic first**: exact weight-pool math; Monte Carlo only to validate.
 - Strict TypeScript, no `any` in `packages/`. Probabilities are f64 in [0,1], formatted at the UI edge.
   Costs are exalt-equivalents, formatted only by `src/lib/currency.ts` (`pickUnit`: one unit per view).
-- **A bone with no boss omen deals a hand of three** (`bone.ts`): one side, one desecrated for certain where the side has any. Never one draw to a
+- **A bone deals a hand of three** (`bone.ts`): one side, one desecrated for certain where the side has any; with a boss omen all three are that boss's, none twice. Never one draw to a
   power, and never one line for an Echoes reroll: it is per side.
 - **What the Omen of Whittling takes is costed at its worst wherever the plan can't tell, never averaged** (`markovWhittled.ts`): an average promised held items a
   quarter of what they cost. `scripts/whittling.mts` must end GATE PASSED, held items included.

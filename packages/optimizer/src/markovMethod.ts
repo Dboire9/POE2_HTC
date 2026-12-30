@@ -372,11 +372,11 @@ export function methodPlayer(craft: MethodCraft, V: Float64Array): MethodPlayer 
     const prob: number[] = [];
     let cost = own;
     let rerollAbove = { prefix: NaN, suffix: NaN };
-    if (ca.offer > 1) {
+    if (ca.hands) {
       const w = new Float64Array(ca.to.length);
       // Ties on V* are kept as the replay keeps them — the first drawn — since the method may treat
       // states the best plan values alike quite differently (`keepWeights`).
-      valuer.keepWeights(ca, w, true, true);
+      valuer.keepWeights(ca, w, true);
       if (valuer.last.throw > 0) { cost += valuer.last.throw * ca.rerollCost; rerollAbove = { ...valuer.last.bar }; }
       for (let j = 0; j < ca.to.length; j++) if (w[j]! > 0) { to.push(ca.to[j]!); prob.push(w[j]!); }
     } else {
@@ -621,8 +621,8 @@ function resolve(
       const exact = actionId(ca.def.action) === omened;
       if (!exact && !ca.def.aliases?.some((a) => actionId(a) === omened)) continue;
       const plain: CompiledAction = {
-        ...ca, def: { action, cost: actionCostOf(prices, action), ...(ca.def.offer ? { offer: ca.def.offer } : {}) },
-        cost: actionCostOf(prices, action), rerollCost: Infinity, order: Int32Array.from(ca.order),
+        ...ca, def: { action, cost: actionCostOf(prices, action) },
+        cost: actionCostOf(prices, action), rerollCost: Infinity,
       };
       return { ca: plain, cost: plain.cost, folded: !exact };
     }
@@ -675,8 +675,8 @@ export function bestMove(acts: readonly CompiledAction[], valuer: OfferValuer): 
     if (v < bestVal) { bestVal = v; best = a; }
   }
   const d = best!.def.action;
-  if (best!.offer <= 1 || best!.rerollCost === Infinity || d.currency !== 'desecrate') return d;
-  valuer.keepWeights(best!, valuer.scratch, true);
+  if (!best!.hands || best!.rerollCost === Infinity || d.currency !== 'desecrate') return d;
+  valuer.keepWeights(best!, valuer.scratch);
   if (valuer.last.throw > 0) return d;
   const { echoes: _echoes, ...plain } = d;
   return plain;

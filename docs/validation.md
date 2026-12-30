@@ -810,7 +810,7 @@ Light)"). **640 tests + 1 todo, type-check + build green; differential fixtures 
 
 ## Both planners honour D8, and a perfect-essence slot bug (2026-08-21)
 
-The two follow-ups left open by v3a, both wrong numbers users could see.
+The two follow-ups left open by v3a, both wrong numbers users could see. (The boss draw below was replaced on 2026-12-30: "A boss omen deals a hand too".)
 
 **The linear planner now honours D8.** `plan.ts`'s `'desecrate'` branch called
 `desecrationBossProbability` whenever a boss omen was set — the per-slot `1/N`, i.e. the
@@ -6579,8 +6579,8 @@ one prefix open. No boss omen. How many of the three offers were desecrated, aga
   So do three reveals read off videos: two on armour, all prefixes, none desecrated; one on a dagger, all prefixes, one desecrated.
 - **Against it:** Krakenbul's earlier 200 bones, on other gear, had 6 reveals with three desecrated, where the rule expects 1.3 (about 1 chance in 500). Only that count of the old
   sample is known here, and its author now takes the new one, built for this question, and the figure in the files as the answer.
-- **Not confirmed:** that a bone lands on either side equally often where both are open; the 8% on every kind of bone; that a boss omen makes all three
-  that boss's (Craft of Exile guarantees one). TODO 43. Every plan that uses a Desecration says "estimated".
+- **Not confirmed:** that a bone lands on either side equally often where both are open; the 8% on every kind of bone; TODO 43. (That a boss omen makes all
+  three that boss's was settled on 2026-12-28: "A boss omen deals a hand too".) Every plan that uses a Desecration says "estimated".
 
 **What it moved.** 26 crafts players asked for on 2026-12-26, solved from white by the old code and the new, one after the other. The 12 whose plan has no bone: identical, to the
 digit shown. The other 14:
@@ -6740,3 +6740,46 @@ under Node on a laptop (Ryzen 5 PRO 8640HS), two at a time.
 | 1.2 s | 9.8 s | 23.5 s | 34.6 s | 1, stopped at 85.3 s |
 
 125 got an exact cost. The one without is an Amulet with three "or" choices. 14 were too big to also try the Omen of Whittling, and say so. Not measured: a phone, a browser with the page open, held items.
+
+## A boss omen deals a hand too (2026-12-30)
+
+**The rule, settled by the maintainer on 2026-12-28.** Eight reveals under an Omen of the Blackblooded, filmed by a player: all 24 offers were that boss's, and no reveal showed one modifier
+twice. The app took the three as independent draws over both sides, so the same modifier could come up twice. They are now one hand (`bone.ts`): the side first, evenly among the sides where
+that boss has a modifier the item can take, then three different ones, each as likely; with three or fewer there, all of them. That the side comes first is taken from a bone with no omen, not
+counted.
+
+**What it moved.** Shipped prices of the day, white base, Standard effort, both exact, old code then new:
+
+| Craft | Before | After |
+|---|---|---|
+| Bow, an additional arrow | 2,167 ex | 1,705 ex |
+| Spear, pierce | 836 ex | 607 ex |
+| Wand, cast speed | 468 ex | 387 ex |
+| Amulet, quality and Life | 972 ex | 893 ex |
+| Amulet, quality, Life and attributes | 242 ex | 322 ex |
+| Amulet, Spirit, Life, attributes and quality | 1,977 ex | 1,741 ex |
+| Amulet, Spirit, quality and critical hits | 6,373 ex | 5,769 ex |
+| Amulet, a Remnant modifier | 598 ex | 461 ex |
+| Ring, skill speed, Life and Fire Resistance | 110 ex | 123 ex |
+| Amulet with no bone in its plan | same | same |
+
+With no side omen, a modifier is now offered less often where its side holds most of that boss's modifiers: with five of six there, 30%, where three draws over both sides
+gave 42%. That is how a craft can get dearer. Solve times did not change. Ten play-outs of the new plans
+agree with the cost shown; the largest gap is the Ring's, 1.2% over (2.1 standard errors).
+
+**Recordings redone on purpose:** the boss-omen crafts of `pre-sibling-markov.json`, `pre-split-markov.json` and `pre-throwaway-frontiers.json`, no other row.
+
+## A catalyst beside a side omen (2026-12-30)
+
+The maintainer's ruling, 2026-12-28: the Omen of Catalysing Exaltation works on the same Exalted Orb as an Omen of Sinistral or Dextral Exaltation. The plan may now use both. Both changes of the
+day together, same prices and method:
+
+| Craft | Before | After |
+|---|---|---|
+| Ring, five modifiers | 19,359 ex | 18,354 ex |
+| Amulet, Spirit, Life, attributes and quality, all tier 1 | 22,619 ex | 18,512 ex |
+| Amulet, Melee, attributes and Life | 21,882 ex | 17,599 ex |
+| Amulet, five modifiers | 140,154 ex | 138,602 ex |
+| Rings with three modifiers; Amulet, Life, all resistances and attributes | same | same |
+
+The size of a catalyst's boost is still an estimate (×4 at 20% quality), so these costs are too.

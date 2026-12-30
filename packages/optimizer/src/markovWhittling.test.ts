@@ -498,7 +498,7 @@ describe('a real craft', () => {
     const first = solveLattice(p, l, opts, refuse);
     if ('answer' in first) throw new Error('refused');
     const was = first.V[l.idxOfState.get(p.restartKey)!]!;
-    expect(l.compiled.some((acts, i) => l.canReach[i] === 1 && acts.some((a) => a.offer > 1))).toBe(true);
+    expect(l.compiled.some((acts, i) => l.canReach[i] === 1 && acts.some((a) => a.hands !== undefined))).toBe(true);
     const best = bestCase(p, l, first, opts, refuse);
     if (best === undefined || best === 'cut') throw new Error('nothing to gain');
     const w = whittledLattice(p, l, first, best, opts)!;

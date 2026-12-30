@@ -39,8 +39,8 @@ const SourceHelp: React.FC<{ source: 'essence' | 'desecrated'; bossTargetable: b
           keep one — you can’t decline, so if all three are bad you still take one.
         </p>
         {bossTargetable ? (
-          <p>The boss omen that targets this modifier narrows each of the three to a count-uniform 1-in-N over
-            that boss’s pool (weights are unknown, so this is an approximation).</p>
+          <p>With the boss omen that targets this modifier, all three are that boss’s and all different. Each is taken
+            as equally likely, because their weights are unknown.</p>
         ) : (
           <p>The boss omens are <strong>Weapon or Jewellery only</strong>, so on this base the draw can’t be
             narrowed — and it isn’t over desecrated modifiers alone, since <strong>ordinary modifiers sit in the
@@ -52,8 +52,8 @@ const SourceHelp: React.FC<{ source: 'essence' | 'desecrated'; bossTargetable: b
       {/* The omen's odds are an approximation: a disclosure, so a chip, not only the ⓘ. */}
       {bossTargetable && (
         <Chip text="approximate" tip="Why approximate" tone="info">
-          The boss omen narrows each offer to a count-uniform 1-in-N over that boss’s pool; the weights are
-          unknown, so this is an approximation.
+          With the boss omen, each of that boss’s modifiers is taken as equally likely to be offered; the weights
+          are unknown, so this is an approximation.
         </Chip>
       )}
     </>

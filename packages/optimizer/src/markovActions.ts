@@ -11,7 +11,7 @@ import { CURRENCY_FLOOR, type ItemBase, type Mod, type PatchData } from '../../e
 import { excluded, familiesOf, poolTotalWeight, resolveMod } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import {
-  ANCIENT_BONE_FLOOR, carvedInReach, DESECRATION_OFFER_COUNT, desecrationOmenForMod, essenceRivals, isEssenceMod,
+  ANCIENT_BONE_FLOOR, desecrationOmenForMod, essenceRivals, isEssenceMod,
 } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { alchemyOutcomes } from './markovAlchemy.ts';
@@ -190,8 +190,8 @@ export function createActionSpace(params: ActionSpaceParams): {
     data, pools, level, list, sameSide, junkTakesOut: params.junkFamilies ? junkOnItem.takesOut : undefined, catalysts: params.catalysts,
   });
 
-  const tagsWorth = (s: McState): readonly CatalystTag[] => (params.catalysts === undefined ? []
-    : usefulTags(params.catalysts.tags, list, params.catalysts.slotMasks, s.present, s.blocked, { prefix: prefixOpenIn(s), suffix: suffixOpenIn(s) }));
+  const tagsWorth = (s: McState, only?: 'prefix' | 'suffix'): readonly CatalystTag[] => (params.catalysts === undefined ? []
+    : usefulTags(params.catalysts.tags, list, params.catalysts.slotMasks, s.present, s.blocked, { prefix: only !== 'suffix' && prefixOpenIn(s), suffix: only !== 'prefix' && suffixOpenIn(s) }));
 
   /** The add-distribution from a state at ilvl `floor`, optionally constrained to one side (side omen).
    *  A weighted add lands a target at tier (→ present), the target below tier (→ blocked), or foreign
@@ -328,25 +328,6 @@ export function createActionSpace(params: ActionSpaceParams): {
   };
 
   // ── Desecration ────────────────────────────────────────────────────────────────────────────────
-  // A boss omen draws COUNT-uniformly from that boss's desecrated pool (weights are ignored — see
-  // validation.md D3). Unconstrained the draw spans both sides; a Necromancy side omen narrows it to
-  // one, which is what recovers the engine's per-slot 1/N. Candidates whose family is already on the
-  // item, or whose side is full, are excluded from the draw rather than wasting it — the same way
-  // poolTotalWeight excludes occupied families from a normal add. So is a tier above the item's level.
-  const bossPool: Record<DesecrationBossOmen, { readonly prefix: string[]; readonly suffix: string[] }> = {
-    blackblooded: { prefix: [], suffix: [] }, liege: { prefix: [], suffix: [] }, sovereign: { prefix: [], suffix: [] },
-  };
-  if (desecratable) {
-    for (const sd of ['prefix', 'suffix'] as const) {
-      for (const id of sd === 'prefix' ? pools.desecrated.prefixes : pools.desecrated.suffixes) {
-        const mod = data.mods.get(id);
-        if (!mod || !carvedInReach(mod, level)) continue;
-        const boss = desecrationOmenForMod(mod);
-        if (boss) bossPool[boss][sd].push(id);
-      }
-    }
-  }
-
   /**
    * The bosses whose omen can land something this craft WANTS.
    *
@@ -366,48 +347,11 @@ export function createActionSpace(params: ActionSpaceParams): {
     }
   }
 
-  const desecrateDraw = (s: McState, boss: DesecrationBossOmen, constrainTo?: 'prefix' | 'suffix'): Dist => {
-    const out: Dist = new Map();
-    if (!desecratable || hasDesecrated(s)) return out; // an item holds at most one desecrated mod
-    const occ = occupiedFamilies(s.present, s.blocked, list);
-    const sides = (constrainTo ? [constrainTo] : ['prefix', 'suffix'] as const).filter(
-      (sd) => (sd === 'prefix' ? prefixOpenIn(s) : suffixOpenIn(s)));
-    const candidates: { id: string; sd: 'prefix' | 'suffix' }[] = [];
-    for (const sd of sides) {
-      for (const id of bossPool[boss][sd]) {
-        const mod = data.mods.get(id)!;
-        if (excluded(mod, occ)) continue; // family exclusion shrinks the pool (all of a mod's families)
-        candidates.push({ id, sd });
-      }
-    }
-    if (candidates.length === 0) return out;
-    const p = 1 / candidates.length;
-    for (const { id, sd } of candidates) {
-      // A merged position answers to any of its members' ids, and two pool ids landing on one
-      // position simply sum through `addTo` — which is right: either draw fills the slot.
-      const i = list.findIndex((t) => t.mods.some((m) => m.mod.id === id));
-      // A same-side sibling of a position blocks it (markovSiblings.ts) — and carries the bone's mark.
-      const blocked = blocks.get(id);
-      // Whatever the bone applies becomes the item's flagged mod — a target it wanted just as much as
-      // junk it didn't. Landing a target you asked for still locks the item out of desecrating again.
-      if (i >= 0) {
-        addTo(out, encodeState(s.present | bit(i), s.blocked, s.jp, s.js, flagTarget(i), s.rarity), p);
-      } else if (blocked !== undefined) {
-        addTo(out, encodeState(s.present, s.blocked | bit(blocked), s.jp, s.js, flagTarget(blocked), s.rarity), p);
-      } else if (sd === 'prefix') {
-        addTo(out, encodeState(s.present, s.blocked, s.jp + 1, s.js, FLAG_JUNK_PREFIX, s.rarity), p);
-      } else {
-        addTo(out, encodeState(s.present, s.blocked, s.jp, s.js + 1, FLAG_JUNK_SUFFIX, s.rarity), p);
-      }
-    }
-    return out;
-  };
-
   /**
-   * The UNTARGETED desecration — no boss omen: three offers dealt together from one side (markovBone.ts, on the rules
-   * of the engine's bone.ts, which plan.ts reads too: one model, the D8 lesson).
+   * A desecration: three offers dealt together from one side (markovBone.ts, on the rules of the engine's bone.ts, which
+   * plan.ts reads too: one model, the D8 lesson). A boss omen leaves only that boss's modifiers in the hand.
    *
-   * This is the ONLY desecration an armour base can perform, since the boss omens are "Weapon or
+   * With no boss omen it is the ONLY desecration an armour base can perform, since the boss omens are "Weapon or
    * Jewellery" only. On a weapon it sits alongside them as the cheap, long-odds alternative — and it
    * is what keeps a desecrated target reachable for a player who has excluded every omen. A
    * Sinistral/Dextral Necromancy omen still narrows it to one side: that omen constrains the SLOT,
@@ -419,10 +363,10 @@ export function createActionSpace(params: ActionSpaceParams): {
   const dealBone = createBone({
     data, pools, level, list, blocks, junkHolds: params.junkFamilies ? junkOnItem.holds : undefined,
   });
-  const desecrateAnyDraw = (s: McState, constrainTo?: 'prefix' | 'suffix', floor = 0): BoneDraw | undefined => {
+  const desecrateDraw = (s: McState, constrainTo?: 'prefix' | 'suffix', floor = 0, boss?: DesecrationBossOmen): BoneDraw | undefined => {
     if (!desecratable || hasDesecrated(s)) return undefined; // an item holds at most one desecrated mod
     return dealBone({
-      taken: s.present | s.blocked, looped: looped(s), floor,
+      taken: s.present | s.blocked, looped: looped(s), floor, boss,
       junk: { prefix: s.jp + fixedJunk.prefix, suffix: s.js + fixedJunk.suffix },
       open: { prefix: constrainTo !== 'suffix' && prefixOpenIn(s), suffix: constrainTo !== 'prefix' && suffixOpenIn(s) },
     }, (card, sd) => {
@@ -452,10 +396,8 @@ export function createActionSpace(params: ActionSpaceParams): {
     const [midKey] = [...removals.keys()];
     return draw(decodeState(midKey!));
   };
-  const desecrateOutcomes = (s: McState, boss: DesecrationBossOmen, constrainTo?: 'prefix' | 'suffix'): Dist | undefined =>
-    replacing(s, constrainTo, (mid) => desecrateDraw(mid, boss, constrainTo));
-  const desecrateAnyOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix', floor = 0): BoneDraw | undefined =>
-    replacing(s, constrainTo, (mid) => desecrateAnyDraw(mid, constrainTo, floor));
+  const desecrateOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix', floor = 0, boss?: DesecrationBossOmen): BoneDraw | undefined =>
+    replacing(s, constrainTo, (mid) => desecrateDraw(mid, constrainTo, floor, boss));
 
   // ── The remover (the essence-cycle loop's Alloy) ─────────────────────────────────────────────────
   // On a FULL side whose one removable mod is the item's desecrated mod, a Perfect Essence or Alloy adding
@@ -686,8 +628,8 @@ export function createActionSpace(params: ActionSpaceParams): {
    * more, so should the two ever be offered side by side they are different moves.
    */
   const sameMove = (a: ActionDef, b: ActionDef): boolean => {
-    if ((a.action.currency === 'restart') !== (b.action.currency === 'restart') || (a.offer ?? 1) !== (b.offer ?? 1)
-      || (a.reroll === undefined) !== (b.reroll === undefined) || a.dist.size !== b.dist.size) return false;
+    if ((a.action.currency === 'restart') !== (b.action.currency === 'restart') ||
+      (a.reroll === undefined) !== (b.reroll === undefined) || a.dist.size !== b.dist.size) return false;
     for (const [k, p] of a.dist) if (b.dist.get(k) !== p) return false;
     return sameHands(a.hands, b.hands);
   };
@@ -702,7 +644,7 @@ export function createActionSpace(params: ActionSpaceParams): {
   // did before the fold existed.
   const pusher = (acts: ActionDef[]) => {
     const seen = new Map<number, number[]>(); // the likeliest outcome's chance → the slots in `acts` with exactly that
-    return (action: McAction, dist: Dist, offer?: number, reroll?: { readonly cost: number }, hands?: Hands): void => {
+    return (action: McAction, dist: Dist, hands?: Hands, reroll?: { readonly cost: number }): void => {
       if (dist.size === 0) return;
       if (!allowsAction(policy, action)) return;
       // Unpriced is UNAVAILABLE, never free (`stepIsPriced`) — the same test the step planners apply.
@@ -710,7 +652,7 @@ export function createActionSpace(params: ActionSpaceParams): {
       if (action.currency !== 'restart' && !stepIsPriced(prices, pricedStepOf(action))) return;
       const cost = actionCostOf(prices, action);
       const def: ActionDef = {
-        action, cost, dist, ...(offer === undefined ? {} : { offer }), ...(reroll ? { reroll } : {}), ...(hands ? { hands } : {}),
+        action, cost, dist, ...(hands ? { hands } : {}), ...(reroll ? { reroll } : {}),
       };
       let likeliest = 0;
       for (const p of dist.values()) if (p > likeliest) likeliest = p;
@@ -786,11 +728,16 @@ export function createActionSpace(params: ActionSpaceParams): {
           addOutcomes(s, CURRENCY_FLOOR.exalt[strength], constrainTo));
       }
     }
-    // Never beside a side omen: nothing read says the two work on one Exalt (TODO 42).
-    for (const catalyst of tagsWorth(s)) {
-      for (const strength of strengths) {
-        push({ currency: 'exalt', strength, catalyst },
-          addOutcomes(s, CURRENCY_FLOOR.exalt[strength], undefined, s.rarity, catalyst));
+    // Beside a side omen too: both are spent on the one Exalt (the maintainer, 2026-12-28). Not where the other side is full:
+    // there the side omen changes nothing.
+    const bothOpen = prefixOpenIn(s) && suffixOpenIn(s);
+    for (const constrainTo of exaltSides) {
+      if (constrainTo !== undefined && !bothOpen) continue;
+      for (const catalyst of tagsWorth(s, constrainTo)) {
+        for (const strength of strengths) {
+          push({ currency: 'exalt', strength, catalyst, ...(constrainTo ? { side: constrainTo } : {}) },
+            addOutcomes(s, CURRENCY_FLOOR.exalt[strength], constrainTo, s.rarity, catalyst));
+        }
       }
     }
     for (const constrainTo of [undefined, 'prefix', 'suffix'] as const) {
@@ -801,7 +748,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     if (desecratable) {
       // The untargeted draw is always available: it needs no omen, so nothing about the base or the
       // player's omen stock can gate it. On armour it is the ONLY desecration (see
-      // desecrateAnyOutcomes); everywhere else it is the cheap alternative to a boss omen.
+      // desecrateDraw); everywhere else it is the cheap alternative to a boss omen.
       //
       // It is pushed FIRST deliberately, and that ordering is now load-bearing rather than a tie-break.
       // Two of these CAN be the same draw — whenever the boss's pool happens to be the whole legal
@@ -815,23 +762,19 @@ export function createActionSpace(params: ActionSpaceParams): {
       // worth at least the plain one in every state. Offering both would double the work for nothing.
       // Where the reroll is never worth taking, the solve publishes the step as the plain draw it then
       // is (`published` in markovFromItem.ts).
-      const offerDraw = (action: DesecrateAction, draw: Omit<BoneDraw, 'hands'> & { hands?: Hands } | undefined): void => {
+      const offerDraw = (action: DesecrateAction, draw: BoneDraw | undefined): void => {
         if (draw === undefined) return;
-        if (echoesOk) push({ ...action, echoes: true }, draw.dist, DESECRATION_OFFER_COUNT, { cost: echoesPrice }, draw.hands);
-        else push(action, draw.dist, DESECRATION_OFFER_COUNT, undefined, draw.hands);
-      };
-      const bossDraw = (action: DesecrateAction & { boss: DesecrationBossOmen }): void => {
-        const dist = desecrateOutcomes(s, action.boss, action.side);
-        offerDraw(action, dist && { dist });
+        if (echoesOk) push({ ...action, echoes: true }, draw.dist, draw.hands, { cost: echoesPrice });
+        else push(action, draw.dist, draw.hands);
       };
       // Preserved first, then Ancient: where the floor changes nothing (every outcome of the draw already
       // at ilvl 40 or above) the two draws are identical, and the fold keeps the cheaper bone.
       for (const grade of bonesOffered) {
         const floor = grade.ancient ? ANCIENT_BONE_FLOOR : 0;
-        offerDraw({ currency: 'desecrate', ...grade }, desecrateAnyOutcomes(s, undefined, floor));
+        offerDraw({ currency: 'desecrate', ...grade }, desecrateOutcomes(s, undefined, floor));
         for (const sd of ['prefix', 'suffix'] as const) {
           if (necromancyOk(sd)) {
-            offerDraw({ currency: 'desecrate', ...grade, side: sd }, desecrateAnyOutcomes(s, sd, floor));
+            offerDraw({ currency: 'desecrate', ...grade, side: sd }, desecrateOutcomes(s, sd, floor));
           }
         }
       }
@@ -841,9 +784,9 @@ export function createActionSpace(params: ActionSpaceParams): {
       if (bossTargetable) {
         for (const boss of ['blackblooded', 'liege', 'sovereign'] as const) {
           if (!bossesWanted.has(boss)) continue;
-          bossDraw({ currency: 'desecrate', boss });
+          offerDraw({ currency: 'desecrate', boss }, desecrateOutcomes(s, undefined, 0, boss));
           for (const sd of ['prefix', 'suffix'] as const) {
-            if (necromancyOk(sd)) bossDraw({ currency: 'desecrate', boss, side: sd });
+            if (necromancyOk(sd)) offerDraw({ currency: 'desecrate', boss, side: sd }, desecrateOutcomes(s, sd, 0, boss));
           }
         }
       }

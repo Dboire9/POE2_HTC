@@ -85,3 +85,54 @@ describe('LabTargets — the legend under the targets', () => {
     expect(tip('How to end up fractured')).toMatch(/craft the item from white first, then fracture it/);
   });
 });
+
+describe('LabTargets — any elemental resistance', () => {
+  const res = (el: string): EngineMod => ({
+    ...mod(el, 'normal'), text: `+#% to ${el} Resistance`, family: `${el}Resistance`,
+    tiers: [90, 40, 1].map((ilvl, i) => ({ display: i + 1, label: '', name: 't', ilvl, range: '', values: [`${30 - i * 10}%`] })),
+  });
+  const three = ['Fire', 'Cold', 'Lightning'].map(res);
+  const lab = (over: Partial<Record<keyof LabCraft, unknown>> = {}) => labOf({
+    targets: three.map((m) => ({ modId: m.id, tierDisplay: 2, slot: 0 })), slots: [{ id: 0, type: 'suffix', members: [0, 1, 2] }],
+    modById: new Map(three.map((m) => [m.id, m])), desecratedUsed: false, ...over,
+  });
+  const NAME = 'Any elemental resistance';
+
+  it('is one row with one tier, which it asks of all three', () => {
+    const l = lab();
+    render(<LabTargets lab={l} />);
+    expect(screen.queryByText('Any one of')).toBeNull();
+    const tier = screen.getByRole('combobox', { name: `Target tier for ${NAME}` });
+    // Tier 1 needs item level 90, and this item is 82: not on offer.
+    expect([...tier.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['tier 2 or better · 20%', 'tier 3 or better · 10%']);
+    fireEvent.change(tier, { target: { value: '3' } });
+    expect((l.patchTarget as ReturnType<typeof vi.fn>).mock.calls).toEqual(['Fire', 'Cold', 'Lightning'].map((id) => [id, { tierDisplay: 3 }]));
+  });
+
+  it('goes in one press, all three together', () => {
+    const l = lab();
+    render(<LabTargets lab={l} />);
+    fireEvent.click(screen.getByRole('button', { name: `Remove ${NAME} from the target` }));
+    expect((l.removeTarget as ReturnType<typeof vi.fn>).mock.calls).toEqual([['Fire', 'Cold', 'Lightning']]);
+  });
+
+  it('opens into its three modifiers, where one alone can be marked', () => {
+    render(<LabTargets lab={lab()} />);
+    fireEvent.click(screen.getByRole('button', { name: `More choices for ${NAME}` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Set each on its own' }));
+    expect(screen.getByText('Any one of')).toBeInTheDocument();
+    expect(screen.getAllByRole('combobox')).toHaveLength(3);
+  });
+
+  it('is drawn one by one when one of the three is fractured, a must have, or at a tier of its own', () => {
+    const apart = lab();
+    for (const l of [
+      lab({ fractured: new Set(['Cold']) }), lab({ pinned: new Set(['Fire']) }),
+      { ...apart, targets: apart.targets.map((t, i) => (i === 0 ? { ...t, tierDisplay: 3 } : t)) },
+    ]) {
+      const { unmount } = render(<LabTargets lab={l} />);
+      expect(screen.getAllByRole('combobox')).toHaveLength(3);
+      unmount();
+    }
+  });
+});

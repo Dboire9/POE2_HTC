@@ -239,6 +239,8 @@ export interface LocateInfo {
   readonly bands?: BandInfo;
   /** The plan can put the Mark of the Abyssal Lord on: read it as such, not as plain junk. */
   readonly marks?: true;
+  /** The ceiling this craft's locks were left out by (`MarkovOptions.lockCeiling`): "Check my method" rebuilds the same craft with it. */
+  readonly lockCeiling?: number;
 }
 
 /**

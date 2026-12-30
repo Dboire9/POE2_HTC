@@ -2,6 +2,8 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { EngineMod } from '../../lib/engine';
 import { modUnknown } from '../../../packages/engine/src/assumedWeights.ts';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
+import { ANY_RESISTANCE, ANY_RESISTANCE_NAMES, anyResistanceIn } from '../../lib/modGroups';
+import { AnyResistanceRow } from './AnyResistance';
 import ModColumn from './ModColumn';
 import { bestTier, firstLevel } from './modTiers';
 import { FOCUS_RING, selectCls } from './ui';
@@ -17,6 +19,8 @@ export interface ModPickerProps {
   /** Why a modifier can't be added, or null. */
   readonly blockFor: (mod: EngineMod) => string | null;
   readonly onAdd: (mod: EngineMod, tier: number) => void;
+  /** Takes several as one place, any of which will do. Absent: that is not offered (one orb adds one modifier). */
+  readonly onAddAnyOf?: ((mods: readonly EngineMod[], tier: number) => void) | undefined;
   readonly onClose: () => void;
   /** The "Any … will do" row. Hidden while a search is on: it matches no words. */
   readonly spare?: { readonly block: string | null; readonly onAdd: () => void } | undefined;
@@ -47,7 +51,7 @@ const HEADING: Record<Side, string> = { prefix: 'Prefixes', suffix: 'Suffixes' }
  * finds on the other one sits under its own heading.
  */
 const ModPicker: React.FC<ModPickerProps> = ({
-  lists, side, level, blockFor, onAdd, onClose, spare, full, oneSide = false, intro, data, onItem,
+  lists, side, level, blockFor, onAdd, onAddAnyOf, onClose, spare, full, oneSide = false, intro, data, onItem,
 }) => {
   const unknown = useMemo(() => (data ? { ids: unknownIn(data), patch: data.patch } : undefined), [data]);
   const [search, setSearch] = useState('');
@@ -66,6 +70,22 @@ const ModPicker: React.FC<ModPickerProps> = ({
   const reasonFor = (m: EngineMod): string | null =>
     blockFor(m) ?? (bestTier(m, level) === null ? `Needs item level ${firstLevel(m)}` : null);
   const add = (m: EngineMod) => { const t = bestTier(m, level); if (t !== null) onAdd(m, t); };
+  // The three resistances as one row, above the list they are in. One tier for all: the best every one of them can roll.
+  const threeOf = (s: Side) => (onAddAnyOf && (!q || `${ANY_RESISTANCE} ${ANY_RESISTANCE_NAMES}`.toLowerCase().includes(q))
+    ? anyResistanceIn(s === 'prefix' ? lists.prefixes : lists.suffixes) : null);
+  const threeHere = threeOf(side);
+  const threeThere = q && !oneSide ? threeOf(other) : null;
+  const threeRow = (three: readonly EngineMod[] | null) => {
+    if (!three) return null;
+    const block = three.map(reasonFor).find((r) => r !== null) ?? null;
+    return (
+      <AnyResistanceRow
+        block={block} saidIn={block !== null && block === fullReason ? fullId : undefined}
+        onAdd={() => onAddAnyOf?.(three, Math.max(...three.map((m) => bestTier(m, level) ?? 1)))}
+      />
+    );
+  };
+  const nothing = here.length + there.length === 0 && !threeHere && !threeThere;
   const fullReason = full ? here.map(blockFor).find((r) => r !== null) : undefined;
 
   return (
@@ -89,15 +109,17 @@ const ModPicker: React.FC<ModPickerProps> = ({
       </div>
       {full && <p id={fullId} className="text-xs text-bad">{full}</p>}
       <div className="max-h-72 overflow-y-auto rounded-md border border-border">
-        {here.length === 0 && there.length === 0 && <p className="px-2 py-3 text-xs text-muted-foreground">No matches</p>}
+        {nothing && <p className="px-2 py-3 text-xs text-muted-foreground">No matches</p>}
+        {threeRow(threeHere)}
         <ModColumn
           side={side} list={here} blockFor={reasonFor} onAdd={add}
           shared={fullReason ? { reason: fullReason, id: fullId } : undefined}
           spare={q ? undefined : spare} unknown={unknown} onItem={onItem}
         />
-        {there.length > 0 && (
+        {(there.length > 0 || threeThere) && (
           <>
             <h4 className="border-y border-border bg-muted/40 px-2 py-1 text-xs font-semibold">{HEADING[other]}</h4>
+            {threeRow(threeThere)}
             <ModColumn side={other} list={there} blockFor={reasonFor} onAdd={add} unknown={unknown} onItem={onItem} />
           </>
         )}

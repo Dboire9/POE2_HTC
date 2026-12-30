@@ -284,6 +284,11 @@ export interface MarkovOptions {
    */
   readonly fracturing?: boolean;
   /**
+   * The most any item of this craft can cost to finish, when that is known beforehand: a Forgemark or a Fracturing Orb at this
+   * price or above is left out, since it cannot pay (markovLockFree.ts). `0` leaves out every one. Absent ⇒ none is left out.
+   */
+  readonly lockCeiling?: number;
+  /**
    * Exalts with catalysts on a Ring or an Amulet (markovCatalyst.ts): how many times likelier a full 20% makes the
    * modifiers of its tag. `CATALYST_TIMES` unless said; `false` offers none. Only where the sheet prices the omen and
    * the catalyst.

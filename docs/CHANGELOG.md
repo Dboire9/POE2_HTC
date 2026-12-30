@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Any elemental resistance, in one press.** The Suffix list opens with it: Fire, Cold or Lightning, whichever lands, at one tier. A Ring with Life, Mana and one of the three at tier 3 costs
+  195 ex where Fire alone costs 401. On both gear tabs.
+
+### Changed
+
+- **Most crafts solve faster.** The app no longer works through a Forgemark or a Fracturing Orb that costs more than the whole craft. The answers are the same. Boots with Movement Speed, Life and any
+  elemental resistance went from 11 seconds to 1.
+- **Steps count every modifier that would do.** Where several can fill one place, the steps say "aims for any elemental resistance" with the chance of all three, not of Fire alone.
+
 ### Fixed
 
 - **Items you paste, from your reports.** An item your character can't use is read now. So are bases 1.0 renamed or stopped dropping, like the Rattling Sceptre or the Mail Coat. An item copied in

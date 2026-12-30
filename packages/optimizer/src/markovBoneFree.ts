@@ -34,6 +34,7 @@ import {
   BONE_KEYS, boneRole, markovFromItem, type MarkovOptions, type MarkovProgress, type MarkovResult,
 } from './markovFromItem.ts';
 import { markovBuiltUp, type BuildUpOptions } from './markovBuildUp.ts';
+import { lockCeilingOf, markovLocksLast } from './markovLockFree.ts';
 
 export { BONE_KEYS };
 
@@ -98,7 +99,7 @@ export function markovBoneFreeFirst(
   if (!craft) return markovBuiltUp(data, prices, start, targets, opts, first.smaller);
   // A play-out is for the answer, and the solve with bones has its own clock and progress.
   const { replay: _replay, onProgress: _onProgress, maxMillis: _maxMillis, ...same } = opts;
-  const free = markovBuiltUp(data, prices, start, craft.targets, {
+  const free = markovLocksLast(data, prices, start, craft.targets, {
     ...same,
     keepRoutes: true,
     whittling: false, // only the answer takes the second pass (markovWhittled.ts)
@@ -112,7 +113,10 @@ export function markovBoneFreeFirst(
   const longer = craft.finishes && first.withBonesMillis !== undefined
     ? { maxMillis: Math.max(opts.maxMillis ?? 0, first.withBonesMillis), buildMillis: Math.max(BUILD_MILLIS, first.withBonesMillis),
       ...(opts.maxMillis === undefined ? {} : { whittlingMillis: opts.maxMillis }) } : {};
-  const res = markovFromItem(data, prices, start, targets, seed ? { ...opts, ...longer, seedFrom: seed } : opts);
+  // What the plan without bones costs also says which locks can pay in this one, where it finishes this craft.
+  const lockCeiling = opts.lockCeiling ?? (craft.finishes ? lockCeilingOf(free, opts.restartCost) : undefined);
+  const given = lockCeiling === undefined ? opts : { ...opts, lockCeiling };
+  const res = markovFromItem(data, prices, start, targets, seed ? { ...given, ...longer, seedFrom: seed } : given);
   if (!craft.finishes) return res;
   // Nothing, or a ceiling: what a solve that can start over leaves when it runs out.
   const unsettled = res.stoppedEarly === true || (res.feasible && res.bound === 'upper');

@@ -8,8 +8,10 @@ import { RunButton, RunSpot } from '../../components/ui/workbench';
 import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
 import { modTextAtTier } from '../../lib/engineMap';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
+import { anyResistanceSlot, placeName } from '../../lib/modGroups';
 import { slotsOfTargets } from '../../lib/gearTrade';
 import SolveProgress from './SolveProgress';
+import { AnyResistanceTarget } from './AnyResistance';
 import { FreeSlotNote, FreeSlotRows, OtherModsBox, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import ItemOptions from './ItemOptions';
@@ -165,8 +167,8 @@ const Tally: React.FC<{ it: ItemCraft }> = ({ it }) => {
 /** What the item should become, the options and the main button. */
 const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
-    engine, rates, baseId, level, freeSlots, addSpare, modById, addTarget, addingTo, setAddingTo, spareBlock,
-    targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target, spare, setSpare, computing,
+    engine, rates, baseId, level, freeSlots, addSpare, modById, addTarget, addAnyOf, addingTo, setAddingTo, spareBlock,
+    targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target, spare, setSpare, computing, heldTier, patchTarget, removeTargetMod, startAlternative,
     another, setAnother, othersOk, allowOthers, canAllowOthers, progress, cancel, compute, blockedBy, tookMs, startedAt, capOf,
   } = it;
   const [picking, setPicking] = useState<Side | null>(null);
@@ -179,7 +181,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const slotsUsed = (side: Side): number =>
     targetSlots.filter((s) => s.type === side).length + (side === 'prefix' ? spare.prefixes : spare.suffixes);
   const joining = addingTo === null ? undefined : targetSlots.find((s) => s.id === addingTo);
-  const joinedName = joining && modById.get(target[joining.members[0]!]!.modId)?.text;
+  const joinedName = joining && placeName(joining, target, modById);
 
   return (
     <Card className="space-y-3 p-3 sm:p-4">
@@ -217,12 +219,12 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
         const picker = joining && slot.id === joining.id ? (
           <ModPicker
             key={`${baseId}-${joining.id}`} data={engine?.data} lists={offered} side={joining.type} level={level}
-            blockFor={blockFor} onItem={onItem} oneSide onAdd={addTarget} onClose={() => setAddingTo(null)}
+            blockFor={blockFor} onItem={onItem} oneSide onAdd={addTarget} onAddAnyOf={addAnyOf} onClose={() => setAddingTo(null)}
             intro={<p className="text-xs text-info">Pick one that would do as well as {joinedName}.</p>}
           />
         ) : null;
         if (slot.members.length === 1) return <div key={key} className="space-y-1.5">{rows}{picker}</div>;
-        return (
+        const box = (
           <div key={key} className="space-y-1.5 rounded-md border border-info/40 bg-info/5 p-1.5">
             <span className="flex items-center gap-1.5 px-0.5 text-xs font-semibold text-info">
               <span>Any one of</span>
@@ -241,6 +243,19 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
             )}
             {picker}
           </div>
+        );
+        // One row for the three resistances, unless the item holds one: which it is, and at what tier, is said on its own row.
+        const three = anyResistanceSlot(slot, target, modById);
+        if (!three || three.mods.some((m) => heldTier.has(m.id))) return box;
+        const ids = three.mods.map((m) => m.id);
+        return (
+          <AnyResistanceTarget
+            key={key} mods={three.mods} tier={three.tier} level={level} picker={picker}
+            onTier={(tier) => { for (const id of ids) patchTarget(id, tier); }} onRemove={() => removeTargetMod(...ids)}
+            onAlternative={() => startAlternative(slot.members[0]!)}
+          >
+            {box}
+          </AnyResistanceTarget>
         );
       })}
       <FreeSlotRows spare={spare} onRemove={(side) => setSpare(withSpare(spare, side, -1))} />
@@ -268,6 +283,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
           key={`${baseId}-${picking}`} data={engine?.data} lists={offered} side={picking} level={level}
           blockFor={blockFor} onItem={onItem}
           onAdd={(mod, tier) => { addTarget(mod, tier); close(picking); }}
+          onAddAnyOf={(mods, tier) => { addAnyOf(mods, tier); close(picking); }}
           onClose={() => close(picking)}
           spare={othersOk ? undefined : { block: spareBlock(picking), onAdd: () => { addSpare(picking); close(picking); } }}
           full={spareBlock(picking) === null ? null

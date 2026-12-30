@@ -374,3 +374,54 @@ describe('missesOf — what the plan does when a step does not go its way', () =
     expect(missesOf(r, steps)[1]).toEqual([{ kind: 'then', action: 'Exalt', prob: 0.6 }]);
   });
 });
+
+describe('mainLine: a place any one of several modifiers fills', () => {
+  const has = (...texts: string[]) => ({ present: texts.map((text) => ({ text, type: 'suffix' as const })) });
+  const places = [{ members: ['Fire', 'Cold', 'Lightning'], name: 'any elemental resistance' }];
+  /** A Transmute landing one of the three, or Mana, which is likelier than each alone; then a Regal for Life. */
+  const craft = (over: Partial<Record<'cold' | 'start' | 'fire', Partial<EnginePolicyNode>>> = {}): EngineMarkovResult => ({
+    ...result(
+      [
+        node('start', 3, { isStart: true, rarity: 'normal', action: 'Transmute', ...over.start }),
+        node('fire', 1, { ...has('Fire'), action: 'Regal', ...over.fire }), node('cold', 1, { ...has('Cold'), action: 'Regal', ...over.cold }),
+        node('lightning', 1, { ...has('Lightning'), action: 'Regal' }), node('mana', 1, { ...has('Mana'), action: 'Regal' }),
+        node('junk', 3, { junkSuffixes: 1, action: 'Start over with a new base' }),
+        node('g', 0, { isGoal: true, ...has('Fire', 'Mana'), action: undefined }),
+      ],
+      [
+        edge('start', 'fire', 0.1), edge('start', 'cold', 0.1), edge('start', 'lightning', 0.1), edge('start', 'mana', 0.15), edge('start', 'junk', 0.55),
+        ...['fire', 'cold', 'lightning', 'mana'].map((k) => edge(k, 'g', 0.5)),
+      ],
+    ),
+    places,
+  });
+
+  it('counts the three together, names them as one, and never calls one of them a miss', () => {
+    const { steps } = mainLine(craft());
+    expect(steps[0]!.changes.gained).toEqual(['any elemental resistance']);
+    expect(steps[0]!.advance).toBeCloseTo(0.3);
+    expect(missesOf(craft(), steps)[0]!.map((m) => [m.kind, m.prob])).toEqual([['restart', 0.55], ['then', 0.15]]);
+  });
+
+  it('weighs them together: three at 10% are the way most crafts go, not Mana at 15%', () => {
+    expect(mainLine(craft()).steps[0]!.next.key).not.toBe('mana');
+    expect(mainLine({ ...craft(), places: [] }).steps[0]!.next.key).toBe('mana');
+  });
+
+  it('leaves out one the plan goes on from another way, or that comes with something else', () => {
+    for (const cold of [{ action: 'Annul' }, { junkPrefixes: 1 }, { rarity: 'magic' as const }]) {
+      const first = mainLine(craft({ cold })).steps[0]!;
+      expect(first.changes.gained).toEqual(['Fire or Lightning']);
+      expect(first.advance).toBeCloseTo(0.2);
+    }
+  });
+
+  it('names the whole place on the step that finishes, but one alone where an Essence puts it or the others cannot land', () => {
+    const last = (from: Partial<EnginePolicyNode>) => mainLine({
+      ...result([node('m', 1, { isStart: true, ...has('Mana'), ...from }), node('g', 0, { isGoal: true, ...has('Fire', 'Mana') })], [edge('m', 'g', 0.3)]), places,
+    }).steps[0]!.changes.gained;
+    expect(last({})).toEqual(['any elemental resistance']);
+    expect(last({ named: true })).toEqual(['Fire']);
+    expect(last({ blocked: [{ text: 'Cold', type: 'suffix' }] })).toEqual(['Fire or Lightning']);
+  });
+});

@@ -26,7 +26,7 @@ export type TableFrame = Omit<RouteTable, 'value' | 'act' | 'actions' | 'actCost
 
 /** The frame of any plan over this lattice — the solved one (`readOut`) or a player's (markovMethod.ts). */
 export function tableFrame(p: McProblem, l: McLattice): TableFrame {
-  const { start, level, locked, list, slotMasks, siblings, idsOf, classes, restartKey, mark } = p;
+  const { start, level, locked, list, slotMasks, siblings, idsOf, classes, restartKey, mark, lockCeiling } = p;
   const { allStates, goalKey, magicGoalKey, idxOfState, isGoalIdx, canRestart } = l;
   return {
     keys: allStates, goal: isGoalIdx, goalIdx: idxOfState.get(goalKey)!,
@@ -41,6 +41,7 @@ export function tableFrame(p: McProblem, l: McLattice): TableFrame {
       classes,
       locked: locked.map((lk) => lk.mod.id).sort(),
       ...(mark ? { marks: true as const } : {}),
+      ...(lockCeiling === undefined ? {} : { lockCeiling }),
     },
   };
 }

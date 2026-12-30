@@ -424,6 +424,8 @@ export interface EnginePolicyNode {
    * of what is KEPT, following the plan's rule — keep the one that is cheapest to finish from.
    */
   readonly keepsOne?: true;
+  /** The move here puts one named modifier on (an Essence, an Alloy): no other choice of the same place can land. */
+  readonly named?: true;
   /**
    * With an Omen of Abyssal Echoes: throw the offer back when even its best costs more than this to
    * finish from (exalt-equivalents): one line for three prefixes, one for three suffixes. Absent where the
@@ -473,6 +475,13 @@ export interface EngineHolding {
   readonly key: string;
 }
 
+/** A place of the target that any one of several modifiers fills, by the names the states give them. */
+export interface EnginePlace {
+  readonly members: readonly string[];
+  /** All of them in words: "any elemental resistance", or the members joined with "or". */
+  readonly name: string;
+}
+
 export interface EngineMarkovResult {
   /** False when the MDP doesn't model this target (e.g. a perfect-essence/desecrate mod) — use the frontier. */
   readonly applicable: boolean;
@@ -489,6 +498,8 @@ export interface EngineMarkovResult {
   readonly withoutBones?: true;
   /** The best plan without the Omen of Whittling: whether the omen makes it cheaper was not settled. See MarkovResult.omenUntried. */
   readonly omenUntried?: true;
+  /** The places any one of several modifiers fills, where the plan tells those apart. Absent: it has none. */
+  readonly places?: readonly EnginePlace[];
   /** Average cost under the optimal policy. */
   readonly expectedCost: number;
   /** False when value iteration hit its sweep cap instead of converging — then `expectedCost` is a

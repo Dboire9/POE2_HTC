@@ -6826,3 +6826,23 @@ The other planner puts that Sceptre at 20 div; it is 16.0 here (28.6 before). **
 
 **A video that plays it** (Zero To Mirror, episode 6, by xthefarmerx): on a Ring with five modifiers he puts the Mark on, then a bone, so the Fracturing Orb picks among four and not five, a
 desecrated modifier being neither picked nor counted. That is this move and the rule the app had.
+
+## Locks that cannot pay are never built, and any elemental resistance (2026-12-30)
+
+`markovLockFree.ts`: the craft is solved without Forgemarks and the Fracturing Orb first, and a lock that costs as much as that craft plus a new base is left out. Item level 82, base 12 ex, one free
+prefix and suffix, shipped prices, Standard. The costs are the same before and after.
+
+| Craft | One resistance (Fire) | Any of the three | Time for the three, before | After |
+|---|---|---|---|---|
+| Boots: Movement Speed T2, Life T3, resistance T3 | 184.0 ex | 80.5 ex | 11.3 s | 1.3 s |
+| Ring: Life T3, Mana T3, resistance T3 | 400.9 | 195.4 | 13.6 | 1.6 |
+| Amulet: Life T3, Spirit T3, resistance T3 | 1,800.5 | 943.1 | 12.7 | 9.0 |
+| Belt: Life T3, resistance T3 | 39.0 | 14.7 | 3.6 | 0.5 |
+| Gloves: Life T3, resistance T3 | 60.2 | 21.1 | 3.7 | 0.5 |
+| Body Armour: Life T2, Armour % T2, resistance T2 | 1,940.5 | 897.8 | 2.5 | 2.1 |
+| Ring: Life T2, resistance T1 | 2,008.4 | 922.9 | 1.1 | 1.0 |
+
+The Amulet stays slow because a Greater Forgemark of Gold (721 ex) costs less than the craft, so it could pay. On the Body Armour one does: without locks it costs 945.1.
+
+**Old against new, 268 random crafts** (seeds 778 at their own item levels, 779 all at item level 60, where the cheap Forgemark works), each solved by both, side by side: no cost and no `bound` differs.
+Together 50.2 s to 41.0 and 40.7 to 36.4; the slowest loss is 0.2 s.

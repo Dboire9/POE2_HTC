@@ -453,7 +453,10 @@ export function checkItemMethod(
   const state = buildItemState(data, item);
   const named = toTierTargets(data, targets);
   const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
-  const { onProgress: _solveProgress, ...model } = asGear(state, opts);
+  const { onProgress: _solveProgress, ...gear } = asGear(state, opts);
+  // The locks the solve left out are left out here too, or the craft rebuilt is not the one it solved.
+  const lockCeiling = best?.routes.locate.lockCeiling;
+  const model: MarkovOptions = lockCeiling === undefined ? gear : { ...gear, lockCeiling };
   // Rebuilding reports per lattice: a second one (when the first is not the solve's) starts the bar over.
   const building: MarkovOptions = report
     ? { ...model, onProgress: (p) => { report('rebuild', p.phase === 'actions' ? p.done / p.total : 1); } }

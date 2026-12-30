@@ -12,7 +12,7 @@
 //
 // Pure and free of React so it can be unit-tested without jsdom (same reasoning as currency.ts).
 
-import type { EngineMarkovResult, EnginePolicyEdge, EnginePolicyNode, PolicyMod } from './engineTypes.ts';
+import type { EngineMarkovResult, EnginePlace, EnginePolicyEdge, EnginePolicyNode, PolicyMod } from './engineTypes.ts';
 
 /** The label of the move that bins the item for a fresh base (engineMap's `actionLabel`). */
 export const START_OVER = 'Start over with a new base';
@@ -35,6 +35,8 @@ export interface MainLineStep {
    * further away (a slam landing a target you wanted, just not the one this line follows).
    */
   readonly brick: number;
+  /** Outcomes as good as `next`, counted in `advance`: another choice of the same place landed, and the plan goes on the same way. */
+  readonly alike: ReadonlySet<string>;
   /** What this step moves, as the difference between `node` and `next`. See `StepChanges`. */
   readonly changes: StepChanges;
   /** The chance this step finishes the item outright, when the line itself goes on elsewhere. */
@@ -177,13 +179,18 @@ export function mainLine(result: EngineMarkovResult): MainLine {
   // Depth-first from the start, each state's outcomes tried best first, a state entered at most once
   // — so a branch that only leads back where the line has been gives way to the next best rather than
   // stalling the line, and the search stays linear in the graph.
-  const choices = (n: EnginePolicyNode): { edge: EnginePolicyEdge; to: EnginePolicyNode; w: number }[] =>
-    (out.get(n.key) ?? [])
+  const places = result.places ?? [];
+  const choices = (n: EnginePolicyNode): { edge: EnginePolicyEdge; to: EnginePolicyNode; w: number }[] => {
+    const all = (out.get(n.key) ?? [])
       .map((edge) => ({ edge, to: byKey.get(edge.to)!, w: 0 }))
       .filter((c) => c.to && c.to.key !== n.key && !isRestart(c.to, start))
       .map((c) => ({ ...c, w: worth(n, c.edge, c.to) }))
-      .filter((c) => c.w > 0)
-      .sort((a, b) => b.w - a.w);
+      .filter((c) => c.w > 0);
+    // Any one of three resistances landing is one outcome to the player, so they weigh together.
+    const together = places.length === 0 ? all
+      : all.map((c) => ({ ...c, w: all.reduce((w, o) => w + (o === c || alike(n, c.to, o.to, places) ? o.w : 0), 0) }));
+    return together.sort((a, b) => b.w - a.w || b.edge.prob - a.edge.prob);
+  };
   const entered = new Set<string>([start.key]);
   const path: { node: EnginePolicyNode; options: { edge: EnginePolicyEdge; to: EnginePolicyNode }[]; tried: number }[] =
     [{ node: start, options: choices(start), tried: 0 }];
@@ -205,20 +212,59 @@ export function mainLine(result: EngineMarkovResult): MainLine {
     let lands = 0;
     let repeats = 0;
     let brick = 0;
+    let advance = chosen.edge.prob;
+    const same: EnginePolicyNode[] = [];
     for (const e of out.get(node.key) ?? []) {
       const to = byKey.get(e.to);
       if (!to) continue;
+      if (e !== chosen.edge && alike(node, chosen.to, to, places)) { same.push(to); advance += e.prob; continue; }
       if (to.isGoal) lands += e.prob;
       else if (to.key === node.key) repeats += e.prob;
       else if (e !== chosen.edge && to.depth > node.depth) brick += e.prob;
     }
     steps.push({
-      node, action: node.action ?? chosen.edge.action, next: chosen.to, advance: chosen.edge.prob, brick,
-      changes: changesBetween(node, chosen.to, chosen.edge),
+      node, action: node.action ?? chosen.edge.action, next: chosen.to, advance, alike: new Set(same.map((n) => n.key)), brick,
+      changes: namingPlaces(changesBetween(node, chosen.to, chosen.edge), node, chosen.to, same, places),
       lands: chosen.to.isGoal ? 0 : lands, repeats,
     });
   }
   return { steps, goal: path[path.length - 1]!.node };
+}
+
+/**
+ * Whether two outcomes of one step differ only in WHICH choice of a place landed, with the same move to follow: "any
+ * elemental resistance" landing as Cold and not as Fire. Where the plan goes on another way they stay two outcomes.
+ */
+function alike(from: EnginePolicyNode, a: EnginePolicyNode, b: EnginePolicyNode, places: readonly EnginePlace[]): boolean {
+  if (places.length === 0 || a.key === b.key || a.isGoal || b.isGoal || a.action !== b.action || a.rarity !== b.rarity
+    || a.junkPrefixes !== b.junkPrefixes || a.junkSuffixes !== b.junkSuffixes || a.abyssalMark !== b.abyssalMark) return false;
+  const [onlyA, onlyB] = [without(a.present, b.present), without(b.present, a.present)];
+  if (onlyA.length !== 1 || onlyB.length !== 1 || without(a.blocked, b.blocked).length + without(b.blocked, a.blocked).length > 0) return false;
+  const had = new Set(from.present.map((p) => p.text));
+  return !had.has(onlyA[0]!) && !had.has(onlyB[0]!)
+    && places.some((p) => p.members.includes(onlyA[0]!) && p.members.includes(onlyB[0]!));
+}
+
+/**
+ * A step's changes with a place named whole where any of its choices does: on the outcomes counted together, and on a step
+ * that finishes, since every finish is drawn as the one goal, which holds one of them. An Essence names its modifier,
+ * and a choice whose family a low roll already holds cannot land, so there the one stays named.
+ */
+function namingPlaces(
+  c: StepChanges, node: EnginePolicyNode, next: EnginePolicyNode, same: readonly EnginePolicyNode[], places: readonly EnginePlace[],
+): StepChanges {
+  if (places.length === 0 || (same.length === 0 && (!next.isGoal || node.named))) return c;
+  const stuck = new Set(node.blocked.map((b) => b.text));
+  const landed = new Set([next, ...same].flatMap((n) => without(n.present, node.present)));
+  return {
+    ...c,
+    gained: c.gained.map((text) => {
+      const place = places.find((p) => p.members.includes(text));
+      if (!place) return text;
+      const open = place.members.filter((m) => (next.isGoal ? !stuck.has(m) : landed.has(m)));
+      return open.length === place.members.length ? place.name : open.length > 0 ? open.join(' or ') : text;
+    }),
+  };
 }
 
 /** How much an outcome is worth following: from `node` along `edge` to `to`; 0 to never follow it. */
@@ -337,7 +383,7 @@ export function missesOf(result: EngineMarkovResult, steps: readonly MainLineSte
     const grouped = new Map<string, { kind: Miss['kind']; action?: string; prob: number }>();
     for (const e of out.get(s.node.key) ?? []) {
       const to = byKey.get(e.to);
-      if (!to || to.key === s.next.key) continue;
+      if (!to || to.key === s.next.key || s.alike.has(to.key)) continue;
       const miss = missOf(s, to, start);
       const id = `${miss.kind}|${miss.action ?? ''}`;
       const seen = grouped.get(id);

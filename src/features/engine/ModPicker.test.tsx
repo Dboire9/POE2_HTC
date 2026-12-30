@@ -87,3 +87,40 @@ describe('ModPicker — what the row says about a modifier', () => {
     expect(screen.getByRole('button', { name: 'Add Fire Damage, on your item' })).toHaveTextContent('on your item');
   });
 });
+
+describe('ModPicker: any elemental resistance', () => {
+  const res = (el: string, ilvls: readonly number[]) => ({ ...mod(el, `+#% to ${el} Resistance`, 'suffix', ilvls), family: `${el}Resistance` });
+  // At item level 13 Fire rolls its second tier, Cold and Lightning only their last.
+  const three = [res('Fire', [40, 12, 1]), res('Cold', [40, 14, 1]), res('Lightning', [40, 15, 1])];
+  const lists = { prefixes: [P], suffixes: [S, ...three] };
+  const NAME = 'Any elemental resistance Fire, Cold or Lightning';
+
+  it('adds the three in one press, at the best tier all of them can roll', async () => {
+    const user = userEvent.setup();
+    const onAddAnyOf = vi.fn();
+    show({ lists, side: 'suffix', level: 13, onAddAnyOf });
+    await user.click(screen.getByRole('button', { name: NAME }));
+    expect(onAddAnyOf).toHaveBeenCalledWith(three, 3);
+  });
+
+  it('is not offered where one orb adds one modifier', () => {
+    show({ lists, side: 'suffix' });
+    expect(screen.queryByRole('button', { name: NAME })).toBeNull();
+  });
+  it('is not offered once one of the three is chosen', () => {
+    show({ lists: { prefixes: [], suffixes: three.slice(1) }, side: 'suffix', onAddAnyOf: vi.fn() });
+    expect(screen.queryByRole('button', { name: NAME })).toBeNull();
+  });
+
+  it('is found from the other side, under its heading, and says once why it is out', async () => {
+    const user = userEvent.setup();
+    show({ lists, side: 'prefix', onAddAnyOf: vi.fn(), blockFor: (m) => (m.type === 'suffix' ? 'This side is full (max 3)' : null) });
+    expect(screen.queryByRole('button', { name: NAME })).toBeNull();
+    await user.type(screen.getByRole('textbox', { name: 'Search modifiers' }), 'elemental');
+    expect(screen.getByRole('heading', { name: 'Suffixes' })).toBeInTheDocument();
+    expect(screen.queryByText('No matches')).toBeNull();
+    const row = screen.getByRole('button', { name: NAME });
+    expect(row).toBeDisabled();
+    expect(document.getElementById(row.getAttribute('aria-describedby')!)).toHaveTextContent('This side is full (max 3)');
+  });
+});

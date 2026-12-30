@@ -183,15 +183,17 @@ export function resolveProblem(
   // Is a Forgemark in play (markovForgemark.ts): the base takes one (Iron, Hide or Gold), the sheet prices
   // a grade the player has and the item's level allows, and the item holds no fractured mod — a Forgemark refuses one, and a held one
   // is never removed. Absent, the lattice is exactly what it was.
+  // Neither it nor a Fracturing Orb where one costs as much as any item here can (markovLockFree.ts): a mark spends one at least.
+  const canPay = (key: string): boolean => opts.lockCeiling === undefined || prices.currency[key]! < opts.lockCeiling;
   const forgemarkGrades = opts.forgemarks === false || fracturedIds.size > 0
     || forgemarkMaterialFor(start.base.category) === undefined ? []
-    : FORGEMARK_GRADES.filter((g) => start.level <= FORGEMARK_MAX_LEVEL[g.strength] && prices.currency[g.key] !== undefined && !opts.policy?.excluded.has(g.key))
+    : FORGEMARK_GRADES.filter((g) => start.level <= FORGEMARK_MAX_LEVEL[g.strength] && prices.currency[g.key] !== undefined && !opts.policy?.excluded.has(g.key) && canPay(g.key))
       .map((g) => g.strength);
   // …and a Fracturing Orb (markovFracture.ts): the sheet prices it, the player has it, nothing is fractured yet. On
   // the gear that takes a Forgemark only: nothing read says the orb works on a Precursor Tablet.
   const fracturing = opts.fracturing !== false && fracturedIds.size === 0
     && forgemarkMaterialFor(start.base.category) !== undefined
-    && prices.currency[FRACTURE_KEY] !== undefined && !opts.policy?.excluded.has(FRACTURE_KEY);
+    && prices.currency[FRACTURE_KEY] !== undefined && !opts.policy?.excluded.has(FRACTURE_KEY) && canPay(FRACTURE_KEY);
   // …and catalysed Exalts (markovCatalyst.ts), for the tags the sheet prices and a target carries.
   const tags = opts.catalysts === false || !takesCatalysts(start.base.category) || prices.omens[CATALYSING_OMEN] === undefined
     || opts.policy?.excluded.has(CATALYSING_OMEN) ? []
@@ -592,7 +594,7 @@ export function resolveProblem(
     remover, fillers, catalysts, mark: marked,
     data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
-    restartKey, isGoal, desecratable,
+    restartKey, isGoal, desecratable, lockCeiling: opts.lockCeiling,
     // Not where positions are interchangeable: a mark names a position, and the canonical spelling of a
     // state may hold a different one than the real item (markovSymmetry.ts) — the replay could not follow.
     forgemarkGrades: encode === encodeState ? forgemarkGrades : [],

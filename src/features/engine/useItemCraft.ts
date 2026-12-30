@@ -382,6 +382,15 @@ export function useItemCraft() {
     setTarget((t) => [...t, slot === null ? { modId: mod.id, tierDisplay } : { modId: mod.id, tierDisplay, slot }]);
     setAddingTo(null);
   };
+  /** Several modifiers as one place, any of which will do (`modGroups`): a new place, or the one being picked for. */
+  const addAnyOf = (mods: readonly EngineMod[], tierDisplay: number) => {
+    if (mods.some((m) => blockFor(m) !== null)) return;
+    setTarget((t) => {
+      const slot = addingTo ?? nextSlotId(t);
+      return [...t, ...mods.map((m) => ({ modId: m.id, tierDisplay, slot }))];
+    });
+    setAddingTo(null);
+  };
   /** Stamp a slot id on a lone target so a second candidate has something to join. */
   const startAlternative = (index: number) => {
     const existing = target[index]?.slot;
@@ -390,9 +399,9 @@ export function useItemCraft() {
     setTarget((t) => t.map((x, i) => (i === index ? { ...x, slot: id } : x)));
     setAddingTo(id);
   };
-  const removeTargetMod = (modId: string) => {
+  const removeTargetMod = (...modIds: readonly string[]) => {
     setTarget((t) => {
-      const next = t.filter((x) => x.modId !== modId);
+      const next = t.filter((x) => !modIds.includes(x.modId));
       // A slot down to one candidate is no longer a choice — drop the id so it reads as a plain row.
       const alone = new Map<number, number>();
       for (const x of next) if (x.slot !== undefined) alone.set(x.slot, (alone.get(x.slot) ?? 0) + 1);
@@ -555,7 +564,7 @@ export function useItemCraft() {
     toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable, addModId, removeModId, setAddPick,
     setRemovePick, share,
     target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, othersOk, allowOthers, canAllowOthers, another, setAnother, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
-    addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, startAlternative, removeTargetMod,
+    addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, addAnyOf, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,

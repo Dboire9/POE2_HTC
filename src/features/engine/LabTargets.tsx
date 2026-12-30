@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
 import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
+import { anyResistanceSlot } from '../../lib/modGroups';
 import { modTextAtTier } from '../../lib/engineMap';
 import { slotsOfTargets } from '../../lib/gearTrade';
+import { AnyResistanceTarget } from './AnyResistance';
 import { FreeSlotNote, FreeSlotRows, OtherModsBox, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import RuneHint from './RuneHint';
@@ -190,6 +192,7 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
   const {
     targets, slots, engine, baseId, addingTo, modById, fractured, spare, setSpare, essenceFractureConflict,
     desecratedUsed, normalTargets, craftFound, othersOk, allowOthers, canAllowOthers,
+    level, pinned, patchTarget, removeTarget, startAlternative,
   } = lab;
   // The first row of each kind carries the explanation: the same ⓘ twice is two buttons with one name.
   const firstOf = (source: EngineMod['source']) => targets.find((t) => modById.get(t.modId)?.source === source)?.modId;
@@ -235,7 +238,7 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
         });
         const picker = slot.id !== undefined && slot.id === addingTo ? alternativePicker : null;
         if (slot.members.length === 1) return <div key={key} className="space-y-1.5">{rows}{picker}</div>;
-        return (
+        const box = (
           <div key={key} className="space-y-1.5 rounded-md border border-info/40 bg-info/5 p-1.5">
             <span className="flex items-center gap-1.5 px-0.5 text-xs font-semibold text-info">
               <span>Any one of</span>
@@ -256,6 +259,19 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
             )}
             {picker}
           </div>
+        );
+        // One row for the three resistances, unless one of them carries a mark of its own.
+        const three = anyResistanceSlot(slot, targets, modById);
+        if (!three || three.mods.some((m) => fractured.has(m.id) || pinned.has(m.id))) return box;
+        const ids = three.mods.map((m) => m.id);
+        return (
+          <AnyResistanceTarget
+            key={key} mods={three.mods} tier={three.tier} level={level} picker={picker}
+            onTier={(tierDisplay) => { for (const id of ids) patchTarget(id, { tierDisplay }); }} onRemove={() => removeTarget(...ids)}
+            onAlternative={() => startAlternative(slot.members[0]!)}
+          >
+            {box}
+          </AnyResistanceTarget>
         );
       })}
       {/* Last, because a free slot is what you have NOT decided. */}

@@ -15,6 +15,7 @@ import type { MarkovResult, McAction, PolicyEdge, PolicyNode } from '../../packa
 import type { MarkovUses } from '../../packages/optimizer/src/markovUses.ts';
 import { CATALYSING_OMEN, stepPriceParts, type Prices } from '../../packages/optimizer/src/cost.ts';
 import { catalystName, catalystOfKey } from './catalysts.ts';
+import { ANY_RESISTANCE, areElementalResistances } from './modGroups.ts';
 import { FRACTURING_ORB } from './policyPath.ts';
 import type { ReplayResult } from '../../packages/optimizer/src/markovReplay.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
@@ -24,7 +25,7 @@ import type {
   AssumedFrom,
   EngineMod, EngineTier, EngineResult, EnginePlan, EngineStep, EngineSlot, EngineAlternative,
   EngineAlternatives, EngineMarkovResult, EnginePolicyEdge, EnginePolicyNode, ExistingItem, PolicyMod,
-  TargetInput, AltTargetInput,
+  TargetInput, AltTargetInput, EnginePlace,
 } from './engineTypes.ts';
 
 // ── Labels ────────────────────────────────────────────────────────────────────
@@ -567,6 +568,20 @@ function namerFor(
 }
 
 /**
+ * The places of the target that several modifiers can fill and the plan keeps apart. It keeps them apart wherever one of them
+ * is not quite like the others — a catalyst for each resistance — so a step landing any would otherwise name one alone.
+ */
+function placesOf(data: PatchData, routes: RouteTable | undefined, label: PositionNamer): readonly EnginePlace[] {
+  return (routes?.slotMasks ?? []).flatMap((mask) => {
+    const at = routes!.positions.filter((_, i) => (mask & (1 << i)) !== 0);
+    const members = [...new Set(at.map(label))];
+    if (members.length < 2) return [];
+    const mods = at.flat().flatMap((id) => data.mods.get(id) ?? []);
+    return [{ members, name: areElementalResistances(mods) ? ANY_RESISTANCE.toLowerCase() : members.join(' or ') }];
+  });
+}
+
+/**
  * The tier a target was asked at, as the picker spells it (1 = best), for one POSITION.
  *
  * Engine tiers run worst-first and `minTierIndex` is the worst acceptable index, so the display tier is
@@ -670,6 +685,7 @@ function mapNode(
     ...(nd.action ? { action: actionLabel(data, nd.action) + replaceNote(nd, after) } : {}),
     ...(nd.actionCost !== undefined ? { actionCost: nd.actionCost } : {}),
     ...(nd.action?.currency === 'desecrate' ? { keepsOne: true as const } : {}),
+    ...(nd.action?.currency === 'essence' || nd.action?.currency === 'perfect-essence' ? { named: true as const } : {}),
     ...(nd.rerollAbove !== undefined ? { rerollAbove: nd.rerollAbove } : {}),
   };
 }
@@ -738,10 +754,12 @@ export function mapMarkov(
   const desecrateAssumed = leansOnAssumedOdds(moves);
   const catalysed = playsCatalyst(moves);
   const after = outcomeOfEach(res.nodes, res.edges);
+  const places = placesOf(data, res.routes, name);
   const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed) ?? (catalysed ? 'catalyst' : undefined);
   return {
     applicable: true, feasible: res.feasible, expectedCost: res.expectedCost,
     converged: res.converged, bound: res.bound,
+    ...(places.length > 0 ? { places } : {}),
     assumedOdds: poolAssumed || desecrateAssumed || catalysed,
     ...(assumedFrom ? { assumedFrom } : {}),
     ...(catalysed ? { catalysed: true as const } : {}), ...(playsMark(moves) ? { marked: true as const } : {}),
@@ -821,6 +839,7 @@ export function mapRoute(
   return {
     applicable: from.applicable, feasible: from.feasible, converged: from.converged, bound: from.bound,
     expectedCost: route.nodes[0]!.expectedCost,
+    ...(from.places ? { places: from.places } : {}),
     assumedOdds: assumedFrom !== undefined,
     ...(assumedFrom ? { assumedFrom } : {}),
     ...(catalysed ? { catalysed: true as const } : {}), ...(playsMark(moves) ? { marked: true as const } : {}),

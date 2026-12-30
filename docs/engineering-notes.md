@@ -1287,6 +1287,9 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     item often goes that way.
   - **Do not change the bands, or what a banded state remembers, without `scripts/whittling.mts` ending GATE PASSED, its held items included.** From white, starting over hides a
     wrong guess; an item there is only one of does not.
+- **"Any elemental resistance" is a shortcut, not a rule of the solver** (2026-12-30, TODO 53, `src/lib/modGroups.ts`): it names the three in one slot at one tier, so a share link, a saved craft and every
+  planner read what they always read, and `anyResistanceSlot` recognises the slot to draw it as one row. A catalyst for each resistance keeps the three apart in the solver (below), so the plan's states name
+  one of them: `mainLine` puts back together the outcomes that differ only in which one landed (`EngineMarkovResult.places`), or the steps said "aims for Fire Resistance, about 1 in 16" for a 1 in 5.
 - **A slot's alternatives are made cheap TWO different ways, and they are not interchangeable.**
   `markovSymmetry.ts` decides which. **Same-family** alternatives (`increased Fire / Cold / Lightning`
   are one family) can never be on the item together and behave identically once any of them lands, so
@@ -1609,6 +1612,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   the same answer at 20 M). Quick and Exhaustive keep their clocks (`withBonesMillis` = `maxMillis`).
   The bar follows the moves built and the rounds of plans here, not the clock, so it keeps its meaning when the clock is longer.
 
+- **A lock is only built where it can pay** (2026-12-30, `markovLockFree.ts`). Each modifier a Forgemark or a Fracturing Orb can lock is a class of states as large as the rest of the craft, so on a Ring
+  wanting any one of three resistances 127,000 of 144,000 states were locked items, and 14 of its 16 seconds; the lock it could buy cost 721 ex and the craft 195. Taking one currency off the sheet
+  at a time never showed it, since the other kind of lock rebuilds the same classes: take both off when measuring. The cut is exact, not a guess: with a start over, no state costs more to finish than
+  the craft plus a new base (`lockCeiling`), so a move whose own price is that much cannot beat starting over. The ceiling comes from the same craft without locks and without bones, which also seeds
+  the next solve. **Not for a craft with a desecrated target**: its plan without bones is of a smaller craft, and says nothing of this one's cost. **The plan carries its ceiling**
+  (`RouteTable.locate.lockCeiling`), or "Check my method" would rebuild a craft with other states and solve it again.
 - **A big from-white craft is BUILT UP from its smaller crafts, never solved unseeded** (2026-11-13,
   `markovBuildUp.ts`, TODO 20). A plan for the craft with one slot group fewer is a proper plan here
   (`projectPlan`, the guessed policy playing where it has no move), so it seeds the same way. Each slot

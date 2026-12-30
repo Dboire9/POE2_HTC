@@ -2079,26 +2079,12 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 **Open:** a test on an item of a low level (say 40); whether the three choices are on the side the Mark was on; whether the Mark lands on either side equally often; an Ancient bone on the Mark, and the
 Mark in step routes.
 
-## 53. "Any resistance" as one choice — OPEN, 2026-12-28
+## 53. Any TWO elemental resistances — OPEN; any one is BUILT 2026-12-30
 
-The maintainer's idea. Most players want resistance, not Fire in particular. Asking for it today takes the ⋯ on a modifier, then "Or another modifier…" once per element, each with its tier.
-Two things to build, the first alone being worth having:
+"Any elemental resistance" is one row in the picker (`src/lib/modGroups.ts`; validation.md has the costs and times). Chaos Resistance is left out: its tiers roll other values.
 
-1. **One choice in the picker.** "Any elemental resistance" puts Fire, Cold and Lightning in one place at one tier: a shortcut for what the planner already solves, so no new rule. To decide: whether
-   all Elemental Resistances and Chaos Resistance join in, since their tiers mean other values. "Any attribute" could work the same way.
-2. **Two different ones.** "Any two elemental resistances" cannot be asked at all: the same three in two places is refused ("two different slots both want family …"). It needs a place that counts,
-   k of these n, in the solver.
-
-**What it saves** (live prices of the day; a Ring of item level 82, Life T3 and Mana T3, one more prefix and suffix left free, a white base at 12.4 ex):
-
-| Asked for | Cost | Time to solve |
-|---|---|---|
-| Fire T3, Cold T3 or Lightning T3, each alone | 1.2 div | 1 s |
-| Any one of the three at T3 | 0.55 div | 12.5 s |
-| Fire T3 and Cold T3 | 3.4 div | 4.5 s |
-
-**Watch:** the time, measured once with a second solve beside it: a click that turns 1 s into 12 s needs looking at first. The true cost takes nine modifiers at most, alternatives included, so two such
-choices use six. The three elements roll alike on a Ring, so one state could stand for all three, which may win both back; not checked against the essences and catalysts, which tell them apart.
+Still to build: **two different ones** cannot be asked at all. The same three in two places is refused ("two different slots both want family …"). It needs a place that counts, k of these n, in the solver.
+On the Ring of validation.md, Fire T3 and Cold T3 cost 3.4 div where any one of the three costs 0.55. "Any attribute" could be a shortcut the same way as the one built.
 
 Fluxes (item 45) would go further: any resistance could then be turned into the one wanted.
 

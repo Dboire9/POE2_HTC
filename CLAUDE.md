@@ -164,6 +164,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   `isEssenceMod`, exclusion `familiesOf`, a base's prices `pricesForBase`.
 - **A share link (`?s=`) is untrusted input.** It decodes through `WireIn`, one `clamp*` per field; a bad
   link decodes to `null` and never throws.
+- **A Forgemark or Fracturing Orb that costs as much as the craft is never built** (`markovLockFree.ts`): exact, and most of the time of a small craft. Measuring what locks cost: take both off the sheet.
 - **The page and the worker price on one sheet**: the page loads it and `engineClient` sends it with each solve
   (`loadedSheet`). Never fetch prices in the worker.
 - **The site redeploys at least daily** (the daily price copy renames every hashed asset), so an open tab goes stale:

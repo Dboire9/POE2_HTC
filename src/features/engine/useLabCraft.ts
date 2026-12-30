@@ -316,6 +316,15 @@ export function useLabCraft(engine: Engine | null) {
     setTargets((t) => [...t, slot === null ? { modId: mod.id, tierDisplay } : { modId: mod.id, tierDisplay, slot }]);
     setAddingTo(null); // one pick per invitation; grouping three means asking three times, visibly
   };
+  /** Several modifiers as one place, any of which will do (`modGroups`): a new place, or the one being picked for. */
+  const addAnyOf = (mods: readonly EngineMod[], tierDisplay: number) => {
+    if (mods.some((m) => blockFor(m) !== null)) return;
+    setTargets((t) => {
+      const slot = addingTo ?? nextSlotId(t);
+      return [...t, ...mods.map((m) => ({ modId: m.id, tierDisplay, slot }))];
+    });
+    setAddingTo(null);
+  };
   /**
    * Give a lone target a slot id so the next pick can join it, and open the picker on that slot.
    *
@@ -330,13 +339,13 @@ export function useLabCraft(engine: Engine | null) {
     setTargets((t) => t.map((x, i) => (i === index ? { ...x, slot: id } : x)));
     setAddingTo(id);
   };
-  const removeTarget = (modId: string) => {
+  const removeTarget = (...modIds: readonly string[]) => {
     // A slot being picked for may be the one going.
     setAddingTo(null);
     // The last one gone, what the player builds next is their own craft, not the recipe.
-    if (targets.every((x) => x.modId === modId)) setBasis(TRADE);
+    if (targets.every((x) => modIds.includes(x.modId))) setBasis(TRADE);
     setTargets((t) => {
-      const next = t.filter((x) => x.modId !== modId);
+      const next = t.filter((x) => !modIds.includes(x.modId));
       // A slot down to its last candidate is no longer a choice, so drop the id and let it render as
       // an ordinary row. Leaving it would show a one-item "any one of" box, which reads as a bug.
       const alone = new Map<number, number>();
@@ -344,8 +353,8 @@ export function useLabCraft(engine: Engine | null) {
       return next.map((x) => (x.slot !== undefined && alone.get(x.slot) === 1
         ? { modId: x.modId, tierDisplay: x.tierDisplay } : x));
     });
-    setFractured((f) => { const n = new Set(f); n.delete(modId); return n; });
-    setPinned((p) => { const n = new Set(p); n.delete(modId); return n; });
+    setFractured((f) => { const n = new Set(f); for (const id of modIds) n.delete(id); return n; });
+    setPinned((p) => { const n = new Set(p); for (const id of modIds) n.delete(id); return n; });
   };
   const patchTarget = (modId: string, patch: Partial<TargetInput>) =>
     setTargets((t) => t.map((x) => (x.modId === modId ? { ...x, ...patch } : x)));
@@ -619,7 +628,7 @@ export function useLabCraft(engine: Engine | null) {
     canEndMagic: fractured.size === 0 && !basis.starter && targets.length > 0 && data !== null && fitsOnMagic(targets, data.mods),
     freeSlots, offered, counts, slots, modById,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare,
-    addTarget, startAlternative, removeTarget, patchTarget, toggleFractured, togglePinned,
+    addTarget, addAnyOf, startAlternative, removeTarget, patchTarget, toggleFractured, togglePinned,
     regularEssenceUsed, desecratedUsed, normalTargets, bossTargetable, desecrationNeedsRare,
     essenceFractureConflict, excludedKeys,
     result, alts, altBudget, markov, markovRun, markovEffort, markovSpare, solvedFor, alongSig, runErr, stale,

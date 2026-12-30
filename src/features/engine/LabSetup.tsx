@@ -7,6 +7,7 @@ import BaseSelect, { BaseOddsHint, baseWords } from './BaseSelect';
 import LevelInput from './LevelInput';
 import LabTargets from './LabTargets';
 import LabOptions from './LabOptions';
+import { placeName } from '../../lib/modGroups';
 import ModPicker from './ModPicker';
 import { TooManyChip } from './TooManyChip';
 import { FOCUS_RING } from './ui';
@@ -31,7 +32,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   const {
     bases, baseId, changeBase, level, setLevel, targets, freeSlots, compute, canCompute, computing, progress,
     startedAt, cancel, runErr, outcome, offered, counts, spare, othersOk, limits, spareBlock, addSpare, blockFor,
-    addTarget, addingTo, setAddingTo, slots, modById, engine,
+    addTarget, addAnyOf, addingTo, setAddingTo, slots, modById, engine,
   } = lab;
   // Open while the craft has no modifier, until the player says otherwise.
   const [baseOpen, setBaseOpen] = useState<boolean | null>(null);
@@ -45,11 +46,11 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   };
 
   const joining = addingTo === null ? undefined : slots.find((s) => s.id === addingTo);
-  const joinedName = joining && modById.get(targets[joining.members[0]!]!.modId)?.text;
+  const joinedName = joining && placeName(joining, targets, modById);
   const alternativePicker = joining && (
     <ModPicker
       key={`${baseId}-${joining.id}`} lists={offered} side={joining.type} level={level} blockFor={blockFor} oneSide
-      onAdd={addTarget} onClose={() => setAddingTo(null)} data={engine?.data}
+      onAdd={addTarget} onAddAnyOf={addAnyOf} onClose={() => setAddingTo(null)} data={engine?.data}
       intro={<p className="text-xs text-info">Pick one that would do as well as {joinedName}.</p>}
     />
   );
@@ -103,6 +104,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
         <ModPicker
           key={`${baseId}-${picking}`} data={engine?.data} lists={offered} side={picking} level={level} blockFor={blockFor}
           onAdd={(mod, tier) => { addTarget(mod, tier); close(picking); }}
+          onAddAnyOf={(mods, tier) => { addAnyOf(mods, tier); close(picking); }}
           onClose={() => close(picking)}
           spare={othersOk ? undefined : { block: spareBlock(picking), onAdd: () => { addSpare(picking); close(picking); } }}
           full={spareBlock(picking) === null ? null

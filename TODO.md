@@ -4,6 +4,15 @@ Ordered by value. Update this file in the same commit that closes an item — se
 
 Last reviewed: 2026-09-01 — sections 7–17 are that review; see the note above them.
 
+**Next up, in this order (2026-12-30):**
+
+1. Big crafts on a held Ring are slow — item 60.
+2. Release 1.9: everything under `[Unreleased]` in `docs/CHANGELOG.md`, a tag on `main`, and a short Discord message. Can go first.
+3. Talismans — item 56.
+4. Any TWO elemental resistances — item 53. After the speed work: it makes solves bigger.
+
+Any time: item 61. **On hold until the maintainer says so:** Bloodvials — item 54.
+
 ---
 
 ## 1. ~~Pin down the desecrated spawn weight~~ — DONE 2026-08-24, SUPERSEDED 2026-12-26 (item 43)
@@ -2116,3 +2125,41 @@ Three of nine reported items were in Portuguese, Russian and Japanese. The page 
 
 Boots with six modifiers, a fourth suffix from Serle's Triumph and two choices for it, at Exhaustive: about 250,000 states, and the solver's process ran out of memory before it answered. At Standard the
 smaller crafts answer "at most" (`markovNarrowed.ts`). Exhaustive has to know the size beforehand and say so, or solve the smaller crafts first and use the full one only where it fits.
+
+## 60. Big crafts on a held Ring are slow, and some only get "at most" — OPEN, found 2026-12-30
+
+A Ring the player already holds, with five or six modifiers wanted, takes 25 to 95 s here at Standard, and players cancel it. Those with six and two "or" choices run out of the clock and answer "at most",
+from smaller crafts (`markovNarrowed.ts`). Rings are what players ask for most, so this comes first. **The answers must stay the same.**
+
+Measured alone on `2b2a3c3`, or beside another solve on the code before it (*); all at item level 82, nothing bought again (`another` empty):
+
+| Held | Wanted | Time | Answer |
+|---|---|---|---|
+| Magic: Adds Physical T1, Fire Res T2 | those two, Life T3, Rarity suffix T1, (Adds Fire T5 or Fire Damage T3), (Cold or Lightning Res T5) | 95 s | at most 109,813 ex |
+| the same | those two, Life T3, Rarity suffix T1, (Adds Fire T5 or Fire Damage T3), (all Res T5, Cold or Lightning Res T8) | 71 s | at most 118,772 ex |
+| the same | those two, Life T2, Rarity suffix T1, (all Res, Cold or Lightning Res T2) | 49 s * | 49,483 ex |
+| the same | those two, Life T3, Rarity suffix T1, (Adds Fire T5 or Fire Damage T3) | 38 s * | 40,268 ex |
+| Rare: Adds Physical T2 and three unwanted | Adds Physical T2, Chaos Res T2, Attack Speed (Alloy), (Adds Cold, Fire or Lightning T2) | 56 s * | 48,801 ex |
+| the same | Adds Physical T2, Chaos Res T2, Attack Speed (Alloy), Adds Lightning T2 | 28 s * | 62,233 ex |
+| Rare: Adds Physical T2 and Mana T6 fractured, Accuracy, Cold Res T2, all Res T2 | those but Accuracy, (Adds Cold, Fire or Lightning T1), Attack Speed (Alloy) | 40 s | at most 34,169 ex |
+
+What the table shows: an "or" choice costs a lot (28 s to 56 s for the same craft with three choices in one place), and a few held modifiers do not make a craft small.
+
+To do first: measure, change nothing. For each row, the number of states, and the time spent building the moves against sweeping values. A held item can't start over, so its values are swept until they settle
+(`MDP_SPAN` in `solve.ts`: 4 to 45% builds), where a craft from white costs each plan outright. Then see which holds:
+
+- the sweeps are the cost, and a better first guess or costing the plan outright would settle sooner;
+- moves too dear for this craft are still built (`lockCeiling`, `markovLockFree.ts`, already leaves out Forgemarks and Fracturing Orbs; Catalysts are item 48);
+- the Whittling pass at the end is a second solve.
+
+To prove a change: `scripts/whittling.mts` GATE PASSED, `npm run random-crafts`, and every row above no dearer and no cheaper where it is exact. Interleave the runs and take medians.
+
+## 61. Development packages with known warnings — OPEN, 2026-12-30
+
+`npm audit` lists three, in tools used to build and test only (`npm audit --omit=dev` is clean, so players get none of it). `npm audit fix` on `beta`, read what it changes in `package-lock.json`, then the whole
+chain of checks.
+
+## 62. A share link forgets which modifier came from a bone — OPEN, found 2026-12-30
+
+An ordinary modifier placed by a Desecration is marked by the player ("from a bone"). The browser keeps the mark, a link does not carry it (`WireItemModIn`, `workspace.ts`), so the item opened from the link can be
+desecrated again and the Omen of Light has nothing to take. Add an optional field to the wire format: an old link must still open.

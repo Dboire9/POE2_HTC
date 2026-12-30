@@ -149,7 +149,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
 - **A bone on the Mark of the Abyssal Lord leaves out modifiers under 40% of the item level** (`markBoneFloor`), on the Mark's own side; from a marked item only that bone or a restart.
 - **What the Omen of Whittling takes is costed at its worst wherever the plan can't tell, never averaged** (`markovWhittled.ts`): an average promised held items a
   quarter of what they cost. `scripts/whittling.mts` must end GATE PASSED, held items included.
-- **Every omen a step can take is offered, named and charged** (`stepOmens.test.ts`); one left out is listed there with its reason.
+- **Every omen a step can take is offered, named and charged** (`stepOmens.test.ts`); one left out is listed there with its reason. A bone aims for any modifier, not only a desecrated one (`boneAdds.ts`).
 - **A step has one price.** Every planner prices through `stepCost` / `currencyKey` /
   `cheapestEssenceLevel` (`cost.ts`). Pricing a step two ways is how the D8 desecration bug survived.
 - **A price that moves over x10 between two refreshes waits for the next to agree** (`holdJumps`, `pendingJumps`).

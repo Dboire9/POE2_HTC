@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **"Your item" lists an Essence's modifier.** A pasted one took its place without a row, so you could not see it, keep it or mark it fractured.
 - **Fixed step lists try every omen a step can take, and name each one.** Missing were the side omens of an Annulment, the two Omens of Erasure on a Chaos Orb, a bone's side omen without a boss omen,
   and a bone without its boss omen. A list with the Omen of Light also charged for it without saying so. On held items nearly half the crafts tried have a surer list, typically twice as likely.
+- **Fixed step lists can use a bone for any modifier, Ancient bones, catalysts and the Omen of Abyssal Echoes.** A bone shows three modifiers where an Exalted Orb gives one, yet a list only used one for a
+  desecrated modifier. Two crafts in three now have a surer list, typically three times as likely, and one in three a cheaper one. An Omen of Abyssal Echoes is counted only as often as it is spent.
 - **The average cost plays the Omens of Erasure**, alone or beside Whittling. A few crafts on held items cost up to 5% less. *Check my method* and *Currency I don't have* know them too.
 - ***Odds of one orb* shows an orb with its omens**, wherever one is surer and nothing cheaper is as sure.
 - **Craft along no longer breaks on a pasted item the plan has no way on from.** It says so instead.

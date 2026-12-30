@@ -122,10 +122,12 @@ describe('optimizePareto (from white) honours exclusions', () => {
   // The honest failure. Note this needs FIVE targets: at four, excluding the Exalted Orb simply routes
   // the planner through an Orb of Alchemy instead — which is the feature working, not a hole.
   it('returns nothing rather than cheating when a required currency is excluded', () => {
-    const r = optimizePareto(data, prices, wands, targets, {
-      level: 82, policy: policy('exalt', 'exalt_greater', 'exalt_perfect'),
-    });
-    expect(r.frontier).toEqual([]);
+    const without = (...more: string[]) => optimizePareto(data, prices, wands, targets, {
+      level: 82, policy: policy('exalt', 'exalt_greater', 'exalt_perfect', ...more),
+    }).frontier;
+    // A bone can stand in for the one Exalt (boneAdds.ts); without bones either, nothing can.
+    for (const p of without()) expect(p.steps.map((s) => s.currency)).not.toContain('exalt');
+    expect(without('desecrate', 'desecrate_ancient')).toEqual([]);
   });
 
   // Exclusion should PRUNE the search, not merely filter its output — the point of doing it inside

@@ -2164,6 +2164,6 @@ short never opens on a risk where a safe move costs less.
 `randomCraft` draws one in ten wanted modifiers from `['perfect', 'alloy']`, but from `listMods`, which holds neither (they are in `listPerfectEssences`). So the draw finds nothing and falls back to a rolled one: 0 such crafts of
 320. Add that list for held items, then play a few hundred before trusting the nightly run: every craft of every seed changes.
 
-## 65. Ancient bones, catalysts and Abyssal Echoes in the fixed step lists — OPEN, found 2026-12-30
+## 65. Ancient bones, catalysts and Abyssal Echoes in the fixed step lists — DONE 2026-12-30
 
-The average cost plays all three; a `PlanStep` has no field for any. Echoes is one reroll of a bone's offer, which a list can price (`boneOffers`, `reroll`) though it cannot say when. Measure what they change first.
+All three, and a bone for an ordinary modifier, without which an Ancient one had no use (`boneAdds.ts`; engineering-notes, validation.md "Every omen a step can take"). Left out: catalysts in *Check my method* and *Odds of one orb*.

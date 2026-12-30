@@ -17,6 +17,7 @@ import type { PlanStep } from '../../engine/src/plan.ts';
 import { applyStep } from '../../engine/src/plan.ts'; // not the index — it re-exports node:fs users
 import type { Prices } from './cost.ts';
 import { combinations } from './combinatorics.ts';
+import { boneFor, bonesOffered } from './boneAdds.ts';
 import { GREATER_EXALTATION_OMEN, fuse } from './doubleExalt.ts';
 import type { LeverCandidate, SkeletonSearch, SkeletonSearchOptions } from './leverDp.ts';
 import { MAX_FRONTIER, PROGRESS_REPORTS, prune, thin, usable } from './leverDp.ts';
@@ -73,12 +74,15 @@ interface Item {
   readonly fixedLeft: boolean;
 }
 
-/** One unit playable on an item. `options` is what each of its steps can be bought as. */
+/** One unit playable on an item. `options` is what is worth buying for each of its steps, `offered` how many ways there were in all. */
 interface Move {
   readonly options: ReturnType<typeof leverOptions>[];
+  readonly offered: number;
   readonly to: Item;
   /** This move is two Exalts bought as one orb, which a route does at most once. */
   readonly fused: boolean;
+  /** This move is a bone for an ordinary modifier. A route does that at most once too: the item is then desecrated. */
+  readonly boned: boolean;
 }
 
 interface Solved { readonly ways: Way[]; readonly count: number }
@@ -114,6 +118,8 @@ export function searchRoutes(
   const forges = forgesOf(task);
   // Unpriced is unavailable: `stepCost` reads a missing omen as free, and it would win every route.
   const canFuse = prices.omens[GREATER_EXALTATION_OMEN] !== undefined;
+  // The craft's one bone, unless a desecrated modifier or the unit of its own needs it.
+  const canBone = task.desecrations.length === 0 && task.fixed === undefined && bonesOffered(prices, opts.policy);
   const exalts = new Map(task.missingRollable.map((add): [string, Exalt] =>
     [add, { currency: 'exalt', add, minTierIndex: task.tierOf.get(add) ?? 0 }]));
 
@@ -127,18 +133,20 @@ export function searchRoutes(
   /** `steps` played on `from`, or nothing when one of them cannot happen or cannot be bought. */
   const move = (
     from: Item, steps: readonly PlanStep[], junk: number, gone: number,
-    also: { readonly forged?: number; readonly fixed?: true; readonly fused?: true } = {},
+    also: { readonly forged?: number; readonly fixed?: true; readonly fused?: true; readonly boned?: true } = {},
   ): Move | undefined => {
     let { state } = from;
     const options: Move['options'] = [];
+    let ways = 1;
     for (const step of steps) {
       const offered = leverOptions(data, prices, state, step, opts.policy);
       if (offered.length === 0) return undefined;
-      options.push(offered);
+      ways *= offered.length;
+      options.push(usable(offered));
       state = applyStep(data, state, step);
     }
     return {
-      options, fused: also.fused === true,
+      options, offered: ways, fused: also.fused === true, boned: also.boned === true,
       to: {
         state, junk: from.junk & ~junk, missing: from.missing & ~gone,
         forged: also.forged ?? from.forged, fixedLeft: from.fixedLeft && also.fixed !== true,
@@ -182,6 +190,7 @@ export function searchRoutes(
     }
     for (const remove of junk) play([{ currency: 'annul', remove }], junkBit.get(remove)!, 0);
     for (const add of rollable) play([exalts.get(add)!], 0, missingBit.get(add)!);
+    if (canBone) for (const add of rollable) play([boneFor(exalts.get(add)!)], 0, missingBit.get(add)!, { boned: true });
     if (canFuse) {
       for (const a of rollable) {
         for (const b of rollable) {
@@ -198,7 +207,7 @@ export function searchRoutes(
     let tails = ways;
     for (let k = m.options.length - 1; k >= 0; k--) {
       const next: Way[] = [];
-      for (const o of usable(m.options[k]!)) {
+      for (const o of m.options[k]!) {
         for (const tail of tails) {
           const t = o.prob * tail.t;
           next.push({ t, e: tail.e + o.cost / t, step: o.step, next: tail });
@@ -209,14 +218,14 @@ export function searchRoutes(
     for (const w of tails) into.push(w);
   };
 
-  const join = (from: readonly Move[], fuseLeft: boolean): Solved => {
+  const join = (from: readonly Move[], fuseLeft: boolean, boneLeft: boolean): Solved => {
     const ways: Way[] = [];
     let count = 0;
     for (const m of from) {
-      if (m.fused && !fuseLeft) continue;
-      const rest = solve(m.to, fuseLeft && !m.fused);
+      if ((m.fused && !fuseLeft) || (m.boned && !boneLeft)) continue;
+      const rest = solve(m.to, fuseLeft && !m.fused, boneLeft && !m.boned);
       if (rest.count === 0) continue;
-      count += m.options.reduce((n, o) => n * o.length, rest.count);
+      count += m.offered * rest.count;
       inFront(m, rest.ways, ways);
     }
     let best = prune(ways);
@@ -227,12 +236,12 @@ export function searchRoutes(
     return { ways: best, count };
   };
 
-  const solve = (at: Item, fuseLeft: boolean): Solved => {
+  const solve = (at: Item, fuseLeft: boolean, boneLeft: boolean): Solved => {
     if (at.junk === 0 && at.missing === 0 && !at.fixedLeft) return { ways: [DONE], count: 1 };
     // Everything else a step can read off the item follows from these: it holds what it started with, less the junk
-    // gone, plus what is no longer missing.
+    // gone, plus what is no longer missing. A bone's modifier is desecrated, which only a second bone would read.
     const item = `${at.junk}|${at.missing}|${at.forged}|${at.fixedLeft ? 1 : 0}|${at.state.rarity}`;
-    const key = `${item}|${fuseLeft ? 1 : 0}`;
+    const key = `${item}|${fuseLeft ? 1 : 0}|${boneLeft ? 1 : 0}`;
     const known = solved.get(key);
     if (known) return known;
     if (deadline !== Infinity && Date.now() >= deadline) {
@@ -244,7 +253,7 @@ export function searchRoutes(
       moves.set(item, from = movesFrom(at));
       if (opts.onProgress && ++items % stride === 0 && items < most) opts.onProgress(items, most);
     }
-    const answer = join(from, fuseLeft);
+    const answer = join(from, fuseLeft, boneLeft);
     solved.set(key, answer);
     return answer;
   };
@@ -257,14 +266,14 @@ export function searchRoutes(
   let [straight, count]: [Way[], number] = [[], 0];
   for (const opener of task.openers) {
     if (opener.steps.length === 0) {
-      const s = solve(first, canFuse);
+      const s = solve(first, canFuse, canBone);
       [straight, count] = [s.ways, s.count];
       continue;
     }
     const m = move(first, opener.steps, 0, bits(missingBit, opener.adds));
     if (m) opened.push(m);
   }
-  const others = join(opened, canFuse);
+  const others = join(opened, canFuse, canBone);
   opts.onProgress?.(most, most);
   const candidates = prune([...straight, ...others.ways]).map((way): LeverCandidate => {
     const steps: PlanStep[] = [];

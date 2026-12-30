@@ -22,15 +22,17 @@ import type { PlanStep } from '../../engine/src/plan.ts';
 // `loadPatch`, which reaches for `node:fs`, and pulling it in here would drag the filesystem into the
 // browser bundle. The build catches it, which is why the build is in the verify chain.
 import { resolveMod } from '../../engine/src/pool.ts';
-import { stepProbability } from '../../engine/src/plan.ts';
+import { boneOdds, stepProbability } from '../../engine/src/plan.ts';
+import { catalystsFor } from '../../engine/src/catalyst.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
-import { currencyKey, stepAvailable, stepCost } from './cost.ts';
+import { averageStepCost, currencyKey, stepAvailable } from './cost.ts';
 
 /** One way to buy a step: the fully-specified step, what it lands, and what it costs. */
 export interface StepLever {
   readonly step: PlanStep;
   /** `stepProbability` against the state this step acts on. Always > 0 — see `leverOptions`. */
   readonly prob: number;
+  /** What one play of it costs on average (`averageStepCost`). */
   readonly cost: number;
 }
 
@@ -65,6 +67,8 @@ export function atStrength(step: PlanStep, tier: CurrencyTier): PlanStep | undef
   }
 }
 
+type Bone = Extract<PlanStep, { currency: 'desecrate' }>;
+
 /** The omen side of the modifier a removal names, read off the ITEM: a throwaway's id names no mod for `resolveMod`. */
 const removedSide = (state: ItemState, id: string): 'sinistral' | 'dextral' =>
   (state.prefixes.some((p) => p.modId === id) ? 'sinistral' : 'dextral');
@@ -85,7 +89,13 @@ function withOmen(data: PatchData, state: ItemState, step: PlanStep): PlanStep[]
       const side = removedSide(state, step.remove);
       return [{ ...step, omen: side }, { ...step, omen: 'whittling' }, { ...step, omen: `whittling-${side}` }];
     }
-    case 'exalt': return [{ ...step, constrainTo: resolveMod(data, step.add).type }];
+    // An Omen of Catalysing Exaltation too, with the catalysts of one of the modifier's tags, beside the side omen or without
+    // it (the maintainer, 2026-12-28). Not on a throwaway: any modifier will do there, and the side omen makes it certain.
+    case 'exalt': {
+      const mod = resolveMod(data, step.add);
+      const sided = { ...step, constrainTo: mod.type };
+      return [sided, ...catalystsFor(mod.tags).flatMap((catalyst) => [{ ...step, catalyst }, { ...sided, catalyst }])];
+    }
     // Forcing the throwaway's side with the Exaltation omen makes it land wherever that side has room.
     case 'throwaway': return step.orb === 'exalt' ? [{ ...step, constrainTo: step.throwaway.side }] : [];
     case 'perfect-essence': return [{ ...step, omen: removedSide(state, step.remove) }];
@@ -93,9 +103,12 @@ function withOmen(data: PatchData, state: ItemState, step: PlanStep): PlanStep[]
     // set (a bone replacing on a full side, loopUnits.ts) keeps it.
     case 'desecrate': {
       const { boss, ...plain } = step;
-      const ways: PlanStep[] = boss === undefined ? [step] : [step, plain];
       const side = resolveMod(data, step.add).type;
-      return [...ways.slice(1), ...(step.constrainTo === undefined ? ways.map((w) => ({ ...w, constrainTo: side }) as PlanStep) : [])];
+      const pools: Bone[] = boss === undefined ? [step] : [step, plain];
+      const sided = step.constrainTo === undefined ? [...pools, ...pools.map((w): Bone => ({ ...w, constrainTo: side }))] : pools;
+      // An Ancient bone leaves out the low tiers of the ordinary modifiers; a boss omen leaves out the modifiers themselves.
+      const graded = sided.flatMap((w): Bone[] => (w.boss === undefined ? [w, { ...w, ancient: true }] : [w]));
+      return [...graded.slice(1), ...graded.map((w): Bone => ({ ...w, echoes: true }))];
     }
     // Light needs no legality gate: `annulProbability` is 0 unless the item holds a desecrated mod and it is the one named.
     case 'annul': return [{ ...step, omen: removedSide(state, step.remove) }, { ...step, omen: 'light' }];
@@ -155,9 +168,10 @@ export function leverOptions(
   for (const v of variants) {
     // Priced and allowed — the same test `markovActions` applies, so an unpriced omen is out of both.
     if (!stepAvailable(prices, policy, v)) continue;
-    const prob = stepProbability(data, state, v);
+    const bone = v.currency === 'desecrate' && v.echoes ? boneOdds(data, state, v) : undefined;
+    const prob = bone?.prob ?? stepProbability(data, state, v);
     if (!(prob > 0)) continue;
-    kept.push({ step: v, prob, cost: stepCost(prices, v) });
+    kept.push({ step: v, prob, cost: averageStepCost(prices, v, bone?.reroll.spent) });
   }
   return kept;
 }

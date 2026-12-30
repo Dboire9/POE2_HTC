@@ -46,7 +46,7 @@ export { indexPatch } from './indexPatch.ts';
 export type { ModsFile, BasesFile } from './indexPatch.ts';
 export { loadPatch } from './loadPatch.ts';
 
-export { evaluatePlan, evaluatePlanFrom, planStates, stepProbability, isThrowaway, heldThrowaway } from './plan.ts';
-export type { PlanStep, PlanStepResult, PlanResult, ThrowawayStep } from './plan.ts';
+export { boneOdds, evaluatePlan, evaluatePlanFrom, planStates, stepProbability, isThrowaway, heldThrowaway } from './plan.ts';
+export type { BoneReroll, PlanStep, PlanStepResult, PlanResult, ThrowawayStep } from './plan.ts';
 export { reforgeOdds } from './reforgeOdds.ts';
 export type { ReforgeOdds, ReforgeOutcome, ReforgeWant } from './reforgeOdds.ts';

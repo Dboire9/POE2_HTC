@@ -1,6 +1,7 @@
 import { modWords } from './modWords';
 import { describe, it, expect } from 'vitest';
-import { actionLabel, mapMarkov, mapRoute } from './engineMap';
+import { actionLabel, mapFrontier, mapMarkov, mapRoute } from './engineMap';
+import type { ParetoResult } from '../../packages/optimizer/src/optimize';
 import type { EngineMarkovResult } from './engineTypes';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
@@ -222,7 +223,7 @@ it('a craft with more modifiers than the solver takes says so, from the solver t
   expect(outcomeOf(res)).toEqual({ outcome: 'toomany', cost: null });
 });
 
-/** Nobody has published what a catalyst does to the odds, so every plan that plays one says so. */
+/** Nobody has published what a catalyst does to the odds, so every plan and list that plays one says so. */
 describe('a plan that plays an Exalt with catalysts', () => {
   const data = { mods: new Map() } as unknown as Parameters<typeof mapMarkov>[0];
   const exalt = { currency: 'exalt', strength: 'greater', catalyst: 'life' };
@@ -230,6 +231,16 @@ describe('a plan that plays an Exalt with catalysts', () => {
     expectedCost: 5, feasible: true, converged: true, bound: 'exact', nodes: [], edges: [],
     policy: new Map(actions.map((a, i) => [String(i), a])),
   }) as unknown as Parameters<typeof mapMarkov>[1];
+
+  it('is marked as an estimate in the step lists too', () => {
+    const lists = (...steps: object[]) => mapFrontier({ patch: 't', mods: new Map(), bases: new Map() }, {
+      frontier: [{ probability: 1, steps, cost: { expected: 1, perAttempt: 1, expectedAttempts: 1 }, result: { steps: steps.map(() => ({ prob: 1, target: 'X' })) } }], plansEvaluated: 1,
+    } as unknown as ParetoResult);
+    const step = { currency: 'exalt', add: 'X', catalyst: 'life' };
+    expect(lists(step)).toMatchObject({ assumedOdds: true, assumedFrom: 'catalyst', catalysed: true });
+    expect(lists(step, { currency: 'desecrate', add: 'X' })).toMatchObject({ assumedFrom: 'desecration', catalysed: true });
+    expect(lists({ currency: 'exalt', add: 'X' })).toMatchObject({ assumedOdds: false });
+  });
 
   it('is marked as an estimate, and names the other assumption beside it', () => {
     expect(mapMarkov(data, solved(exalt))).toMatchObject({ assumedOdds: true, assumedFrom: 'catalyst', catalysed: true });

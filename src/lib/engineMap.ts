@@ -13,8 +13,9 @@ import type { TierTarget, ParetoResult } from '../../packages/optimizer/src/opti
 import type { Alternative, AlternativeTarget, AlternativesResult, SlotChange } from '../../packages/optimizer/src/alternatives.ts';
 import type { MarkovResult, McAction, PolicyEdge, PolicyNode } from '../../packages/optimizer/src/markovFromItem.ts';
 import type { MarkovUses } from '../../packages/optimizer/src/markovUses.ts';
-import { CATALYSING_OMEN, stepPriceParts, type Prices } from '../../packages/optimizer/src/cost.ts';
+import { CATALYSING_OMEN, ECHOES_OMEN, stepPriceParts, type Prices } from '../../packages/optimizer/src/cost.ts';
 import { catalystName, catalystOfKey } from './catalysts.ts';
+import { REROLL_NOTE } from './stepWords.ts';
 import { ANY_RESISTANCE, areElementalResistances } from './modGroups.ts';
 import { FRACTURING_ORB } from './policyPath.ts';
 import type { ReplayResult } from '../../packages/optimizer/src/markovReplay.ts';
@@ -339,6 +340,8 @@ export function mapFrontier(
       const doubled = step.currency === 'greater-exalt';
       // A desecration is constrained to its boss (the omen that targets the desecrated mod), and/or to a side.
       const boss = step.currency === 'desecrate' ? step.boss : undefined;
+      const echoes = step.currency === 'desecrate' && step.echoes ? ` + ${omenLabel(ECHOES_OMEN)}` : '';
+      const quality = step.currency === 'exalt' && step.catalyst ? ` + 20% quality from ${catalystName(step.catalyst)}s + ${omenLabel(CATALYSING_OMEN)}` : '';
       const necromancy = step.currency === 'desecrate' && step.constrainTo ? NECROMANCY_LABEL[step.constrainTo] : '';
       // A Perfect Essence or Alloy whose own mod the very next step removes is played for what it takes
       // off, not for what it adds: it is named by its item ("Runic Alloy") and never reads as wanting that mod.
@@ -348,13 +351,13 @@ export function mapFrontier(
         : whittling ? ` + Omen of Whittling${erasure}`
         : erasure ? erasure
         : annulOmen ? annulOmen
-        : constrainTo ? (constrainTo === 'prefix' ? ' + Sinistral' : ' + Dextral')
+        : constrainTo || quality ? quality + (constrainTo === undefined ? '' : constrainTo === 'prefix' ? ' + Sinistral' : ' + Dextral')
         : peOmen ? (peOmen === 'sinistral' ? ' + Sinistral' : ' + Dextral')
-        : `${boss ? ` + Omen of the ${BOSS_LABEL[boss]}` : ''}${necromancy}`;
+        : `${boss ? ` + Omen of the ${BOSS_LABEL[boss]}` : ''}${necromancy}${echoes}`;
       const label = step.currency === 'forgemark' ? forgemarkName(step.material, orb)
         : remover ? (data.mods.get(step.add)?.tiers[0]?.name ?? CURRENCY_LABEL[step.currency]) + omen
         : CURRENCY_LABEL[step.currency === 'throwaway' ? step.orb : step.currency]
-        + (orb ? ORB_SUFFIX[orb] : '')
+        + (orb ? ORB_SUFFIX[orb] : '') + (step.currency === 'desecrate' && step.ancient ? ' (Ancient)' : '')
         + (essenceLevel && essenceLevel !== 'normal' ? ` (${essenceLevel})` : '')
         + omen;
       // Each step names what it acts on: alchemy supplies 4 mods, chaos swaps one for another, annul
@@ -368,14 +371,14 @@ export function mapFrontier(
         : step.currency === 'perfect-essence'
           ? remover ? `removes ${removed(step.remove)}${sr.prob < 1 ? ' (random)' : ''}`
             : `+${text(step.add)}  −${removed(step.remove)} (random)`
-        : step.currency === 'desecrate' && step.remove !== undefined
-          ? `aims for ${text(step.add)} · replaces ${removed(step.remove)}`
+        : step.currency === 'desecrate' && (step.remove !== undefined || step.echoes)
+          ? `aims for ${text(step.add)}${step.remove === undefined ? '' : ` · replaces ${removed(step.remove)}`}${step.echoes ? REROLL_NOTE : ''}`
         : step.currency === 'annul' ? `removes ${text(step.remove)}`
         : step.currency === 'throwaway' ? `any ${step.throwaway.side}${exceptOf(step.throwaway)} — a throwaway for the next step to remove`
         : text(sr.target);
       return {
         n: i + 1, currency: step.currency, orb, label, target, prob: sr.prob,
-        ...(prices ? { spends: stepPriceParts(prices, step) } : {}),
+        ...(prices ? { spends: stepPriceParts(prices, step, sr.reroll?.spent) } : {}),
       };
     }),
     };
@@ -389,11 +392,12 @@ export function mapFrontier(
   // weight sits in the DENOMINATOR of every weighted draw — so once one is in, every random add is
   // affected, not only the steps that land one of its modifiers. See `usesAssumedPool` (runes.ts).
   const desecrateAssumed = res.frontier.some((plan) => plan.steps.some((step) => step.currency === 'desecrate'));
-  const assumedOdds = poolAssumed || desecrateAssumed;
-  const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed);
+  const catalysed = res.frontier.some((plan) => plan.steps.some((step) => step.currency === 'exalt' && step.catalyst !== undefined));
+  const assumedOdds = poolAssumed || desecrateAssumed || catalysed;
+  const assumedFrom = assumedFromOf(poolAssumed, desecrateAssumed) ?? (catalysed ? 'catalyst' : undefined);
   return {
     frontier: paretoOnDisplayed(frontier), plansEvaluated: res.plansEvaluated, assumedOdds,
-    ...(assumedFrom ? { assumedFrom } : {}),
+    ...(assumedFrom ? { assumedFrom } : {}), ...(catalysed ? { catalysed: true as const } : {}),
     ...(res.truncated ? { truncated: true } : {}),
   };
 }

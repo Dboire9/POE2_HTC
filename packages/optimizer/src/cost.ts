@@ -25,7 +25,7 @@ import { desecrationBoneFor, forgemarkMaterialFor } from '../../engine/src/proba
  * The Omen of Abyssal Echoes — the one omen spent only when it is USED: it rerolls a Desecration's three
  * offered mods, and is consumed by the reroll, not by the Desecration (confirmed 2026-09-10). So it is in
  * `stepOmenIds` — a player without one must never be handed the step — but not in `stepCost`'s up-front
- * price; the solver and the Quick check add its expected spend themselves.
+ * price: `averageStepCost` adds it for a step list, the solver and the Quick check add it themselves.
  */
 export const ECHOES_OMEN = 'OmenofAbyssalEchoes';
 
@@ -496,25 +496,33 @@ export function stepCost(prices: Prices, step: PricedStep): number {
   return base + omens + catalysts + (step.fracture ? prices.currency[FRACTURE_KEY] ?? 0 : 0);
 }
 
+/**
+ * What one play of a step costs on average: its price, and an Omen of Abyssal Echoes as often as the offer is thrown back
+ * (`rerolled`, `BoneReroll.spent`).
+ */
+export function averageStepCost(prices: Prices, step: PricedStep, rerolled = 0): number {
+  return stepCost(prices, step) + (rerolled > 0 ? rerolled * (prices.omens[ECHOES_OMEN] ?? 0) : 0);
+}
+
 /** One thing a step spends, by its sheet key, and what the sheet charges for it. */
 export interface PricePart {
   /** A `prices.currency` key (`currencyKey`) for the orb, or an omen id. */
   readonly key: string;
   readonly kind: 'orb' | 'omen';
   readonly price: number;
-  /** How many of it one play spends, where that is not one: the catalysts of a catalysed Exalt, on average. */
+  /** How many of it one play spends on average, where that is not one: a catalysed Exalt's catalysts, an Echoes omen. */
   readonly count?: number;
 }
 
 /**
  * What a step spends, item by item: its orb, then each omen it pays for up front — `stepCost` is their
- * sum. The Echoes omen is left out exactly as `stepCost` leaves it out: it is paid on a reroll, and
- * whoever counts rerolls counts it (markovUses.ts).
+ * sum. The Echoes omen is paid on a reroll, so it is here only for a caller that says how often that is (`rerolled`), and
+ * the sum is then `averageStepCost`; markovUses.ts counts its own.
  *
  * The same `currencyKey`, `orbPrice` and `stepOmenIds` that make the total, so a bill read line by line
  * can never disagree with the step's one price.
  */
-export function stepPriceParts(prices: Prices, step: PricedStep): PricePart[] {
+export function stepPriceParts(prices: Prices, step: PricedStep, rerolled = 0): PricePart[] {
   const key = currencyKey(step);
   // One part per orb SPENT, so a two-mark Forgemark counts two Forgemarks wherever parts are counted.
   const parts: PricePart[] = Array.from({ length: orbCount(step) }, () => ({ key, kind: 'orb' as const, price: orbPrice(prices, step, key) }));
@@ -524,6 +532,7 @@ export function stepPriceParts(prices: Prices, step: PricedStep): PricePart[] {
     const catalyst = catalystKey(step.catalyst);
     parts.push({ key: catalyst, kind: 'orb', price: prices.currency[catalyst] ?? 0, count: CATALYSTS_TO_FULL });
   }
+  if (rerolled > 0) parts.push({ key: ECHOES_OMEN, kind: 'omen', price: prices.omens[ECHOES_OMEN] ?? 0, count: rerolled });
   return parts;
 }
 
@@ -533,21 +542,37 @@ interface AttemptBranch {
   readonly prob: number;
 }
 
-/** The attempt's outcome branches: fail at step k (spent Σ_{j≤k} c_j), or succeed (spent Σ c_j). */
+/**
+ * The attempt's outcome branches: fail at step k (spent Σ_{j≤k} c_j), or succeed (spent Σ c_j). An Omen of Abyssal Echoes is
+ * spent or not in either, so each run through one splits in two.
+ */
 function attemptBranches(
   prices: Prices, plan: PlanResult, steps: readonly PlanStep[],
-): { fails: AttemptBranch[]; success: number; total: number } {
+): { fails: AttemptBranch[]; successes: AttemptBranch[] } {
   const fails: AttemptBranch[] = [];
-  let survive = 1; // S_{k-1}
-  let spent = 0; // A_k = Σ_{j≤k} c_j
+  let alive: AttemptBranch[] = [{ cost: 0, prob: 1 }]; // still going before step k: Σ_{j<k} c_j spent, S_{k-1} between them
   for (let k = 0; k < steps.length; k++) {
-    spent += stepCost(prices, steps[k]!);
-    const p = plan.steps[k]!.prob;
-    const q = survive * (1 - p); // P(reach step k, then it misses)
-    if (q > 0) fails.push({ cost: spent, prob: q });
-    survive *= p; // S_k
+    const c = stepCost(prices, steps[k]!);
+    const { prob: p, reroll } = plan.steps[k]!;
+    const omen = prices.omens[ECHOES_OMEN] ?? 0;
+    const next: AttemptBranch[] = [];
+    for (const { cost, prob } of alive) {
+      const end = (to: AttemptBranch[], extra: number, chance: number): void => {
+        if (prob * chance > 0) to.push({ cost: cost + c + extra, prob: prob * chance });
+      };
+      if (reroll === undefined || reroll.spent <= 0) {
+        end(fails, 0, 1 - p);
+        end(next, 0, p);
+      } else {
+        end(fails, 0, 1 - reroll.spent - (p - reroll.lands));
+        end(fails, omen, reroll.spent - reroll.lands);
+        end(next, 0, p - reroll.lands);
+        end(next, omen, reroll.lands);
+      }
+    }
+    alive = next;
   }
-  return { fails, success: survive, total: spent };
+  return { fails, successes: alive };
 }
 
 export interface CostCdfOptions {
@@ -634,7 +659,7 @@ function exactQuantum(costs: readonly number[]): number | undefined {
  *
  *     g(x) = S_n·1[C ≤ x]  +  Σ_k S_{k-1}(1−p_k)·g(x − A_k)     (`runCost` in C and every A_k; `oneRun`: no Σ)
  *
- * with S_k = Π_{j≤k} p_j, A_k = Σ_{j≤k} c_j, C = A_n. Every restart count is folded in implicitly by
+ * with S_k = Π_{j≤k} p_j, A_k = Σ_{j≤k} c_j, C = A_n (each split in two by an Omen of Abyssal Echoes, `attemptBranches`). Every restart count is folded in implicitly by
  * the recursion — we never iterate the geometric tail (at S_n ≈ 1e-4 that would need ~276k
  * convolutions to reach the same answer).
  *
@@ -654,23 +679,26 @@ export function planCostCdf(
 ): CostCdfBounds {
   const run = attemptBranches(prices, plan, steps);
   const runCost = opts.runCost ?? 0;
-  const { success } = run;
-  const total = run.total + runCost;
+  const started = (b: AttemptBranch): AttemptBranch => ({ cost: b.cost + runCost, prob: b.prob });
+  const successes = run.successes.map(started);
+  const within = (bs: readonly AttemptBranch[], most: number): number => bs.reduce((s, b) => (b.cost <= most ? s + b.prob : s), 0);
   if (opts.oneRun) {
-    const p = total <= budget + 1e-9 ? success : 0;
+    const p = within(successes, budget + 1e-9);
     return { lower: p, upper: p, exact: true };
   }
-  const fails = run.fails.map((f) => ({ ...f, cost: f.cost + runCost }));
+  const fails = run.fails.map(started);
   // A plan that can never complete never completes within any budget.
-  if (success <= 0 || budget < 0) return { lower: 0, upper: 0, exact: true };
+  if (within(successes, Infinity) <= 0 || budget < 0) return { lower: 0, upper: 0, exact: true };
   // Degenerate: with a zero budget (or a wholly free plan) the answer needs no sweep.
-  if (budget === 0 || total === 0) {
-    const p = total <= budget ? 1 : 0;
+  const costless = [...successes, ...fails].every((b) => b.cost === 0);
+  if (budget === 0 || costless) {
+    const free = within(successes, 0);
+    const p = costless ? 1 : free > 0 ? free / (1 - within(fails, 0)) : 0;
     return { lower: p, upper: p, exact: true };
   }
 
   const maxCells = Math.max(1, Math.floor(opts.maxCells ?? DEFAULT_COST_CELLS));
-  const quantum = exactQuantum([...fails.map((f) => f.cost), total]);
+  const quantum = exactQuantum([...fails, ...successes].map((b) => b.cost));
   const exact = quantum !== undefined && budget / quantum <= maxCells;
   const h = exact ? quantum : budget / maxCells;
   // floor, NOT max(1, floor): cell i represents a cost of i·h, so when the budget can't even cover one
@@ -679,8 +707,8 @@ export function planCostCdf(
   const cells = Math.max(0, Math.min(maxCells, Math.floor(budget / h + 1e-6)));
 
   const sweep = (round: (x: number) => number): number => {
-    const successIdx = round(total / h);
-    if (successIdx > cells) return 0; // one clean run already busts the budget
+    const done = successes.map((s) => ({ cost: round(s.cost / h), prob: s.prob }));
+    if (done.every((s) => s.cost > cells)) return 0; // one clean run already busts the budget
     // A failing branch that rounds to zero cost is a self-loop — g(x) sits on both sides. Solve it
     // algebraically (divide by 1 − q0) instead of recursing forever. Branches costing more than the
     // whole budget contribute g(negative) = 0, so they simply drop out (no renormalisation!).
@@ -694,7 +722,8 @@ export function planCostCdf(
     if (q0 >= 1) return 0; // every miss is free and success impossible — unreachable (success > 0), defensive
     const g = new Float64Array(cells + 1);
     for (let i = 0; i <= cells; i++) {
-      let acc = i >= successIdx ? success : 0;
+      let acc = 0;
+      for (const s of done) if (i >= s.cost) acc += s.prob;
       for (const a of atoms) {
         const j = i - a.cost;
         if (j >= 0) acc += a.prob * g[j]!;
@@ -714,7 +743,7 @@ export function planCostCdf(
 export interface CostBreakdown {
   /** Expected total cost to complete, under the restart-on-first-failure model (∞ if unachievable). */
   readonly expected: number;
-  /** Cost of one full successful run (Σ step costs) — the numerator's "everything lands" case. */
+  /** Cost of one run that gets to the last step (Σ average step costs) — the numerator's "everything lands" case. */
   readonly perAttempt: number;
   /** Expected number of full restarts = 1 / P(total) (∞ if P=0). */
   readonly expectedAttempts: number;
@@ -729,7 +758,7 @@ export function planExpectedCost(prices: Prices, plan: PlanResult, steps: readon
   let numerator = 0;
   let perAttempt = 0;
   for (let k = 0; k < steps.length; k++) {
-    const c = stepCost(prices, steps[k]!);
+    const c = averageStepCost(prices, steps[k]!, plan.steps[k]!.reroll?.spent);
     perAttempt += c;
     numerator += c * survive;
     survive *= plan.steps[k]!.prob; // S_k

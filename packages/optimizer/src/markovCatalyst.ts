@@ -2,7 +2,7 @@
 // Exalted Orb under an Omen of Catalysing Exaltation, which spends all of that quality to make modifiers with the
 // catalyst's tag likelier (the omen's own text).
 //
-// HOW MUCH LIKELIER IS PUBLISHED NOWHERE (`CATALYST_TIMES`), so every plan that plays one is marked as an estimate.
+// HOW MUCH LIKELIER IS PUBLISHED NOWHERE (`CATALYST_TIMES`, packages/engine/src/catalyst.ts), so every plan that plays one is marked as an estimate.
 //
 // One move, not two: the omen spends all the quality on the next Exalt, so catalysts are put on just before it.
 //
@@ -10,24 +10,11 @@
 
 import type { Mod, PatchData } from '../../engine/src/types.ts';
 import { modTierWeight, poolTotalWeight, resolveMod } from '../../engine/src/pool.ts';
+import type { CatalystTag } from '../../engine/src/catalyst.ts';
 import type { McTarget } from './markovState.ts';
 import { has } from './markovState.ts';
 
-/** A catalyst's tag, as a modifier's `tags` spells it. The Refined ones are for Jewels and in no plan. */
-export const CATALYST_TAGS = [
-  'life', 'mana', 'defences', 'physical', 'fire', 'cold', 'lightning', 'chaos', 'attack', 'caster', 'speed', 'attribute', 'minion',
-] as const;
-export type CatalystTag = typeof CATALYST_TAGS[number];
-
-/**
- * How many times likelier 20% quality makes a modifier with the catalyst's tag: a JUDGEMENT, not data. A player's video
- * counted ×4 over a few hundred rings; Craft of Exile's calculator is reported to use ×5. The lower of the two, so a plan
- * never looks cheaper than either says.
- */
-export const CATALYST_TIMES = 4;
-
-/** The bases a catalyst goes on ("modifiers on a ring or amulet", each catalyst's own text). */
-export const takesCatalysts = (category: string): boolean => category === 'Rings' || category === 'Amulets';
+export { CATALYST_TAGS, CATALYST_TIMES, takesCatalysts, type CatalystTag } from '../../engine/src/catalyst.ts';
 
 export interface CatalystWeights {
   /** What `tag` adds to one position's weight at `floor`: filling it, and occupying it at any tier. */

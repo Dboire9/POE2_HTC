@@ -6926,6 +6926,21 @@ Rows 3 and 5 stay "at most" with time left: something other than the clock ends 
 
 All 1,200 take 8.0 s against 6.9.
 
+**Then Ancient bones, catalysts, Abyssal Echoes and a bone for an ordinary modifier**, the same 1,183 crafts and sheet, against the lists above:
+
+| | Crafts | Surer likeliest list | Cheaper cheapest list | Worse on either |
+|---|---|---|---|---|
+| Held item | 572 | 520, half of them by 3.1 times or more, up to 45 | 209, half of them at 0.55 of the cost or less, down to 0.18 | 0 |
+| White base | 611 | 299, half of them by 3.3 times or more, up to 14 | 143, half of them at 0.58 of the cost or less, down to 0.11 | 0 |
+
+A bone for an ordinary modifier is in the lists of 757 crafts, an Omen of Abyssal Echoes in 818, an Ancient bone in 666 and a catalyst in 28 (only Rings and Amulets take one). All 1,200 take 14.7 s against 8.5, the slowest 0.3 s.
+Big ones, old against new: six modifiers from white 0.16 to 0.22 s against 0.14 to 0.23; a full Rare with four wanted 2.6 s against 3.6, with six wanted 28 s against 40; closest crafts 1.5 to 1.7 s against 1.3 to 1.5.
+
+**Against the average cost**, which works the same moves out on its own: 772 random crafts from white, in two runs of which one is Rings and Amulets only, with the three at prices low enough to be bought. The cheapest list that ends on a Rare never costs less
+than the average cost, and where the list is the best plan the two agree to eight digits. 373 of those lists play a bone with an Omen of Abyssal Echoes, 308 an Ancient one, 5 a catalyst.
+Then with catalysts and their omen near free and no bones for sale: 654 crafts of Rings and Amulets, 219 of their lists play a catalyst, none below the average cost.
+A list with Echoes played out 60,000 times is within 2% of its cost and 1 point of its chance to finish in budget (`stepExtras.test.ts`).
+
 **Erasure in the average cost**, random crafts of the same seed, with the two omens on the sheet and without: 7 of 112 cost less (0.953, 0.959, 0.983, 0.986, 0.996, 0.998 and 0.999 of it), none more. Time: 1.12 times at the
 median, 1.11 in all. Six of the seven played out on real items: +0.4%, -0.6%, +0.2%, +1.1%, +0.5% and -1.1% off the cost shown, all within 1.8 standard errors.
 Beside Whittling it moved one of the seven, by a further 0.1%. The seven big Rings answer the same or a hair less, and six of them take 3 to 24% longer at Standard (one run each, two sheets one after the other); row 2 falls on either side of its clock as before.

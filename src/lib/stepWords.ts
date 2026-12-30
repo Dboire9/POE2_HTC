@@ -1,7 +1,10 @@
 // What one step of a fixed list is played for, in words. `mapFrontier` (engineMap.ts) writes the target as
 // the mods' own text with + and − signs; a player reads "aims for" and "removes". "Aims for", never "adds":
 // the player picks the orb, not the outcome (CLAUDE.md).
-import { modWords } from './modWords';
+import { modWords } from './modWords.ts';
+
+/** What a step's target adds under an Omen of Abyssal Echoes: when to use its reroll, which is when it is spent. */
+export const REROLL_NOTE = ' · reroll the three if it isn’t there';
 
 export function stepAim(target: string): string {
   // A Chaos Orb: what it takes off, then what it is played for.
@@ -14,8 +17,9 @@ export function stepAim(target: string): string {
   if (target.startsWith('+') && target.includes('  +')) return `aims for ${target.slice(1).split('  +').map(modWords).join(' and ')}`;
   if (target.startsWith('removes ')) return `removes ${modWords(target.slice(8))}`;
   if (target.startsWith('aims for ')) {
-    const [aim = '', replaced] = target.slice(9).split(' · replaces ');
-    return `aims for ${modWords(aim)}${replaced === undefined ? '' : ` · replaces ${modWords(replaced)}`}`;
+    const rerolls = target.endsWith(REROLL_NOTE);
+    const [aim = '', replaced] = (rerolls ? target.slice(9, -REROLL_NOTE.length) : target.slice(9)).split(' · replaces ');
+    return `aims for ${modWords(aim)}${replaced === undefined ? '' : ` · replaces ${modWords(replaced)}`}${rerolls ? REROLL_NOTE : ''}`;
   }
   // A sentence of its own already: a throwaway, or a Forgemark's marks.
   if (target.startsWith('any ') || target.startsWith('marks ')) return target;

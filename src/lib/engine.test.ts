@@ -596,7 +596,7 @@ describe('engine facade — fractured mods flow through to the odds', () => {
 
   it('from-scratch fractured routing: a plan keeps the carved mod and rolls the rest around it', () => {
     // Mirror EngineLab: fracture Mana on the base, target = Mana + Intelligence. Starts from a Rare with
-    // Mana (locked) and exalts Intelligence; nothing removes Mana.
+    // Mana (locked) and exalts Intelligence, or bones for it; nothing removes Mana.
     const item: ExistingItem = {
       baseId: 'Wands', level: 82, rarity: 'rare',
       prefixes: [{ modId: MANA, tierDisplay: 99, fractured: true }], suffixes: [],
@@ -605,7 +605,7 @@ describe('engine facade — fractured mods flow through to the odds', () => {
     expect(r.frontier.length).toBeGreaterThan(0);
     const removesMana = r.frontier.some((p) => p.steps.some((s) => /removes .*Mana|−.*Mana/.test(s.target)));
     expect(removesMana).toBe(false);
-    expect(r.frontier.some((p) => p.steps.some((s) => s.currency === 'exalt'))).toBe(true);
+    expect(r.frontier.every((p) => p.steps.some((s) => s.currency === 'exalt' || s.currency === 'desecrate'))).toBe(true);
   });
 
   it('a fractured mod coexists with a DESECRATED target (both want a Rare — no conflict)', () => {

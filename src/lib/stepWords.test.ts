@@ -23,6 +23,14 @@ describe('stepOrbName', () => {
     expect(read('Chaos + Omen of Whittling')).toBe('Chaos Orb | Omen of Whittling');
   });
 
+  it('names the bone, its omens and the catalysts', () => {
+    expect(read('Desecration')).toBe('Preserved bone');
+    expect(read('Desecration (Ancient) + Omen of Sinistral Necromancy + Omen of Abyssal Echoes'))
+      .toBe('Ancient bone | Omen of Sinistral Necromancy | Omen of Abyssal Echoes');
+    expect(read('Exalted + 20% quality from Flesh Catalysts + Omen of Catalysing Exaltation + Dextral'))
+      .toBe('Exalted Orb | 20% quality from Flesh Catalysts | Omen of Catalysing Exaltation | Omen of Dextral Exaltation');
+  });
+
   it('gives back a label it does not know', () => {
     expect(read('Sanguine Iron')).toBe('Sanguine Iron');
   });
@@ -36,5 +44,7 @@ describe('stepAim', () => {
     expect(stepAim('++# to maximum Mana  −+# to Intelligence (random)')).toBe('aims for maximum Mana · removes Intelligence (random)');
     expect(stepAim('aims for +# to maximum Mana · replaces +# to Intelligence')).toBe('aims for maximum Mana · replaces Intelligence');
     expect(stepAim('removes +# to Intelligence')).toBe('removes Intelligence');
+    expect(stepAim('aims for +# to Intelligence · replaces +# to maximum Mana · reroll the three if it isn’t there'))
+      .toBe('aims for Intelligence · replaces maximum Mana · reroll the three if it isn’t there');
   });
 });

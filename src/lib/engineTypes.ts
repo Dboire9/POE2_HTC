@@ -187,6 +187,8 @@ export interface EngineResult {
   /** WHICH assumption, so the note can name it. Naming the wrong one is its own false claim: a craft
    *  with a pool rune socketed and no Desecration in it was still told it "uses a Desecration". */
   readonly assumedFrom?: AssumedFrom;
+  /** A list plays an Exalt with catalysts, whose boost is an estimate (`CATALYST_TIMES`, catalyst.ts). */
+  readonly catalysed?: true;
 }
 
 /** A modifier currently sitting on an item the user already holds. */

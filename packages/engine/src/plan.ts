@@ -9,10 +9,11 @@
 import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, PatchData, PlacedMod, Rarity, Throwaway } from './types.ts';
 import { familyAvailable, resolveMod } from './pool.ts';
 import { limitsOf, prefixesFull, suffixesFull, whiteItem, withAffix } from './item.ts';
-import { boneOffers } from './bone.ts';
+import { boneOffers, type BoneOptions } from './bone.ts';
+import type { CatalystTag } from './catalyst.ts';
 import type { AnnulOmen, ChaosOmen, CurrencyOptions, DesecrationBossOmen, DrawTarget, EssenceOmen } from './probability.ts';
 import {
-  alchemyProbability, annulProbability, augmentationProbability, chaosProbability,
+  ANCIENT_BONE_FLOOR, alchemyProbability, annulProbability, augmentationProbability, chaosProbability,
   essenceForcedProbability, essencePickChance, exaltProbability,
   forgemarkProbability, greaterExaltProbability, isEssenceMod, perfectEssenceProbability, regalProbability, throwawayProbability, transmuteProbability,
 } from './probability.ts';
@@ -32,7 +33,8 @@ export type PlanStep =
   | ({ currency: 'transmute' } & AddFields)
   | ({ currency: 'augment' } & AddFields)
   | ({ currency: 'regal' } & AddFields)
-  | ({ currency: 'exalt'; constrainTo?: AffixType } & AddFields)
+  // `catalyst`: played under an Omen of Catalysing Exaltation, on 20% quality from that tag's catalysts (catalyst.ts).
+  | ({ currency: 'exalt'; constrainTo?: AffixType; catalyst?: CatalystTag } & AddFields)
   // An Exalted Orb spent under an Omen of Greater Exaltation: it adds TWO random modifiers instead of
   // one, and `adds` names both (each with its own tier requirement — they are different targets).
   //
@@ -62,9 +64,11 @@ export type PlanStep =
   // `minTierIndex` ("this tier or better") shapes the plain draw and the tier the walk places. A boss draw
   // is count-uniform and knows no tiers, so it scores 0 if asked for better than any tier (every
   // desecrated mod in the shipped data has one tier, so no route asks).
+  // `ancient`: an Ancient bone, which leaves out the tiers below modifier level 40. `echoes`: an Omen of
+  // Abyssal Echoes, which throws the three back once when the wanted modifier is not among them, and is spent only then.
   | {
     currency: 'desecrate'; add: string; boss?: DesecrationBossOmen; constrainTo?: AffixType; remove?: string;
-    minTierIndex?: number;
+    minTierIndex?: number; ancient?: true; echoes?: true;
   }
   // A non-perfect essence forcing its guaranteed mod onto an open slot (deterministic, P=1).
   // `essenceTier` selects the essence level (index into the mod's level-tiers; default lowest);
@@ -119,6 +123,8 @@ export interface PlanStepResult {
   readonly target: string;
   /** Probability this step produced the intended outcome, given the state before it. */
   readonly prob: number;
+  /** A bone under an Omen of Abyssal Echoes: how often its offer is thrown back. */
+  readonly reroll?: BoneReroll;
 }
 
 export interface PlanResult {
@@ -137,12 +143,72 @@ function rarityAfterAdd(currency: PlanStep['currency'], prev: Rarity): Rarity {
 }
 
 /** Build CurrencyOptions from an add step's optional tier / target-tier fields (strict-optional safe). */
-function addOpts(step: AddFields & { constrainTo?: AffixType }): CurrencyOptions {
+function addOpts(step: AddFields & { constrainTo?: AffixType; catalyst?: CatalystTag }): CurrencyOptions {
   const o: CurrencyOptions = {};
   if (step.tier !== undefined) o.currencyTier = step.tier;
   if (step.minTierIndex !== undefined) o.minTierIndex = step.minTierIndex;
   if (step.constrainTo !== undefined) o.constrainTo = step.constrainTo;
+  if (step.catalyst !== undefined) o.catalyst = step.catalyst;
   return o;
+}
+
+/** What an Omen of Abyssal Echoes does on one bone. */
+export interface BoneReroll {
+  /** The chance the three offered are thrown back, which is when the omen is spent. */
+  readonly spent: number;
+  /** The part of that where the fresh three hold the wanted modifier. */
+  readonly lands: number;
+}
+
+type BoneStep = Extract<PlanStep, { currency: 'desecrate' }>;
+const NO_BONE: { readonly prob: number; readonly reroll: BoneReroll } = { prob: 0, reroll: { spent: 0, lands: 0 } };
+
+/** The chance a bone delivers `step.add`, and how often its Omen of Abyssal Echoes is spent on the way (never, without one). */
+export function boneOdds(data: PatchData, state: ItemState, step: BoneStep): { readonly prob: number; readonly reroll: BoneReroll } {
+  // An item holds at most one desecrated mod: while it does, no bone, with room or without (that is
+  // why the loop needs an Alloy to take it off first).
+  const carved = (m: PlacedMod) => m.desecrated === true || data.mods.get(m.modId)?.source === 'desecrated';
+  if ([...state.prefixes, ...state.suffixes].some(carved)) return NO_BONE;
+  if (step.remove !== undefined) {
+    // The replace (ruling 2026-12-21): only where the bone has no room to add — the omen's side full,
+    // or every side full without an omen. It removes uniformly among the non-fractured mods there,
+    // then the draw runs on what is left, which then has room only where the removal freed it.
+    if (state.rarity !== 'rare') return NO_BONE;
+    const full = step.constrainTo === 'prefix' ? prefixesFull(state)
+      : step.constrainTo === 'suffix' ? suffixesFull(state)
+        : prefixesFull(state) && suffixesFull(state);
+    if (!full) return NO_BONE;
+    const from = step.constrainTo === 'prefix' ? state.prefixes
+      : step.constrainTo === 'suffix' ? state.suffixes : [...state.prefixes, ...state.suffixes];
+    const removable = from.filter((m) => m.fractured !== true);
+    if (!removable.some((m) => m.modId === step.remove)) return NO_BONE;
+    const { remove, ...draw } = step;
+    const { prob, reroll } = boneOdds(data, removeMod(state, remove), draw);
+    // Only a run that lost the right modifier is worth an omen.
+    const right = 1 / removable.length;
+    return { prob: right * prob, reroll: { spent: right * reroll.spent, lands: right * reroll.lands } };
+  }
+  // A desecration acts on a RARE item and adds a mod to an OPEN slot of its side (family free). The
+  // plan layer enforces legality here — mirroring the perfect-essence case.
+  if (state.rarity !== 'rare') return NO_BONE;
+  if (step.ancient && state.level < ANCIENT_BONE_FLOOR) return NO_BONE;
+  const mod = resolveMod(data, step.add);
+  const sideFull = mod.type === 'prefix' ? prefixesFull(state) : suffixesFull(state);
+  if (sideFull || !familyAvailable(data, state, mod)) return NO_BONE;
+  // A bone offers three modifiers and you take one, so the chance this step delivers `step.add` is the
+  // chance it is offered at all.
+  const opts: BoneOptions = {
+    ...(step.boss ? { boss: step.boss } : {}),
+    ...(step.constrainTo ? { constrainTo: step.constrainTo } : {}),
+    ...(step.minTierIndex === undefined ? {} : { minTierIndex: step.minTierIndex }),
+    ...(step.ancient ? { floor: ANCIENT_BONE_FLOOR } : {}),
+  };
+  const once = boneOffers(data, state, step.add, opts);
+  if (!step.echoes || once === 0) return { prob: once, reroll: NO_BONE.reroll };
+  const prob = boneOffers(data, state, step.add, { ...opts, reroll: true });
+  // The side is settled before the reveal, so an offer from the other side is not worth the omen: the fresh three are its too.
+  const onItsSide = boneOffers(data, state, step.add, { ...opts, constrainTo: mod.type });
+  return { prob, reroll: { spent: once / onItsSide - once, lands: prob - once } };
 }
 
 /** Probability of `step` given the state immediately before it. Dispatches to the per-step fns. */
@@ -178,41 +244,7 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       return chaosProbability(data, state, step.remove, step.add,
         step.omen ? { ...addOpts(step), omen: step.omen } : addOpts(step));
     case 'annul': return annulProbability(data, state, step.remove, step.omen ? { omen: step.omen } : {});
-    case 'desecrate': {
-      // An item holds at most one desecrated mod: while it does, no bone, with room or without (that is
-      // why the loop needs an Alloy to take it off first).
-      const carved = (m: PlacedMod) => m.desecrated === true || data.mods.get(m.modId)?.source === 'desecrated';
-      if ([...state.prefixes, ...state.suffixes].some(carved)) return 0;
-      if (step.remove !== undefined) {
-        // The replace (ruling 2026-12-21): only where the bone has no room to add — the omen's side full,
-        // or every side full without an omen. It removes uniformly among the non-fractured mods there,
-        // then the draw runs on what is left, which then has room only where the removal freed it.
-        if (state.rarity !== 'rare') return 0;
-        const full = step.constrainTo === 'prefix' ? prefixesFull(state)
-          : step.constrainTo === 'suffix' ? suffixesFull(state)
-            : prefixesFull(state) && suffixesFull(state);
-        if (!full) return 0;
-        const from = step.constrainTo === 'prefix' ? state.prefixes
-          : step.constrainTo === 'suffix' ? state.suffixes : [...state.prefixes, ...state.suffixes];
-        const removable = from.filter((m) => m.fractured !== true);
-        if (!removable.some((m) => m.modId === step.remove)) return 0;
-        const { remove, ...draw } = step;
-        return (1 / removable.length) * stepProbability(data, removeMod(state, remove), draw);
-      }
-      // A desecration acts on a RARE item and adds a mod to an OPEN slot of its side (family free). The
-      // plan layer enforces legality here — mirroring the perfect-essence case.
-      if (state.rarity !== 'rare') return 0;
-      const mod = resolveMod(data, step.add);
-      const sideFull = mod.type === 'prefix' ? prefixesFull(state) : suffixesFull(state);
-      if (sideFull || !familyAvailable(data, state, mod)) return 0;
-      // A bone offers three modifiers and you take one, so the chance this step delivers `step.add` is the
-      // chance it is offered at all.
-      return boneOffers(data, state, step.add, {
-        ...(step.boss ? { boss: step.boss } : {}),
-        ...(step.constrainTo ? { constrainTo: step.constrainTo } : {}),
-        ...(step.minTierIndex === undefined ? {} : { minTierIndex: step.minTierIndex }),
-      });
-    }
+    case 'desecrate': return boneOdds(data, state, step).prob;
     case 'essence': return essenceForcedProbability(data, state, step.add, step.essenceTier);
     case 'forgemark':
       if (step.adds.length !== step.marks.length) return 0;
@@ -338,14 +370,15 @@ export function evaluatePlanFrom(data: PatchData, start: ItemState, steps: reado
   const results: PlanStepResult[] = [];
   let total = 1;
   for (const step of steps) {
-    const prob = stepProbability(data, state, step);
+    const bone = step.currency === 'desecrate' && step.echoes ? boneOdds(data, state, step) : undefined;
+    const prob = bone?.prob ?? stepProbability(data, state, step);
     total *= prob;
     const target = step.currency === 'throwaway' ? step.throwaway.id
       : step.currency === 'annul' ? step.remove
       : step.currency === 'alchemy' ? step.adds.join('+')
       : step.currency === 'greater-exalt' || step.currency === 'forgemark' ? step.adds.map((t) => t.modId).join('+')
       : step.add;
-    results.push({ currency: step.currency, target, prob });
+    results.push({ currency: step.currency, target, prob, ...(bone ? { reroll: bone.reroll } : {}) });
     state = applyStep(data, state, step);
   }
   return { steps: results, total };

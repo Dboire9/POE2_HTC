@@ -64,7 +64,7 @@ const FrontierView: React.FC<{
         {odds && !oddsNoteAbove && <EstimatedOddsNote odds={odds} />}
         {priceBasis && (
           <PriceBasisNote
-            basis={priceBasis} exactOdds={!result.assumedOdds} assumedFrom={result.assumedFrom}
+            basis={priceBasis} exactOdds={!result.assumedOdds} assumedFrom={result.assumedFrom} catalysed={result.catalysed}
             oddsEstimated={oddsEstimated(odds)} estimatedBeside={Boolean(odds && !oddsNoteAbove)}
           />
         )}

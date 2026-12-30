@@ -31,6 +31,19 @@ describe('route steps for a bone that replaces and the Alloy it takes off', () =
     expect(route([{ currency: 'desecrate', add: 'X' }])).toEqual([{ label: 'Desecration', target: 'X' }]);
   });
 
+  it('names an Ancient bone and the reroll of an Omen of Abyssal Echoes, which it says when to use', () => {
+    expect(route([{ currency: 'desecrate', add: 'X', ancient: true, constrainTo: 'prefix', echoes: true }])).toEqual([{
+      label: 'Desecration (Ancient) + Omen of Sinistral Necromancy + Omen of Abyssal Echoes', target: 'aims for X · reroll the three if it isn’t there',
+    }]);
+    expect(route([{ currency: 'desecrate', add: 'X', remove: 'Y', echoes: true }])[0]!.target).toBe('aims for X · replaces Y · reroll the three if it isn’t there');
+  });
+
+  it('names the catalysts of an Exalt, its omen and its side', () => {
+    expect(route([{ currency: 'exalt', add: 'X', tier: 'greater', catalyst: 'life', constrainTo: 'suffix' }])[0]!.label)
+      .toBe('Exalted (Greater) + 20% quality from Flesh Catalysts + Omen of Catalysing Exaltation + Dextral');
+    expect(route([{ currency: 'exalt', add: 'X', catalyst: 'life' }])[0]!.label).toBe('Exalted + 20% quality from Flesh Catalysts + Omen of Catalysing Exaltation');
+  });
+
   it('names an Alloy whose mod the next step removes by its item, and says what it takes off', () => {
     const alloy: PlanStep = { currency: 'perfect-essence', add: 'AL', remove: 'Y' };
     const bone: PlanStep = { currency: 'desecrate', add: 'X', constrainTo: 'prefix', remove: 'AL' };

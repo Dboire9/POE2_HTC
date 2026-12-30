@@ -35,7 +35,7 @@
 // step costs are small next to the spread in E. That is a mechanism, not luck, and it is why
 // `MAX_FRONTIER` has never been observed to bind.
 
-import type { ItemState, PatchData } from '../../engine/src/types.ts';
+import type { ItemState, PatchData, PlacedMod } from '../../engine/src/types.ts';
 import type { PlanStep } from '../../engine/src/plan.ts';
 import { planStates } from '../../engine/src/plan.ts'; // not the index — it re-exports node:fs users
 import type { CurrencyPolicy, Prices } from './cost.ts';
@@ -130,6 +130,29 @@ export function thin<N>(nodes: N[], keep: number): N[] {
   return [...new Set(out)];
 }
 
+/** The ways to buy one step on one item: those no other beats, and how many there were in all. */
+export interface Offer {
+  readonly best: readonly StepLever[];
+  readonly count: number;
+}
+
+/**
+ * `step`'s ways on `state`, worked out once per item: thousands of orders reach the same one. An item is what is on each side
+ * (a throwaway's id does not say which), in any order; its base and level never change within a search.
+ */
+function offerOn(
+  data: PatchData, prices: Prices, state: ItemState, step: PlanStep, policy: CurrencyPolicy | undefined, known: Map<string, Offer> | undefined,
+): Offer {
+  const on = (m: PlacedMod): string => `${m.modId}~${m.tierName}~${m.fractured ? 1 : 0}${m.desecrated ? 1 : 0}${m.throwaway ? 1 : 0}`;
+  const key = known && `${state.rarity}|${state.prefixes.map(on).sort().join()}/${state.suffixes.map(on).sort().join()}|${JSON.stringify(step)}`;
+  const had = key === undefined ? undefined : known!.get(key);
+  if (had) return had;
+  const ways = leverOptions(data, prices, state, step, policy);
+  const offer = { best: usable(ways), count: ways.length };
+  if (key !== undefined) known!.set(key, offer);
+  return offer;
+}
+
 /**
  * Every Pareto-optimal way to buy `skeleton`, in one backward pass.
  *
@@ -139,16 +162,22 @@ export function thin<N>(nodes: N[], keep: number): N[] {
  */
 export function bestLeverAssignments(
   data: PatchData, prices: Prices, start: ItemState, skeleton: readonly PlanStep[],
-  policy?: CurrencyPolicy, opts: { maxFrontier?: number } = {},
+  policy?: CurrencyPolicy,
+  /** `known`: options already worked out on this start, sheet and policy (`searchSkeletons`). */
+  opts: { maxFrontier?: number; known?: Map<string, Offer> } = {},
 ): LeverSearch {
   const states = planStates(data, start, skeleton);
-  const offered = skeleton.map((step, k) => leverOptions(data, prices, states[k]!, step, policy));
-  if (offered.some((o) => o.length === 0)) return { candidates: [], combinations: 0, capped: false };
+  const offers: Offer[] = [];
+  for (let k = 0; k < skeleton.length; k++) {
+    const offer = offerOn(data, prices, states[k]!, skeleton[k]!, policy, opts.known);
+    if (offer.count === 0) return { candidates: [], combinations: 0, capped: false };
+    offers.push(offer);
+  }
 
   // Counted BEFORE domination pruning: a dominated option is a plan this search ruled out, not one it
   // failed to consider, and the "plans checked" figure should say so.
-  const combinations = offered.reduce((n, o) => n * o.length, 1);
-  const options = offered.map(usable);
+  const combinations = offers.reduce((n, o) => n * o.count, 1);
+  const options = offers.map((o) => o.best);
   const limit = opts.maxFrontier ?? MAX_FRONTIER;
   let capped = false;
 
@@ -258,6 +287,7 @@ export function searchSkeletons(
   let truncated = false;
   let searched = 0;
   const candidates: LeverCandidate[] = [];
+  const known = new Map<string, Offer>();
 
   for (let i = 0; i < skeletons.length; i++) {
     // `>=` rather than `>`: it makes a zero budget mean "do nothing" deterministically, which is what
@@ -267,7 +297,7 @@ export function searchSkeletons(
       truncated = true;
       break;
     }
-    const dp = bestLeverAssignments(data, prices, start, skeletons[i]!, opts.policy);
+    const dp = bestLeverAssignments(data, prices, start, skeletons[i]!, opts.policy, { known });
     searched += dp.combinations;
     if (dp.capped) truncated = true; // a capped frontier is a SUBSET, and the caller must say so
     for (const c of dp.candidates) candidates.push(c);

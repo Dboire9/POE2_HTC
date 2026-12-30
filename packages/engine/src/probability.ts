@@ -1,6 +1,7 @@
 import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, Mod, PatchData, PlacedMod } from './types.ts';
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR, FORGEMARK_MAX_LEVEL, TABLET_CATEGORY } from './types.ts';
 import { CRAFTED_SOURCES, excluded, familiesOf, familyAvailable, itemFamilies, modTierWeight, poolTotalWeight, resolveMod } from './pool.ts';
+import { CATALYST_TIMES, taggedOf, takesCatalysts, type CatalystTag } from './catalyst.ts';
 import { limitsOf, prefixCount, prefixesFull, slotLimitsOf, suffixCount, suffixesFull, whiteItem } from './item.ts';
 
 export interface AddAffixOptions {
@@ -21,6 +22,8 @@ export interface AddAffixOptions {
    * rune may have raised on one side, so a Rare's cap is never written down here.
    */
   slotLimit?: number;
+  /** A catalyst's tag (catalyst.ts): the modifiers carrying it weigh `CATALYST_TIMES` as much. */
+  catalyst?: CatalystTag;
 }
 
 /**
@@ -55,14 +58,18 @@ function addAffixProbabilityFromPools(
   // A one-sided omen can't produce a mod of the other side.
   if (constrainTo !== undefined && mod.type !== constrainTo) return 0;
 
-  const weight = modTierWeight(mod, floor, cap, opts.minTierIndex ?? 0);
+  const { catalyst } = opts;
+  const weight = modTierWeight(mod, floor, cap, opts.minTierIndex ?? 0)
+    * (catalyst !== undefined && mod.tags.includes(catalyst) ? CATALYST_TIMES : 1);
   if (weight === 0) return 0;
 
   const usePrefixes = constrainTo !== 'suffix';
   const useSuffixes = constrainTo !== 'prefix';
   const exclude = opts.occupiedFamilies;
-  const totalPrefix = usePrefixes ? poolTotalWeight(data, prefixPool, floor, cap, exclude) : 0;
-  const totalSuffix = useSuffixes ? poolTotalWeight(data, suffixPool, floor, cap, exclude) : 0;
+  const totalOf = (pool: readonly string[]): number => poolTotalWeight(data, pool, floor, cap, exclude)
+    + (catalyst === undefined ? 0 : (CATALYST_TIMES - 1) * poolTotalWeight(data, taggedOf(data, pool, catalyst), floor, cap, exclude));
+  const totalPrefix = usePrefixes ? totalOf(prefixPool) : 0;
+  const totalSuffix = useSuffixes ? totalOf(suffixPool) : 0;
 
   // Per SIDE, since a rune can raise one of them (Serle's Triumph allows a fourth suffix). A given
   // `slotLimit` still overrides both, which is how the Magic rung is enforced.
@@ -118,6 +125,8 @@ export interface CurrencyOptions {
   minTierIndex?: number;
   /** Omen: 'prefix' (Sinistral) or 'suffix' (Dextral). */
   constrainTo?: AffixType;
+  /** An Exalt under an Omen of Catalysing Exaltation, with 20% quality from this tag's catalysts (catalyst.ts). */
+  catalyst?: CatalystTag;
 }
 
 /**
@@ -148,6 +157,11 @@ export function addNormalAffixProbability(
   };
   if (opts.minTierIndex !== undefined) addOpts.minTierIndex = opts.minTierIndex;
   if (opts.constrainTo !== undefined) addOpts.constrainTo = opts.constrainTo;
+  if (opts.catalyst !== undefined) {
+    // The omen's text says Exalted Orb, and a catalyst goes on a Ring or an Amulet.
+    if (currency !== 'exalt' || !takesCatalysts(item.base.category)) return 0;
+    addOpts.catalyst = opts.catalyst;
+  }
   return addAffixProbability(data, item, desiredModId, addOpts);
 }
 

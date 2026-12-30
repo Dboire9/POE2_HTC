@@ -241,3 +241,30 @@ describe('FrontierView — more lists than a first look needs', () => {
     expect(screen.getByText('One miss on any step and the run is over.')).toBeInTheDocument();
   });
 });
+
+/** A list may spend something more than once, or only sometimes: the row's price and the note count it that way. */
+describe('FrontierView — a step with catalysts or an Omen of Abyssal Echoes', () => {
+  const step = (label: string, spends: NonNullable<EngineResult['frontier'][number]['steps'][number]['spends']>) =>
+    ({ n: 1, currency: 'exalt' as const, label, target: '+# to Intelligence', prob: 0.5, spends });
+  const result: EngineResult = {
+    plansEvaluated: 1, assumedOdds: true, assumedFrom: 'catalyst', catalysed: true,
+    frontier: [{ probability: 0.5, expected: 60, perAttempt: 30, expectedAttempts: 2, steps: [
+      step('Exalted + 20% quality from Flesh Catalysts + Omen of Catalysing Exaltation + Dextral', [
+        { key: 'exalt', kind: 'orb', price: 1 }, { key: 'OmenofCatalysingExaltation', kind: 'omen', price: 4 }, { key: 'catalyst_life', kind: 'orb', price: 0.5, count: 14 },
+      ]),
+    ] }],
+  };
+
+  it('prices what it spends on average', () => {
+    render(<FrontierView result={result} />);
+    expect(screen.getByText(/^12 ex · /)).toBeInTheDocument(); // 1 + 4 + 14 × 0.5
+    expect(screen.getByText('with 20% quality from Flesh Catalysts, Omen of Catalysing Exaltation and Omen of Dextral Exaltation active')).toBeInTheDocument();
+  });
+
+  it('says a catalyst’s boost is an estimate', () => {
+    const basis: EnginePriceBasis = { estimated: false };
+    render(<FrontierView result={result} priceBasis={basis} />);
+    expect(screen.getByText('odds assumed')).toBeInTheDocument();
+    expect(tip('About the odds')).toMatch(/How much a catalyst helps is published nowhere/);
+  });
+});

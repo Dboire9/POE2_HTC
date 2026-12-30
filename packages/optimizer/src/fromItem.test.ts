@@ -537,8 +537,9 @@ describe('optimizeFromItem — orb strength on real 0.5.0 data', () => {
    */
   it('puts the stronger orbs at the surer, dearer end of the frontier', () => {
     // Orb strength alone: an omen bought for the last step raises the odds and is seldom reached, so it need not cost more a run.
+    // And no bone in an Exalt's place, whose price has nothing to do with the orbs'.
     const { OmenofSinistralAnnulment: _sinistral, OmenofDextralAnnulment: _dextral, ...omens } = rp.omens;
-    const r = optimizeFromItem(real, { ...rp, omens }, start, [hi(P[1]!), hi(S[0]!)]);
+    const r = optimizeFromItem(real, { ...rp, omens, bones: {} }, start, [hi(P[1]!), hi(S[0]!)]);
     expect(r.frontier.length).toBeGreaterThan(1);
     for (let k = 1; k < r.frontier.length; k++) {
       expect(r.frontier[k]!.probability).toBeGreaterThan(r.frontier[k - 1]!.probability);

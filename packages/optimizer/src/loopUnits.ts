@@ -1,7 +1,7 @@
 // The essence-cycle loop as STEP ROUTES (fromItem.ts): the units that bone for the last mod of a side.
 //
 // A "loop side" has exactly ONE loose slot — its cap less its fractured mods — and one missing target T.
-// There a bone can aim for T on an empty slot, replace the junk J sitting in it (the full-side rule), or,
+// There a bone can replace the junk J sitting in the slot (the full-side rule), or,
 // when J is desecrated (no bone while it is), follow an Alloy that must take J off and be replaced in turn.
 //
 // Only a loop side, because the true cost (markovActions.ts `replacing`, `removerOutcomes`) plays the
@@ -74,15 +74,9 @@ export function loopChoices(input: LoopInput): LoopChoice[] {
 
     const loose: readonly PlacedMod[] = (side === 'prefix' ? start.prefixes : start.suffixes)
       .filter((m) => m.fractured !== true);
-    if (loose.length === 0) {
-      // A desecrated target's own Desecration is already enumerated (with the boss's side omen as a
-      // lever), so only the side-constrained spellings it lacks are added.
-      if (mod.source === 'normal') offer([bone]);
-      if (!boss) offer([{ ...bone, constrainTo: side }]);
-      continue;
-    }
-    const held = loose[0]!;
-    if (loose.length !== 1 || !junk.includes(held.modId)) continue;
+    // An empty slot needs no unit: every route may put a bone there (boneAdds.ts, or the desecrated target's own).
+    const held = loose[0];
+    if (loose.length !== 1 || held === undefined || !junk.includes(held.modId)) continue;
     const carved = held.desecrated === true || resolveMod(data, held.modId).source === 'desecrated';
     if (!carved) {
       offer([{ ...bone, constrainTo: side, remove: held.modId }], held.modId);

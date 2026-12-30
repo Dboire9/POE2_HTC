@@ -59,10 +59,13 @@ export function orbName(label: string): OrbName {
   return { name, omens, ...note };
 }
 
+/** "A", "A and B", "A, B and C". */
+export const allOf = (names: readonly string[]): string => (names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+
 /** The orb and its omens on one line: "Perfect Exalted Orb with Omen of Dextral Exaltation". */
 export function orbText(label: string): string {
   const { name, omens, note } = orbName(label);
-  const withOmens = omens.length === 0 ? name : `${name} with ${omens.length === 1 ? omens[0] : `${omens.slice(0, -1).join(', ')} and ${omens[omens.length - 1]}`}`;
+  const withOmens = omens.length === 0 ? name : `${name} with ${allOf(omens)}`;
   return note ? `${withOmens} · ${note}` : withOmens;
 }
 
@@ -91,6 +94,7 @@ const STEP_ORB: Record<string, string> = {
   Chaos: 'Chaos Orb',
   Annulment: 'Orb of Annulment',
   Essence: 'Essence',
+  Desecration: 'Preserved bone',
 };
 
 /** The bare "+ Sinistral" / "+ Dextral" of a step label names the omen of the move's own family. */
@@ -103,6 +107,7 @@ export function stepOrbName(label: string): OrbName {
   const omens = extra.map((o) => (o === 'Sinistral' || o === 'Dextral'
     // Whatever else takes a side is a Perfect Essence or an Alloy: its omen is Crystallisation.
     ? `Omen of ${o} ${STEP_SIDE_OMEN[verb] ?? 'Crystallisation'}` : o));
+  if (head === 'Desecration (Ancient)') return { name: 'Ancient bone', omens };
   let name = STEP_ORB[verb] ?? verb;
   for (const [, grade = ''] of (m?.[2] ?? '').matchAll(/\(([^()]*)\)/g)) name = `${grade.charAt(0).toUpperCase()}${grade.slice(1)} ${name}`;
   return { name, omens };

@@ -107,15 +107,29 @@ export interface BoneOptions {
   readonly reroll?: boolean;
 }
 
+/** What an item's open sides offer, built once per item: a list tries every omen and both bones on the same one. */
+const built = new WeakMap<PatchData, WeakMap<ItemState, Map<string, BonePools>>>();
+function poolsOn(data: PatchData, item: ItemState, floor: number, boss: DesecrationBossOmen | undefined): BonePools {
+  let items = built.get(data);
+  if (items === undefined) built.set(data, items = new WeakMap());
+  let byBone = items.get(item);
+  if (byBone === undefined) items.set(item, byBone = new Map<string, BonePools>());
+  const key = `${floor}${boss ?? ''}`;
+  let pools = byBone.get(key);
+  if (pools === undefined) {
+    byBone.set(key, pools = bonePools(data, item.base.pools, item.level, floor, itemFamilies(data, item),
+      { prefix: !prefixesFull(item), suffix: !suffixesFull(item) }, boss));
+  }
+  return pools;
+}
+
 /** P(a bone offers this modifier). The caller checks that the item takes a bone at all. */
 export function boneOffers(data: PatchData, item: ItemState, modId: string, opts: BoneOptions = {}): number {
   const mod = data.mods.get(modId);
   if (!mod) return 0;
   const floor = opts.floor ?? 0;
-  const pools = bonePools(data, item.base.pools, item.level, floor, itemFamilies(data, item), {
-    prefix: opts.constrainTo !== 'suffix' && !prefixesFull(item),
-    suffix: opts.constrainTo !== 'prefix' && !suffixesFull(item),
-  }, opts.boss);
+  if (opts.constrainTo !== undefined && opts.constrainTo !== mod.type) return 0;
+  const pools = poolsOn(data, item, floor, opts.boss);
   const pool = pools[mod.type];
   if (!pool) return 0;
   const counts = carvedCounts(pool.carved.length, opts.boss !== undefined);
@@ -131,5 +145,5 @@ export function boneOffers(data: PatchData, item: ItemState, modId: string, opts
     p *= modTierWeight(mod, floor, item.level, opts.minTierIndex ?? 0) / weights[at]!;
   }
   const seen = opts.reroll ? 1 - (1 - p) ** 2 : p; // the fresh three are of the same side
-  return seen / (pools.prefix && pools.suffix ? 2 : 1);
+  return seen / (opts.constrainTo === undefined && pools.prefix && pools.suffix ? 2 : 1);
 }

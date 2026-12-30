@@ -2,10 +2,10 @@ import React from 'react';
 import type { EngineStep } from '../../lib/engine';
 import { formatIn, type Rates } from '../../lib/currency';
 import { unitFor, usePriceUnit } from '../../lib/priceUnit';
-import { chanceWords, stepOrbName } from '../../lib/orbNames';
+import { allOf, chanceWords, stepOrbName } from '../../lib/orbNames';
 import { stepAim } from '../../lib/stepWords';
 
-const costOf = (s: EngineStep): number => (s.spends ?? []).reduce((sum, p) => sum + p.price, 0);
+const costOf = (s: EngineStep): number => (s.spends ?? []).reduce((sum, p) => sum + p.price * (p.count ?? 1), 0);
 
 /**
  * The steps of one fixed list, numbered like the plan's own (`RouteSteps`): the orb by the game's name, the
@@ -28,7 +28,7 @@ const ListSteps: React.FC<{ steps: readonly EngineStep[]; rates?: Rates | undefi
                 {costOf(s) > 0 && `${formatIn(unit, costOf(s))} · `}{chanceWords(Math.min(s.prob, 1))}
               </span>
             </p>
-            {omens.length > 0 && <p className="text-sm">{`with ${omens.join(' and ')} active`}</p>}
+            {omens.length > 0 && <p className="text-sm">{`with ${allOf(omens)} active`}</p>}
             <p className="text-sm break-words">{stepAim(s.target)}</p>
           </div>
         </li>

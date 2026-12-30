@@ -606,7 +606,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **How much likelier is a judgement** (`CATALYST_TIMES` = 4 at 20%). No official number exists. A player's video counted ×4 over a few hundred rings; Craft of
   Exile's calculator is reported to use 1 + 0.2 × quality, ×5. The lower one is used, so a plan never looks cheaper than either says. A real count would replace it: one number.
 - **About 13.6 catalysts to 20%** (`CATALYSTS_TO_FULL`): 1% or 2% each (the maintainer, 2026-12-24), taken as even odds.
-- **In the true cost only** (`markovCatalyst.ts`, 2026-12-25), as ONE move: the catalysts, the omen and the Exalt. The omen spends all the quality, so an item with
+- **In the true cost** (`markovCatalyst.ts`, 2026-12-25) **and the step lists** (levers.ts, 2026-12-30), as ONE move: the catalysts, the omen and the Exalt. The omen spends all the quality, so an item with
   some on is never a state worth having. Offered for each kind a still-missing wanted modifier has, at each Exalt strength. The weights of that kind are multiplied in the
   pool, in the wanted modifiers and in what blocks them. The junk already on the item takes its family out at the weight the catalysed orb gives it; what
   that junk IS stays the plain average, since nothing records that a catalyst put it there. Until 2026-12-30 the plain average was scaled up instead: a nightly
@@ -1945,7 +1945,13 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   Each was known to the odds and the prices, and no test could see it, as each test asked about an omen somebody had thought of. The new one plays random crafts at three omen prices and asks: is what is paid named; does every omen of
   `OMEN_GROUP` turn up; does any other omen or strength, read off the step's TYPE, beat the likeliest or the cheapest list. What stays out is listed there with its reason.
   - Greater Exaltation beside a side omen is not offered anywhere: how the two act together is untraced.
-  - Ancient bones, catalysts and Abyssal Echoes are in the average cost and not in the lists: a `PlanStep` has no field for them.
+- **Ancient bones, catalysts and Abyssal Echoes in the lists** (2026-12-30): three more levers, `ancient` and `echoes` on a bone and `catalyst` on an Exalt. The random crafts then never bought an Ancient bone, and
+  that showed the larger gap: a list aimed a bone only at a desecrated modifier, which an Ancient one changes nothing for, while the true cost had always played one for any modifier. A bone shows three and an Exalt gives one.
+  - `boneAdds.ts` puts a bone in an Exalt's place, once a route: it leaves the modifier desecrated, so it is no lever. A held item's search (`routeStates.ts`) carries "the bone is still to play" as it carries the fused Exalts.
+  - **An Echoes omen is spent only when the three are thrown back**, so a step has a price up front (`stepCost`) and one on average (`averageStepCost`, with `BoneReroll.spent` from `boneOdds`). The chance of finishing within a
+    budget needs both ends of each bone, omen spent or not (`attemptBranches`), not the average.
+  - Each step's options are worked out once per item, not once per order (`offerOn`, leverDp.ts): without it the lists from white took eight times as long. Its key once left out the side a throwaway is on, and a list lost half its chance.
+  - Not offered: catalysts on a throwaway (a side omen makes it certain), and catalysts in *Odds of one orb* and *Check my method*.
 - **Erasure in the average cost** (`side` on a Chaos Orb, markovActions.ts): not built where one side holds nothing to lose, as it is then the plain orb. Beside Whittling it takes the lowest of its side (a ruling, `ChaosOmen`), built in the
   second pass only where the other side could hold the lowest. The best case (`bestCase`) needs no sided choice: it already names what goes, for less.
 

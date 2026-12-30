@@ -22,7 +22,8 @@ function does(ids: readonly string[]): string {
  * by another way to play the step. An omen that changes nothing here, and one the sheet does not price, is no row.
  */
 export function omenRows(data: PatchData, state: ItemState, sheet: Prices, step: PlanStep, name: string, detail: string): ActionRow[] {
-  const ways = leverOptions(data, sheet, state, step);
+  // The Ancient and Echoes rows are `desecrationRows`' own. Catalysts have none: their boost is an estimate, and this tool's odds are exact.
+  const ways = leverOptions(data, sheet, state, step).filter(({ step: s }) => (s.currency === 'desecrate' ? !s.ancient && !s.echoes : s.currency !== 'exalt' || !s.catalyst));
   const tier = (w: StepLever): string => ('tier' in w.step ? w.step.tier : undefined) ?? 'base';
   const bare = new Map(ways.filter((w) => stepOmenIds(w.step).length === stepOmenIds(step).length).map((w) => [tier(w), w.prob]));
   return usable(ways).flatMap((w): ActionRow[] => {

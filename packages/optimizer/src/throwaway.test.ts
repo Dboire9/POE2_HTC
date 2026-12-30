@@ -6,7 +6,7 @@ import {
   addNormalAffixProbability, loadPatch, planStates, resolveMod, stepProbability, whiteItem, withAffix, withRunes,
 } from '../../engine/src/index.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
-import { allowsStep, currencyKey, stepCost } from './cost.ts';
+import { allowsStep, currencyKey, stepCost, type Prices } from './cost.ts';
 import { leverOptions } from './levers.ts';
 import { GREATER_EXALTATION_OMEN, withGreaterExaltations } from './doubleExalt.ts';
 import { optimizePareto } from './optimize.ts';
@@ -55,9 +55,13 @@ describe('crafts without a Perfect Essence are untouched', () => {
     'sceptres, white, four targets': 5293,
   };
   // The recording predates the Annulment's side omens (offered since 2026-12-30, levers.ts), so it is replayed on a sheet
-  // that sells none: what it pins is the search around them, and `leverOmens.test.ts` pins the omens.
+  // that sells none: what it pins is the search around them, and `src/test/stepOmens.test.ts` pins the omens. Bones likewise,
+  // but where a desecrated modifier is asked for: since 2026-12-30 a list aims one at any modifier (boneAdds.ts).
   const { OmenofSinistralAnnulment: _sinistral, OmenofDextralAnnulment: _dextral, ...omens } = prices.omens;
-  it.each(identityCrafts(data, { ...prices, omens }).map((c) => [c.name, c] as const))('%s', (_name, craft) => {
+  const { desecrate: _bone, ...currency } = prices.currency;
+  const crafts = (sheet: Prices) => identityCrafts(data, { ...sheet, omens });
+  const boneless = new Map(crafts({ ...prices, bones: {}, currency }).map((c) => [c.name, c]));
+  it.each(crafts(prices).map((c) => [c.name, c.name.endsWith('desecration') ? c : boneless.get(c.name)!] as const))('%s', (_name, craft) => {
     // Through JSON, as it was recorded: `undefined` fields and number formatting then compare alike.
     const recorded = before.identity[craft.name] as { plansEvaluated: number };
     const expected = craft.name in searchedSince ? { ...recorded, plansEvaluated: searchedSince[craft.name] } : recorded;

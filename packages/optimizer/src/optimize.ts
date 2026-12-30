@@ -21,6 +21,7 @@ import type { Spare } from './slots.ts';
 import { expandSlots, itemLegalCombinations } from './slots.ts';
 import type { LeverCandidate } from './leverDp.ts';
 import { searchSkeletons } from './leverDp.ts';
+import { withBones } from './boneAdds.ts';
 import { withGreaterExaltations } from './doubleExalt.ts';
 
 // The from-item planner (optimizeFromItem) lives in ./fromItem.ts and imports withOmenVariants +
@@ -595,8 +596,8 @@ function paretoForOneCraft(
   const white = whiteItem(base, level);
   // (3) …and for each of those, the variant that buys an adjacent pair of Exalts as ONE orb under an
   // Omen of Greater Exaltation. Applied to the whole list rather than inside the builders because the
-  // alchemy opener's exalt tail deserves it just as much as the add chain does.
-  const found = searchSkeletons(data, prices, white, withGreaterExaltations(prices, skeletons), {
+  // alchemy opener's exalt tail deserves it just as much as the add chain does. A bone in an Exalt's place likewise.
+  const found = searchSkeletons(data, prices, white, withGreaterExaltations(prices, withBones(prices, skeletons, opts.policy)), {
     ...(opts.policy ? { policy: opts.policy } : {}),
     ...(opts.maxMillis === undefined ? {} : { maxMillis: opts.maxMillis }),
     ...(opts.onProgress ? { onProgress: opts.onProgress } : {}),

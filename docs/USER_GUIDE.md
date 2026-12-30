@@ -483,6 +483,9 @@ over. The lists shown are the ones nothing else beats on both cost and chance, t
 them, then **Show all N lists**. They read higher than the
 average cost because a step must hit a named modifier, where the best plan takes whatever lands.
 
+A list may use a bone instead of an Exalted Orb, for any modifier: a bone shows three and you keep one. With an **Omen of Abyssal Echoes**, throw the three back
+if yours isn't there. The omen is spent only then, so the step's price counts it as often as that happens.
+
 When there is no average cost to show, the panel says why, offers **Compute again** at the next Search effort
 if time ran out, and puts these lists under it by themselves.
 
@@ -1086,11 +1089,10 @@ With an **Omen of Catalysing Exaltation** active, the next Exalted Orb spends th
 figures players report (4 and 5). Each catalyst adds 1% or 2%, so it counts about 14 of them to reach 20%.
 
 **Average cost** plays this where it is cheaper: mostly for the last modifiers of an expensive Ring or Amulet, when a kind of modifier you want is
-rare. The plan then says *odds assumed* or *odds estimated*. It can use an Omen of Sinistral or Dextral Exaltation on the same orb, to pick the side as
+rare. The [fixed step lists](#fixed-step-lists) play it too. The answer then says *odds assumed* or *odds estimated*. It can use an Omen of Sinistral or Dextral Exaltation on the same orb, to pick the side as
 well. The Exalted Orb can still add something else, and all the quality is gone either way.
 
-Some modifiers have no catalyst, such as Spirit and Rarity of Items found. The [fixed step lists](#fixed-step-lists), **Check my method** and
-**Odds of one orb** leave catalysts out for now. To plan without them, tick *Catalysts* under *Currency I don't have*.
+Some modifiers have no catalyst, such as Spirit and Rarity of Items found. **Check my method** and **Odds of one orb** leave catalysts out for now. To plan without them, tick *Catalysts* under *Currency I don't have*.
 
 ### Forgemarks
 

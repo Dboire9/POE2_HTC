@@ -5,6 +5,7 @@ import { SHIPPED_PATCH_DIR, loadPatch } from '../../engine/src/loadPatch.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
 import { desecrationOmenForMod, forgemarkMaterialFor } from '../../engine/src/probability.ts';
 import { combinations, permutations } from './combinatorics.ts';
+import { withBones } from './boneAdds.ts';
 import { withGreaterExaltations } from './doubleExalt.ts';
 import { pricesForBase } from './cost.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
@@ -134,7 +135,7 @@ const about: Record<string, PlanStep['currency']> = {
 describe('the routes from a held item', () => {
   it.each(Object.entries(crafts))('%s: the same as every order written out', (name, task) => {
     const prices = pricesForBase(sheet, task.start.base);
-    const orders = withGreaterExaltations(prices, everyOrder(task));
+    const orders = withGreaterExaltations(prices, withBones(prices, everyOrder(task)));
     const written = searchSkeletons(data, prices, task.start, orders);
     const shows = orders.filter((steps) => steps.some((step) => step.currency === about[name]));
     expect(searchSkeletons(data, prices, task.start, shows).searched).toBeGreaterThan(0);

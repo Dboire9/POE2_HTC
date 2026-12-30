@@ -1066,6 +1066,11 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   modifiers needs (a fourth suffix, a second crafted one). No real copied item with a pool rune's own line was at hand, so
   `namedRunes` matches the game data's wording; if the game prints it differently only that hint is lost.
 
+- **What players reported as read wrong, 2026-12-30** (nine items through *Report this item*). A line "You cannot use this item. Its stats will be ignored" stands above the name, which then has a
+  section of its own. A base the shipped patch dropped is still held: `data/former-base-names.json` maps each to its row, and `formerBaseNames.test.ts` fails when a new patch drops more. Three were in
+  another language: the text is in the game's own, and every modifier here is matched on its English words. Two came from a website's tooltip, with no `Rarity:` line, and are still refused: which
+  lines are the rune's cannot be told. "of Blood" on a fractured suffix is a Bloodvial's (TODO 54), and reads as not recognised.
+
 ## The MDP solver (true expected cost)
 
 `packages/optimizer/src/markov*.ts`. The model first, then what makes it fast, then how its answers are read.

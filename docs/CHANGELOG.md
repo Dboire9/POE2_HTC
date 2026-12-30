@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Items you paste, from your reports.** An item your character can't use is read now. So are bases 1.0 renamed or stopped dropping, like the Rattling Sceptre or the Mail Coat. An item copied in
+  another language says to switch the game to English first, and Jewels and Talismans say they can't be planned here yet, where both used to talk about a newer patch.
+
 ## [1.8.0] - 2026-12-30
 
 Cheaper plans for high tiers with the Mark of the Abyssal Lord, better odds for boss omens and catalysts, how much to have ready for the risk you accept, and whether to keep an item or start over.

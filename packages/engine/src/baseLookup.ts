@@ -26,7 +26,9 @@ export interface BaseMatch {
 const key = (name: string): string => name.toLowerCase().replace(/\s+/g, ' ').trim();
 
 /** Build the index once per patch — a caller resolving a whole character does 10+ lookups. */
-export function baseNameIndex(data: PatchData): ReadonlyMap<string, readonly string[]> {
+export function baseNameIndex(
+  data: PatchData, former: Readonly<Record<string, readonly string[]>> = {},
+): ReadonlyMap<string, readonly string[]> {
   const idx = new Map<string, string[]>();
   for (const base of data.bases.values()) {
     for (const name of base.bases ?? []) {
@@ -35,6 +37,10 @@ export function baseNameIndex(data: PatchData): ReadonlyMap<string, readonly str
       if (list) list.push(base.id);
       else idx.set(k, [base.id]);
     }
+  }
+  // A name the patch dropped, for items still held: never over a name it has.
+  for (const [id, names] of Object.entries(former)) {
+    if (data.bases.has(id)) for (const name of names) if (!idx.has(key(name))) idx.set(key(name), [id]);
   }
   return idx;
 }

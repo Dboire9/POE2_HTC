@@ -14,6 +14,7 @@ import { tierDisplay } from '../../packages/engine/src/tierFit.ts';
 import { limitsWithRunes, runesFor } from '../../packages/engine/src/runes.ts';
 import type { ItemBase, ItemLimits } from '../../packages/engine/src/types.ts';
 import type { ItemModInput } from './engineTypes.ts';
+import former from '../../data/former-base-names.json';
 
 /**
  * A pasted item, read into the shape the Item tab holds.
@@ -96,6 +97,8 @@ export interface PasteReading {
   readonly limits: ItemLimits;
   /** Why this paste cannot be used as it stands. Empty means it can. */
   readonly problems: readonly string[];
+  /** The base is one the app should know and does not: worth a report, where the other problems say what they are. */
+  readonly unknownBase: boolean;
 }
 
 /** The other flags that end a craft. A Mirrored or Sanctified item takes no more currency (poe2wiki, read 2026-12-22). */
@@ -105,6 +108,18 @@ const LOCKED: readonly (readonly [flag: string, why: string])[] = [
   ['Unmodifiable', 'This item is Unmodifiable.'],
   ['Unidentified', 'This item is Unidentified, so its modifiers are not in the text. Identify it, then paste it again.'],
 ];
+
+/** The item classes with modifiers of their own that the app has no base for, as the game prints them. */
+const NOT_HERE = new Set(['Jewels', 'Talismans', 'Charms', 'Life Flasks', 'Mana Flasks']);
+
+/**
+ * An item copied from a game in another language: the same blocks, under a heading that is not `Item Class:`. The app's modifiers
+ * are the English texts, so nothing on it can be read.
+ */
+export const isOtherLanguage = (text: string): boolean => {
+  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l !== '');
+  return lines.includes('--------') && /^[^:：]+[:：]/.test(lines[0]!) && !/^(Item Class|Rarity):/.test(lines[0]!);
+};
 
 const keyOf = (lines: readonly string[]): string => lines.join('\n');
 
@@ -194,8 +209,9 @@ export function readPastedItem(
   if (!parsed) return null;
 
   const problems: string[] = [];
+  let unknownBase = false;
   const baseName = parsed.nameLines.at(-1) ?? '';
-  const match = findBaseInName(baseNameIndex(data), baseName);
+  const match = findBaseInName(baseNameIndex(data, former.names), baseName);
   const found = match.id === undefined ? undefined : data.bases.get(match.id);
   // A tablet is craftable, just not here: the Item tab's picker lists gear only (`listBases`), so
   // loading one would leave its base selector blank. Say where it goes instead.
@@ -206,7 +222,9 @@ export function readPastedItem(
   if (parsed.rarity === 'unique') problems.push('Unique items cannot be crafted — no currency this app models can change a unique’s modifiers.');
   else if (parsed.rarity === 'normal') problems.push('This is a white item with no modifiers. Use “Plan from scratch” instead.');
   if (tablet) problems.push(`${baseName} is a Precursor Tablet — craft it on the Tablets tab.`);
+  else if (!base && NOT_HERE.has(parsed.itemClass ?? '')) problems.push(`${parsed.itemClass} can’t be planned here yet.`);
   else if (!base) {
+    unknownBase = true;
     problems.push(match.ids.length > 1
       ? `“${baseName}” matches more than one base, so build this item by hand.`
       : `“${baseName}” is not a base in the ${data.patch} data. It may be from a newer patch.`);
@@ -267,6 +285,7 @@ export function readPastedItem(
     runes,
     limits: limitsWithRunes(base?.category ?? '', runes, base?.limits),
     problems,
+    unknownBase,
   };
 }
 

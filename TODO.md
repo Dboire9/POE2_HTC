@@ -2110,5 +2110,20 @@ modifiers. What is known of how a Bloodmark behaves is in item 37.
 
 ## 55. Modifiers only a Breach ring can have — OPEN, found 2026-12-30
 
+Asked for by a player too (Mnemonic Ring, Mana Cost Efficiency), 2026-12-28.
+
 A video shows "otherworldly" ring modifiers, such as a Mana Cost Efficiency prefix up to 26%, that he says cannot be rolled: only found on the drop. The poe2db pages read do not list them, so a pasted ring
 that has one reads as not recognised. The same rings can go to 40% quality, which the catalysts of item 42 do not count either.
+
+## 56. Talismans — OPEN, reported 2026-12-28
+
+A weapon class the data has no base for (`base_items.json`, neither patch), so neither tab can plan one. To find out: what the RePoE dump calls the class and which tag its pool hangs on.
+
+## 57. Pastes in other languages — OPEN, 2026-12-30
+
+Three of nine reported items were in Portuguese, Russian and Japanese. The page asks for English. Reading them needs every modifier's text in that language.
+
+## 58. A Perfect Essence in place of a rolled modifier — OPEN, asked by a player 2026-12-27
+
+"use Essence of Hysteria to get the increased Damage with Bow Skills." On a Quiver that modifier can be rolled or come from the Perfect Essence. The planner swaps in a regular Essence by itself
+(`essenceTwins.ts`), never a Perfect one: the player has to pick the Essence's row. To check first: how many modifiers have both, and whether the plan gets cheaper.

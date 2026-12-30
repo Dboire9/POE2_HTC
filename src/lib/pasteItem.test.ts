@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/index.ts';
-import { readPastedItem, itemModsFrom, isSettled, NO_CHOICES, type PasteChoices } from './pasteItem';
+import { isOtherLanguage, readPastedItem, itemModsFrom, isSettled, NO_CHOICES, type PasteChoices } from './pasteItem';
 import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
 const data = loadPatch(SHIPPED_PATCH_DIR);
@@ -116,6 +116,38 @@ describe('what it will not let you craft', () => {
     const r = read(item('+219 to Armour', 'Item Class: Bows\nRarity: Rare\nX\nNot A Real Bow'))!;
     expect(r.baseId).toBeUndefined();
     expect(r.problems.join(' ')).toMatch(/not a base in the 1\.0\.0 data/);
+  });
+});
+
+// Items players reported as read wrong (2026-12-30).
+describe('what players reported', () => {
+  it('reads an item the character cannot use: the game says so above its name', () => {
+    const r = read([
+      'Item Class: Daggers', 'Rarity: Rare', 'You cannot use this item. Its stats will be ignored', '--------', 'Empyrean Scalpel', 'Storm Dagger',
+      '--------', 'Item Level: 81', '--------', '{ Suffix Modifier "of Celebration" (Tier: 1) — Attack, Speed }', '28(26-28)% increased Attack Speed',
+    ].join('\n'))!;
+    expect(r).toMatchObject({ baseId: 'Daggers', baseName: 'Storm Dagger', level: 81, problems: [], unresolved: [] });
+    expect(r.rows).toHaveLength(1);
+  });
+
+  it('reads a base whose name the patch dropped, also inside a Magic name', () => {
+    expect(read(item('+27 to Intelligence', 'Item Class: Sceptres\nRarity: Rare\nStorm Chant\nRattling Sceptre'))).toMatchObject({ baseId: 'Sceptres', problems: [] });
+    expect(read(item('+27 to Intelligence', 'Item Class: Sceptres\nRarity: Magic\nRattling Sceptre of the Sage'))).toMatchObject({ baseId: 'Sceptres', problems: [] });
+  });
+
+  it('says a class is not here, instead of guessing at a newer patch', () => {
+    const jewel = read(item('2% increased Movement Speed', 'Item Class: Jewels\nRarity: Rare\nApocalypse Curio\nEmerald'))!;
+    expect(jewel.problems).toEqual(['Jewels can’t be planned here yet.']);
+    expect(jewel.unknownBase).toBe(false);
+    expect(read(item('+219 to Armour', 'Item Class: Bows\nRarity: Rare\nX\nNot A Real Bow'))!.unknownBase).toBe(true);
+  });
+
+  it('knows an item in another language from text that is no item', () => {
+    for (const head of ['Classe do Item: Varinhas\nRaridade: Raro', 'Класс предмета: Сапоги\nРедкость: Волшебный', 'アイテムクラス: 両手剣\nレアリティ: レア']) {
+      expect(isOtherLanguage(`${head}\nX\n--------\n80`)).toBe(true);
+    }
+    expect(isOtherLanguage('Item Class: Bows\nRarity: Rare\nX\n--------\nItem Level: 80')).toBe(false);
+    expect(isOtherLanguage('some notes: on two lines\nand more')).toBe(false);
   });
 });
 

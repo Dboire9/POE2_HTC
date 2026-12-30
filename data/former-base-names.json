@@ -1,0 +1,61 @@
+{
+ "_why": "Base names an earlier patch had and the shipped one does not, by the row they were in. The game renamed or stopped dropping them, but players still hold them, so a pasted one is read as its row. Names only: what they can roll is the row's. formerBaseNames.test.ts lists every name of data/patches/0.5.0 missing here.",
+ "names": {
+  "Body_Armours_dex": [
+   "Armoured Vest",
+   "Mail Coat",
+   "Runeforged Armoured Vest",
+   "Runeforged Mail Coat",
+   "Runemastered Armoured Vest"
+  ],
+  "Body_Armours_dex_int": [
+   "Devout Garb",
+   "Runeforged Devout Garb",
+   "Runeforged Torment Jacket",
+   "Torment Jacket"
+  ],
+  "Body_Armours_int": [
+   "Plated Raiment",
+   "Runeforged Plated Raiment",
+   "Runemastered Enlightened Robe",
+   "Runemastered Plated Raiment"
+  ],
+  "Body_Armours_str_dex": [
+   "Runeforged Slayer Armour",
+   "Slayer Armour"
+  ],
+  "Boots_dex": [
+   "Runeforged Steeltoe Boots",
+   "Runemastered Steeltoe Boots",
+   "Steeltoe Boots"
+  ],
+  "Foci": [
+   "Elegant Focus",
+   "Magus Focus"
+  ],
+  "Gloves_str": [
+   "Grand Mitts",
+   "Runeforged Grand Mitts"
+  ],
+  "Helmets_dex": [
+   "Armoured Cap",
+   "Runeforged Armoured Cap",
+   "Runemastered Armoured Cap"
+  ],
+  "Quarterstaves": [
+   "Wyrm Quarterstaff"
+  ],
+  "Sceptres": [
+   "Clasped Sceptre",
+   "Pious Sceptre",
+   "Rattling Sceptre",
+   "Wrath Sceptre"
+  ],
+  "Spears": [
+   "Sword Spear"
+  ],
+  "Staves": [
+   "Spriggan Staff"
+  ]
+ }
+}

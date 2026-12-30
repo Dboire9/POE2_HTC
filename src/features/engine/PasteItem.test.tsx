@@ -219,6 +219,12 @@ describe('an item the app read wrong', () => {
     return f;
   };
 
+  it('asks for English, and for no report, where the item is in another language', async () => {
+    await paste('Classe do Item: Varinhas\nRaridade: Raro\nVarinha Galvânica\n--------\nNível do Item: 80');
+    expect(shown(/items in English only\. Set the game’s language to English/)).toBeInTheDocument();
+    expect(report()).toBeNull();
+  });
+
   it('can be reported where a line is not understood, or none is; not where every line is', async () => {
     await paste(HELMET);
     expect(report()).toBeNull();

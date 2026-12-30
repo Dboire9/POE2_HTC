@@ -7,7 +7,7 @@ import { InfoTip } from '../../components/ui/info-tip';
 import { RUNE_BY_ID } from '../../../packages/engine/src/runes.ts';
 import { modSourceLabel } from '../../lib/engineMap';
 import {
-  readPastedItem, itemModsFrom, isSettled, NO_CHOICES,
+  readPastedItem, itemModsFrom, isOtherLanguage, isSettled, NO_CHOICES,
   type PasteChoices, type PasteReading, type PasteRow,
 } from '../../lib/pasteItem';
 import type { ImportedItem } from '../../lib/engineTypes';
@@ -183,7 +183,8 @@ const PasteItem: React.FC<{
     && (!requireSettled || (unsettled === 0 && (mods?.dropped ?? 0) === 0));
 
   // Something of it the app could not make sense of. A line with a question left on it is not that: the player answers it.
-  const misread = text.trim() !== '' && (reading === null || reading.problems.length > 0 || reading.unresolved.length > 0
+  const otherLanguage = reading === null && isOtherLanguage(text);
+  const misread = text.trim() !== '' && !otherLanguage && (reading === null || reading.unknownBase || reading.unresolved.length > 0
     || (mods?.dropped ?? 0) > 0);
 
   const apply = () => {
@@ -239,7 +240,9 @@ const PasteItem: React.FC<{
 
           {text.trim() !== '' && reading === null && (
             <p className="text-xs text-info">
-              That doesn’t look like an item: copied from the game, it starts with “Item Class:”.
+              {otherLanguage
+                ? 'The app reads items in English only. Set the game’s language to English, then copy it again.'
+                : 'That doesn’t look like an item: copied from the game, it starts with “Item Class:”.'}
             </p>
           )}
 

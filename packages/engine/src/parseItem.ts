@@ -86,6 +86,9 @@ const SEPARATOR = /^-{4,}$/;
 /** `Label: value` — every property line has this shape and no modifier does. */
 const PROPERTY = /^[^:]+: /;
 
+/** What the game prints above the name of an item the character cannot use (a player's paste, 2026-12-30). */
+const CANNOT_USE = /^You cannot use this item\b/;
+
 /** Trailing flags that occupy a section of their own. */
 const FLAGS = new Set([
   'Corrupted', 'Twice Corrupted', 'Fractured Item', 'Mirrored', 'Unmodifiable', 'Split', 'Desecrated',
@@ -206,10 +209,13 @@ export function parseItemText(text: string): ParsedItem | null {
     const rar = /^Rarity:\s*(.+)$/.exec(line);
     if (cls) itemClass = cls[1]!.trim();
     else if (rar) rarity = RARITIES[rar[1]!.trim().toLowerCase()];
-    else nameLines.push(line.trim());
+    else if (!CANNOT_USE.test(line)) nameLines.push(line.trim());
   }
   // `Rarity:` is the one line every item has and nothing else does. Without it this is not an item.
   if (rarity === undefined) return null;
+  // An item your character cannot use says so above its name, which then has a section of its own.
+  const rest = nameLines.length > 0 ? sections.slice(1) : sections.slice(2);
+  if (nameLines.length === 0) nameLines.push(...(sections[1] ?? []).map((l) => l.trim()));
 
   let itemLevel: number | undefined;
   let quality: number | undefined;
@@ -217,7 +223,7 @@ export function parseItemText(text: string): ParsedItem | null {
   const mods: ParsedMod[] = [];
   let advanced = false;
 
-  for (const section of sections.slice(1)) {
+  for (const section of rest) {
     if (section.every((l) => FLAGS.has(l.trim()) || /^Note:/.test(l))) {
       flags.push(...section.map((l) => l.trim()));
       continue;

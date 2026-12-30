@@ -36,6 +36,8 @@ export interface JunkRoll {
   readonly looped: boolean;
   /** A Chaos Orb's add, onto what its removal left: see `createJunk`. */
   readonly refill: boolean;
+  /** A catalysed Exalt: modifiers with this tag are that many times likelier in the roll (`grand` counts them so). */
+  readonly boost?: { readonly tag: string; readonly times: number };
 }
 
 /**
@@ -61,6 +63,10 @@ export interface JunkRoll {
  * settle on the product of their weights (each step balances its reverse again), and what a removal LEFT for the new one to
  * land beside is that product times the weight still outside it (`rest`): the `refill` case.
  *
+ * `boost`: a catalysed Exalt rolls its tag at several times the weight, so a tagged family on the item takes that much more out.
+ * What the junk IS stays at the plain weights: nothing records that a catalyst put it there. Until 2026-12-30 the plain average was
+ * scaled up instead, and an Amulet that rolls % Mana with catalysts over and over was shown 6% over what it costs to play.
+ *
  * `carved`: one of the `held` is what a bone landed, one of its three offers (bone.ts): a desecrated one as often as
  * those are offered, each as likely as the next, an ordinary one by its weight at the BONE's levels (2026-12-27: at the next
  * orb's, a Perfect Exalt read what a bone left on a Staff as Increased Mana far more often than it was, and the craft 5% low). A desecrated family takes nothing out of an ordinary roll unless the normal pool has
@@ -72,8 +78,8 @@ export function createJunk(
   data: PatchData, pools: ItemBase['pools'], level: number, positionFamilies: ReadonlySet<string>,
 ): Junk {
   const junkPools = new Map<string, readonly JunkFamily[]>();
-  const familiesOn = (sd: 'prefix' | 'suffix', floor: number, carved: boolean): readonly JunkFamily[] => {
-    const key = `${sd}:${floor}:${carved}`;
+  const familiesOn = (sd: 'prefix' | 'suffix', floor: number, carved: boolean, boost?: JunkRoll['boost']): readonly JunkFamily[] => {
+    const key = `${sd}:${floor}:${carved}:${boost?.tag ?? ''}`;
     const cached = junkPools.get(key);
     if (cached !== undefined) return cached;
     const byFamily = new Map<string, JunkFamily>();
@@ -89,7 +95,7 @@ export function createJunk(
         const landed = carved && ordinary ? modTierWeight(mod, 0, level) : w;
         const k = fams.sort().join('|');
         const fam = byFamily.get(k) ?? { families: fams, rolls: 0, drawn: 0 };
-        if (ordinary) fam.rolls += w;
+        if (ordinary) fam.rolls += boost !== undefined && mod.tags.includes(boost.tag) ? w * boost.times : w;
         fam.drawn += ordinary ? landed : 1;
         byFamily.set(k, fam);
       }
@@ -115,14 +121,14 @@ export function createJunk(
 
   const takenOut = new Map<string, number>();
   const takesOut = (roll: JunkRoll): number => {
-    const { side, floor, held, carved, grand } = roll;
+    const { side, floor, held, carved, grand, boost } = roll;
     const looped = roll.looped && !carved;
     const refill = looped && roll.refill;
-    const key = `${side}:${floor}:${held}:${carved}:${grand}:${looped}:${refill}`;
+    const key = `${side}:${floor}:${held}:${carved}:${grand}:${looped}:${refill}:${boost?.tag ?? ''}`;
     const cached = takenOut.get(key);
     if (cached !== undefined) return cached;
-    const ordinary = familiesOn(side, floor, false);
-    const first = carved ? familiesOn(side, floor, true) : ordinary;
+    const ordinary = familiesOn(side, floor, false, boost);
+    const first = carved ? familiesOn(side, floor, true, boost) : ordinary;
     let odds = 0;
     let seen = 0;
     const used: number[] = [];

@@ -585,7 +585,9 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **About 13.6 catalysts to 20%** (`CATALYSTS_TO_FULL`): 1% or 2% each (the maintainer, 2026-12-24), taken as even odds.
 - **In the true cost only** (`markovCatalyst.ts`, 2026-12-25), as ONE move: the catalysts, the omen and the Exalt. The omen spends all the quality, so an item with
   some on is never a state worth having. Offered for each kind a still-missing wanted modifier has, at each Exalt strength. The weights of that kind are multiplied in the
-  pool, in the wanted modifiers and in what blocks them; the junk already on the item takes out the same share of the kind as of the rest.
+  pool, in the wanted modifiers and in what blocks them. The junk already on the item takes its family out at the weight the catalysed orb gives it; what
+  that junk IS stays the plain average, since nothing records that a catalyst put it there. Until 2026-12-30 the plain average was scaled up instead: a nightly
+  craft that rolls % Mana on an Amulet over and over read 6.5% over what it costs to play, once a side omen made that loop worth playing (validation.md).
 - **Interchangeable positions must agree on the kind too** (`permutationClasses`): two modifiers of equal weight stop being one situation when a catalyst helps only one.
   So on a Ring wanting "any of these resistances", catalysts also switch the Forgemarks and the Fracturing Orb on, which are off where positions are interchangeable: three quarters of its states are
   locked ones, and they are most of its time.

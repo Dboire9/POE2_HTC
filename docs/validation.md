@@ -6783,3 +6783,20 @@ day together, same prices and method:
 | Rings with three modifiers; Amulet, Life, all resistances and attributes | same | same |
 
 The size of a catalyst's boost is still an estimate (×4 at 20% quality), so these costs are too.
+
+## What unwanted modifiers take out of a catalysed Exalt (2026-12-30)
+
+80 random crafts on the two changes above (seed 20261230): 75 agreed, 4 were too long to play, 1 was off. #62 is an Amulet from white with % Mana, Critical Hit
+Chance, Energy Shield and Rarity. Its plan rolls % Mana with a mana catalyst and a Sinistral Exaltation until it lands, and what a miss leaves is mostly flat Mana,
+which the catalyst makes likelier too. With that family on the item the next try is better than average.
+
+The solver averaged the unwanted modifiers at their plain weights and scaled the result up for the catalyst. It now averages the odds at the catalysed weights
+(`JunkRoll.boost`), worked out by hand in `junkFamilies.test.ts` (0.6625 against 0.489).
+
+| #62 | Shown | Played |
+|---|---|---|
+| Before the side omen | 23,452 | 23,090 (−1.5%) |
+| Side omen, junk scaled up | 20,838 | 19,493 (−6.5%) |
+| Side omen, junk at the catalysed weights | 19,769 | 19,373 (−2.0%) |
+
+What is left is that the plan does not remember a catalyst put the junk there. It reads high, never low, on this craft.

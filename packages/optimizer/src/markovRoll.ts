@@ -87,26 +87,20 @@ export function createRolls({ data, pools, level, list, sameSide, junkTakesOut, 
       draws.push({ i, type: t.type, succ: (can ? succWeightOf(t, floor, level) : 0) + more.succ, any: any + more.any, sib: sib + sibExtra });
     }
     const ids = { prefix: pools.normal.prefixes, suffix: pools.normal.suffixes };
-    const whole = (sd: 'prefix' | 'suffix'): number => (open[sd] ? poolTotalWeight(data, ids[sd], floor, level, occ) : 0);
+    const whole = (sd: 'prefix' | 'suffix'): number => {
+      const plain = open[sd] ? poolTotalWeight(data, ids[sd], floor, level, occ) : 0;
+      return boost && plain > 0 ? plain + boost.extraOfPool(ids[sd], floor, occ) : plain;
+    };
     // Never below what the positions draw on: the correction only ever shrinks the junk share.
     const withoutJunk = (sd: 'prefix' | 'suffix', total: number, other: number): number => {
       if (!junkTakesOut || junk[sd] === 0 || total === 0) return total;
-      const loose = Math.max(0, total - positionWeight[sd]);
-      return total - Math.min(loose, junkTakesOut({ side: sd, floor, held: junk[sd], carved: carved === sd, grand: total + other, looped, refill }));
+      const loose = Math.max(0, total - positionWeight[sd] - positionExtra[sd]);
+      return total - Math.min(loose, junkTakesOut({ side: sd, floor, held: junk[sd], carved: carved === sd, grand: total + other, looped, refill,
+        ...(catalyst === undefined ? {} : { boost: { tag: catalyst, times: catalysts!.times } }) }));
     };
     const wholeSuffix = whole('suffix');
-    const wholePrefix = whole('prefix');
-    const plainPrefix = withoutJunk('prefix', wholePrefix, wholeSuffix);
-    const plainSuffix = withoutJunk('suffix', wholeSuffix, plainPrefix);
-    // With a catalyst: the junk on the item has taken out the same SHARE of the tagged junk as of the rest.
-    const lifted = (sd: 'prefix' | 'suffix', total: number, full: number): number => {
-      if (!boost || full === 0) return total;
-      const loose = full - positionWeight[sd];
-      const left = loose > 0 ? (total - positionWeight[sd]) / loose : 1;
-      const extra = boost.extraOfPool(ids[sd], floor, occ);
-      return total + positionExtra[sd] + Math.max(0, extra - positionExtra[sd]) * left;
-    };
-    const total = { prefix: lifted('prefix', plainPrefix, wholePrefix), suffix: lifted('suffix', plainSuffix, wholeSuffix) };
+    const prefix = withoutJunk('prefix', whole('prefix'), wholeSuffix);
+    const total = { prefix, suffix: withoutJunk('suffix', wholeSuffix, prefix) };
     const grand = total.prefix + total.suffix;
     const out: Landing[] = [];
     if (grand <= 0) return out;

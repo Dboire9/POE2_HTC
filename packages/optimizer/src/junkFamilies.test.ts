@@ -69,6 +69,24 @@ describe('a junk mod’s family, out of the next roll', () => {
 });
 
 /**
+ * With a catalyst that makes T and A four times likelier, T weighs 400, A 1,200 and B 100. The junk on the item is still A three
+ * times in four: 0.75·(400/500) + 0.25·(400/1600) = 0.6625. Scaling the plain average up, as until 2026-12-30, gave 0.489.
+ */
+it('takes a family out of a catalysed Exalt at the weight that orb gives it', () => {
+  const tagged = (id: string): [string, Mod] => [id, { ...data.mods.get(id)!, tags: ['life'] }];
+  const mods = new Map([...data.mods, tagged('T'), tagged('A')]);
+  const { actionsOf } = createActionSpace({
+    data: { ...data, mods }, prices: { currency: { exalt: 1, catalyst_life: 1 }, omens: { OmenofCatalysingExaltation: 1 } }, level: 82, pools: base.pools,
+    list: [{ ...list[0]!, mods: [{ mod: mods.get('T')!, minIndex: 0 }] }], side: sideIndexOf(list), desecratable: false, bossTargetable: false,
+    junkFamilies: true, catalysts: { tags: ['life'], times: 4, slotMasks: [1] }, ...replaceable,
+  });
+  const a = actionsOf(decodeState(encodeState(0, 0, 1, 0, FLAG_NONE, 'rare')))
+    .find((x) => x.action.currency === 'exalt' && x.action.catalyst === 'life' && x.action.strength === 'base')!;
+  expect(landsT(a.dist, 1)).toBeCloseTo(0.6625, 12);
+  expect(sum(a.dist)).toBeCloseTo(1, 12);
+});
+
+/**
  * TODO 41: the junk a BONE landed may be desecrated, and a desecrated family takes nothing out of an Exalt. One of
  * the three it offers is D, the one desecrated prefix, and A (300) and B (100) share the other two by weight, so the
  * junk is D 1 in 3, A 1 in 2, B 1 in 6: T lands 1/3·(100/500) + 1/2·(100/200) + 1/6·(100/400) = 0.358333. Read as

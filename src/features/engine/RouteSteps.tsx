@@ -54,11 +54,13 @@ export function describeStep(c: StepChanges): string {
     const words = unwantedWords(c.junk);
     if (words) parts.push(words);
   }
+  if (c.cleared) parts.push(`clears ${c.cleared.map((m) => `${modWords(m.text)}${m.low ? ' below its tier' : ''}`).join(', ')}`);
   if (c.mark) parts.push(c.mark === 'on' ? `puts ${ABYSSAL_MARK} on` : 'replaces the Mark');
   if (c.locked) parts.push(`aims to fracture ${c.locked.map(modWords).join(', ')}`);
   if (c.lost.length > 0) parts.push(`loses ${c.lost.map(modWords).join(', ')}`);
   if (c.gained.length > 0) parts.push(`aims for ${c.gained.map(modWords).join(', ')}`);
   if (c.blocked.length > 0) parts.push(`blocks ${c.blocked.map(modWords).join(', ')}`);
+  if (c.inTheWay) parts.push(`adds ${c.inTheWay.map(modWords).join(', ')}, in the way`);
   return parts.join(' · ');
 }
 
@@ -66,6 +68,7 @@ export function describeStep(c: StepChanges): string {
 export function desecratedWords(node: EnginePolicyNode, to: EnginePolicyNode): string {
   const c = desecratedChange(node, to);
   if (!c) return '';
+  if (c.kind === 'again') return `rolls ${modWords(c.text)} again`;
   return c.kind === 'removed' ? `clears the desecrated ${c.side}` : `replaces an unwanted ${c.side} with a desecrated one`;
 }
 

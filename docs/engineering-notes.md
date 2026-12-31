@@ -1233,6 +1233,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   2.8% off, against 0.2% with each told apart. A bone on a full side takes one off first and is dealt once for each it could take (`joinDraws`): leaving that one to the average was most of a Wand's 7%. The pass is seeded from the first plan
   and adds up to 5,000 states and 5 to 12% of the time.
   **The page draws one box for what reads alike** (`foldAlike`, markovFold.ts), odds and cost weighed by visits: the Dagger's six boxes had become 66. Following the plan reads the states themselves, and names the modifier that went.
+  **Two buttons in the same words are a wrong turn** (TODO 69): *Craft along* goes on from the one picked. Every difference between two states a step can lead to has to be in `outcomeWords`, and a new field of the state needs its words there.
 
 - **A Magic item can be the finished one** (`magicCounts`, 2026-12-22, the maintainer's call). A craft of one prefix and
   one suffix used to go on through a Regal and pay to clear what the Regal added, while its step route stopped at the

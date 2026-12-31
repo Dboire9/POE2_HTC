@@ -46,6 +46,16 @@ describe('mapMarkov — naming two positions that read alike', () => {
     ]);
   });
 
+  // A Chaos Orb landing one or the other: two buttons in the same words, on a craft that wants either.
+  it('says the side in a state too, where the craft has both', () => {
+    const node = { key: 's', present: [[P], ['x']], blocked: [], junkPrefixes: 0, junkSuffixes: 0, rarity: 'rare', isStart: true, isGoal: false, depth: 0, visitRate: 1, expectedCost: 5 };
+    const named = (positions: string[][]) => mapMarkov(data, { ...res, nodes: [node], routes: { positions, locate: { classes: [] }, slotMasks: [] } } as unknown as Parameters<typeof mapMarkov>[1]);
+    expect(named([[P], [S], ['x']]).nodes[0]!.present.map((m) => m.text)).toEqual(['#% increased Rarity of Items found (prefix)', '+# to maximum Life']);
+    expect(named([[P], ['x']]).nodes[0]!.present.map((m) => m.text)).toEqual(['#% increased Rarity of Items found', '+# to maximum Life']);
+    // …and once only, in a row holding both.
+    expect(named([[P], [S], ['x']]).holdings![0]!.present).toEqual(['#% increased Rarity of Items found (prefix)', '#% increased Rarity of Items found (suffix)']);
+  });
+
   it('leaves a row alone when nothing collides', () => {
     const out = mapMarkov(data, res);
     expect(out.holdings![1]!.present).toEqual([

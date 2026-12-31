@@ -61,6 +61,10 @@ export interface StepChanges {
   readonly lost: readonly string[];
   /** Targets whose family this step fills with a below-tier roll, blocking them until annulled. */
   readonly blocked: readonly string[];
+  /** What stood in a wanted modifier's way and came off: `low`, its own roll below the tier asked. Absent when nothing did. */
+  readonly cleared?: readonly { readonly text: string; readonly low: boolean }[];
+  /** A modifier nobody asked for that lands in the way of a wanted one (`EnginePolicyNode.obstacles`). */
+  readonly inTheWay?: readonly string[];
   /**
    * Change in the junk count on each side: negative clears junk, positive adds it. Per side, because a
    * Chaos that swaps a junk suffix for a junk prefix leaves the TOTAL alone — summed, that read as "no
@@ -125,11 +129,19 @@ export function changesBetween(node: EnginePolicyNode, next: EnginePolicyNode, e
   // Compared against them, a Chaos that swaps one junk suffix for the target read "clears 2 junk
   // mods" (reported 2026-09-23: "It only rerolls one mod"). The edge says what it really finishes on.
   const fin = next.isGoal ? edge?.finishes : undefined;
+  // The goal is drawn clean, whatever it keeps in a free place: nothing there is said to have come off.
+  const cleared = next.isGoal ? [] : [
+    ...without(node.blocked, [...next.blocked, ...next.present]).map((text) => ({ text, low: true })),
+    ...without(node.obstacles ?? [], next.obstacles ?? []).map((text) => ({ text, low: false })),
+  ];
+  const inTheWay = next.isGoal ? [] : without(next.obstacles ?? [], node.obstacles ?? []);
   const total = fin?.reduce((a, f) => a + f.prob, 0) ?? 0;
   return {
     gained: without(next.present, node.present),
     lost: without(node.present, next.present),
     blocked: without(next.blocked, node.blocked),
+    ...(cleared.length > 0 ? { cleared } : {}),
+    ...(inTheWay.length > 0 ? { inTheWay } : {}),
     ...(mark ? { mark } : {}),
     ...(locked.length > 0 ? { locked } : {}),
     // No `finishes` on a goal edge means every item it finishes on is clean — which the goal box is.

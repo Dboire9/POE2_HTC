@@ -560,12 +560,22 @@ type PositionNamer = (ids: readonly string[]) => string;
  * player holding Cold that Fire had landed, and a Transmute's "Fire lands" carried Cold's odds too. The
  * spelling says only HOW MANY of the class are on the item, so every member of the class gets the
  * class's name; two of them on one item read the name twice, which is what the state knows.
+ *
+ * Rarity of Items is a prefix and a suffix in the same words: a craft that has both says which is which.
  */
 function namerFor(
   data: PatchData,
   routes?: { readonly positions: readonly (readonly string[])[]; readonly locate: { readonly classes: readonly (readonly number[])[] } },
 ): PositionNamer {
-  const plain: PositionNamer = (ids) => positionLabel(data, ids);
+  const sides = new Map<string, Set<string>>();
+  for (const ids of routes?.positions ?? []) {
+    const side = data.mods.get(ids[0] ?? '')?.type;
+    if (side) sides.set(positionLabel(data, ids), (sides.get(positionLabel(data, ids)) ?? new Set()).add(side));
+  }
+  const plain: PositionNamer = (ids) => {
+    const label = positionLabel(data, ids);
+    return (sides.get(label)?.size ?? 0) < 2 ? label : `${label} (${data.mods.get(ids[0] ?? '')!.type})`;
+  };
   const byMember = new Map<string, string>();
   // `locate` is always on a solve's table; a test's stand-in table may leave it out.
   for (const cls of routes?.locate?.classes ?? []) {

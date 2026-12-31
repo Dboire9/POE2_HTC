@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import { optimizeItemMarkov, stepFor } from './engine.ts';
+import { randomCraft } from '../test/randomCrafts.ts';
 import { outcomeWords } from './stateWords.ts';
 
 // A held item's own unwanted modifiers, told apart by the plan (markovOwn.test.ts): what the page gets of it.
@@ -22,4 +23,32 @@ describe('a held item with modifiers nobody asked for', () => {
     // No two buttons read the same.
     expect(new Set(words).size).toBe(words.length);
   });
+});
+
+// Craft along goes on from the button the player picks, so two buttons in the same words are a wrong turn waiting (TODO 69).
+describe('every outcome of every step', () => {
+  /** The first items of the plan met from its start, and the words of what each one's move can do. */
+  const twins = (n: number): string[] => {
+    const c = randomCraft(eng.data, 4242, n);
+    if (c.kind !== 'item') return [];
+    const m = optimizeItemMarkov(eng, c.item, c.targets, { solver: 'policy', keepRoutes: true, spare: { prefixes: 1, suffixes: 1 }, maxMillis: 20_000 });
+    const t = m.routes;
+    if (!t) return [];
+    met++;
+    const [seen, queue, out] = [new Set<string>(), [t.keys[t.restartIdx] as string], [] as string[]];
+    for (const key of queue) {
+      if (seen.has(key) || seen.size >= 60) continue;
+      seen.add(key);
+      const { nodes, edges } = stepFor(eng, m, key)!;
+      const said = edges.map((e) => outcomeWords(nodes[0]!, nodes.find((x) => x.key === e.to), e));
+      said.forEach((w, k) => { if (said.indexOf(w) !== k) out.push(`${n} ${key}: ${w}`); });
+      queue.push(...edges.map((e) => e.to));
+    }
+    return out;
+  };
+  let met = 0;
+  it('has words of its own', () => {
+    expect(Array.from({ length: 24 }, (_, n) => twins(n)).flat()).toEqual([]);
+    expect(met).toBeGreaterThan(5);
+  }, 120_000);
 });

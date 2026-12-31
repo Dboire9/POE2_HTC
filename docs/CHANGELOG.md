@@ -52,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Gloves, following the plan cost 5% more than shown. Few crafts use both, so most don't move.
 - **Cheap crafts on an item you hold cost what they say.** The plan used to take the unwanted modifiers on your item for average ones; it now uses the ones you have. A Dagger shown at 290 ex cost 4% more
   to follow, and now says 301. Most crafts don't move. *Craft along* also names which of them came off.
+- **Craft along: no two buttons say the same thing.** In about one situation in ten, two outcomes had the same words and led to different moves. It now says when the desecrated modifier is the one that went, when a
+  modifier below its tier came off (it said "Nothing that helps"), and which of the two Rarity of Items it is, the prefix or the suffix.
 - **A Forgemark's chance is no longer read too high when unwanted modifiers stay on the item.** On two cheap Staffs, following the plan cost 5 and 6% more than shown. It is now 2 to 3%. Most crafts don't move.
 - **No Greater or Perfect Chaos Orb on an item below its level.** The game refuses a Greater one under item level 35 and a Perfect one under 50, yet with an Omen of Whittling a plan could use them there.
 - **An item you hold gets a cost where it got none.** When a big craft runs out of time, the app now solves smaller versions of it: each "or" choice alone, without Forgemarks. The cheapest shows

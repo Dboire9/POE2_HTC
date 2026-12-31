@@ -97,15 +97,62 @@ describe('levels, where the plan tells them apart (the Omen of Whittling)', () =
   });
 });
 
+// Craft along goes on from the button picked, so two outcomes in the same words are a wrong turn (TODO 69).
+describe('what came off, where the counts alone would not say', () => {
+  const next = (over: Partial<EnginePolicyNode>) => node({ key: 'n', ...over });
+  const [life, spirit] = [mod('Life'), mod('Spirit')];
+  it('a wanted modifier below its tier, which read "nothing that helps"', () => {
+    const low = node({ present: [spirit], blocked: [life] });
+    expect(outcomeWords(low, next({ present: [spirit] }), edge('n'))).toBe('Life below the tier you asked is removed');
+    // Rolled again at the tier asked, it lands: nothing more to say.
+    expect(outcomeWords(low, next({ present: [spirit, life] }), edge('n'))).toBe('Life lands');
+    // A finished item is drawn clean, whatever it keeps.
+    expect(outcomeWords(low, next({ isGoal: true, present: [spirit] }), edge('n'))).toBe('Finished');
+  });
+  it('a modifier in the way of a wanted one, landing and going', () => {
+    const inWay = node({ obstacles: [mod('Mana', 'suffix')] });
+    expect(outcomeWords(node(), { ...inWay, key: 'n' }, edge('n'))).toBe('Mana lands, in the way of a modifier you want');
+    expect(outcomeWords(inWay, next({}), edge('n'))).toBe('Mana is removed');
+  });
+  it('the desecrated one of two unwanted, from the plain one beside it', () => {
+    const two = node({ junkPrefixes: 2, desecratedJunk: 'prefix' });
+    expect(outcomeWords(two, next({ junkPrefixes: 1 }), edge('n'))).toBe('The desecrated prefix is removed');
+    expect(outcomeWords(two, next({ junkPrefixes: 1, desecratedJunk: 'prefix' }), edge('n'))).toBe('A prefix you did not want is removed');
+    expect(outcomeWords(two, next({ junkPrefixes: 2 }), edge('n'))).toBe('The desecrated prefix is removed · a prefix you did not ask for lands');
+    expect(outcomeWords(two, next({ junkPrefixes: 1, junkSuffixes: 1 }), edge('n'))).toBe('The desecrated prefix is removed · a suffix you did not ask for lands');
+  });
+  it('a wanted one a bone placed, gone and landed again by a roll', () => {
+    const carved = node({ present: [spirit], desecratedTarget: 'Spirit', junkSuffixes: 1 });
+    expect(outcomeWords(carved, next({ present: [spirit], junkSuffixes: 1 }), edge('n'))).toBe('Spirit is removed and lands again');
+    expect(outcomeWords(node({ present: [spirit] }), next({ present: [spirit], desecratedTarget: 'Spirit' }), edge('n'))).toBe('Spirit is removed and lands again');
+    const low = node({ blocked: [life], desecratedTarget: 'Life' });
+    expect(outcomeWords(low, next({ blocked: [life] }), edge('n'))).toBe('Life is removed and lands again');
+    expect(outcomeWords(low, next({}), edge('n'))).toBe('Life below the tier you asked is removed');
+  });
+  it('another state that reads alike is not called nothing', () => {
+    expect(outcomeWords(node({ present: [life] }), next({ present: [life] }), edge('n'))).toBe('The same modifiers, one of them landed again');
+  });
+  it('the level of what landed where the desecrated one was', () => {
+    const none = { prefix: [], suffix: [], present: [], blocked: [], obstacles: [] };
+    const [low, high] = [{ count: 1, to: 71 }, { count: 1, from: 72 }];
+    const here = node({ junkPrefixes: 1, desecratedJunk: 'prefix', levels: { ...none, prefix: [low] } });
+    expect(outcomeWords(here, next({ junkPrefixes: 1, levels: { ...none, prefix: [high] } }), edge('n')))
+      .toBe('The desecrated prefix is removed · a prefix you did not ask for (level 72 or higher) lands');
+    // At the desecrated one's own level the two lists read the same: it landed all the same.
+    expect(outcomeWords(here, next({ junkPrefixes: 1, levels: { ...none, prefix: [low] } }), edge('n')))
+      .toBe('The desecrated prefix is removed · a prefix you did not ask for lands');
+  });
+});
+
 describe('a desecrated mod the junk counts already speak for', () => {
   const next = (over: Partial<EnginePolicyNode>) => node({ key: 'n', ...over });
-  it('keeps the plain sentence for an add, a removal that shortens the side, and a named loss', () => {
+  it('keeps the plain sentence for an add and a named loss, and names the bone’s own when it goes', () => {
     // A bone adding to an open side.
     expect(outcomeWords(node(), next({ junkPrefixes: 1, desecratedJunk: 'prefix' }), edge('n')))
       .toBe('A prefix you did not ask for lands');
     // An Annulment taking the desecrated junk off.
     expect(outcomeWords(node({ junkPrefixes: 1, desecratedJunk: 'prefix' }), next({}), edge('n')))
-      .toBe('A prefix you did not want is removed');
+      .toBe('The desecrated prefix is removed');
     // A wanted mod a bone placed, taken off.
     const kept = node({ present: [mod('Spirit')], desecratedTarget: 'Spirit' });
     expect(outcomeWords(kept, next({}), edge('n'))).toBe('Spirit is removed');

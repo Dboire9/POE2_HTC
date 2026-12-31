@@ -2187,7 +2187,7 @@ Seen once item 51 no longer hid it. The plan counts unwanted modifiers that land
 
 Rare: of 32 random held crafts of four or five modifiers this was the one, and none of 100 smaller ones stood out for it. The state would have to say what kind of roll landed them. Items 51 and 66 are the same kind of gap.
 
-## 69. Two outcomes in the same words in Craft along — OPEN, found 2026-12-31
+## 69. ~~Two outcomes in the same words in Craft along~~ — DONE 2026-12-31
 
-With an unwanted prefix from a bone and another beside it, "a prefix you did not want is removed" stands for either, on two buttons that lead to different moves. `desecratedChange` (stateWords.ts) names the desecrated one only where the
-side does not get shorter.
+Not only the unwanted prefix from a bone beside another: of 9,029 situations in 113 random held crafts, 911 had two buttons that read alike, for five reasons. A wanted modifier below its tier taken off read "Nothing that helps", which
+was wrong. Now none, over 9,432 situations of two seeds; `ownJunk.test.ts` walks random crafts for it.

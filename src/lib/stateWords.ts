@@ -85,27 +85,24 @@ const verb = (n: number, one: string, many: string): string => (n === 1 ? one : 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * What a move did to the desecrated modifier where the junk counts cannot show it: an Alloy or Perfect
- * Essence takes it off and lands its own mod in its place, a bone puts one where a plain mod was. Null
- * where the counts already say it (an add, or a removal that leaves the side shorter).
+ * What a move did to the desecrated modifier where the junk counts cannot show it: which of the unwanted ones went, a bone's
+ * one in a plain one's place, or a wanted one gone and landed again. Null where the rest of the step says it.
  */
-export function desecratedChange(
-  node: EnginePolicyNode, next: EnginePolicyNode,
-): { readonly kind: 'removed' | 'placed'; readonly side: 'prefix' | 'suffix' } | null {
+export function desecratedChange(node: EnginePolicyNode, next: EnginePolicyNode):
+  { readonly kind: 'removed' | 'placed'; readonly side: 'prefix' | 'suffix' } | { readonly kind: 'again'; readonly text: string } | null {
   // On or off the Mark, the step says so itself (`StepChanges.mark`), and its counts leave the Mark out.
   if (next.isGoal || node.isGoal || node.abyssalMark || next.abyssalMark) return null;
-  const junkDelta = (side: 'prefix' | 'suffix'): number => (side === 'prefix'
-    ? next.junkPrefixes - node.junkPrefixes : next.junkSuffixes - node.junkSuffixes);
-  const was = node.desecratedJunk
-    ?? [...node.blocked, ...node.present].find((m) => m.text === node.desecratedTarget)?.type;
-  if (was !== undefined) {
-    // A wanted mod still on the item and lost is said by name ("Spirit is removed").
-    const named = node.present.some((m) => m.text === node.desecratedTarget);
-    const gone = next.desecratedJunk === undefined && next.desecratedTarget === undefined;
-    return gone && !named && junkDelta(was) >= 0 ? { kind: 'removed', side: was } : null;
+  if (node.desecratedJunk !== undefined) {
+    return next.desecratedJunk === undefined && next.desecratedTarget === undefined ? { kind: 'removed', side: node.desecratedJunk } : null;
   }
-  const now = next.desecratedJunk;
-  return now !== undefined && junkDelta(now) === 0 ? { kind: 'placed', side: now } : null;
+  // The flag goes with the modifier: there before and after, and from a bone at one end only, it came off and landed again.
+  const text = node.desecratedTarget ?? next.desecratedTarget;
+  const on = (mods: EnginePolicyNode['present']): boolean => mods.some((m) => m.text === text);
+  if (text !== undefined && node.desecratedTarget !== next.desecratedTarget
+    && ((on(node.present) && on(next.present)) || (on(node.blocked) && on(next.blocked)))) return { kind: 'again', text };
+  const now = node.desecratedTarget === undefined ? next.desecratedJunk : undefined;
+  return now !== undefined && (now === 'prefix' ? next.junkPrefixes - node.junkPrefixes : next.junkSuffixes - node.junkSuffixes) === 0
+    ? { kind: 'placed', side: now } : null;
 }
 
 /**
@@ -166,16 +163,21 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   const named = (as: 'present' | 'blocked') => (text: string): string => `${modWords(text)}${inLevels(next.levels?.[as][next[as].findIndex((m) => m.text === text)])}`;
   if (c.gained.length > 0) parts.push(`${c.gained.map(named('present')).join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);
   if (c.blocked.length > 0) parts.push(`${c.blocked.map(named('blocked')).join(' and ')} ${verb(c.blocked.length, 'lands', 'land')} below the tier you asked`);
+  if (carved?.kind === 'again') parts.push(`${named(next.present.some((m) => m.text === carved.text) ? 'present' : 'blocked')(carved.text)} is removed and lands again`);
+  if (c.inTheWay) parts.push(`${c.inTheWay.map(modWords).join(' and ')} ${verb(c.inTheWay.length, 'lands', 'land')}, in the way of a modifier you want`);
+  if (c.cleared) parts.push(`${c.cleared.map((m) => `${modWords(m.text)}${m.low ? ' below the tier you asked' : ''}`).join(' and ')} ${verb(c.cleared.length, 'is', 'are')} removed`);
   if (c.lost.length > 0) parts.push(`${c.lost.map(modWords).join(' and ')} ${verb(c.lost.length, 'is', 'are')} removed`);
   if (edge.off) parts.push(`${modWords(edge.off.text)} is removed`);
   // Into the goal the junk counts say nothing (the goal is drawn clean), and a finished item is finished
   // whatever else sits on it, so only the way there is worth a word.
   if (!next.isGoal) {
     for (const side of ['prefix', 'suffix'] as const) {
-      const d = (side === 'prefix' ? c.junk.prefixes : c.junk.suffixes) + (edge.off?.type === side && !carved ? 1 : 0);
-      const moved = carved ? undefined : levelMoves(node, next, side);
+      const bones = carved && carved.kind !== 'again' && carved.side === side ? carved.kind : undefined;
+      // Said by name above, the one that went is not counted here; a bone's own in another's place is no change of them.
+      const d = (side === 'prefix' ? c.junk.prefixes : c.junk.suffixes) + (edge.off?.type === side && bones !== 'placed' ? 1 : 0) + (bones === 'removed' ? 1 : 0);
+      const moved = levelMoves(node, next, side);
       // The Mark is one of the side's levels too. The essence puts nothing else on and the bone takes nothing else off.
-      const by = moved && { on: next.abyssalMark === side ? [] : moved.on, off: node.abyssalMark === side ? [] : moved.off };
+      const by = moved && { on: next.abyssalMark === side || bones === 'placed' ? [] : moved.on, off: node.abyssalMark === side || bones === 'removed' ? [] : moved.off };
       if (by && (d === 0 || by.on.length + by.off.length > 0)) {
         for (const r of by.on) parts.push(`${some(r.count, side)} you did not ask for${inLevels(r)} ${verb(r.count, 'lands', 'land')}`);
         for (const r of by.off) parts.push(`${some(r.count, side)} you did not want${inLevels(r)} ${verb(r.count, 'is', 'are')} removed`);
@@ -197,5 +199,6 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
     }
   }
   if (next.isGoal) return parts.length > 0 ? cap(`${parts.join(' · ')} — finished`) : 'Finished';
-  return parts.length > 0 ? cap(parts.join(' · ')) : 'Nothing that helps — the item counts the same as before';
+  // Another state that reads alike: an Essence's modifier gone and the same line rolled in its place, or the other way round.
+  return parts.length > 0 ? cap(parts.join(' · ')) : 'The same modifiers, one of them landed again';
 }

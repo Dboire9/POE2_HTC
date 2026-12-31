@@ -85,9 +85,9 @@ describe('the essence-cycle loop, in words', () => {
 
   it('says the Alloy takes the desecrated mod off', () => {
     expect(step(junkCarved)).toMatchObject({
-      node: { action: 'Runic Alloy · removes the desecrated mod' }, said: ['The desecrated prefix is removed'],
+      node: { action: 'Runic Alloy · removes the desecrated mod' }, said: ['The desecrated prefix is removed · a prefix you did not ask for lands'],
     });
-    expect(step(lowCarved).said).toEqual(['The desecrated prefix is removed · a prefix you did not ask for lands']);
+    expect(step(lowCarved).said).toEqual(['SP below the tier you asked is removed · a prefix you did not ask for lands']);
   });
 
   it('says the omened bone replaces, and what its miss leaves', () => {

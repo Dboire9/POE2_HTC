@@ -130,6 +130,16 @@ describe('what players reported', () => {
     expect(r.rows).toHaveLength(1);
   });
 
+  // Every Talisman belongs to one of the game's cultures since 1.0.0, so there is no plain one to read the class off.
+  it('reads a Talisman, of whichever culture', () => {
+    for (const name of ['Changeling Talisman', 'Fury Talisman', 'Thunder Talisman', 'Condemned Talisman', 'Runeforged Vicious Talisman']) {
+      const r = read(item('17(10-19)% increased bonuses gained from Shapeshifting forms', `Item Class: Talismans\nRarity: Rare\nX\n${name}`))!;
+      expect(r, name).toMatchObject({ baseId: 'Talismans', problems: [], unresolved: [] });
+      expect(r.rows.map((row) => row.modId), name).toEqual(['Talismans/DruidShapeshiftEffect']);
+    }
+    expect(read(item('+27 to Strength', 'Item Class: Talismans\nRarity: Rare\nX\nNot A Real Talisman'))!.unknownBase).toBe(true);
+  });
+
   it('reads a base whose name the patch dropped, also inside a Magic name', () => {
     expect(read(item('+27 to Intelligence', 'Item Class: Sceptres\nRarity: Rare\nStorm Chant\nRattling Sceptre'))).toMatchObject({ baseId: 'Sceptres', problems: [] });
     expect(read(item('+27 to Intelligence', 'Item Class: Sceptres\nRarity: Magic\nRattling Sceptre of the Sage'))).toMatchObject({ baseId: 'Sceptres', problems: [] });

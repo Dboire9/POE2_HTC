@@ -33,11 +33,11 @@ poe2db had not published real weights for everything in 1.0.0 when this was gene
 Confirmed unchanged (the 0.5.0 counterpart weighed 1 on every tier, so poe2db's 1 is 0.5.0's number; nothing tagged): 0 mods.
 No counterpart under any rule: 1 mods, 2 tiers (option: `keep`).
 Pool mods built for a class poe2db lists none for: 0.
-Bases carrying `weightsAssumed`: Amulets, Belts, Body_Armours_dex_int, Body_Armours_int, Body_Armours_str_int, Bows, Crest_Shields, Crossbows, Foci, Gloves_dex, Gloves_dex_int, Gloves_int, Gloves_str, Gloves_str_dex, Gloves_str_int, OneHand_Maces, OneHand_Swords, Quarterstaves, Quivers, Rings, Sceptres, Spears, Staves, Staves_chaos, Staves_cold, Staves_fire, Staves_lightning, Staves_physical, Targes, Tower_Shields, TwoHand_Maces, TwoHand_Swords, Wands, Wands_chaos, Wands_cold, Wands_fire, Wands_lightning, Wands_physical.
+Bases carrying `weightsAssumed`: Amulets, Belts, Body_Armours_dex_int, Body_Armours_int, Body_Armours_str_int, Bows, Crest_Shields, Crossbows, Foci, Gloves_dex, Gloves_dex_int, Gloves_int, Gloves_str, Gloves_str_dex, Gloves_str_int, OneHand_Maces, OneHand_Swords, Quarterstaves, Quivers, Rings, Sceptres, Spears, Staves, Staves_chaos, Staves_cold, Staves_fire, Staves_lightning, Staves_physical, Talismans, Targes, Tower_Shields, TwoHand_Maces, TwoHand_Swords, Wands, Wands_chaos, Wands_cold, Wands_fire, Wands_lightning, Wands_physical.
 
 ## Known from somewhere other than poe2db
 
-`craft-of-exile`: Craft of Exile (https://www.craftofexile.com), its published modifier weights, read 2026-12-24. By modifier id, then item level of the tier. Critical Hit Chance on the three Strength Gloves is listed there with the same five weights in a jumbled tier order; the order of the other three Gloves is used.
+`craft-of-exile`: Craft of Exile (https://www.craftofexile.com), its published modifier weights, read 2026-12-24. By modifier id, then item level of the tier. Critical Hit Chance on the three Strength Gloves is listed there with the same five weights in a jumbled tier order; the order of the other three Gloves is used. The Talismans were read on 2026-12-31.
 
 `patch-notes:1.0.1`: https://pathofexile2.com/community/post/24252, read through https://titanquisitor.com/2026/12/23/path-of-exile-2-update-1-0-1-patch-notes/ on 2026-12-24
 
@@ -146,6 +146,21 @@ Bases carrying `weightsAssumed`: Amulets, Belts, Body_Armours_dex_int, Body_Armo
 | `Staves/SpellChanceToFireTwoAdditionalProjectiles` #% chance for Spell Skills to fire 2 additional Projectiles | 78 | 1 | 500 | `craft-of-exile` |
 | `Staves/WitheredEffect` #% increased Withered Magnitude | 50 | 1 | 500 | `craft-of-exile` |
 | `Staves/WitheredEffect` #% increased Withered Magnitude | 78 | 1 | 500 | `craft-of-exile` |
+| `Talismans/AdditionalEnduranceChargeChance` #% chance when you gain an Endurance Charge to gain an additional Endurance Charge | 50 | 1 | 500 | `craft-of-exile` |
+| `Talismans/AdditionalPowerChargeChance` #% chance when you gain a Power Charge to gain an additional Power Charge | 50 | 1 | 500 | `craft-of-exile` |
+| `Talismans/DruidShapeshiftEffect` #% increased bonuses gained from Shapeshifting forms | 55 | 1 | 500 | `craft-of-exile` |
+| `Talismans/DruidShapeshiftEffect` #% increased bonuses gained from Shapeshifting forms | 75 | 1 | 500 | `craft-of-exile` |
+| `Talismans/GloryOnKill` Generate # Glory when you kill an enemy | 45 | 1 | 500 | `craft-of-exile` |
+| `Talismans/GloryOnKill` Generate # Glory when you kill an enemy | 75 | 1 | 500 | `craft-of-exile` |
+| `Talismans/LocalCriticalStrikeChance` #% increased Critical Hit Chance | 1 | 1 | 1000 | `craft-of-exile` |
+| `Talismans/LocalCriticalStrikeChance` #% increased Critical Hit Chance | 20 | 1 | 1000 | `craft-of-exile` |
+| `Talismans/LocalCriticalStrikeChance` #% increased Critical Hit Chance | 30 | 1 | 1000 | `craft-of-exile` |
+| `Talismans/LocalCriticalStrikeChance` #% increased Critical Hit Chance | 44 | 1 | 500 | `craft-of-exile` |
+| `Talismans/LocalCriticalStrikeChance` #% increased Critical Hit Chance | 59 | 1 | 250 | `craft-of-exile` |
+| `Talismans/LocalCriticalStrikeChance` #% increased Critical Hit Chance | 73 | 1 | 125 | `craft-of-exile` |
+| `Talismans/MaximumRage` +# to Maximum Rage | 55 | 1 | 500 | `craft-of-exile` |
+| `Talismans/MaximumRage` +# to Maximum Rage | 75 | 1 | 500 | `craft-of-exile` |
+| `Talismans/WarcriesExertAnAdditionalAttack` Warcries Empower an additional Attack | 45 | 1 | 500 | `craft-of-exile` |
 | `TwoHand_Maces/AdditionalEnduranceChargeChance` #% chance when you gain an Endurance Charge to gain an additional Endurance Charge | 50 | 1 | 500 | `craft-of-exile` |
 | `TwoHand_Maces/AdditionalFissureChance` Skills which create Fissures have a #% chance to create an additional Fissure | 55 | 1 | 500 | `craft-of-exile` |
 | `TwoHand_Maces/AftershockChance` #% Surpassing chance for Slam Skills you use yourself to cause an Aftershock | 50 | 1 | 500 | `craft-of-exile` |

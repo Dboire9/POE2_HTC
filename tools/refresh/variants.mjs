@@ -19,7 +19,7 @@ export const CATEGORY_CLASS = {
   Amulets: 'Amulets', Rings: 'Rings', Belts: 'Belts',
   Body_Armours: 'Body Armours', Boots: 'Boots', Gloves: 'Gloves', Helmets: 'Helmets',
   Shields: 'Shields', // 0.5.0 only: 1.0.0 split it into the three below
-  OneHand_Swords: 'One Hand Swords', TwoHand_Swords: 'Two Hand Swords', Daggers: 'Daggers',
+  OneHand_Swords: 'One Hand Swords', TwoHand_Swords: 'Two Hand Swords', Daggers: 'Daggers', Talismans: 'Talismans',
   Tower_Shields: 'Tower Shields', Targes: 'Targes', Crest_Shields: 'Crest Shields',
 };
 
@@ -31,7 +31,7 @@ export const POE2DB_PAGE = {
   Wands: 'Wands', Sceptres: 'Sceptres', Bows: 'Bows', Crossbows: 'Crossbows',
   Quarterstaves: 'Quarterstaves', Staves: 'Staves', Spears: 'Spears',
   OneHand_Maces: 'One_Hand_Maces', TwoHand_Maces: 'Two_Hand_Maces',
-  OneHand_Swords: 'One_Hand_Swords', TwoHand_Swords: 'Two_Hand_Swords', Daggers: 'Daggers',
+  OneHand_Swords: 'One_Hand_Swords', TwoHand_Swords: 'Two_Hand_Swords', Daggers: 'Daggers', Talismans: 'Talismans',
   Foci: 'Foci', Quivers: 'Quivers', Bucklers: 'Bucklers', Amulets: 'Amulets', Rings: 'Rings',
   Belts: 'Belts',
   Tower_Shields: 'Tower_Shields', Targes: 'Targes', Crest_Shields: 'Crest_Shields',
@@ -54,6 +54,8 @@ export const SPECIALIZER = new Set([
   // New in 1.0.0 (RePoE 1.0.0.2.8): two more base-type families, on every weapon and armour class.
   'oriath_basetype', 'thebeast_basetype',
 ]);
+/** The base-type families alone: a base of one is an ordinary base, where a `runeforged` one is not. */
+const isFamily = (t) => /_basetype$/.test(t);
 export const isSpecializer = (t) => SPECIALIZER.has(t) || /^no_.*_spell_mods$/.test(t);
 
 /** Attribute tag a base requires, from its id suffix (Body_Armours_str_int -> str_int_armour). */
@@ -71,6 +73,9 @@ export function attributeTag(baseId, cls) {
 /**
  * Pick the canonical variant of a class for a base: zero specializer tags, matching attribute tag,
  * most bases as tie-break. `repoeByBase` is RePoE's `mods_by_base.json`.
+ *
+ * A class with NO plain variant is read off a base-type family's: every Talisman belongs to one since 1.0.0.
+ * The families that roll the same are then its twins (twins.mjs), and one that does not is reported there.
  */
 export function pickVariant(repoeByBase, cls, attrTag) {
   const variants = repoeByBase[cls];
@@ -79,14 +84,16 @@ export function pickVariant(repoeByBase, cls, attrTag) {
   // BOTH a *_armour and a *_shield tag, so we only compare within the same suffix kind.
   const DISC = /^(?:str|dex|int)(?:_(?:str|dex|int))*_(armour|shield)$/;
   const kind = attrTag ? (attrTag.endsWith('_shield') ? 'shield' : 'armour') : null;
-  const candidates = Object.entries(variants).filter(([sig]) => {
+  const fits = (allowed) => Object.entries(variants).filter(([sig]) => {
     const tags = sig.split(',');
-    if (tags.some(isSpecializer)) return false;
+    if (tags.some((t) => isSpecializer(t) && !allowed(t))) return false;
     if (attrTag && !tags.includes(attrTag)) return false;
     // Reject a variant carrying a DIFFERENT attribute of the same kind (e.g. str_dex when we want str).
     if (attrTag && tags.some((t) => DISC.test(t) && t.endsWith('_' + kind) && t !== attrTag)) return false;
     return true;
   });
+  const plain = fits(() => false);
+  const candidates = plain.length > 0 ? plain : fits(isFamily);
   if (candidates.length === 0) return null;
   candidates.sort((a, b) => (b[1].bases?.length || 0) - (a[1].bases?.length || 0));
   return {

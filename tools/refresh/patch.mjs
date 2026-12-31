@@ -39,8 +39,8 @@ export const PATCHES = {
     baseline: '0.5',
   },
   '1.0.0': {
-    // The folder keeps the league patch's name; the data is the 1.0.1 client's (2026-12-24).
-    client: '1.0.1.1.2', generated: '2026-12-24', poolsGenerated: '2026-12-24',
+    // The folder keeps the league patch's name; the data is the 1.0.1 client's (2026-12-24, again 2026-12-31).
+    client: '1.0.1.2.3', generated: '2026-12-31', poolsGenerated: '2026-12-31',
     knownWeights: './known_weights.json',
     extraBases: [
       { id: 'Belts', name: 'Belts', category: 'Belts' },
@@ -48,6 +48,8 @@ export const PATCHES = {
       { id: 'OneHand_Swords', name: 'One Hand Swords', category: 'OneHand_Swords' },
       { id: 'TwoHand_Swords', name: 'Two Hand Swords', category: 'TwoHand_Swords' },
       { id: 'Daggers', name: 'Daggers', category: 'Daggers' },
+      // In the game since 0.4, missing here until a player reported it (TODO 56).
+      { id: 'Talismans', name: 'Talismans', category: 'Talismans' },
       // The old Shields_str / Shields_str_dex / Shields_str_int, one new class each (the attribute is
       // fixed by the class — see SHIELD_ATTRIBUTE in variants.mjs).
       { id: 'Tower_Shields', name: 'Tower Shields', category: 'Tower_Shields' },

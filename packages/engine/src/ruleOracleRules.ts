@@ -187,6 +187,6 @@ export function bone(raw: Raw, it: Item, only?: 'prefix' | 'suffix'): Map<string
 }
 
 export const FORGEMARK_BASES = new Set(['Bows', 'Crossbows', 'OneHand_Maces', 'Quarterstaves', 'Sceptres', 'Spears',
-  'Staves', 'TwoHand_Maces', 'OneHand_Swords', 'TwoHand_Swords', 'Daggers', 'Wands', 'Quivers', 'Body_Armours',
+  'Staves', 'TwoHand_Maces', 'OneHand_Swords', 'TwoHand_Swords', 'Daggers', 'Talismans', 'Wands', 'Quivers', 'Body_Armours',
   'Boots', 'Gloves', 'Helmets', 'Shields', 'Tower_Shields', 'Targes', 'Crest_Shields', 'Bucklers', 'Foci', 'Belts',
   'Amulets', 'Rings']);

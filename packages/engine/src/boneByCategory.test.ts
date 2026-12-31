@@ -16,7 +16,7 @@ describe('the desecration bone of each shipped category', () => {
   });
 
   it('gives the 1.0.0 weapons the Jawbone, which is the bone that takes boss omens', () => {
-    for (const c of ['OneHand_Swords', 'TwoHand_Swords', 'Daggers']) {
+    for (const c of ['OneHand_Swords', 'TwoHand_Swords', 'Daggers', 'Talismans']) {
       expect(categories, c).toContain(c);
       expect(desecrationBoneFor(c), c).toBe('jawbone');
       expect(bossOmenAllowed(c), c).toBe(true);

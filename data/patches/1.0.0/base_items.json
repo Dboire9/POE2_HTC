@@ -1,8 +1,8 @@
 {
   "patch": "1.0.0",
-  "generated": "2026-12-24",
-  "source": "regenerated from RePoE-fork PoE2 dump (client 1.0.1.1.2); NORMAL pools only (essence/desecrated deferred). Structure (tiers/ilvl/ranges/pools) is authoritative; WEIGHTS are game-file placeholders (uniformly 1/0 in the dump) and MUST be replaced by community-verified weights via weights_overrides.json before probabilities are meaningful.",
-  "count": 63,
+  "generated": "2026-12-31",
+  "source": "regenerated from RePoE-fork PoE2 dump (client 1.0.1.2.3); NORMAL pools only (essence/desecrated deferred). Structure (tiers/ilvl/ranges/pools) is authoritative; WEIGHTS are game-file placeholders (uniformly 1/0 in the dump) and MUST be replaced by community-verified weights via weights_overrides.json before probabilities are meaningful.",
+  "count": 64,
   "renamedBases": {
     "Shields_str": "Tower_Shields",
     "Shields_str_dex": "Targes",
@@ -134,7 +134,6 @@
           ]
         }
       },
-      "weightsAssumed": true,
       "slotBases": [
         {
           "names": [
@@ -201,7 +200,8 @@
             "suffixes": 2
           }
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Belts",
@@ -5120,7 +5120,6 @@
           ]
         }
       },
-      "weightsAssumed": true,
       "slotBases": [
         {
           "names": [
@@ -5158,7 +5157,8 @@
             "suffixes": 2
           }
         }
-      ]
+      ],
+      "weightsAssumed": true
     },
     {
       "id": "Sceptres",
@@ -6468,6 +6468,146 @@
           "suffixes": []
         }
       }
+    },
+    {
+      "id": "Talismans",
+      "name": "Talismans",
+      "bases": [
+        "Alpha Talisman",
+        "Ashbark Talisman",
+        "Changeling Talisman",
+        "Cinderbark Talisman",
+        "Condemned Talisman",
+        "Cruel Talisman",
+        "Familial Talisman",
+        "Fang Talisman",
+        "Frenzied Talisman",
+        "Fungal Talisman",
+        "Fury Talisman",
+        "Howling Talisman",
+        "Jade Talisman",
+        "Lumbering Talisman",
+        "Maji Talisman",
+        "Nettle Talisman",
+        "Primal Talisman",
+        "Rabid Talisman",
+        "Roaring Talisman",
+        "Runeforged Changeling Talisman",
+        "Runeforged Familial Talisman",
+        "Runeforged Nettle Talisman",
+        "Runeforged Vicious Talisman",
+        "Runemastered Familial Talisman",
+        "Runemastered Nettle Talisman",
+        "Spiny Talisman",
+        "Thunder Talisman",
+        "Vicious Talisman",
+        "Voltfang Talisman",
+        "Wildwood Talisman",
+        "Wingbeat Talisman"
+      ],
+      "category": "Talismans",
+      "class": "Talismans",
+      "pools": {
+        "normal": {
+          "prefixes": [
+            "Talismans/LocalPhysicalDamage",
+            "Talismans/LocalFireDamage",
+            "Talismans/LocalColdDamage",
+            "Talismans/LocalLightningDamage",
+            "Talismans/LocalPhysicalDamagePercent",
+            "Talismans/LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+            "Talismans/LocalAccuracyRating",
+            "Talismans/IncreasedWeaponElementalDamagePercent"
+          ],
+          "suffixes": [
+            "Talismans/Strength",
+            "Talismans/Intelligence",
+            "Talismans/LocalAttributeRequirements",
+            "Talismans/GlobalIncreaseMeleeSkillGemLevelWeapon",
+            "Talismans/LifeLeechLocalPermyriad",
+            "Talismans/ManaLeechLocalPermyriad",
+            "Talismans/LifeGainedFromEnemyDeath",
+            "Talismans/ManaGainedFromEnemyDeath",
+            "Talismans/LifeGainPerTargetLocal",
+            "Talismans/LocalIncreasedAttackSpeed",
+            "Talismans/LocalCriticalStrikeChance",
+            "Talismans/LocalCriticalStrikeMultiplier",
+            "Talismans/LocalLightRadiusAndAccuracy",
+            "Talismans/LocalStunDamageIncrease",
+            "Talismans/MaximumRage",
+            "Talismans/GloryOnKill",
+            "Talismans/WarcriesExertAnAdditionalAttack",
+            "Talismans/AdditionalEnduranceChargeChance",
+            "Talismans/AdditionalPowerChargeChance",
+            "Talismans/DruidShapeshiftEffect"
+          ]
+        },
+        "desecrated": {
+          "prefixes": [
+            "Talismans/Desecrated_IncreasedMinionDamageIfYouHitEnemy",
+            "Talismans/Desecrated_FireResistancePenetration",
+            "Talismans/Desecrated_CompanionDamage",
+            "Talismans/Desecrated_WarcriesExertAnAdditionalAttack",
+            "Talismans/Desecrated_ExertedAttackDamage",
+            "Talismans/Desecrated_ColdResistancePenetration",
+            "Talismans/Desecrated_LightningResistancePenetration",
+            "Talismans/Desecrated_AdditionalTotems",
+            "Talismans/Desecrated_TotemDamage"
+          ],
+          "suffixes": [
+            "Talismans/Desecrated_SpiritReservationEfficiency",
+            "Talismans/Desecrated_CompanionAttackSpeed",
+            "Talismans/Desecrated_FissureChance",
+            "Talismans/Desecrated_ManaCostEfficiency",
+            "Talismans/Desecrated_WarcryCooldownSpeed",
+            "Talismans/Desecrated_MarkCritical",
+            "Talismans/Desecrated_RageOnHit",
+            "Talismans/Desecrated_LifeCost",
+            "Talismans/Desecrated_SummonTotemCastSpeed"
+          ]
+        },
+        "essence": {
+          "prefixes": [
+            "Talismans/Essence_PhysicalDamage",
+            "Talismans/Essence_FireDamage",
+            "Talismans/Essence_ColdDamage",
+            "Talismans/Essence_LightningDamage",
+            "Talismans/Essence_IncreasedAccuracy",
+            "Talismans/PerfectEssence_MartialWeaponGainedDamage",
+            "Talismans/PerfectEssence_MartialWeaponGainedDamage_2",
+            "Talismans/PerfectEssence_MartialWeaponGainedDamage_3",
+            "Talismans/PerfectEssence_MartialWeaponGainedDamage_4",
+            "Talismans/PerfectEssence_EssenceAbyss",
+            "Talismans/PerfectEssence_IncreasedAccuracy"
+          ],
+          "suffixes": [
+            "Talismans/Essence_IncreasedAttackSpeed",
+            "Talismans/Essence_CriticalStrikeChanceIncrease",
+            "Talismans/PerfectEssence_IncreaseSocketedGemLevel",
+            "Talismans/PerfectEssence_Onslaught",
+            "Talismans/PerfectEssence_CorruptedBloodFromAmbush",
+            "Talismans/PerfectEssence_BaseRunicWard",
+            "Talismans/PerfectEssence_AilmentEffect",
+            "Talismans/PerfectEssence_SoulCore",
+            "Talismans/PerfectEssence_Strength",
+            "Talismans/PerfectEssence_LightningDamageCanIgnite"
+          ]
+        },
+        "rune": {
+          "thruds-might": {
+            "prefixes": [],
+            "suffixes": [
+              "Talismans/Rune_destruction_PhysicalModifierEffect",
+              "Talismans/Rune_destruction_ElementalModifierEffect",
+              "Talismans/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+              "Talismans/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+              "Talismans/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+              "Talismans/Rune_destruction_ChaosModifierEffect"
+            ]
+          }
+        }
+      },
+      "weightsAssumed": true
     },
     {
       "id": "Targes",

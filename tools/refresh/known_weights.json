@@ -3,7 +3,7 @@
   "craftOfExile": {
     "source": "Craft of Exile (https://www.craftofexile.com), its published modifier weights",
     "read": "2026-12-24",
-    "note": "By modifier id, then item level of the tier. Critical Hit Chance on the three Strength Gloves is listed there with the same five weights in a jumbled tier order; the order of the other three Gloves is used.",
+    "note": "By modifier id, then item level of the tier. Critical Hit Chance on the three Strength Gloves is listed there with the same five weights in a jumbled tier order; the order of the other three Gloves is used. The Talismans were read on 2026-12-31.",
     "weights": {
       "Amulets/GlobalIncreaseTrapSkillGemLevel": { "5": 500, "41": 250, "75": 100 },
       "Amulets/IncreasedCastSpeed": { "1": 800, "18": 800, "35": 800, "51": 800, "60": 800, "66": 800 },
@@ -44,6 +44,13 @@
       "Staves/MaximumElementalInfusion": { "65": 500, "79": 500 },
       "Staves/SpellChanceToFireTwoAdditionalProjectiles": { "45": 500, "78": 500 },
       "Staves/WitheredEffect": { "50": 500, "78": 500 },
+      "Talismans/AdditionalEnduranceChargeChance": { "50": 500 },
+      "Talismans/AdditionalPowerChargeChance": { "50": 500 },
+      "Talismans/DruidShapeshiftEffect": { "55": 500, "75": 500 },
+      "Talismans/GloryOnKill": { "45": 500, "75": 500 },
+      "Talismans/LocalCriticalStrikeChance": { "1": 1000, "20": 1000, "30": 1000, "44": 500, "59": 250, "73": 125 },
+      "Talismans/MaximumRage": { "55": 500, "75": 500 },
+      "Talismans/WarcriesExertAnAdditionalAttack": { "45": 500 },
       "TwoHand_Maces/AdditionalEnduranceChargeChance": { "50": 500 },
       "TwoHand_Maces/AdditionalFissureChance": { "55": 500 },
       "TwoHand_Maces/AftershockChance": { "50": 500, "70": 500 },

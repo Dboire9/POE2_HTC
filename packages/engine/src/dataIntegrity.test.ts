@@ -219,12 +219,15 @@ auditPatch('0.5.0', BASELINE_0_5_0);
 //
 // One more with 1.0.1: Sceptres' Puppet Master chance, a normal suffix since that patch against the Adaptive Alloy's
 // prefix. The game files say prefix and suffix themselves (`AlloyPuppetMasterChance1`, `PuppetMasterChance1`).
+//
+// And one with Talismans (2026-12-31): the rolled suffix `WarcryEmpowerments1` against Kurgal's desecrated prefix
+// `AbyssModTalismanKurgalPrefixWarcriesEmpowerXAdditionalAttacks`, again as the game files have them.
 const BASELINE_SHIPPED: Baseline = {
   misslots: BASELINE_0_5_0.misslots,
   mixedFamilies: new Set([
     ...BASELINE_0_5_0.mixedFamilies,
     'GrenadeCooldownUse on Crossbows', 'AilmentEffect on OneHand_Swords', 'AilmentEffect on TwoHand_Swords',
-    'MinionGainPuppetMasterOnCommand on Sceptres',
+    'MinionGainPuppetMasterOnCommand on Sceptres', 'WarcriesExertAnAdditionalAttack on Talismans',
   ]),
 };
 if (SHIPPED_PATCH !== '0.5.0') auditPatch(SHIPPED_PATCH, BASELINE_SHIPPED);

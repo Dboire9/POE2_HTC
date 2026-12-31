@@ -34,11 +34,13 @@ export function poolKey(variant) {
  */
 export function twinsOf(variants, sig, markers) {
   const own = poolKey(variants[sig]);
+  // The row's own markers go too: a class with no plain variant (Talismans) is built from a family's.
+  const plain = (s) => s.split(',').filter((tag) => !markers.has(tag)).join(',');
   const twins = [];
   const differ = [];
   for (const [other, variant] of Object.entries(variants)) {
     if (other === sig) continue;
-    if (other.split(',').filter((tag) => !markers.has(tag)).join(',') !== sig) continue;
+    if (plain(other) !== plain(sig)) continue;
     (poolKey(variant) === own ? twins : differ).push(other);
   }
   return { twins, differ };

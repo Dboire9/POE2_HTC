@@ -22,7 +22,7 @@ import { PATCH_DIR, POE2DB_DIR } from './patch.mjs';
 const args = process.argv.slice(2);
 const force = args.includes('--force');
 const delayMs = Number(args[args.indexOf('--delay-ms') + 1]) || 1500;
-const UA = 'poe2htc-data-refresh/1.0 (open-source crafting planner; sequential, cached, one request per page)';
+const UA = 'data-refresh/1.0 (sequential, cached, one request per page)';
 
 const bases = JSON.parse(readFileSync(join(PATCH_DIR, 'base_items.json'), 'utf8'));
 // Tablets have no poe2db page (apply_tablets reads Morce Faster's data).

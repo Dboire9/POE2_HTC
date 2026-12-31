@@ -189,7 +189,7 @@ describe('the craft counts page', () => {
 describe('the kind of an item', () => {
   it('sorts every base, and calls no armour or jewel a weapon', () => {
     const weapons = [...new Set([...data.bases.values()].map((b) => b.category))].filter((c) => kindOf(c) === 'Weapons').sort();
-    expect(weapons).toEqual(['Bows', 'Crossbows', 'Daggers', 'OneHand_Maces', 'OneHand_Swords', 'Quarterstaves', 'Sceptres', 'Spears', 'Staves', 'TwoHand_Maces', 'TwoHand_Swords', 'Wands']);
+    expect(weapons).toEqual(['Bows', 'Crossbows', 'Daggers', 'OneHand_Maces', 'OneHand_Swords', 'Quarterstaves', 'Sceptres', 'Spears', 'Staves', 'Talismans', 'TwoHand_Maces', 'TwoHand_Swords', 'Wands']);
   });
 });
 

@@ -110,7 +110,7 @@ const LOCKED: readonly (readonly [flag: string, why: string])[] = [
 ];
 
 /** The item classes with modifiers of their own that the app has no base for, as the game prints them. */
-const NOT_HERE = new Set(['Jewels', 'Talismans', 'Charms', 'Life Flasks', 'Mana Flasks']);
+const NOT_HERE = new Set(['Jewels', 'Charms', 'Life Flasks', 'Mana Flasks']);
 
 /**
  * An item copied from a game in another language: the same blocks, under a heading that is not `Item Class:`. The app's modifiers

@@ -41,7 +41,7 @@ const KINDS = ['explicit', 'desecrated', 'fractured', 'crafted'];
  * Speed or everybody's. These are its names for the classes (its `meta.ts`), and `pickFrom` is its `_resolveTranslation`.
  */
 const WEAPONS = ['Bows', 'Crossbows', 'Daggers', 'OneHand_Maces', 'OneHand_Swords', 'Quarterstaves', 'Sceptres', 'Spears', 'Staves',
-  'TwoHand_Maces', 'TwoHand_Swords', 'Wands'];
+  'Talismans', 'TwoHand_Maces', 'TwoHand_Swords', 'Wands'];
 const SHIELDS = ['Bucklers', 'Crest_Shields', 'Targes', 'Tower_Shields', 'Shields'];
 const CLASSES = {
   WEAPON: WEAPONS, ARMOUR: ['Body_Armours', 'Boots', 'Gloves', 'Helmets', 'Foci', ...SHIELDS], Shield: SHIELDS,

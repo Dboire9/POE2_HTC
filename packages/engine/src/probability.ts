@@ -725,7 +725,7 @@ export const BONE_BY_CATEGORY: Record<string, DesecrationBone> = {
   // dump's bone text is unchanged, "Desecrates a Rare Weapon or Quiver", and they are weapons.
   Bows: 'jawbone', Crossbows: 'jawbone', OneHand_Maces: 'jawbone', Quarterstaves: 'jawbone',
   Sceptres: 'jawbone', Spears: 'jawbone', Staves: 'jawbone', TwoHand_Maces: 'jawbone',
-  OneHand_Swords: 'jawbone', TwoHand_Swords: 'jawbone', Daggers: 'jawbone',
+  OneHand_Swords: 'jawbone', TwoHand_Swords: 'jawbone', Daggers: 'jawbone', Talismans: 'jawbone',
   Wands: 'jawbone', Quivers: 'jawbone',
   // "Armour" — shields, bucklers and foci included: all carry armour/evasion/energy-shield. 1.0.0 split
   // `Shields` into three classes; the bone text did not change, so each takes what Shields took.
@@ -767,7 +767,7 @@ export function desecrationBoneFor(category: string): DesecrationBone | undefine
 export const FORGEMARK_BY_CATEGORY: Readonly<Record<string, ForgemarkMaterial>> = {
   Bows: 'iron', Crossbows: 'iron', OneHand_Maces: 'iron', Quarterstaves: 'iron', Sceptres: 'iron', Spears: 'iron',
   Staves: 'iron', TwoHand_Maces: 'iron', OneHand_Swords: 'iron', TwoHand_Swords: 'iron', Daggers: 'iron',
-  Wands: 'iron', Quivers: 'iron',
+  Talismans: 'iron', Wands: 'iron', Quivers: 'iron',
   Body_Armours: 'hide', Boots: 'hide', Gloves: 'hide', Helmets: 'hide', Shields: 'hide', Tower_Shields: 'hide',
   Targes: 'hide', Crest_Shields: 'hide', Bucklers: 'hide', Foci: 'hide', Belts: 'hide',
   Amulets: 'gold', Rings: 'gold',

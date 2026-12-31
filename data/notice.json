@@ -5,9 +5,9 @@
   },
   "update": {
     "enabled": true,
-    "id": "tablets-all-eight",
+    "id": "talismans",
     "badge": "New",
-    "text": "The Tablets tab now plans all eight Precursor Tablets. Irradiated, Breach, Delirium, Abyss and Expedition are new.",
-    "newCategories": []
+    "text": "You can now plan Talismans. The Tablets tab plans all eight Precursor Tablets: Irradiated, Breach, Delirium, Abyss and Expedition are new.",
+    "newCategories": ["Talismans"]
   }
 }

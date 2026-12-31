@@ -8,8 +8,7 @@ Last reviewed: 2026-09-01 — sections 7–17 are that review; see the note abov
 
 1. An Amulet whose plan opens on an Orb of Annulment that can take a modifier to keep — item 63.
 2. Release 1.9: everything under `[Unreleased]` in `docs/CHANGELOG.md`, a tag on `main`, and a short Discord message. Goes out with later work.
-3. Talismans — item 56.
-4. Any TWO elemental resistances — item 53. It makes solves bigger.
+3. Any TWO elemental resistances — item 53. It makes solves bigger.
 
 **On hold until the maintainer says so:** Bloodvials — item 54.
 
@@ -2108,9 +2107,9 @@ Asked for by a player too (Mnemonic Ring, Mana Cost Efficiency), 2026-12-28.
 A video shows "otherworldly" ring modifiers, such as a Mana Cost Efficiency prefix up to 26%, that he says cannot be rolled: only found on the drop. The poe2db pages read do not list them, so a pasted ring
 that has one reads as not recognised. The same rings can go to 40% quality, which the catalysts of item 42 do not count either.
 
-## 56. Talismans — OPEN, reported 2026-12-28
+## 56. ~~Talismans~~ — DONE 2026-12-31
 
-A weapon class the data has no base for (`base_items.json`, neither patch), so neither tab can plan one. To find out: what the RePoE dump calls the class and which tag its pool hangs on.
+One row, `Talismans`, for all 31 bases. Numbers: docs/validation.md, "Talismans". Left: no starter recipe, for the reason Swords have none.
 
 ## 57. Pastes in other languages — OPEN, 2026-12-30
 

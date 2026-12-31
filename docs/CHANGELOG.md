@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Talismans can be planned**, on both gear tabs, and pasted. Most odds are poe2db's; seven modifiers, Critical Hit Chance among them, use Craft of Exile's, and the site says
+  the odds are estimated. A player asked for them.
 - **Wanted items: is this drop close to something good?** Save the items you would like to own, from either gear tab or straight from a pasted item. Then paste what drops: the ones for that base
   show how many of their modifiers it already has, the closest first, and **Craft it** works out the plan in one press. The list stays in your browser. A player's idea.
 - **Any elemental resistance, in one press.** The Suffix list opens with it: Fire, Cold or Lightning, whichever lands, at one tier. A Ring with Life, Mana and one of the three at tier 3 costs

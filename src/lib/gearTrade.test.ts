@@ -128,6 +128,7 @@ describe('the shipped trade ids', () => {
     expect(TRADE_CATEGORY['OneHand_Swords']).toBe('weapon.onesword');
     expect(TRADE_CATEGORY['TwoHand_Swords']).toBe('weapon.twosword');
     expect(TRADE_CATEGORY['Daggers']).toBe('weapon.dagger');
+    expect(TRADE_CATEGORY['Talismans']).toBe('weapon.talisman');
     for (const c of ['Tower_Shields', 'Targes', 'Crest_Shields']) expect(TRADE_CATEGORY[c], c).toBe('armour.shield');
     // …and it reaches the search: a sword mod searched on a sword base names the sword category.
     const id = [...data.bases.get('OneHand_Swords')!.pools.normal.prefixes].find((m) => trade.mods[m]?.every((l) => l !== null))!;

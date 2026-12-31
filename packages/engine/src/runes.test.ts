@@ -125,11 +125,11 @@ describe('the sheet and the script', () => {
 // the Aldur runes "in a Rare Weapon", which they are; the shield classes are off-hands, like Bucklers and
 // Foci. So the weapon rune pool reaches the weapons and stops short of the shields — and the pool a base
 // carries (`apply_runes.mjs`, read off the game's spawn weights) is what a socketed rune adds.
-describe('the weapon runes on the 1.0.0 classes', () => {
+describe('the weapon runes on the classes 1.0.0 added', () => {
   const shipped = loadPatch(SHIPPED_PATCH_DIR);
   const on = (baseId: string) => runesFor(shipped.bases.get(baseId)!).map((r) => r.id);
 
-  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Daggers'])('fits Thrud’s Might and every Aldur rune to %s', (baseId) => {
+  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Daggers', 'Talismans'])('fits Thrud’s Might and every Aldur rune to %s', (baseId) => {
     const ids = on(baseId);
     for (const id of ['thruds-might', 'passion-of-aldur', 'ire-of-aldur', 'breath-of-aldur', 'betrayal-of-aldur']) {
       expect(ids, `${id} on ${baseId}`).toContain(id);
@@ -141,7 +141,7 @@ describe('the weapon runes on the 1.0.0 classes', () => {
     for (const id of ['thruds-might', 'passion-of-aldur', 'betrayal-of-aldur']) expect(ids, `${id} on ${baseId}`).not.toContain(id);
   });
 
-  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Daggers'])('gives %s a destruction pool in the data, and it rolls once the rune is in', (baseId) => {
+  it.each(['OneHand_Swords', 'TwoHand_Swords', 'Daggers', 'Talismans'])('gives %s a destruction pool in the data, and it rolls once the rune is in', (baseId) => {
     const base = shipped.bases.get(baseId)!;
     const pool = base.pools.rune?.['thruds-might'];
     expect(pool, 'the refresh built the pool').toBeDefined();

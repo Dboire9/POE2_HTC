@@ -1,8 +1,8 @@
 {
   "patch": "1.0.0",
-  "generated": "2026-12-24",
-  "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.1.1.2) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS (tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.",
-  "count": 3268,
+  "generated": "2026-12-31",
+  "source": "NORMAL structure from RePoE-fork PoE2 dump (client 1.0.1.2.3) + NORMAL weights from poe2db (DropChance). ESSENCE + DESECRATED + PERFECT_ESSENCE pools built from poe2db per-class pages by apply_pools.mjs (essence tiers = Lesser/Normal/Greater levels; perfect_essence = 1-tier, both deterministic weight 0; desecrated = one mod per row, boss tags preserved). DESECRATED WEIGHTS ARE AN ASSUMPTION: poe2db publishes none (it reports 1 for every row), so all of them are set to 2500 — see docs/validation.md D4. They are NOT observed data. CRAFTED TIERS also carry `codes`: the game's own modifier ids (RePoE-fork), joined by exclusion group + affix side + roll by apply_codes.mjs, so a profile API's crafted line resolves to the tier that made it. Ambiguous joins are left unmatched rather than guessed. RUNE POOLS (the \"Can roll <X> modifiers\" runes) are built from RePoE tags by apply_runes.mjs and live in base.pools.rune[<runeId>]. THEIR WEIGHTS COME FROM PLAYERS (tools/refresh/rune_weights.json): RePoE publishes a placeholder of 1 for every one of them. See docs/validation.md.",
+  "count": 3341,
   "mods": [
     {
       "id": "Amulets/AllAttributes",
@@ -175417,6 +175417,4564 @@
       ]
     },
     {
+      "id": "Talismans/AdditionalEnduranceChargeChance",
+      "group": "AdditionalEnduranceChargeChance",
+      "field": "AdditionalEnduranceChargeChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "chance_to_gain_1_more_endurance_charge_%"
+      ],
+      "family": "AdditionalChargeChance",
+      "tags": [],
+      "text": "#% chance when you gain an Endurance Charge to gain an additional Endurance Charge",
+      "tiers": [
+        {
+          "name": "of Endurance",
+          "ilvl": 50,
+          "weight": 500,
+          "ranges": [
+            [
+              30,
+              50
+            ]
+          ],
+          "stats": [
+            "chance_to_gain_1_more_endurance_charge_%"
+          ],
+          "weightSource": "craft-of-exile"
+        }
+      ],
+      "weightsAssumed": true
+    },
+    {
+      "id": "Talismans/AdditionalPowerChargeChance",
+      "group": "AdditionalPowerChargeChance",
+      "field": "AdditionalPowerChargeChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "chance_to_gain_1_more_power_charge_%"
+      ],
+      "family": "AdditionalChargeChance",
+      "tags": [],
+      "text": "#% chance when you gain a Power Charge to gain an additional Power Charge",
+      "tiers": [
+        {
+          "name": "of Power",
+          "ilvl": 50,
+          "weight": 500,
+          "ranges": [
+            [
+              30,
+              50
+            ]
+          ],
+          "stats": [
+            "chance_to_gain_1_more_power_charge_%"
+          ],
+          "weightSource": "craft-of-exile"
+        }
+      ],
+      "weightsAssumed": true
+    },
+    {
+      "id": "Talismans/Desecrated_AdditionalTotems",
+      "group": "Desecrated_AdditionalTotems",
+      "field": "Desecrated_AdditionalTotems",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "AdditionalTotems",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "+1 to maximum number of Summoned Totems which use Melee Attacks",
+      "tiers": [
+        {
+          "name": "Ulaman's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_ColdResistancePenetration",
+      "group": "Desecrated_ColdResistancePenetration",
+      "field": "Desecrated_ColdResistancePenetration",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "ColdResistancePenetration",
+      "tags": [
+        "kurgal_mod"
+      ],
+      "text": "Hits with this Weapon Penetrate #% Cold Resistance",
+      "tiers": [
+        {
+          "name": "Kurgal's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              15,
+              25
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_CompanionAttackSpeed",
+      "group": "Desecrated_CompanionAttackSpeed",
+      "field": "Desecrated_CompanionAttackSpeed",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "CompanionAttackSpeed",
+      "families": [
+        "CompanionAttackSpeed",
+        "IncreasedAttackSpeed"
+      ],
+      "tags": [
+        "amanamu_mod"
+      ],
+      "text": "#% increased Attack Speed\nCompanions have #% increased Attack Speed",
+      "tiers": [
+        {
+          "name": "of Amanamu",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              12,
+              18
+            ],
+            [
+              12,
+              18
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_CompanionDamage",
+      "group": "Desecrated_CompanionDamage",
+      "field": "Desecrated_CompanionDamage",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "CompanionDamage",
+      "tags": [
+        "amanamu_mod"
+      ],
+      "text": "Companions deal #% increased Damage\n#% increased Damage while your Companion is in your Presence",
+      "tiers": [
+        {
+          "name": "Amanamu's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              40,
+              59
+            ],
+            [
+              40,
+              59
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_ExertedAttackDamage",
+      "group": "Desecrated_ExertedAttackDamage",
+      "field": "Desecrated_ExertedAttackDamage",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "ExertedAttackDamage",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "Empowered Attacks deal #% increased Damage",
+      "tiers": [
+        {
+          "name": "Kurgal's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              86,
+              99
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_FireResistancePenetration",
+      "group": "Desecrated_FireResistancePenetration",
+      "field": "Desecrated_FireResistancePenetration",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "FireResistancePenetration",
+      "tags": [
+        "amanamu_mod"
+      ],
+      "text": "Hits with this Weapon Penetrate #% Fire Resistance",
+      "tiers": [
+        {
+          "name": "Amanamu's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              15,
+              25
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_FissureChance",
+      "group": "Desecrated_FissureChance",
+      "field": "Desecrated_FissureChance",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "FissureChance",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "Skills which create Fissures have a #% chance to create an additional Fissure",
+      "tiers": [
+        {
+          "name": "of Amanamu",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              25,
+              31
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_IncreasedMinionDamageIfYouHitEnemy",
+      "group": "Desecrated_IncreasedMinionDamageIfYouHitEnemy",
+      "field": "Desecrated_IncreasedMinionDamageIfYouHitEnemy",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "IncreasedMinionDamageIfYouHitEnemy",
+      "tags": [
+        "amanamu_mod"
+      ],
+      "text": "Minions deal #% increased Damage if you've Hit Recently",
+      "tiers": [
+        {
+          "name": "Amanamu's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              60,
+              79
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_LifeCost",
+      "group": "Desecrated_LifeCost",
+      "field": "Desecrated_LifeCost",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "LifeCost",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "#% of Skill Mana Costs Converted to Life Costs",
+      "tiers": [
+        {
+          "name": "of Ulaman",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_LightningResistancePenetration",
+      "group": "Desecrated_LightningResistancePenetration",
+      "field": "Desecrated_LightningResistancePenetration",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "LightningResistancePenetration",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "Hits with this Weapon Penetrate #% Lightning Resistance",
+      "tiers": [
+        {
+          "name": "Ulaman's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              15,
+              25
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_ManaCostEfficiency",
+      "group": "Desecrated_ManaCostEfficiency",
+      "field": "Desecrated_ManaCostEfficiency",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "ManaCostEfficiency",
+      "tags": [
+        "kurgal_mod"
+      ],
+      "text": "#% increased Cost Efficiency of Attacks",
+      "tiers": [
+        {
+          "name": "of Kurgal",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              8,
+              15
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_MarkCritical",
+      "group": "Desecrated_MarkCritical",
+      "field": "Desecrated_MarkCritical",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "MarkCritical",
+      "tags": [
+        "kurgal_mod"
+      ],
+      "text": "#% increased Critical Hit Chance against Marked Enemies",
+      "tiers": [
+        {
+          "name": "of Kurgal",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              39,
+              51
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_RageOnHit",
+      "group": "Desecrated_RageOnHit",
+      "field": "Desecrated_RageOnHit",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "RageOnHit",
+      "tags": [
+        "amanamu_mod"
+      ],
+      "text": "Gain # Rage on Melee Hit",
+      "tiers": [
+        {
+          "name": "of Ulaman",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              3,
+              6
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_SpiritReservationEfficiency",
+      "group": "Desecrated_SpiritReservationEfficiency",
+      "field": "Desecrated_SpiritReservationEfficiency",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "SpiritReservationEfficiency",
+      "tags": [
+        "amanamu_mod"
+      ],
+      "text": "#% increased Spirit Reservation Efficiency of Skills",
+      "tiers": [
+        {
+          "name": "of Amanamu",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              5,
+              10
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_SummonTotemCastSpeed",
+      "group": "Desecrated_SummonTotemCastSpeed",
+      "field": "Desecrated_SummonTotemCastSpeed",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "SummonTotemCastSpeed",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "#% increased Totem Placement speed",
+      "tiers": [
+        {
+          "name": "of Ulaman",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              25,
+              31
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_TotemDamage",
+      "group": "Desecrated_TotemDamage",
+      "field": "Desecrated_TotemDamage",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "TotemDamage",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "#% increased Damage while you have a Totem",
+      "tiers": [
+        {
+          "name": "Ulaman's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              86,
+              99
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_WarcriesExertAnAdditionalAttack",
+      "group": "Desecrated_WarcriesExertAnAdditionalAttack",
+      "field": "Desecrated_WarcriesExertAnAdditionalAttack",
+      "source": "desecrated",
+      "type": "prefix",
+      "categories": [],
+      "family": "WarcriesExertAnAdditionalAttack",
+      "tags": [
+        "kurgal_mod"
+      ],
+      "text": "Warcries Empower # additional Attacks",
+      "tiers": [
+        {
+          "name": "Kurgal's",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              1,
+              2
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Desecrated_WarcryCooldownSpeed",
+      "group": "Desecrated_WarcryCooldownSpeed",
+      "field": "Desecrated_WarcryCooldownSpeed",
+      "source": "desecrated",
+      "type": "suffix",
+      "categories": [],
+      "family": "WarcryCooldownSpeed",
+      "tags": [
+        "ulaman_mod"
+      ],
+      "text": "#% increased Warcry Cooldown Recovery Rate",
+      "tiers": [
+        {
+          "name": "of Kurgal",
+          "ilvl": 65,
+          "weight": 2500,
+          "ranges": [
+            [
+              25,
+              31
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/DruidShapeshiftEffect",
+      "group": "DruidShapeshiftEffect",
+      "field": "DruidShapeshiftEffect",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "shapeshift_form_stats_effect_+%"
+      ],
+      "family": "DruidShapeshiftEffect",
+      "tags": [],
+      "text": "#% increased bonuses gained from Shapeshifting forms",
+      "tiers": [
+        {
+          "name": "of the Pelt",
+          "ilvl": 55,
+          "weight": 500,
+          "ranges": [
+            [
+              10,
+              19
+            ]
+          ],
+          "stats": [
+            "shapeshift_form_stats_effect_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of Ezomyr",
+          "ilvl": 75,
+          "weight": 500,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [
+            "shapeshift_form_stats_effect_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        }
+      ],
+      "weightsAssumed": true
+    },
+    {
+      "id": "Talismans/Essence_ColdDamage",
+      "group": "Essence_ColdDamage",
+      "field": "Essence_ColdDamage",
+      "source": "essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "ColdDamage",
+      "tags": [],
+      "text": "Adds # to # Cold Damage",
+      "tiers": [
+        {
+          "name": "Lesser Essence of Ice",
+          "ilvl": 8,
+          "weight": 0,
+          "ranges": [
+            [
+              5,
+              8
+            ],
+            [
+              8,
+              13
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedColdDamageTwoHand2"
+          ]
+        },
+        {
+          "name": "Essence of Ice",
+          "ilvl": 46,
+          "weight": 0,
+          "ranges": [
+            [
+              23,
+              28
+            ],
+            [
+              35,
+              43
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedColdDamageTwoHand5"
+          ]
+        },
+        {
+          "name": "Greater Essence of Ice",
+          "ilvl": 60,
+          "weight": 0,
+          "ranges": [
+            [
+              42,
+              53
+            ],
+            [
+              64,
+              81
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedColdDamageTwoHand7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Essence_CriticalStrikeChanceIncrease",
+      "group": "Essence_CriticalStrikeChanceIncrease",
+      "field": "Essence_CriticalStrikeChanceIncrease",
+      "source": "essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CriticalStrikeChanceIncrease",
+      "tags": [],
+      "text": "#% increased Critical Hit Chance",
+      "tiers": [
+        {
+          "name": "Lesser Essence of Seeking",
+          "ilvl": 20,
+          "weight": 0,
+          "ranges": [
+            [
+              17,
+              26
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalIncreasedCriticalStrikeChance2"
+          ]
+        },
+        {
+          "name": "Essence of Seeking",
+          "ilvl": 30,
+          "weight": 0,
+          "ranges": [
+            [
+              27,
+              36
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalIncreasedCriticalStrikeChance3"
+          ]
+        },
+        {
+          "name": "Greater Essence of Seeking",
+          "ilvl": 44,
+          "weight": 0,
+          "ranges": [
+            [
+              37,
+              46
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalIncreasedCriticalStrikeChance4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Essence_FireDamage",
+      "group": "Essence_FireDamage",
+      "field": "Essence_FireDamage",
+      "source": "essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "FireDamage",
+      "tags": [],
+      "text": "Adds # to # Fire Damage",
+      "tiers": [
+        {
+          "name": "Lesser Essence of Flames",
+          "ilvl": 8,
+          "weight": 0,
+          "ranges": [
+            [
+              5,
+              9
+            ],
+            [
+              9,
+              15
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedFireDamageTwoHand2"
+          ]
+        },
+        {
+          "name": "Essence of Flames",
+          "ilvl": 46,
+          "weight": 0,
+          "ranges": [
+            [
+              27,
+              34
+            ],
+            [
+              41,
+              52
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedFireDamageTwoHand5"
+          ]
+        },
+        {
+          "name": "Greater Essence of Flames",
+          "ilvl": 60,
+          "weight": 0,
+          "ranges": [
+            [
+              51,
+              64
+            ],
+            [
+              77,
+              98
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedFireDamageTwoHand7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Essence_IncreasedAccuracy",
+      "group": "Essence_IncreasedAccuracy",
+      "field": "Essence_IncreasedAccuracy",
+      "source": "essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "IncreasedAccuracy",
+      "tags": [],
+      "text": "+# to Accuracy Rating",
+      "tiers": [
+        {
+          "name": "Lesser Essence of Battle",
+          "ilvl": 18,
+          "weight": 0,
+          "ranges": [
+            [
+              61,
+              84
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "IncreasedAccuracy3",
+            "LocalIncreasedAccuracy3",
+            "NearbyAlliesIncreasedAccuracy3"
+          ]
+        },
+        {
+          "name": "Essence of Battle",
+          "ilvl": 36,
+          "weight": 0,
+          "ranges": [
+            [
+              124,
+              167
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "IncreasedAccuracy5",
+            "LocalIncreasedAccuracy5",
+            "NearbyAlliesIncreasedAccuracy5"
+          ]
+        },
+        {
+          "name": "Greater Essence of Battle",
+          "ilvl": 58,
+          "weight": 0,
+          "ranges": [
+            [
+              237,
+              346
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "IncreasedAccuracy7",
+            "LocalIncreasedAccuracy7",
+            "NearbyAlliesIncreasedAccuracy7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Essence_IncreasedAttackSpeed",
+      "group": "Essence_IncreasedAttackSpeed",
+      "field": "Essence_IncreasedAttackSpeed",
+      "source": "essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "IncreasedAttackSpeed",
+      "tags": [],
+      "text": "#% increased Attack Speed",
+      "tiers": [
+        {
+          "name": "Lesser Essence of Haste",
+          "ilvl": 22,
+          "weight": 0,
+          "ranges": [
+            [
+              11,
+              13
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "IncreasedAttackSpeed3",
+            "LocalIncreasedAttackSpeed3",
+            "NearbyAlliesIncreasedAttackSpeed3"
+          ]
+        },
+        {
+          "name": "Essence of Haste",
+          "ilvl": 37,
+          "weight": 0,
+          "ranges": [
+            [
+              17,
+              19
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalIncreasedAttackSpeed5"
+          ]
+        },
+        {
+          "name": "Greater Essence of Haste",
+          "ilvl": 60,
+          "weight": 0,
+          "ranges": [
+            [
+              23,
+              25
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalIncreasedAttackSpeed7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Essence_LightningDamage",
+      "group": "Essence_LightningDamage",
+      "field": "Essence_LightningDamage",
+      "source": "essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "LightningDamage",
+      "tags": [],
+      "text": "Adds # to # Lightning Damage",
+      "tiers": [
+        {
+          "name": "Lesser Essence of Electricity",
+          "ilvl": 8,
+          "weight": 0,
+          "ranges": [
+            [
+              1,
+              2
+            ],
+            [
+              17,
+              25
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedLightningDamageTwoHand2"
+          ]
+        },
+        {
+          "name": "Essence of Electricity",
+          "ilvl": 46,
+          "weight": 0,
+          "ranges": [
+            [
+              1,
+              4
+            ],
+            [
+              73,
+              81
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedLightningDamageTwoHand5"
+          ]
+        },
+        {
+          "name": "Greater Essence of Electricity",
+          "ilvl": 60,
+          "weight": 0,
+          "ranges": [
+            [
+              1,
+              8
+            ],
+            [
+              117,
+              149
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedLightningDamageTwoHand7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Essence_PhysicalDamage",
+      "group": "Essence_PhysicalDamage",
+      "field": "Essence_PhysicalDamage",
+      "source": "essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "PhysicalDamage",
+      "tags": [],
+      "text": "Adds # to # Physical Damage",
+      "tiers": [
+        {
+          "name": "Lesser Essence of Abrasion",
+          "ilvl": 8,
+          "weight": 0,
+          "ranges": [
+            [
+              5,
+              8
+            ],
+            [
+              9,
+              14
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedPhysicalDamageTwoHand2"
+          ]
+        },
+        {
+          "name": "Essence of Abrasion",
+          "ilvl": 46,
+          "weight": 0,
+          "ranges": [
+            [
+              13,
+              20
+            ],
+            [
+              23,
+              34
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedPhysicalDamageTwoHand5"
+          ]
+        },
+        {
+          "name": "Greater Essence of Abrasion",
+          "ilvl": 60,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              32
+            ],
+            [
+              36,
+              54
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "LocalAddedPhysicalDamageTwoHand7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/GlobalIncreaseMeleeSkillGemLevelWeapon",
+      "group": "GlobalIncreaseMeleeSkillGemLevelWeapon",
+      "field": "GlobalIncreaseMeleeSkillGemLevelWeapon",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "melee_skill_gem_level_+"
+      ],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [
+        "attack"
+      ],
+      "text": "+# to Level of all Melee Skills",
+      "tiers": [
+        {
+          "name": "of Dueling",
+          "ilvl": 18,
+          "weight": 750,
+          "ranges": [
+            [
+              2,
+              2
+            ]
+          ],
+          "stats": [
+            "melee_skill_gem_level_+"
+          ]
+        },
+        {
+          "name": "of Conflict",
+          "ilvl": 36,
+          "weight": 500,
+          "ranges": [
+            [
+              3,
+              3
+            ]
+          ],
+          "stats": [
+            "melee_skill_gem_level_+"
+          ]
+        },
+        {
+          "name": "of Battle",
+          "ilvl": 55,
+          "weight": 250,
+          "ranges": [
+            [
+              4,
+              4
+            ]
+          ],
+          "stats": [
+            "melee_skill_gem_level_+"
+          ]
+        },
+        {
+          "name": "of War",
+          "ilvl": 81,
+          "weight": 100,
+          "ranges": [
+            [
+              5,
+              5
+            ]
+          ],
+          "stats": [
+            "melee_skill_gem_level_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/GloryOnKill",
+      "group": "GloryOnKill",
+      "field": "GloryOnKill",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "gain_X_glory_when_an_enemy_is_killed"
+      ],
+      "family": "GloryGeneration",
+      "tags": [],
+      "text": "Generate # Glory when you kill an enemy",
+      "tiers": [
+        {
+          "name": "of the Arena",
+          "ilvl": 45,
+          "weight": 500,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "gain_X_glory_when_an_enemy_is_killed"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of the Champion",
+          "ilvl": 75,
+          "weight": 500,
+          "ranges": [
+            [
+              2,
+              2
+            ]
+          ],
+          "stats": [
+            "gain_X_glory_when_an_enemy_is_killed"
+          ],
+          "weightSource": "craft-of-exile"
+        }
+      ],
+      "weightsAssumed": true
+    },
+    {
+      "id": "Talismans/IncreasedWeaponElementalDamagePercent",
+      "group": "IncreasedWeaponElementalDamagePercent",
+      "field": "IncreasedWeaponElementalDamagePercent",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "elemental_damage_with_attack_skills_+%"
+      ],
+      "family": "IncreasedWeaponElementalDamagePercent",
+      "tags": [
+        "elemental_damage",
+        "has_attack_mod",
+        "damage",
+        "elemental",
+        "fire",
+        "cold",
+        "lightning"
+      ],
+      "text": "#% increased Elemental Damage with Attacks",
+      "tiers": [
+        {
+          "name": "Catalysing",
+          "ilvl": 4,
+          "weight": 500,
+          "ranges": [
+            [
+              34,
+              47
+            ]
+          ],
+          "stats": [
+            "elemental_damage_with_attack_skills_+%"
+          ]
+        },
+        {
+          "name": "Infusing",
+          "ilvl": 16,
+          "weight": 500,
+          "ranges": [
+            [
+              48,
+              71
+            ]
+          ],
+          "stats": [
+            "elemental_damage_with_attack_skills_+%"
+          ]
+        },
+        {
+          "name": "Empowering",
+          "ilvl": 33,
+          "weight": 500,
+          "ranges": [
+            [
+              72,
+              85
+            ]
+          ],
+          "stats": [
+            "elemental_damage_with_attack_skills_+%"
+          ]
+        },
+        {
+          "name": "Unleashed",
+          "ilvl": 46,
+          "weight": 500,
+          "ranges": [
+            [
+              86,
+              99
+            ]
+          ],
+          "stats": [
+            "elemental_damage_with_attack_skills_+%"
+          ]
+        },
+        {
+          "name": "Overpowering",
+          "ilvl": 60,
+          "weight": 500,
+          "ranges": [
+            [
+              100,
+              119
+            ]
+          ],
+          "stats": [
+            "elemental_damage_with_attack_skills_+%"
+          ]
+        },
+        {
+          "name": "Devastating",
+          "ilvl": 81,
+          "weight": 500,
+          "ranges": [
+            [
+              120,
+              139
+            ]
+          ],
+          "stats": [
+            "elemental_damage_with_attack_skills_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Intelligence",
+      "group": "Intelligence",
+      "field": "Intelligence",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "additional_intelligence"
+      ],
+      "family": "Intelligence",
+      "tags": [
+        "attribute"
+      ],
+      "text": "+# to Intelligence",
+      "tiers": [
+        {
+          "name": "of the Pupil",
+          "ilvl": 1,
+          "weight": 400,
+          "ranges": [
+            [
+              5,
+              8
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        },
+        {
+          "name": "of the Student",
+          "ilvl": 11,
+          "weight": 400,
+          "ranges": [
+            [
+              9,
+              12
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        },
+        {
+          "name": "of the Prodigy",
+          "ilvl": 22,
+          "weight": 400,
+          "ranges": [
+            [
+              13,
+              16
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        },
+        {
+          "name": "of the Augur",
+          "ilvl": 33,
+          "weight": 400,
+          "ranges": [
+            [
+              17,
+              20
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        },
+        {
+          "name": "of the Philosopher",
+          "ilvl": 44,
+          "weight": 400,
+          "ranges": [
+            [
+              21,
+              24
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        },
+        {
+          "name": "of the Sage",
+          "ilvl": 55,
+          "weight": 400,
+          "ranges": [
+            [
+              25,
+              27
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        },
+        {
+          "name": "of the Savant",
+          "ilvl": 66,
+          "weight": 400,
+          "ranges": [
+            [
+              28,
+              30
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        },
+        {
+          "name": "of the Virtuoso",
+          "ilvl": 74,
+          "weight": 400,
+          "ranges": [
+            [
+              31,
+              33
+            ]
+          ],
+          "stats": [
+            "additional_intelligence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LifeGainedFromEnemyDeath",
+      "group": "LifeGainedFromEnemyDeath",
+      "field": "LifeGainedFromEnemyDeath",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "base_life_gained_on_enemy_death"
+      ],
+      "family": "LifeGainedFromEnemyDeath",
+      "tags": [
+        "resource",
+        "life"
+      ],
+      "text": "Gain # Life per enemy killed",
+      "tiers": [
+        {
+          "name": "of Success",
+          "ilvl": 1,
+          "weight": 750,
+          "ranges": [
+            [
+              4,
+              6
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Victory",
+          "ilvl": 11,
+          "weight": 750,
+          "ranges": [
+            [
+              7,
+              9
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Triumph",
+          "ilvl": 22,
+          "weight": 750,
+          "ranges": [
+            [
+              10,
+              18
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Conquest",
+          "ilvl": 33,
+          "weight": 750,
+          "ranges": [
+            [
+              19,
+              28
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Vanquishing",
+          "ilvl": 44,
+          "weight": 750,
+          "ranges": [
+            [
+              29,
+              40
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Valour",
+          "ilvl": 55,
+          "weight": 750,
+          "ranges": [
+            [
+              41,
+              53
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Glory",
+          "ilvl": 66,
+          "weight": 750,
+          "ranges": [
+            [
+              54,
+              68
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Legend",
+          "ilvl": 77,
+          "weight": 750,
+          "ranges": [
+            [
+              69,
+              84
+            ]
+          ],
+          "stats": [
+            "base_life_gained_on_enemy_death"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LifeGainPerTargetLocal",
+      "group": "LifeGainPerTargetLocal",
+      "field": "LifeGainPerTargetLocal",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_life_gain_per_target"
+      ],
+      "family": "LifeGainPerTarget",
+      "tags": [
+        "resource",
+        "life",
+        "attack"
+      ],
+      "text": "Grants # Life per Enemy Hit",
+      "tiers": [
+        {
+          "name": "of Rejuvenation",
+          "ilvl": 8,
+          "weight": 1000,
+          "ranges": [
+            [
+              2,
+              2
+            ]
+          ],
+          "stats": [
+            "local_life_gain_per_target"
+          ]
+        },
+        {
+          "name": "of Restoration",
+          "ilvl": 20,
+          "weight": 1000,
+          "ranges": [
+            [
+              3,
+              3
+            ]
+          ],
+          "stats": [
+            "local_life_gain_per_target"
+          ]
+        },
+        {
+          "name": "of Regrowth",
+          "ilvl": 30,
+          "weight": 1000,
+          "ranges": [
+            [
+              4,
+              4
+            ]
+          ],
+          "stats": [
+            "local_life_gain_per_target"
+          ]
+        },
+        {
+          "name": "of Nourishment",
+          "ilvl": 40,
+          "weight": 1000,
+          "ranges": [
+            [
+              5,
+              5
+            ]
+          ],
+          "stats": [
+            "local_life_gain_per_target"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LifeLeechLocalPermyriad",
+      "group": "LifeLeechLocalPermyriad",
+      "field": "LifeLeechLocalPermyriad",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_life_leech_from_physical_damage_permyriad"
+      ],
+      "family": "LifeLeech",
+      "tags": [
+        "resource",
+        "life",
+        "physical",
+        "attack"
+      ],
+      "text": "Leeches #% of Physical Damage as Life",
+      "tiers": [
+        {
+          "name": "of the Locust",
+          "ilvl": 21,
+          "weight": 1000,
+          "ranges": [
+            [
+              6,
+              6.9
+            ]
+          ],
+          "stats": [
+            "local_life_leech_from_physical_damage_permyriad"
+          ]
+        },
+        {
+          "name": "of the Remora",
+          "ilvl": 38,
+          "weight": 1000,
+          "ranges": [
+            [
+              7,
+              7.9
+            ]
+          ],
+          "stats": [
+            "local_life_leech_from_physical_damage_permyriad"
+          ]
+        },
+        {
+          "name": "of the Lamprey",
+          "ilvl": 54,
+          "weight": 1000,
+          "ranges": [
+            [
+              8,
+              8.9
+            ]
+          ],
+          "stats": [
+            "local_life_leech_from_physical_damage_permyriad"
+          ]
+        },
+        {
+          "name": "of the Vampire",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              9,
+              9.9
+            ]
+          ],
+          "stats": [
+            "local_life_leech_from_physical_damage_permyriad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalAccuracyRating",
+      "group": "LocalAccuracyRating",
+      "field": "LocalAccuracyRating",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "local_accuracy_rating"
+      ],
+      "family": "IncreasedAccuracy",
+      "tags": [
+        "attack"
+      ],
+      "text": "+# to Accuracy Rating",
+      "tiers": [
+        {
+          "name": "Precise",
+          "ilvl": 8,
+          "weight": 800,
+          "ranges": [
+            [
+              11,
+              32
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Reliable",
+          "ilvl": 13,
+          "weight": 800,
+          "ranges": [
+            [
+              33,
+              60
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Focused",
+          "ilvl": 18,
+          "weight": 800,
+          "ranges": [
+            [
+              61,
+              84
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Deliberate",
+          "ilvl": 26,
+          "weight": 800,
+          "ranges": [
+            [
+              85,
+              123
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Consistent",
+          "ilvl": 36,
+          "weight": 800,
+          "ranges": [
+            [
+              124,
+              167
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Steady",
+          "ilvl": 48,
+          "weight": 600,
+          "ranges": [
+            [
+              168,
+              236
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Hunter's",
+          "ilvl": 58,
+          "weight": 600,
+          "ranges": [
+            [
+              237,
+              346
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Ranger's",
+          "ilvl": 67,
+          "weight": 300,
+          "ranges": [
+            [
+              347,
+              450
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Amazon's",
+          "ilvl": 76,
+          "weight": 200,
+          "ranges": [
+            [
+              451,
+              550
+            ]
+          ],
+          "stats": [
+            "local_accuracy_rating"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalAttributeRequirements",
+      "group": "LocalAttributeRequirements",
+      "field": "LocalAttributeRequirements",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_attribute_requirements_+%"
+      ],
+      "family": "LocalAttributeRequirements",
+      "tags": [],
+      "text": "#% reduced Attribute Requirements",
+      "tiers": [
+        {
+          "name": "of the Worthy",
+          "ilvl": 24,
+          "weight": 1000,
+          "ranges": [
+            [
+              -15,
+              -15
+            ]
+          ],
+          "stats": [
+            "local_attribute_requirements_+%"
+          ]
+        },
+        {
+          "name": "of the Apt",
+          "ilvl": 32,
+          "weight": 1000,
+          "ranges": [
+            [
+              -20,
+              -20
+            ]
+          ],
+          "stats": [
+            "local_attribute_requirements_+%"
+          ]
+        },
+        {
+          "name": "of the Talented",
+          "ilvl": 40,
+          "weight": 1000,
+          "ranges": [
+            [
+              -25,
+              -25
+            ]
+          ],
+          "stats": [
+            "local_attribute_requirements_+%"
+          ]
+        },
+        {
+          "name": "of the Skilled",
+          "ilvl": 52,
+          "weight": 1000,
+          "ranges": [
+            [
+              -30,
+              -30
+            ]
+          ],
+          "stats": [
+            "local_attribute_requirements_+%"
+          ]
+        },
+        {
+          "name": "of the Proficient",
+          "ilvl": 60,
+          "weight": 1000,
+          "ranges": [
+            [
+              -35,
+              -35
+            ]
+          ],
+          "stats": [
+            "local_attribute_requirements_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalColdDamage",
+      "group": "LocalColdDamage",
+      "field": "LocalColdDamage",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "local_minimum_added_cold_damage",
+        "local_maximum_added_cold_damage"
+      ],
+      "family": "ColdDamage",
+      "tags": [
+        "elemental_damage",
+        "damage",
+        "elemental",
+        "cold",
+        "attack"
+      ],
+      "text": "Adds # to # Cold Damage",
+      "tiers": [
+        {
+          "name": "Frosted",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              6
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Chilled",
+          "ilvl": 8,
+          "weight": 1000,
+          "ranges": [
+            [
+              5,
+              8
+            ],
+            [
+              8,
+              13
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Icy",
+          "ilvl": 16,
+          "weight": 1000,
+          "ranges": [
+            [
+              9,
+              13
+            ],
+            [
+              14,
+              22
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Frigid",
+          "ilvl": 33,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              22
+            ],
+            [
+              23,
+              32
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Freezing",
+          "ilvl": 46,
+          "weight": 1000,
+          "ranges": [
+            [
+              23,
+              28
+            ],
+            [
+              35,
+              43
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Frozen",
+          "ilvl": 54,
+          "weight": 1000,
+          "ranges": [
+            [
+              29,
+              40
+            ],
+            [
+              45,
+              61
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Glaciated",
+          "ilvl": 60,
+          "weight": 600,
+          "ranges": [
+            [
+              42,
+              53
+            ],
+            [
+              64,
+              81
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Polar",
+          "ilvl": 65,
+          "weight": 400,
+          "ranges": [
+            [
+              55,
+              74
+            ],
+            [
+              84,
+              111
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Entombing",
+          "ilvl": 75,
+          "weight": 250,
+          "ranges": [
+            [
+              77,
+              98
+            ],
+            [
+              115,
+              148
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        },
+        {
+          "name": "Crystalising",
+          "ilvl": 81,
+          "weight": 100,
+          "ranges": [
+            [
+              102,
+              114
+            ],
+            [
+              154,
+              173
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_cold_damage",
+            "local_maximum_added_cold_damage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalCriticalStrikeChance",
+      "group": "LocalCriticalStrikeChance",
+      "field": "LocalCriticalStrikeChance",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_critical_strike_chance_+%"
+      ],
+      "family": "CriticalStrikeChanceIncrease",
+      "tags": [
+        "attack",
+        "critical"
+      ],
+      "text": "#% increased Critical Hit Chance",
+      "tiers": [
+        {
+          "name": "of Menace",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              10,
+              16
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_chance_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of Havoc",
+          "ilvl": 20,
+          "weight": 1000,
+          "ranges": [
+            [
+              17,
+              26
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_chance_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of Disaster",
+          "ilvl": 30,
+          "weight": 1000,
+          "ranges": [
+            [
+              27,
+              36
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_chance_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of Calamity",
+          "ilvl": 44,
+          "weight": 500,
+          "ranges": [
+            [
+              37,
+              46
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_chance_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of Ruin",
+          "ilvl": 59,
+          "weight": 250,
+          "ranges": [
+            [
+              47,
+              56
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_chance_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of Unmaking",
+          "ilvl": 73,
+          "weight": 125,
+          "ranges": [
+            [
+              57,
+              66
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_chance_+%"
+          ],
+          "weightSource": "craft-of-exile"
+        }
+      ],
+      "weightsAssumed": true
+    },
+    {
+      "id": "Talismans/LocalCriticalStrikeMultiplier",
+      "group": "LocalCriticalStrikeMultiplier",
+      "field": "LocalCriticalStrikeMultiplier",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_critical_strike_multiplier_+"
+      ],
+      "family": "CriticalStrikeMultiplier",
+      "tags": [
+        "damage",
+        "attack",
+        "critical"
+      ],
+      "text": "+#% to Critical Damage Bonus",
+      "tiers": [
+        {
+          "name": "of Ire",
+          "ilvl": 8,
+          "weight": 1000,
+          "ranges": [
+            [
+              10,
+              11
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_multiplier_+"
+          ]
+        },
+        {
+          "name": "of Anger",
+          "ilvl": 21,
+          "weight": 1000,
+          "ranges": [
+            [
+              12,
+              13
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_multiplier_+"
+          ]
+        },
+        {
+          "name": "of Rage",
+          "ilvl": 30,
+          "weight": 1000,
+          "ranges": [
+            [
+              14,
+              16
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_multiplier_+"
+          ]
+        },
+        {
+          "name": "of Fury",
+          "ilvl": 44,
+          "weight": 500,
+          "ranges": [
+            [
+              17,
+              19
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_multiplier_+"
+          ]
+        },
+        {
+          "name": "of Ferocity",
+          "ilvl": 59,
+          "weight": 250,
+          "ranges": [
+            [
+              20,
+              22
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_multiplier_+"
+          ]
+        },
+        {
+          "name": "of Destruction",
+          "ilvl": 73,
+          "weight": 125,
+          "ranges": [
+            [
+              23,
+              25
+            ]
+          ],
+          "stats": [
+            "local_critical_strike_multiplier_+"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalFireDamage",
+      "group": "LocalFireDamage",
+      "field": "LocalFireDamage",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "local_minimum_added_fire_damage",
+        "local_maximum_added_fire_damage"
+      ],
+      "family": "FireDamage",
+      "tags": [
+        "elemental_damage",
+        "damage",
+        "elemental",
+        "fire",
+        "attack"
+      ],
+      "text": "Adds # to # Fire Damage",
+      "tiers": [
+        {
+          "name": "Heated",
+          "ilvl": 1,
+          "weight": 1100,
+          "ranges": [
+            [
+              2,
+              4
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Smouldering",
+          "ilvl": 8,
+          "weight": 1100,
+          "ranges": [
+            [
+              5,
+              9
+            ],
+            [
+              9,
+              15
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Smoking",
+          "ilvl": 16,
+          "weight": 1100,
+          "ranges": [
+            [
+              10,
+              16
+            ],
+            [
+              17,
+              26
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Burning",
+          "ilvl": 33,
+          "weight": 1100,
+          "ranges": [
+            [
+              17,
+              25
+            ],
+            [
+              27,
+              39
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Flaming",
+          "ilvl": 46,
+          "weight": 1100,
+          "ranges": [
+            [
+              27,
+              34
+            ],
+            [
+              41,
+              52
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Scorching",
+          "ilvl": 54,
+          "weight": 1100,
+          "ranges": [
+            [
+              36,
+              49
+            ],
+            [
+              54,
+              74
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Incinerating",
+          "ilvl": 60,
+          "weight": 660,
+          "ranges": [
+            [
+              51,
+              64
+            ],
+            [
+              77,
+              98
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Blasting",
+          "ilvl": 65,
+          "weight": 440,
+          "ranges": [
+            [
+              67,
+              89
+            ],
+            [
+              102,
+              137
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Cremating",
+          "ilvl": 75,
+          "weight": 275,
+          "ranges": [
+            [
+              93,
+              119
+            ],
+            [
+              142,
+              182
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        },
+        {
+          "name": "Carbonising",
+          "ilvl": 81,
+          "weight": 110,
+          "ranges": [
+            [
+              123,
+              143
+            ],
+            [
+              187,
+              216
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_fire_damage",
+            "local_maximum_added_fire_damage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalIncreasedAttackSpeed",
+      "group": "LocalIncreasedAttackSpeed",
+      "field": "LocalIncreasedAttackSpeed",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_attack_speed_+%"
+      ],
+      "family": "IncreasedAttackSpeed",
+      "tags": [
+        "attack",
+        "speed"
+      ],
+      "text": "#% increased Attack Speed",
+      "tiers": [
+        {
+          "name": "of Skill",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              5,
+              7
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        },
+        {
+          "name": "of Ease",
+          "ilvl": 11,
+          "weight": 1000,
+          "ranges": [
+            [
+              8,
+              10
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        },
+        {
+          "name": "of Mastery",
+          "ilvl": 22,
+          "weight": 1000,
+          "ranges": [
+            [
+              11,
+              13
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        },
+        {
+          "name": "of Renown",
+          "ilvl": 30,
+          "weight": 1000,
+          "ranges": [
+            [
+              14,
+              16
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        },
+        {
+          "name": "of Acclaim",
+          "ilvl": 37,
+          "weight": 500,
+          "ranges": [
+            [
+              17,
+              19
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        },
+        {
+          "name": "of Fame",
+          "ilvl": 45,
+          "weight": 500,
+          "ranges": [
+            [
+              20,
+              22
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        },
+        {
+          "name": "of Infamy",
+          "ilvl": 60,
+          "weight": 200,
+          "ranges": [
+            [
+              23,
+              25
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        },
+        {
+          "name": "of Celebration",
+          "ilvl": 77,
+          "weight": 100,
+          "ranges": [
+            [
+              26,
+              28
+            ]
+          ],
+          "stats": [
+            "local_attack_speed_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+      "group": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+      "field": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "local_physical_damage_+%",
+        "local_accuracy_rating"
+      ],
+      "family": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+      "tags": [
+        "physical_damage",
+        "damage",
+        "physical",
+        "attack"
+      ],
+      "text": "#% increased Physical Damage\n+# to Accuracy Rating",
+      "tiers": [
+        {
+          "name": "Squire's",
+          "ilvl": 8,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              19
+            ],
+            [
+              16,
+              20
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Journeyman's",
+          "ilvl": 14,
+          "weight": 1000,
+          "ranges": [
+            [
+              20,
+              24
+            ],
+            [
+              21,
+              46
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Reaver's",
+          "ilvl": 23,
+          "weight": 1000,
+          "ranges": [
+            [
+              25,
+              34
+            ],
+            [
+              47,
+              72
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Mercenary's",
+          "ilvl": 38,
+          "weight": 1000,
+          "ranges": [
+            [
+              35,
+              44
+            ],
+            [
+              73,
+              97
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Champion's",
+          "ilvl": 54,
+          "weight": 600,
+          "ranges": [
+            [
+              45,
+              54
+            ],
+            [
+              98,
+              123
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Conqueror's",
+          "ilvl": 65,
+          "weight": 400,
+          "ranges": [
+            [
+              55,
+              64
+            ],
+            [
+              124,
+              149
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Emperor's",
+          "ilvl": 70,
+          "weight": 200,
+          "ranges": [
+            [
+              65,
+              74
+            ],
+            [
+              150,
+              174
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "Dictator's",
+          "ilvl": 81,
+          "weight": 100,
+          "ranges": [
+            [
+              75,
+              79
+            ],
+            [
+              175,
+              200
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%",
+            "local_accuracy_rating"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalLightningDamage",
+      "group": "LocalLightningDamage",
+      "field": "LocalLightningDamage",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "local_minimum_added_lightning_damage",
+        "local_maximum_added_lightning_damage"
+      ],
+      "family": "LightningDamage",
+      "tags": [
+        "elemental_damage",
+        "damage",
+        "elemental",
+        "lightning",
+        "attack"
+      ],
+      "text": "Adds # to # Lightning Damage",
+      "tiers": [
+        {
+          "name": "Humming",
+          "ilvl": 1,
+          "weight": 800,
+          "ranges": [
+            [
+              1,
+              1
+            ],
+            [
+              6,
+              10
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Buzzing",
+          "ilvl": 8,
+          "weight": 800,
+          "ranges": [
+            [
+              1,
+              2
+            ],
+            [
+              17,
+              25
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Snapping",
+          "ilvl": 16,
+          "weight": 800,
+          "ranges": [
+            [
+              1,
+              3
+            ],
+            [
+              28,
+              40
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Crackling",
+          "ilvl": 33,
+          "weight": 800,
+          "ranges": [
+            [
+              1,
+              4
+            ],
+            [
+              48,
+              70
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Sparking",
+          "ilvl": 46,
+          "weight": 800,
+          "ranges": [
+            [
+              1,
+              4
+            ],
+            [
+              73,
+              81
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Arcing",
+          "ilvl": 54,
+          "weight": 800,
+          "ranges": [
+            [
+              1,
+              6
+            ],
+            [
+              85,
+              112
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Shocking",
+          "ilvl": 60,
+          "weight": 480,
+          "ranges": [
+            [
+              1,
+              8
+            ],
+            [
+              117,
+              149
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Discharging",
+          "ilvl": 65,
+          "weight": 360,
+          "ranges": [
+            [
+              1,
+              12
+            ],
+            [
+              154,
+              212
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Electrocuting",
+          "ilvl": 75,
+          "weight": 200,
+          "ranges": [
+            [
+              1,
+              15
+            ],
+            [
+              219,
+              275
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        },
+        {
+          "name": "Vapourising",
+          "ilvl": 81,
+          "weight": 80,
+          "ranges": [
+            [
+              1,
+              18
+            ],
+            [
+              283,
+              328
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_lightning_damage",
+            "local_maximum_added_lightning_damage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalLightRadiusAndAccuracy",
+      "group": "LocalLightRadiusAndAccuracy",
+      "field": "LocalLightRadiusAndAccuracy",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "light_radius_+%",
+        "local_accuracy_rating"
+      ],
+      "family": "LightRadiusAndAccuracy",
+      "tags": [
+        "attack"
+      ],
+      "text": "#% increased Light Radius\n+# to Accuracy Rating",
+      "tiers": [
+        {
+          "name": "of Shining",
+          "ilvl": 8,
+          "weight": 1000,
+          "ranges": [
+            [
+              5,
+              5
+            ],
+            [
+              10,
+              20
+            ]
+          ],
+          "stats": [
+            "light_radius_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "of Light",
+          "ilvl": 15,
+          "weight": 1000,
+          "ranges": [
+            [
+              10,
+              10
+            ],
+            [
+              21,
+              40
+            ]
+          ],
+          "stats": [
+            "light_radius_+%",
+            "local_accuracy_rating"
+          ]
+        },
+        {
+          "name": "of Radiance",
+          "ilvl": 30,
+          "weight": 1000,
+          "ranges": [
+            [
+              15,
+              15
+            ],
+            [
+              41,
+              60
+            ]
+          ],
+          "stats": [
+            "light_radius_+%",
+            "local_accuracy_rating"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalPhysicalDamage",
+      "group": "LocalPhysicalDamage",
+      "field": "LocalPhysicalDamage",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "local_minimum_added_physical_damage",
+        "local_maximum_added_physical_damage"
+      ],
+      "family": "PhysicalDamage",
+      "tags": [
+        "physical_damage",
+        "damage",
+        "physical",
+        "attack"
+      ],
+      "text": "Adds # to # Physical Damage",
+      "tiers": [
+        {
+          "name": "Glinting",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Burnished",
+          "ilvl": 8,
+          "weight": 1000,
+          "ranges": [
+            [
+              5,
+              8
+            ],
+            [
+              9,
+              14
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Polished",
+          "ilvl": 16,
+          "weight": 1000,
+          "ranges": [
+            [
+              7,
+              11
+            ],
+            [
+              14,
+              21
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Honed",
+          "ilvl": 33,
+          "weight": 1000,
+          "ranges": [
+            [
+              10,
+              16
+            ],
+            [
+              18,
+              28
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Gleaming",
+          "ilvl": 46,
+          "weight": 1000,
+          "ranges": [
+            [
+              13,
+              20
+            ],
+            [
+              23,
+              34
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Annealed",
+          "ilvl": 54,
+          "weight": 600,
+          "ranges": [
+            [
+              17,
+              27
+            ],
+            [
+              30,
+              45
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Razor-sharp",
+          "ilvl": 60,
+          "weight": 400,
+          "ranges": [
+            [
+              21,
+              32
+            ],
+            [
+              36,
+              54
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Tempered",
+          "ilvl": 65,
+          "weight": 200,
+          "ranges": [
+            [
+              27,
+              41
+            ],
+            [
+              46,
+              69
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        },
+        {
+          "name": "Flaring",
+          "ilvl": 75,
+          "weight": 100,
+          "ranges": [
+            [
+              34,
+              51
+            ],
+            [
+              58,
+              86
+            ]
+          ],
+          "stats": [
+            "local_minimum_added_physical_damage",
+            "local_maximum_added_physical_damage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalPhysicalDamagePercent",
+      "group": "LocalPhysicalDamagePercent",
+      "field": "LocalPhysicalDamagePercent",
+      "source": "normal",
+      "type": "prefix",
+      "categories": [
+        "local_physical_damage_+%"
+      ],
+      "family": "LocalPhysicalDamagePercent",
+      "tags": [
+        "physical_damage",
+        "damage",
+        "physical",
+        "attack"
+      ],
+      "text": "#% increased Physical Damage",
+      "tiers": [
+        {
+          "name": "Heavy",
+          "ilvl": 1,
+          "weight": 1000,
+          "ranges": [
+            [
+              40,
+              49
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        },
+        {
+          "name": "Serrated",
+          "ilvl": 8,
+          "weight": 1000,
+          "ranges": [
+            [
+              50,
+              64
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        },
+        {
+          "name": "Wicked",
+          "ilvl": 16,
+          "weight": 1000,
+          "ranges": [
+            [
+              65,
+              84
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        },
+        {
+          "name": "Vicious",
+          "ilvl": 33,
+          "weight": 400,
+          "ranges": [
+            [
+              85,
+              109
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        },
+        {
+          "name": "Bloodthirsty",
+          "ilvl": 46,
+          "weight": 200,
+          "ranges": [
+            [
+              110,
+              134
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        },
+        {
+          "name": "Cruel",
+          "ilvl": 60,
+          "weight": 100,
+          "ranges": [
+            [
+              135,
+              154
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        },
+        {
+          "name": "Tyrannical",
+          "ilvl": 75,
+          "weight": 50,
+          "ranges": [
+            [
+              155,
+              169
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        },
+        {
+          "name": "Merciless",
+          "ilvl": 82,
+          "weight": 25,
+          "ranges": [
+            [
+              170,
+              179
+            ]
+          ],
+          "stats": [
+            "local_physical_damage_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/LocalStunDamageIncrease",
+      "group": "LocalStunDamageIncrease",
+      "field": "LocalStunDamageIncrease",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_hit_damage_stun_multiplier_+%"
+      ],
+      "family": "StunDamageIncrease",
+      "tags": [],
+      "text": "Causes #% increased Stun Buildup",
+      "tiers": [
+        {
+          "name": "of the Pugilist",
+          "ilvl": 5,
+          "weight": 1000,
+          "ranges": [
+            [
+              21,
+              30
+            ]
+          ],
+          "stats": [
+            "local_hit_damage_stun_multiplier_+%"
+          ]
+        },
+        {
+          "name": "of the Brawler",
+          "ilvl": 20,
+          "weight": 1000,
+          "ranges": [
+            [
+              31,
+              40
+            ]
+          ],
+          "stats": [
+            "local_hit_damage_stun_multiplier_+%"
+          ]
+        },
+        {
+          "name": "of the Boxer",
+          "ilvl": 30,
+          "weight": 1000,
+          "ranges": [
+            [
+              41,
+              50
+            ]
+          ],
+          "stats": [
+            "local_hit_damage_stun_multiplier_+%"
+          ]
+        },
+        {
+          "name": "of the Combatant",
+          "ilvl": 44,
+          "weight": 1000,
+          "ranges": [
+            [
+              51,
+              60
+            ]
+          ],
+          "stats": [
+            "local_hit_damage_stun_multiplier_+%"
+          ]
+        },
+        {
+          "name": "of the Gladiator",
+          "ilvl": 58,
+          "weight": 1000,
+          "ranges": [
+            [
+              61,
+              70
+            ]
+          ],
+          "stats": [
+            "local_hit_damage_stun_multiplier_+%"
+          ]
+        },
+        {
+          "name": "of the Champion",
+          "ilvl": 74,
+          "weight": 1000,
+          "ranges": [
+            [
+              71,
+              80
+            ]
+          ],
+          "stats": [
+            "local_hit_damage_stun_multiplier_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/ManaGainedFromEnemyDeath",
+      "group": "ManaGainedFromEnemyDeath",
+      "field": "ManaGainedFromEnemyDeath",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "base_mana_gained_on_enemy_death"
+      ],
+      "family": "ManaGainedFromEnemyDeath",
+      "tags": [
+        "resource",
+        "mana"
+      ],
+      "text": "Gain # Mana per enemy killed",
+      "tiers": [
+        {
+          "name": "of Absorption",
+          "ilvl": 1,
+          "weight": 750,
+          "ranges": [
+            [
+              2,
+              3
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Osmosis",
+          "ilvl": 12,
+          "weight": 750,
+          "ranges": [
+            [
+              4,
+              5
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Infusion",
+          "ilvl": 23,
+          "weight": 750,
+          "ranges": [
+            [
+              6,
+              9
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Enveloping",
+          "ilvl": 34,
+          "weight": 750,
+          "ranges": [
+            [
+              10,
+              14
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Consumption",
+          "ilvl": 45,
+          "weight": 750,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Siphoning",
+          "ilvl": 56,
+          "weight": 750,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Devouring",
+          "ilvl": 67,
+          "weight": 750,
+          "ranges": [
+            [
+              28,
+              35
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        },
+        {
+          "name": "of Assimilation",
+          "ilvl": 78,
+          "weight": 750,
+          "ranges": [
+            [
+              36,
+              45
+            ]
+          ],
+          "stats": [
+            "base_mana_gained_on_enemy_death"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/ManaLeechLocalPermyriad",
+      "group": "ManaLeechLocalPermyriad",
+      "field": "ManaLeechLocalPermyriad",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "local_mana_leech_from_physical_damage_permyriad"
+      ],
+      "family": "ManaLeech",
+      "tags": [
+        "resource",
+        "mana",
+        "physical",
+        "attack"
+      ],
+      "text": "Leeches #% of Physical Damage as Mana",
+      "tiers": [
+        {
+          "name": "of the Parched",
+          "ilvl": 21,
+          "weight": 1000,
+          "ranges": [
+            [
+              5,
+              5.9
+            ]
+          ],
+          "stats": [
+            "local_mana_leech_from_physical_damage_permyriad"
+          ]
+        },
+        {
+          "name": "of the Arid",
+          "ilvl": 38,
+          "weight": 1000,
+          "ranges": [
+            [
+              6,
+              6.9
+            ]
+          ],
+          "stats": [
+            "local_mana_leech_from_physical_damage_permyriad"
+          ]
+        },
+        {
+          "name": "of the Drought",
+          "ilvl": 54,
+          "weight": 1000,
+          "ranges": [
+            [
+              7,
+              7.9
+            ]
+          ],
+          "stats": [
+            "local_mana_leech_from_physical_damage_permyriad"
+          ]
+        },
+        {
+          "name": "of the Desperate",
+          "ilvl": 65,
+          "weight": 1000,
+          "ranges": [
+            [
+              8,
+              8.9
+            ]
+          ],
+          "stats": [
+            "local_mana_leech_from_physical_damage_permyriad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/MaximumRage",
+      "group": "MaximumRage",
+      "field": "MaximumRage",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "maximum_rage"
+      ],
+      "family": "MaximumRage",
+      "tags": [],
+      "text": "+# to Maximum Rage",
+      "tiers": [
+        {
+          "name": "of Raging",
+          "ilvl": 55,
+          "weight": 500,
+          "ranges": [
+            [
+              8,
+              12
+            ]
+          ],
+          "stats": [
+            "maximum_rage"
+          ],
+          "weightSource": "craft-of-exile"
+        },
+        {
+          "name": "of Berserking",
+          "ilvl": 75,
+          "weight": 500,
+          "ranges": [
+            [
+              13,
+              18
+            ]
+          ],
+          "stats": [
+            "maximum_rage"
+          ],
+          "weightSource": "craft-of-exile"
+        }
+      ],
+      "weightsAssumed": true
+    },
+    {
+      "id": "Talismans/PerfectEssence_AilmentEffect",
+      "group": "PerfectEssence_AilmentEffect",
+      "field": "PerfectEssence_AilmentEffect",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "AilmentEffect",
+      "tags": [],
+      "alloy": true,
+      "text": "#% increased Magnitude of Ailments you inflict",
+      "tiers": [
+        {
+          "name": "Prismatic Alloy",
+          "ilvl": 45,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "AlloyAilmentMagnitude1",
+            "DamagingAilmentMagnitude1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_BaseRunicWard",
+      "group": "PerfectEssence_BaseRunicWard",
+      "field": "PerfectEssence_BaseRunicWard",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "BaseRunicWard",
+      "tags": [],
+      "alloy": true,
+      "text": "+# to maximum Runic Ward",
+      "tiers": [
+        {
+          "name": "Protective Alloy",
+          "ilvl": 25,
+          "weight": 0,
+          "ranges": [
+            [
+              51,
+              74
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "AlloyMaximumRunicWardWeapon1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_CorruptedBloodFromAmbush",
+      "group": "PerfectEssence_CorruptedBloodFromAmbush",
+      "field": "PerfectEssence_CorruptedBloodFromAmbush",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "CorruptedBloodFromAmbush",
+      "tags": [],
+      "text": "Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt",
+      "tiers": [
+        {
+          "name": "Bloodbound Essence",
+          "ilvl": 63,
+          "weight": 0,
+          "ranges": [
+            [
+              21,
+              27
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceVampireCorruptedBloodWithCriticalHits1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_EssenceAbyss",
+      "group": "PerfectEssence_EssenceAbyss",
+      "field": "PerfectEssence_EssenceAbyss",
+      "source": "perfect_essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "EssenceAbyss",
+      "tags": [],
+      "text": "Mark of the Abyssal Lord",
+      "tiers": [
+        {
+          "name": "Perfect Essence of the Abyss",
+          "ilvl": 1,
+          "weight": 0,
+          "ranges": [],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_IncreasedAccuracy",
+      "group": "PerfectEssence_IncreasedAccuracy",
+      "field": "PerfectEssence_IncreasedAccuracy",
+      "source": "perfect_essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "IncreasedAccuracy",
+      "tags": [],
+      "alloy": true,
+      "text": "+# to Accuracy Rating\n#% increased Critical Hit Chance",
+      "tiers": [
+        {
+          "name": "Celestial Alloy",
+          "ilvl": 65,
+          "weight": 0,
+          "ranges": [
+            [
+              327,
+              427
+            ],
+            [
+              5,
+              8
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "AlloyAccuracyAttackSpeedHybrid1",
+            "AlloyAccuracyCritChanceHybrid1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_IncreaseSocketedGemLevel",
+      "group": "PerfectEssence_IncreaseSocketedGemLevel",
+      "field": "PerfectEssence_IncreaseSocketedGemLevel",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "IncreaseSocketedGemLevel",
+      "tags": [],
+      "text": "+3 to Level of all Attack Skills",
+      "tiers": [
+        {
+          "name": "Perfect Essence of Battle",
+          "ilvl": 72,
+          "weight": 0,
+          "ranges": [],
+          "stats": [],
+          "codes": [
+            "EssenceAttackSkillLevel2H1",
+            "EssenceSpellSkillLevel1H1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_LightningDamageCanIgnite",
+      "group": "PerfectEssence_LightningDamageCanIgnite",
+      "field": "PerfectEssence_LightningDamageCanIgnite",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "LightningDamageCanIgnite",
+      "tags": [],
+      "alloy": true,
+      "text": "Lightning Damage from Hits also Contributes to Flammability and Ignite Magnitudes",
+      "tiers": [
+        {
+          "name": "The Runefathers Alloy",
+          "ilvl": 65,
+          "weight": 0,
+          "ranges": [],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_MartialWeaponGainedDamage",
+      "group": "PerfectEssence_MartialWeaponGainedDamage",
+      "field": "PerfectEssence_MartialWeaponGainedDamage",
+      "source": "perfect_essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "MartialWeaponGainedDamage",
+      "tags": [],
+      "text": "Gain #% of Damage as Extra Physical Damage",
+      "tiers": [
+        {
+          "name": "Perfect Essence of Abrasion",
+          "ilvl": 72,
+          "weight": 0,
+          "ranges": [
+            [
+              25,
+              33
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_MartialWeaponGainedDamage_2",
+      "group": "PerfectEssence_MartialWeaponGainedDamage",
+      "field": "PerfectEssence_MartialWeaponGainedDamage",
+      "source": "perfect_essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "MartialWeaponGainedDamage",
+      "tags": [],
+      "text": "Gain #% of Damage as Extra Fire Damage",
+      "tiers": [
+        {
+          "name": "Perfect Essence of Flames",
+          "ilvl": 72,
+          "weight": 0,
+          "ranges": [
+            [
+              25,
+              33
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_MartialWeaponGainedDamage_3",
+      "group": "PerfectEssence_MartialWeaponGainedDamage",
+      "field": "PerfectEssence_MartialWeaponGainedDamage",
+      "source": "perfect_essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "MartialWeaponGainedDamage",
+      "tags": [],
+      "text": "Gain #% of Damage as Extra Cold Damage",
+      "tiers": [
+        {
+          "name": "Perfect Essence of Ice",
+          "ilvl": 72,
+          "weight": 0,
+          "ranges": [
+            [
+              25,
+              33
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_MartialWeaponGainedDamage_4",
+      "group": "PerfectEssence_MartialWeaponGainedDamage",
+      "field": "PerfectEssence_MartialWeaponGainedDamage",
+      "source": "perfect_essence",
+      "type": "prefix",
+      "categories": [],
+      "family": "MartialWeaponGainedDamage",
+      "tags": [],
+      "text": "Gain #% of Damage as Extra Lightning Damage",
+      "tiers": [
+        {
+          "name": "Perfect Essence of Electricity",
+          "ilvl": 72,
+          "weight": 0,
+          "ranges": [
+            [
+              25,
+              33
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_Onslaught",
+      "group": "PerfectEssence_Onslaught",
+      "field": "PerfectEssence_Onslaught",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "Onslaught",
+      "tags": [],
+      "text": "#% chance to gain Onslaught on Killing Hits with this Weapon",
+      "tiers": [
+        {
+          "name": "Perfect Essence of Haste",
+          "ilvl": 72,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              25
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "EssenceOnslaughtonKill1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_SoulCore",
+      "group": "PerfectEssence_SoulCore",
+      "field": "PerfectEssence_SoulCore",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "SoulCore",
+      "tags": [],
+      "alloy": true,
+      "text": "#% increased effect of Socketed Augment Items",
+      "tiers": [
+        {
+          "name": "Sovereign Alloy",
+          "ilvl": 65,
+          "weight": 0,
+          "ranges": [
+            [
+              20,
+              30
+            ]
+          ],
+          "stats": [],
+          "codes": [
+            "AlloyEffectOfSocketedAugments1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/PerfectEssence_Strength",
+      "group": "PerfectEssence_Strength",
+      "field": "PerfectEssence_Strength",
+      "source": "perfect_essence",
+      "type": "suffix",
+      "categories": [],
+      "family": "Strength",
+      "tags": [],
+      "alloy": true,
+      "text": "#% increased Physical Damage\n+# to all Attributes",
+      "tiers": [
+        {
+          "name": "Transcendent Alloy",
+          "ilvl": 65,
+          "weight": 0,
+          "ranges": [
+            [
+              15,
+              20
+            ],
+            [
+              7,
+              10
+            ]
+          ],
+          "stats": []
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Rune_destruction_ChaosModifierEffect",
+      "group": "Rune_ChaosModifierEffect",
+      "field": "Rune_ChaosModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_chaos_mod_effect_+%"
+      ],
+      "family": "ChaosModifierEffect",
+      "tags": [
+        "chaos"
+      ],
+      "text": "#% increased Explicit Chaos Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 500,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_chaos_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Rune_destruction_ElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_fire_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "fire"
+      ],
+      "text": "#% increased Explicit Fire Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 500,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_fire_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Rune_destruction_ElementalModifierEffect_DestructionInfluenceColdModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_cold_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "cold"
+      ],
+      "text": "#% increased Explicit Cold Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 500,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_cold_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Rune_destruction_ElementalModifierEffect_DestructionInfluenceElementalModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "local_explicit_elemental_damage_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental"
+      ],
+      "text": "#% increased Explicit Elemental Damage Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 250,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "local_explicit_elemental_damage_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Rune_destruction_ElementalModifierEffect_DestructionInfluenceLightningModifierEffect",
+      "group": "Rune_ElementalModifierEffect",
+      "field": "Rune_ElementalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_lightning_mod_effect_+%"
+      ],
+      "family": "ElementalModifierEffect",
+      "tags": [
+        "elemental",
+        "lightning"
+      ],
+      "text": "#% increased Explicit Lightning Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 500,
+          "ranges": [
+            [
+              15,
+              20
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_lightning_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Rune_destruction_PhysicalModifierEffect",
+      "group": "Rune_PhysicalModifierEffect",
+      "field": "Rune_PhysicalModifierEffect",
+      "source": "normal",
+      "rune": "thruds-might",
+      "type": "suffix",
+      "categories": [
+        "heist_enchantment_physical_mod_effect_+%"
+      ],
+      "family": "PhysicalModifierEffect",
+      "tags": [
+        "physical"
+      ],
+      "text": "#% increased Explicit Physical Modifier magnitudes",
+      "tiers": [
+        {
+          "name": "of Destruction",
+          "ilvl": 65,
+          "weight": 500,
+          "ranges": [
+            [
+              10,
+              15
+            ]
+          ],
+          "stats": [
+            "heist_enchantment_physical_mod_effect_+%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/Strength",
+      "group": "Strength",
+      "field": "Strength",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "additional_strength"
+      ],
+      "family": "Strength",
+      "tags": [
+        "attribute"
+      ],
+      "text": "+# to Strength",
+      "tiers": [
+        {
+          "name": "of the Brute",
+          "ilvl": 1,
+          "weight": 600,
+          "ranges": [
+            [
+              5,
+              8
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        },
+        {
+          "name": "of the Wrestler",
+          "ilvl": 11,
+          "weight": 600,
+          "ranges": [
+            [
+              9,
+              12
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        },
+        {
+          "name": "of the Bear",
+          "ilvl": 22,
+          "weight": 600,
+          "ranges": [
+            [
+              13,
+              16
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        },
+        {
+          "name": "of the Lion",
+          "ilvl": 33,
+          "weight": 600,
+          "ranges": [
+            [
+              17,
+              20
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        },
+        {
+          "name": "of the Gorilla",
+          "ilvl": 44,
+          "weight": 600,
+          "ranges": [
+            [
+              21,
+              24
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        },
+        {
+          "name": "of the Goliath",
+          "ilvl": 55,
+          "weight": 600,
+          "ranges": [
+            [
+              25,
+              27
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        },
+        {
+          "name": "of the Leviathan",
+          "ilvl": 66,
+          "weight": 600,
+          "ranges": [
+            [
+              28,
+              30
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        },
+        {
+          "name": "of the Titan",
+          "ilvl": 74,
+          "weight": 600,
+          "ranges": [
+            [
+              31,
+              33
+            ]
+          ],
+          "stats": [
+            "additional_strength"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Talismans/WarcriesExertAnAdditionalAttack",
+      "group": "WarcriesExertAnAdditionalAttack",
+      "field": "WarcriesExertAnAdditionalAttack",
+      "source": "normal",
+      "type": "suffix",
+      "categories": [
+        "warcry_empowers_next_x_melee_attacks"
+      ],
+      "family": "WarcriesExertAnAdditionalAttack",
+      "tags": [
+        "attack"
+      ],
+      "text": "Warcries Empower an additional Attack",
+      "tiers": [
+        {
+          "name": "of Roaring",
+          "ilvl": 45,
+          "weight": 500,
+          "ranges": [
+            [
+              1,
+              1
+            ]
+          ],
+          "stats": [
+            "warcry_empowers_next_x_melee_attacks"
+          ],
+          "weightSource": "craft-of-exile"
+        }
+      ],
+      "weightsAssumed": true
+    },
+    {
       "id": "Targes/ArmourAppliesToElementalDamage",
       "group": "ArmourAppliesToElementalDamage",
       "field": "ArmourAppliesToElementalDamage",
@@ -200583,6 +205141,6 @@
       "weightsAssumed": true
     }
   ],
-  "weightsSource": "poe2db.tw community DropChance (1.0.0), imported 2026-12-24",
+  "weightsSource": "poe2db.tw community DropChance (1.0.0), imported 2026-12-31",
   "weightsInferred": "Placeholder weights (poe2db had none yet) inferred by tools/refresh/infer_weights.mjs or taken from tools/refresh/known_weights.json; each such tier carries weightSource, each such mod weightsAssumed, each such base weightsAssumed — see docs/validation.md \"Inferred weights for 1.0.0\"."
 }

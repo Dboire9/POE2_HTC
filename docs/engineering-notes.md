@@ -812,6 +812,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   poe2db carry the new ranges the same day and not the new weights, so the change is a factor in `known_weights.json`
   against the weight it was written for (`from`). When poe2db publishes another number, `from` no longer matches, the
   factor is skipped and the run names the stale entry.
+- **A class can have no plain variant** (2026-12-31, Talismans). `pickVariant` skipped every variant with a base-type tag, and since 1.0.0 every
+  Talisman has one, so the class left a warning in the log and no row. It now takes the family with the most bases when nothing is plain, and
+  `twinsOf` drops the row's own markers too, so the other eight variants lend their names. Never a Runeforged or one-element variant.
+  A new class needs a name in: `variants.mjs` (class and page), `patch.mjs` (`extraBases`), `BONE_BY_CATEGORY` and `FORGEMARK_BY_CATEGORY`, `WEAPONS` in
+  `runes.ts`, `FORGEMARK_BASES` in the rule oracle, `TRADE_CATEGORY`, `WEAPONS` in `gear_trade_stats.mjs`. Its Essence prices are keyed by modifier,
+  so the committed sheet lacks them until the price job runs on `main`: they were copied from the same Essence on another weapon.
 - **poe2db began writing "reduced" rolls as (30—20)** with 1.0.1; `apply_pools.mjs` sorts each pair, and a test holds it.
 
 - **The site ships 1.0.0, named in ONE file** (2026-12-13, `data/shipped-patch.json`). The app imports its three

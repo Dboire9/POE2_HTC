@@ -37,6 +37,7 @@ export const TRADE_CATEGORY: Readonly<Record<string, string>> = {
   // weapon.twosword, and Shield, TowerShield, Targe and CrestShield ALL -> armour.shield (EE2 knows no finer
   // shield category, so neither does this). `Shields` stays for the frozen 0.5.0 data.
   OneHand_Swords: 'weapon.onesword', TwoHand_Swords: 'weapon.twosword', Daggers: 'weapon.dagger',
+  Talismans: 'weapon.talisman', // the same table, commit a025aeb (2026-12-31)
   Shields: 'armour.shield', Tower_Shields: 'armour.shield', Targes: 'armour.shield', Crest_Shields: 'armour.shield',
 };
 

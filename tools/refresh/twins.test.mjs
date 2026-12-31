@@ -47,6 +47,16 @@ describe('twinsOf — which variants read as the same row', () => {
   });
 });
 
+describe('a class with no plain variant', () => {
+  /** Talismans since 1.0.0: the row is built from one family's variant, and the others are its twins. */
+  it('folds the other families into the one the row is built from', () => {
+    const families = Object.fromEntries(Object.entries(variants).filter(([sig]) => sig !== ROW));
+    const { twins, differ } = twinsOf(families, 'int_armour,karui_basetype,boots,armour,default', MARKERS);
+    expect(twins).toEqual(['int_armour,karui_basetype,runeforged,boots,armour,default']);
+    expect(differ).toEqual(['int_armour,runeforged,boots,armour,default']);
+  });
+});
+
 describe('poolKey — what "the same pool" means', () => {
   it('ignores the order groups and tiers are listed in', () => {
     const a = { mods: { prefix: { A: { a1: 1, a2: 2 }, B: { b1: 1 } }, suffix: {} } };

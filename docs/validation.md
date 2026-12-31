@@ -7042,3 +7042,20 @@ had a cost, none moved by more than 0.4%. The 25 wanting a pair of attributes ta
 What is left is TODO 66. **#99** is TODO 67, not fixed.
 
 **Everything else holds still:** of 140 random crafts (seed 4242) solved before and after the three fixes, one moved by more than 0.05%, a fire Staff, -1.3%.
+
+## Talismans (2026-12-31)
+
+A full refresh on client 1.0.1.2.3 (we shipped 1.0.1.1.2). **Of the 3,268 modifiers there were, none changed**, and no trade entry. New: 73 modifiers and one base row.
+
+| | Count |
+|---|---|
+| Base names, all rolling one pool | 31 |
+| Rolled modifiers | 8 prefixes, 20 suffixes |
+| Desecrated | 9 + 9 |
+| Essence and Alloy | 11 + 10 |
+| Destruction (Thrud's Might) | 6 |
+
+**Weights.** poe2db has 21 of the 28 rolled ones. The other seven read 1 there and take Craft of Exile's (`known_weights.json`): Critical Hit Chance 1000/1000/1000/500/250/125, and 500 a tier for Maximum
+Rage, Glory, Warcries, the two extra charges and Shapeshifting. Of the 21, the two sites differ on one, "+# to Level of all Melee Skills" (750/500/250/100 against 1000/750/500/250), the known difference; poe2db's is kept.
+
+**Played out.** Random crafts on Talismans alone, two seeds, cut at about 100 s: 91 finished, 73 agree with the cost shown, 18 were too long to play, none was off or broken.

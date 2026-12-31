@@ -4,7 +4,7 @@ import { boneOffers } from '../../engine/src/bone.ts';
 import { desecrationOmenForMod } from '../../engine/src/probability.ts';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../engine/src/loadPatch.ts';
 import { limitsOf } from '../../engine/src/item.ts';
-import { createBone, type BoneRoll, type Hands } from './markovBone.ts';
+import { createBone, splitHands, type BoneRoll, type Hands } from './markovBone.ts';
 import type { McTarget, StateKey } from './markovState.ts';
 
 const data = loadShippedPatch(SHIPPED_PATCH_DIR);
@@ -92,4 +92,24 @@ it('a full side is never dealt, with a boss omen or without', () => {
     expect(odds('prefix', boss)).toBe(0);
     expect(odds('suffix', boss)).toBeGreaterThan(0);
   }
+});
+
+describe('hands with a place told apart', () => {
+  /** By hand: place 1 is one of two things, 1 (a quarter of the time) or 3. */
+  it('deals each card of it on its own, and leaves the rest and the sides alone', () => {
+    const hands: Hands = {
+      cards: Uint8Array.from([0, 1, 1, 0, 0, 2, 1, 1, 1]), p: Float64Array.from([0.3, 0.2, 0.5]),
+      sides: [{ side: 'prefix', from: 0, to: 2, chance: 0.5 }, { side: 'suffix', from: 2, to: 3, chance: 0.5 }],
+    };
+    const got = splitHands(hands, 1, [[1, 0.25], [3, 0.75]]);
+    const odds: Record<string, number> = {};
+    got.p.forEach((p, h) => { odds[[...got.cards.subarray(3 * h, 3 * h + 3)].sort().join('')] = p; });
+    const want: Record<string, number> = {
+      '011': 0.3 / 16, '013': (0.3 * 6) / 16, '033': (0.3 * 9) / 16, '002': 0.2,
+      '111': 0.5 / 64, '113': (0.5 * 9) / 64, '133': (0.5 * 27) / 64, '333': (0.5 * 27) / 64,
+    };
+    expect(Object.keys(odds).sort()).toEqual(Object.keys(want).sort());
+    for (const [hand, p] of Object.entries(want)) expect(odds[hand], hand).toBeCloseTo(p, 15);
+    expect(got.sides).toEqual([{ side: 'prefix', from: 0, to: 4, chance: 0.5 }, { side: 'suffix', from: 4, to: 8, chance: 0.5 }]);
+  });
 });

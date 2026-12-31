@@ -7039,7 +7039,7 @@ had a cost, none moved by more than 0.4%. The 25 wanting a pair of attributes ta
 | #172, before | 2,476 | 2,587 ± 11 (+4.5%) |
 | #172, after | 2,445 | 2,506 ± 22 (+2.5%) |
 
-What is left is TODO 66. **#99** is TODO 67, not fixed.
+What is left is TODO 66. **#99** is TODO 67, fixed the same day (below).
 
 **Everything else holds still:** of 140 random crafts (seed 4242) solved before and after the three fixes, one moved by more than 0.05%, a fire Staff, -1.3%.
 
@@ -7075,3 +7075,17 @@ At item level 82, from white, on the shipped sheet, every cost played out. "Name
 three do, to six digits (`anyTwo.test.ts`). A solve and its play-out take 1 to 5 s; the Ring with Life and Mana, 36 s with nine others beside it.
 
 Three of those crafts first looked wrong, 5.6 ex with currencies excluded that costs 120.9: the checker's second play (`playAgain`, `randomCrafts.ts`) left the exclusions out. The site's own numbers were right.
+
+## What a bone leaves where nothing desecrated lands (2026-12-31)
+
+TODO 67: the plan with the Omen of Whittling read what a bone leaves as a desecrated modifier, level 65, even where none can land (a prefix on armour, any item under level 65). On the shipped sheet:
+
+| Craft | Shown before | Played | Shown now | Played |
+|---|---|---|---|---|
+| Random craft 99 of seed 20261234, Gloves of item level 61 | 50,577 | +5.2% ± 0.5 | 50,681 | -0.6% ± 0.4 (42,504 crafts) |
+| Random craft 52 of seed 20261236, a Helmet of item level 82 | 21,235 | +0.3% ± 0.7 | 21,318 | -0.6% ± 0.6 (25,300 crafts) |
+| A tiny craft made up for the test, item level 60 | 113.2 | +7.3% ± 0.5 | 104.4 | -1.6% ± 0.5 |
+
+The last one is under because its pool is tiny: the three a bone offers are read as dealt one by one, and the game never offers one modifier twice.
+
+**Everything else holds still:** of 24 random crafts it could reach (seed 20261236: armour, or an item level under 65), solved by both versions, the Helmet above is the only one to move, and both versions take the same time.

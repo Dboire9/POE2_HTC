@@ -14,6 +14,7 @@
 
 import type { ItemBase, ItemState, Mod, PatchData } from '../../engine/src/types.ts';
 import { familiesOf, floorFor } from '../../engine/src/pool.ts';
+import { carvedInReach } from '../../engine/src/probability.ts';
 import type { McState, McTarget, SeenTag, StateKey } from './markovState.ts';
 import { bit, encodeState, flagJunkSide, flagTarget, flaggedTarget, has, markSideOf, occupiedFamilies, seenKey } from './markovState.ts';
 import type { LevelDist } from './markovWhittling.ts';
@@ -40,6 +41,8 @@ export interface Banded {
   /** Junk by band, the flagged one included. */
   readonly jp: readonly number[];
   readonly js: readonly number[];
+  /** The band of the unwanted modifier a bone placed, where it is not read as a desecrated one (`BandInfo.carved`). */
+  readonly boned?: number | undefined;
 }
 
 /**
@@ -51,8 +54,8 @@ export interface BandInfo {
   readonly cuts: readonly number[];
   /** By position: whether the band of a PRESENT modifier is remembered. */
   readonly tracked: readonly boolean[];
-  /** The band every desecrated modifier is in. */
-  readonly carved: number;
+  /** The band every desecrated modifier is in, by side: what a bone leaves unwanted is read there. Absent where it never offers one. */
+  readonly carved: { readonly prefix?: number; readonly suffix?: number };
 }
 
 const total = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
@@ -64,7 +67,8 @@ const plainIn = (info: BandInfo, x: Banded): boolean => x.blocked === 0 && total
 
 const tagIn = (info: BandInfo, x: Banded): SeenTag => {
   const K = info.cuts.length + 1;
-  let at = 0;
+  // The bone's in the last place, past those of the positions.
+  let at = x.boned === undefined ? 0 : x.boned + 1;
   for (let i = x.at.length - 1; i >= 0; i--) at = at * K + x.at[i]!;
   const pack = (xs: readonly number[]): number => { let v = 0; for (let k = K - 1; k >= 1; k--) v = v * COUNT + xs[k]!; return v; };
   return { at, p: pack(x.jp), s: pack(x.js) };
@@ -93,9 +97,9 @@ export function readBands(
   info: BandInfo, data: PatchData, s: McState, item: ItemState, idxOf: ReadonlyMap<string, number>, blocks: ReadonlyMap<string, number>,
 ): Banded | undefined {
   const at = info.tracked.map(() => 0);
-  // An object, so the closure's write is visible to the check below.
-  const odd = { any: false };
-  const place = (arr: ItemState['prefixes']): number[] => {
+  // An object, so the closure's write is visible below.
+  const bone: { band?: number } = {};
+  const place = (arr: ItemState['prefixes'], side: Side): number[] => {
     const into = [0, ...info.cuts.map(() => 0)];
     for (const p of arr) {
       const mod = data.mods.get(p.modId);
@@ -104,14 +108,13 @@ export function readBands(
       if (i !== undefined) { if (has(s.blocked, i) || info.tracked[i]) at[i] = k; continue; }
       if (p.fractured === true) continue;
       into[k]!++;
-      if ((p.desecrated === true || mod?.source === 'desecrated') && k !== info.carved) odd.any = true;
+      if ((p.desecrated === true || mod?.source === 'desecrated') && s.flagged === flagJunkSide(side) && k !== info.carved[side]) bone.band = k;
     }
     return into;
   };
-  const [jp, js] = [place(item.prefixes), place(item.suffixes)];
-  // An ordinary modifier a bone placed, in another band than the desecrated ones: no state spells it.
-  return odd.any || total(jp) !== s.jp || total(js) !== s.js ? undefined
-    : { present: s.present, blocked: s.blocked, flagged: s.flagged, rarity: s.rarity, at, jp, js };
+  const [jp, js] = [place(item.prefixes, 'prefix'), place(item.suffixes, 'suffix')];
+  return total(jp) !== s.jp || total(js) !== s.js ? undefined
+    : { present: s.present, blocked: s.blocked, flagged: s.flagged, rarity: s.rarity, at, jp, js, ...(bone.band === undefined ? {} : { boned: bone.band }) };
 }
 
 /** The name a plan that remembers bands gives a real item, or undefined where it needs none (or has none). */
@@ -257,11 +260,17 @@ export function createLevels(ctx: LevelsContext) {
     const to = k < K - 1 ? cuts[k]! - 1 : Math.max(from, level);
     return from === to ? { levels: [from], probs: [1] } : { levels: [from, to], probs: [0.5, 0.5] };
   };
-  // What a bone leaves unwanted is read as a desecrated modifier: it always offers one, and they share one level, so a
-  // player with nothing better to keep can always keep that.
+  // What a bone leaves unwanted is read as a desecrated modifier where its side always offers one: they share one level, and
+  // a player with nothing better to keep can always keep that. Elsewhere it is an ordinary one (`boneShares`).
   const carvedLevel = Math.max(1, ...[...pools.desecrated.prefixes, ...pools.desecrated.suffixes].slice(0, 1).map((id) => data.mods.get(id)?.tiers[0]?.ilvl ?? 1));
   const carvedBand = bandOf(carvedLevel);
   const carved: LevelDist = { levels: [carvedLevel], probs: [1] };
+  /** Whether a bone on that side always offers a desecrated modifier. None is a prefix on armour, none lands under its level. */
+  const offersCarved = (sd: Side): boolean => pools.desecrated[sd === 'prefix' ? 'prefixes' : 'suffixes'].some((id) => {
+    const mod = data.mods.get(id);
+    return mod !== undefined && carvedInReach(mod, level);
+  });
+  const carvedOn = { prefix: offersCarved('prefix'), suffix: offersCarved('suffix') };
   /** By position: whether a desecrated modifier can block it, or be it. */
   const carvedBlocks = list.map((_, i) => (ctx.sameSide?.[i] ?? []).some((m) => m.source === 'desecrated'));
   const carvedLands = list.map((t) => t.mods.some((m) => m.mod.source === 'desecrated'));
@@ -289,7 +298,7 @@ export function createLevels(ctx: LevelsContext) {
 
   const plus = (xs: readonly number[], k: number, by: number): number[] => xs.map((x, j) => (j === k ? x + by : x));
 
-  const info: BandInfo = { cuts, tracked, carved: carvedBand };
+  const info: BandInfo = { cuts, tracked, carved: { ...(carvedOn.prefix ? { prefix: carvedBand } : {}), ...(carvedOn.suffix ? { suffix: carvedBand } : {}) } };
 
   // ── Taking a modifier off ───────────────────────────────────────────────────────────────────────
   const marks = (x: Banded, sd: Side): boolean => x.flagged === flagJunkSide(sd);
@@ -298,7 +307,7 @@ export function createLevels(ctx: LevelsContext) {
     flagged: x.flagged === 3 + i ? 0 : x.flagged,
   });
   const offJunk = (x: Banded, sd: Side, k: number, flagged: boolean): Banded => ({
-    ...x, ...(sd === 'prefix' ? { jp: plus(x.jp, k, -1) } : { js: plus(x.js, k, -1) }), ...(flagged ? { flagged: 0 } : {}),
+    ...x, ...(sd === 'prefix' ? { jp: plus(x.jp, k, -1) } : { js: plus(x.js, k, -1) }), ...(flagged ? { flagged: 0, boned: undefined } : {}),
   });
   /** What can come off, each group with how many modifiers it holds, its levels, and the item without one of them. */
   const removable = (x: Banded, side?: Side): Removable[] => {
@@ -315,8 +324,8 @@ export function createLevels(ctx: LevelsContext) {
     for (const sd of ['prefix', 'suffix'] as const) {
       if (side && sd !== side) continue;
       (sd === 'prefix' ? x.jp : x.js).forEach((count, k) => {
-        const flagged = marks(x, sd) && k === carvedBand ? 1 : 0;
-        if (flagged && count > 0) out.push({ side: sd, count: 1, band: k, dist: carved, left: offJunk(x, sd, k, true) });
+        const flagged = marks(x, sd) && k === (x.boned ?? carvedBand) ? 1 : 0;
+        if (flagged && count > 0) out.push({ side: sd, count: 1, band: k, dist: x.boned === undefined ? carved : junkAt[sd][k]!, left: offJunk(x, sd, k, true) });
         if (count > flagged) out.push({ side: sd, count: count - flagged, band: k, dist: junkAt[sd][k]!, left: offJunk(x, sd, k, false) });
       });
     }
@@ -352,13 +361,15 @@ export function createLevels(ctx: LevelsContext) {
     /** The Mark of the Abyssal Lord off, which sits in band `k`. */
     offMark: (x: Banded, k: number): Banded => offJunk(x, markSideOf(x)!, k, true),
     offFlagged(x: Banded): Banded | undefined {
-      for (const sd of ['prefix', 'suffix'] as const) if (marks(x, sd)) return offJunk(x, sd, carvedBand, true);
+      for (const sd of ['prefix', 'suffix'] as const) if (marks(x, sd)) return offJunk(x, sd, x.boned ?? carvedBand, true);
       return x.flagged >= 3 ? offPosition(x, x.flagged - 3) : undefined;
     },
     // ── Putting one on ──
     onPresent: (x: Banded, i: number, k = 0): Banded => ({ ...x, present: x.present | (1 << i), at: tracked[i] ? plus(x.at, i, k) : x.at }),
     onBlocked: (x: Banded, i: number, k: number): Banded => ({ ...x, blocked: x.blocked | (1 << i), at: plus(x.at, i, k) }),
     onJunk: (x: Banded, sd: Side, k: number): Banded => (sd === 'prefix' ? { ...x, jp: plus(x.jp, k, 1) } : { ...x, js: plus(x.js, k, 1) }),
+    /** How the ordinary modifier a bone leaves unwanted splits over the bands; undefined where it is a desecrated one. */
+    boneShares: (sd: Side, floor: number): readonly number[] | undefined => (carvedOn[sd] ? undefined : shares(sd, junk[sd], floor)),
     /** How a roll splits over the bands, by where it lands. */
     junkShares: (sd: Side, floor: number, boost?: { readonly tag: string; readonly times: number }) => shares(sd, junk[sd], floor, boost),
     blockedShares: (i: number, floor: number, boost?: { readonly tag: string; readonly times: number }) => shares(`b${i}`, blocking[i]!, floor, boost),

@@ -228,6 +228,37 @@ export function createBone({ data, pools, level, list, blocks, junkHolds }: {
   };
 }
 
+/**
+ * The same hands with place `at` told apart into several: `parts` says which places it becomes and how likely each is, one
+ * card at a time. For a pass that remembers more of an item than the hands were dealt for (markovWhittled.ts). Which modifiers
+ * a hand holds is not known here, so two of its cards may come out alike a little oftener than the game, which never offers one
+ * modifier twice, would have it: a choice a little worse than the real one, never better.
+ */
+export function splitHands({ cards, p, sides }: Hands, at: number, parts: readonly (readonly [place: number, share: number])[]): Hands {
+  const outCards: number[] = [];
+  const outP: number[] = [];
+  const spans = sides.map((s) => {
+    const from = outP.length;
+    for (let h = s.from; h < s.to; h++) {
+      const hand = [cards[3 * h]!, cards[3 * h + 1]!, cards[3 * h + 2]!];
+      const kept = hand.filter((c) => c !== at);
+      /** The `left` cards still to tell apart, in the order of `parts` from `x`: every way at once, `ways` orders of it. */
+      const deal = (x: number, left: number, got: readonly number[], q: number): void => {
+        if (left === 0) { outCards.push(...kept, ...got); outP.push(q); return; }
+        if (x === parts.length) return;
+        const [place, share] = parts[x]!;
+        for (let take = 0, ways = 1, odds = 1; take <= left; take++) {
+          if (take > 0) { ways = (ways * (left - take + 1)) / take; odds *= share; }
+          deal(x + 1, left - take, take === 0 ? got : [...got, ...new Array<number>(take).fill(place)], q * ways * odds);
+        }
+      };
+      deal(0, 3 - kept.length, [], p[h]!);
+    }
+    return { ...s, from, to: outP.length };
+  });
+  return { cards: Uint8Array.from(outCards), p: Float64Array.from(outP), sides: spans };
+}
+
 interface BoneShape { readonly hands: Hands; readonly odds: Float64Array }
 
 function shapeOf(sides: readonly { readonly side: 'prefix' | 'suffix'; readonly hands: SideHands }[], at: readonly number[], size: number): BoneShape {

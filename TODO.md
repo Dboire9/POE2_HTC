@@ -2166,7 +2166,7 @@ A cheap white Staff plays 2 to 3% dearer than shown (random crafts 172 of seed 2
 for everything"). What is left is on the mark that takes a bone's own modifier off: 18.2% planned, 16.7% on the dice (± 0.5). The two others on that side were there when the bone MISSED, and it misses more often beside light
 families than beside heavy ones. The plan does not record that, only how many there are. Item 51 is the same kind of gap.
 
-## 67. A bone's unwanted modifier is put at a desecrated one's level by the Whittling plan — OPEN, found 2026-12-31
+## 67. ~~A bone's unwanted modifier is put at a desecrated one's level by the Whittling plan~~ — DONE 2026-12-31
 
 Random craft 99 of seed 20261234: Gloves of item level 61 with Cold and Lightning Resistance to keep, Critical Hit Chance T1 and flat Cold T5 to add. 50,577 ex shown, played 53,226 on average (+5.2% ± 0.5, six plays of about 7,000 crafts).
 
@@ -2174,4 +2174,6 @@ Random craft 99 of seed 20261234: Gloves of item level 61 with Cold and Lightnin
 desecrated modifier lands, so what the bone leaves is always an ordinary, lower one. No state says that (`readBands`, `odd`): the play falls back on the plan without bands (about 13 moves a craft start or end on such a state), and the
 price does not know. At higher levels it happens too, on the ordinary share of what bones leave.
 
-**A way to do it:** give the bone's modifier a band of its own in the tag, from the levels a bone lands at. To weigh first: how many more states that makes.
+**Done:** on a side where a bone never offers a desecrated modifier, the state remembers the band of the ordinary one it leaves (`boned`, markovLevels.ts; engineering-notes.md, "The MDP solver"). The craft above now plays at its cost.
+
+**Left:** where a bone does offer one, an ordinary modifier the player keeps instead is still counted at 65. The gate's crafts with bones play within 2% of their cost that way.

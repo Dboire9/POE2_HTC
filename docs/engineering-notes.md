@@ -1309,6 +1309,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     lists every state it could be, and the worst of them is played, like a whittle. `odd` adds the levels no roll gives (the held item's own modifiers, a remover's essence).
     What found it: summing, at each move played, what it cost plus the value of where it led less the value of where it stood. That is nil on average at every state the model has right, so the total gap falls on the state and move that are wrong.
     One case stays: a bone whose only desecrated modifier is not plain junk, where what is kept is an ordinary unwanted one. It is counted at 65, and the real item is then played without its bands.
+  - **…and where no desecrated modifier can land, what it leaves is an ordinary one** (2026-12-31, TODO 67, `boned`, `boneShares`): a prefix on armour, or anything under item level 65. It was still read at 65, a state no real
+    item was ever in, and the plan ran 5 to 8% over its cost. Now the state says which band that modifier is in, and the places of the hands are told apart by band, each card on its own (`splitHands`), so the player still keeps the
+    best of three. Listing the bands and playing the worst, as for a wanted modifier, would have thrown that choice away. On the other sides nothing changed: naming the ordinary ones there too made a
+    Wand play 1.7% over instead of 0.4%, because the states it named were never built.
   - **The first pass is the solve without the omen, untouched.** `bestCase` then lets the player NAME what the omen removes; where even that saves
     under 0.2% (`WORTH`) the pass stops there, and most crafts do. Otherwise `whittledLattice` lays the banded states over the first lattice and the
     solver runs again from the first plan.

@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Rare's fourth suffix.
 - **Crafts with a desecrated modifier no longer plan a step that can't work.** Wanting two attributes in one line, such as *+# to Dexterity and Intelligence*, the plan could play an Exalted Orb on a full item, and
   an item you hold could get no cost at all. A Fracturing Orb could also lock an ordinary modifier standing where the desecrated one goes, and the plan did not count that. Costs move by less than half a percent.
+- **Plans that use both a bone and an Omen of Whittling cost what they say.** On armour, and on any item under level 65, the plan took what a bone leaves for a higher modifier than it is. On one pair of
+  Gloves, following the plan cost 5% more than shown. Few crafts use both, so most don't move.
 - **A Forgemark's chance is no longer read too high when unwanted modifiers stay on the item.** On two cheap Staffs, following the plan cost 5 and 6% more than shown. It is now 2 to 3%. Most crafts don't move.
 - **No Greater or Perfect Chaos Orb on an item below its level.** The game refuses a Greater one under item level 35 and a Perfect one under 50, yet with an Omen of Whittling a plan could use them there.
 - **An item you hold gets a cost where it got none.** When a big craft runs out of time, the app now solves smaller versions of it: each "or" choice alone, without Forgemarks. The cheapest shows

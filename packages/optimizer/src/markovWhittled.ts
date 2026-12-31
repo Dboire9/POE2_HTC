@@ -31,6 +31,8 @@ import { ceilingChoices, whittles } from './markovWhittling.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
 import type { KnownPlan, McSolved } from './markovSolve.ts';
 import { solveLattice } from './markovSolve.ts';
+import type { Hands } from './markovBone.ts';
+import { splitHands } from './markovBone.ts';
 import { markBoneFloor } from '../../engine/src/bone.ts';
 import type { McState, StateKey } from './markovState.ts';
 import {
@@ -431,7 +433,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
       }
       case 'alchemy': {
         alchemised ??= alchemyDraws<Node>(
-          nodeOf({ ...x, present: 0, blocked: 0, flagged: FLAG_NONE, rarity: 'rare', at: x.at.map(() => 0), jp: x.jp.map(() => 0), js: x.js.map(() => 0) }),
+          nodeOf({ ...x, present: 0, blocked: 0, flagged: FLAG_NONE, rarity: 'rare', at: x.at.map(() => 0), jp: x.jp.map(() => 0), js: x.js.map(() => 0), boned: undefined }),
           (y, visit) => added(y, 0, undefined, 'rare', undefined, visit));
         for (const [y, q] of alchemised) to(out, place(y), q);
         return out;
@@ -448,7 +450,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
         if (act.mark) {
           for (const { left, p: q } of named(levels.offAtRandom(x, act.side))) {
             const open = (['prefix', 'suffix'] as const).filter((sd) => !sideFull(left.x, sd));
-            for (const sd of open) to(out, place(nodeOf({ ...levels.onJunk(left.x, sd, mine), flagged: flagMarkSide(sd) })), q / open.length);
+            for (const sd of open) to(out, place(nodeOf({ ...levels.onJunk(left.x, sd, mine), flagged: flagMarkSide(sd), boned: undefined })), q / open.length);
           }
           return out;
         }
@@ -471,11 +473,11 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   };
 
   /**
-   * A bone's outcomes, place for place: its hands name places, so none may split. A modifier it fills or blocks a position with
-   * is an ordinary one at any level or a desecrated one, and the place cannot say which: every state it could be, for the
-   * worst of them to be played (`worst`).
+   * A bone's outcomes, place for place, since its hands name places. A modifier it fills or blocks a position with is an
+   * ordinary one at any level or a desecrated one, and the place cannot say which: every state it could be, for the worst of
+   * them to be played (`worst`). An unwanted one that can only be ordinary is told apart by band, like any roll (`split`).
    */
-  const bonePlaces = (x: Banded, a: CompiledAction): readonly (readonly number[])[] | undefined => {
+  const bonePlaces = (x: Banded, a: CompiledAction): { readonly a: CompiledAction; readonly ways: readonly (readonly number[])[] } | undefined => {
     const act = a.def.action;
     if (act.currency !== 'desecrate') return undefined;
     const full = act.side ? sideFull(x, act.side) : sideFull(x, 'prefix') && sideFull(x, 'suffix');
@@ -488,13 +490,48 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     }
     onto = canon(onto);
     const from = onto;
-    return a.to.map((t) => {
+    const floor = act.marked ? markBoneFloor(p.level) : act.ancient ? ANCIENT_BONE_FLOOR : 0;
+    const parts: Parts[] = [];
+    const ways = a.to.map((t, j) => {
       const s = decodeState(allStates[t]!);
+      const sd = s.jp > sum(from.jp) ? 'prefix' : s.js > sum(from.js) ? 'suffix' : undefined;
+      const shares = sd && levels.boneShares(sd, floor);
+      if (shares) {
+        const into = new Map<number, number>(); // bands may share a state, where they are not worth telling apart
+        shares.forEach((q, k) => { if (q > 0) { const at = place(nodeOf({ ...placed(from, s, k), boned: k })); into.set(at, (into.get(at) ?? 0) + q); } });
+        if (into.size > 1) parts.push({ at: j, shares: [...into.values()], states: [...into.keys()] });
+        return [into.keys().next().value!];
+      }
       const [filled, blocked] = [s.present & ~from.present, s.blocked & ~from.blocked];
       const bands = (filled | blocked) === 0 ? [undefined]
-        : levels.boneBands(31 - Math.clz32(filled | blocked), filled !== 0 ? 'present' : 'blocked', act.marked ? markBoneFloor(p.level) : act.ancient ? ANCIENT_BONE_FLOOR : 0, act.boss !== undefined);
+        : levels.boneBands(31 - Math.clz32(filled | blocked), filled !== 0 ? 'present' : 'blocked', floor, act.boss !== undefined);
       return [...new Set(bands.map((k) => place(nodeOf(placed(from, s, levels.carvedBand, k)))))];
     });
+    if (parts.length === 0) return { a, ways };
+    const apart = split(a, parts);
+    return { a: apart, ways: [...ways, ...parts.flatMap(({ states }) => states.slice(1).map((t) => [t]))] };
+  };
+  /** Places to be told apart: which, how likely each part is, and the state it leads to. */
+  interface Parts { readonly at: number; readonly shares: readonly number[]; readonly states: readonly number[] }
+  const splits = new Map<Hands, Map<string, Hands>>();
+  let widest = l.widestOffer;
+  /** The bone `a` with those places in parts: the first where it was, the others after all the rest. */
+  const split = (a: CompiledAction, parts: readonly Parts[]): CompiledAction => {
+    const prob = [...a.prob];
+    const cut = parts.map(({ at, shares }) => {
+      const whole = prob[at]!;
+      return { at, parts: shares.map((q, j) => {
+        if (j === 0) { prob[at] = whole * q; return [at, q] as const; }
+        return [prob.push(whole * q) - 1, q] as const;
+      }) };
+    });
+    let same = splits.get(a.hands!);
+    if (!same) splits.set(a.hands!, same = new Map<string, Hands>());
+    const id = JSON.stringify(cut);
+    let hands = same.get(id);
+    if (!hands) same.set(id, hands = cut.reduce((h, c) => splitHands(h, c.at, c.parts), a.hands!));
+    widest = Math.max(widest, prob.length);
+    return moveOf(a.def, prob.map((_, j) => a.to[j] ?? -1), Float64Array.from(prob), prob.length, 0, -1, hands);
   };
 
   const moveOf = movePool();
@@ -570,11 +607,12 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     const { keep, omens } = worth(plain);
     const acts = keep.map((k) => l.compiled[plain]![k]!).map((a, k): CompiledAction => {
       if (a.isRestart) return build(a.def, new Map([[start, 1]]), i);
-      const ways = bonePlaces(x, a);
-      if (ways) {
+      const bone = bonePlaces(x, a);
+      if (bone) {
+        const { ways } = bone;
         const d: BoneDoubt = { i, k, ways, now: ways.map((w) => w[0]!) };
         if (ways.some((w) => w.length > 1)) boneDoubts.push(d);
-        return dealt(a, d);
+        return dealt(bone.a, d);
       }
       const out = lift(node, plain, a);
       if (out) return build(a.def, out, i);
@@ -617,7 +655,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     return out;
   };
   const lattice: McLattice = {
-    ...l, allStates, idxOfState, N, compiled: again,
+    ...l, allStates, idxOfState, N, compiled: again, widestOffer: widest,
     isGoalIdx: grown(new Uint8Array(N), l.isGoalIdx), finishCost: grown(new Float64Array(N), l.finishCost),
     canReach: grown(new Uint8Array(N), l.canReach), canReachPushForward: grown(new Uint8Array(N), l.canReachPushForward),
   };

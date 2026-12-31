@@ -7,7 +7,7 @@ import { markovFromItem } from './markovFromItem.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
 import { buildLattice } from './markovLattice.ts';
 import type { Banded } from './markovLevels.ts';
-import { bandedKey, canonBands, createLevels, cutsOf, levelsOf } from './markovLevels.ts';
+import { bandedKey, canonBands, createLevels, cutsOf, levelsOf, readBands } from './markovLevels.ts';
 import { keyOfItem } from './markovLocate.ts';
 import { FLAG_JUNK_PREFIX, FLAG_NONE, classifyStart, decodeState, encodeState, flagTarget, type McTarget } from './markovState.ts';
 import { resolveProblem } from './markovProblem.ts';
@@ -189,6 +189,25 @@ describe('the bands', () => {
     expect(sib.offLowest(boned)).toEqual([[{ left: { ...boned, present: 0 }, p: 1 }]]);
   });
 
+  /** Under item level 65 no desecrated modifier lands, nor on a side without any: what a bone leaves there is an ordinary one. */
+  it('remembers the band of what a bone leaves where it can only be ordinary, and takes that one off', () => {
+    const low = createLevels({ data, level: 60, pools: base.pools, list });
+    expect([levels.boneShares('prefix', 0), low.boneShares('prefix', 0)]).toEqual([undefined, [1, 0]]);
+    expect(levels.boneShares('suffix', 0)).toEqual([1, 0]); // no desecrated suffix at any level
+    // J, a prefix at 10, placed by a bone beside A at 50: the omen takes J.
+    const held: ItemState = { base, level: 60, rarity: 'rare', prefixes: [{ modId: 'A', tierName: 'a2' }, { modId: 'J', tierName: 'J1', desecrated: true }], suffixes: [] };
+    const idxOf = new Map([['A', 0], ['B', 1]]);
+    const s = classifyStart(data, held, list, idxOf, new Map());
+    const read = readBands(low.info, data, s, held, idxOf, new Map())!;
+    expect(read).toEqual(item({ present: 0b01, jp: [1, 0], flagged: FLAG_JUNK_PREFIX, boned: 0 }));
+    expect(low.offLowest(read)).toEqual([[{ left: item({ present: 0b01 }), p: 1 }]]);
+    expect(low.offFlagged(read)).toEqual(item({ present: 0b01 }));
+    // Beside another in the other band, which of the two the bone placed is part of the name.
+    const two = [0, 1].map((boned) => item({ jp: [1, 1], flagged: FLAG_JUNK_PREFIX, boned }));
+    expect(low.tagOf(two[0]!)).not.toEqual(low.tagOf(two[1]!));
+    expect(two.map((x) => low.offFlagged(x)!.jp)).toEqual([[0, 1], [1, 0]]);
+  });
+
   it('counts the levels of a held item that no roll gives', () => {
     // Junk prefixes roll at 10 alone; the one held sits at 60, in the band of B (50): B is the lower.
     const odd = createLevels({ data, level: 82, pools: base.pools, list, odd: [{ on: 'prefix', level: 60 }] });
@@ -302,6 +321,28 @@ describe('the omen in the average cost', () => {
       expect(Math.abs(rp.meanCost - r.expectedCost)).toBeLessThan(3 * rp.stdErr);
       expect(solve(start, { whittling: false }).expectedCost).toBeGreaterThan(r.expectedCost + 0.5);
     }
+  });
+
+  /**
+   * Item level 60, where a bone deals no desecrated modifier: B, or junk at 10 or at 55, under and over what is wanted (50). Read
+   * as desecrated, all of it sat over: this cost 113 ex and played 121, fourteen standard errors (2026-12-31).
+   */
+  it('costs what it takes to play where a bone leaves an ordinary modifier', () => {
+    const suffixes = [one('B', 'suffix', 50, 20), one('K', 'suffix', 10, 100), one('L', 'suffix', 55, 100), one('M', 'suffix', 10, 100), one('N', 'suffix', 55, 100)];
+    const mods = [one('A', 'prefix', 50, 100), one('J', 'prefix', 10, 100), ...suffixes, one('D', 'suffix', 65, 1, 'desecrated')];
+    const low: ItemBase = { ...base, pools: { ...base.pools, normal: { prefixes: ['A', 'J'], suffixes: suffixes.map((m) => m.id) }, desecrated: { prefixes: [], suffixes: ['D'] } } };
+    const start: ItemState = { base: low, level: 60, rarity: 'rare', prefixes: [{ modId: 'A', tierName: 'A1' }], suffixes: [] };
+    const r = markovFromItem({ patch: 't', mods: new Map(mods.map((m) => [m.id, m])), bases: new Map([['S', low]]) },
+      { currency: { exalt: 20, annul: 40, chaos: 2, desecrate: 3 }, omens: { OmenofWhittling: 3 } }, start, [{ modId: 'A' }, { modId: 'B' }],
+      { tolerance: 1e-12, solver: 'policy', whittling: true, replay: { runs: 40_000, seed: 5 } });
+    const rp = r.replay!;
+    if (!rp.ok) throw new Error(rp.reason);
+    expect(r.bound).toBe('exact');
+    expect(rp.movesPerCraft.desecrate).toBeGreaterThan(0.9);
+    expect(rp.spendByMove.some((m) => isWhittling(m.action) && m.count > 0.5)).toBe(true);
+    expect(rp.meanCost - r.expectedCost).toBeLessThan(3 * rp.stdErr);
+    // A little under: the three offered are read as dealt one by one, and with two modifiers a band here they are less alike than that.
+    expect(rp.meanCost / r.expectedCost).toBeGreaterThan(0.97);
   });
 
   it('is only in play when asked for, priced and allowed: otherwise the answer is the one without it, to the last digit', () => {
@@ -475,6 +516,18 @@ describe('a real craft', () => {
       }
     }
     expect(open).toBeGreaterThan(0);
+    // No desecrated modifier is a prefix here, so what a bone leaves on that side is told apart by band: the odds of each place
+    // are still those its hands give it, and the solver has room for them all.
+    let apart = 0;
+    for (const a of lattice.compiled.flat()) {
+      if (!a.hands) continue;
+      const { cards, p: odds } = a.hands;
+      const shown = a.to.map(() => 0);
+      cards.forEach((c, k) => { shown[c]! += odds[Math.floor(k / 3)]! / 3; });
+      shown.forEach((q, j) => { if (!(Math.abs(q - a.prob[j]!) < 1e-12)) throw new Error(`place ${j}: ${q} in the hands, ${a.prob[j]} in the odds`); });
+      if (new Set(a.to.map(plain)).size < a.to.length) { apart++; expect(lattice.widestOffer).toBeGreaterThanOrEqual(a.to.length); }
+    }
+    expect(apart).toBeGreaterThan(0);
   }, 300_000);
 
   /**

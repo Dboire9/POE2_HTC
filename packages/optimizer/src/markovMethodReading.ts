@@ -51,7 +51,7 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
   const pack = (i: number): void => {
     const st = pl.state(i);
     let a = RARITY[st.rarity] | (BONE[boneOf(st, f.obstacles)] << 2);
-    f.slotMasks.forEach((m, s) => { a |= SLOT[slotIs(st, m)] << (4 + 2 * s); });
+    f.slotMasks.forEach((_, s) => { a |= SLOT[slotIs(st, f.slotMasks, s)] << (4 + 2 * s); });
     const j = junkOf(st, f.obstacles);
     const op = canOpen ? perSideCap(st.rarity, 'prefix', f.limits) - prefUsed(st, f.side) : 0;
     const os = canOpen ? perSideCap(st.rarity, 'suffix', f.limits) - sufUsed(st, f.side) : 0;

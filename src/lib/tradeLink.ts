@@ -22,6 +22,8 @@ export interface TradeStat {
    * each at its own tier ("T1 Extra Cold or T3 Extra Lightning"). Wins over `value` where present.
    */
   readonly values?: readonly (TradeStat['value'] | undefined)[];
+  /** How many of the ids the item must have, where one is not enough: "any two of". */
+  readonly atLeast?: number;
 }
 
 export interface TradeSearch {
@@ -62,7 +64,7 @@ export function tradeUrl({ league, baseName, category, rarity, require = [], sta
   };
   const single = stats.filter((s) => s.ids.length === 1).map((s) => filter(s, 0));
   const either = stats.filter((s) => s.ids.length > 1).map((s) => ({
-    type: 'count', value: { min: 1 }, disabled: false,
+    type: 'count', value: { min: s.atLeast ?? 1 }, disabled: false,
     filters: s.ids.map((_, i) => filter(s, i)),
   }));
   const groups = [{ type: 'and', filters: [...require, ...single], disabled: false }, ...either];

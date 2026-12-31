@@ -8,12 +8,12 @@ import { RunButton, RunSpot } from '../../components/ui/workbench';
 import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
 import { modTextAtTier } from '../../lib/engineMap';
 import { isTwin } from '../../lib/heldTwins';
-import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
-import { anyResistanceSlot, placeName } from '../../lib/modGroups';
+import { MIXED_TIER_NOTE, mixedTierAlternatives, nthState, placesOf } from '../../lib/targetSlots';
+import { anyResistanceSlot, canAskTwo, placeName } from '../../lib/modGroups';
 import { slotsOfTargets } from '../../lib/gearTrade';
 import SolveProgress from './SolveProgress';
 import { CancelledNote } from './CancelledNote';
-import { AnyResistanceTarget } from './AnyResistance';
+import { AnyResistanceTarget, HowMany } from './AnyResistance';
 import { FreeSlotNote, FreeSlotRows, OtherModsBox, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import ItemOptions from './ItemOptions';
@@ -149,9 +149,9 @@ const Tally: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const freeSlots = spare.prefixes + spare.suffixes;
   const total = targetSlots.length + freeSlots;
   if (total === 0) return null;
-  const per = targetSlots.map((slot) => {
-    const states = slot.members.map((i) => targetState(target[i]!));
-    return states.includes('have') ? 'have' : states.includes('reroll') ? 'reroll' : 'add';
+  const per = placesOf(targetSlots, target).flatMap((place) => {
+    const states = place.members.map((i) => targetState(target[i]!));
+    return Array.from({ length: place.need }, (_, nth) => nthState(states, nth));
   });
   const n = (k: string): number => per.filter((x) => x === k).length;
   const parts = [
@@ -172,7 +172,7 @@ const Tally: React.FC<{ it: ItemCraft }> = ({ it }) => {
 const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
   const {
     engine, rates, baseId, level, freeSlots, addSpare, modById, addTarget, addAnyOf, addingTo, setAddingTo, spareBlock,
-    targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target, spare, setSpare, computing, heldTier, patchTarget, removeTargetMod, startAlternative,
+    targetable, perfect, desecratedTargets, blockFor, onItem, targetSlots, target, spare, setSpare, computing, heldTier, patchTarget, removeTargetMod, startAlternative, askTimes,
     another, setAnother, othersOk, allowOthers, canAllowOthers, progress, cancel, compute, blockedBy, tookMs, startedAt, capOf,
   } = it;
   const [picking, setPicking] = useState<Side | null>(null);
@@ -213,7 +213,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
         <RuneHint data={engine.data} baseId={baseId} targets={target} prices={engine.prices.currency} rates={rates} />
       )}
       {/* By SLOT: a slot with alternatives is one position on the item and has to read as one. */}
-      {targetSlots.map((slot) => {
+      {placesOf(targetSlots, target).map((slot) => {
         const key = slot.id === undefined ? `solo-${target[slot.members[0]!]!.modId}` : `slot-${slot.id}`;
         const rows = slot.members.map((i) => {
           const t = target[i]!;
@@ -231,7 +231,9 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
         const box = (
           <div key={key} className="space-y-1.5 rounded-md border border-info/40 bg-info/5 p-1.5">
             <span className="flex items-center gap-1.5 px-0.5 text-xs font-semibold text-info">
-              <span>Any one of</span>
+              {canAskTwo(slot, target, modById)
+                ? <HowMany need={slot.need} full={spareBlock(slot.type) !== null} words={['Any one of', 'Any two of']} onChange={(need) => askTimes(slot.id!, need)} className={`${selectCls} h-10 sm:h-8`} />
+                : <span>Any one of</span>}
               <InfoTip label="About alternatives">
                 An alternative slot is filled by whichever of its modifiers lands, so it never costs you a choice.
                 It eases <strong>one</strong> slot, though: expect a bigger saving on a short target than on a full
@@ -255,6 +257,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
         return (
           <AnyResistanceTarget
             key={key} mods={three.mods} tier={three.tier} level={level} picker={picker}
+            need={slot.need} full={spareBlock(slot.type) !== null} onNeed={(need) => askTimes(slot.id!, need)}
             onTier={(tier) => { for (const id of ids) patchTarget(id, tier); }} onRemove={() => removeTargetMod(...ids)}
             onAlternative={() => startAlternative(slot.members[0]!)}
           >
@@ -308,7 +311,7 @@ const ItemFullPlan: React.FC<{ it: ItemCraft }> = ({ it }) => {
       <ItemOptions it={it} />
 
       <div className="space-y-2">
-        <TooManyChip named={target.length} />
+        <TooManyChip named={new Set(target.map((t) => t.modId)).size} />
         <RunSpot className="flex flex-col gap-1">
           <RunButton onRun={compute} blocked={blockedBy !== null} running={computing}>Find the cheapest craft</RunButton>
           {blockedBy && <span className="text-center text-xs text-muted-foreground">{blockedBy}</span>}

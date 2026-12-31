@@ -182,6 +182,8 @@ function playAgain(eng: Engine, craft: RandomCraft, dice: Dice): { cost: number;
     ...(limits.solver === undefined ? {} : { solver: limits.solver }),
     ...(craft.spare ? { spare: craft.spare } : {}),
     ...(craft.magicCounts ? { magicCounts: true } : {}),
+    // Left out until 2026-12-31, the second play was of another craft: 5.6 ex for one that costs 120.9 without Greater Essences.
+    ...(craft.excluded?.length ? { policy: { excluded: new Set(craft.excluded) } } : {}),
     ...(craft.kind === 'lab' ? { restartCost: craft.baseCost ?? 0 } : {}),
   }, craft.kind === 'lab' ? { maxMillis: limits.maxMillis, ...(limits.withBonesMillis === undefined ? {} : { withBonesMillis: limits.withBonesMillis }) } : undefined);
   if (m.bound !== 'exact' || !m.replay) return m.replayReason ?? `solved once, then not again: ${m.reason ?? m.bound}`;

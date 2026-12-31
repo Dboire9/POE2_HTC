@@ -11,7 +11,7 @@ import { ownPricesIn, useOwnPrices } from '../../lib/ownPrices';
 import { backgroundLimits, limitsFor, setEffort, useEffort } from '../../lib/searchEffort';
 import { parsePrice, unreadPrice } from '../../lib/startingItem';
 import { shareUrl, useField } from '../../lib/workspace';
-import { fitsOnMagic, lockedWithoutPlace, nextSlotId, roomOnSide, slotsOf, unnamedSlots, whyNotAdd } from '../../lib/targetSlots';
+import { askedTimes, fitsOnMagic, lockedWithoutPlace, nextSlotId, roomOnSide, slotsOf, unnamedSlots, whyNotAdd, withoutMods, withPicked } from '../../lib/targetSlots';
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
@@ -394,16 +394,16 @@ export function useItemCraft() {
   const addTarget = (mod: EngineMod, tierDisplay = 1) => {
     if (blockFor(mod) !== null) return;
     const slot = addingTo;
-    setTarget((t) => [...t, slot === null ? { modId: mod.id, tierDisplay } : { modId: mod.id, tierDisplay, slot }]);
+    setTarget((t) => withPicked(t, [mod.id], tierDisplay, slot));
     setAddingTo(null);
   };
+  /** "Any two of" in place of "any one of", or back. */
+  const askTimes = (slot: number, need: number) => { setTarget((t) => askedTimes(t, slot, need)); setAddingTo(null); };
   /** Several modifiers as one place, any of which will do (`modGroups`): a new place, or the one being picked for. */
   const addAnyOf = (mods: readonly EngineMod[], tierDisplay: number) => {
     if (mods.some((m) => blockFor(m) !== null)) return;
-    setTarget((t) => {
-      const slot = addingTo ?? nextSlotId(t);
-      return [...t, ...mods.map((m) => ({ modId: m.id, tierDisplay, slot }))];
-    });
+    const slot = addingTo;
+    setTarget((t) => withPicked(t, mods.map((m) => m.id), tierDisplay, slot));
     setAddingTo(null);
   };
   /** Stamp a slot id on a lone target so a second candidate has something to join. */
@@ -415,14 +415,7 @@ export function useItemCraft() {
     setAddingTo(id);
   };
   const removeTargetMod = (...modIds: readonly string[]) => {
-    setTarget((t) => {
-      const next = t.filter((x) => !modIds.includes(x.modId));
-      // A slot down to one candidate is no longer a choice — drop the id so it reads as a plain row.
-      const alone = new Map<number, number>();
-      for (const x of next) if (x.slot !== undefined) alone.set(x.slot, (alone.get(x.slot) ?? 0) + 1);
-      return next.map((x) => (x.slot !== undefined && alone.get(x.slot) === 1
-        ? { modId: x.modId, tierDisplay: x.tierDisplay } : x));
-    });
+    setTarget((t) => withoutMods(t, modIds));
   };
   /**
    * "Copy my current mods" — the target becomes what the item already is.
@@ -604,7 +597,7 @@ export function useItemCraft() {
     toggleDesecrated, dropItemMod, subMode, setSubMode, item, checkAddable, addModId, removeModId, setAddPick,
     setRemovePick, share,
     target, spare, setSpare, rareOnly, setRareOnly, canEndMagic, othersOk, allowOthers, canAllowOthers, another, setAnother, freeSlots, modById, targetable, perfect, desecratedTargets, onItem,
-    addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, addAnyOf, startAlternative, removeTargetMod,
+    addingTo, setAddingTo, blockFor, spareBlock, addSpare, addTarget, addAnyOf, askTimes, startAlternative, removeTargetMod,
     copyItemToTarget, targetState, patchTarget, targetSlots, excludedKeys, blockedBy,
     plan, markov, markovSpare, solvedFor, ownCount, alongSig, planErr, stale, trueCostAnswered,
     tookMs, computing: runner.computing, progress: runner.progress, startedAt: runner.startedAt, cancel: runner.cancel,

@@ -24,14 +24,14 @@ export const NARROWED_TRIES = 3;
 /** The share of the bar the building of each takes. */
 const BUILDING = 0.5;
 
-/** The target lists with one modifier taken per slot: those the item already holds first, then in the order asked for. */
+/** The target lists with one modifier taken per slot, never one modifier twice: those the item already holds first, then in the order asked for. */
 export function narrowings(start: ItemState, targets: readonly TierTarget[]): (readonly TierTarget[])[] {
   const held = new Set([...start.prefixes, ...start.suffixes].map((p) => p.modId));
   let lists: (readonly TierTarget[])[] = [[]];
   for (const group of slotIndexGroups(targets)) {
     const members = group.map((i) => targets[i]!);
     members.sort((a, b) => Number(held.has(b.modId)) - Number(held.has(a.modId)));
-    lists = lists.flatMap((l) => members.map((t) => [...l, t]));
+    lists = lists.flatMap((l) => members.flatMap((t) => (l.some((x) => x.modId === t.modId) ? [] : [[...l, t]])));
   }
   return lists.slice(0, NARROWED_TRIES);
 }
@@ -53,7 +53,7 @@ export function markovNarrowed(
   let best = res;
   // With nothing to lock and no "or", the only list there is is this craft itself, which has just been solved.
   const lists = narrowings(start, targets);
-  const tries = lists[0]!.length === targets.length && !hasLocks(data, prices, start, targets, opts, res) ? [] : lists;
+  const tries = lists[0]?.length === targets.length && !hasLocks(data, prices, start, targets, opts, res) ? [] : lists;
   tries.forEach((t, k) => {
     const r = markovFromItem(data, prices, start, t, {
       ...same, forgemarks: false, fracturing: false, whittling: false,

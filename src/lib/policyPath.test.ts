@@ -437,4 +437,14 @@ describe('mainLine: a place any one of several modifiers fills', () => {
     expect(last({ named: true })).toEqual(['Fire']);
     expect(last({ blocked: [{ text: 'Cold', type: 'suffix' }] })).toEqual(['Fire or Lightning']);
   });
+
+  it('calls the second of two “another”, since the one there cannot land again', () => {
+    const second = (over: Partial<EnginePolicyNode> = {}, place: Partial<(typeof places)[number]> & { another?: string } = { another: 'another elemental resistance' }) => mainLine({
+      ...result([node('f', 1, { isStart: true, ...has('Fire'), ...over }), node('g', 0, { isGoal: true, ...has('Fire', 'Cold') })], [edge('f', 'g', 0.3)]),
+      places: [{ ...places[0]!, ...place }],
+    }).steps[0]!.changes.gained;
+    expect(second()).toEqual(['another elemental resistance']);
+    expect(second({}, {})).toEqual(['Cold or Lightning']);
+    expect(second({ blocked: [{ text: 'Lightning', type: 'suffix' }] })).toEqual(['Cold']);
+  });
 });

@@ -8,7 +8,7 @@ Last reviewed: 2026-09-01 — sections 7–17 are that review; see the note abov
 
 1. An Amulet whose plan opens on an Orb of Annulment that can take a modifier to keep — item 63.
 2. Release 1.9: everything under `[Unreleased]` in `docs/CHANGELOG.md`, a tag on `main`, and a short Discord message. Goes out with later work.
-3. Any TWO elemental resistances — item 53. It makes solves bigger.
+3. ~~Any TWO elemental resistances — item 53~~ — done 2026-12-31.
 
 **On hold until the maintainer says so:** Bloodvials — item 54.
 
@@ -2085,14 +2085,12 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 **Open:** a test on an item of a low level (say 40); whether the three choices are on the side the Mark was on; whether the Mark lands on either side equally often; an Ancient bone on the Mark, and the
 Mark in step routes.
 
-## 53. Any TWO elemental resistances — OPEN; any one is BUILT 2026-12-30
+## 53. ~~Any elemental resistance, one or two~~ — DONE 2026-12-31
 
-"Any elemental resistance" is one row in the picker (`src/lib/modGroups.ts`; validation.md has the costs and times). Chaos Resistance is left out: its tiers roll other values.
+One row in the picker, then "any one" or "any two" on it (`src/lib/modGroups.ts`, `packages/optimizer/src/repeats.ts`; validation.md has the costs and times). Chaos Resistance is left out: its tiers roll
+other values.
 
-Still to build: **two different ones** cannot be asked at all. The same three in two places is refused ("two different slots both want family …"). It needs a place that counts, k of these n, in the solver.
-On the Ring of validation.md, Fire T3 and Cold T3 cost 3.4 div where any one of the three costs 0.55. "Any attribute" could be a shortcut the same way as the one built.
-
-Fluxes (item 45) would go further: any resistance could then be turned into the one wanted.
+**Left:** "any attribute" could be a shortcut the same way. The nightly random crafts never ask for two of a choice. Fluxes (item 45) would go further: any resistance could then be turned into the one wanted.
 
 ## 54. Bloodvials — OPEN, asked by a player 2026-12-30
 

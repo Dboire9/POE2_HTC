@@ -119,7 +119,7 @@ export function ladderFromItem(
       ? { ...refused(''), feasible: true, expectedCost: a.expectedCost, states: 1, solveMs: 0 }
       : refused(a.reason ?? 'refused');
   }
-  const { list, n, side, slotMasks, spare, siblings, s0, limits, prices, pools, level, idsOf } = problem;
+  const { list, n, side, goalMasks, spare, siblings, s0, limits, prices, pools, level, idsOf } = problem;
   const named = (i: number): string => representative(list[i]!).id;
   const offPlan = list.findIndex((t) => !t.twin && !t.obstacle && representative(t).source !== 'normal');
   if (offPlan >= 0) {
@@ -143,7 +143,7 @@ export function ladderFromItem(
     bossTargetable: bossOmenAllowed(start.base.category),
     ...(opts.policy ? { policy: opts.policy } : {}),
   });
-  const isGoal = (s: McState): boolean => isAccepting(s, slotMasks, spare, siblings.obstacles);
+  const isGoal = (s: McState): boolean => isAccepting(s, goalMasks, spare, siblings.obstacles);
 
   const t0 = Date.now();
   const built = buildLadder({

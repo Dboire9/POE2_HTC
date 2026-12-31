@@ -14,6 +14,7 @@ import { PREFS_PREFIX } from './currencyPrefs';
 import type { ExistingItem, TargetInput } from './engineTypes.ts';
 import { heldTierOf } from './heldTwins.ts';
 import { ANY_RESISTANCE, areElementalResistances } from './modGroups.ts';
+import { nthState } from './targetSlots.ts';
 import { modWords } from './modWords';
 
 export interface WantedItem {
@@ -138,10 +139,15 @@ export function standingOf(w: WantedItem, item: Held | null, data: PatchData): S
     groups.set(k, [...(groups.get(k) ?? []), t]);
   }
   let needsLevel = 0;
+  const seen = new Map<string, number>();
   const places = [...groups.values()].map((any): WantedPlace => {
     const mods = any.flatMap((t) => data.mods.get(t.modId) ?? []);
     const words = mods.length === 3 && areElementalResistances(mods) ? ANY_RESISTANCE : mods.map((m) => modWords(m.text ?? m.id)).join(' or ');
-    const state = any.some((t) => (held.get(t.modId) ?? Infinity) <= t.tierDisplay) ? 'have' : any.some((t) => held.has(t.modId)) ? 'reroll' : 'add';
+    // The same choice a second time ("any two of") is filled by another of its modifiers.
+    const key = any.map((t) => `${t.modId}@${t.tierDisplay}`).sort().join('|');
+    const nth = any.length > 1 ? seen.get(key) ?? 0 : 0;
+    seen.set(key, nth + 1);
+    const state = nthState(any.map((t) => { const tier = held.get(t.modId); return tier === undefined ? 'add' : tier <= t.tierDisplay ? 'have' : 'reroll'; }), nth);
     if (state !== 'have') {
       // Any one of them will do, so the lowest level asked by one of them.
       const asks = any.map((t) => { const tiers = data.mods.get(t.modId)?.tiers ?? []; return tiers[tiers.length - t.tierDisplay]?.ilvl ?? 0; });

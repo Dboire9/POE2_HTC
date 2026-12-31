@@ -39,7 +39,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
     data, prices, level, pools, list, side, desecratable, limits, siblings,
     ...(remover ? { remover } : {}),
     ...(mark ? { mark } : {}),
-    ...(catalysts ? { catalysts: { ...catalysts, slotMasks: p.slotMasks } } : {}),
+    ...(catalysts ? { catalysts: { ...catalysts, slotMasks: p.goalMasks } } : {}),
     ...(fillers ? { fillers } : {}),
     junkFamilies: opts.junkFamilies !== false,
     fullSideRules: opts.fullSideRules !== false,

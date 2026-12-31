@@ -270,14 +270,18 @@ function namingPlaces(
 ): StepChanges {
   if (places.length === 0 || (same.length === 0 && (!next.isGoal || node.named))) return c;
   const stuck = new Set(node.blocked.map((b) => b.text));
+  const held = new Set(node.present.map((p) => p.text));
   const landed = new Set([next, ...same].flatMap((n) => without(n.present, node.present)));
   return {
     ...c,
     gained: c.gained.map((text) => {
       const place = places.find((p) => p.members.includes(text));
       if (!place) return text;
-      const open = place.members.filter((m) => (next.isGoal ? !stuck.has(m) : landed.has(m)));
-      return open.length === place.members.length ? place.name : open.length > 0 ? open.join(' or ') : text;
+      // One already there cannot land again: with two of them wanted, the second is one of the others.
+      const others = place.members.filter((m) => !held.has(m));
+      const open = others.filter((m) => (next.isGoal ? !stuck.has(m) : landed.has(m)));
+      const whole = others.length === place.members.length ? place.name : place.another;
+      return open.length === others.length && whole ? whole : open.length > 0 ? open.join(' or ') : text;
     }),
   };
 }

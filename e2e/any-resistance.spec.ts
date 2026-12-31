@@ -7,7 +7,7 @@ const link = (tab: 'p' | 'i'): string => `/?s=${Buffer.from(JSON.stringify({
 })).toString('base64url')}`;
 
 for (const [tab, width] of [['p', 1280], ['p', 320], ['i', 1280], ['i', 320]] as const) {
-  test(`${width} wide, ${tab === 'p' ? 'from scratch' : 'an item in hand'}: any elemental resistance is one press, one row and one tier, and solves`, async ({ page }) => {
+  test(`${width} wide, ${tab === 'p' ? 'from scratch' : 'an item in hand'}: any elemental resistance is one press, one row and one tier, and solves, and so do two of them`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(link(tab));
     await page.getByRole('button', { name: /^\+? ?Suffix/ }).last().click({ timeout: 60_000 });
@@ -19,7 +19,16 @@ for (const [tab, width] of [['p', 1280], ['p', 320], ['i', 1280], ['i', 320]] as
     await expect(page.getByText('Average cost')).toBeVisible({ timeout: 60_000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/any-${tab}-${width}.png` });
-    await page.getByRole('button', { name: 'Remove Any elemental resistance from the target' }).click();
-    await expect(tier).toHaveCount(0);
+    // Two of them: a second place on the side, and another answer.
+    await page.getByRole('combobox', { name: 'How many of them' }).selectOption('2');
+    await expect(page.getByRole('button', { name: /^\+? ?Suffix 2 of 3/ }).last()).toBeVisible();
+    await expect(page.getByText('for your previous choices')).toBeVisible();
+    await page.getByRole('button', { name: 'Find the cheapest craft' }).first().click();
+    await expect(page.getByText('for your previous choices')).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByText('Average cost')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/two-${tab}-${width}.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Remove Any two elemental resistances from the target' }).click();
+    await expect(page.getByRole('combobox', { name: 'How many of them' })).toHaveCount(0);
   });
 }

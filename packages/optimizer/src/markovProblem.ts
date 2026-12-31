@@ -17,6 +17,7 @@ import { FORGEMARK_GRADES } from './markovForgemark.ts';
 import { FRACTURE_KEY } from './markovFracture.ts';
 import type { TierTarget } from './optimize.ts';
 import { NO_SPARE, slotIndexGroups } from './slots.ts';
+import { foldRepeats, goalMasksOf } from './repeats.ts';
 import type { ResolvedCandidate } from './markovSymmetry.ts';
 import {
   canonicalFilterFor, encoderFor, familiesOfTarget, mergeSlots, permutationClasses, slotMasksOf,
@@ -52,9 +53,11 @@ const answered = (answer: MarkovResult): Answer => ({ answer });
 const MAX_CANDIDATES = MAX_POSITIONS;
 
 export function resolveProblem(
-  data: PatchData, rawPrices: Prices, start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions,
+  data: PatchData, rawPrices: Prices, start: ItemState, asked: readonly TierTarget[], opts: MarkovOptions,
   bones: MarkovResult['bones'], fail: Refuse,
 ) {
+  // The same choice asked twice is one slot that needs two of its modifiers (repeats.ts).
+  const { targets, needs, slotOf } = foldRepeats(asked);
   const prices = pricesForBase(rawPrices, start.base);
 
   const level = start.level;
@@ -251,11 +254,13 @@ export function resolveProblem(
     return fail(`this base can also roll ${n - merged.targets.length} other modifiers that can block the ones you `
       + `want, and the solver takes ${MAX_CANDIDATES} in all, those included — take one of yours out to get a cost`, { tooMany: true });
   }
-  const slotMasks = slotMasksOf(slots);
+  const masks = slotMasksOf(slots);
+  /** One mask for each slot as ASKED, a repeated one twice: what a row of the target reads. What FINISHES the item is `goalMasks`. */
+  const slotMasks = slotOf.map((k) => masks[k]!);
   const idsOf = (t: McTarget): string[] => t.mods.map((m) => m.mod.id);
   const desecratedBit = (i: number): boolean => representative(list[i]!).source === 'desecrated';
   const slotSides: ('prefix' | 'suffix')[] = [];
-  for (const mask of slotMasks) {
+  for (const [k, mask] of masks.entries()) {
     const members = list.filter((_, i) => has(mask, i));
     const type = members[0]!.type;
     // A slot spanning both sides would make the 3-per-side accounting meaningless — the same slot
@@ -264,7 +269,7 @@ export function resolveProblem(
     if (members.some((m) => m.type !== type)) {
       return fail(`alternatives for one slot must be all prefixes or all suffixes (${members.flatMap(idsOf).join(', ')})`);
     }
-    slotSides.push(type);
+    for (let c = 0; c < needs[k]!; c++) slotSides.push(type);
   }
   for (const sideName of ['prefix', 'suffix'] as const) {
     const used = slotSides.filter((t) => t === sideName).length;
@@ -283,9 +288,9 @@ export function resolveProblem(
    */
   const famSlot = new Map<string, number>();
   const famBits = new Map<string, number>();
-  for (let k = 0; k < slotMasks.length; k++) {
+  for (let k = 0; k < masks.length; k++) {
     for (let i = 0; i < n; i++) {
-      if (!has(slotMasks[k]!, i)) continue;
+      if (!has(masks[k]!, i)) continue;
       for (const fam of familiesOfTarget(list[i]!)) {
         const owner = famSlot.get(fam);
         if (owner !== undefined && owner !== k) {
@@ -295,6 +300,22 @@ export function resolveProblem(
         famBits.set(fam, (famBits.get(fam) ?? 0) | bit(i));
       }
     }
+  }
+  // Positions only one of which can be on the item (a rolled modifier and its Essence) are one choice, not two.
+  const goalMasks: number[] = [];
+  for (const [k, need] of needs.entries()) {
+    if (need === 1) { goalMasks.push(masks[k]!); continue; }
+    const choices: number[] = [];
+    for (let i = 0; i < n; i++) {
+      if (!has(masks[k]!, i)) continue;
+      const with_ = familiesOfTarget(list[i]!).reduce((m, f) => m | (famBits.get(f) ?? 0), bit(i));
+      const at = choices.findIndex((c) => (c & with_) !== 0);
+      if (at < 0) choices.push(bit(i)); else choices[at]! |= bit(i);
+    }
+    if (choices.length < need) {
+      return fail(`${need} of these are wanted and an item can hold ${choices.length} at once: ${list.filter((_, i) => has(masks[k]!, i)).flatMap(idsOf).join(', ')}`);
+    }
+    goalMasks.push(...goalMasksOf(choices, need));
   }
   /*
    * Which targets are mutually exclusive, for the lattice to skip.
@@ -481,7 +502,7 @@ export function resolveProblem(
 
   const s0 = classifyStart(data, start, list, idxOf, siblings.blocks, false, marked !== undefined);
   /** What finished means for this craft — the one rule the lattice, the replay and a player's method all read. */
-  const isGoal = (s: McState): boolean => isAccepting(s, slotMasks, spare, siblings.obstacles, opts.magicCounts === true);
+  const isGoal = (s: McState): boolean => isAccepting(s, goalMasks, spare, siblings.obstacles, opts.magicCounts === true);
 
   /**
    * A regular Essence needs a MAGIC item, so a held Rare can never apply one.
@@ -596,7 +617,7 @@ export function resolveProblem(
 
   return {
     remover, fillers, catalysts, mark: marked,
-    data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, siblings,
+    data, start, prices, level, baseLimits, limits, spare, pools, locked, list, n, slots, slotMasks, goalMasks, siblings,
     idsOf, desecratedBit, conflicts, idxOf, side, exaltPrice, fillCostOf, classes, encode, onlyCanonical, s0,
     restartKey, isGoal, desecratable, lockCeiling: opts.lockCeiling,
     // Not where positions are interchangeable: a mark names a position, and the canonical spelling of a

@@ -484,6 +484,8 @@ export interface EnginePlace {
   readonly members: readonly string[];
   /** All of them in words: "any elemental resistance", or the members joined with "or". */
   readonly name: string;
+  /** What it is called once one of them is on the item and a second is wanted. */
+  readonly another?: string;
 }
 
 export interface EngineMarkovResult {

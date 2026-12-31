@@ -52,6 +52,74 @@ export function slotsOf(targets: readonly TargetInput[], modById: ReadonlyMap<st
   return slots;
 }
 
+/** What makes two slots the same choice: the same modifiers at the same tiers. A lone modifier is no choice, so it is its own. */
+const choiceKey = (slot: Slot, targets: readonly TargetInput[]): string => (slot.members.length < 2 ? `alone ${slot.members[0]}`
+  : slot.members.map((i) => `${targets[i]!.modId}@${targets[i]!.tierDisplay}`).sort().join('|'));
+
+/** A slot as the target list draws it: one asked twice is one row, "any two of" (repeats.ts in the optimizer). */
+export interface Place extends Slot {
+  /** How many of its modifiers the finished item holds. */
+  readonly need: number;
+}
+export function placesOf(slots: readonly Slot[], targets: readonly TargetInput[]): Place[] {
+  const at = new Map<string, Place>();
+  for (const s of slots) {
+    const key = choiceKey(s, targets);
+    const before = at.get(key);
+    at.set(key, before ? { ...before, need: before.need + 1 } : { ...s, need: 1 });
+  }
+  return [...at.values()];
+}
+
+/** The ids of the slots asking the same choice as slot `id`, itself first. */
+export function sameChoice(targets: readonly TargetInput[], id: number): number[] {
+  const slots = slotsOf(targets, new Map());
+  const mine = slots.find((s) => s.id === id);
+  if (!mine) return [id];
+  const key = choiceKey(mine, targets);
+  return [id, ...slots.flatMap((s) => (s.id !== undefined && s.id !== id && choiceKey(s, targets) === key ? [s.id] : []))];
+}
+
+/** The target with slot `id` asked `need` times over: two of its modifiers instead of one, or back. */
+export function askedTimes(targets: readonly TargetInput[], id: number, need: number): TargetInput[] {
+  const [, ...copies] = sameChoice(targets, id);
+  const extra = new Set(copies.slice(need - 1));
+  let out = targets.filter((t) => t.slot === undefined || !extra.has(t.slot));
+  for (let n = 1 + copies.length; n < need; n++) {
+    const slot = nextSlotId(out);
+    out = [...out, ...targets.filter((t) => t.slot === id).map((t) => ({ ...t, slot }))];
+  }
+  return out;
+}
+
+/** The target with these modifiers added: to a new slot of their own, or as alternatives to slot `into` wherever it is asked. */
+export function withPicked(targets: readonly TargetInput[], modIds: readonly string[], tierDisplay: number, into: number | null): TargetInput[] {
+  const slots = into !== null ? sameChoice(targets, into) : modIds.length > 1 ? [nextSlotId(targets)] : [undefined];
+  return [...targets, ...slots.flatMap((slot) => modIds.map((modId) => (slot === undefined ? { modId, tierDisplay } : { modId, tierDisplay, slot })))];
+}
+
+/**
+ * The target without these modifiers. A slot down to its last candidate is no longer a choice and loses its id, or it would
+ * read as a one-item "any one of"; so does a choice asked as often as it has modifiers left, which is all of them.
+ */
+export function withoutMods(targets: readonly TargetInput[], modIds: readonly string[]): TargetInput[] {
+  const left = targets.filter((t) => !modIds.includes(t.modId));
+  const all = placesOf(slotsOf(left, new Map()), left).filter((p) => p.id !== undefined && p.need >= p.members.length);
+  const alone = new Set(all.flatMap((p) => p.members));
+  const copies = new Set(all.flatMap((p) => sameChoice(left, p.id!).slice(1)));
+  return left.flatMap((t, i) => (alone.has(i) ? [{ modId: t.modId, tierDisplay: t.tierDisplay }]
+    : t.slot !== undefined && copies.has(t.slot) ? [] : [t]));
+}
+
+/**
+ * How the `nth` place (0 first) of a choice stands against an item, given how each of its modifiers does: what is good enough
+ * fills the first places, a modifier held too low the next.
+ */
+export function nthState(states: readonly ('have' | 'reroll' | 'add')[], nth: number): 'have' | 'reroll' | 'add' {
+  const have = states.filter((s) => s === 'have').length;
+  return have > nth ? 'have' : have + states.filter((s) => s === 'reroll').length > nth ? 'reroll' : 'add';
+}
+
 /**
  * Whether a Magic item can hold the whole target: one prefix and one suffix at most, give or take what
  * the base or a rune changes (`sideLimit`), alternatives counting once.
@@ -241,10 +309,11 @@ export function whyNotAdd(
   }
 
   // Families held by every OTHER slot. The slot being joined is exempt: its members are alternatives,
-  // so they are meant to be mutually exclusive.
+  // so they are meant to be mutually exclusive. So is its repeat, which the modifier joins with it.
+  const joins = new Set(joining?.id === undefined ? [] : sameChoice(targets, joining.id));
   const taken = new Map<string, string>();
   for (const s of slots) {
-    if (joining && s === joining) continue;
+    if (s.id !== undefined && joins.has(s.id)) continue;
     for (const i of s.members) {
       const held = modById.get(targets[i]!.modId);
       for (const f of modFamilies(held)) taken.set(f, held!.text);
@@ -261,7 +330,7 @@ export function whyNotAdd(
   const isCrafted = (m: EngineMod | undefined): boolean =>
     m?.source === 'essence' || m?.source === 'perfect' || m?.source === 'alloy';
   const craftedCap = opts.limits?.crafted ?? 1;
-  if (isCrafted(mod) && targets.filter((t) => isCrafted(modById.get(t.modId))).length >= craftedCap) {
+  if (isCrafted(mod) && new Set(targets.filter((t) => isCrafted(modById.get(t.modId))).map((t) => t.modId)).size >= craftedCap) {
     return craftedCap === 1
       ? 'An item holds one crafted modifier — Essence, Perfect Essence or Alloy. Socket Astrid’s Creativity to allow a second.'
       : `An item holds ${craftedCap} crafted modifiers, and this target already names that many`;

@@ -67,6 +67,19 @@ describe('a trade search for gear', () => {
     expect(q.query.filters).toEqual({ type_filters: { filters: { category: { option: 'weapon.wand' }, rarity: { option: 'rare' } } } });
   });
 
+  // As two groups of "one of these", one resistance would answer both, and the search would list Rings with one.
+  it('asks for two of a choice asked twice, in one group', () => {
+    const three = ['Fire', 'Cold', 'Lightning'].map((e) => ({ modId: `Rings/${e}Resistance`, tierDisplay: 3 }));
+    const groups = (slots: { modId: string; tierDisplay: number }[][]) => {
+      const { search } = gearSearch(trade, data, 'Rings', slots);
+      const q = JSON.parse(decodeURIComponent(new URL(tradeUrl({ league: 'L', ...search })).search.slice(3))) as { query: { stats: { type: string; value?: { min: number }; filters: unknown[] }[] } };
+      return q.query.stats.slice(1).map((g) => [g.type, g.value?.min, g.filters.length]);
+    };
+    expect(groups([three])).toEqual([['count', 1, 12]]);
+    expect(groups([three, [...three].reverse()])).toEqual([['count', 2, 12]]);
+    expect(groups([three, three.map((m) => ({ ...m, tierDisplay: 4 }))])).toEqual([['count', 1, 12], ['count', 1, 12]]);
+  });
+
   it('searches the stat the base rolls where two print alike', () => {
     // Until 2026-12-25 these asked for either twin, and a weapon's Critical Hit Chance for everybody's alone: no weapon has it.
     const first = (base: string, modId: string) => gearSearch(trade, data, base, [[{ modId, tierDisplay: 99 }]]);

@@ -55,7 +55,7 @@ import { flagFieldsOf } from './markovRoute.ts';
 import { solveLattice } from './markovSolve.ts';
 import type { McRarity, McState, ObstacleMasks, SideIndex, StateKey } from './markovState.ts';
 import {
-  decodeState, hasDesecrated, perSideCap, popcount, prefUsed, representative, sufUsed,
+  decodeState, hasDesecrated, perSideCap, popcount, sameBefore, prefUsed, representative, sufUsed,
 } from './markovState.ts';
 import { markovVisits } from './markovUses.ts';
 import type { TierTarget } from './optimize.ts';
@@ -198,10 +198,16 @@ export interface MethodFrame {
 
 const compare = (op: Compare, a: number, b: number): boolean => (op === '=' ? a === b : op === '>=' ? a >= b : a <= b);
 
-/** A slot's one reading in `st` — see `Condition`. */
-export function slotIs(st: McState, mask: number): 'present' | 'missing' | 'blocked' {
-  if ((st.present & mask) !== 0) return 'present';
-  return (st.blocked & mask) !== 0 ? 'blocked' : 'missing';
+/**
+ * A slot's one reading in `st` — see `Condition`. A choice asked twice (repeats.ts) is two slots with one mask: what is on the
+ * item fills the first, then the second, and what is stuck comes after.
+ */
+export function slotIs(st: McState, slotMasks: readonly number[], slot: number): 'present' | 'missing' | 'blocked' {
+  const mask = slotMasks[slot] ?? 0;
+  const before = sameBefore(slotMasks, slot);
+  const present = popcount(st.present & mask);
+  if (present > before) return 'present';
+  return present + popcount(st.blocked & mask) > before ? 'blocked' : 'missing';
 }
 
 /** Junk per side as the player counts it: the junk counters plus any sibling on the item that blocks a target. */
@@ -217,7 +223,7 @@ export function boneOf(st: McState, obstacles: ObstacleMasks): 'none' | 'junk' |
 
 export function holds(c: Condition, st: McState, f: MethodFrame): boolean {
   switch (c.kind) {
-    case 'slot': return slotIs(st, f.slotMasks[c.slot] ?? 0) === c.is;
+    case 'slot': return slotIs(st, f.slotMasks, c.slot) === c.is;
     case 'junk': {
       const j = junkOf(st, f.obstacles);
       return compare(c.op, c.side === 'total' ? j.prefix + j.suffix : j[c.side], c.n);
@@ -737,7 +743,7 @@ export function exactly(st: McState, f: MethodFrame, bones: boolean): Condition[
   const junk = junkOf(st, f.obstacles);
   return [
     { kind: 'rarity', is: st.rarity },
-    ...f.slotMasks.map((m, slot): Condition => ({ kind: 'slot', slot, is: slotIs(st, m) })),
+    ...f.slotMasks.map((_, slot): Condition => ({ kind: 'slot', slot, is: slotIs(st, f.slotMasks, slot) })),
     { kind: 'junk', side: 'prefix', op: '=', n: junk.prefix },
     { kind: 'junk', side: 'suffix', op: '=', n: junk.suffix },
     ...(bones ? [{ kind: 'bone', is: boneOf(st, f.obstacles) } as const] : []),

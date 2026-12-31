@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { priceBasis, type EngineMod, type TargetInput } from '../../lib/engine';
-import { MIXED_TIER_NOTE, mixedTierAlternatives } from '../../lib/targetSlots';
-import { anyResistanceSlot } from '../../lib/modGroups';
+import { MIXED_TIER_NOTE, mixedTierAlternatives, placesOf } from '../../lib/targetSlots';
+import { anyResistanceSlot, canAskTwo } from '../../lib/modGroups';
 import { modTextAtTier } from '../../lib/engineMap';
 import { slotsOfTargets } from '../../lib/gearTrade';
-import { AnyResistanceTarget } from './AnyResistance';
+import { AnyResistanceTarget, HowMany } from './AnyResistance';
 import { FreeSlotNote, FreeSlotRows, OtherModsBox, withSpare } from './FreeSlots';
 import { GearTradeLink } from './GearTradeLink';
 import RuneHint from './RuneHint';
@@ -192,7 +192,7 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
   const {
     targets, slots, engine, baseId, addingTo, modById, fractured, spare, setSpare, essenceFractureConflict,
     desecratedUsed, normalTargets, craftFound, othersOk, allowOthers, canAllowOthers,
-    level, pinned, patchTarget, removeTarget, startAlternative,
+    level, pinned, patchTarget, removeTarget, startAlternative, askTimes, spareBlock,
   } = lab;
   // The first row of each kind carries the explanation: the same ⓘ twice is two buttons with one name.
   const firstOf = (source: EngineMod['source']) => targets.find((t) => modById.get(t.modId)?.source === source)?.modId;
@@ -229,7 +229,7 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
       )}
       {/* Rendered by SLOT, not by target: a slot with alternatives is one position on the item and has to
           read as one, or a three-way choice looks like three modifiers you must all get. */}
-      {slots.map((slot) => {
+      {placesOf(slots, targets).map((slot) => {
         const key = slot.id === undefined ? `solo-${targets[slot.members[0]!]!.modId}` : `slot-${slot.id}`;
         const rows = slot.members.map((i) => {
           const t = targets[i]!;
@@ -241,7 +241,9 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
         const box = (
           <div key={key} className="space-y-1.5 rounded-md border border-info/40 bg-info/5 p-1.5">
             <span className="flex items-center gap-1.5 px-0.5 text-xs font-semibold text-info">
-              <span>Any one of</span>
+              {canAskTwo(slot, targets, modById)
+                ? <HowMany need={slot.need} full={spareBlock(slot.type) !== null} words={['Any one of', 'Any two of']} onChange={(need) => askTimes(slot.id!, need)} className={`${selectCls} h-10 sm:h-8`} />
+                : <span>Any one of</span>}
               {/* Answered honestly: an alternative eases ONE slot, so a target with six of them gains far
                   less than a small one (a three-way slot took a 4-slot Wand 62% cheaper, a 6-slot one 23%). */}
               <InfoTip label="About alternatives">
@@ -267,6 +269,7 @@ const LabTargets: React.FC<{ lab: LabCraft; alternativePicker?: React.ReactNode 
         return (
           <AnyResistanceTarget
             key={key} mods={three.mods} tier={three.tier} level={level} picker={picker}
+            need={slot.need} full={spareBlock(slot.type) !== null} onNeed={(need) => askTimes(slot.id!, need)}
             onTier={(tierDisplay) => { for (const id of ids) patchTarget(id, { tierDisplay }); }} onRemove={() => removeTarget(...ids)}
             onAlternative={() => startAlternative(slot.members[0]!)}
           >

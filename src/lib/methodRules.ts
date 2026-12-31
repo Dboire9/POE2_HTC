@@ -12,7 +12,7 @@ import type { PatchData } from '../../packages/engine/src/types.ts';
 import { allowsAction, type McAction } from '../../packages/optimizer/src/markovActions.ts';
 import type { CurrencyPolicy } from '../../packages/optimizer/src/cost.ts';
 import { decodeState } from '../../packages/optimizer/src/markovState.ts';
-import { slotIndexGroups } from '../../packages/optimizer/src/slots.ts';
+import { firstAlike, slotIndexGroups } from '../../packages/optimizer/src/slots.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
 import { bossOmenAllowed } from '../../packages/engine/src/probability.ts';
 import type { Condition, EngineMarkovResult, Method, MethodRule, MoveSpec } from './engineTypes.ts';
@@ -65,7 +65,7 @@ export function methodCraftInfo(data: PatchData, req: LabRequest, given: RouteTa
   const baseId = 'item' in req.from ? req.from.item.baseId : req.from.baseId;
   const category = (data.bases as PatchData['bases'] | undefined)?.get(baseId)?.category ?? '';
   const sourceOf = (id: string): string | undefined => (data.mods as PatchData['mods'] | undefined)?.get(id)?.source;
-  const slots = groups.map((g, s): MethodSlot => {
+  const each = groups.map((g, s): MethodSlot => {
     const names = [...new Set(g.map((i) => modWords(modText(data, targets[i]!.modId))))];
     const ids = routes
       ? routes.positions.flatMap((pos, p) => ((routes.slotMasks[s] ?? 0) & (1 << p) ? pos : []))
@@ -73,6 +73,14 @@ export function methodCraftInfo(data: PatchData, req: LabRequest, given: RouteTa
     const essence = ids.find((id) => sourceOf(id) === 'essence');
     const perfect = ids.find((id) => sourceOf(id) === 'perfect_essence');
     return { name: names.join(' or '), ...(essence ? { essence } : {}), ...(perfect ? { perfect } : {}) };
+  });
+  // A choice asked twice is two rows, told apart by number; its Essence is one move, so the first row alone offers it.
+  const alike = firstAlike(targets.map((t) => ({ modId: t.modId, minTierIndex: t.tierDisplay })), groups);
+  const slots = each.map((x, s): MethodSlot => {
+    const of = alike.filter((a) => a === alike[s]).length;
+    if (of === 1) return x;
+    const nth = alike.slice(0, s).filter((a) => a === alike[s]).length + 1;
+    return nth === 1 ? { ...x, name: `${x.name} (1 of ${of})` } : { name: `${x.name} (${nth} of ${of})` };
   });
   const desecration = routes
     ? routes.keys.some((k) => decodeState(k).flagged !== 0)

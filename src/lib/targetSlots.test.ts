@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { EngineMod, TargetInput } from './engineTypes.ts';
 import {
+  askedTimes, nthState, placesOf, sameChoice, withoutMods, withPicked,
   MAX_PER_SIDE, MIXED_TIER_NOTE, mixedTierAlternatives, nextSlotId, roomOnSide, slotCounts, slotsOf, whyNotAdd,
   fitsOnMagic,
   unnamedSlots,
@@ -294,5 +295,56 @@ describe('free slots and the side cap', () => {
     const limits = { prefixes: 3, suffixes: 4 };
     expect(roomOnSide('suffix', suffixes, modById, { limits })).toBe(1);
     expect(roomOnSide('suffix', suffixes, modById, { limits, spare: { prefixes: 0, suffixes: 1 } })).toBe(0);
+  });
+});
+
+describe('a choice asked twice — "any two of"', () => {
+  const two = askedTimes([t('spell'), t('fire', 4), t('xcold', 4), t('mana', 4)], 4, 2);
+
+  it('is the same choice in a slot of its own, and goes back', () => {
+    expect(two.map((x) => `${x.modId}@${x.slot}`)).toEqual(['spell@undefined', 'fire@4', 'xcold@4', 'mana@4', 'fire@5', 'xcold@5', 'mana@5']);
+    expect(slotCounts(two, modById)).toEqual({ prefix: 3, suffix: 0 });
+    expect(askedTimes(two, 4, 2)).toEqual(two);
+    expect(askedTimes(two, 4, 1)).toEqual(two.slice(0, 4));
+  });
+
+  it('is one row of the target list that needs two; at another tier it is two rows', () => {
+    const places = (list: TargetInput[]) => placesOf(slotsOf(list, modById), list).map((p) => [p.members.length, p.need]);
+    expect(places(two)).toEqual([[1, 1], [3, 2]]);
+    expect(places(two.map((x, i) => (i === 6 ? { ...x, tierDisplay: 2 } : x)))).toEqual([[1, 1], [3, 1], [3, 1]]);
+    // Two modifiers of their own are never one choice, whatever is asked of them.
+    expect(places([t('spell'), t('spell')])).toEqual([[1, 1], [1, 1]]);
+  });
+
+  it('takes an alternative in both its slots, and clashes with neither', () => {
+    expect(sameChoice(two, 5)).toEqual([5, 4]);
+    // COLD is of FIRE's family, which both slots hold.
+    expect(whyNotAdd(COLD, two, modById, { intoSlot: 4 })).toBeNull();
+    expect(whyNotAdd(COLD, two, modById)).not.toBeNull();
+    expect(withPicked(two, ['cold'], 1, 4).slice(-2)).toEqual([t('cold', 4), t('cold', 5)]);
+    expect(withPicked(two, ['cast'], 1, null).at(-1)).toEqual(t('cast'));
+    expect(withPicked(two, ['cast', 'crit'], 1, null).slice(-2)).toEqual([t('cast', 6), t('crit', 6)]);
+  });
+
+  it('counts a crafted modifier in it once', () => {
+    const crafted = withPicked(two, ['coldAlloy'], 1, 4);
+    expect(whyNotAdd({ ...COLD_ESSENCE, family: 'Other' }, crafted, modById, { intoSlot: 4, limits: { prefixes: 3, suffixes: 3, crafted: 2 } })).toBeNull();
+  });
+
+  it('becomes both modifiers, each its own, when only two are left', () => {
+    expect(withoutMods(two, ['mana'])).toEqual([t('spell'), t('fire'), t('xcold')]);
+    expect(withoutMods(two, ['spell'])).toEqual(two.slice(1));
+    expect(withoutMods(two, ['fire', 'xcold', 'mana'])).toEqual([t('spell')]);
+    // One asked for once: as it always was.
+    expect(withoutMods(two.slice(0, 4), ['mana'])).toEqual([t('spell'), t('fire', 4), t('xcold', 4)]);
+    expect(withoutMods(two.slice(0, 4), ['mana', 'fire'])).toEqual([t('spell'), t('xcold')]);
+  });
+
+  it('stands against an item place by place', () => {
+    const both = (...s: ('have' | 'reroll' | 'add')[]) => [nthState(s, 0), nthState(s, 1)];
+    expect(both('have', 'add', 'add')).toEqual(['have', 'add']);
+    expect(both('reroll', 'have', 'add')).toEqual(['have', 'reroll']);
+    expect(both('have', 'reroll', 'have')).toEqual(['have', 'have']);
+    expect(both('add', 'add', 'reroll')).toEqual(['reroll', 'add']);
   });
 });

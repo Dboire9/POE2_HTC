@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   show how many of their modifiers it already has, the closest first, and **Craft it** works out the plan in one press. The list stays in your browser. A player's idea.
 - **Any elemental resistance, in one press.** The Suffix list opens with it: Fire, Cold or Lightning, whichever lands, at one tier. A Ring with Life, Mana and one of the three at tier 3 costs
   195 ex where Fire alone costs 401. On both gear tabs.
+- **Any two elemental resistances.** The same row now has "any one" or "any two", at one tier for both. An Amulet with Life and any two at tier 3 costs 19 ex, where the cheapest two named ones cost 27.
+  The trade search, saved wanted items and Check my method read it the same way.
 - **Plans can use a Fracturing Orb on a Forgemarked item.** Mark one or two unwanted modifiers, use the orb, then reveal: the modifier you want can end up locked, and so do the revealed ones. The
   average cost plays it where it is cheaper, on expensive crafts only. Of 27 we tried, 10 got 7 to 26% cheaper, and none got dearer. Two players' videos showed us the trick.
 

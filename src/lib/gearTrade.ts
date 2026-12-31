@@ -83,7 +83,14 @@ export function gearSearch(
   const category = base ? TRADE_CATEGORY[base.category] : undefined;
   const stats: TradeStat[] = [];
   let loose = false;
+  // The same choice in two slots is one group that takes two: as two groups, one modifier would answer both.
+  const choice = (s: readonly WantedMod[]): string => s.map((w) => `${w.modId}@${w.tierDisplay}`).sort().join('|');
+  const times = new Map<string, number>();
+  for (const s of slots) times.set(choice(s), (times.get(choice(s)) ?? 0) + 1);
   for (const slot of slots) {
+    const asked = slot.length > 1 ? times.get(choice(slot))! : 1;
+    if (asked === 0) continue;
+    if (slot.length > 1) times.set(choice(slot), 0);
     const each = slot.map((w) => lines(trade, data, w));
     if (each.some((l) => l === undefined)) { loose = true; if (each.every((l) => l === undefined)) continue; }
     const found = each.filter((l): l is NonNullable<typeof l> => l !== undefined);
@@ -101,6 +108,7 @@ export function gearSearch(
     stats.push({
       ids: found.flatMap((l) => l[0]!.ids),
       values: found.flatMap((l) => l[0]!.ids.map(() => l[0]!.value)),
+      ...(asked > 1 ? { atLeast: Math.min(asked, found.length) } : {}),
     });
   }
   // A base that holds another number of modifiers is searched for by name: no other item is what the plan prices.

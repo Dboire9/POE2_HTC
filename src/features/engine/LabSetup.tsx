@@ -115,7 +115,7 @@ const LabSetup: React.FC<{ lab: LabCraft }> = ({ lab }) => {
       )}
 
       <div className="space-y-2">
-        <TooManyChip named={targets.length} />
+        <TooManyChip named={new Set(targets.map((t) => t.modId)).size} />
         <RunSpot>
           <RunButton onRun={() => compute()} blocked={!canCompute} running={computing}>Find the cheapest craft</RunButton>
         </RunSpot>

@@ -7059,3 +7059,19 @@ A full refresh on client 1.0.1.2.3 (we shipped 1.0.1.1.2). **Of the 3,268 modifi
 Rage, Glory, Warcries, the two extra charges and Shapeshifting. Of the 21, the two sites differ on one, "+# to Level of all Melee Skills" (750/500/250/100 against 1000/750/500/250), the known difference; poe2db's is kept.
 
 **Played out.** Random crafts on Talismans alone, two seeds, cut at about 100 s: 91 finished, 73 agree with the cost shown, 18 were too long to play, none was off or broken.
+
+## Any two elemental resistances (2026-12-31)
+
+At item level 82, from white, on the shipped sheet, every cost played out. "Named" is the cheapest and dearest of the three pairs asked for by name.
+
+| | Any one | Any two | Two named |
+|---|---|---|---|
+| Ring: Life T4, Mana T5, resistances T3 | 10.5 | 146.5 | 206 to 210 |
+| Boots: Movement Speed T2, resistances T3 | 3.2 | 4.2 | 5.4 to 5.6 |
+| Amulet: Life T4, resistances T3 | 1.5 | 19.1 | 26.6 to 26.8 |
+| The Amulet without Greater Essences | 10.0 | 197.7 | 412.5 |
+
+57 crafts in all, held and fractured items among them: every one agrees with playing it out, the furthest off by 1.7%. "Any two" of two modifiers costs what both named cost, and "any three" of three what all
+three do, to six digits (`anyTwo.test.ts`). A solve and its play-out take 1 to 5 s; the Ring with Life and Mana, 36 s with nine others beside it.
+
+Three of those crafts first looked wrong, 5.6 ex with currencies excluded that costs 120.9: the checker's second play (`playAgain`, `randomCrafts.ts`) left the exclusions out. The site's own numbers were right.

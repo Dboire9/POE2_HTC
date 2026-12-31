@@ -2,7 +2,6 @@ import { modWords } from './modWords';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
-import { listMods } from './engine.ts';
 import type { Method, MoveSpec, TargetInput } from './engineTypes.ts';
 import {
   NOT_OWNED, bossOptions, defaultMove, emptyMethod, gradeOptions, isMethod, methodCraftInfo, methodRequest, methodSig,
@@ -15,9 +14,8 @@ import { runSolve } from './solve.ts';
 
 const data = loadPatch('data/patches/0.5.0');
 const eng = { data, prices: loadFrozenPrices() };
-const mods = listMods(data, 'Wands');
 const any = (id: string, slot?: number): TargetInput => {
-  const m = [...mods.prefixes, ...mods.suffixes].find((x) => x.id === id)!;
+  const m = data.mods.get(id)!;
   return { modId: id, tierDisplay: m.tiers.length, ...(slot === undefined ? {} : { slot }) };
 };
 const textOf = (id: string): string => data.mods.get(id)?.text ?? id;
@@ -31,6 +29,16 @@ const withExcluded = (excluded: string[]): MethodCraftInfo => methodCraftInfo(da
 beforeEach(() => localStorage.clear());
 
 describe('what a rule can name on a craft', () => {
+  it('numbers the two rows of a choice asked twice, and offers its Essence once', () => {
+    const pair = [any('Wands/WeaponSpellDamage', 0), any('Wands/IncreasedMana', 0), any('Wands/Intelligence'), any('Wands/IncreasedMana', 3), any('Wands/WeaponSpellDamage', 3)];
+    const info = methodCraftInfo(data, { ...req, targets: pair }, undefined);
+    const name = `${modWords(textOf('Wands/WeaponSpellDamage'))} or ${modWords(textOf('Wands/IncreasedMana'))}`;
+    expect(info.slots.map((s) => s.name)).toEqual([`${name} (1 of 2)`, modWords(textOf('Wands/Intelligence')), expect.stringMatching(/ \(2 of 2\)$/) as string]);
+    const twin = [any('Wands/WeaponSpellDamage', 0), any('Wands/Essence_WeaponCasterDamagePrefix', 0)];
+    const both = methodCraftInfo(data, { ...req, targets: [...twin, ...twin.map((t) => ({ ...t, slot: 1 }))] }, undefined);
+    expect(both.slots.map((s) => s.essence)).toEqual(['Wands/Essence_WeaponCasterDamagePrefix', undefined]);
+  });
+
   it('names each slot by its targets, in the order the solve numbers them, and reads the craft off the solve', () => {
     const info = methodCraftInfo(data, req, lab.markov.routes);
     expect(info.slots.map((s) => s.name)).toEqual(targets.map((t) => modWords(textOf(t.modId))));

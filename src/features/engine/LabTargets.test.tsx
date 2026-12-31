@@ -21,7 +21,7 @@ const labOf = (over: Partial<Record<keyof LabCraft, unknown>> = {}): LabCraft =>
     toggleFractured: vi.fn(), togglePinned: vi.fn(), pinEffect: 'the budget search will never relax it',
     removeTarget: vi.fn(), startAlternative: vi.fn(), spare: { prefixes: 0, suffixes: 0 }, setSpare: vi.fn(),
     essenceFractureConflict: false, desecratedUsed: true, bossTargetable: true, normalTargets: 0, craftFound: false,
-    level: 82, budget: '',
+    level: 82, budget: '', askTimes: vi.fn(), spareBlock: () => null,
     ...over,
   } as unknown as LabCraft;
 };
@@ -97,6 +97,7 @@ describe('LabTargets — any elemental resistance', () => {
     modById: new Map(three.map((m) => [m.id, m])), desecratedUsed: false, ...over,
   });
   const NAME = 'Any elemental resistance';
+  const tiers = () => screen.getAllByRole('combobox', { name: /^Target tier for / });
 
   it('is one row with one tier, which it asks of all three', () => {
     const l = lab();
@@ -121,7 +122,7 @@ describe('LabTargets — any elemental resistance', () => {
     fireEvent.click(screen.getByRole('button', { name: `More choices for ${NAME}` }));
     fireEvent.click(screen.getByRole('button', { name: 'Set each on its own' }));
     expect(screen.getByText('Any one of')).toBeInTheDocument();
-    expect(screen.getAllByRole('combobox')).toHaveLength(3);
+    expect(tiers()).toHaveLength(3);
   });
 
   it('is drawn one by one when one of the three is fractured, a must have, or at a tier of its own', () => {
@@ -131,8 +132,39 @@ describe('LabTargets — any elemental resistance', () => {
       { ...apart, targets: apart.targets.map((t, i) => (i === 0 ? { ...t, tierDisplay: 3 } : t)) },
     ]) {
       const { unmount } = render(<LabTargets lab={l} />);
-      expect(screen.getAllByRole('combobox')).toHaveLength(3);
+      expect(tiers()).toHaveLength(3);
       unmount();
     }
+  });
+
+  const two = () => lab({
+    targets: [0, 1].flatMap((slot) => three.map((m) => ({ modId: m.id, tierDisplay: 2, slot }))),
+    slots: [0, 1].map((id) => ({ id, type: 'suffix', members: [0, 1, 2].map((i) => i + 3 * id) })),
+  });
+  const many = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'How many of them' });
+
+  it('asks for any one or any two, and says why two cannot be picked', () => {
+    const l = lab();
+    const { unmount } = render(<LabTargets lab={l} />);
+    expect(many().value).toBe('1');
+    fireEvent.change(many(), { target: { value: '2' } });
+    expect((l.askTimes as ReturnType<typeof vi.fn>).mock.calls).toEqual([[0, 2]]);
+    unmount();
+    render(<LabTargets lab={lab({ spareBlock: () => 'This side is full (max 3)' })} />);
+    expect(screen.getByRole('option', { name: 'any two: this side is full' })).toBeDisabled();
+  });
+
+  it('draws two of them as one row, which can always go back to one', () => {
+    const l = { ...two(), spareBlock: () => 'This side is full (max 3)' };
+    render(<LabTargets lab={l} />);
+    expect(screen.getAllByRole('button', { name: 'Remove Any two elemental resistances from the target' })).toHaveLength(1);
+    expect(many().value).toBe('2');
+    expect(screen.getByRole('option', { name: 'any two' })).toBeEnabled();
+    fireEvent.change(many(), { target: { value: '1' } });
+    expect((l.askTimes as ReturnType<typeof vi.fn>).mock.calls).toEqual([[0, 1]]);
+    fireEvent.click(screen.getByRole('button', { name: 'More choices for Any two elemental resistances' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Set each on its own' }));
+    expect(many().selectedOptions[0]).toHaveTextContent('Any two of');
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(3);
   });
 });

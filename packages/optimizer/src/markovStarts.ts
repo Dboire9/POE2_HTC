@@ -51,7 +51,7 @@ export interface StartArgs {
  * Which cell a set of mods is read from is the whole of this function, and each rule is a way the
  * obvious read was wrong:
  *
- *  - **At most one mod per slot, and size counts SLOTS.** A slot of alternatives is one modifier on the
+ *  - **At most one mod per slot (two of a choice asked twice), and size counts SLOTS.** A slot of alternatives is one modifier on the
  *    finished item. A set holding two members of one slot is not a step toward the target that its
  *    size suggests — the second member fills nothing — so it is not a candidate.
  *  - **Interchangeable spellings are one row.** The encoder maps "Fire + Cold" and "Fire + Lightning"
@@ -75,15 +75,17 @@ export function startCandidates({ list, slotMasks, rarities, encode, valueAt, ob
   const n = list.length;
   const idsOf = (i: number): readonly string[] => list[i]!.mods.map((m) => m.mod.id);
   const source = (i: number): string => representative(list[i]!).source;
+  /** How many of a slot's modifiers the finished item holds: one, or as many as the same choice was asked (repeats.ts). */
+  const needOf = (m: number): number => slotMasks.filter((x) => x === m).length;
 
-  interface Group { readonly rarity: 'magic' | 'rare'; readonly cost: number; masks: number }
+  interface Group { readonly rarity: 'magic' | 'rare'; readonly cost: number; readonly mask: number; masks: number }
   const groups = new Map<StateKey, Group>();
   for (const rarity of rarities) {
     if (rarity === 'normal') continue; // a Normal item holds nothing
     // From the EMPTY set at the Rare rung — the bare item every other row is measured against — but
     // not at the Magic rung, where "a Magic item with no modifier" is nothing anyone buys.
     for (let mask = rarity === 'rare' ? 0 : 1; mask < (1 << n); mask++) {
-      if ((mask & obstacles) !== 0 || slotMasks.some((m) => popcount(mask & m) > 1)) continue;
+      if ((mask & obstacles) !== 0 || slotMasks.some((m) => popcount(mask & m) > needOf(m))) continue;
       let flag = FLAG_NONE;
       let carved = 0;
       let rollableOnly = true;
@@ -98,7 +100,7 @@ export function startCandidates({ list, slotMasks, rarities, encode, valueAt, ob
       if (cost === undefined || !Number.isFinite(cost)) continue;
       const g = groups.get(key);
       if (g) g.masks |= mask;
-      else groups.set(key, { rarity, cost, masks: mask });
+      else groups.set(key, { rarity, cost, mask, masks: mask });
     }
   }
   // The union of every spelling's positions, one entry per slot — "Cold or Lightning" — in the order
@@ -112,9 +114,12 @@ export function startCandidates({ list, slotMasks, rarities, encode, valueAt, ob
       const slot = slotMasks.findIndex((m) => has(m, i));
       if (done.has(slot)) continue;
       done.add(slot);
-      const ids: string[] = [];
-      for (let j = 0; j < n; j++) if (has(slotMasks[slot]!, j) && has(g.masks, j)) ids.push(...idsOf(j));
-      present.push(ids);
+      const at: number[] = [];
+      for (let j = 0; j < n; j++) if (has(slotMasks[slot]!, j) && has(g.masks, j)) at.push(j);
+      // Two of one slot are two modifiers: each by its own name, unless the state cannot say which two they are.
+      const held = popcount(g.mask & slotMasks[slot]!);
+      if (at.length === held) for (const j of at) present.push([...idsOf(j)]);
+      else for (let k = 0; k < held; k++) present.push(at.flatMap(idsOf));
     }
     rows.push({ present, cost: g.cost, rarity: g.rarity, key });
   }

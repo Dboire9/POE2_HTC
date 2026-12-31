@@ -93,6 +93,15 @@ describe('how close a drop is', () => {
     expect(standingOf(two, drop([], [at(FIRE, 8)]), data).places).toEqual([{ words: 'Fire Resistance or Cold Resistance', state: 'reroll' }]);
   });
 
+  it('fills the two places of a choice asked twice with two modifiers', () => {
+    const two = want({ targets: [0, 1].flatMap((slot) => [FIRE, COLD, LIGHTNING].map((m) => ({ ...at(m, 3), slot }))) });
+    const states = (...suffixes: ReturnType<typeof at>[]) => standingOf(two, drop([], suffixes), data).places.map((p) => p.state);
+    expect(states(at(COLD, 2))).toEqual(['have', 'add']);
+    expect(states(at(COLD, 6), at(FIRE, 1))).toEqual(['have', 'reroll']);
+    expect(states(at(COLD, 2), at(LIGHTNING, 3))).toEqual(['have', 'have']);
+    expect(wantedKey(two)).not.toBe(wantedKey({ ...two, targets: two.targets.slice(0, 3) }));
+  });
+
   it('says the item level it is short of, for what is still to come only', () => {
     const best = data.mods.get(LIFE)!.tiers.at(-1)!.ilvl;
     const top = want({ targets: [at(LIFE)] });

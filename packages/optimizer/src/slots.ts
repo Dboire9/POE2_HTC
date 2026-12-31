@@ -74,14 +74,30 @@ export function slotIndexGroups(targets: readonly TierTarget[]): number[][] {
   return groups;
 }
 
+const keyOf = (group: readonly number[], targets: readonly TierTarget[]): string =>
+  group.map((i) => `${targets[i]!.modId}@${targets[i]!.minTierIndex ?? 0}`).sort().join('|');
+
+/**
+ * For each slot of `slotIndexGroups(targets)`, the first slot asking the same choice: itself, but for a repeat. One modifier
+ * asked twice is no choice, and is left for the planners to refuse.
+ */
+export function firstAlike(targets: readonly TierTarget[], groups: readonly (readonly number[])[] = slotIndexGroups(targets)): number[] {
+  const seen = new Map<string, number>();
+  return groups.map((g, s) => {
+    if (g.length < 2) return s;
+    const key = keyOf(g, targets);
+    return seen.get(key) ?? (seen.set(key, s), s);
+  });
+}
+
 /** Does any slot hold more than one candidate? False for every target list that predates slots. */
 export function hasAlternatives(targets: readonly TierTarget[]): boolean {
   return slotIndexGroups(targets).some((g) => g.length > 1);
 }
 
-/** How many concrete target lists `expandSlots` would produce — the product of the slot sizes. */
+/** How many concrete target lists `expandSlots` produces: the product of the slot sizes, where no choice is asked twice. */
 export function expansionCount(targets: readonly TierTarget[]): number {
-  return slotIndexGroups(targets).reduce((n, g) => n * g.length, 1);
+  return expandSlots(targets).length;
 }
 
 /**
@@ -90,17 +106,27 @@ export function expansionCount(targets: readonly TierTarget[]): number {
  *
  * A list with no alternatives expands to itself, so the callers' single-combination path stays exactly
  * the one they had — same objects, same order, same answer.
+ *
+ * A choice asked twice (repeats.ts) gives each PAIR of its modifiers once: a repeat takes only what comes after the pick before it.
  */
 export function expandSlots<T extends TierTarget>(targets: readonly T[]): T[][] {
   const groups = slotIndexGroups(targets);
   const strip = (t: T): T => (t.slot === undefined ? t : ({ ...t, slot: undefined }));
-  let out: T[][] = [[]];
-  for (const group of groups) {
-    const next: T[][] = [];
-    for (const partial of out) for (const i of group) next.push([...partial, strip(targets[i]!)]);
+  const alike = firstAlike(targets, groups);
+  let out: { readonly list: T[]; readonly picked: readonly number[] }[] = [{ list: [], picked: [] }];
+  groups.forEach((group, s) => {
+    const before = alike.lastIndexOf(alike[s]!, s - 1);
+    const inOrder = alike[s] === s ? group : [...group].sort((a, b) => (targets[a]!.modId < targets[b]!.modId ? -1 : 1));
+    const first = alike[s] === s ? [] : [...groups[before]!].sort((a, b) => (targets[a]!.modId < targets[b]!.modId ? -1 : 1));
+    const next: typeof out = [];
+    for (const p of out) {
+      const after = alike[s] === s ? -1 : first.indexOf(p.picked[before]!);
+      inOrder.forEach((i, at) => { if (at > after) next.push({ list: [...p.list, strip(targets[i]!)], picked: [...p.picked, i] }); });
+    }
     out = next;
-  }
-  return out;
+  });
+  if (out.length === 0) throw new Error(`the same choice is asked more often than it has modifiers: ${targets.map((t) => t.modId).join(', ')}`);
+  return out.map((p) => p.list);
 }
 
 /**

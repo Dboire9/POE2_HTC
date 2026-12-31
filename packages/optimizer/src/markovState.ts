@@ -464,10 +464,19 @@ export interface ObstacleMasks {
 /** No obstacles, and no prefix position: every craft whose targets share a family with nothing on the other side. */
 export const NO_OBSTACLES: ObstacleMasks = { prefix: 0, suffix: 0, onPrefix: 0 };
 
-/** How many slots this state has filled — the goal-progress count `distanceToGoal` works down from. */
+/**
+ * How many slots this state has filled — the goal-progress count `distanceToGoal` works down from. A choice asked twice
+ * (repeats.ts) is the same mask twice, and takes two of its modifiers.
+ */
 export function slotsFilled(present: number, slotMasks: readonly number[]): number {
   let c = 0;
-  for (const m of slotMasks) if ((present & m) !== 0) c++;
+  for (let s = 0; s < slotMasks.length; s++) if (popcount(present & slotMasks[s]!) > sameBefore(slotMasks, s)) c++;
+  return c;
+}
+/** How many slots before `slot` ask the same choice. */
+export function sameBefore(slotMasks: readonly number[], slot: number): number {
+  let c = 0;
+  for (let s = 0; s < slot; s++) if (slotMasks[s] === slotMasks[slot]) c++;
   return c;
 }
 

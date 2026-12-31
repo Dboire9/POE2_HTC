@@ -201,6 +201,7 @@ export interface RouteTable {
   readonly others?: ReadonlyMap<number, readonly number[]>;
   /** The mod ids that can fill each position, for naming a state's mods. */
   readonly positions: readonly (readonly string[])[];
+  /** One for each slot as asked, a choice asked twice (repeats.ts) twice over. */
   readonly slotMasks: readonly number[];
   /** Which positions are obstacles, not targets (markovSiblings.ts). */
   readonly obstacles: ObstacleMasks;

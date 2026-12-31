@@ -582,12 +582,13 @@ function namerFor(
  * is not quite like the others — a catalyst for each resistance — so a step landing any would otherwise name one alone.
  */
 function placesOf(data: PatchData, routes: RouteTable | undefined, label: PositionNamer): readonly EnginePlace[] {
-  return (routes?.slotMasks ?? []).flatMap((mask) => {
+  // Once each: a choice asked twice is two slots of one mask.
+  return [...new Set(routes?.slotMasks ?? [])].flatMap((mask) => {
     const at = routes!.positions.filter((_, i) => (mask & (1 << i)) !== 0);
     const members = [...new Set(at.map(label))];
     if (members.length < 2) return [];
     const mods = at.flat().flatMap((id) => data.mods.get(id) ?? []);
-    return [{ members, name: areElementalResistances(mods) ? ANY_RESISTANCE.toLowerCase() : members.join(' or ') }];
+    return [areElementalResistances(mods) ? { members, name: ANY_RESISTANCE.toLowerCase(), another: 'another elemental resistance' } : { members, name: members.join(' or ') }];
   });
 }
 

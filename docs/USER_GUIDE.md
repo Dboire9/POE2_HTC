@@ -175,6 +175,8 @@ item level can roll.
 tier for the three. It is often half the price of asking for one of them. Its **⋯** has **Set each on its own**, for a tier or a mark of
 one alone. Chaos Resistance is not in it, because its tiers roll other values.
 
+Change **any one** to **any two** for two different ones, whichever land. It takes two of the suffix places.
+
 A modifier that cannot be added says why: **Needs item level N**, or **Can’t be on one item with** another
 one you already chose. PoE2 allows one modifier per family on an item. A modifier marked **odds unknown** has
 no published weight yet: a cost or a chance worked out with it means nothing.

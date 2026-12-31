@@ -1332,6 +1332,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **"Any elemental resistance" is a shortcut, not a rule of the solver** (2026-12-30, TODO 53, `src/lib/modGroups.ts`): it names the three in one slot at one tier, so a share link, a saved craft and every
   planner read what they always read, and `anyResistanceSlot` recognises the slot to draw it as one row. A catalyst for each resistance keeps the three apart in the solver (below), so the plan's states name
   one of them: `mainLine` puts back together the outcomes that differ only in which one landed (`EngineMarkovResult.places`), or the steps said "aims for Fire Resistance, about 1 in 16" for a 1 in 5.
+- **"Any two of" is the same choice in two slots** (2026-12-31, TODO 53, `packages/optimizer/src/repeats.ts`): the same modifiers at the same tiers. Nothing new is stored, and whatever counts slots is
+  right as it was. The solver keeps the choice once and writes "2 of these 3" as "one of every pair" (`goalMasksOf`), so `isAccepting` did not change. `slotMasks` keeps one mask per slot AS ASKED, so a repeat
+  is the same mask twice: count what fills it with `sameBefore`, never with "is one there". Two slots that share a modifier without asking the same stay refused.
+  - Whatever reads targets one by one sees each modifier twice. That would have put a fractured Fire Resistance on the base two times, and counted six modifiers where there are three.
+  - On the trade site it is one group that takes two. As two groups, one resistance answers both.
+  - "Any one" can cost the same as "any two": from white with nothing else wanted, the cheapest way to one is a Magic item with one and an Essence for another. That is not a bug.
 - **A slot's alternatives are made cheap TWO different ways, and they are not interchangeable.**
   `markovSymmetry.ts` decides which. **Same-family** alternatives (`increased Fire / Cold / Lightning`
   are one family) can never be on the item together and behave identically once any of them lands, so

@@ -133,11 +133,6 @@ export type SolveRequest =
       /** Fill the finished item's empty slots with Exalts, and charge for them — `MarkovOptions.fillOnFinish`. */
       readonly fillOnFinish?: boolean;
       /**
-       * Solve a SMALL lattice in one go, from the guessed plan (`MarkovOptions.heuristicSeed`), never built up from smaller
-       * crafts: a few hundred states settle at once. The Tablets tab's.
-       */
-      readonly smallLattice?: boolean;
-      /**
        * The `from.item` can be bought again, at `baseCost`, and a start over buys one — a Magic tablet off
        * the market that a tablet craft starts from instead of a plain one. A held or carved item cannot.
        */
@@ -221,13 +216,12 @@ export type MethodSolveResult =
   | { readonly kind: 'method'; readonly method?: undefined; readonly prefilled: EngineFirstMoves };
 
 /**
- * Every phase that can report. `item` runs the MDP's three; `lab` runs planning, the MDP (on a big
- * from-white craft, after the smaller crafts it is built up from; with bones, after the solve without
- * them), a replay of its policy when the request has a watch list, and, when a budget is set, the budget
+ * Every phase that can report. `item` runs the MDP's three; `lab` runs planning, the MDP (with bones, after the
+ * solve without them), a replay of its policy when the request has a watch list, and, when a budget is set, the budget
  * search.
  */
 export type SolvePhase =
-  | MarkovProgress['phase'] | 'plan' | 'replay' | 'playout' | 'smaller' | 'withoutBones' | 'alternatives' | MethodPhase
+  | MarkovProgress['phase'] | 'plan' | 'replay' | 'playout' | 'withoutBones' | 'alternatives' | MethodPhase
   /** A checked method played out on real items. */
   | 'playMethod';
 
@@ -321,13 +315,6 @@ const MODEL_BEFORE_PLAYOUT = 0.5;
  * outright; what is left is building the moves, and a bone's mark on the item makes those many more.
  */
 const BONE_FREE_SHARE = 0.18;
-/**
- * The model's share of the bar the smaller crafts take, when a big craft is built up from them first
- * (markovBuildUp.ts). A thin slice at the front: each is normally solved in a fraction of a second,
- * and the solve they seed is the long one.
- */
-const SMALLER_SHARE = 0.1;
-
 /**
  * A lab compute's split depends on whether a budget was set, which is why these can't be a static
  * per-phase table like the MDP's. With a budget the search dominates by two orders of magnitude (at 6
@@ -532,14 +519,13 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
       ...mdpReport, ...playOut, keepRoutes: true, ...(again ? { restartCost: req.another } : {}),
     })));
     const remaining = clockLeft();
-    // Without bones first, and built up from smaller crafts, on the clocks a white base's craft gets: a held
+    // Without bones first, on the clocks a white base's craft gets: a held
     // item's own solve asks what it costs never to start over, and ran out on crafts this settles in seconds.
     const first: BoneFreeOptions | undefined = again ? {
       ...(remaining === undefined ? {} : { maxMillis: remaining }),
       ...(eff?.withBonesMillis === undefined ? {} : { withBonesMillis: Math.max(2_000, eff.withBonesMillis - (Date.now() - started)) }),
       ...(onProgress ? {
-        onProgress: stage(0.1, 0.3),
-        smaller: { onLevel: (done: number, of: number): void => stage(0, 0.1)({ phase: 'solve', done, total: of }) },
+        onProgress: stage(0, 0.3),
       } : {}),
     } : undefined;
     const markov = markovOrReason(() => optimizeItemMarkov(eng, runed(req.item), req.targets,
@@ -627,20 +613,10 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
   const modelShare = req.watch ? MODEL_BEFORE_REPLAY : MODEL_BEFORE_PLAYOUT;
   const mdpSpan: Span = watch ? [modelFrom, modelFrom + (modelTo - modelFrom) * modelShare] : [modelFrom, modelTo];
   const replayProgress = emit(replayPhase, [mdpSpan[1], modelTo]);
-  // A big from-white craft is built up from smaller crafts first (markovBuildUp.ts), over a thin slice at
-  // the front of the model's span; the solves they seed take the rest. Whether a craft is built up is
-  // known only once the first smaller craft reports, and none of them reports before it, so a craft that
-  // is not keeps the whole span — the same bar it had before the build-up existed.
-  const built = mdpSpan[0] + (mdpSpan[1] - mdpSpan[0]) * SMALLER_SHARE;
-  let builtUp = false;
-  const rest = (): Span => [builtUp ? built : mdpSpan[0], mdpSpan[1]];
   // A craft whose bones are optional is two solves (markovBoneFree.ts): without bones first, over the
-  // first part of what is left of the model's span, then with them over the rest. The end keeps the last
+  // first part of the model's span, then with them over the rest. The end keeps the last
   // label.
-  const split = (): number => {
-    const [from, to] = rest();
-    return from + (to - from) * BONE_FREE_SHARE;
-  };
+  const split = mdpSpan[0] + (mdpSpan[1] - mdpSpan[0]) * BONE_FREE_SHARE;
   let freeRan = false;
   let lastPhase: SolvePhase = 'solve';
   const omened = playsWhittling(sheet, mdpItem.baseId, policy);
@@ -666,10 +642,9 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     ...(fromWhite || req.rebuyable ? { restartCost: Math.max(0, baseCost - missSells) } : {}),
     keepRoutes: true,
     ...(req.fillOnFinish ? { fillOnFinish: true } : {}),
-    ...(req.smallLattice ? { heuristicSeed: true } : {}),
     ...(mdpClock === undefined ? {} : { maxMillis: mdpClock }),
     ...(onProgress
-      ? { onProgress: (pr: MarkovProgress): void => report(pr.phase, freeRan ? [split(), mdpSpan[1]] : rest(), pr, true) }
+      ? { onProgress: (pr: MarkovProgress): void => report(pr.phase, freeRan ? [split, mdpSpan[1]] : mdpSpan, pr, true) }
       : {}),
   }))), {
     // The solve without bones gets a clock of its own, the same as the one with them: its plan seeds
@@ -678,15 +653,7 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     ...(bonesClock === undefined ? {} : { withBonesMillis: bonesClock }),
     ...(onProgress
       ? {
-          onProgress: (pr: MarkovProgress): void => { freeRan = true; report('withoutBones', [rest()[0], split()], pr); },
-          // Not through `report`: the end of the bar should read as the solve that finished, never as
-          // these, which only seed it.
-          smaller: {
-            onLevel: (done: number, of: number): void => {
-              builtUp = true;
-              onProgress({ phase: 'smaller', fraction: within([mdpSpan[0], built], done, of) });
-            },
-          },
+          onProgress: (pr: MarkovProgress): void => { freeRan = true; report('withoutBones', [mdpSpan[0], split], pr); },
         }
       : {}),
   }, found || req.uses === true));

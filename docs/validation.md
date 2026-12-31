@@ -4831,6 +4831,8 @@ on today's sheet the old path no longer does, and the new one does.
 
 ## Big crafts, built up from their smaller crafts (2026-11-13, TODO 20)
 
+*Taken out 2026-12-31, script included: see "Built up against guessed".*
+
 Seeding from a smaller craft works only when the smaller craft settles, and on the biggest crafts it did
 not: the Maelström Twirl's five-target craft without bones ran out at Standard, and several six-target
 crafts gave no number even to the plain solve on a minute or two, bones or not. The question: seed the
@@ -7157,3 +7159,22 @@ At the stop, one state was still 0.1% off and four ranked a bone's three offers 
   Before today's fix the other start read 5e-6 to 5e-5 low on 21 held crafts; after it, no craft of the 34 compared parts by 1e-6.
 - **The build-up set** at tolerance 1e-9, guessed start against built up: 20 of 26 crafts finished in the time given, all 20 the same to the last digit.
 - **The app never took that other start** on 91 random crafts, 52 of them held.
+
+## Built up against guessed (2026-12-31)
+
+TODO 70: whether solving smaller crafts first still helps a big one. Shipped sheet, through `optimizeItemMarkov`, both ways one after the other; "same" is the same bound and cost to 1e-9.
+The build-up set is the first prefixes and suffixes of Wands, Rings, Amulets and Body Armour (str), 4 to 6 of them, T2 and T1.
+
+| Crafts | Effort | Same | Time, built up → guessed |
+|---|---|---|---|
+| Build-up set, from white | Standard | all 20 that finished | the same, e.g. Rings ×6 T2 78.6 → 77.1 s |
+| Build-up set, from white | Quick | 10 of 11 | the same |
+| Without bones | Standard | 10 of 10 | 94 → 85 s |
+| Without bones | Quick | 14 of 14 | 73 → 63 s |
+| One modifier already fractured | Standard | 9 of 9 | 91 → 94 s |
+| One modifier already fractured | Quick | 12 of 13 | 73 → 70 s |
+| Held items that can be bought again (random crafts, 2 modifiers or more) | Standard | 23 of 24 | 76 → 49 s |
+| The same | Quick | 31 of 32 | 58 → 55 s |
+
+**The four that differ.** One held Helmet (random craft 48 of seed 7070, four modifiers) had no number built up at either effort and is exact at 8,424.66 guessed. At Quick, two ceilings of
+Wands ×6 T2: 51,785 → 38,575 from white, and 110,500 → 113,950 with one fractured (exact at Standard, 110,337).

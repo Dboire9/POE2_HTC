@@ -1,5 +1,5 @@
 // The ladder planner against the exact MDP (docs/ladder-design.md; TODO 27, phase 2 machine check).
-// Each craft is the build-up list of scripts/build-up.mts — the first prefixes and suffixes of a base, at
+// Each craft is the build-up list of scripts/standard-ceiling.mts — the first prefixes and suffixes of a base, at
 // their second and first tier — started from an EMPTY RARE (the ladder starts from a Rare, and the MDP is
 // asked the same question: no restart). Both solve on the same sheet, with the same options; the gate is
 // ladder >= MDP everywhere, since with today's moves (Exalts, side Annulments, plain Chaos) the ladder is a

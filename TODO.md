@@ -1614,8 +1614,7 @@ Two faults, neither the build-up's (engineering notes, "The chain is solved loop
 The Belt of 2026-12-22 (808,165 against 799,845) could not be rebuilt from what was written down. A Belt with the same wishes shows the second fault on that day's code and agrees to
 the last digit now. `scripts/exact-check.mts` asks it of random crafts.
 
-**Seen on the way, not followed up:** on the build-up set at a tight tolerance the guessed start alone is as quick as building up from smaller crafts, or quicker (Wands ×6 T1 36 s against 47). If that
-holds at the app's settings, `markovBuildUp.ts` could go.
+Seen on the way: building big crafts up from smaller ones no longer paid (TODO 70).
 
 ## 30. A rolled target never came from its Essence — DONE 2026-11-13
 
@@ -1713,7 +1712,7 @@ of that day: at **Standard** the Plan tab answers the plan without Desecration a
 (6,557 states). The player sees a number 23 times too high, labelled as a bound but with nothing saying a
 higher effort would cut it that much.
 
-First step: measure how often the build-up set (`scripts/build-up.mts`) answers a bone-free ceiling at
+First step: measure how often the build-up set (`scripts/standard-ceiling.mts`) answers a bone-free ceiling at
 Standard while Exhaustive settles, and by how much. Then choose: a longer Standard clock for crafts that
 fall back, a note on a bone-free ceiling ("Exhaustive may find a much cheaper plan"), or the bone solve
 seeded harder so it settles within Standard.
@@ -2170,3 +2169,9 @@ would have to say what kind of roll landed them, on every craft, so every solve 
 
 Not only the unwanted prefix from a bone beside another: of 9,029 situations in 113 random held crafts, 911 had two buttons that read alike, for five reasons. A wanted modifier below its tier taken off read "Nothing that helps", which
 was wrong. Now none, over 9,432 situations of two seeds; `ownJunk.test.ts` walks random crafts for it.
+
+## 70. ~~Building big crafts up from smaller ones no longer pays~~ — DONE 2026-12-31
+
+`markovBuildUp.ts` solved a craft of four or more modifiers from its smaller ones first, and a held item that can be bought again from two. Since a plan is costed in milliseconds
+(2026-12-25) the guessed start is as good: the same cost in the same time on nearly every craft measured, and the build-up had lost one its answer (validation.md, "Built up against guessed").
+Taken out, with its part of the progress bar, the Tablets tab's `smallLattice` and `scripts/build-up.mts`.

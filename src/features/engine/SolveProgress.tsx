@@ -17,7 +17,6 @@ const PHASE_LABEL: Record<Progress['phase'], string> = {
   narrowed: 'Too big: solving smaller versions of it…',
   replay: 'Counting what else can land…',
   playout: 'Playing the plan out…',
-  smaller: 'Solving smaller crafts first…',
   withoutBones: 'Solving it without Desecration first…',
   plan: 'Weighing every crafting order…',
   alternatives: 'Checking what your budget buys…',

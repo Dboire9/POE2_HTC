@@ -15,7 +15,6 @@ import type { ItemState, PatchData } from '../../engine/src/types.ts';
 import type { Prices } from './cost.ts';
 import type { TierTarget } from './optimize.ts';
 import { boneRole, markovFromItem, type MarkovOptions, type MarkovResult } from './markovFromItem.ts';
-import { markovBuiltUp, type BuildUpOptions } from './markovBuildUp.ts';
 import { resolveProblem } from './markovProblem.ts';
 
 /**
@@ -40,22 +39,22 @@ export const lockCeilingOf = (r: MarkovResult, restartCost: number | undefined):
   (restartCost !== undefined && r.feasible && r.bound !== 'lower' ? r.expectedCost + restartCost : undefined);
 
 /**
- * `markovBuiltUp`, the locks last: solved without them, then again with those that cost less than the ceiling that gives, if
+ * `markovFromItem`, the locks last: solved without them, then again with those that cost less than the ceiling that gives, if
  * any is left. The two share `opts.maxMillis`. A craft with no lock in play, one that cannot start over, and one whose caller
  * already says a ceiling are solved once, as they were.
  */
 export function markovLocksLast(
-  data: PatchData, prices: Prices, start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions, smaller?: BuildUpOptions,
+  data: PatchData, prices: Prices, start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions,
 ): MarkovResult {
   if (opts.restartCost === undefined || opts.lockCeiling !== undefined || !locksModifiers(data, prices, start, targets, opts)) {
-    return markovBuiltUp(data, prices, start, targets, opts, smaller);
+    return markovFromItem(data, prices, start, targets, opts);
   }
   const { onProgress, ...quiet } = opts;
   const began = Date.now();
-  const free = markovBuiltUp(data, prices, start, targets, {
+  const free = markovFromItem(data, prices, start, targets, {
     ...quiet, keepRoutes: true, lockCeiling: 0,
     ...(onProgress ? { onProgress: (p) => { onProgress({ phase: 'actions', done: (p.phase === 'actions' ? p.done : p.total) * FIRST_SHARE, total: p.total }); } } : {}),
-  }, smaller);
+  });
   const lockCeiling = lockCeilingOf(free, opts.restartCost);
   // Not settled: with locks there is only more to build and to solve, on what is left of the same clock.
   if (lockCeiling === undefined || free.bound !== 'exact' || !free.routes) return free;

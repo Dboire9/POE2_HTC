@@ -1,5 +1,5 @@
 // How often does Search effort "standard" (15 s clock) answer a ceiling where "exhaustive" (900 s clock)
-// settles exactly? The build-up craft set of scripts/build-up.mts (same list, same bones-as-priced sheet)
+// settles exactly? The "build-up" craft set (the first prefixes and suffixes of four bases, 4 to 6 of them)
 // plus the five-T1 Wand of scripts/method-check.mts, each through `runSolve` (`kind: 'lab'`). TODO 34.
 //
 //   npx tsx scripts/standard-ceiling.mts [--effort standard|exhaustive|both] [--only <substring>]

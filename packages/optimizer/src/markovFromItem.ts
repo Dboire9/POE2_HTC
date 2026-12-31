@@ -246,8 +246,6 @@ export interface MarkovOptions {
    * went 264 s -> 445 s. A plan is now costed in milliseconds (markovChain.ts), and phase A is what is slow: three-modifier
    * crafts run 2 to 30 times faster without it, none measured is slower, and no cost moved (validation.md, "Loops solved
    * outright").
-   *
-   * `true` also keeps a craft of four or more modifiers from being built up from smaller ones (`markovBuiltUp`).
    */
   readonly heuristicSeed?: boolean;
   /**

@@ -71,7 +71,7 @@ const parts: Readonly<Record<string, () => void>> = {
         for (const baseCost of [1, 20, 100]) {
           const n1 = ids.filter((i) => P.includes(i)).length;
           compare(`${base.id} ${n}, plain ${baseCost}`, lab(base.id, ids.map((modId) => ({ modId, tierDisplay: 1 })), {
-            baseCost, smallLattice: true, fillOnFinish: true, spare: { prefixes: 2 - n1, suffixes: 2 - (ids.length - n1) },
+            baseCost, fillOnFinish: true, spare: { prefixes: 2 - n1, suffixes: 2 - (ids.length - n1) },
           }, 100));
         }
       }

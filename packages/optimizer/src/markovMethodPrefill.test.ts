@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import type { ItemState } from '../../engine/src/index.ts';
 import { loadPatch } from '../../engine/src/index.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
-import { markovBuiltUp } from './markovBuildUp.ts';
 import { markovFromItem, type MarkovOptions } from './markovFromItem.ts';
 import {
   actionId, bestValues, checkWith, exactly, methodCraft, methodPlayer, walkMethod,
@@ -28,9 +27,8 @@ const any = (modId: string, slot?: number): TierTarget => ({ modId, minTierIndex
 /** Two prefixes and a suffix; bones in play unless excluded. */
 const THREE = [any('Wands/IncreasedMana'), any('Wands/WeaponSpellDamage'), any('Wands/Intelligence')];
 
-function player(targets: readonly TierTarget[], opts: MarkovOptions, built = false): MethodPlayer {
-  // A big craft is solved as the app solves it, built up from smaller ones (markovBuildUp.ts): seconds, not minutes.
-  const r = built ? markovBuiltUp(data, prices, white, targets, opts) : markovFromItem(data, prices, white, targets, opts);
+function player(targets: readonly TierTarget[], opts: MarkovOptions): MethodPlayer {
+  const r = markovFromItem(data, prices, white, targets, opts);
   expect(r.bound).toBe('exact');
   const craft = methodCraft(data, prices, white, targets, opts);
   if ('refused' in craft) throw new Error(craft.refused);
@@ -220,7 +218,7 @@ describe('a five-mod craft', () => {
     const pl = player([
       'Wands/ChaosDamageWeaponPrefix', 'Wands/WeaponSpellDamageAndMana', 'Wands/WeaponSpellDamage',
       'Wands/IncreasedCastSpeed', 'Wands/SpellCriticalStrikeChance',
-    ].map(top2), NO_BONES, true);
+    ].map(top2), NO_BONES);
     const t0 = performance.now();
     const pre = methodFromBest(pl);
     const took = performance.now() - t0;

@@ -1456,7 +1456,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   `evaluateClosedForm` costs it. It was built in August and left off: a worse start takes more rounds, a round swept the whole
   plan, and a six-target craft went 264 s → 445 s. With a plan costed in milliseconds the rounds are cheap and phase A is the
   slow part: a Dagger's three T1 damage modifiers spent 12 to 17 s there and take 0.5 s without it. None of the fourteen crafts of up to
-  three modifiers measured is slower, and no cost moved. Bigger ones already started from smaller crafts (`markovBuildUp.ts`).
+  three modifiers measured is slower, and no cost moved. Bigger ones started from smaller crafts until 2026-12-31 (below).
   `heuristicSeed: false` keeps the two-phase solve runnable, to compare against. A guess that never finishes falls back to it.
 - **Out of time part-way down from a guess, the answer is a ceiling.** V is only ever written whole, from a plan that
   finishes (`costed`), so it is one. Before, it was thrown away for a phase A with no clock left, and the craft gave no number.
@@ -1708,28 +1708,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   the craft plus a new base (`lockCeiling`), so a move whose own price is that much cannot beat starting over. The ceiling comes from the same craft without locks and without bones, which also seeds
   the next solve. **Not for a craft with a desecrated target**: its plan without bones is of a smaller craft, and says nothing of this one's cost. **The plan carries its ceiling**
   (`RouteTable.locate.lockCeiling`), or "Check my method" would rebuild a craft with other states and solve it again.
-- **A big from-white craft is BUILT UP from its smaller crafts, never solved unseeded** (2026-11-13,
-  `markovBuildUp.ts`, TODO 20). A plan for the craft with one slot group fewer is a proper plan here
-  (`projectPlan`, the guessed policy playing where it has no move), so it seeds the same way. Each slot
-  group is solved alone, the groups ordered cheapest first (one that did not settle last, ties by index),
-  then 2 … n−1 groups, each seeded from the last level that settled; the full craft is seeded from the
-  last. **Cheapest first, because a big craft unseeded is the slow thing**: a five-target Ring seeded from
-  ANY of its four-target crafts solved in 0.1–0.3 s at the same cost, but that four-target craft took
-  0.3 s with the rarest target dropped and 102 s with the essence target dropped. **The smaller crafts
-  are a bet on speed, never on the answer**: they share a clock of their own, a quarter of the solve's,
-  and a level that does not settle is skipped (the last seed carries); the full craft keeps its WHOLE
-  clock and falls back to the two-phase solve as before, so no craft that settled can be lost to them.
-  Eligible: can start over (`restartCost`), policy iteration with closed-form evaluation, no seed from the
-  caller (the Tablets tab passes its own), an empty start, four or more slot groups
-  (`BUILD_UP_MIN_GROUPS` — two or three already solve well under a second). `markovBoneFreeFirst` builds
-  up both of its solves without bones — a craft with no bone path, and the one that seeds the solve with
-  bones; that solve is still seeded from the full plan without them. The bar gives the smaller crafts the
-  first tenth of the model's span ("Solving smaller crafts first…"), and the 75% above is of the rest.
-  Measured (validation.md): identical costs wherever both settle, six-target crafts with no number now
-  settle (Wands ×6 T2 with bones: 148,199 in 4.9 s at Standard). **When two solves disagree, value
-  iteration at a tight tolerance is the referee, not either solve's `exact`**: on one craft the built-up
-  and plain numbers parted by 0.3%, both `exact`, and value iteration at 1e-12 sided with the build-up —
-  the OLD two-phase solve had stopped on a dearer policy (TODO 29, since fixed).
+- **A big craft was built up from its smaller ones, and no longer is** (2026-11-13 to 2026-12-31, TODO 20 and 70). Each slot group was solved alone, then two together, three, and so on, cheapest first,
+  each plan seeding the next. It replaced phase A, which took minutes on a big craft, and gave six-target crafts their first number. Since every plan is costed outright a guessed start does the
+  same: one cost and one time in 129 of 133 comparisons (validation.md). What was left was a clock spent before the real solve began, which lost a held Helmet its answer (8,425 ex exact without the build-up).
+  **Measure an old speed-up again when the thing it avoided gets fast.**
+- **When two solves disagree, value iteration at a tight tolerance is the referee, not either solve's `exact`** (2026-11-13): the built-up and plain numbers of one craft parted by 0.3%, both `exact`,
+  and value iteration at 1e-12 sided with the build-up. The OLD two-phase solve had stopped on a dearer policy (TODO 29, since fixed).
 
 ### An item that can be bought again (2026-12-24)
 
@@ -1739,9 +1723,8 @@ modifier below its tier is offered only where a restart exists.
 
 - **Phase A was the slow part, and it answers a question nobody asked.** The two-phase solve first settles the craft with
   no restart, which on a held item means never giving it up. Several Amulet crafts ran out of clock there and gave no
-  number. Built up from smaller crafts (`BUILD_UP_MIN_GROUPS_BOUGHT`, from the first pair) they settle, at the same
-  cost wherever both do. The first levels take `heuristicSeed`, since they have no smaller plan to start from.
-- **The build-up runs only through `markovBoneFreeFirst`**, so `solve.ts` must pass the `first` options on the item path;
+  number. Built up from smaller crafts they settled; the guessed start has done as much since 2026-12-25, and more on a Helmet the build-up lost.
+- **The solve without bones first runs only through `markovBoneFreeFirst`**, so `solve.ts` must pass the `first` options on the item path;
   without them the solve is silently the old one.
 - **The figure leaves out the item in hand and counts every one bought after it**, so the spread adds no first base
   (`held` on `TrueCostCard` and `CostSpread`).
@@ -2467,8 +2450,7 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
 is under Data pipeline and what ships.
 
 - **A tablet is solved exactly, with no Search effort to pick** (2026-09-23). Its lattice is a few hundred
-  states, so the tab sends `smallLattice` (solve.ts → `heuristicSeed`): it starts from the guessed plan and is never built up
-  from smaller crafts. Each plan is costed exactly, as everywhere since 2026-12-25 (`markovChain.ts`); before, sweeping alternated forever between two values on a tablet's four
+  states. Each plan is costed exactly, as everywhere since 2026-12-25 (`markovChain.ts`); before, sweeping alternated forever between two values on a tablet's four
   rarest modifiers (598M ↔ 324M ex).
 - **Never an Annulment Orb on a tablet** (the maintainer's call, 2026-09-23): the tab adds `annul` to the
   exclusions on every solve. At ~7 Chaos Orbs apiece it pays only on the rarest pairs with dear plain

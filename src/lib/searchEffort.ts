@@ -87,11 +87,9 @@ export interface EffortLimits {
    * runs out under PI yields `bound: 'upper'`, the same kind of ceiling VI gives. The measured
    * no-number counts are identical at every rung (8/8, 4/4, 2/2), as that predicts.
    *
-   * The build-up came later: under PI only, a from-white craft of four or more slot groups is built up
-   * from smaller crafts whose plan seeds the full one (markovBuildUp.ts); when that seed holds, the full craft
-   * skips phase A, so PI can now answer where phase A would have refused (solve.test.ts: a Ring at 2,000
-   * sweeps). Since 2026-12-25 every craft that can start over skips it, from a guessed plan (`heuristicSeed`). The direction of the claim is unchanged — PI never turns a number into a refusal — but the
-   * no-number counts above may now differ in PI's favour.
+   * Since 2026-12-25 PI starts every craft that can start over from a guessed plan and skips phase A (`heuristicSeed`), so it can
+   * answer where phase A would have refused. The direction of the claim is unchanged — PI never turns a number into a refusal —
+   * but the no-number counts above may now differ in PI's favour.
    *
    * Where both converge they agree to 1e-6, which is what licenses the swap at all.
    */

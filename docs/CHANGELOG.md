@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the two biggest get an "at most" about 45% lower.
 - **The app now looks for as long as it takes: Search effort starts at Exhaustive.** Most crafts still take seconds; a big one can take minutes, and gets a cheaper plan more often. If you cancel, one
   press tries the same craft at a lower setting. A setting you picked yourself stays.
+- **An item you can buy again gets its answer sooner** (*Another like it costs*). Twenty-four crafts we tried took 49 seconds in all instead of 76, and a Helmet that got no number now gets one.
 - **A step with a Fracturing Orb says what it aims to fracture,** and an unwanted modifier it locks is no longer said to be cleared.
 - **Steps count every modifier that would do.** Where several can fill one place, the steps say "aims for any elemental resistance" with the chance of all three, not of Fire alone.
 

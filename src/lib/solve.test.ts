@@ -394,7 +394,7 @@ describe('progress reporting', () => {
     expect(built[1]).toBeGreaterThan(0);
   });
 
-  // The whole bar of a craft with every kind of work in it, against the solver's own steps: smaller crafts, the solve without
+  // The whole bar of a craft with every kind of work in it, against the solver's own steps: the solve without
   // bones, a Fracturing Orb's locked items, then each plan costed. The longest jump is what a player sees as standing still.
   it('moves in small steps through a craft whose items can be locked', () => {
     const wand = eng.data.bases.get('Wands')!.pools.normal;
@@ -577,48 +577,19 @@ describe('a from-white craft with a bone priced', () => {
   });
 });
 
-/**
- * A from-white craft of four or more slot groups is built up from smaller crafts first (markovBuildUp.ts),
- * which report under their own label over a thin slice at the front of the model's span. Whether a craft
- * is built up is known only once the first of them reports, so a craft that is not must keep the bar it
- * always had. Four Ring targets on the frozen sheet, each request ~0.2–0.4 s.
- */
-describe('a from-white craft built up from smaller crafts', () => {
+/** Four Ring targets on the frozen sheet, solved once without Desecration and twice with it, each request ~0.2–0.4 s. */
+describe('the bar of a from-white craft', () => {
   const frozen = { data: eng.data, prices: loadFrozenPrices() };
   const four = ['IncreasedLife', 'IncreasedMana', 'ColdResistance', 'ChaosResistance']
     .map((m) => ({ modId: `Rings/${m}`, tierDisplay: 99 }));
   const standard = { maxMillis: 60_000, maxNodes: 100, maxSweeps: 100_000, solver: 'policy' as const };
-  // Without Desecration the craft is solved once; with it, the solve without bones is the one built up.
-  const ring = (targets: typeof four, excluded: string[]): SolveRequest =>
-    ({ kind: 'lab', from: { baseId: 'Rings', level: 82 }, targets, excluded, effort: standard });
-  const progress = (req: SolveRequest): SolveProgress[] => {
-    const seen: SolveProgress[] = [];
-    runSolve(frozen, req, (p) => seen.push(p));
-    return seen;
-  };
+  const ring = (excluded: string[]): SolveRequest =>
+    ({ kind: 'lab', from: { baseId: 'Rings', level: 82 }, targets: four, excluded, effort: standard });
 
-  it('reports the smaller crafts first, under their own label, and never moves the bar backwards', () => {
+  it('goes on from where planning ended, and never moves backwards', () => {
     for (const excluded of [['desecrate'], []]) {
-      const seen = progress(ring(four, excluded));
-      const phases = seen.map((p) => p.phase);
-      const first = phases.indexOf('smaller');
-      const last = phases.lastIndexOf('smaller');
-      expect(first).toBeGreaterThan(-1);
-      // After planning and before any solve they seed — and the solve after them starts where they end.
-      expect(phases.slice(0, first).every((p) => p === 'plan')).toBe(true);
-      expect(phases.slice(first, last + 1).every((p) => p === 'smaller')).toBe(true);
-      expect(seen[last + 1]!.fraction).toBe(seen[last]!.fraction);
-      for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
-      expect(seen[seen.length - 1]).toEqual({ phase: 'solve', fraction: 1 });
-    }
-  });
-
-  it('keeps a craft of three targets on the bar it had before', () => {
-    for (const excluded of [['desecrate'], []]) {
-      const seen = progress(ring(four.slice(0, 3), excluded));
-      expect(seen.some((p) => p.phase === 'smaller')).toBe(false);
-      // The model's first report sits exactly where planning ended: no slice is held for the smaller
-      // crafts a three-target craft never solves.
+      const seen: SolveProgress[] = [];
+      runSolve(frozen, ring(excluded), (p) => seen.push(p));
       const model = seen.findIndex((p) => p.phase !== 'plan');
       expect(seen[model]!.fraction).toBe(seen[model - 1]!.fraction);
       for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
@@ -626,10 +597,8 @@ describe('a from-white craft built up from smaller crafts', () => {
     }
   });
 
-  // At 2,000 sweeps the full craft settles only from the smaller crafts' seed (phase A alone refuses it —
-  // see the policy-iteration block below), so a callback that changed what they do would show here.
   it('gives the same answer with and without a progress callback', () => {
-    const req: SolveRequest = { ...ring(four, ['desecrate']), effort: { ...standard, maxSweeps: 2_000 } };
+    const req = ring(['desecrate']);
     const quiet = runSolve(frozen, req);
     expect(quiet.kind === 'lab' && quiet.markov.bound).toBe('exact');
     expect(runSolve(frozen, req, () => {})).toEqual(quiet);
@@ -762,8 +731,8 @@ describe('policy iteration answers where value iteration can only bound', () => 
   }, 60_000);
 
   // …and it never refuses where value iteration answers. "No number" comes from phase A running out of sweeps, and policy
-  // iteration has skipped phase A for a craft that can start over since 2026-12-25: from smaller crafts' plan for four
-  // targets like these, else from a guessed one. So 50 sweeps, too few for value iteration to settle even one of them, give the
+  // iteration has skipped phase A for a craft that can start over since 2026-12-25: from a
+  // guessed plan. So 50 sweeps, too few for value iteration to settle even one of them, give the
   // answer a generous budget gives.
   it.each([50, 2_000])('answers exactly on %i sweeps, where value iteration refuses', (sweeps) => {
     expect(solve(sweeps, 'value').feasible).toBe(false);
@@ -775,41 +744,9 @@ describe('policy iteration answers where value iteration can only bound', () => 
   }, 60_000);
 });
 
-/**
- * A tablet's lattice is a few hundred states, so the Tablets tab asks for `smallLattice`: policy
- * iteration from the heuristic seed, each policy costed by solving its chain outright. Its rarest
- * four-modifier crafts never settled otherwise — at Standard the sweeps ran out in ~1.5 s, and even
- * at Exhaustive's 20,000,000 they "settled" short of the answer, so policy iteration flipped between
- * two plans for good (598M ↔ 324M ex, Ritual's four rarest).
- *
- * `tablet` solves on FROZEN prices. Whether the usual solve settles within its budget is a race between
- * sweeps and the spread of the prices: on the 2026-11-18 sheet (Chaos 66 → 42 ex) Ritual's rarest four
- * settled and that day's price update was held, and with today's code they settle on 14 of the 39 sheets
- * `main` shipped since 2026-09-19 too. "The usual solve cannot put a number on it" is a claim about the
- * solver on one sheet, so it is asserted on a sheet that never moves.
- */
-describe('smallLattice — a tablet solved the sure way', () => {
+describe('a tablet solved', () => {
   const frozenEng = { data: eng.data, prices: loadFrozenPrices() };
-  const tablet = (mods: string[], smallLattice: boolean, excluded: string[] = []) => runSolve(frozenEng, {
-    kind: 'lab', from: { baseId: 'Tablets_ritual', level: 100 },
-    targets: mods.map((m) => ({ modId: `Tablets/${m}`, tierDisplay: 1 })), baseCost: 100, fillOnFinish: true,
-    effort: { maxMillis: 15_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' }, excluded: ['annul', ...excluded], smallLattice,
-  });
   const cost = (r: ReturnType<typeof runSolve>) => (r.kind === 'lab' ? r.markov : undefined)!;
-
-  it('gives the same cost where the usual solve already settles', () => {
-    const mods = ['MapMonsterEffectiveness', 'MapDroppedItemRarityIncrease', 'RitualTributeIncrease', 'RitualRerollCostIncrease'];
-    const usual = cost(tablet(mods, false));
-    const sure = cost(tablet(mods, true));
-    expect(usual.bound).toBe('exact');
-    expect(sure.bound).toBe('exact');
-    // 1e-4, not 1e-6. The usual solve stops when a sweep moves less than its tolerance (a thousandth of
-    // the cheapest action), which leaves an error that moves with the prices: 2.9e-6 on the frozen sheet
-    // this now reads, 1.6e-5 on the 2026-11-05 refresh (0.31 ex on 19,062), which held that refresh while
-    // it read the live one. An UNsettled solve is 0.2-0.3% off (docs/validation.md, "A tablet's rarest
-    // four"), so 1e-4 still tells the two apart.
-    expect(Math.abs(sure.expectedCost - usual.expectedCost) / usual.expectedCost).toBeLessThan(1e-4);
-  });
 
   it('draws the route the way the crafts that finish go — the Chaos included', () => {
     // Reported 2026-09-23: "we say fresh tablets + chaos, but there we only have trans and regal". The
@@ -823,7 +760,7 @@ describe('smallLattice — a tablet solved the sure way', () => {
       kind: 'lab', from: { baseId: 'Tablets_ritual', level: 100 },
       targets: [{ modId: 'Tablets/RitualAdditionalReroll', tierDisplay: 1 }], baseCost: 130,
       // Without the Orb of Alchemy, which now finishes this craft before a Chaos is needed.
-      spare: { prefixes: 2, suffixes: 1 }, fillOnFinish: true, excluded: ['annul', 'alchemy'], smallLattice: true,
+      spare: { prefixes: 2, suffixes: 1 }, fillOnFinish: true, excluded: ['annul', 'alchemy'],
     });
     const steps = mainLine(cost(r)).steps;
     // Since the junk-family correction (TODO 23, 2026-09-24) the Chaos trades the junk suffix for a
@@ -855,7 +792,7 @@ describe('smallLattice — a tablet solved the sure way', () => {
     const worth = (base: string, mods: string[], spare: { prefixes: number; suffixes: number }, plain: number) => {
       const m = cost(runSolve(eng, {
         kind: 'lab', from: { baseId: base, level: 100 }, targets: mods.map((modId) => ({ modId, tierDisplay: 1 })),
-        baseCost: plain, spare, fillOnFinish: true, excluded: ['annul'], smallLattice: true,
+        baseCost: plain, spare, fillOnFinish: true, excluded: ['annul'],
       }));
       const at = new Map(m.routes!.keys.map((k, i) => [k as string, i]));
       const list = standIns((k) => { const i = at.get(k); return i === undefined ? undefined : m.routes!.value[i]; }, m.expectedCost, plain);
@@ -884,7 +821,7 @@ describe('smallLattice — a tablet solved the sure way', () => {
     const chosen = ['Tablets/RitualAdditionalReroll'];
     const base = {
       kind: 'lab' as const, targets: chosen.map((modId) => ({ modId, tierDisplay: 1 })), spare: { prefixes: 2, suffixes: 1 },
-      fillOnFinish: true, excluded: ['annul'], smallLattice: true,
+      fillOnFinish: true, excluded: ['annul'],
     };
     const plain = cost(runSolve(eng, { ...base, from: { baseId: t.id, level: 100 }, baseCost: 130 }));
     const at = new Map(plain.routes!.keys.map((k, i) => [k as string, i]));
@@ -907,22 +844,23 @@ describe('smallLattice — a tablet solved the sure way', () => {
     }
   });
 
-  it('solves the rarest four, and so does the usual solve since loops are solved outright', () => {
-    const rarest = ['MapAdditionalExile', 'MapAdditionalStoneCircle', 'MapAdditionalModifier', 'MapAdditionalUniqueMonsterModifier'];
-    // Basic orbs only, and no Orb of Alchemy: the usual solve had no number for this until 2026-12-25 (markovChain.ts). With
-    // them, which land these single-tier modifiers too and are cheaper on this sheet, it always settled.
-    const greater = ['alchemy', ...['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((c) => [`${c}_greater`, `${c}_perfect`])];
-    const sure = cost(tablet(rarest, true, greater));
-    const usual = cost(tablet(rarest, false, greater));
-    expect(usual.bound).toBe('exact');
-    expect(usual.expectedCost / sure.expectedCost).toBeCloseTo(1, 8);
-    const all = cost(tablet(rarest, true));
-    expect(Math.abs(cost(tablet(rarest, false)).expectedCost / all.expectedCost - 1)).toBeLessThan(1e-4);
-    expect(all.expectedCost).toBeLessThan(sure.expectedCost);
-    expect(sure.feasible).toBe(true);
-    expect(sure.bound).toBe('exact');
+  it('solves the rarest four', () => {
+    const rarest = (excluded: readonly string[]) => cost(runSolve(frozenEng, {
+      kind: 'lab', from: { baseId: 'Tablets_ritual', level: 100 },
+      targets: ['MapAdditionalExile', 'MapAdditionalStoneCircle', 'MapAdditionalModifier', 'MapAdditionalUniqueMonsterModifier']
+        .map((m) => ({ modId: `Tablets/${m}`, tierDisplay: 1 })),
+      baseCost: 100, fillOnFinish: true, excluded: ['annul', ...excluded],
+      effort: { maxMillis: 15_000, maxNodes: 200, maxSweeps: 100_000, solver: 'policy' },
+    }));
+    // Basic orbs only, and no Orb of Alchemy: no number for this until 2026-12-25 (markovChain.ts). The others land these
+    // single-tier modifiers too, and are cheaper on this sheet.
+    const basic = rarest(['alchemy', ...['transmute', 'augment', 'regal', 'exalt', 'chaos'].flatMap((c) => [`${c}_greater`, `${c}_perfect`])]);
+    expect(basic).toMatchObject({ feasible: true, bound: 'exact' });
     // Hundreds of millions of exalts: ~1 roll in 150 × 1 in 70 × 1 in 200 × 1 in 150 a side, rerolled.
-    expect(sure.expectedCost).toBeGreaterThan(1e8);
+    expect(basic.expectedCost).toBeGreaterThan(1e8);
+    const all = rarest([]);
+    expect(all.bound).toBe('exact');
+    expect(all.expectedCost).toBeLessThan(basic.expectedCost);
   });
 });
 
@@ -941,7 +879,7 @@ describe('missSells — a missed tablet that sells', () => {
     const r = runSolve(frozenEng, {
       kind: 'lab', from: { baseId: 'Tablets_ritual', level: 100 },
       targets: [{ modId: 'Tablets/RitualAdditionalReroll', tierDisplay: 1 }], baseCost: 100,
-      spare: { prefixes: 2, suffixes: 1 }, fillOnFinish: true, smallLattice: true, excluded: ['annul'], ...over,
+      spare: { prefixes: 2, suffixes: 1 }, fillOnFinish: true, excluded: ['annul'], ...over,
     });
     if (r.kind !== 'lab') throw new Error('not a lab result');
     return r.markov;

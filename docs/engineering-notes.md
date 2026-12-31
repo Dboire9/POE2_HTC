@@ -1217,7 +1217,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   starts over); tracking Increased Mana as an obstacle position (exact, −0.1%, and the plan plays 2.4% cheaper, but the
   solve went from 20 s to 64 s).
 
-- **Which junk is on the item is a matter of what PUT it there, not of the roll that asks** (2026-12-27). Two places read it wrong; a third, the item's own at the start, is open (TODO 51).
+- **Which junk is on the item is a matter of what PUT it there, not of the roll that asks** (2026-12-27). Four places read it wrong.
   (1) What a bone left was weighed at the NEXT orb's level floor. On a lightning Staff, Increased Mana is 37% of the unwanted prefix weight at a plain bone's levels and 63% at a Perfect Exalt's, so the Exalt after a
   bone looked better than it was: shown 47,902 ex, played 3.9 to 6.5% over. It is now weighed at a plain bone's levels (`familiesOn`, `landed`); an Ancient bone's, 52%, are not told apart, since the state does not say which bone it was.
   Weighing ALL junk at one level was tried in 2026-12-24 and turned down (above): only the bone's is known to have come from one kind of roll.
@@ -1227,6 +1227,12 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   (3) What a Forgemark's marks leave (2026-12-31, `leftBy`). Two left of three fresh ones are not two fresh ones: the light families stay more often, so more of the pool does. A Staff has eight prefix families, one
   of them a third of the weight, and its mark was read as landing the wanted one 17.5% of the time for 14.7 on the dice. `leftBy` goes through every set there can have been before the marks. The reveal's own action space also
   had no `restart`, so it read every item as a held one's (`looped`), from white too. `revealJunk.test.ts` counts every way there by hand and gets the same number to twelve digits.
+
+  (4) The ones a held item came with (2026-12-31, `markovOwn.ts`). They are known, so for as long as each is on the item the plan says which: a capital letter for each after the state (`0:0:2:2:0:2ABCD`). There every move is worked out with
+  them as part of the base, their families out and their places taken. **Remembering only whether ALL were still there was not enough:** a Chaos Orb takes one and leaves three as known as before, and the Dagger it was found on went from 3.9% to
+  2.8% off, against 0.2% with each told apart. A bone on a full side takes one off first and is dealt once for each it could take (`joinDraws`): leaving that one to the average was most of a Wand's 7%. The pass is seeded from the first plan
+  and adds up to 5,000 states and 5 to 12% of the time.
+  **The page draws one box for what reads alike** (`foldAlike`, markovFold.ts), odds and cost weighed by visits: the Dagger's six boxes had become 66. Following the plan reads the states themselves, and names the modifier that went.
 
 - **A Magic item can be the finished one** (`magicCounts`, 2026-12-22, the maintainer's call). A craft of one prefix and
   one suffix used to go on through a Regal and pay to clear what the Regal added, while its step route stopped at the

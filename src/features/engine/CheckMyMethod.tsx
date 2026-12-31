@@ -150,7 +150,7 @@ const CheckMyMethod: React.FC<{
             </InfoTip>
           </p>
 
-          {markov.routes?.without && (
+          {markov.routes?.locate.bands && (
             <p className="text-xs">
               <span data-chip="without-whittling" className="inline-flex items-center gap-1 rounded border border-info/50 px-1.5 py-px text-info">
                 <span>compared without the Omen of Whittling</span>

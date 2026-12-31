@@ -259,6 +259,37 @@ export function splitHands({ cards, p, sides }: Hands, at: number, parts: readon
   return { cards: Uint8Array.from(outCards), p: Float64Array.from(outP), sides: spans };
 }
 
+/**
+ * One bone whose deal waits on something else first, as on a full side, where it takes a modifier off and deals onto what is left:
+ * `parts` are the ways that can go, each with its chance and where its cards land. The hands of each stay together, and so does a
+ * reroll: what came off is off. `known` keeps one copy of the hands that come out alike.
+ */
+export function joinDraws(parts: readonly { readonly p: number; readonly draw: BoneDraw; readonly named: (key: StateKey) => StateKey }[], known: Map<string, Hands>, idOf: (h: Hands) => number): BoneDraw {
+  const dist: Dist = new Map();
+  const places = new Map<StateKey, number>();
+  const at = parts.map(({ p, draw, named }) => [...draw.dist].map(([key, q]) => {
+    const to = named(key);
+    dist.set(to, (dist.get(to) ?? 0) + p * q);
+    if (!places.has(to)) places.set(to, places.size);
+    return places.get(to)!;
+  }));
+  const id = parts.map(({ p, draw }, k) => `${idOf(draw.hands)}*${p}:${at[k]!.join()}`).join('|');
+  let hands = known.get(id);
+  if (hands === undefined) {
+    let from = 0;
+    known.set(id, hands = {
+      cards: Uint8Array.from(parts.flatMap(({ draw }, k) => Array.from(draw.hands.cards, (c) => at[k]![c]!))),
+      p: Float64Array.from(parts.flatMap(({ p, draw }) => Array.from(draw.hands.p, (q) => p * q))),
+      sides: parts.flatMap(({ p, draw }) => {
+        const spans = draw.hands.sides.map((s) => ({ ...s, from: s.from + from, to: s.to + from, chance: s.chance * p }));
+        from += draw.hands.p.length;
+        return spans;
+      }),
+    });
+  }
+  return { dist, hands };
+}
+
 interface BoneShape { readonly hands: Hands; readonly odds: Float64Array }
 
 function shapeOf(sides: readonly { readonly side: 'prefix' | 'suffix'; readonly hands: SideHands }[], at: readonly number[], size: number): BoneShape {

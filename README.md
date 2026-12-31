@@ -264,8 +264,6 @@ These are the real limits, named rather than hinted at.
   rare that this optimizer plans for. Every equipment slot is supported. Recombinators, Bloodvials and Fluxes are not modelled.
 - **It does not find you something to craft.** You choose the item. It opens trade searches but never reads the listings,
   and on gear a miss you could sell counts for nothing (the Tablets tab does count those).
-- **Cheap crafts on an item you hold can cost up to about 4% more than shown.** The plan averages over the item's own unwanted
-  modifiers instead of using the ones it has. The cause and a way to fix it are in [TODO.md](TODO.md), item 51.
 - **Some odds are estimates.** poe2db has not published every weight. What a bone offers isn't published either: it was counted
   by **Krakenbul**, of the Prohibited Library Discord, over 200 bones on a bow. The app marks both.
 - **The fixed step lists have no concept of filler.** Every step they hold names a modifier you want, so they cannot
@@ -312,7 +310,6 @@ See the [Issues](https://github.com/Dboire9/POE2_HTC/issues) page for reported b
 - [x] **Forgemarks, Alloys, Fracturing Orbs and catalysts** in the average cost, and the Omen of Whittling with them
 
 ### Short-Term (Next Release)
-- [ ] The last few percent on cheap crafts from a held item (TODO 51)
 - [ ] More counts of what bones offer, on other items than Krakenbul's bow
 
 ### Long-Term

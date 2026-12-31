@@ -6625,7 +6625,7 @@ other place free. Both exact on all 78.
   holding everything asked for costs 0.
 - **The short held crafts of that day,** one or two modifiers named, 22 of them, each on a full Rare of random modifiers (what players hold is never recorded): one cannot be made, the other 21 are 7 to
   88% cheaper free (median 38%, six at half or less), under a second each. Played out, 19 are within 3 standard errors. Two are 3.5 and 4.3% dearer than shown (4 and 5 standard errors), both a
-  Chaos Orb played over and over beside free places: TODO 51.
+  Chaos Orb played over and over beside free places: TODO 51, mended 2026-12-31.
 
 ## The Omen of Whittling by level bands (2026-12-26, TODO 12b)
 
@@ -6728,7 +6728,7 @@ Same dice, shipped sheet, each held item played out on real items before and aft
 **All 164 held items of that night's 300**, solved with both: 163 exact with both, the other cut by the 8 s clock used here. The Staff moved by +2.3%, a Wand by +0.6% (played +0.0%, +0.6%, +1.1%), the rest by under 0.45%.
 The solves took the same time (227 s in all, before and after).
 
-**Not mended by this:** the Dagger of TODO 51, 205.1 ex, plays 3.6% and 3.9% over (± 0.5%), as before. Its cause is another one, written there.
+**Not mended by this:** the Dagger of TODO 51, 205.1 ex, plays 3.6% and 3.9% over (± 0.5%), as before. Its cause is another one, written there, and mended 2026-12-31.
 
 ## How long players' crafts take (2026-12-27)
 
@@ -7105,3 +7105,26 @@ A Quiver with Dexterity and Critical Hit Chance at T2, wanting Bow Damage T2: 9,
 against 2,559. Playing the plans out agrees with the cost within what the dice allow (the widest, a Ring, 7% under at 3 standard errors).
 
 **Time:** a craft that costs under twice the Essence is solved once, as before. The others take one to three times as long, a few seconds each here. 48 random crafts (seed 20261237): 43 agree, 5 too long to play, none off.
+
+## The unwanted modifiers an item came with (2026-12-31)
+
+TODO 51, shipped sheet unless said. Each cost against the same plan played on real items; "before" takes average unwanted modifiers.
+
+| Craft | Before | Played | Now | Played |
+|---|---|---|---|---|
+| Dagger, item level 82, wanting Physical % T8, every other place free | 289.6 | +3.8 to +4.1% | 301.2 | -0.2 to +0.1% (± 0.3) |
+| Wand with two light prefixes, wanting Spell Damage (0.5.0 data, frozen prices) | 705.9 | +10.3% ± 0.4 | 757.6 | +2.3 and +3.6% (± 0.5) |
+| The same with Increased Mana for one of them | 705.9 | +4.1% ± 0.4 | 708.5 | +4.5% ± 0.5 |
+| Random craft 160 of seed 778, Targes | 91.0 | -1.1% ± 0.2 | 87.7 | +2.6% ± 0.2 |
+
+The last two are not this pass's: what is newly rolled is still averaged (TODO 68), and the old error hid part of it by pointing the other way.
+
+**Random held crafts,** as wide as a minute allows, every place not asked for left free:
+
+| Seed | Wanted | Crafts | Moved by over 0.1% | Off, in standard errors (rms) | Time |
+|---|---|---|---|---|---|
+| 777 | 1 to 3 | 64 | 15 | 2.3 → 1.2 | 104 → 116 s |
+| 20261299 | 1 to 3 | 36 | 9 | 2.2 → 0.8 | 74 → 78 s |
+| 778 | 4 or 5 | 10 | 2 | 0.9 → 0.6 | 98 → 103 s |
+
+With only what was asked for allowed on the item, 96 crafts: 0.1% at most, so the pass is not run there.

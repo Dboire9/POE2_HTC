@@ -7,10 +7,16 @@
 
 import type { ItemState, PatchData } from '../../engine/src/types.ts';
 import { bandedKey } from './markovLevels.ts';
-import type { RouteTable } from './markovRoute.ts';
+import type { OwnMod, RouteTable } from './markovRoute.ts';
 import type { McTarget, StateKey } from './markovState.ts';
-import { bit, classifyStart } from './markovState.ts';
+import { bit, classifyStart, ownKey } from './markovState.ts';
 import { encoderFor } from './markovSymmetry.ts';
+
+/** Which of the unwanted modifiers it came with `item` still holds, a bit for each (markovOwn.ts). */
+export function ownLeft(item: Pick<ItemState, 'prefixes' | 'suffixes'>, own: readonly OwnMod[]): number {
+  const on = [...item.prefixes, ...item.suffixes];
+  return own.reduce((left, o, j) => (on.some((m) => m.modId === o.modId && m.tierName === o.tierName && m.fractured !== true) ? left | bit(j) : left), 0);
+}
 
 export type Located =
   | { readonly ok: true; readonly key: StateKey; readonly index: number; readonly level?: number }
@@ -63,6 +69,9 @@ export function keyOfItem(table: RouteTable, data: PatchData, item: ItemState): 
     const index = table.keys.indexOf(banded);
     if (index >= 0) return { ok: true, key: banded, index, ...(item.level !== at.level ? { level: item.level } : {}) };
   }
+  const mine = at.own ? ownKey(key, ownLeft(item, at.own)) : key;
+  const own = mine === key ? -1 : table.keys.indexOf(mine);
+  if (own >= 0) return { ok: true, key: mine, index: own, ...(item.level !== at.level ? { level: item.level } : {}) };
   const index = table.keys.indexOf(key);
   if (index < 0) {
     const rarityCode = key.slice(key.lastIndexOf(':') + 1);

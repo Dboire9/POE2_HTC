@@ -450,6 +450,8 @@ export interface EnginePolicyEdge {
    * side and its odds, likeliest first (`PolicyEdge.finishes`). The goal box is the clean one.
    */
   readonly finishes?: readonly { readonly junkPrefixes: number; readonly junkSuffixes: number; readonly prob: number }[];
+  /** The modifier the held item came with that this outcome took off, by name (`PolicyEdge.off`). */
+  readonly off?: { readonly text: string; readonly type: 'prefix' | 'suffix' };
 }
 
 /** One candidate starting item: target modifiers already on it, and what finishing then costs. */

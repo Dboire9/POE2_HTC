@@ -705,6 +705,7 @@ const mapEdge = (data: PatchData, e: PolicyEdge): EnginePolicyEdge =>
   ({
     from: e.from, to: e.to, action: actionLabel(data, e.action), prob: e.prob, regress: e.regress,
     ...(e.finishes ? { finishes: e.finishes } : {}),
+    ...(e.off !== undefined ? { off: { text: positionLabel(data, [e.off]), type: data.mods.get(e.off)?.type ?? 'prefix' } } : {}),
   });
 
 /** What a bone offers is not published: its rules are players' counts (bone.ts), with a boss omen or without. */

@@ -139,6 +139,10 @@ export function createActionSpace(params: ActionSpaceParams): {
   rolls: Rolls;
   /** Where one add from a state can land. */
   landingsOf: LandingsOf;
+  /** A uniform removal, on one side or anywhere. */
+  removalsOf: (s: McState, only?: 'prefix' | 'suffix') => Dist;
+  /** A bone dealt onto an item with room for it. */
+  boneOn: (s: McState, only?: 'prefix' | 'suffix', floor?: number, boss?: DesecrationBossOmen) => BoneDraw | undefined;
 } {
   const {
     data, prices, level, pools, list, side, desecratable, policy, bossTargetable, restart,
@@ -863,5 +867,5 @@ export function createActionSpace(params: ActionSpaceParams): {
     return acts;
   };
 
-  return { actionsOf, addOutcomes: (s, floor, reveal) => addOutcomes(s, floor, undefined, s.rarity, undefined, false, reveal), rolls, landingsOf };
+  return { actionsOf, addOutcomes: (s, floor, reveal) => addOutcomes(s, floor, undefined, s.rarity, undefined, false, reveal), rolls, landingsOf, removalsOf: removeOutcomes, boneOn: desecrateDraw };
 }

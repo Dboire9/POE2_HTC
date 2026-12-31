@@ -7,10 +7,9 @@ import type { ItemState } from '../../engine/src/types.ts';
 import { ECHOES_OMEN } from './cost.ts';
 import type { McAction } from './markovActions.ts';
 import { actionCostOf } from './markovActions.ts';
-import type { BandInfo } from './markovLevels.ts';
 import type { McState, StateKey } from './markovState.ts';
 import { FLAG_NONE } from './markovState.ts';
-import type { RouteTable } from './markovRoute.ts';
+import type { LocateInfo, RouteTable } from './markovRoute.ts';
 import { finishesFrom, routeFrom } from './markovRoute.ts';
 import { startCandidates } from './markovStarts.ts';
 import { replayPolicy } from './markovReplay.ts';
@@ -60,8 +59,8 @@ export function planTable(f: TableFrame, plan: Omit<RouteTable, keyof TableFrame
 
 export function readOut(
   p: McProblem, l: McLattice, s: McSolved, opts: MarkovOptions, bones: MarkovResult['bones'], fail: Refuse,
-  /** The second pass's plan (markovWhittled.ts): its level bands, the values without the omen, and what it calls a real item. */
-  banded?: { readonly info: BandInfo; readonly without: Float64Array; readonly keyOf: (s: McState, item: ItemState) => StateKey | undefined },
+  /** A second pass's plan (markovWhittled.ts, markovOwn.ts): what tells its states apart, the first pass's values, and what it calls a real item. */
+  banded?: { readonly locate: Pick<LocateInfo, 'bands' | 'own'>; readonly without: Float64Array; readonly keyOf: (s: McState, item: ItemState) => StateKey | undefined },
 ): MarkovResult | Answer {
   const {
     data, start, prices, baseLimits, list, slotMasks, siblings, idxOf, exaltPrice, encode, s0, restartKey,
@@ -171,7 +170,7 @@ export function readOut(
   }
   outStart[N] = outTo.length;
   const frame = tableFrame(p, l);
-  const table = planTable(banded ? { ...frame, without: banded.without, locate: { ...frame.locate, bands: banded.info } } : frame, {
+  const table = planTable(banded ? { ...frame, without: banded.without, locate: { ...frame.locate, ...banded.locate } } : frame, {
     value: V, act, actions, actCost,
     outStart, outTo: Int32Array.from(outTo), outProb: Float64Array.from(outProb), rerollAbove, ...(others.size > 0 ? { others } : {}),
   });

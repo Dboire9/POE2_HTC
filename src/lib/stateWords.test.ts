@@ -52,6 +52,19 @@ describe('what an outcome did, in words', () => {
       .toBe('Cast Speed lands — finished');
     expect(outcomeWords(here, here, edge('k'))).toBe('Nothing that helps — the item counts the same as before');
   });
+
+  // Two outcomes of one Annulment read alike otherwise, and the plan goes on differently from each.
+  it('names the modifier the item came with that went, beside whatever else landed', () => {
+    const three = node({ junkPrefixes: 2, junkSuffixes: 1, desecratedJunk: 'prefix' });
+    const off = { text: '+# to maximum Mana', type: 'prefix' } as const;
+    const went = (over: Partial<EnginePolicyNode>) => outcomeWords(three, node({ key: 'n', junkSuffixes: 1, ...over }), { ...edge('n'), off });
+    expect(went({ junkPrefixes: 1, desecratedJunk: 'prefix' })).toBe('Maximum Mana is removed');
+    expect(went({ junkPrefixes: 2, desecratedJunk: 'prefix' })).toBe('Maximum Mana is removed · a prefix you did not ask for lands');
+    expect(went({ junkPrefixes: 1, junkSuffixes: 2, desecratedJunk: 'prefix' })).toBe('Maximum Mana is removed · a suffix you did not ask for lands');
+    // The one a bone put there, swapped for another: said by its name, not twice.
+    expect(went({ junkPrefixes: 2 })).toBe('Maximum Mana is removed · a prefix you did not ask for lands');
+    expect(outcomeWords(three, node({ key: 'n', junkPrefixes: 1, junkSuffixes: 1, desecratedJunk: 'prefix' }), edge('n'))).toBe('A prefix you did not want is removed');
+  });
 });
 
 describe('levels, where the plan tells them apart (the Omen of Whittling)', () => {

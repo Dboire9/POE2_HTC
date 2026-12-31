@@ -2039,16 +2039,14 @@ The desecrated double Projectiles, flat Physical T1, Physical % T2, Critical Hit
 Measured again at Standard on the shipped prices, with nothing done for it by itself: an exact 603,155 ex at item level 75, 645,651 at 78 and 697,727 at 81, about 41 s each with the three
 running at once. Which of the changes since did it was not looked for.
 
-## 51. A cheap craft on a held item reads up to 4% low: its own unwanted modifiers are averaged — OPEN, found 2026-12-26, cause found 2026-12-27
+## 51. ~~A cheap craft on a held item reads up to 4% low: its own unwanted modifiers are averaged~~ — DONE 2026-12-31
 
-A held Dagger (Elemental Damage with Attacks T5, flat Cold T3, Critical Hit Chance T3, Intelligence T6) wanting Physical % T8 with every other place free: 205.1 ex, played 3.6% and 3.9% dearer (± 0.5%). A Crossbow like it, 3.5%.
+The state counts two unwanted prefixes, and the plan averaged over which two. On a held item they are known. A second pass now lays states that remember which of them are still on the item, and works each move out with those as part of
+the base (`markovOwn.ts`; engineering-notes, "Which junk is on the item is a matter of what PUT it there"; validation.md, "The unwanted modifiers an item came with"). The Dagger this was found on: 289.6 ex shown and 3.8 to 4.1% dearer to
+play, now 301.2 and within 0.2%.
 
-**The cause:** the state counts two unwanted prefixes, and the plan averages over which two. But these are the player's own, and known: light families, that take less out of the pool than an average pair does. The first Exalt and
-the bone then look better than they are. Of the 7.5 ex missing, 4.3 is on the one bone played with both still there (visited 0.94 times a craft). Dear crafts leave the start behind after a few moves, so it is lost in them.
-
-**A way to do it:** the start's own unwanted modifiers as states of their own for as long as nothing has been taken off (few: only adds lead from one to the next), with their families taken out exactly.
-
-Two other causes were found and fixed on the way, 2026-12-27: engineering-notes, "Which junk is on the item is a matter of what PUT it there".
+**Left as it was:** a Forgemark, a Fracturing Orb and an Essence that picks at random still read average ones, a Magic item's own are not told apart, and with no place free nothing changes (96 crafts, 0.1% at most). What is newly rolled is
+still averaged on every craft: item 68.
 
 ## 52. The Mark of the Abyssal Lord: Essence of the Abyss, then a bone — in the true cost since 2026-12-30; four points OPEN
 
@@ -2178,3 +2176,18 @@ price does not know. At higher levels it happens too, on the ordinary share of w
 **Done:** on a side where a bone never offers a desecrated modifier, the state remembers the band of the ordinary one it leaves (`boned`, markovLevels.ts; engineering-notes.md, "The MDP solver"). The craft above now plays at its cost.
 
 **Left:** where a bone does offer one, an ordinary modifier the player keeps instead is still counted at 65. The gate's crafts with bones play within 2% of their cost that way.
+
+## 68. What is newly rolled is averaged as if a plain roll put it there — OPEN, found 2026-12-31
+
+Seen once item 51 no longer hid it. The plan counts unwanted modifiers that landed during the craft and takes average ones, by one rule for how they came. Two crafts where that shows:
+
+- Random craft 160 of seed 778 (Targes, item level 61, any places free): 87.7 ex shown, plays 2.6% dearer (± 0.2). Greater Exalts can land only three different prefixes there, the plan averages over five, and an Omen of Abyssal Echoes at
+  964 ex is used 8.0% of the time for 7.1% planned.
+- The Wand of `markovOwn.test.ts`, wanting Spell Damage: about 3% dearer. Increased Mana is most of the unwanted weight; on an item full of new ones a bone finishes 10.1% of the time for 10.7% planned, about twice a craft.
+
+Rare: of 32 random held crafts of four or five modifiers this was the one, and none of 100 smaller ones stood out for it. The state would have to say what kind of roll landed them. Items 51 and 66 are the same kind of gap.
+
+## 69. Two outcomes in the same words in Craft along — OPEN, found 2026-12-31
+
+With an unwanted prefix from a bone and another beside it, "a prefix you did not want is removed" stands for either, on two buttons that lead to different moves. `desecratedChange` (stateWords.ts) names the desecrated one only where the
+side does not get shorter.

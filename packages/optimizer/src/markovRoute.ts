@@ -12,11 +12,12 @@
 // that any later Cancel terminates. See `RouteTable`.
 
 import type { McAction } from './markovActions.ts';
+import { foldAlike } from './markovFold.ts';
 import type { BandInfo, LevelRange } from './markovLevels.ts';
 import { levelsOf } from './markovLevels.ts';
 import type { McRarity, McState, ObstacleMasks, StateKey } from './markovState.ts';
 import {
-  FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, decodeState, flaggedTarget, has, markSideOf, popcount, slotsFilled,
+  FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, decodeState, flaggedTarget, has, markSideOf, popcount, slotsFilled, ownIn,
 } from './markovState.ts';
 
 export interface PolicyNode {
@@ -141,6 +142,8 @@ export interface PolicyEdge {
    * on the spare slots — a Regal that finishes a tablet puts its new modifier on one side or the other.
    */
   readonly finishes?: readonly GoalFinish[];
+  /** One move followed along (`stepFrom`): the modifier the item came with that this outcome took off, where the plan knows. */
+  readonly off?: string;
 }
 
 /** One finished item a step can land on: the junk it holds on each side, and how likely it is. */
@@ -208,12 +211,15 @@ export interface RouteTable {
   /** What it takes to place a real item in this table — see `LocateInfo` (markovLocate.ts). */
   readonly locate: LocateInfo;
   /**
-   * On a plan that plays the Omen of Whittling: the values of the best plan WITHOUT it, one for each state that remembers no
-   * level bands. Those states come first in `keys`, and are the whole craft for anyone who does not play the omen
-   * (Check my method reads this: no rule names it yet).
+   * On a second pass's plan: the first pass's values, one for each of its states, which come first in `keys`. With `locate.bands`
+   * that is the best plan WITHOUT the Omen of Whittling (Check my method reads it: no rule names the omen yet), with `locate.own`
+   * the plan that takes the item's own unwanted modifiers for average ones.
    */
   readonly without?: Float64Array;
 }
+
+/** A modifier the item came with that nobody asked for, as it reads on the item. */
+export interface OwnMod { readonly modId: string; readonly tierName: string }
 
 /**
  * What placing a real item in the table needs, beyond `positions` and `obstacles`: the rest of the
@@ -238,6 +244,8 @@ export interface LocateInfo {
   readonly locked: readonly string[];
   /** How the level bands of a plan with the Omen of Whittling are read off an item (markovLevels.ts). */
   readonly bands?: BandInfo;
+  /** The unwanted modifiers the item came with, on a plan that remembers which are still there (markovOwn.ts). */
+  readonly own?: readonly OwnMod[];
   /** The plan can put the Mark of the Abyssal Lord on: read it as such, not as plain junk. */
   readonly marks?: true;
   /** The ceiling this craft's locks were left out by (`MarkovOptions.lockCeiling`): "Check my method" rebuilds the same craft with it. */
@@ -587,10 +595,8 @@ export function routeFrom(t: RouteTable, root: number): { nodes: PolicyNode[]; e
     return delta;
   }, Float64Array.from(goal));
 
-  return {
-    nodes: nodes.map((nd, j) => ({ ...nd, visitRate: forward[j]! * toGoal[j]! })),
-    edges,
-  };
+  const ranked = nodes.map((nd, j) => ({ ...nd, visitRate: forward[j]! * toGoal[j]! }));
+  return t.locate.own ? foldAlike(ranked, edges, forward) : { nodes: ranked, edges };
 }
 
 /**
@@ -617,7 +623,15 @@ export function stepFrom(t: RouteTable, i: number): { nodes: PolicyNode[]; edges
     next.push({ ...read.nodeAt(j, false), visitRate: 0 });
   }
   // No odds of their own, but the player has to find what happened.
-  const edges = [...out.edges];
+  const own = t.locate.own;
+  const left = own ? ownIn(here.key).left : 0;
+  const leftAt = out.to.map((j) => (t.goal[j] === 1 ? 0 : ownIn(t.keys[j]!).left));
+  // A move the plan does not follow them through forgets them all: then none of its outcomes says which went.
+  const told = left !== 0 && leftAt.some((x) => x !== 0);
+  const edges = out.edges.map((e, k) => {
+    const gone = told && t.goal[out.to[k]!] !== 1 ? own!.filter((_, b) => has(left & ~leftAt[k]!, b)) : [];
+    return gone.length === 1 ? { ...e, off: gone[0]!.modId } : e;
+  });
   for (const real of t.others?.get(i) ?? []) {
     const j = read.canonical(real);
     if (j === i || seen.has(j)) continue;

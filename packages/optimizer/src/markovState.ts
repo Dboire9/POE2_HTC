@@ -182,6 +182,21 @@ export interface SeenTag {
 export const seenKey = (base: StateKey, tag: SeenTag): StateKey => `${base}:w${tag.at}.${tag.p}.${tag.s}` as StateKey;
 
 /**
+ * The key of `base` on an item still holding some of the unwanted modifiers it came with (markovOwn.ts): a capital letter for each of
+ * them, `left` having a bit for each. `decodeState` reads past them; with none left it is `base`.
+ */
+export const ownKey = (base: StateKey, left: number): StateKey => {
+  let k: string = base;
+  for (let j = 0; left >> j !== 0; j++) if ((left >> j) & 1) k += String.fromCharCode(65 + j);
+  return k as StateKey;
+};
+/** An `ownKey` read back: the item it is, and which are left. */
+export const ownIn = (key: string): { readonly base: string; readonly left: number } => {
+  const letters = /[A-Z]*$/.exec(key)![0];
+  return { base: key.slice(0, key.length - letters.length), left: Array.from(letters, (c) => bit(c.charCodeAt(0) - 65)).reduce((m, b) => m | b, 0) };
+};
+
+/**
  * What a Forgemark reveal left FRACTURED (markovForgemark.ts): `fp`, the positions that landed — present
  * for good, never removed — and `fjp` / `fjs`, junk it revealed on each side, locked there too.
  *

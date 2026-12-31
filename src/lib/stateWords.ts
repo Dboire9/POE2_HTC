@@ -156,7 +156,9 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   }
   const c = changesBetween(node, next, edge);
   const parts: string[] = [];
-  const carved = desecratedChange(node, next);
+  const bone = desecratedChange(node, next);
+  // The modifier the item came with is named below, whether or not a Desecration placed it.
+  const carved = edge.off && bone?.kind === 'removed' ? null : bone;
   if (c.mark === 'off') parts.push('the Mark is replaced');
   if (carved?.kind === 'removed') parts.push(`the desecrated ${carved.side} is removed`);
   if (carved?.kind === 'placed') parts.push(`a desecrated ${carved.side} you did not ask for lands`);
@@ -165,11 +167,12 @@ export function outcomeWords(node: EnginePolicyNode, next: EnginePolicyNode | un
   if (c.gained.length > 0) parts.push(`${c.gained.map(named('present')).join(' and ')} ${verb(c.gained.length, 'lands', 'land')}`);
   if (c.blocked.length > 0) parts.push(`${c.blocked.map(named('blocked')).join(' and ')} ${verb(c.blocked.length, 'lands', 'land')} below the tier you asked`);
   if (c.lost.length > 0) parts.push(`${c.lost.map(modWords).join(' and ')} ${verb(c.lost.length, 'is', 'are')} removed`);
+  if (edge.off) parts.push(`${modWords(edge.off.text)} is removed`);
   // Into the goal the junk counts say nothing (the goal is drawn clean), and a finished item is finished
   // whatever else sits on it, so only the way there is worth a word.
   if (!next.isGoal) {
     for (const side of ['prefix', 'suffix'] as const) {
-      const d = side === 'prefix' ? c.junk.prefixes : c.junk.suffixes;
+      const d = (side === 'prefix' ? c.junk.prefixes : c.junk.suffixes) + (edge.off?.type === side && !carved ? 1 : 0);
       const moved = carved ? undefined : levelMoves(node, next, side);
       // The Mark is one of the side's levels too. The essence puts nothing else on and the bone takes nothing else off.
       const by = moved && { on: next.abyssalMark === side ? [] : moved.on, off: node.abyssalMark === side ? [] : moved.off };

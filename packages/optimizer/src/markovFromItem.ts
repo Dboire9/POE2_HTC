@@ -45,6 +45,7 @@ import { resolveProblem } from './markovProblem.ts';
 import { buildLattice, type BuiltLattice, type McLattice } from './markovLattice.ts';
 import { withoutLocks } from './markovStages.ts';
 import { isWhittledMove, secondPass, whittledKeyOf } from './markovWhittled.ts';
+import { ownPass } from './markovOwn.ts';
 import { solveLattice } from './markovSolve.ts';
 import { readOut } from './markovReadout.ts';
 
@@ -287,6 +288,11 @@ export interface MarkovOptions {
    * markovActions.ts). OFF unless `true`, which the app passes for gear: its floor is an estimate (bone.ts).
    */
   readonly abyssalMark?: boolean;
+  /**
+   * Tell the held item's own unwanted modifiers apart for as long as each is on it (markovOwn.ts). OFF unless `true`, which the
+   * app passes; policy solver only.
+   */
+  readonly ownJunk?: boolean;
   /** The clock of that second pass, where it is not `maxMillis`: a solve with bones may be given longer (markovBoneFree.ts). */
   readonly whittlingMillis?: number;
   /**
@@ -477,12 +483,15 @@ export function markovFromItem(
   const omen = secondPass(problem, lattice, solved, opts, refuse);
   if (omen.kind === 'plan') {
     const { w } = omen;
-    const better = readOut(w.problem, w.lattice, omen.solved, opts, bones, refuse, { info: w.levels.info, without: solved.V, keyOf: whittledKeyOf(w) });
+    const better = readOut(w.problem, w.lattice, omen.solved, opts, bones, refuse, { locate: { bands: w.levels.info }, without: solved.V, keyOf: whittledKeyOf(w) });
     if (!('answer' in better) && [...better.policy.values()].some(isWhittledMove)) {
       return { ...better, whittled: { without: solved.V[lattice.idxOfState.get(problem.restartKey)!]!, atBest: omen.atBest } };
     }
   }
-  const result = readOut(problem, plain(lattice), solved, opts, bones, refuse);
+  // …or, where the omen is not played, with the item's own unwanted modifiers told apart (markovOwn.ts).
+  const own = ownPass(problem, lattice, solved, opts, refuse);
+  const result = own ? readOut(own.problem, own.lattice, own.solved, opts, bones, refuse, { locate: { own: own.own }, without: solved.V, keyOf: own.keyOf })
+    : readOut(problem, plain(lattice), solved, opts, bones, refuse);
   if ('answer' in result) return result.answer;
   return omen.kind === 'untried' ? { ...result, omenUntried: true } : result;
 }

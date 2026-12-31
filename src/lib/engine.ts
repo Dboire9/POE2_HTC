@@ -448,7 +448,7 @@ export function optimizeItemMarkov(
  * without: nothing read says the omen works on one, and no Essence gives a tablet the Mark. A caller that says otherwise is obeyed.
  */
 const asGear = (state: ItemState, opts: MarkovOptions): MarkovOptions =>
-  (state.base.category === TABLET_CATEGORY ? opts : { whittling: true, abyssalMark: true, ...opts });
+  (state.base.category === TABLET_CATEGORY ? { ownJunk: true, ...opts } : { whittling: true, abyssalMark: true, ownJunk: true, ...opts });
 
 /** Whether a solve on this base ends with that second pass: the sheet prices the omen, and the player has not excluded it. */
 export const playsWhittling = (eng: Engine, baseId: string, policy: CurrencyPolicy | undefined): boolean =>

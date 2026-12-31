@@ -56,7 +56,7 @@ const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) 
       // The true-cost card above carries the same note; once is enough.
       oddsNoteAbove={Boolean(markov?.applicable && markov.feasible)}
       priceBasis={engine ? priceBasis(engine) : undefined}
-      result={plan}
+      result={plan} saidAbove={markov?.reason}
       emptyHint={excludedKeys.length > 0 ? (
         <p>No step list avoids the {excludedKeys.length} currenc{excludedKeys.length === 1 ? 'y' : 'ies'} you
           excluded. Untick some under “Currency I don’t have” in Options.</p>

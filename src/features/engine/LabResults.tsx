@@ -131,7 +131,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   );
   const frontier = result && !runErr && market && (
     <FrontierView
-      result={result} odds={odds} unit={unit}
+      result={result} odds={odds} unit={unit} saidAbove={markov && !runErr ? markov.reason : undefined}
       // The true-cost card above carries the same note; once is enough.
       oddsNoteAbove={Boolean(markov && !runErr && markov.applicable && markov.feasible)}
       priceBasis={engine ? priceBasis(engine) : undefined}

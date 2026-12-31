@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A modifier you ruled out the only currency for is named.** With Greater Essences marked as one you don't have, a craft that needs one said only "no route reaches this target". It now says which
+  modifier it is and which currency gives it, at once. The same for Perfect Essences, Alloys and Desecration.
 - **The page no longer freezes when a big craft's answer arrives.** Working out the route to show took up to 50 seconds on some, with every button dead. It is now worked out at once.
 - **A craft too big for the browser no longer closes the tab.** The browser shuts a page that runs out of memory. The app now counts what a craft takes and stops before that: you get an "at most" from
   a smaller version of it, or a line saying it is too big, and no advice to look for longer. Big crafts also take less memory, so more of them fit. Not tried on an iPhone.

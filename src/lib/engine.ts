@@ -44,6 +44,7 @@ import { markovFromItem, type MarkovOptions } from '../../packages/optimizer/src
 import { markovNarrowed } from '../../packages/optimizer/src/markovNarrowed.ts';
 import { BUILD_MILLIS, boneFreeCraft, markovBoneFreeFirst, type BoneFreeOptions } from '../../packages/optimizer/src/markovBoneFree.ts';
 import { slotIndexGroups } from '../../packages/optimizer/src/slots.ts';
+import { noSourceLeft } from '../../packages/optimizer/src/noSource.ts';
 import { routeFrom, stepFrom } from '../../packages/optimizer/src/markovRoute.ts';
 import { keyOfItem, type Located } from '../../packages/optimizer/src/markovLocate.ts';
 import { whittles } from '../../packages/optimizer/src/markovWhittling.ts';
@@ -64,7 +65,7 @@ import type {
 } from './engineTypes.ts';
 import {
   prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason, removeBlockedReason, withoutMod,
-  mapFrontier, mapAlternatives, mapMarkov, mapRoute, rollLabel,
+  inModWords, mapFrontier, mapAlternatives, mapMarkov, mapRoute, rollLabel,
 } from './engineMap.ts';
 import { fetchLiveSheet, newerSheet, setLoadedSheet, withinGrace } from './livePrices.ts';
 
@@ -338,7 +339,17 @@ export function optimize(
   const res = optimizePareto(data, prices, base, tiers, { ...opts, level });
   // A pool rune's weights are assumed, and weight is in the denominator of every weighted draw — so
   // the whole result is qualified, not the steps that happen to land one of its modifiers.
-  return mapFrontier(data, res, usesAssumedPool(opts.runes ?? []), pricesForBase(prices, base));
+  return saidWhy(eng, { base, level, rarity: 'normal', prefixes: [], suffixes: [] }, tiers, opts.policy,
+    mapFrontier(data, res, usesAssumedPool(opts.runes ?? []), pricesForBase(prices, base)));
+}
+
+/** No list at all, because nothing left gives a wanted modifier: which one, and what gave it (noSource.ts). */
+function saidWhy(
+  { data, prices }: Engine, start: ItemState, tiers: readonly TierTarget[], policy: CurrencyPolicy | undefined, res: EngineResult,
+): EngineResult {
+  if (res.frontier.length > 0) return res;
+  const reason = noSourceLeft(data, pricesForBase(prices, start.base), start, tiers, policy);
+  return reason === undefined ? res : { ...res, reason: inModWords(data, reason) };
 }
 
 /**
@@ -354,7 +365,7 @@ export function optimizeItem(
   const start = buildItemState(data, item);
   const tiers = toTierTargets(data, asHeld(data, item, targets));
   const res = optimizeFromItem(data, prices, start, withPerfectOffer(data, prices, start, tiers, opts.policy), opts);
-  return mapFrontier(data, res, usesAssumedPool(item.runes ?? []), pricesForBase(prices, start.base));
+  return saidWhy(eng, start, tiers, opts.policy, mapFrontier(data, res, usesAssumedPool(item.runes ?? []), pricesForBase(prices, start.base)));
 }
 
 /**

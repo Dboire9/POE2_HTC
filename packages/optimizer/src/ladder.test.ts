@@ -233,7 +233,8 @@ describe('what the ladder refuses, by name', () => {
     const base = { ...e.base, pools: { ...e.base.pools, essence: { prefixes: ['E'], suffixes: [] } } };
     const data = { ...e.data, mods, bases: new Map([[base.id, base]]) };
     const start: ItemState = { ...e.held(), base };
-    const r = ladderFromItem(data, e.prices, start, [{ modId: 'E' }, { modId: 'B' }], { tolerance: TOL });
+    const priced = { ...e.prices, currency: { ...e.prices.currency, perfect_essence: 1 } };
+    const r = ladderFromItem(data, priced, start, [{ modId: 'E' }, { modId: 'B' }], { tolerance: TOL });
     expect(r.feasible).toBe(false);
     expect(r.reason).toMatch(/essence or a Desecration/);
   });

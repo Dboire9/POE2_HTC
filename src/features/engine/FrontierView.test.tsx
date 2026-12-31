@@ -71,6 +71,16 @@ describe('FrontierView — the empty state does not overclaim', () => {
     expect(tip('Why the average cost can differ')).toMatch(/isn’t limited to fixed lists/);
   });
 
+  // TODO 49: with the only source of a modifier ruled out, both answers have the one reason.
+  it('does not repeat the reason the average cost has already given', () => {
+    const reason = '“Mark” only comes from a Perfect Essence';
+    render(<FrontierView result={{ ...empty, reason }} saidAbove={reason} emptyHint={<p>Because of the thing.</p>} />);
+    expect(screen.getByText('No fixed step list for this craft.')).toBeInTheDocument();
+    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.queryByText('Because of the thing.')).toBeNull();
+    expect(screen.queryByText(/above shows a number/i)).toBeNull();
+  });
+
   // Regression from the same sweep: "1 plans evaluated".
   // textContent has NO separators between elements, so this phrase is flanked by word characters on
   // both sides ("…orb strengthchecked 1 planNo step list found…"). Neither a leading nor a trailing

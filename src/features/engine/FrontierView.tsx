@@ -30,7 +30,9 @@ const FrontierView: React.FC<{
   oddsNoteAbove?: boolean;
   /** The screen's unit, when a figure above already chose one. */
   unit?: CostUnit | undefined;
-}> = ({ result, title, emptyHint, priceBasis, odds, oddsNoteAbove = false, unit }) => {
+  /** Why the average cost above has no number: the same reason is not said twice. */
+  saidAbove?: string | undefined;
+}> = ({ result, title, emptyHint, priceBasis, odds, oddsNoteAbove = false, unit, saidAbove }) => {
   const underTabs = useContext(UnderTabs);
   const [all, setAll] = useState(false);
   // ONE unit down the column, so the cards can be read by comparing the same figure — which is what a
@@ -86,7 +88,9 @@ const FrontierView: React.FC<{
             So the declined state gets its own heading, and points at the average cost — which
             is solved a different way, is not limited to fixed routes, and on that craft had already
             answered. "If it shows a number" keeps the pointer true on a craft the model refused too. */}
-        {result.reason ? (
+        {result.reason && result.reason === saidAbove ? (
+          <p className="font-medium text-foreground">No fixed step list for this craft.</p>
+        ) : result.reason ? (
           <>
             <p className="font-medium text-foreground">No fixed step list for this craft.</p>
             <p>{result.reason}</p>

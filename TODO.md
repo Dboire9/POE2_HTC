@@ -2027,10 +2027,11 @@ Now under 0.9 GB (`markovCompile.ts`; validation.md, "A six-modifier Amulet's me
 89 → 64 s and 2.4 → 1.8 GB at the same cost (validation.md, "The slowest Ring"); the building now has a clock when the plan without bones can answer. What is left is mostly items
 with a locked modifier, 264,000 of 359,000 states, which bring the cost down by 4%. Next to try: number keys instead of strings, or knowing beforehand which locks can pay.
 
-## 49. "No route with the currencies you have" takes ten seconds to say — OPEN, found 2026-12-26
+## 49. "No route with the currencies you have" takes ten seconds to say — DONE 2026-12-31
 
-Gloves wanting the Greater Essence's Rarity with Greater Essences ruled out: 9.3 s, then no route. A wanted modifier whose only source is ruled out could be refused before
-the solve, by name.
+Gloves wanting the Greater Essence's Rarity with Greater Essences ruled out took 9.3 s when this was found, and under a second when timed again (Life beside it, 2026-12-31). It now takes a
+tenth, and says which modifier and which currency (`noSource.ts`). The generic sentence stays for a craft where no one modifier is the cause: every orb that could finish it
+ruled out, say.
 
 ## 50. A six-modifier Dagger gets no number from white at Standard — OPEN, found 2026-12-26
 

@@ -13,6 +13,7 @@ import { whittles } from './markovWhittling.ts';
 import { CATALYST_TAGS, CATALYST_TIMES, takesCatalysts } from './markovCatalyst.ts';
 import { cheapestRemover, removerSides } from './removerPick.ts';
 import { essenceFillers } from './essenceFillers.ts';
+import { noSourceLeft } from './noSource.ts';
 import { FORGEMARK_GRADES } from './markovForgemark.ts';
 import { FRACTURE_KEY } from './markovFracture.ts';
 import type { TierTarget } from './optimize.ts';
@@ -526,6 +527,9 @@ export function resolveProblem(
         + 'a regular one does not)');
     }
   }
+  // …nor where nothing left gives a wanted modifier: an Essence, an Alloy or a bone ruled out, or not on the sheet.
+  const nothing = noSourceLeft(data, prices, start, targets, opts.policy);
+  if (nothing) return fail(nothing);
   // …and an Essence that picks its attribute at random is one try per Magic item: a miss leaves a Rare without
   // the target, so a craft that may not start over is never certain to finish, and has no expected cost.
   if (opts.restartCost === undefined && start.rarity !== 'rare') {

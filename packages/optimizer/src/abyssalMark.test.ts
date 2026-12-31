@@ -128,9 +128,9 @@ describe('the Mark of the Abyssal Lord in the true cost', () => {
 
 describe('the moves around the Mark', () => {
   /** The compiled moves of one item, by what they do. */
-  const at = (start: ItemState, want = targets) => {
+  const at = (start: ItemState, want = targets, sheet = prices) => {
     const fail: Refuse = (reason) => { throw new Error(reason); };
-    const p = resolveProblem(data, prices, start, want, opts, boneRole(data, prices, start, want, undefined), fail);
+    const p = resolveProblem(data, sheet, start, want, opts, boneRole(data, sheet, start, want, undefined), fail);
     if ('answer' in p) throw new Error('refused');
     const l = buildLattice(p, opts, fail);
     if ('answer' in l) throw new Error('no lattice');
@@ -164,7 +164,8 @@ describe('the moves around the Mark', () => {
   it('nor where a wanted crafted modifier could stay: an item holds one', () => {
     const crafted: PlacedMod = { modId: 'AL', tierName: 'al1' };
     const want = [...targets, { modId: 'AL' }];
-    const offers = (...prefixes: PlacedMod[]): boolean => at({ ...open, prefixes }, want).some((d) => d.action.currency === 'perfect-essence' && d.action.mark === true);
+    const sheet = { ...prices, currency: { ...prices.currency, 'essence:perfect:AL': 1 } };
+    const offers = (...prefixes: PlacedMod[]): boolean => at({ ...open, prefixes }, want, sheet).some((d) => d.action.currency === 'perfect-essence' && d.action.mark === true);
     expect(offers(L)).toBe(true);
     expect(offers(L, crafted)).toBe(false);
   });

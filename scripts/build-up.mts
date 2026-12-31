@@ -15,6 +15,8 @@
 // agrees to 1e-5 relative — 1e-9 with `tight`. At the default tolerance the solver stops at a thousandth of
 // the cheapest action, so two ways to the same answer may part in the last digits; `tight` says whether
 // they reach the same optimum.
+// Without `tight` the gate no longer holds: the app has since gained moves the plain solve is not given (the Omen of Whittling,
+// 9% on Wands ×4 T2, 2026-12-31).
 import { readFileSync } from 'node:fs';
 import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';

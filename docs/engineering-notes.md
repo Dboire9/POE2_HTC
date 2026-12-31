@@ -1401,7 +1401,8 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   cost and never flatters it. **Measured 2026-11-13, the app's numbers go the other way**: under policy
   iteration every cost measured at `tolerance: 1e-9` came out a little HIGHER than at the default (Rings
   ×6 T2 163,469.79 → 163,487.96; Amulets ×6 T2 674,492.78 → 674,705.54; Wands ×4 T2 5,952.14 →
-  5,952.36), so the default reads slightly low there. Why is not established (TODO 29).
+  5,952.36), so the default read slightly low there: a plan's cost was swept up from zero and stopped short. Since plans are costed
+  outright (2026-12-25) the default agrees with value iteration at 1e-12 to about 1e-13 (TODO 29; `scripts/exact-check.mts`).
   The hand-computed tests pass `EXACT = { tolerance: 1e-12 }`; they pin the model's
   arithmetic, not the stopping rule. Note the residual is NOT the error — a descending sequence stopping
   at Δ < tol still sits `tol/(1−r)` above its limit, and r is near 1 here.
@@ -1508,6 +1509,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
     minion Amulet ran 190 rounds with nothing left to gain. `isCheaper` asks for a real gain.
   - **"No move changed" is not the end.** The ranking of what a Desecration offers is frozen per round, so a round can improve the cost with every
     move the same: a craft stopped at 3,717.85, "exact", where 3,715.75 is right. The last round checks the costs too (`SETTLED`).
+    This was also the cause of TODO 29, found six weeks before: put into that day's code, the check alone takes the Body Armour from 2,462.31 to the right
+    2,454.80. No test failed without it, bar a recording that saw the last digits move, until `markovExact.test.ts` (2026-12-31).
+  - **A held item's second way in ended on a tolerance.** Where the guessed plan does not hold, phase A's values were the answer, up to 5e-5 low and called
+    `exact`. They are now a start for policy iteration, as from white. None of 91 random crafts went that way.
   Loops over `LOOP_MAX_STATES` (3,000 then, 30,000 since 2026-12-26: see "An item there is only one of") are swept as before. The largest seen has 1,291 states, a Bow's five best modifiers, and
   20,000 sweeps did not settle it. A sweep that runs out now says so; it used to count as settled.
 
@@ -1724,7 +1729,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   settle (Wands ×6 T2 with bones: 148,199 in 4.9 s at Standard). **When two solves disagree, value
   iteration at a tight tolerance is the referee, not either solve's `exact`**: on one craft the built-up
   and plain numbers parted by 0.3%, both `exact`, and value iteration at 1e-12 sided with the build-up —
-  the OLD two-phase solve had stopped on a dearer policy (TODO 29).
+  the OLD two-phase solve had stopped on a dearer policy (TODO 29, since fixed).
 
 ### An item that can be bought again (2026-12-24)
 

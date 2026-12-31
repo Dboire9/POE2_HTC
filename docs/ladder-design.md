@@ -277,7 +277,7 @@ Plan for 2b:
 
 - **Step 1 (baseline):** a duck-typed `McLattice` from `ladderLattice.ts` handed to `solveLattice` with
   `tolerance` 1e-13. Enough for the hand fixtures and small crafts; costs almost no code. Its limits are
-  those of TODO 29.
+  those of TODO 29 (fixed 2026-12-31).
 - **Step 2 (if a measurement spike shows step 1 is too slow or inexact):** `ladderSolve.ts`: Howard
   policy iteration; policy evaluation by sparse state elimination (min-degree order) on the chain of the
   current policy over ALL lattice states, so improvement always sees exact values. This generalises the
@@ -585,7 +585,7 @@ can (the approximation shows up only where junk is held).
    lowest classes. If the savings over the MDP are small, that is the answer, reported as such (plan gate).
 3. **State growth in phase 3** (section 4: up to 128k enumerated at five classes, junk only). Mitigated by forward
    search, a hard cap and the exact reductions listed in 4.
-4. **Solver exactness and speed.** The baseline solver inherits TODO 29. The step-2 solver is new code;
+4. **Solver exactness and speed.** The baseline solver inherited TODO 29, since fixed. The step-2 solver is new code;
    its test oracle is a plain value iteration on small lattices and the MDP.
 5. **`junkFamilies` mean-field** can produce a replay gap on a ladder that is exact in every other way;
    the transition table localises it.

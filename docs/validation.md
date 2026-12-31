@@ -7128,3 +7128,32 @@ The last two are not this pass's: what is newly rolled is still averaged (TODO 6
 | 778 | 4 or 5 | 10 | 2 | 0.9 → 0.6 | 98 → 103 s |
 
 With only what was asked for allowed on the item, 96 crafts: 0.1% at most, so the pass is not run there.
+
+## Do plans cost what they say (2026-12-31)
+
+Random crafts on the shipped sheet, from white and on held items, half of them with every other place free, each plan played out on real items. Asked for TODO 68, what is newly rolled being averaged.
+
+- **All together:** 112 crafts of seed 9003, 3.5 s of play each: +0.09% ± 0.10 (weighed by how sure each is), and 0.95 standard errors off on average (rms), where 1 is chance alone. Held 0.96, from white 0.94.
+- **One by one:** 74 crafts of seeds 9001 and 9002 that a few seconds of play settle to about 1 to 2%: none stood out by more than 1%.
+- **Not judged:** plans that are an "at most", and those too long to play out. Big crafts are too rough one by one: the middle held one is only known to 4%.
+
+## Is an exact cost the cheapest (2026-12-31)
+
+TODO 29: two solves of one craft, both `exact`, had parted by up to 0.3%.
+
+**The cause,** on the code of 2026-11-13 and its sheet, Body Armour (str) ×4 T2 with bones, from white:
+
+| | Cost |
+|---|---|
+| Phase A's start, stopping when no move changes | 2,462.3067 |
+| The same with one more condition: no state's cost may still fall | 2,454.7974 |
+| The guessed start, and the build-up | 2,454.7974 |
+
+At the stop, one state was still 0.1% off and four ranked a bone's three offers in an old order. The app has had that condition since 2026-12-25.
+
+**Today's code,** shipped sheet:
+
+- **Random crafts** (`scripts/exact-check.mts`, seed 20261231): value iteration at 1e-12 settled within 6 s on 30 of 64, and agrees with the app's way to about 1e-13 on each.
+  Before today's fix the other start read 5e-6 to 5e-5 low on 21 held crafts; after it, no craft of the 34 compared parts by 1e-6.
+- **The build-up set** at tolerance 1e-9, guessed start against built up: 20 of 26 crafts finished in the time given, all 20 the same to the last digit.
+- **The app never took that other start** on 91 random crafts, 52 of them held.

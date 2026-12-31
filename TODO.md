@@ -1604,40 +1604,18 @@ and every removal distribution. The step planners already get this right: `annul
 Chaos removal in `probability.ts` never pick a fractured mod. Test: a held Rare with a fractured junk prefix, a full prefix side asked for, and no spare —
 infeasible; with one spare prefix — feasible, and no route removes the fractured mod.
 
-## 29. Policy iteration can stop on a policy that is not the cheapest and still say `exact` — OPEN, found 2026-11-13
+## 29. ~~Policy iteration can stop on a policy that is not the cheapest and still say `exact`~~ — DONE 2026-12-31
 
-Found while measuring the build-up (TODO 20; docs/validation.md, 2026-11-13). `exact` means the policy
-stopped changing; on two crafts the number it stopped on is not the optimum, and a third observation
-says the default tolerance reads low:
+Two faults, neither the build-up's (engineering notes, "The chain is solved loop by loop"; validation.md, "Is an exact cost the cheapest"):
 
-- **The plain two-phase solve, 0.3% high.** Body Armour (str) ×4 T2 with bones, live sheet, from white:
-  plain 2,462.31 `exact`, built up 2,454.80. At `tolerance: 1e-9`: the composition before the build-up
-  (the plain solve without bones seeding the full one) 2454.8009873196133, the build-up the same, value
-  iteration at 1e-12 2454.8009873927613 (64 s), plain 2462.30908952529. Control, Wands ×4 T2 with bones:
-  value iteration 3585.148542035251 (791 s), both solves 3585.1485411780936.
-- **The seeded solve, 5.8e-7 high.** A four-target Wand on the frozen sheet (IncreasedMana,
-  WeaponSpellDamage, WeaponSpellDamageAndMana, Intelligence): plain 596.1716101227129, value iteration at
-  1e-12 596.1716101257705, seeded 596.1719573402944 `exact` — old composition and new alike, at the
-  default tolerance and at 1e-9. The Rings counterpart: all three solves 571.8968783865325, value
-  iteration 571.8968783888877.
-- **A held item, 1.0% high** (2026-12-22). A Belt held as an empty Rare, Flask Charges T5 and Life Regeneration T1:
-  the Item tab says 808,165 `exact`, and the from-white solve prices that same item at 799,845, also `exact`.
-- **The default tolerance reads slightly low.** At `tolerance: 1e-9` every cost measured came out a little
-  HIGHER than at the default (a thousandth of the cheapest action), plain and built up alike: Rings ×6 T2
-  no bones 163,469.79 → 163,487.96 (+1.1e-4); Amulets ×6 T2 674,492.78 → 674,705.54; Wands ×4 T2
-  5,952.14 → 5,952.36. The engineering notes said the opposite ("never flatters it") and now say so.
+- **Too high:** the solve stopped once no move changed, while which of a bone's three offers it keeps still did. Cured 2026-12-25 by `SETTLED`; now proven the cause, and tested.
+- **Slightly low:** a cost swept to a tolerance. Gone from the app's path on 2026-12-25; the last place that did it, for a held item whose guessed plan does not hold, is fixed.
 
-**Known.** Value iteration at 1e-12 settles which number is the optimum in the first two — the built-up
-one in the first, the plain one in the second. Neither is caused by the build-up: the composition before
-it and the build-up give the identical number in both. **Not known: the cause.** One lead, unverified: an
-offer's keep-weights are evaluated against the previous values.
+The Belt of 2026-12-22 (808,165 against 799,845) could not be rebuilt from what was written down. A Belt with the same wishes shows the second fault on that day's code and agrees to
+the last digit now. `scripts/exact-check.mts` asks it of random crafts.
 
-**Who is exposed.** The seeded path answers a from-white Lab craft with optional bones since 2026-09-24,
-one with a carved target since 2026-11-12, and every from-white craft of four or more slot groups since
-2026-11-13. The plain path still answers where no seed settled, and for callers that solve once.
-
-**First step.** A script that compares every craft of the build-up set (`scripts/build-up.mts`) against
-value iteration at 1e-12, wherever that settles: how often a solve stops high, and how far.
+**Seen on the way, not followed up:** on the build-up set at a tight tolerance the guessed start alone is as quick as building up from smaller crafts, or quicker (Wands ×6 T1 36 s against 47). If that
+holds at the app's settings, `markovBuildUp.ts` could go.
 
 ## 30. A rolled target never came from its Essence — DONE 2026-11-13
 
@@ -2177,7 +2155,7 @@ price does not know. At higher levels it happens too, on the ordinary share of w
 
 **Left:** where a bone does offer one, an ordinary modifier the player keeps instead is still counted at 65. The gate's crafts with bones play within 2% of their cost that way.
 
-## 68. What is newly rolled is averaged as if a plain roll put it there — OPEN, found 2026-12-31
+## 68. What is newly rolled is averaged as if a plain roll put it there — OPEN but rare, measured 2026-12-31
 
 Seen once item 51 no longer hid it. The plan counts unwanted modifiers that landed during the craft and takes average ones, by one rule for how they came. Two crafts where that shows:
 
@@ -2185,7 +2163,8 @@ Seen once item 51 no longer hid it. The plan counts unwanted modifiers that land
   964 ex is used 8.0% of the time for 7.1% planned.
 - The Wand of `markovOwn.test.ts`, wanting Spell Damage: about 3% dearer. Increased Mana is most of the unwanted weight; on an item full of new ones a bone finishes 10.1% of the time for 10.7% planned, about twice a craft.
 
-Rare: of 32 random held crafts of four or five modifiers this was the one, and none of 100 smaller ones stood out for it. The state would have to say what kind of roll landed them. Items 51 and 66 are the same kind of gap.
+Rare: of 32 random held crafts of four or five modifiers this was the one. Measured over all kinds of craft (validation.md, "Do plans cost what they say"): 0.09% dearer on average (± 0.10), and none of 74 looked at one by one was off by 1%. The state
+would have to say what kind of roll landed them, on every craft, so every solve would grow for it. Not worth it as things stand. Items 51 and 66 are the same kind of gap.
 
 ## 69. ~~Two outcomes in the same words in Craft along~~ — DONE 2026-12-31
 

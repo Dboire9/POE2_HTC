@@ -201,6 +201,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
 
   /** Whether V is the whole cost of a plan that finishes: a ceiling, whatever runs out next. */
   let costed = false as boolean; // set in the function below, which the type checker does not follow
+  const forgetCost = (): void => { costed = false; };
   /**
    * Cost a FIXED policy exactly, in closed form, instead of iterating a chain that barely contracts.
    *
@@ -565,11 +566,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   // on convergence. The fast path above has already written its own values into V, so reset before
   // falling back — otherwise phase A starts from an upper bound, climbs past it, and the phase-B
   // descent it is supposed to enable begins from the wrong side.
+  forgetCost(); // whatever the guess cost is gone with it
   V.fill(0);
   seedGoals();
   for (let i = 0; i < N; i++) if (canReachPushForward[i] !== 1 || forgedInA[i] === 1) V[i] = Infinity;
 
-  const seedConverged = iterate(false, 0, canRestart ? 500 : 1000);
+  const seedConverged = iterate(false, 0, canRestart || opts.solver === 'policy' ? 500 : 1000);
   converged = seedConverged;
   bound = seedConverged ? 'exact' : 'lower';
   if (canRestart) {
@@ -603,6 +605,12 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     }
     converged = opts.solver === 'policy' ? iteratePolicy(500, 1000, restarting) : iterate(true, 500, 1000);
     bound = converged ? 'exact' : 'upper';
+  } else if (opts.solver === 'policy' && seedConverged) {
+    // Climbing to `tol` stops short of the cost, by up to 5e-5 of it, so the plan is costed and improved until none is cheaper.
+    // Where that runs out, what was costed is a ceiling; where nothing was, the climbed values stand as they did.
+    converged = iteratePolicy(500, 1000);
+    if (!converged && costed) bound = 'upper';
+    else converged = true;
   }
   emitSolve(1000);
   }

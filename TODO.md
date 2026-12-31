@@ -2145,20 +2145,15 @@ Left, if it comes up again:
 
 A fourth field on the item's modifiers in the link (`WireItemMod`, `workspace.ts`). An old link opens as it did, and an old page opens a new link without the mark.
 
-## 63. An Amulet's plan opens on an Annulment that can take a modifier to keep — OPEN, reported 2026-12-30
+## 63. ~~An Amulet's plan opens on an Annulment that can take a modifier to keep~~ — DONE 2026-12-31
 
-Amulet, item level 79, the only one. Held: Energy Shield % T3, Armour % T2 (from a bone), Rarity prefix T1 fractured, Melee levels T1, Crit Chance T1, Cold Res T4. Wanted: Rarity prefix, Crit, Melee levels, Evasion % T1,
-Spirit T1, Rarity suffix T1. At Standard: "at most 1,920,276 ex", and step 1 is a plain Orb of Annulment, two times in five hitting Crit or Melee levels. With more time: 1,416,633 ex exactly, and step 1 is the
-Omen of Sinistral Annulment, which can't miss (the prefix to keep is fractured). Not caused by item 60: the code before it answers the same.
+It gets its exact cost at Standard now, with the safe first step. Three tangled plans on the way took most of the time (`markovRough.ts`), and the same craft was solved twice. docs/validation.md, "Tangled plans on the way".
 
-Why, measured: only 18,468 states, built in 1.4 s, but the first solve takes 30 s and Standard gives it 15. The 60 s of `withBonesMillis` need a plan without bones first, and there is none here (`bones: 'required'`, one is
-on the item). The Whittling pass (30 s more) then never starts. And `markovNarrowed` solves the very same craft again for 15 s: with no "or" and no locks there is nothing to narrow.
+Left, if it comes up again:
 
-**Since 2026-12-30 the default is Exhaustive, which gives the right plan in about a minute.** What follows still holds at Standard, and would make the wait shorter at both. Also open: on two big Rings the
-Whittling solve ends "at most" with time left (validation.md, "Exhaustive by default"), and what a phone does with a solve of 1 to 3 GB was never tried.
-
-To do: never solve the same craft twice, and give that time to the first solve; then see why 18,468 states take 30 s; then whether a craft with `bones: 'required'` should have the longer clock. Check that a plan cut
-short never opens on a risk where a safe move costs less.
+- A plan cut short can still open on a risk where a safe move costs less: nobody has looked at why.
+- On two big Rings the Whittling solve ends "at most" with time left (validation.md, "Exhaustive by default").
+- What is left of the Amulet's 29 s is mostly the Whittling pass, building and solving about evenly.
 
 ## 64. The nightly random crafts never ask for a Perfect Essence's or an Alloy's modifier — OPEN, found 2026-12-30
 

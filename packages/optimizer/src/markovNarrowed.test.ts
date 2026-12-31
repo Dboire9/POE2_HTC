@@ -58,6 +58,26 @@ describe('a held item whose craft ran out of time (markovNarrowed.ts)', () => {
     expect(markovNarrowed(data, prices, ring, either, { ...opts, restartCost: 1 }, ranOut)).toBe(ranOut);
   });
 
+  it('does not solve the very same craft again, where it has no "or" and nothing to lock', () => {
+    const one = [at('IncreasedLife', 3), at('FireResistance', 3)];
+    const run = (targets: readonly TierTarget[], more: MarkovOptions): boolean => {
+      const seen = vi.fn();
+      const r = markovNarrowed(data, prices, ring, targets, { ...opts, ...more, onProgress: seen }, ranOut);
+      expect(r === ranOut).toBe(seen.mock.calls.length === 0);
+      return r !== ranOut;
+    };
+    const bare: MarkovOptions = { forgemarks: false, fracturing: false };
+    expect(run(one, bare)).toBe(false);
+    // With a choice there is a smaller craft; with a lock to play, one without it.
+    expect(run(either, bare)).toBe(true);
+    expect(run(one, { fracturing: false })).toBe(true);
+    const four: ItemState = { ...ring, prefixes: [on('IncreasedLife', 3), on('IncreasedMana', 8)], suffixes: [on('Strength', 8), on('Dexterity', 8)] };
+    const orb: Prices = { ...prices, currency: { ...prices.currency, fracture: 5 } };
+    const seen = vi.fn();
+    markovNarrowed(data, orb, four, one, { ...opts, forgemarks: false, onProgress: seen }, ranOut);
+    expect(seen).toHaveBeenCalled();
+  });
+
   it('moves the bar on through each smaller craft, never back', () => {
     const seen: number[] = [];
     markovNarrowed(data, prices, ring, either, { ...opts, onProgress: (p) => {

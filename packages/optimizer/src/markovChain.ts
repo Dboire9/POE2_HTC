@@ -9,6 +9,7 @@
 //  1. Find the groups (Tarjan). They come out with every group after all those it leads to, which is the order to solve in.
 //  2. Solve each one outright, by eliminating its states one at a time (`eliminate`, markovLoop.ts).
 import { eliminate } from './markovLoop.ts';
+import { rough } from './markovRough.ts';
 
 /** One plan's chain. A terminal state's `c` and `q` are already known; every other state has its moves here. */
 export interface Chain {
@@ -24,7 +25,16 @@ export interface ChainLimits {
   readonly tol: number;
   readonly sweeps: number;
   readonly late: () => boolean;
+  /** A tangled loop's costs may be a hair too high (markovRough.ts), where taking its states out one at a time could take seconds. */
+  readonly hurry?: Hurry | undefined;
 }
+/** `used` is set where some loop's costs are a hair too high. */
+export interface Hurry { used: boolean }
+/** How many numbers are left to add up before a loop is given up on: under 0, that is what stopped it. */
+export interface Work { left: number }
+
+/** The most a loop may take where there is a hurry, about a tenth of a second. The answer's own plan seldom needs more. */
+export const TANGLED = 5e7;
 
 /**
  * The largest loop eliminated outright; a larger one is swept. The largest seen is 14,000 states (six modifiers on an Amulet
@@ -81,11 +91,23 @@ export function solveChain(chain: Chain, c: Float64Array, q: Float64Array, limit
       const loop = stack.splice(stack.lastIndexOf(v));
       for (const i of loop) open[i] = 0;
       if (loop.length > 32 && limits.late()) return false;
-      const ok = loop.length <= LOOP_MAX_STATES ? eliminate(chain, loop, at, c, q, limits.late) : sweep(chain, loop, c, q, limits);
+      const ok = solveLoop(chain, loop, at, c, q, limits);
       if (!ok) return false;
     }
   }
   return true;
+}
+
+function solveLoop(chain: Chain, loop: readonly number[], at: Int32Array, c: Float64Array, q: Float64Array, limits: ChainLimits): boolean {
+  const { hurry, late } = limits;
+  if (hurry) {
+    const work: Work = { left: loop.length <= LOOP_MAX_STATES ? TANGLED : -1 };
+    if (work.left > 0 && eliminate(chain, loop, at, c, q, late, work)) return true;
+    if (work.left >= 0) return false; // it was the clock
+    for (const i of loop) at[i] = -1;
+    if (rough(chain, loop, at, c, q, late)) return hurry.used = true;
+  }
+  return loop.length <= LOOP_MAX_STATES ? eliminate(chain, loop, at, c, q, late) : sweep(chain, loop, c, q, limits);
 }
 
 /** A loop too large to eliminate: pass over it until nothing moves by more than `tol`. */

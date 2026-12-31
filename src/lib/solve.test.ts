@@ -438,7 +438,10 @@ describe('progress reporting', () => {
 
   it('goes on through the smaller crafts of a held item that ran out, and never back', () => {
     const seen: SolveProgress[] = [];
-    runSolve(eng, { kind: 'item', item, targets, effort: { maxMillis: 60_000, maxNodes: 100, maxSweeps: 3 } }, (p) => seen.push(p));
+    const other = eng.data.bases.get('Wands')!.pools.normal.suffixes.find((id) => id !== s0)!;
+    // An "or": without one, this craft with nothing to lock has no smaller one.
+    const choice = [{ modId: p0, tierDisplay: 99, slot: 0 }, { modId: s0, tierDisplay: 99, slot: 1 }, { modId: other, tierDisplay: 99, slot: 1 }];
+    runSolve(eng, { kind: 'item', item, targets: choice, effort: { maxMillis: 60_000, maxNodes: 100, maxSweeps: 3 } }, (p) => seen.push(p));
     for (let i = 1; i < seen.length; i++) expect(seen[i]!.fraction).toBeGreaterThanOrEqual(seen[i - 1]!.fraction);
     expect(seen.some((p) => p.phase === 'solve')).toBe(true);
     expect(seen.some((p) => p.phase === 'narrowed' && p.fraction < 1)).toBe(true);

@@ -6991,3 +6991,20 @@ A closed tab loses the player's work and a looser "at most" does not, so the car
 
 **Same answers:** 420 random crafts at Quick (white, white with Serle's Triumph, held at a low item level), before and after with no limit: identical to the last digit. **The route shown**, solved against
 iterated: the same on 403 of 406 random crafts.
+
+## Tangled plans on the way (2026-12-31)
+
+**The Amulet of TODO 63**, item level 79, on the day's sheet, alone on the machine:
+
+| | Before | After |
+|---|---|---|
+| Standard | at most 1,900,498 ex in 33 s, first step a plain Annulment | 510,565 ex exactly in 29 s, first step the Omen of Sinistral Annulment |
+| Exhaustive | 510,565 ex in 58 s | the same in 29 to 34 s |
+| The first solve alone | 24 s | 4 s |
+
+The big loops of its first solve, exact against quick: 8,623 states 2.4 s and 43 ms; 9,397 states 7.8 s and 57 ms; 9,796 states 4.6 s and 65 ms. The quick cost is off by 1e-10 at most, and the error it proves is 6e-10.
+
+**Random held items, before and after** (4 to 6 modifiers wanted at tiers 1 to 3, some fractured, Standard, eight solves at once): of 30, 27 cost the same to seven digits. Two went from "at most" to exact, one of them from
+140,481 to 121,239. One lost its Whittling plan to the clock (918,408 against 1,583,491); in another run it was the version before that lost it, and alone it answers 918,408 in 17 s. All 30: 431 s against 471.
+
+**The big Rings** of "Big crafts on a held Ring": the same costs, one lower (55,002 to 54,641), and the same times. Theirs goes into building.

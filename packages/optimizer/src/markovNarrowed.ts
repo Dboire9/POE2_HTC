@@ -16,6 +16,7 @@ import type { Prices } from './cost.ts';
 import type { TierTarget } from './optimize.ts';
 import { slotIndexGroups } from './slots.ts';
 import { markovFromItem, type MarkovOptions, type MarkovResult } from './markovFromItem.ts';
+import { resolveProblem } from './markovProblem.ts';
 
 /** How many smaller crafts are tried: each takes up to its whole clock, after a solve that already ran out of one. */
 export const NARROWED_TRIES = 3;
@@ -35,6 +36,12 @@ export function narrowings(start: ItemState, targets: readonly TierTarget[]): (r
   return lists.slice(0, NARROWED_TRIES);
 }
 
+/** Whether the craft has a Fracturing Orb or a Forgemark to play. */
+function hasLocks(data: PatchData, prices: Prices, start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions, res: MarkovResult): boolean {
+  const p = resolveProblem(data, prices, start, targets, opts, undefined, () => ({ answer: res }));
+  return !('answer' in p) && (p.fracturing || p.forgemarkGrades.length > 0);
+}
+
 /** `res`, or a cheaper plan that surely finishes this craft, as a ceiling, where `res` is not settled. */
 export function markovNarrowed(
   data: PatchData, prices: Prices, start: ItemState, targets: readonly TierTarget[], opts: MarkovOptions, res: MarkovResult,
@@ -44,7 +51,9 @@ export function markovNarrowed(
   if (opts.restartCost !== undefined || !ranOut || res.underLockFree) return res;
   const { replay: _replay, onProgress, ...same } = opts;
   let best = res;
-  const tries = narrowings(start, targets);
+  // With nothing to lock and no "or", the only list there is is this craft itself, which has just been solved.
+  const lists = narrowings(start, targets);
+  const tries = lists[0]!.length === targets.length && !hasLocks(data, prices, start, targets, opts, res) ? [] : lists;
   tries.forEach((t, k) => {
     const r = markovFromItem(data, prices, start, t, {
       ...same, forgemarks: false, fracturing: false, whittling: false,

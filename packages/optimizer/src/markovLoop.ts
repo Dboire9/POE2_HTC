@@ -8,7 +8,7 @@
 // of others, and 14,000 of them (an Amulet there is only one of, whose every miss has to be undone by hand) would be a
 // table of 1.5 GB. Its rows keep only what is there, and the state with the fewest ways in and out goes first, since
 // taking one out joins each way in to each way out. What is left at the end leads nearly everywhere, and that is a table.
-import type { Chain } from './markovChain.ts';
+import type { Chain, Work } from './markovChain.ts';
 
 /** Up to here the full table is quicker than keeping track of what is in it. */
 const TABLE_STATES = 200;
@@ -17,11 +17,11 @@ const CLOCK_EVERY = 32;
 
 /**
  * Fill `c` and `q` (see `solveChain`) for a loop whose every exit is already known. `at` is scratch, -1 everywhere on entry
- * and on return. A loop with no way out costs Infinity and counts as starting over. False when `late` cut it short: nothing
- * is filled then, and `at` is not to be used again.
+ * and on return. A loop with no way out costs Infinity and counts as starting over. False when `late` or `work` cut it short: nothing
+ * is filled then, and `at` is left as it was.
  */
 export function eliminate(
-  chain: Chain, loop: readonly number[], at: Int32Array, c: Float64Array, q: Float64Array, late: () => boolean,
+  chain: Chain, loop: readonly number[], at: Int32Array, c: Float64Array, q: Float64Array, late: () => boolean, work?: Work,
 ): boolean {
   const m = loop.length;
   loop.forEach((i, r) => { at[i] = r; });
@@ -32,7 +32,7 @@ export function eliminate(
     const P = new Float64Array(m * m);
     for (let r = 0; r < m; r++) readRow(chain, loop[r]!, r, at, c, q, e, (col, p) => { P[r * m + col] = P[r * m + col]! + p; });
     solveTable(P, m, e, x, y);
-  } else if (!solveSparse(chain, loop, at, c, q, e, x, y, late)) return false;
+  } else if (!solveSparse(chain, loop, at, c, q, e, x, y, late, undefined, work)) return false;
   for (let r = 0; r < m; r++) {
     const i = loop[r]!;
     at[i] = -1;
@@ -140,7 +140,7 @@ function solveTable(P: Float64Array, m: number, e: Exits, x: Float64Array, y: Fl
 
 function solveSparse(
   chain: Pick<Chain, 'to' | 'prob' | 'cost'>, loop: readonly number[], at: Int32Array, c: Float64Array, q: Float64Array, e: Exits,
-  x: Float64Array, y: Float64Array, late: () => boolean, v?: Flow,
+  x: Float64Array, y: Float64Array, late: () => boolean, v?: Flow, work?: Work,
 ): boolean {
   const m = loop.length;
   // Row r leads to `cols[r][0..len[r])`, each once. `into[k]` lists the rows leading to k, those already out included.
@@ -181,7 +181,7 @@ function solveSparse(
     if (now > was) { heap.push(now, k); continue; } // it gained ways since it was put in; one that lost some goes a little late
     const left = m - order.length;
     if (left > 1 && now * 4 > left * left) { heap.push(now, k); break; } // the table takes it from here
-    if (order.length % CLOCK_EVERY === 0 && late()) return false;
+    if (order.length % CLOCK_EVERY === 0 && ((work && work.left < 0) || late())) return false;
     gone[k] = 1;
     order.push(k);
     const ck = cols[k]!;
@@ -197,6 +197,7 @@ function solveSparse(
     for (const r of into[k]!) {
       if (gone[r] === 1) continue; // it can be read back through k as it is
       let n = len[r]!;
+      if (work) work.left -= n + lk;
       if (cols[r]!.length < n + lk) {
         const room = Math.max(n + lk, 2 * n);
         const [cc, vv] = [new Int32Array(room), new Float64Array(room)];
@@ -230,6 +231,7 @@ function solveSparse(
   const core: number[] = [];
   for (let k = 0; k < m; k++) if (gone[k] === 0) { pos[k] = core.length; core.push(k); }
   const w = core.length;
+  if (work && (work.left -= (w * w * w) / 3) < 0) return false;
   if (w > 0) {
     const P = new Float64Array(w * w);
     core.forEach((k, r) => { for (let j = 0; j < len[k]!; j++) P[r * w + pos[cols[k]![j]!]!] = vals[k]![j]!; });

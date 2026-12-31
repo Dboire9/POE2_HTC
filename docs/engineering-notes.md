@@ -1471,6 +1471,16 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   Loops over `LOOP_MAX_STATES` (3,000 then, 30,000 since 2026-12-26: see "An item there is only one of") are swept as before. The largest seen has 1,291 states, a Bow's five best modifiers, and
   20,000 sweeps did not settle it. A sweep that runs out now says so; it used to count as settled.
 
+- **A plan on the way may be costed a hair too high, the answer never (2026-12-31, `markovRough.ts`).** Where nothing can start over, a few plans between the first and the best have loops so tangled that
+  taking their states out joins nearly all to all: on TODO 63's Amulet three of them took 19 of the first solve's 24 seconds, while the best plan's own loops take a tenth of a second. Such a loop goes to GMRES instead,
+  7.8 s down to 0.06.
+  - **Its error is proven, not assumed.** I - P has an inverse with nothing negative in it, so if what is missing at every state is under a share `e` of that state's own `b`, the answer is within `e`. It is
+    raised by twice that, so V still comes down from above and "at most" stays true. Where it cannot be shown (a free move, a way that starts over, too many digits lost) the loop is solved exactly.
+  - **"Exact" still means every loop taken out exactly**: once no move gains more than that hair, the plan is costed the old way and the last rounds go on from there (`landing`).
+  - **Only a loop that proves tangled** (`TANGLED`, counted in additions, not seconds, so the same craft always goes the same way). Used on every big loop, it cost ordinary crafts a round for nothing: 10%.
+  - Tried first and wrong: not costing those plans at all and sweeping on. 60 s instead of 19. They are what brings the cost down.
+- **A craft with no "or" and nothing to lock is not its own smaller craft** (2026-12-31, `hasLocks`): `markovNarrowed` solved it a second time, 15 s at Standard for the same answer.
+
 - **`maxIters` is on the effort ladder as `maxSweeps`, and must reach BOTH solve paths.** It was a
   hardcoded 100,000 the ladder could not touch, which made the top preset a lie — on a craft that
   exhausts its sweeps the clock never binds, so "several minutes" bought nothing (measured: a 6-target

@@ -3,7 +3,8 @@
 // form; `bound` says what the number is. Split out of markovFromItem.ts unchanged (2026-11-12); see that
 // file's header and docs/ALGORITHM.md.
 
-import { isCheaper, solveChain } from './markovChain.ts';
+import { isCheaper, solveChain, type Hurry } from './markovChain.ts';
+import { ROUGH_ERROR } from './markovRough.ts';
 import { flatMoves, type FlatMoves } from './markovFlat.ts';
 import type { RouteTable } from './markovRoute.ts';
 import { projectPlan } from './markovSeed.ts';
@@ -237,7 +238,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
    * Returns false when the policy never reaches the goal (`q(start) = 1`), which is a real state of
    * affairs — an improper policy has infinite value — and the caller must not read V after it.
    */
-  const evaluateClosedForm = (pol: Int32Array, evalCap?: number): boolean => {
+  const evaluateClosedForm = (pol: Int32Array, evalCap?: number, hurry?: Hurry): boolean => {
     // Frozen realized weights per state, against V as it stands right now.
     const wTo: (readonly number[])[] = new Array<readonly number[]>(N);
     const wPr: Float64Array[] = new Array<Float64Array>(N);
@@ -273,7 +274,7 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     // five-modifier Amulet's solve, and could look settled while it was not: a tablet's four rarest modifiers flipped
     // between two plans forever (598M ↔ 324M ex). `evalCap` and `maxIters` only bind on a loop too large for that.
     const settled = solveChain({ n: N, isTerm, to: wTo, prob: wPr, cost: moveCost }, cOf, qOf, {
-      tol, sweeps: Math.min(evalCap ?? maxIters, maxIters), late,
+      tol, sweeps: Math.min(evalCap ?? maxIters, maxIters), late, hurry,
     });
     if (!settled) return false;
 
@@ -400,6 +401,8 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
   let flat: FlatMoves | undefined;
   const moves = (): FlatMoves => flat ??= flatMoves(compiled, V, valueOf);
   const SWEEPS_DOWN = 10;
+  /** Four times the most a hurried cost can be out by. */
+  const WORTH_HURRYING = 1 - 4 * ROUGH_ERROR;
   const sweepDown = (pol: Int32Array): void => {
     const { cheaper, best } = moves();
     for (let i = 0; i < N; i++) {
@@ -424,6 +427,13 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
      * So the flag gates the PROOF, not the loop.
      */
     let settled = false;
+    /**
+     * With no way to start over, a plan on the way too tangled to cost in good time is costed a hair too high (markovRough.ts): three
+     * such plans took 19 of a craft's 24 seconds, and none was the answer. V is then still that plan's cost or more. After one, a move
+     * has to gain more than that hair to be taken, and once none does the plan is costed exactly, as is every one from there.
+     */
+    let hurrying = !canRestart;
+    let hurried = false;
 
     // A seeded run starts from a policy nobody has costed yet, so V still holds whatever the caller
     // left there. Evaluate FIRST: improvement compares action values against V, and comparing against
@@ -439,28 +449,33 @@ export function solveLattice(p: SolveProblem, l: McLattice, opts: MarkovOptions,
     for (let round = 0; round < maxRounds; round++) {
       // ── improve ──────────────────────────────────────────────────────────────
       let changed = 0;
+      let moved = 0;
       for (let i = 0; i < N; i++) {
         if (isGoalIdx[i] === 1 || canReach[i] !== 1) continue;
         const held = pol[i]!;
         const now = held < 0 ? Infinity : valueOf(compiled[i]![held]!);
         const bestK = cheapest(i, now);
         const best = found.value;
-        if (bestK !== held && (held < 0 || isCheaper(best, now))) { pol[i] = bestK; changed++; }
+        if (bestK !== held && (held < 0 || (hurried ? best < now * WORTH_HURRYING : isCheaper(best, now)))) { pol[i] = bestK; changed++; moved++; }
         else if (!opts.iterativeEval && best < V[i]! * (1 - SETTLED)) changed++; // sweeping only settles to `tol`
       }
       // The certificate. Not "the numbers stopped moving" — no action anywhere improves on the policy, nor does re-ranking
       // what a Desecration offers, which for a finite MDP means this is the optimal policy exactly.
-      if (round > 0 && changed === 0 && settled) return true;
+      if (round > 0 && changed === 0 && settled && !hurried) return true;
+      const landing = hurried && moved === 0;
+      if (landing) hurrying = false;
       // Only without a start over: with one the loops are small and a costing is as quick as the sweeps.
-      if (!canRestart && !opts.iterativeEval) for (let k = 0; k < SWEEPS_DOWN && !late(); k++) sweepDown(pol);
+      if (!canRestart && !opts.iterativeEval && !landing) for (let k = 0; k < SWEEPS_DOWN && !late(); k++) sweepDown(pol);
 
       // ── evaluate ─────────────────────────────────────────────────────────────
       // Closed form by default; the iterative path stays reachable so the two can be diffed. See
       // `evaluateClosedForm` for why iterating this particular chain is the whole cost of the solve.
       if (!opts.iterativeEval) {
-        settled = evaluateClosedForm(pol, evalCap);
+        const hurry: Hurry | undefined = hurrying ? { used: false } : undefined;
+        settled = evaluateClosedForm(pol, evalCap, hurry);
         if (!settled) return false;
-      emitSolve(Math.round(pLo + Math.min(0.98, (round + 1) / ROUNDS) * (pHi - pLo)));
+        hurried = hurry?.used === true;
+        emitSolve(Math.round(pLo + Math.min(0.98, (round + 1) / ROUNDS) * (pHi - pLo)));
         continue;
       }
       settled = false;

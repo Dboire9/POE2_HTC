@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A hard craft on an item you hold gets its answer sooner, and more often an exact one.** A player's Amulet got "at most 1,900,498 ex" at Standard after 33 seconds, with a first step that could take off a
+  modifier to keep. It now gets 510,565 ex, exactly, in 29 seconds, with a first step that cannot miss.
 - **Most crafts solve faster.** The app no longer works through a Forgemark or a Fracturing Orb that costs more than the whole craft. The answers are the same. Boots with Movement Speed, Life and any
   elemental resistance went from 11 seconds to 1.
 - **Big crafts on an item you hold solve faster.** Seven Rings with four to six modifiers wanted took 33 to 95 seconds, and now take 16 to 48. Two that only got "at most" now get an exact cost, and

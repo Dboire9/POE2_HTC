@@ -9,12 +9,12 @@ describe('RunePicker', () => {
     const user = userEvent.setup();
     render(<RunePicker category="Gloves" value={[]} onChange={vi.fn()} />);
     expect(screen.getByRole('checkbox', { name: /Astrid’s Creativity\s*— 2nd crafted modifier/ })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Serle’s Triumph\s*— 4th suffix/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Serle’s Triumph\s*— \+1 suffix/ })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Kolr’s Hunt\s*— can roll Marksman/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'What the runes allow' }));
     const note = screen.getByRole('note', { name: 'What the runes allow' });
     expect(note).toHaveTextContent('Astrid’s Creativity allows a second crafted modifier — Essence, Perfect Essence or Alloy.');
-    expect(note).toHaveTextContent('Serle’s Triumph allows a fourth suffix.');
+    expect(note).toHaveTextContent('Serle’s Triumph allows one more suffix.');
     expect(note).toHaveTextContent('Kolr’s Hunt allows Marksman modifiers to be rolled on it.');
   });
 

@@ -1158,7 +1158,7 @@ Most runes simply add a modifier and change nothing about how an item is crafted
 | Rune | What it allows |
 |---|---|
 | **Astrid's Creativity** | a **second crafted modifier** — a second Essence, Perfect Essence or Alloy |
-| **Serle's Triumph** | a **fourth suffix** |
+| **Serle's Triumph** | **one more suffix**: a fourth, on most bases |
 
 Tick the ones you have socketed in the **Runes** row, under Options. Every planner sees them, so a
 craft that is otherwise refused outright becomes plannable — an item wanting four rolled modifiers and

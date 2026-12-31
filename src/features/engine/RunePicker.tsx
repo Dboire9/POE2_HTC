@@ -20,13 +20,13 @@ import { InfoTip } from '../../components/ui/info-tip';
  */
 const EFFECT: Readonly<Record<string, string>> = {
   'astrids-creativity': 'a second crafted modifier — Essence, Perfect Essence or Alloy',
-  'serles-triumph': 'a fourth suffix',
+  'serles-triumph': 'one more suffix',
 };
 
 /** The same, in two or three words beside the box: the full sentence is in the ⓘ (2026-12-15). */
 const SHORT: Readonly<Record<string, string>> = {
   'astrids-creativity': '2nd crafted modifier',
-  'serles-triumph': '4th suffix',
+  'serles-triumph': '+1 suffix',
 };
 
 /** Title case for a pool's tag: `destruction` -> `Destruction`, as the rune's own text prints it. */

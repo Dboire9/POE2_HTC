@@ -1104,6 +1104,17 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   modifiers needs (a fourth suffix, a second crafted one). No real copied item with a pool rune's own line was at hand, so
   `namedRunes` matches the game data's wording; if the game prints it differently only that hint is lost.
 
+- **A paste in another language is put back into English first** (2026-12-31, TODO 57). `toEnglish` (`pasteLanguage.ts`) rebuilds the text the English client copies, then the parser, the resolver and the data
+  run unchanged. Each language is one file, `data/languages/<code>.json`, from `tools/refresh/paste_languages.mjs` (**run it after a data refresh**; `src/lib/pasteLanguage.test.ts` fails when a shipped line is in none).
+  Lines pair by modifier id in RePoE's per-language dumps; headings are Exiled Exchange 2's. What real items showed:
+  - `(rune)` and `(desecrated)` stay English everywhere; names can stay English beside translated modifiers; Chinese copies a Normal item as `稀有度: 中`.
+  - Numbers can change order, and lines can break elsewhere: which number is which comes from the tiers' ranges, and a modifier that breaks elsewhere is one entry.
+  - One foreign line can stand for two English ones (weapons "Leeches", gloves "Leech"): the item's base decides.
+  - Simplified Chinese has the same word for rarity as Traditional, so only the first heading names the language.
+- **A last word can be singular or plural** (2026-12-31): a mod keeps one tier's text, and the game prints `+1 Cooldown Use` but `+2 Cooldown Uses`. `resolveMods` takes both; a pasted Crossbow's +2 was read as the desecrated modifier.
+- **A Perfect Essence's modifier is read above the item's level** (2026-12-31): a player's level 71 Belt holds *28% of Fire Damage taken Recouped as Life*, which RePoE puts at 72. Only the reading changed;
+  the planners still hold a Perfect Essence to the item's level (TODO 71).
+
 - **What players reported as read wrong, 2026-12-30** (nine items through *Report this item*). A line "You cannot use this item. Its stats will be ignored" stands above the name, which then has a
   section of its own. A base the shipped patch dropped is still held: `data/former-base-names.json` maps each to its row, and `formerBaseNames.test.ts` fails when a new patch drops more. Three were in
   another language: the text is in the game's own, and every modifier here is matched on its English words. Two came from a website's tooltip, with no `Rarity:` line, and are still refused: which

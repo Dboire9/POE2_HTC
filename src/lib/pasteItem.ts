@@ -4,6 +4,8 @@
 // walks the graph so the next one fails in the suite instead.)
 import type { PatchData } from '../../packages/engine/src/types.ts';
 import { TABLET_CATEGORY } from '../../packages/engine/src/types.ts';
+import { lineKey, pasteLanguageOf, toEnglish } from '../../packages/engine/src/pasteLanguage.ts';
+import type { LanguageFile, PasteLanguage } from '../../packages/engine/src/pasteLanguage.ts';
 import { parseItemText } from '../../packages/engine/src/parseItem.ts';
 import type { ModKind, ParsedMod } from '../../packages/engine/src/parseItem.ts';
 import { resolveMods } from '../../packages/engine/src/resolveMods.ts';
@@ -112,10 +114,26 @@ const LOCKED: readonly (readonly [flag: string, why: string])[] = [
 /** The item classes with modifiers of their own that the app has no base for, as the game prints them. */
 const NOT_HERE = new Set(['Jewels', 'Charms', 'Life Flasks', 'Mana Flasks']);
 
-/**
- * An item copied from a game in another language: the same blocks, under a heading that is not `Item Class:`. The app's modifiers
- * are the English texts, so nothing on it can be read.
- */
+/** One file per language, fetched when an item in that language is pasted. */
+const LANGUAGE_FILES = import.meta.glob<LanguageFile>('../../data/languages/*.json', { import: 'default' });
+
+export const languageFile = (language: PasteLanguage): Promise<LanguageFile> =>
+  LANGUAGE_FILES[`../../data/languages/${language.code}.json`]!();
+
+/** A paste in one of the languages the app has a file for, as the English client would have copied it. */
+export function translatePaste(data: PatchData, text: string, language: PasteLanguage, file: LanguageFile): string {
+  return toEnglish(text, language, file, (name) => {
+    const { id } = findBaseInName(baseNameIndex(data, former.names), name);
+    const pools = id === undefined ? undefined : data.bases.get(id)?.pools;
+    const printed = pools === undefined ? []
+      : [pools.normal, pools.desecrated, pools.essence, ...Object.values(pools.rune ?? {})].flatMap((p) => [...p.prefixes, ...p.suffixes]);
+    return new Set(printed.flatMap((mod) => (resolveMod(data, mod).text ?? '').split('\n').map((l) => lineKey(l.replace(/#/g, '1')).key)));
+  });
+}
+
+export { pasteLanguageOf };
+
+/** An item copied in a language the app has no file for: the same blocks, under a heading that is not `Item Class:`. */
 export const isOtherLanguage = (text: string): boolean => {
   const lines = text.split('\n').map((l) => l.trim()).filter((l) => l !== '');
   return lines.includes('--------') && /^[^:：]+[:：]/.test(lines[0]!) && !/^(Item Class|Rarity):/.test(lines[0]!);

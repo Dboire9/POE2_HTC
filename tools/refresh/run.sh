@@ -18,6 +18,8 @@
 #                          rolling data (data/tablets/morce-faster.json; trade-counts.json for the rest) — refresh.mjs rebuilds both files
 #                          from the gear roster, so without this step a refresh would drop every tablet
 #   6b. apply_runes.mjs -> the six rune pools (via tsx: the rune table lives in packages/engine/src/runes.ts)
+#   6c. paste_languages.mjs -> data/languages/, the same modifiers and bases in the game's nine other languages (its own
+#                          downloads, under cache/languages/)
 #   7. diff.mjs         -> docs/refresh-<patch>-diff.md (vs the previous patch when there is one, else vs
 #                          the 0.5 Java baseline)
 #
@@ -50,5 +52,6 @@ POE_UNMATCHED="${POE_UNMATCHED:-keep}" POE_BRIDGE_SIDE="${POE_BRIDGE_SIDE:-1}" P
 node "$ROOT/tools/refresh/apply_codes.mjs"
 node "$ROOT/tools/refresh/apply_tablets.mjs" "$CACHE"
 npx tsx "$ROOT/tools/refresh/apply_runes.mjs"
+npx tsx "$ROOT/tools/refresh/paste_languages.mjs"
 node "$ROOT/tools/refresh/diff.mjs" > "$ROOT/docs/refresh-$PATCH-diff.md"
 echo "wrote docs/refresh-$PATCH-diff.md"

@@ -37,6 +37,7 @@ code is two functions: `api/feedback.ts`, and `api/craft.ts` (counts which craft
   is the shipped data read it through `SHIPPED_PATCH_DIR` (`loadPatch.ts`). `data/patches/0.5.0/` is the frozen
   anchor for exact-value and golden tests (cross-checked exact against Craft of Exile; its prices are no longer
   refreshed). `data/patches/0.5/` is the frozen Java-era anchor for the differential tests and nothing else.
+  `data/languages/` — other languages' item text, for pastes; rerun `tools/refresh/paste_languages.mjs` after a refresh.
   `data/tablets/` — tablet weights, the curated watch list, tablet trade ids. `data/trade/` — gear trade ids.
 - `tools/refresh/` — the data pipeline (`run.sh` → `refresh.mjs` → `apply_*.mjs`; `prices.mjs`).
   `scripts/` — measurement harnesses (`coe-*`, `policy-vs-mc`); `scripts/fixtures/` holds the anonymised real

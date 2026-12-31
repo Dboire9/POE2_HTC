@@ -1724,19 +1724,11 @@ exactly (970,749 ex, 32.9 s): 23.53x. The other 26 settle exactly at Standard an
 last digit; none was left without a number. The ceiling was rare in this set, but the one case was
 large. `scripts/standard-ceiling.mts` reruns it.
 
-## 35. On the 2026-12-07 sheet the five-T1 Wand gets no number at Standard — OPEN, found 2026-12-10
+## 35. ~~On the 2026-12-07 sheet the five-T1 Wand gets no number at Standard~~ — DONE, measured 2026-12-31
 
-Found while checking TODO 34's fix. The same Wand (item level 82; Chaos Damage, Spell Damage + Mana, Spell
-Damage; Cast Speed, Spell Critical Hit Chance, all T1) on the sheet of 2026-12-07: at **Standard** the plan
-without Desecration runs out of its own 15 s (1.4 s → 16.5 s), so there is no ceiling to fall back on and
-no seed; the solve with Desecration then runs out too, and the panel says "raise Search effort" after 32 s.
-TODO 34's longer clock does not apply (it needs the plan without Desecration settled). At **Exhaustive**
-the plan without Desecration alone ran out of its whole 15-minute clock (1.4 s → 901.5 s). On the 2026-11-26 sheet the same
-phase settled in seconds, so a price move made the craft without Desecration much harder to solve.
-
-First step: find which prices moved between the two sheets and why they slow the plan without
-Desecration (a currency now cheap enough to be worth a long loop?). Then decide whether the plan without
-Desecration needs its own longer clock, or the solve a better seed.
+The plan without Desecration ran out of 15 minutes on that sheet: a loop hardly ever left, swept until it stopped moving. Cured 2026-12-25 by solving loops outright (`markovChain.ts`).
+Today's code on that sheet: exact at 1,136,737 ex in 13 s at Standard and 4 s at Quick; without Desecration 3,639,699 ex in 3 s. Six other 0.5.0 sheets (2026-11-20 to 12-06) and, on the
+1.0.0 data with its own chaos and spell damage modifiers, five sheets since (2026-12-14 to 12-31): all exact at Standard, in 3 to 31 s.
 
 ## 36. Replace the inferred 1.0.0 weights when poe2db publishes the real ones — OPEN, 2026-12-13
 
@@ -2083,9 +2075,12 @@ that has one reads as not recognised. The same rings can go to 40% quality, whic
 
 One row, `Talismans`, for all 31 bases. Numbers: docs/validation.md, "Talismans". Left: no starter recipe, for the reason Swords have none.
 
-## 57. Pastes in other languages — OPEN, 2026-12-30
+## 57. ~~Pastes in other languages~~ — DONE 2026-12-31
 
-Three of nine reported items were in Portuguese, Russian and Japanese. The page asks for English. Reading them needs every modifier's text in that language.
+Three of nine reported items were in Portuguese, Russian and Japanese. The page reads all nine languages the game has beside English and Simplified Chinese: `pasteLanguage.ts`, one file per language in
+`data/languages/`, loaded when an item in it is pasted (engineering-notes, "Reading real items"; validation.md, "Pastes in nine other languages").
+
+Left: the rows show the English lines, and no real item was at hand in German, Portuguese or Thai. A rune's own line (`(rune)`) stays untranslated, so a rune is known by the modifiers the item holds, not by its line.
 
 ## 58. ~~A Perfect Essence in place of a rolled modifier~~ — DONE 2026-12-31
 
@@ -2175,3 +2170,8 @@ was wrong. Now none, over 9,432 situations of two seeds; `ownJunk.test.ts` walks
 `markovBuildUp.ts` solved a craft of four or more modifiers from its smaller ones first, and a held item that can be bought again from two. Since a plan is costed in milliseconds
 (2026-12-25) the guessed start is as good: the same cost in the same time on nearly every craft measured, and the build-up had lost one its answer (validation.md, "Built up against guessed").
 Taken out, with its part of the progress bar, the Tablets tab's `smallLattice` and `scripts/build-up.mts`.
+
+## 71. Does a Perfect Essence need the item's level? — OPEN, 2026-12-31
+
+The planners never offer one below its modifier's level (72 for most). A real level 71 Belt holds a level 72 one (Sidekick #1167, `pasteLanguage.fixtures.ts`). One item, perhaps of an older patch: try one in game on an item
+under 72. If it works, drop the gate in `plan.ts`, `essenceForcedProbability`, `markovProblem.ts`, `essenceTwins.ts` and `removerPick.ts`.

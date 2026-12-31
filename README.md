@@ -332,7 +332,7 @@ This project is licensed under the GNU Affero General Public License v3.0 (AGPL-
 - **Krakenbul**, of the Prohibited Library Discord, for using 200 bones to count what a Desecration offers. The Desecration
   odds in the app follow that count.
 - [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (MIT) for the trade-site stat ids the
-  tablet and gear searches are built from, and the trade site's item categories.
+  tablet and gear searches are built from, the trade site's item categories, and the headings of items copied in other languages.
 
 ## 📞 Contact
 

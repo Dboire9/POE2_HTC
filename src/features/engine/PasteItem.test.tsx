@@ -219,9 +219,13 @@ describe('an item the app read wrong', () => {
     return f;
   };
 
-  it('asks for English, and for no report, where the item is in another language', async () => {
-    await paste('Classe do Item: Varinhas\nRaridade: Raro\nVarinha Galvânica\n--------\nNível do Item: 80');
-    expect(shown(/items in English only\. Set the game’s language to English/)).toBeInTheDocument();
+  it('reads an item in another language, and asks for English where it has no file for it', async () => {
+    const { user, onApply } = await paste('Classe do Item: Varinhas\nRaridade: Raro\nX\nVarinha Galvânica\n--------\nNível do Item: 80\n--------\n+27 à Inteligência');
+    await user.click(await screen.findByRole('button', { name: 'Use this item' }));
+    expect(onApply.mock.calls[0]![0]).toMatchObject({ level: 80, rarity: 'rare', suffixes: [{ modId: expect.stringMatching(/^Wands.*\/Intelligence$/) as string }] });
+    cleanup();
+    await paste('物品类别: 弓\n稀有度类: 稀有\nX\n--------\n物品等级: 80');
+    expect(shown(/can’t read items in this language\. Set the game’s language to English/)).toBeInTheDocument();
     expect(report()).toBeNull();
   });
 
@@ -233,7 +237,7 @@ describe('an item the app read wrong', () => {
     expect(report()).toBeInTheDocument();
     cleanup();
     await paste('Gegenstandsklasse: Ringe');
-    expect(report()).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Report this item' })).toBeInTheDocument();
   });
 
   it('shows the text first, and sends it only on Send', async () => {

@@ -19,6 +19,7 @@ The short list. The [changelog](CHANGELOG.md) has every change; the rest of this
 
 - **Wanted items:** save the items you would like to own, paste your drops, and see which are close. One press plans it. See
   [the guide](USER_GUIDE.md#wanted-items).
+- **Paste items from the game in nine more languages,** French, German, Russian and Japanese among them.
 - **Plans can use a Fracturing Orb on a Forgemarked item,** then reveal the marks. On expensive crafts it can save a quarter of the cost. See
   [the Fracturing Orb](USER_GUIDE.md#fracturing-orb).
 - **Plans can use the Mark of the Abyssal Lord:** an Essence of the Abyss, then a bone that offers higher modifiers. See

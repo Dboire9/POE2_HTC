@@ -166,6 +166,9 @@ const escapeRe = (s: string): string => s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
  * than 6m`) are unharmed: the line prints the same number back.
  *
  * Whitespace is matched as a run, so a two-line template matches lines joined by anything.
+ *
+ * A last word may end in an "s" or not: a mod keeps one tier's text, and the game prints `+1 Cooldown Use` at one tier and
+ * `+2 Cooldown Uses` at the next.
  */
 function compile(text: string): RegExp {
   let out = '';
@@ -176,7 +179,7 @@ function compile(text: string): RegExp {
     out += /\s/.test(m[0]) ? String.raw`\s+` : NUM;
     last = m.index + m[0].length;
   }
-  out += escapeRe(text.slice(last));
+  out += escapeRe(text.slice(last)).replace(/([a-z]{2})s?$/i, '$1s?');
   return new RegExp(`^${out}$`, 'i');
 }
 
@@ -245,8 +248,12 @@ function one(
   cands: readonly Candidate[], window: readonly string[], level: number | undefined,
   byId: (id: string) => Mod,
 ): ResolvedLine | undefined {
-  const a = attempt(cands.filter((c) => c.lines === window.length), window.join('\n'), level);
-  if (!a) return undefined;
+  const fitting = cands.filter((c) => c.lines === window.length);
+  const atLevel = attempt(fitting, window.join('\n'), level);
+  if (!atLevel) return undefined;
+  // A Perfect Essence's modifier above the item's level is still on the item: a real level 71 Belt holds a level 72 one.
+  const a = atLevel.fits.some((f) => f.names.length > 0) ? atLevel
+    : attempt(fitting.filter((c) => c.mod.source === 'perfect_essence'), window.join('\n'), undefined) ?? atLevel;
   // The roll is EVIDENCE, not a preference: a candidate whose ranges cannot produce these values did
   // not produce them. Only drop them when something is left, so an off-range roll still resolves
   // rather than vanishing — a Sanctified mod is above every range by design and must not disappear

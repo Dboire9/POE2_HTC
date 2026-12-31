@@ -7178,3 +7178,18 @@ The build-up set is the first prefixes and suffixes of Wands, Rings, Amulets and
 
 **The four that differ.** One held Helmet (random craft 48 of seed 7070, four modifiers) had no number built up at either effort and is exact at 8,424.66 guessed. At Quick, two ceilings of
 Wands ×6 T2: 51,785 → 38,575 from white, and 110,500 → 113,950 with one fractured (exact at Standard, 110,337).
+
+## Pastes in nine other languages (2026-12-31)
+
+TODO 57. Every modifier text RePoE has for a line the site knows, on one base of each class that prints it, each range at its top roll: 18,438 cases a language (3,450 texts). The item is written in
+the language, turned back into English and read; the reading (modifier, candidates, tiers, what is not understood) must be the English item's.
+
+| Language | Cases | Differ | Lines of the site with no text |
+|---|---|---|---|
+| French, German, Spanish | 18,438 each | 0 | 2 |
+| Russian, Japanese, Korean, Traditional Chinese, Thai | 18,438 each | 0 | 2 |
+| Portuguese | 18,354 | 0 | 3 (84 cases have an empty line in the dump) |
+
+Without a text in any language: "Mark of the Abyssal Lord" and "Allocates a random Notable Passive Skill". With the numbers swapped on purpose, 289 of 308 Korean cases differ.
+
+**Real items** (public bug reports of other tools, kept in `pasteLanguage.fixtures.ts`): eight, in Japanese, Korean, Traditional Chinese, Russian and French, all read whole. None was at hand in German, Portuguese or Thai, and the Spanish one found was cut short.

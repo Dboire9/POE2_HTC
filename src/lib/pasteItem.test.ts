@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { loadPatch } from '../../packages/engine/src/index.ts';
-import { isOtherLanguage, readPastedItem, itemModsFrom, isSettled, NO_CHOICES, type PasteChoices } from './pasteItem';
+import { readPastedItem, itemModsFrom, isSettled, NO_CHOICES, type PasteChoices } from './pasteItem';
 import { SHIPPED_PATCH_DIR } from '../../packages/engine/src/loadPatch.ts';
 
 const data = loadPatch(SHIPPED_PATCH_DIR);
@@ -150,14 +150,6 @@ describe('what players reported', () => {
     expect(jewel.problems).toEqual(['Jewels can’t be planned here yet.']);
     expect(jewel.unknownBase).toBe(false);
     expect(read(item('+219 to Armour', 'Item Class: Bows\nRarity: Rare\nX\nNot A Real Bow'))!.unknownBase).toBe(true);
-  });
-
-  it('knows an item in another language from text that is no item', () => {
-    for (const head of ['Classe do Item: Varinhas\nRaridade: Raro', 'Класс предмета: Сапоги\nРедкость: Волшебный', 'アイテムクラス: 両手剣\nレアリティ: レア']) {
-      expect(isOtherLanguage(`${head}\nX\n--------\n80`)).toBe(true);
-    }
-    expect(isOtherLanguage('Item Class: Bows\nRarity: Rare\nX\n--------\nItem Level: 80')).toBe(false);
-    expect(isOtherLanguage('some notes: on two lines\nand more')).toBe(false);
   });
 });
 

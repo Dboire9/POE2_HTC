@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   average cost plays it where it is cheaper, on expensive crafts only. Of 27 we tried, 10 got 7 to 26% cheaper, and none got dearer. Two players' videos showed us the trick.
 - **The planner uses a Perfect Essence in place of a hard roll.** The Essence of Hysteria gives *increased Damage with Bow Skills* on a Quiver, and one modifier each on Amulets, Belts, Body Armours, shields
   and Rings. You no longer have to pick the Essence's own row. A Quiver with two good suffixes gets its Bow Damage for 315 ex on average, where the plan used to cost 9,331. A player asked for it.
+- **Paste an item from the game in your language:** French, German, Spanish, Portuguese, Russian, Japanese, Korean, Traditional Chinese or Thai. The app used to read English only. The modifiers show in English.
+  Players reported items the app could not read.
 
 ### Changed
 
@@ -38,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A pasted item under level 72 keeps its Perfect Essence modifier.** The app read the line, then left it off for want of a tier.
+- **A pasted Crossbow with *+2 Cooldown Uses* for Grenade Skills** was read as the desecrated modifier. It is the best tier of the ordinary one.
 - **A modifier you ruled out the only currency for is named.** With Greater Essences marked as one you don't have, a craft that needs one said only "no route reaches this target". It now says which
   modifier it is and which currency gives it, at once. The same for Perfect Essences, Alloys and Desecration.
 - **The page no longer freezes when a big craft's answer arrives.** Working out the route to show took up to 50 seconds on some, with every button dead. It is now worked out at once.

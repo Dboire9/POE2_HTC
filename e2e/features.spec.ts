@@ -422,3 +422,13 @@ for (const [width, height] of [[1280, 720], [844, 390]] as const) {
     }
   });
 }
+
+test('an item copied in Japanese is read, and planned from', async ({ page }) => {
+  await pasteRing(page, [
+    'アイテムクラス: 指輪', 'レアリティ: レア', '決戦の鞭', 'Ruby Ring', '--------', '装備条件：レベル 57', '--------', 'アイテムレベル: 81', '--------',
+    '{ プレフィックスモッド「豊かな」 (ティア: 1) — ライフ }', '最大ライフ +110(100-119)',
+    '{ サフィックスモッド 「追放の」 (ティア: 2) — 混沌, 耐性 }', '混沌耐性 +20(20-23)%',
+  ].join('\n'));
+  await expect(page.getByText(/maximum Life/).first()).toBeVisible();
+  await expect(page.getByText(/to Chaos Resistance/).first()).toBeVisible();
+});

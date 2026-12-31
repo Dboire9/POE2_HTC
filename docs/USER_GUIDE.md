@@ -505,6 +505,7 @@ For an item you already hold. Paste it, or **build it by hand** just below: both
 open on the page.
 
 1. **Your item.** In game, hover the item and press **Ctrl+Alt+C** (it includes tiers), then paste it.
+   The game can be in any language but Simplified Chinese; the modifiers show in English.
    Or set its base, item level and rarity under **Or build it by hand**, and add its modifiers with **+ Prefix**
    and **+ Suffix**. Its modifiers show as rows, each with an **✕**. Pasting again swaps the item.
    A modifier from a rune's pool is marked **from** that rune, and the rune is ticked for you.

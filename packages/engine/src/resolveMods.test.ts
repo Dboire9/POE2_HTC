@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadPatch } from './loadPatch.ts';
+import { loadPatch, SHIPPED_PATCH_DIR } from './loadPatch.ts';
 import { resolveMods, linesOf } from './resolveMods.ts';
 import type { ItemBase, Tier } from './types.ts';
 
@@ -275,6 +275,16 @@ describe('a template with a roll baked in as a literal', () => {
     expect(r.unresolved).toEqual([]);
     expect(r.resolved[0]!.modId).toBe('Bows/Desecrated_CriticalStrikeChanceIncrease');
     expect(r.resolved[0]!.values).toEqual([30, 6]);
+  });
+});
+
+describe('a last word the game counts', () => {
+  it('reads both forms as the one modifier, at the tier the number says', () => {
+    const shipped = loadPatch(SHIPPED_PATCH_DIR);
+    const crossbow = shipped.bases.get('Crossbows')!;
+    const tier = (line: string) => { const r = resolveMods(shipped, crossbow, [line]).resolved[0]!; return [r.modId, r.tierName]; };
+    expect(tier('Grenade Skills have +1 Cooldown Use')).toEqual(['Crossbows/GrenadeCooldownUse', 'of Stockpiling']);
+    expect(tier('Grenade Skills have +2 Cooldown Uses')).toEqual(['Crossbows/GrenadeCooldownUse', 'of Ordnance']);
   });
 });
 

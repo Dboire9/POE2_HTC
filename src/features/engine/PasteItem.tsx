@@ -1,5 +1,5 @@
 import { gameTierName } from '../../../packages/engine/src/tierFit.ts';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { PatchData } from '../../../packages/engine/src/types.ts';
 import { Button } from '../../components/ui/button';
 import { Chip } from '../../components/ui/chip';
@@ -7,9 +7,10 @@ import { InfoTip } from '../../components/ui/info-tip';
 import { RUNE_BY_ID } from '../../../packages/engine/src/runes.ts';
 import { modSourceLabel } from '../../lib/engineMap';
 import {
-  readPastedItem, itemModsFrom, isOtherLanguage, isSettled, NO_CHOICES,
+  readPastedItem, itemModsFrom, isOtherLanguage, isSettled, languageFile, NO_CHOICES, pasteLanguageOf, translatePaste,
   type PasteChoices, type PasteReading, type PasteRow,
 } from '../../lib/pasteItem';
+import type { LanguageFile } from '../../../packages/engine/src/pasteLanguage.ts';
 import type { ImportedItem } from '../../lib/engineTypes';
 import type { WantedItem } from '../../lib/wantedItems';
 import { ReportItem } from './ReportItem';
@@ -143,6 +144,25 @@ const Row: React.FC<{
   );
 };
 
+/** The text in English, once the file of the language it is in has loaded. */
+function usePasteInEnglish(data: PatchData, text: string) {
+  const language = useMemo(() => pasteLanguageOf(text), [text]);
+  const [files, setFiles] = useState<ReadonlyMap<string, LanguageFile | 'failed'>>(new Map());
+  const file = language && files.get(language.code);
+  useEffect(() => {
+    if (!language) return undefined;
+    let current = true;
+    const put = (f: LanguageFile | 'failed') => { if (current) setFiles((m) => new Map(m).set(language.code, f)); };
+    languageFile(language).then(put, () => put('failed'));
+    return () => { current = false; };
+  }, [language]);
+  const english = useMemo(
+    () => (!language ? text : file === undefined || file === 'failed' ? undefined : translatePaste(data, text, language, file)),
+    [data, text, language, file],
+  );
+  return { english, language: language?.name, waiting: language !== undefined && file === undefined, failed: file === 'failed' };
+}
+
 const PasteItem: React.FC<{
   data: PatchData;
   onApply: (item: ImportedItem) => void;
@@ -173,9 +193,10 @@ const PasteItem: React.FC<{
 
   // Re-read on every keystroke and every answer. It is a few hundred regex matches over one base's
   // pools, and holding a stale reading beside a changed answer is the bug that would cost more.
+  const { english, language, waiting, failed } = usePasteInEnglish(data, text);
   const reading: PasteReading | null = useMemo(
-    () => (text.trim() === '' ? null : readPastedItem(data, text, choices)),
-    [data, text, choices],
+    () => (english === undefined || english.trim() === '' ? null : readPastedItem(data, english, choices)),
+    [data, english, choices],
   );
 
   const mods = reading && itemModsFrom(reading);
@@ -187,8 +208,8 @@ const PasteItem: React.FC<{
     && (!requireSettled || (unsettled === 0 && (mods?.dropped ?? 0) === 0));
 
   // Something of it the app could not make sense of. A line with a question left on it is not that: the player answers it.
-  const otherLanguage = reading === null && isOtherLanguage(text);
-  const misread = text.trim() !== '' && !otherLanguage && (reading === null || reading.unknownBase || reading.unresolved.length > 0
+  const otherLanguage = reading === null && language === undefined && isOtherLanguage(text);
+  const misread = text.trim() !== '' && !otherLanguage && !waiting && !failed && (reading === null || reading.unknownBase || reading.unresolved.length > 0
     || (mods?.dropped ?? 0) > 0);
 
   const ready: ImportedItem | null = !reading || !mods || !canApply ? null : {
@@ -244,8 +265,9 @@ const PasteItem: React.FC<{
 
           {text.trim() !== '' && reading === null && (
             <p className="text-xs text-info">
-              {otherLanguage
-                ? 'The app reads items in English only. Set the game’s language to English, then copy it again.'
+              {waiting ? `Loading ${language}…`
+                : failed ? `Couldn’t load ${language}. Check your connection, then paste it again.`
+                : otherLanguage ? 'The app can’t read items in this language. Set the game’s language to English, then copy it again.'
                 : 'That doesn’t look like an item: copied from the game, it starts with “Item Class:”.'}
             </p>
           )}

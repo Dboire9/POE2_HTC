@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The trade search, saved wanted items and Check my method read it the same way.
 - **Plans can use a Fracturing Orb on a Forgemarked item.** Mark one or two unwanted modifiers, use the orb, then reveal: the modifier you want can end up locked, and so do the revealed ones. The
   average cost plays it where it is cheaper, on expensive crafts only. Of 27 we tried, 10 got 7 to 26% cheaper, and none got dearer. Two players' videos showed us the trick.
+- **The planner uses a Perfect Essence in place of a hard roll.** The Essence of Hysteria gives *increased Damage with Bow Skills* on a Quiver, and one modifier each on Amulets, Belts, Body Armours, shields
+  and Rings. You no longer have to pick the Essence's own row. A Quiver with two good suffixes gets its Bow Damage for 315 ex on average, where the plan used to cost 9,331. A player asked for it.
 
 ### Changed
 

@@ -14,13 +14,15 @@
 //   - A twin is a CRAFTED modifier: it spends the item's one, and an Essence puts it there, not a roll. So it
 //     is a separate position, never merged with the rolled mod, though the two share a family and an item
 //     holds one or the other.
+//   - A PERFECT Essence can be a twin too (`perfectTwinOf`, 2026-12-31): six modifiers, all from one Essence, and Exposure
+//     Effect. It goes on a Rare, so a held one can use it as well.
 //   - Nobody asked for it. A twin that does not fit the model is dropped (`fitTwins`), never a reason to
 //     refuse the craft — and at most one ever lands, since a regular Essence needs a Magic item and
 //     leaves it Rare.
 
 import type { ItemBase, Mod, PatchData } from '../../engine/src/types.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
-import { isEssenceMod } from '../../engine/src/probability.ts';
+import { essenceRivals, isEssenceMod } from '../../engine/src/probability.ts';
 import type { TierTarget } from './optimize.ts';
 import { MAX_POSITIONS, resolveSiblings } from './markovSiblings.ts';
 import type { ResolvedCandidate } from './markovSymmetry.ts';
@@ -67,6 +69,36 @@ export function essenceTwinOf(
 }
 
 /**
+ * The rolled tier a Perfect Essence's modifier is worth, as an index into `rolled`: the one with its very ranges, else the best
+ * whose lowest rolls it always reaches (Exposure Effect, 40-50 against a T2 of 25-40 and a T1 of 41-55, is a T2 "or better").
+ * -1 where it is under them all.
+ */
+export function rolledTierOf(rolled: Mod, forced: Mod): number {
+  const own = forced.tiers[0];
+  if (!own) return -1;
+  const same = rolled.tiers.findIndex((r) => sameRanges(r, own));
+  if (same >= 0) return same;
+  const reaches = (r: Mod['tiers'][number]): boolean => r.ranges.length > 0 && r.ranges.length === own.ranges.length
+    && r.ranges.every(([least], k) => least !== undefined && (own.ranges[k]![0] ?? -Infinity) >= least);
+  return rolled.tiers.reduce((best, r, k) => (reaches(r) ? k : best), -1);
+}
+
+/** The Perfect Essence's modifier that gives `mod` at tier `minIndex` or better, on an item of this level. Same words, same side. */
+export function perfectTwinOf(
+  data: PatchData, base: ItemBase, mod: Mod, minIndex: number, itemLevel: number, available: (modId: string) => boolean = () => true,
+): { modId: string; minTierIndex: number } | undefined {
+  if (mod.source !== 'normal') return undefined;
+  const id = (mod.type === 'prefix' ? base.pools.essence.prefixes : base.pools.essence.suffixes).find((x) => {
+    const e = resolveMod(data, x);
+    return e.source === 'perfect_essence' && e.type === mod.type && e.family === mod.family && e.text === mod.text
+      && rolledTierOf(mod, e) >= minIndex && (e.tiers[0]?.ilvl ?? Infinity) <= itemLevel
+      // One that picks its modifier at random, or leaves it fractured, does not stand for a roll.
+      && e.fractures !== true && essenceRivals(data, base.pools.essence, e).length === 0 && available(x);
+  });
+  return id === undefined ? undefined : { modId: id, minTierIndex: 0 };
+}
+
+/**
  * `targets` with each rolled target's essence twin added to its slot.
  *
  * Nothing is added to a craft that can spend no crafted modifier on a twin: one whose slots already
@@ -80,6 +112,20 @@ export function withEssenceTwins(
   data: PatchData, base: ItemBase, targets: readonly TierTarget[], itemLevel: number, craftedCap: number,
   available?: (modId: string, tierName: string) => boolean,
 ): TierTarget[] {
+  return withTwins(data, targets, craftedCap, (mod, minIndex) => essenceTwinOf(data, base, mod, minIndex, itemLevel, available));
+}
+
+/** …and with each one's Perfect Essence twin: the same offer, on an item that can be Rare already. */
+export function withPerfectTwins(
+  data: PatchData, base: ItemBase, targets: readonly TierTarget[], itemLevel: number, craftedCap: number, available?: (modId: string) => boolean,
+): TierTarget[] {
+  return withTwins(data, targets, craftedCap, (mod, minIndex) => perfectTwinOf(data, base, mod, minIndex, itemLevel, available));
+}
+
+function withTwins(
+  data: PatchData, targets: readonly TierTarget[], craftedCap: number,
+  twinOf: (mod: Mod, minIndex: number) => { modId: string; minTierIndex: number } | undefined,
+): TierTarget[] {
   const groups = slotIndexGroups(targets);
   const crafted = (i: number): boolean => isEssenceMod(resolveMod(data, targets[i]!.modId));
   const craftedOnly = groups.filter((g) => g.every(crafted)).length;
@@ -92,7 +138,7 @@ export function withEssenceTwins(
     const seen = new Set(g.map((i) => targets[i]!.modId));
     for (const i of g) {
       const t = targets[i]!;
-      const twin = essenceTwinOf(data, base, resolveMod(data, t.modId), t.minTierIndex ?? 0, itemLevel, available);
+      const twin = twinOf(resolveMod(data, t.modId), t.minTierIndex ?? 0);
       if (!twin || seen.has(twin.modId)) continue;
       seen.add(twin.modId);
       twins.push({ ...twin, slot, essenceTwin: true });

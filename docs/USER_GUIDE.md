@@ -622,7 +622,10 @@ is certain on a pure base, one in two on a two-attribute armour and one in three
 tier — a Greater Essence of Insulation gives exactly the 31–35% Fire Resistance a T3 roll does. So when
 you ask for a modifier at a tier an Essence reaches, the planner may force it with that Essence instead
 of rolling for it, and it does whenever that is cheaper: on nine of the fifteen build-type ready crafts it
-costs 5–96% less. You don't need to add the Essence yourself. It works from a white base or a Magic item (a Rare
+costs 5–96% less. You don't need to add the Essence yourself. A **Perfect Essence** can stand in the same way, on a Rare
+you hold too: the Essence of Hysteria gives a T2 *increased Damage with Bow Skills* on a Quiver, and one modifier on Amulets,
+Belts, Body Armours, shields and Rings. The planner tries it where the craft costs at least twice the Essence.
+A regular Essence works from a white base or a Magic item (a Rare
 can't take a regular Essence), and it uses the item's one crafted modifier. On most modifiers the
 Greater Essence is a T3, so a T1 or T2 ask is usually still rolled — but where an Essence does reach
 higher (the Greater Essence of Opulence is the T1 Item Rarity), it is offered there too. Tick the Essence

@@ -470,11 +470,13 @@ export function resolveProblem(
   /*
    * …and an essence twin's position is never blocked (what takes its family is written on the rolled mod it
    * stands for: markovSiblings.ts) and at most one is ever present, on a Rare (an Essence needs a Magic item,
-   * and leaves it Rare). The
+   * and leaves it Rare). A Perfect Essence's twin can join a regular one's where the item holds two crafted modifiers. The
    * states that break those rules are unreachable, and `actionsOf` is the cost of every state built. Only
    * twins are pruned, so a craft without them keeps its lattice exactly.
    */
   const twinMask = list.reduce((m, t, i) => (t.twin ? m | bit(i) : m), 0);
+  const magicMask = list.reduce((m, t, i) => (t.twin && representative(t).source === 'essence' ? m | bit(i) : m), 0);
+  const twinCap = twinMask === magicMask ? 1 : limits.crafted;
   const canonical = canonicalFilterFor(classes);
   // The other attributes of a wanted Essence (`rivals`) are crafted too: never past the cap.
   const isRival = (t: McTarget): boolean => t.obstacle === true && isEssenceMod(representative(t));
@@ -482,7 +484,7 @@ export function resolveProblem(
   const craftedMask = rivalMask === 0 ? 0 : list.reduce((m, t, i) => (isEssenceMod(representative(t)) ? m | bit(i) : m), 0);
   const onlyCanonical = twinMask === 0 && rivalMask === 0 ? canonical
     : (present: number, blocked: number, rarity: McRarity): boolean =>
-      (blocked & twinMask) === 0 && popcount(present & twinMask) <= (rarity === 'rare' ? 1 : 0)
+      (blocked & twinMask) === 0 && popcount(present & twinMask) <= (rarity === 'rare' ? twinCap : 0) && popcount(present & magicMask) <= 1
       && popcount(present & craftedMask) <= limits.crafted
       && (canonical ? canonical(present, blocked) : true);
 

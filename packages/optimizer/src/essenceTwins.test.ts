@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { loadShippedPatch } from '../../engine/src/loadPatch.ts';
+import { loadShippedPatch, SHIPPED_PATCH_DIR } from '../../engine/src/loadPatch.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
 import { whiteItem } from '../../engine/src/item.ts';
 import type { ItemState } from '../../engine/src/types.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 import { allowsStep } from './cost.ts';
-import { essenceTwinOf, fitTwins, withEssenceTwins } from './essenceTwins.ts';
+import { essenceTwinOf, fitTwins, perfectTwinOf, rolledTierOf, withEssenceTwins, withPerfectTwins } from './essenceTwins.ts';
 import { markovFromItem } from './markovFromItem.ts';
 import { markovBoneFreeFirst } from './markovBoneFree.ts';
 import type { ResolvedCandidate } from './markovSymmetry.ts';
@@ -238,5 +238,60 @@ describe('excluding an essence LEVEL excludes the essence', () => {
     expect(allowsStep({ excluded: new Set(['essence_greater']) }, step)).toBe(false);
     expect(allowsStep({ excluded: new Set(['essence:greater:Rings/Essence_FireResistance']) }, step)).toBe(false);
     expect(allowsStep({ excluded: new Set(['essence_lesser']) }, step)).toBe(true);
+  });
+});
+
+/** Essence of Hysteria gives a modifier that also rolls, at the ranges of its T2 (a Belt's T1). Asked for by a player (TODO 58). */
+describe('a Perfect Essence as a twin', () => {
+  const now = loadShippedPatch(SHIPPED_PATCH_DIR);
+  const quiver = now.bases.get('Quivers')!;
+  const BOW = 'Quivers/DamageWithBowSkills';
+  const HYSTERIA = 'Quivers/PerfectEssence_DamageWithWeaponTypeSkill';
+  const bow = now.mods.get(BOW)!;
+  const at = (display: number): number => bow.tiers.length - display;
+
+  it('is the one with the same words, at the tier it gives or a lower one asked', () => {
+    expect(perfectTwinOf(now, quiver, bow, at(2), 82)).toEqual({ modId: HYSTERIA, minTierIndex: 0 });
+    expect(perfectTwinOf(now, quiver, bow, at(4), 82)?.modId).toBe(HYSTERIA);
+    expect(perfectTwinOf(now, quiver, bow, at(1), 82)).toBeUndefined();
+    expect(perfectTwinOf(now, quiver, bow, at(2), 59)).toBeUndefined(); // it needs item level 60
+    expect(perfectTwinOf(now, quiver, bow, at(2), 82, () => false)).toBeUndefined();
+  });
+
+  it('counts for the best tier it always reaches where its own range is no tier’s', () => {
+    const [rolled, essence] = [now.mods.get('Staves/ElementalExposureEffect')!, now.mods.get('Staves/PerfectEssence_ExposureEffect')!];
+    expect(essence.tiers[0]!.ranges).toEqual([[40, 50]]);
+    expect(rolled.tiers.map((x) => x.ranges)).toEqual([[[25, 40]], [[41, 55]]]);
+    expect(rolledTierOf(rolled, essence)).toBe(0);
+  });
+
+  it('stands for a roll on seven modifiers of the data, and no other', () => {
+    const texts = new Set<string>();
+    for (const b of now.bases.values()) {
+      for (const id of [...b.pools.normal.prefixes, ...b.pools.normal.suffixes]) {
+        const mod = now.mods.get(id)!;
+        if (perfectTwinOf(now, b, mod, 0, 82)) texts.add(String(mod.text));
+      }
+    }
+    expect([...texts].sort()).toHaveLength(7);
+  });
+
+  it('joins a regular Essence’s only where the item holds two crafted modifiers', () => {
+    // A Ring: Fire Resistance T3 from the Greater Essence, Mana Regeneration T2 from the Perfect one.
+    const ring = now.bases.get('Rings')!;
+    const n = (id: string): number => now.mods.get(id)!.tiers.length;
+    const targets = [{ modId: 'Rings/FireResistance', minTierIndex: n('Rings/FireResistance') - 3 }, { modId: 'Rings/ManaRegeneration', minTierIndex: n('Rings/ManaRegeneration') - 2 }];
+    const most = (cap: number): number => {
+      const b = { ...ring, limits: { prefixes: 3, suffixes: 3, crafted: cap } };
+      const tiers = withPerfectTwins(now, b, withEssenceTwins(now, b, targets, 82, cap), 82, cap);
+      expect(tiers.filter((x) => x.essenceTwin)).toHaveLength(2);
+      const r = markovFromItem(now, { ...prices, currency: { ...prices.currency, 'essence:perfect:Rings/PerfectEssence_ManaRegeneration': 1 } },
+        { ...whiteItem(b), level: 82 }, tiers, { restartCost: 1, tolerance: 1e-9, keepRoutes: true });
+      expect(r).toMatchObject({ feasible: true, bound: 'exact' });
+      const { positions, keys } = r.routes!;
+      const twins = positions.reduce((m, ids, i) => (ids.every((id) => id.includes('Essence_')) ? m | (1 << i) : m), 0);
+      return Math.max(...keys.map((k) => popcount(decodeState(k).present & twins)));
+    };
+    expect([most(1), most(2)]).toEqual([1, 2]);
   });
 });

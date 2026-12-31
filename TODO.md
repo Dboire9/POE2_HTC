@@ -1655,10 +1655,7 @@ Found on the way: excluding an Essence LEVEL excluded nothing (fixed in `allowsS
   5.5 s instead of 0.8 s, because the twin solve overruns its 2 s clock before giving up. Building up a
   three-slot craft whose twins add positions, or seeding the twin solve from the craft as asked, are the
   two levers; neither measured.
-- **Perfect Essences as twins.** A Perfect Essence's mods are rolled tiers too, but it swaps a mod on a
-  Rare rather than converting a Magic item — a different offer, not measured.
-- **Held Rare items get no twin** — right for a regular Essence (it needs Magic), and the reason a
-  Perfect-Essence twin would matter there.
+- ~~**Perfect Essences as twins.**~~ Done 2026-12-31 (item 58), on held Rares too.
 
 ## 31. Example crafts by build type, cut from tracked gear — DONE 2026-11-14
 
@@ -2113,10 +2110,12 @@ One row, `Talismans`, for all 31 bases. Numbers: docs/validation.md, "Talismans"
 
 Three of nine reported items were in Portuguese, Russian and Japanese. The page asks for English. Reading them needs every modifier's text in that language.
 
-## 58. A Perfect Essence in place of a rolled modifier — OPEN, asked by a player 2026-12-27
+## 58. ~~A Perfect Essence in place of a rolled modifier~~ — DONE 2026-12-31
 
-"use Essence of Hysteria to get the increased Damage with Bow Skills." On a Quiver that modifier can be rolled or come from the Perfect Essence. The planner swaps in a regular Essence by itself
-(`essenceTwins.ts`), never a Perfect one: the player has to pick the Essence's row. To check first: how many modifiers have both, and whether the plan gets cheaper.
+"use Essence of Hysteria to get the increased Damage with Bow Skills." Seven modifiers roll and come from a Perfect Essence too: six from Hysteria, and Exposure Effect. The planner now offers it by itself wherever the
+craft costs at least twice the Essence (`perfectOffer.ts`; engineering-notes.md, "essence twin"; validation.md for the costs). A held Rare gains the most.
+
+**Left:** beside a wanted desecrated modifier the fixed step lists do not offer it; the average cost does.
 
 ## 59. ~~Exhaustive runs out of memory on the biggest held items~~ — DONE 2026-12-31
 

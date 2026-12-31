@@ -37,6 +37,7 @@ import { optimizePareto, type OptimizeParetoOptions } from '../../packages/optim
 import { optimizeFromItem } from '../../packages/optimizer/src/fromItem.ts';
 import { withEssenceTwins } from '../../packages/optimizer/src/essenceTwins.ts';
 import { asHeld, looseTwins } from './heldTwins.ts';
+import { offerWins, perfectOffer, withPerfectOffer, worthOffering } from './perfectOffer.ts';
 import { limitsOf } from '../../packages/engine/src/item.ts';
 import type { TierTarget } from '../../packages/optimizer/src/optimize.ts';
 import { markovFromItem, type MarkovOptions } from '../../packages/optimizer/src/markovFromItem.ts';
@@ -330,9 +331,10 @@ export function optimize(
   if (!raw) throw new Error(`Unknown base: ${baseId}`);
   // A from-white craft has no item to carry its runes, so they ride in on the options.
   const base = withRunes(raw, opts.runes ?? []);
-  // A white base passes through Magic, so a rolled target may be forced by its Essence (essenceTwins.ts).
-  const tiers = withEssenceTwins(data, base, toTierTargets(data, targets), level, limitsOf(base).crafted,
+  // A white base passes through Magic, so a rolled target may be forced by its Essence (essenceTwins.ts), or by a Perfect one.
+  const twins = withEssenceTwins(data, base, toTierTargets(data, targets), level, limitsOf(base).crafted,
     buyable(prices, opts.policy));
+  const tiers = withPerfectOffer(data, prices, { base, level, prefixes: [], suffixes: [] }, twins, opts.policy);
   const res = optimizePareto(data, prices, base, tiers, { ...opts, level });
   // A pool rune's weights are assumed, and weight is in the denominator of every weighted draw — so
   // the whole result is qualified, not the steps that happen to land one of its modifiers.
@@ -350,7 +352,8 @@ export function optimizeItem(
 ): EngineResult {
   const { data, prices } = eng;
   const start = buildItemState(data, item);
-  const res = optimizeFromItem(data, prices, start, toTierTargets(data, asHeld(data, item, targets)), opts);
+  const tiers = toTierTargets(data, asHeld(data, item, targets));
+  const res = optimizeFromItem(data, prices, start, withPerfectOffer(data, prices, start, tiers, opts.policy), opts);
   return mapFrontier(data, res, usesAssumedPool(item.runes ?? []), pricesForBase(prices, start.base));
 }
 
@@ -402,6 +405,13 @@ export function optimizeItemMarkov(
     const settled = plain.feasible && plain.bound === 'exact';
     if (settled && (!res.feasible || plain.expectedCost <= res.expectedCost)) res = plain;
   }
+  // A wanted modifier a Perfect Essence gives (perfectOffer.ts): only where the craft costs enough for one to pay.
+  let played = tiers;
+  const offer = perfectOffer(data, prices, state, tiers, opts.policy);
+  if (offer && worthOffering(offer, res)) {
+    const offered = solve(offer.tiers);
+    if (offerWins(offered, res)) { res = offered; played = offer.tiers; }
+  }
   // An item there is only one of, and no number still: what smaller crafts that finish it cost (markovNarrowed.ts).
   res = markovNarrowed(data, prices, state, named, opts, res);
   // `targets` is handed on so every position can carry the tier it was ASKED at. It is the UI-shaped
@@ -409,9 +419,9 @@ export function optimizeItemMarkov(
   // worst-first index on the way in, and the graph needs it back the way the player wrote it. A twin
   // stands in for the target in its slot, so it reads at that target's tier: a Greater Essence of
   // Insulation in a Fire Resistance T3 slot is shown as T3, not as the essence's own level.
-  const shown = [...targets, ...tiers.flatMap((t) => {
+  const shown = [...targets, ...played.flatMap((t) => {
     if (!t.essenceTwin) return [];
-    const named = tiers.findIndex((x) => !x.essenceTwin && x.slot === t.slot);
+    const named = played.findIndex((x) => !x.essenceTwin && x.slot === t.slot);
     const tierDisplay = targets[named]?.tierDisplay;
     return tierDisplay === undefined ? [] : [{ modId: t.modId, tierDisplay }];
   })];
@@ -464,7 +474,10 @@ export function checkItemMethod(
   const { data, prices } = eng;
   const state = buildItemState(data, item);
   const named = toTierTargets(data, asHeld(data, item, targets));
-  const tiers = twinsFor(data, state, named, buyable(prices, opts.policy));
+  const twins = twinsFor(data, state, named, buyable(prices, opts.policy));
+  // The Perfect Essence's modifier is in the craft only where the plan it settled on has a place for it.
+  const offer = best && perfectOffer(data, prices, state, twins, opts.policy);
+  const tiers = offer?.tiers.every((t) => best!.routes.positions.some((ids) => ids.includes(t.modId))) ? offer.tiers : twins;
   const { onProgress: _solveProgress, ...gear } = asGear(state, opts);
   // The locks the solve left out are left out here too, or the craft rebuilt is not the one it solved.
   const lockCeiling = best?.routes.locate.lockCeiling;

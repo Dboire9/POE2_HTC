@@ -7089,3 +7089,19 @@ TODO 67: the plan with the Omen of Whittling read what a bone leaves as a desecr
 The last one is under because its pool is tiny: the three a bone offers are read as dealt one by one, and the game never offers one modifier twice.
 
 **Everything else holds still:** of 24 random crafts it could reach (seed 20261236: armour, or an item level under 65), solved by both versions, the Helmet above is the only one to move, and both versions take the same time.
+
+## A Perfect Essence in place of a roll (2026-12-31)
+
+TODO 58, shipped sheet, Essence of Hysteria at 217.5 ex. Item level 82, two or three modifiers: the Essence's at the tier it gives, the others at T1 or T3, from white and on a Rare already holding the others. 68 crafts on
+the six bases, all exact, each played out for 6 s.
+
+| | Crafts | Cheaper | By |
+|---|---|---|---|
+| A held Rare | 33 | 33 | 24 to 99% |
+| From white, the others at T1 | 19 | 17 | 18 to 82% |
+| From white, the others at T3 | 16 | 0 | unchanged, to the digit |
+
+A Quiver with Dexterity and Critical Hit Chance at T2, wanting Bow Damage T2: 9,331 ex without, 315 with. Two held items: a Belt with two suffixes at T3, 15,322 against 415; an Amulet with a prefix and a suffix at T3, 22,962
+against 2,559. Playing the plans out agrees with the cost within what the dice allow (the widest, a Ring, 7% under at 3 standard errors).
+
+**Time:** a craft that costs under twice the Essence is solved once, as before. The others take one to three times as long, a few seconds each here. 48 random crafts (seed 20261237): 43 agree, 5 too long to play, none off.

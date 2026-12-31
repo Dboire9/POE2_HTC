@@ -15,6 +15,7 @@ import { fitsOnMagic, lockedWithoutPlace, nextSlotId, roomOnSide, slotsOf, unnam
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
+import { sideLimit } from '../../../packages/engine/src/item.ts';
 import { limitsWithRunes } from '../../../packages/engine/src/runes.ts';
 import { useDefaultBase, useEngine } from './useEngine';
 import { useSolveRunner } from './useSolveRunner';
@@ -30,7 +31,6 @@ import { useStartOver } from './useStartOver';
 import { clearlyCheaper, type LooserCost } from '../../lib/saving';
 
 /** Rarity → per-side slot cap (magic = 1 prefix + 1 suffix, rare = 3 + 3). */
-export const CAP: Record<'magic' | 'rare', number> = { magic: 1, rare: 3 };
 
 /**
  * A solve the Item tab ran, and what its answer describes. The item and target can change after it and
@@ -188,7 +188,13 @@ export function useItemCraft() {
    * them. The base picker is the only place the user changes a base, so that is where the clear goes.
    */
   const changeBase = (id: string) => { setBaseId(id); emptyCraft(); };
-  // Dropping to magic can overflow the 1-per-side cap; trim to keep the item legal.
+
+  // What the base and its runes let it hold; a Magic item less (`sideLimit`), and the two sides can differ.
+  const base = bases.find((b) => b.id === baseId);
+  const category = base?.category ?? '';
+  const limits = useMemo(() => limitsWithRunes(category, runes, base?.limits), [category, runes, base]);
+  // Dropping to Magic can overflow a side; trim to keep the item legal. A Rare is never trimmed: this also runs when the
+  // tab opens, and cutting a Rare to three a side then took the fourth suffix a Serle's Triumph allows.
   //
   // This is a synchronous setState in an effect, which `react-hooks/set-state-in-effect` flags, and
   // the flag is right about the mechanism: it costs a second render pass. It is still correct here,
@@ -197,10 +203,12 @@ export function useItemCraft() {
   // from it would hand someone a two-suffix Magic wand. Trimming inside the rarity setter would put
   // the invariant in one call site instead of on the state it constrains. So the item is repaired
   // where it lives, once, on the transition that can break it.
+  const ready = base !== undefined;
   useEffect(() => {
-    setPrefixes((p) => p.slice(0, CAP[rarity]));
-    setSuffixes((s) => s.slice(0, CAP[rarity]));
-  }, [rarity, setPrefixes, setSuffixes]);
+    if (rarity !== 'magic' || !ready) return;
+    setPrefixes((p) => p.slice(0, sideLimit('magic', 'prefix', limits)));
+    setSuffixes((s) => s.slice(0, sideLimit('magic', 'suffix', limits)));
+  }, [rarity, ready, limits, setPrefixes, setSuffixes]);
 
   const onItem = useMemo(() => new Set([...prefixes, ...suffixes].map((m) => m.modId)), [prefixes, suffixes]);
   const fracturedIds = useMemo(
@@ -248,12 +256,7 @@ export function useItemCraft() {
     return s;
   }, [onItem, modById]);
 
-  // A Magic item holds one per side whatever is socketed; a Rare holds what its runes allow, which is
-  // why the two sides can differ (Serle's Triumph raises the suffix one alone).
-  const category = bases.find((b) => b.id === baseId)?.category ?? '';
-  const limits = useMemo(() => limitsWithRunes(category, runes), [category, runes]);
-  const capOf = (type: 'prefix' | 'suffix'): number =>
-    (rarity === 'magic' ? CAP.magic : type === 'prefix' ? limits.prefixes : limits.suffixes);
+  const capOf = (type: 'prefix' | 'suffix'): number => sideLimit(rarity, type, limits);
   /** Why a modifier can't be put on the item, in words, or null. */
   const itemBlock = (mod: EngineMod): string | null => {
     if (onItem.has(mod.id)) return 'Already on your item';
@@ -508,7 +511,7 @@ export function useItemCraft() {
 
   /** Whether the finished item can still be Magic: it is now, and every modifier fits on one. */
   const endsMagic = (wanted: readonly TargetInput[]): boolean =>
-    rarity === 'magic' && wanted.length > 0 && engine !== null && fitsOnMagic(wanted, engine.data.mods);
+    rarity === 'magic' && wanted.length > 0 && engine !== null && fitsOnMagic(wanted, engine.data.mods, limits);
   const canEndMagic = endsMagic(target);
   /** Places the target leaves unnamed: what "Other modifiers are fine" is about, and nothing without any. */
   const unnamedIn = (wanted: readonly TargetInput[]): Spare =>
@@ -533,7 +536,7 @@ export function useItemCraft() {
     ...(runes.length > 0 ? { runes } : {}),
     ...(excludedKeys.length > 0 ? { excluded: excludedKeys } : {}),
     ...(free.prefixes + free.suffixes > 0 ? { spare: free } : {}),
-    ...(!rareOnly && engine !== null && fitsOnMagic(wanted, engine.data.mods) ? { magicCounts: true } : {}),
+    ...(!rareOnly && engine !== null && fitsOnMagic(wanted, engine.data.mods, limits) ? { magicCounts: true } : {}),
   });
   const jobWith = (free: Spare, all: boolean, wanted: readonly TargetInput[] = target): ItemRun => {
     const open = unnamedIn(wanted);

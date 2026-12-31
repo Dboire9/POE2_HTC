@@ -95,6 +95,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   Movement Speed at 25%. One place holds the rule and every planner reads it through `modTierWeight`; the replay's tier pick, the
   sampler (`validate.ts`) and the rule oracle (its own version) apply it too. Same page: *"cannot be used on items with an item
   level below the Minimum Modifier Level"*, so a floor above the item level gives nothing.
+  **An orb that REMOVES first needs the check said out loud** (2026-12-31): an empty draw stops an Exalted Orb by itself, but the plan with Whittling valued a Chaos Orb by what it takes off, so on an
+  item level 30 Ring its "exact" plan was two Greater ones. `whittles` (`markovWhittling.ts`) drops the strengths over the item's level, and the replay refuses them too.
 - **Orb strength floors are per currency** (`CURRENCY_FLOOR`, `packages/engine/src/types.ts`): Regal and
   Exalted 35/50; Transmutation and Augmentation 55/70 (both confirmed 2026-09-10). `REACHABLE_FLOORS` (`markovActions.ts`) derives from it plus the Ancient
   bone's 40 — a floor missing there lets markovSymmetry merge positions that behave apart.
@@ -396,6 +398,15 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   the cap is not enough: until 2026-12-21 `plan.ts`'s perfect-essence step never counted the crafted mods the
   item keeps, so a route put a second one beside a fractured first at 100%. The step itself refuses now.
 
+- **A BASE'S OWN TEXT CAN CHANGE HOW MANY MODIFIERS IT HOLDS, at Magic as well as Rare** (2026-12-31). The game's glossary (`AllowedModCountChange`, RePoE `keywords.json`): *"Changes to the number of
+  Prefixes or Suffixes allowed on an item are applied to the base limit imposed by the item's Rarity"*, with its examples: +1 suffix is 1 and 2 when Magic, 3 and 4 when Rare; -1 and -1 is none when
+  Magic, 2 and 2 when Rare. Thirteen Amulets and Rings carry one, and every planner gave them 3 and 3, one a side when Magic. Serle's Triumph has the same tag, so it counts on a Magic item too.
+  - **One function answers: `sideLimit(rarity, side, limits)`** (`item.ts`). `ItemLimits.change` holds the +1 or -1. "A Magic item holds one a side" was written out in a dozen places, each right
+    until a base said otherwise. The rule oracle keeps its own version.
+  - **An Absent Amulet (-1, -1) can hold nothing when Magic**, so an Orb of Alchemy is its only way up.
+  - **The data keeps the names and the change, never a second pool.** `slotBases` on the class's row (`apply_slots.mjs`, read from the bases' implicits); `indexPatch` makes a row of each
+    (`Amulets_p4s2`) sharing the class's pools, so modifier ids stay `Amulets/…`. A base outside the pattern (a rolled count) stops the generator.
+
 - **`runes.ts` IS THE RUNE TABLE, and `withRunes` is the only place a rune changes anything.**
   Astrid's Creativity allows a second crafted modifier, Serle's Triumph a fourth suffix; every planner
   reads its limits through `limitsOf`, so raising one there reaches all of them and nothing downstream
@@ -486,7 +497,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   avoids). Raw Bloodstone (Jewels) is out: Jewels are not craftable bases here.
 - **Settled by the maintainer (2026-12-19), not stated by poe2db** — rulings, flagged as such:
   - **Magic or Rare** (2026-12-26, reversing "Rare items only" of 2026-12-19). A player's sword video, on screenshots the maintainer sent: a Magic sword with a Bloodmark, reforged and still Magic; poe2db:
-    *"Bloodmarks behave identically to Forgemarks"*. A Magic item holds one modifier a side (`slotLimitsOf`), so with the other side full the reveal can only land on the marked one's.
+    *"Bloodmarks behave identically to Forgemarks"*. A Magic item holds one modifier a side (`sideLimit`, give or take what its base changes), so with the other side full the reveal can only land on the marked one's.
     **The true cost still marks Rares only**, a pruning: valued on 62 of that day's crafts (item level 65 and up, where only Greater and Perfect work) no mark on a Magic item was worth its price, and the best
     lost nearly all of it. At item level 64, with the basic one at 1 to 8 ex, it gained 0 to 4% on 10 of 35. It would add Magic forged states to every craft. Re-measure if Greater ones fall under about 10 ex.
     A mark holds its side's slot. **No minimum number of modifiers** (2026-12-23): the app asked for

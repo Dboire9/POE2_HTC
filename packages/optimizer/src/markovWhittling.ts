@@ -184,13 +184,17 @@ export function ceilingChoices(
 
 /**
  * The Chaos Orbs with the omen this player can play, cheapest strength first. Empty: the omen is no part of the craft.
+ * A Greater or Perfect one needs an item of its minimum level: below it the game refuses the orb (the glossary, "Minimum
+ * Modifier Level"). An added modifier is refused by itself there, but this orb REMOVES first, and a removal with nothing
+ * to add after it read as a sure way to take the lowest modifier off (a level 30 ring's "exact" plan, 2026-12-31).
  * `side`: with an Omen of Erasure as well, which takes the lowest of that side (a ruling: `ChaosOmen`, probability.ts).
  */
-export function whittles(prices: Prices, policy: CurrencyPolicy | undefined, side?: 'prefix' | 'suffix'): { readonly action: McAction; readonly cost: number; readonly floor: number }[] {
+export function whittles(prices: Prices, policy: CurrencyPolicy | undefined, level: number, side?: 'prefix' | 'suffix'): { readonly action: McAction; readonly cost: number; readonly floor: number }[] {
   return (['base', 'greater', 'perfect'] as const).flatMap((strength) => {
     const action: McAction = { currency: 'chaos', whittling: true, ...(side ? { side } : {}), ...(strength === 'base' ? {} : { strength }) };
     // The Exalted Orb's ladder: poe2db gives a Chaos Orb the same minimum levels (`chaosProbability` reads it too).
-    return stepIsPriced(prices, pricedStepOf(action)) && allowsAction(policy, action)
-      ? [{ action, cost: actionCostOf(prices, action), floor: CURRENCY_FLOOR.exalt[strength] }] : [];
+    const floor = CURRENCY_FLOOR.exalt[strength];
+    return floor <= level && stepIsPriced(prices, pricedStepOf(action)) && allowsAction(policy, action)
+      ? [{ action, cost: actionCostOf(prices, action), floor }] : [];
   });
 }

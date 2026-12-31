@@ -31,7 +31,7 @@ describe('augmentation (magic only)', () => {
     // magic item with 1 prefix → augment can only add a suffix (D2), from the family-excluded pool (D6)
     const p = augmentationProbability(data, magic1p, INT);
     expect(p).toBeGreaterThan(0);
-    expect(p).toBeCloseTo(addAffixProbability(data, magic1p, INT, { occupiedFamilies: itemFamilies(data, magic1p), slotLimit: 1 }), 12);
+    expect(p).toBeCloseTo(addAffixProbability(data, magic1p, INT, { occupiedFamilies: itemFamilies(data, magic1p), slotLimits: { prefixes: 1, suffixes: 1 } }), 12);
   });
 
   it('augment cannot add a second prefix to a magic item (D2)', () => {

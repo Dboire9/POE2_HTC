@@ -1,4 +1,4 @@
-import type { ItemBase, ItemLimits, ItemState, PlacedMod, Rarity } from './types.ts';
+import type { AffixType, ItemBase, ItemLimits, ItemState, PlacedMod, Rarity, SlotChange } from './types.ts';
 
 /**
  * What an item holds when nothing says otherwise: three modifiers a side, and ONE crafted modifier
@@ -18,9 +18,34 @@ export function limitsOf(base: ItemBase | undefined): ItemLimits {
   return base?.limits ?? DEFAULT_LIMITS;
 }
 
-/** What the item itself has room for a side: a Magic one holds one, whatever its base. */
-export const slotLimitsOf = (item: ItemState): Pick<ItemLimits, 'prefixes' | 'suffixes'> =>
-  (item.rarity === 'magic' ? { prefixes: 1, suffixes: 1 } : limitsOf(item.base));
+/** The part of the limits a side's room is read from. */
+export type SideLimits = Pick<ItemLimits, 'prefixes' | 'suffixes' | 'change'>;
+
+/**
+ * How many modifiers one side holds at a rarity: the ONE place that knows a Magic item holds one a side.
+ *
+ * The game's glossary ("Changes to Allowed Modifier Count"): *"changes to the number of Prefixes or Suffixes allowed on
+ * an item are applied to the base limit imposed by the item's Rarity"* — so "+1 Suffix" is 1 + 2 when Magic and 3 + 4
+ * when Rare, and an Absent Amulet (-1 and -1) holds nothing while Magic. No side goes below none.
+ */
+export function sideLimit(rarity: Rarity, side: AffixType, limits: SideLimits = DEFAULT_LIMITS): number {
+  const key = side === 'prefix' ? 'prefixes' : 'suffixes';
+  if (rarity === 'normal') return 0;
+  return rarity === 'rare' ? limits[key] : Math.max(0, 1 + (limits.change?.[key] ?? 0));
+}
+
+/** Both sides at once. A white item is asked about what it turns into, a Rare, as it always was. */
+export const slotLimitsAt = (rarity: Rarity, limits: SideLimits): Pick<ItemLimits, 'prefixes' | 'suffixes'> =>
+  (rarity === 'magic' ? { prefixes: sideLimit('magic', 'prefix', limits), suffixes: sideLimit('magic', 'suffix', limits) } : limits);
+
+/** What the item itself has room for a side, at its own rarity. */
+export const slotLimitsOf = (item: ItemState): Pick<ItemLimits, 'prefixes' | 'suffixes'> => slotLimitsAt(item.rarity, limitsOf(item.base));
+
+/** The limits of a base whose own text changes them. */
+export const changedLimits = (change: SlotChange): ItemLimits => ({
+  prefixes: DEFAULT_LIMITS.prefixes + change.prefixes, suffixes: DEFAULT_LIMITS.suffixes + change.suffixes,
+  crafted: DEFAULT_LIMITS.crafted, change,
+});
 
 /** A fresh white (normal, unmodified) item on `base` at `level` (default 100, matching Java). */
 export function whiteItem(base: ItemBase, level = 100): ItemState {

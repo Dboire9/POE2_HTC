@@ -32,6 +32,7 @@
 // which is right for the optimum and wrong for an arbitrary method.
 
 import type { ItemState, PatchData } from '../../engine/src/types.ts';
+import type { SideLimits } from '../../engine/src/item.ts';
 import { bossOmenAllowed, type DesecrationBossOmen } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from './cost.ts';
@@ -191,7 +192,7 @@ export interface MethodFrame {
   readonly slotMasks: readonly number[];
   readonly obstacles: ObstacleMasks;
   readonly side?: SideIndex;
-  readonly limits?: { readonly prefixes: number; readonly suffixes: number };
+  readonly limits?: SideLimits;
 }
 
 const compare = (op: Compare, a: number, b: number): boolean => (op === '=' ? a === b : op === '>=' ? a >= b : a <= b);
@@ -223,8 +224,8 @@ export function holds(c: Condition, st: McState, f: MethodFrame): boolean {
     case 'open': {
       if (!f.side || !f.limits) throw new Error('an open-slot condition needs the craft’s sides and limits');
       const open = c.side === 'prefix'
-        ? perSideCap(st.rarity, f.limits.prefixes) - prefUsed(st, f.side)
-        : perSideCap(st.rarity, f.limits.suffixes) - sufUsed(st, f.side);
+        ? perSideCap(st.rarity, 'prefix', f.limits) - prefUsed(st, f.side)
+        : perSideCap(st.rarity, 'suffix', f.limits) - sufUsed(st, f.side);
       return compare(c.op, open, c.n);
     }
     case 'rarity': return st.rarity === c.is;
@@ -645,7 +646,7 @@ function whyNot(
     : a.currency === 'annul' ? st.rarity : 'rare';
   if (st.rarity !== needs) return needs === 'normal' ? 'needs-normal' : needs === 'magic' ? 'needs-magic' : 'needs-rare';
   const used = { prefix: prefUsed(st, p.side), suffix: sufUsed(st, p.side) };
-  const cap = { prefix: perSideCap(st.rarity, p.limits.prefixes), suffix: perSideCap(st.rarity, p.limits.suffixes) };
+  const cap = { prefix: perSideCap(st.rarity, 'prefix', p.limits), suffix: perSideCap(st.rarity, 'suffix', p.limits) };
   const room = (sd?: Side): boolean => (sd ? used[sd] < cap[sd] : used.prefix < cap.prefix || used.suffix < cap.suffix);
   const held = (sd?: Side): boolean => (sd ? used[sd] > 0 : used.prefix + used.suffix > 0);
   switch (a.currency) {

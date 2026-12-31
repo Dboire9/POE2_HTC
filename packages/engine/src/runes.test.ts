@@ -75,7 +75,7 @@ describe('withRunes — the base a craft actually runs on', () => {
     expect(limitsOf(withRunes(sceptre, ['serles-triumph'])).suffixes).toBe(4);
     // Both at once, each raising only its own limit.
     expect(limitsOf(withRunes(sceptre, ['astrids-creativity', 'serles-triumph'])))
-      .toEqual({ prefixes: 3, suffixes: 4, crafted: 2 });
+      .toEqual({ prefixes: 3, suffixes: 4, crafted: 2, change: { prefixes: 0, suffixes: 1 } });
   });
 
   it('ignores a rune that does not fit the base, and an id it has never heard of', () => {

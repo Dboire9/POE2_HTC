@@ -100,6 +100,16 @@ describe('a trade search for gear', () => {
   });
 });
 
+describe('a base that holds another number of modifiers', () => {
+  it('is searched for by its name, and the usual ones by their class alone', () => {
+    const life = [[{ modId: 'Amulets/IncreasedLife', tierDisplay: 1 }]];
+    expect(gearSearch(trade, data, 'Amulets_p4s2', life).search).toMatchObject({ baseName: 'Dusk Amulet', category: 'accessory.amulet' });
+    expect(gearSearch(trade, data, 'Amulets', life).search.baseName).toBeUndefined();
+    // Two names share this row and one search takes one name.
+    expect(gearSearch(trade, data, 'Amulets_p3s2', life).search.baseName).toBeUndefined();
+  });
+});
+
 describe('the shipped trade ids', () => {
   it('cover every gear modifier, and every base class the planner offers', () => {
     const gear = [...data.mods.keys()].filter((id) => !id.startsWith('Tablets/'));

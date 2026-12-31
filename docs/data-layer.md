@@ -74,7 +74,7 @@ npm run update-data           # tools/refresh/ : RePoE structure -> poe2db weigh
 
 The refresh pipeline is `refresh.mjs` (RePoE structure) → `apply_weights.mjs` (poe2db normal weights)
 → `apply_pools.mjs` (poe2db essence + desecrated + perfect-essence pools, and `essences.json`) → `apply_codes.mjs`
-→ `apply_tablets.mjs` (the eight Precursor Tablets) → `diff.mjs` (writes
+→ `apply_tablets.mjs` (the eight Precursor Tablets) → `apply_slots.mjs` (the Amulets and Rings that hold another number of modifiers) → `diff.mjs` (writes
 `docs/refresh-0.5.0-diff.md`). RePoE dumps and poe2db pages are cached under `tools/refresh/cache/`
 (gitignored). `currencies.json` / `weights_overrides.json` are edited by hand.
 

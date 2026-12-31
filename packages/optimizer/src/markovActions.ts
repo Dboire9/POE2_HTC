@@ -8,6 +8,7 @@
 // or omen with no price is NOT offered, so a missing price can't mint a free super-orb.
 
 import { CURRENCY_FLOOR, type ItemBase, type Mod, type PatchData } from '../../engine/src/types.ts';
+import { DEFAULT_LIMITS, type SideLimits } from '../../engine/src/item.ts';
 import { excluded, familiesOf, poolTotalWeight, resolveMod } from '../../engine/src/pool.ts';
 import type { DesecrationBossOmen } from '../../engine/src/probability.ts';
 import {
@@ -60,9 +61,9 @@ export interface ActionSpaceParams {
   readonly side: SideIndex;
   /**
    * The base's Rare per-side limits (`limitsOf`) — a socketed Serle's Triumph allows a fourth suffix.
-   * Absent means the game's three a side. The Magic rung holds one per side whatever this says.
+   * Absent means the game's three a side. The Magic rung holds one per side, give or take `change`.
    */
-  readonly limits?: { readonly prefixes: number; readonly suffixes: number; readonly crafted?: number };
+  readonly limits?: SideLimits & { readonly crafted?: number };
   /** Whether desecration is in play at all — see `desecratable` in markovFromItem. */
   readonly desecratable: boolean;
   /** Currencies the player doesn't have; actions needing one are never offered. */
@@ -139,7 +140,7 @@ export function createActionSpace(params: ActionSpaceParams): {
 } {
   const {
     data, prices, level, pools, list, side, desecratable, policy, bossTargetable, restart,
-    limits = { prefixes: perSideCap('rare'), suffixes: perSideCap('rare') },
+    limits = DEFAULT_LIMITS,
   } = params;
   const n = list.length;
   // THE choke point. Every successor in this file is named through `encodeState`, so canonicalising
@@ -178,12 +179,12 @@ export function createActionSpace(params: ActionSpaceParams): {
       ? [{ ancient: true } as const] : []),
   ];
 
-  // Slot room depends on the RARITY, not on the Rare cap: a Magic item holds one per side. The `into`
+  // Slot room depends on the RARITY, not on the Rare cap: a Magic item holds one per side, give or take what its base changes. The `into`
   // override is for a Regal, which converts to Rare as it adds and so places against the Rare cap.
   const prefixOpenIn = (s: McState, into: McRarity = s.rarity): boolean =>
-    prefUsed(s, side) < perSideCap(into, limits.prefixes);
+    prefUsed(s, side) < perSideCap(into, 'prefix', limits);
   const suffixOpenIn = (s: McState, into: McRarity = s.rarity): boolean =>
-    sufUsed(s, side) < perSideCap(into, limits.suffixes);
+    sufUsed(s, side) < perSideCap(into, 'suffix', limits);
 
   // What the junk on a side takes out of a roll's pool, on average (markovJunk.ts). An item that cannot be
   // started over on is cleaned and rolled again, so its junk is not the last roll's: `looped`.

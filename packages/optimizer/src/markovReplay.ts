@@ -21,7 +21,7 @@ import { familiesOf, familyAvailable, floorFor, modTierWeight, resolveMod } from
 import {
   ALCHEMY_MOD_COUNT, ANCIENT_BONE_FLOOR, DESECRATION_OFFER_COUNT, essenceRivals, lowestLevelMods,
 } from '../../engine/src/probability.ts';
-import { limitsOf } from '../../engine/src/item.ts';
+import { limitsOf, sideLimit } from '../../engine/src/item.ts';
 import type { McAction } from './markovActions.ts';
 import { FRACTURE_MIN_MODS } from './markovFracture.ts';
 import type { McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
@@ -372,10 +372,12 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
       case 'chaos': {
         // The Whittling ceiling names its removal, which no real orb does: a measurement, not a move.
         if (action.named) return undefined;
+        const floor = CURRENCY_FLOOR.exalt[action.strength ?? 'base'];
+        if (floor > level) return undefined; // the game refuses the orb on an item below its minimum level
         // Remove — the lowest-level mod under an Omen of Whittling — then roll one at base strength on
         // what is left; if nothing can roll, the removal stands alone, exactly as `chaosOutcomes` has it.
         const mid = action.whittling ? remove(item, undefined, new Set(lowestLevelMods(data, item, action.side))) : remove(item, action.side);
-        return add(mid, CURRENCY_FLOOR.exalt[action.strength ?? 'base'], undefined, mid.rarity) ?? mid;
+        return add(mid, floor, undefined, mid.rarity) ?? mid;
       }
       case 'restart':
         return start;
@@ -634,9 +636,8 @@ const famsOfPlaced = (modId: string): readonly number[] => {
 let occupied = new Uint8Array(famIndex.size + 16);
 const scratch = new Float64Array(poolMods.length);
 
-/** How many mods a side holds at a rarity: none on a white item, one when Magic, the base's own cap when Rare. */
-const capOf = (rarity: Rarity, side: AffixType): number =>
-  (rarity === 'rare' ? (side === 'prefix' ? limits.prefixes : limits.suffixes) : rarity === 'magic' ? 1 : 0);
+/** How many mods a side holds at a rarity. */
+const capOf = (rarity: Rarity, side: AffixType): number => sideLimit(rarity, side, limits);
 
 /** Every pool mod's weight inside [floor, item level] — the window `modTierWeight` sums — once per floor. */
 const weightCache = new Map<number, Float64Array>();

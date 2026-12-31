@@ -3,6 +3,8 @@
 # newest, e.g. `POE_PATCH=0.5.0 tools/refresh/run.sh`; output goes to data/patches/<patch>/):
 #   1. download RePoE-fork PoE2 dump (structure) if not cached
 #   2. refresh.mjs      -> regenerate our-schema mods/base_items from RePoE (normal pools)
+#   2a. apply_slots.mjs -> the Amulets and Rings whose own text changes how many modifiers they hold (Dusk,
+#                          Tenebrous…), from the game's files, as `slotBases` on the row they belong to
 #   2b. fetch_poe2db.mjs-> download each poe2db class page the roster needs, once, politely (cached)
 #   3. apply_weights.mjs-> overlay poe2db community spawn weights (DropChance) onto them
 #   4. apply_pools.mjs  -> build the essence + desecrated pools from poe2db (+ essences.json)
@@ -38,6 +40,7 @@ export POE_PATCH="$PATCH"
 echo "refreshing patch $PATCH -> data/patches/$PATCH/"
 
 node "$ROOT/tools/refresh/refresh.mjs"
+node "$ROOT/tools/refresh/apply_slots.mjs" "$CACHE"
 node "$ROOT/tools/refresh/fetch_poe2db.mjs"
 node "$ROOT/tools/refresh/apply_weights.mjs"
 node "$ROOT/tools/refresh/apply_pools.mjs"

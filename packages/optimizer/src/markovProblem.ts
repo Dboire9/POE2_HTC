@@ -442,7 +442,7 @@ export function resolveProblem(
    * nothing — not even a branch.
    */
   const classes = permutationClasses(
-    { data, pools, level, sameSide: siblings.sameSide, whittling: opts.whittling === true && whittles(prices, opts.policy).length > 0, ...(catalysts ? { catalysts: catalysts.tags } : {}) },
+    { data, pools, level, sameSide: siblings.sameSide, whittling: opts.whittling === true && whittles(prices, opts.policy, level).length > 0, ...(catalysts ? { catalysts: catalysts.tags } : {}) },
     list, slots,
   );
   const encode = encoderFor(classes);

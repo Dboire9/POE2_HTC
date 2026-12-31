@@ -11,6 +11,8 @@
 import type { EngineMod, TargetInput } from './engineTypes.ts';
 import { modFamilies } from './engineTypes.ts';
 import { isTwin } from './heldTwins.ts';
+import type { ItemLimits } from '../../packages/engine/src/types.ts';
+import { sideLimit } from '../../packages/engine/src/item.ts';
 import type { Spare } from '../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../packages/optimizer/src/slots.ts';
 
@@ -51,10 +53,11 @@ export function slotsOf(targets: readonly TargetInput[], modById: ReadonlyMap<st
 }
 
 /**
- * Whether a Magic item can hold the whole target: one prefix and one suffix at most, alternatives counting once.
+ * Whether a Magic item can hold the whole target: one prefix and one suffix at most, give or take what
+ * the base or a rune changes (`sideLimit`), alternatives counting once.
  * Reads the mods from the patch data, not a base's list, so it also answers for a craft about to be loaded.
  */
-export function fitsOnMagic(targets: readonly TargetInput[], mods: ReadonlyMap<string, { readonly type: 'prefix' | 'suffix' }>): boolean {
+export function fitsOnMagic(targets: readonly TargetInput[], mods: ReadonlyMap<string, { readonly type: 'prefix' | 'suffix' }>, limits?: ItemLimits): boolean {
   const positions = { prefix: new Set<string>(), suffix: new Set<string>() };
   for (const t of targets) {
     const type = mods.get(t.modId)?.type;
@@ -62,7 +65,7 @@ export function fitsOnMagic(targets: readonly TargetInput[], mods: ReadonlyMap<s
     if (!type) return false;
     positions[type].add(t.slot === undefined ? t.modId : `slot ${t.slot}`);
   }
-  return positions.prefix.size <= 1 && positions.suffix.size <= 1;
+  return positions.prefix.size <= sideLimit('magic', 'prefix', limits) && positions.suffix.size <= sideLimit('magic', 'suffix', limits);
 }
 
 /**

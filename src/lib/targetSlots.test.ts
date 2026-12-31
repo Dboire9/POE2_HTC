@@ -76,6 +76,10 @@ describe('fitsOnMagic — one prefix and one suffix', () => {
     expect(fitsOnMagic(at(['p1', 0], ['p2', 0], 's1'), mods)).toBe(true);
     expect(fitsOnMagic(at(['p1', 0], ['p2', 1]), mods)).toBe(false);
     expect(fitsOnMagic(at('gone'), mods)).toBe(false);
+    // A Dusk Amulet: two prefixes and no suffix while Magic.
+    const dusk = { prefixes: 4, suffixes: 2, crafted: 1, change: { prefixes: 1, suffixes: -1 } };
+    expect(fitsOnMagic(at('p1', 'p2'), mods, dusk)).toBe(true);
+    expect(fitsOnMagic(at('p1', 's1'), mods, dusk)).toBe(false);
   });
 });
 

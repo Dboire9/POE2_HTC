@@ -3,7 +3,7 @@
 // engine.ts so the facade stays a thin public API. Pure — each takes a PatchData, never the memoized Engine.
 
 import { excluded, familiesOf, resolveMod, familyAvailable } from '../../packages/engine/src/pool.ts';
-import { limitsOf } from '../../packages/engine/src/item.ts';
+import { limitsOf, sideLimit } from '../../packages/engine/src/item.ts';
 import { isEssenceMod } from '../../packages/engine/src/probability.ts';
 import { withRunes } from '../../packages/engine/src/runes.ts';
 import { gameTierName } from '../../packages/engine/src/tierFit.ts';
@@ -264,7 +264,7 @@ export function removeBlockedReason(data: PatchData, state: ItemState, modId: st
 export function addBlockedReason(data: PatchData, state: ItemState, mod: Mod): string {
   const onSide = mod.type === 'prefix' ? state.prefixes.length : state.suffixes.length;
   const limits = limitsOf(state.base);
-  const cap = state.rarity === 'magic' ? 1 : mod.type === 'prefix' ? limits.prefixes : limits.suffixes;
+  const cap = sideLimit(state.rarity === 'magic' ? 'magic' : 'rare', mod.type, limits);
   if (onSide >= cap) return `the ${mod.type} side is full`;
   if (!familyAvailable(data, state, mod)) return `its “${mod.family}” family is already on the item`;
   const needs = Math.min(...mod.tiers.map((t) => t.ilvl));

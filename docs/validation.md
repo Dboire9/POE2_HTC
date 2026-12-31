@@ -6944,3 +6944,26 @@ A list with Echoes played out 60,000 times is within 2% of its cost and 1 point 
 **Erasure in the average cost**, random crafts of the same seed, with the two omens on the sheet and without: 7 of 112 cost less (0.953, 0.959, 0.983, 0.986, 0.996, 0.998 and 0.999 of it), none more. Time: 1.12 times at the
 median, 1.11 in all. Six of the seven played out on real items: +0.4%, -0.6%, +0.2%, +1.1%, +0.5% and -1.1% off the cost shown, all within 1.8 standard errors.
 Beside Whittling it moved one of the seven, by a further 0.1%. The seven big Rings answer the same or a hair less, and six of them take 3 to 24% longer at Standard (one run each, two sheets one after the other); row 2 falls on either side of its clock as before.
+
+## Bases that hold another number of modifiers, and orbs too strong for the item (2026-12-31)
+
+**Two versions, 420 random crafts at Quick**, each version on its own data and the same price sheet:
+
+| | Crafts | Another cost | New cost against old |
+|---|---|---|---|
+| White base, 3 and 3 | 140 | 0 | the same |
+| White base with Serle's Triumph | 140 | 76 | 30 cheaper, down to 0.16; 46 dearer, up to 1.89 |
+| Held Rare, item level 20 to 48 | 140 | 8 | 1.003 to 1.88 times: the plan used a Chaos Orb the game refuses |
+
+With the rune an Augmentation can land on a second suffix, which is a miss when a prefix is wanted and a chance when two suffixes are.
+
+**The same craft on two bases**, in ex, item level 82:
+
+| Wanted | Plain base | Other base |
+|---|---|---|
+| Life T4 and Mana T5 | 2.58 | 1.19 on a Dusk Amulet: both fit while it is Magic |
+| Life T4 and Fire Resistance T4 | 3.41 | 1,835 on an Absent Amulet, which only an Orb of Alchemy can start |
+| Three resistances T4 | 120.63 | 5.18 on a Tenebrous Ring |
+
+The Dusk plan for two prefixes, played out 6,000 times on real items, costs what the page says to within 8% (`slotBases.test.ts`). The replay rolls its own dice but reads the same limits, so the rule
+oracle restates them on its own.

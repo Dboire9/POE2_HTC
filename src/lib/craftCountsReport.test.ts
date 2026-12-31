@@ -94,7 +94,8 @@ describe('a base in words', () => {
     expect(baseWords('Boots_dex_int')).toBe('Boots, Evasion and Energy Shield');
     expect(baseWords('OneHand_Maces')).toBe('One Hand Maces');
     expect(baseWords('Tablets_abyss')).toBe('Tablets, Abyss');
-    for (const id of data.bases.keys()) expect(baseWords(id), id).toMatch(/^[A-Z][A-Za-z ,]+$/);
+    expect(baseWords('Amulets_p5s1')).toBe('Amulets, 5 prefixes and 1 suffix');
+    for (const id of data.bases.keys()) expect(baseWords(id), id).toMatch(/^[A-Z][A-Za-z ,]+( and \d suffix(es)?)?$|^[A-Z][a-z]+, \d prefix(es)? and \d suffix(es)?$/);
     expect(new Set([...data.bases.keys()].map(baseWords)).size).toBe(data.bases.size);
   });
 });

@@ -11,6 +11,7 @@
 
 import type { ItemState, Mod, PatchData } from '../../engine/src/types.ts';
 import { isAbyssalMark } from '../../engine/src/bone.ts';
+import { sideLimit, type SideLimits } from '../../engine/src/item.ts';
 import { familiesOf, modTierWeight } from '../../engine/src/pool.ts';
 import type { Spare } from './slots.ts';
 import { NO_SPARE } from './slots.ts';
@@ -32,14 +33,10 @@ const RARITY_CODE: Record<McRarity, number> = { normal: 0, magic: 1, rare: 2 };
 const RARITY_BY_CODE: readonly McRarity[] = ['normal', 'magic', 'rare'];
 
 /**
- * How many mods a side can hold at each rarity: Normal none, Magic one, Rare its own cap.
- *
- * `rareCap` is THAT side's limit from the base (`limitsOf`), which a socketed Serle's Triumph raises
- * to four suffixes. It defaults to the game's three, so a caller with no base in hand keeps the
- * behaviour this had before runes existed. The Magic rung is one per side whatever the cap says.
+ * How many mods a side can hold at each rarity, for an item with these limits (`limitsOf`): the engine's `sideLimit`.
+ * With none given, the game's own: none on a white item, one when Magic, three when Rare.
  */
-export const perSideCap = (r: McRarity, rareCap: number = MAX_PER_SIDE): number =>
-  (r === 'rare' ? rareCap : r === 'magic' ? 1 : 0);
+export const perSideCap = (r: McRarity, side: 'prefix' | 'suffix', limits?: SideLimits): number => sideLimit(r, side, limits);
 
 /** One mod that can fill a target position, and the worst tier acceptable for THAT mod. */
 export interface McCandidate {
@@ -368,14 +365,14 @@ export function enumerateStates(
    * game's three a side, which leaves every craft that carries no rune with exactly the state space
    * it had before.
    */
-  limits: { readonly prefixes: number; readonly suffixes: number } = { prefixes: MAX_PER_SIDE, suffixes: MAX_PER_SIDE },
+  limits?: SideLimits,
   /** The craft can put the Mark of the Abyssal Lord on a Rare: junk on either side can be it. */
   marks = false,
 ): StateKey[] {
   const out: StateKey[] = [];
   for (const rarity of rarities) {
-    const capP = perSideCap(rarity, limits.prefixes);
-    const capS = perSideCap(rarity, limits.suffixes);
+    const capP = perSideCap(rarity, 'prefix', limits);
+    const capS = perSideCap(rarity, 'suffix', limits);
     for (let present = 0; present < bit(n); present++) {
       for (let blocked = 0; blocked < bit(n); blocked++) {
         if ((present & blocked) !== 0) continue;

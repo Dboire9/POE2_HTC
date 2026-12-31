@@ -38,6 +38,7 @@ const LEVELS = [10, 40, 64, 65, 71, 72, 75, 82];
 function randomItem(raw: R.Raw, base: R.RBase, fits: ReadonlySet<string>): { item: R.Item; runes: string[] } {
   const runes: string[] = [];
   const limits = { ...(base.limits ?? { prefixes: 3, suffixes: 3, crafted: 1 }) };
+  const change = { ...(base.change ?? { prefixes: 0, suffixes: 0 }) };
   const normal = { prefixes: [...base.pools.normal.prefixes], suffixes: [...base.pools.normal.suffixes] };
   if (base.category !== 'Tablets' && rnd() < 0.25) {
     // Which rune fits which class is the rune table's (runes.ts); a rune that does not fit changes nothing.
@@ -45,18 +46,18 @@ function randomItem(raw: R.Raw, base: R.RBase, fits: ReadonlySet<string>): { ite
     for (const r of some(fit, 1 + int(2))) {
       runes.push(r);
       if (r === 'astrids-creativity') limits.crafted += 1;
-      else if (r === 'serles-triumph') limits.suffixes += 1;
+      else if (r === 'serles-triumph') { limits.suffixes += 1; change.suffixes += 1; }
       else { normal.prefixes.push(...base.pools.rune![r]!.prefixes); normal.suffixes.push(...base.pools.rune![r]!.suffixes); }
     }
   }
   const level = pick(LEVELS);
   const roll = rnd();
   const rarity = roll < 0.07 ? 'normal' : roll < 0.3 ? 'magic' : 'rare';
-  const item: R.Item = { base, level, rarity, prefixes: [], suffixes: [], limits, normal };
+  const item: R.Item = { base, level, rarity, prefixes: [], suffixes: [], limits, change, normal };
   if (rarity === 'normal') return { item, runes };
   const full = rnd() < 0.35;
   for (const s of ['prefix', 'suffix'] as const) {
-    const cap = rarity === 'magic' ? 1 : s === 'prefix' ? limits.prefixes : limits.suffixes;
+    const cap = R.most(item, s === 'prefix' ? 'prefixes' : 'suffixes', rarity === 'magic');
     const n = full ? cap : int(cap + 1);
     for (let k = 0; k < n; k++) {
       const occ = R.occupied(raw, R.held(item));
@@ -126,9 +127,9 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
       const after = planStates(data, state, [step, step])[1]!;
       const all = [...after.prefixes, ...after.suffixes].filter((p) => !p.throwaway);
       const mods = all.map((p) => raw.mods.get(p.modId)!);
-      const lim = (n: number): number => (after.rarity === 'magic' ? 1 : n);
+      const lim = (s: 'prefixes' | 'suffixes'): number => R.most(item, s, after.rarity === 'magic');
       const bad = (why: string): void => { miss(`${kind}: illegal result, ${why}`, JSON.stringify(step)); };
-      if (after.prefixes.length > lim(item.limits.prefixes) || after.suffixes.length > lim(item.limits.suffixes)) bad('over the side cap');
+      if (after.prefixes.length > lim('prefixes') || after.suffixes.length > lim('suffixes')) bad('over the side cap');
       const f = mods.flatMap(R.fams);
       if (new Set(f).size !== f.length) bad('duplicate family');
       if (mods.filter(R.isCrafted).length > item.limits.crafted) bad('too many crafted');
@@ -334,7 +335,7 @@ function alchemy(dir: string, trials: number): { bad: string[]; checks: number }
     const base = pick(raw.bases);
     const normal = { prefixes: some(base.pools.normal.prefixes, 3 + int(6)), suffixes: some(base.pools.normal.suffixes, 3 + int(6)) };
     const level = pick(LEVELS);
-    const item: R.Item = { base, level, rarity: 'normal', prefixes: [], suffixes: [], limits: base.limits ?? { prefixes: 3, suffixes: 3, crafted: 1 }, normal };
+    const item: R.Item = { base, level, rarity: 'normal', prefixes: [], suffixes: [], limits: base.limits ?? { prefixes: 3, suffixes: 3, crafted: 1 }, change: base.change ?? { prefixes: 0, suffixes: 0 }, normal };
     const small = { ...data.bases.get(base.id)!, pools: { ...data.bases.get(base.id)!.pools, normal } };
     const targets = some([...normal.prefixes, ...normal.suffixes], 1 + int(4));
     const f = targets.flatMap((t) => R.fams(raw.mods.get(t)!));

@@ -42,7 +42,8 @@ P(the orb lands mod X at tier T or better) = weight(X's eligible tiers) / weight
 What counts as "can roll" is where the rules live:
 
 - **Side and slots.** An item holds 3 prefixes and 3 suffixes when Rare, 1 and 1 when Magic, with the
-  base's own limits read from the data (`limitsOf`; a socketed Serle's Triumph allows a fourth suffix).
+  base's own limits read from the data (`limitsOf`; a socketed Serle's Triumph allows a fourth suffix). A few
+  Amulets and Rings add or remove one a side, on a Magic item as on a Rare (`sideLimit`).
   With both sides open the draw is over both pools; with one full, over the other alone.
 - **Families.** An item holds at most one modifier of a family, so every family already on it is taken
   out of the pool (`familiesOf`, `excluded`). This is why order matters: what lands first shrinks every

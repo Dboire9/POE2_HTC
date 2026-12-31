@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import BaseSelect, { BaseOddsHint } from './BaseSelect';
+import BaseSelect, { BaseOddsHint, baseWords } from './BaseSelect';
 import type { EngineBase } from '../../lib/engine';
 
 // A notice of the test's own: the shipped one marks categories only while it announces a game-data update.
@@ -111,5 +111,28 @@ describe('BaseSelect — what a game-data update added', () => {
       'Odds on this base are estimated: poe2db has not published all of its modifier weights for this game patch yet.');
     rerender(<BaseOddsHint bases={BASES} value="Rings" />);
     expect(document.querySelector('[data-note="base-estimated"]')).toBeNull();
+  });
+});
+
+describe('BaseSelect — bases that hold another number of modifiers', () => {
+  const change = (prefixes: number, suffixes: number) => ({ prefixes: 3 + prefixes, suffixes: 3 + suffixes, crafted: 1, change: { prefixes, suffixes } });
+  const AMULETS: EngineBase[] = [
+    { ...base('Amulets_p1s5', 'Amulets', 'Tenebrous Amulet'), limits: change(-2, 2) },
+    { ...base('Amulets_p2s3', 'Amulets', 'Lament Amulet, Twisted Amulet'), limits: change(-1, 0) },
+    { ...base('Amulets_p4s2', 'Amulets', 'Dusk Amulet'), limits: change(1, -1) },
+    base('Amulets', 'Amulets'),
+  ];
+
+  it('names each with what it holds, the usual ones first', () => {
+    render(<BaseSelect bases={AMULETS} value="Amulets" onChange={vi.fn()} />);
+    expect(within(screen.getByRole('combobox', { name: /Variant/i })).getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'Most Amulets · 3 prefixes, 3 suffixes', 'Dusk Amulet · 4 prefixes, 2 suffixes',
+      'Lament Amulet or Twisted Amulet · 2 prefixes, 3 suffixes', 'Tenebrous Amulet · 1 prefix, 5 suffixes',
+    ]);
+  });
+
+  it('says the base by its name on the closed line, and a usual one as before', () => {
+    expect(baseWords(AMULETS, 'Amulets_p4s2')).toBe('Dusk Amulet');
+    expect(baseWords(AMULETS, 'Amulets')).toBe('Amulet');
   });
 });

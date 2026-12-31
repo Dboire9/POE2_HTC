@@ -11,8 +11,10 @@ export interface RMod {
   family: string; families?: string[]; tags: string[]; tiers: RTier[];
 }
 export interface RPool { prefixes: string[]; suffixes: string[] }
+export interface Change { prefixes: number; suffixes: number }
 export interface RBase {
-  id: string; category: string; limits?: { prefixes: number; suffixes: number; crafted: number };
+  id: string; category: string; limits?: { prefixes: number; suffixes: number; crafted: number }; change?: Change;
+  slotBases?: { change: Change }[];
   pools: { normal: RPool; desecrated: RPool; essence: RPool; rune?: Record<string, RPool> };
 }
 export interface Raw { mods: Map<string, RMod>; bases: RBase[] }
@@ -21,6 +23,8 @@ export interface Item {
   base: RBase; level: number; rarity: 'normal' | 'magic' | 'rare'; prefixes: Held[]; suffixes: Held[];
   desecrated?: boolean;
   limits: { prefixes: number; suffixes: number; crafted: number };
+  /** What the base or a rune adds to the game's own count, a side. */
+  change: Change;
   /** The normal pool with any socketed pool rune folded in. */
   normal: RPool;
 }
@@ -28,7 +32,12 @@ export interface Item {
 export function readRaw(dir: string): Raw {
   const m = JSON.parse(readFileSync(join(dir, 'mods.json'), 'utf8')) as { mods: RMod[] };
   const b = JSON.parse(readFileSync(join(dir, 'base_items.json'), 'utf8')) as { items: RBase[] };
-  return { mods: new Map(m.mods.map((x) => [x.id, x])), bases: b.items };
+  // A base that changes its slots rolls what its class rolls, three a side give or take its change.
+  const bases = b.items.flatMap((row) => [row, ...(row.slotBases ?? []).map(({ change }): RBase => {
+    const limits = { prefixes: 3 + change.prefixes, suffixes: 3 + change.suffixes, crafted: 1 };
+    return { ...row, id: `${row.id}_p${limits.prefixes}s${limits.suffixes}`, limits, change };
+  })]);
+  return { mods: new Map(m.mods.map((x) => [x.id, x])), bases };
 }
 
 export const isCrafted = (m: RMod): boolean => m.source === 'essence' || m.source === 'perfect_essence';
@@ -54,8 +63,10 @@ export const weight = (m: RMod, floor: number, cap: number, minIdx = 0): number 
   return drawn.filter((t) => t.i >= minIdx).reduce((s, t) => s + t.weight, 0);
 };
 export const side = (it: Item, s: 'prefix' | 'suffix'): Held[] => (s === 'prefix' ? it.prefixes : it.suffixes);
-export const room = (it: Item, s: 'prefix' | 'suffix', magic = false): boolean =>
-  side(it, s).length < (magic ? 1 : s === 'prefix' ? it.limits.prefixes : it.limits.suffixes);
+/** A Magic item holds one a side, a Rare what its limits say; "+1 Suffix Modifier allowed" and its kind move both, never below none. */
+export const most = (it: Pick<Item, 'limits' | 'change'>, s: 'prefixes' | 'suffixes', magic: boolean): number =>
+  (magic ? Math.max(0, 1 + it.change[s]) : it.limits[s]);
+export const room = (it: Item, s: 'prefix' | 'suffix', magic = false): boolean => side(it, s).length < most(it, s === 'prefix' ? 'prefixes' : 'suffixes', magic);
 export const without = (it: Item, id: string): Item => ({
   ...it, prefixes: it.prefixes.filter((p) => p.modId !== id), suffixes: it.suffixes.filter((p) => p.modId !== id),
 });

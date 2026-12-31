@@ -12,7 +12,7 @@ import type { ItemBase, ItemLimits, PatchData, Rarity } from '../../engine/src/t
 import type { PlanResult, PlanStep } from '../../engine/src/plan.ts';
 import { evaluatePlan, evaluatePlanFrom } from '../../engine/src/plan.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
-import { limitsOf, whiteItem } from '../../engine/src/item.ts';
+import { limitsOf, sideLimit, whiteItem } from '../../engine/src/item.ts';
 import { ALCHEMY_MOD_COUNT, bossOmenAllowed, desecrationOmenForMod, isEssenceMod } from '../../engine/src/probability.ts';
 import type { CostBreakdown, CurrencyPolicy, Prices } from './cost.ts';
 import { cheapestEssenceLevel, essenceLevelOf, planExpectedCost, pricesForBase } from './cost.ts';
@@ -39,8 +39,8 @@ export function currencyAtPosition(pos: number): AddCurrency {
  * stays correct when essence steps (which jump the item to rare) are interleaved:
  *   normal → transmute; magic w/1 mod → augment; magic w/2+ → regal; rare → exalt.
  *
- * …except a Magic item holding one mod on the SAME side as the one being added. A Magic item carries at
- * most one prefix and one suffix, so an Augmentation there can only add the OTHER side: the step had no
+ * …except where the side being added to is full while Magic (`fullWhileMagic`), which one modifier fills on most
+ * bases, so an Augmentation there can only add the OTHER side: the step had no
  * legal outcome, every ordering of a target with no mod on the far side (two prefixes, say) scored 0,
  * and the step routes said "no achievable plan" under a true cost that had found one (2026-12-14). A
  * Regal draws from both sides and makes the item Rare, which is the route a player takes.
@@ -51,9 +51,11 @@ function nextAddCurrency(rarity: Rarity, modCount: number, mustRegal = false): A
   return 'exalt';
 }
 
-/** Whether `id` sits on the same side as the one mod already on a Magic item (`placed[0]`). */
-const sameSideAsFirst = (data: PatchData, placed: readonly string[], id: string): boolean =>
-  placed.length === 1 && resolveMod(data, placed[0]!).type === resolveMod(data, id).type;
+/** Whether a Magic item on `base` holding `placed` has no room left on the side `id` goes on. */
+const fullWhileMagic = (data: PatchData, base: ItemBase, placed: readonly string[], id: string): boolean => {
+  const { type } = resolveMod(data, id);
+  return placed.filter((p) => resolveMod(data, p).type === type).length >= sideLimit('magic', type, limitsOf(base));
+};
 
 export interface OptimizedPlan {
   readonly steps: readonly PlanStep[];
@@ -89,7 +91,7 @@ export function optimizePlan(
   const level = opts.level ?? 100;
 
   const plans: OptimizedPlan[] = permutations(desiredModIds).map((perm) => {
-    const steps = buildSteps(data, perm, essences);
+    const steps = buildSteps(data, base, perm, essences);
     return { steps, result: evaluatePlan(data, base, steps, level) };
   });
   plans.sort((a, b) => b.result.total - a.result.total);
@@ -143,7 +145,7 @@ export function optimizeCost(
 }
 
 /** Turn one ordering into concrete plan steps, choosing each roll's currency from the running state. */
-function buildSteps(data: PatchData, order: readonly string[], essences: ReadonlySet<string>): PlanStep[] {
+function buildSteps(data: PatchData, base: ItemBase, order: readonly string[], essences: ReadonlySet<string>): PlanStep[] {
   const steps: PlanStep[] = [];
   let rarity: Rarity = 'normal';
   let modCount = 0;
@@ -152,7 +154,7 @@ function buildSteps(data: PatchData, order: readonly string[], essences: Readonl
       steps.push({ currency: 'essence', add: id });
       rarity = 'rare';
     } else {
-      const currency = nextAddCurrency(rarity, modCount, rarity === 'magic' && sameSideAsFirst(data, order.slice(0, k), id));
+      const currency = nextAddCurrency(rarity, modCount, rarity === 'magic' && fullWhileMagic(data, base, order.slice(0, k), id));
       steps.push({ currency, add: id });
       if (currency === 'transmute') rarity = 'magic';
       else if (currency === 'regal') rarity = 'rare';
@@ -262,7 +264,7 @@ export interface OptimizeParetoOptions {
  * Every other case yields exactly one sequence.
  */
 function buildParetoSteps(
-  data: PatchData, order: readonly string[], essences: ReadonlySet<string>, desecrated: ReadonlySet<string>,
+  data: PatchData, base: ItemBase, order: readonly string[], essences: ReadonlySet<string>, desecrated: ReadonlySet<string>,
   perfects: ReadonlySet<string>,
   tierOf: Map<string, number>,
   /** Essence level per essence-only target — see `cheapestEssenceLevel`. */
@@ -272,7 +274,7 @@ function buildParetoSteps(
 ): PlanStep[][] {
   // No `tier`: this builds a SKELETON, and the orb strength on it is `leverOptions`' to decide.
   const addStep = (id: string, rarity: Rarity, modCount: number, placed: readonly string[], boneNext: boolean): PlanStep => ({
-    currency: nextAddCurrency(rarity, modCount, rarity === 'magic' && (boneNext || sameSideAsFirst(data, placed, id))),
+    currency: nextAddCurrency(rarity, modCount, rarity === 'magic' && (boneNext || fullWhileMagic(data, base, placed, id))),
     add: id, minTierIndex: tierOf.get(id) ?? 0,
   });
 
@@ -583,7 +585,7 @@ function paretoForOneCraft(
   const skeletons: PlanStep[][] = [];
   for (const order of permutations(modIds)) {
     skeletons.push(
-      ...buildParetoSteps(data, order, essSet, desSet, perfSet, tierOf, essenceTierOf, bossOmenAllowed(base.category)),
+      ...buildParetoSteps(data, base, order, essSet, desSet, perfSet, tierOf, essenceTierOf, bossOmenAllowed(base.category)),
     );
   }
   // (2) Orb of Alchemy opener — a cheap, low-probability frontier point the add-chain can't produce

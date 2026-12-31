@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Amulets and Rings that hold another number of modifiers.** A Dusk Amulet takes 4 prefixes and 2 suffixes, a Lament Amulet 2 and 3: thirteen bases have such a line, and the app planned them
+  all as 3 and 3. Pick yours under **Variant**, or paste it. A pasted Dusk Amulet no longer loses its fourth prefix, and *Search trade* looks for that base by name.
+- **Serle's Triumph also adds its suffix to a Magic item,** so a Magic item with the rune can hold two. Costs with the rune move both ways. Opening *From an item I have* also no longer drops a
+  Rare's fourth suffix.
+- **No Greater or Perfect Chaos Orb on an item below its level.** The game refuses a Greater one under item level 35 and a Perfect one under 50, yet with an Omen of Whittling a plan could use them there.
 - **An item you hold gets a cost where it got none.** When a big craft runs out of time, the app now solves smaller versions of it: each "or" choice alone, without Forgemarks. The cheapest shows
   as "at most". Boots with six modifiers and a seventh to add had no answer after a minute and a half, and now say at most 52,439 ex.
 - **A fractured modifier you didn't ask for: "Keep it and solve again".** An item keeps it whatever you do, so a target without it has no plan. The page said why; now one press puts it right.

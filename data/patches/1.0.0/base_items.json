@@ -13,31 +13,22 @@
       "id": "Amulets",
       "name": "Amulets",
       "bases": [
-        "Absent Amulet",
         "Amber Amulet",
         "Azure Amulet",
         "Bloodstone Amulet",
         "Corona Amulet",
         "Crimson Amulet",
-        "Distorted Amulet",
-        "Dusk Amulet",
         "Enriched Bloodstone Amulet",
         "Enriched Crimson Amulet",
-        "Gloam Amulet",
         "Gold Amulet",
         "Jade Amulet",
-        "Lament Amulet",
         "Lapis Amulet",
         "Lunar Amulet",
         "Pearlescent Amulet",
-        "Penumbra Amulet",
-        "Portent Amulet",
         "Runemastered Veridical Chain",
         "Scarlet Pendant",
         "Solar Amulet",
         "Stellar Amulet",
-        "Tenebrous Amulet",
-        "Twisted Amulet",
         "Veridical Chain"
       ],
       "category": "Amulets",
@@ -143,7 +134,74 @@
           ]
         }
       },
-      "weightsAssumed": true
+      "weightsAssumed": true,
+      "slotBases": [
+        {
+          "names": [
+            "Penumbra Amulet"
+          ],
+          "change": {
+            "prefixes": 2,
+            "suffixes": -2
+          }
+        },
+        {
+          "names": [
+            "Dusk Amulet"
+          ],
+          "change": {
+            "prefixes": 1,
+            "suffixes": -1
+          }
+        },
+        {
+          "names": [
+            "Distorted Amulet",
+            "Portent Amulet"
+          ],
+          "change": {
+            "prefixes": 0,
+            "suffixes": -1
+          }
+        },
+        {
+          "names": [
+            "Absent Amulet"
+          ],
+          "change": {
+            "prefixes": -1,
+            "suffixes": -1
+          }
+        },
+        {
+          "names": [
+            "Lament Amulet",
+            "Twisted Amulet"
+          ],
+          "change": {
+            "prefixes": -1,
+            "suffixes": 0
+          }
+        },
+        {
+          "names": [
+            "Gloam Amulet"
+          ],
+          "change": {
+            "prefixes": -1,
+            "suffixes": 1
+          }
+        },
+        {
+          "names": [
+            "Tenebrous Amulet"
+          ],
+          "change": {
+            "prefixes": -2,
+            "suffixes": 2
+          }
+        }
+      ]
     },
     {
       "id": "Belts",
@@ -4954,9 +5012,7 @@
         "Amethyst Ring",
         "Biostatic Ring",
         "Breach Ring",
-        "Dusk Ring",
         "Emerald Ring",
-        "Gloam Ring",
         "Gold Ring",
         "Grasping Ring",
         "Iron Ring",
@@ -4965,13 +5021,11 @@
         "Mnemonic Ring",
         "Oneiric Ring",
         "Pearl Ring",
-        "Penumbra Ring",
         "Prismatic Ring",
         "Refined Breach Ring",
         "Ring",
         "Ruby Ring",
         "Sapphire Ring",
-        "Tenebrous Ring",
         "Topaz Ring",
         "Two-Stone Ring",
         "Unset Ring",
@@ -5066,7 +5120,45 @@
           ]
         }
       },
-      "weightsAssumed": true
+      "weightsAssumed": true,
+      "slotBases": [
+        {
+          "names": [
+            "Penumbra Ring"
+          ],
+          "change": {
+            "prefixes": 2,
+            "suffixes": -2
+          }
+        },
+        {
+          "names": [
+            "Dusk Ring"
+          ],
+          "change": {
+            "prefixes": 1,
+            "suffixes": -1
+          }
+        },
+        {
+          "names": [
+            "Gloam Ring"
+          ],
+          "change": {
+            "prefixes": -1,
+            "suffixes": 1
+          }
+        },
+        {
+          "names": [
+            "Tenebrous Ring"
+          ],
+          "change": {
+            "prefixes": -2,
+            "suffixes": 2
+          }
+        }
+      ]
     },
     {
       "id": "Sceptres",

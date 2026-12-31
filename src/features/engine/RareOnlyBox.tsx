@@ -12,8 +12,7 @@ const RareOnlyBox: React.FC<{ checked: boolean; onChange: (on: boolean) => void 
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-primary" />
       <label htmlFor={id}>Must end as a Rare</label>
       <InfoTip label="About ending as a Rare">
-        A <strong>Magic</strong> item holds one prefix and one suffix, so it can hold everything you asked for, and the
-        plan may stop there. Tick this to be left with a <strong>Rare</strong>.
+        A <strong>Magic</strong> item can already hold everything you asked for, so the plan may stop there. Tick this to be left with a <strong>Rare</strong>.
       </InfoTip>
     </div>
   );

@@ -38,6 +38,7 @@
 // item), a reveal with any chance of it is not offered at all.
 
 import type { ForgemarkMaterial, PatchData } from '../../engine/src/types.ts';
+import type { SideLimits } from '../../engine/src/item.ts';
 import { FORGEMARK_FLOOR } from '../../engine/src/types.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { stepIsPriced } from './cost.ts';
@@ -87,7 +88,7 @@ export interface ForgemarkParams extends ActionSpaceParams {
   readonly policy?: CurrencyPolicy;
   readonly list: readonly McTarget[];
   readonly side: SideIndex;
-  readonly limits: { readonly prefixes: number; readonly suffixes: number; readonly crafted?: number };
+  readonly limits: SideLimits & { readonly crafted?: number };
   /** The base's Forgemark material — named on each move, never priced from (`pricesForBase` does that). */
   readonly material: ForgemarkMaterial;
   /** Grades the sheet prices and the player has (`forgemarkGrades` in markovProblem.ts). */
@@ -104,7 +105,7 @@ export interface ForgemarkParams extends ActionSpaceParams {
 export interface ForgedClass {
   readonly tag: ForgeTag;
   readonly actionsOf: (s: McState) => ActionDef[];
-  readonly limits: { readonly prefixes: number; readonly suffixes: number; readonly crafted?: number };
+  readonly limits: SideLimits & { readonly crafted?: number };
 }
 
 export function createForgemark(params: ForgemarkParams): {

@@ -102,7 +102,9 @@ export function gearSearch(
       values: found.flatMap((l) => l[0]!.ids.map(() => l[0]!.value)),
     });
   }
-  return { search: { ...(category ? { category } : {}), stats }, loose };
+  // A base that holds another number of modifiers is searched for by name: no other item is what the plan prices.
+  const only = base?.limits?.change && base.bases?.length === 1 ? base.bases[0] : undefined;
+  return { search: { ...(only ? { baseName: only } : {}), ...(category ? { category } : {}), stats }, loose };
 }
 
 /** The planner's targets as slots: targets sharing a `slot` are alternatives, the rest a slot each. */

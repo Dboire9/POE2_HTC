@@ -13,8 +13,13 @@ export type DayTotals = Readonly<Record<string, number>>;
 const KIND_WORDS: Readonly<Record<string, string>> = {
   str: 'Armour', dex: 'Evasion', int: 'Energy Shield', cold: 'Cold', fire: 'Fire', lightning: 'Lightning', chaos: 'Chaos', physical: 'Physical',
 };
-/** `Boots_dex_int` as "Boots, Evasion and Energy Shield". */
+/** `Boots_dex_int` as "Boots, Evasion and Energy Shield", `Amulets_p4s2` as "Amulets, 4 prefixes and 2 suffixes". */
 export function baseWords(id: string): string {
+  const slots = /^(.*)_p(\d)s(\d)$/.exec(id);
+  if (slots) {
+    const of = (n: string, word: string): string => `${n} ${word}${n === '1' ? '' : 'es'}`;
+    return `${baseWords(slots[1]!)}, ${of(slots[2]!, 'prefix')} and ${of(slots[3]!, 'suffix')}`;
+  }
   const parts = id.split('_');
   const at = parts.findIndex((p, i) => i > 0 && /^[a-z]/.test(p));
   const name = (at < 0 ? parts : parts.slice(0, at)).join(' ').replace(/([a-z])([A-Z])/g, '$1 $2');

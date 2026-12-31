@@ -20,7 +20,7 @@ import type { PlanStep } from '../../engine/src/plan.ts';
 import { evaluatePlanFrom } from '../../engine/src/plan.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
 import { bossOmenAllowed, desecrationOmenForMod, forgemarkMaterialFor, isEssenceMod } from '../../engine/src/probability.ts';
-import { limitsOf } from '../../engine/src/item.ts';
+import { limitsOf, slotLimitsAt } from '../../engine/src/item.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { planExpectedCost, pricesForBase, stepAvailable } from './cost.ts';
 import { combinations } from './combinatorics.ts';
@@ -264,10 +264,10 @@ function fromItemForOneCraft(
   if (start.rarity !== 'rare') {
     const addStep = (currency: 'augment' | 'regal', add: string): PlanStep =>
       ({ currency, add, minTierIndex: tierOf.get(add) ?? 0 });
-    // A Magic item holds at most two mods, so an Augmentation only has somewhere to go while it holds
-    // fewer. Offering it on a full Magic item would just score 0 — but not offering it keeps the
-    // search smaller.
-    const room = start.prefixes.length + start.suffixes.length < 2;
+    // An Augmentation only has somewhere to go while a side has room at Magic (one modifier a side on most
+    // bases). Offering it on a full Magic item would just score 0 — but not offering it keeps the search smaller.
+    const most = slotLimitsAt('magic', limitsOf(start.base));
+    const room = start.prefixes.length < most.prefixes || start.suffixes.length < most.suffixes;
     for (const first of missingRollable) {
       openers.push({ steps: [addStep('regal', first)], adds: [first] });
       if (!room) continue;

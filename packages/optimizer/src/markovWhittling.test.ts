@@ -324,10 +324,13 @@ describe('the omen in the average cost', () => {
 
   it('offers each strength of Chaos Orb the sheet prices with the omen', () => {
     const sheet: Prices = { currency: { chaos: 1, chaos_greater: 3 }, omens: { OmenofWhittling: 1 } };
-    expect(whittles(sheet, undefined).map((o) => [o.action, o.cost, o.floor])).toEqual([
+    expect(whittles(sheet, undefined, 82).map((o) => [o.action, o.cost, o.floor])).toEqual([
       [{ currency: 'chaos', whittling: true }, 2, 0], [{ currency: 'chaos', whittling: true, strength: 'greater' }, 4, 35],
     ]);
-    expect(whittles(sheet, { excluded: new Set(['OmenofWhittling']) })).toEqual([]);
+    expect(whittles(sheet, { excluded: new Set(['OmenofWhittling']) }, 82)).toEqual([]);
+    // Below its minimum level the game refuses the orb: a Greater one needs an item of 35.
+    expect(whittles(sheet, undefined, 35)).toHaveLength(2);
+    expect(whittles(sheet, undefined, 34).map((o) => o.floor)).toEqual([0]);
   });
 
   it('short of room for its states, is a ceiling where it found something cheaper, and otherwise the answer without the omen', () => {

@@ -57,7 +57,7 @@ describe('item limits', () => {
     expect(addNormalAffixProbability(data, rare(fourSuffixes, 'S1', 'S2', 'S3'), 'exalt', 'S4')).toBeCloseTo(0.5, 12);
   });
 
-  it('leave the Magic rung at one per side, whatever the base allows', () => {
+  it('leave the Magic rung at one per side where the item holds more by its class, not by a change', () => {
     const magic: ItemState = {
       base: fourSuffixes, level: 100, rarity: 'magic', prefixes: [], suffixes: [{ modId: 'S1', tierName: 't1' }],
     };

@@ -782,3 +782,21 @@ describe('what an older build saved', () => {
     expect(out.workspace.lab.targets[0]!.tierDisplay).toBe(1);
   });
 });
+
+describe('a base that rolls another one’s modifiers', () => {
+  it('survives a link: the ids are the class’s, not the base’s', () => {
+    const ws = filled();
+    const targets = ['IncreasedLife', 'IncreasedMana', 'BaseSpirit', 'EnergyShield'].map((m) => ({ modId: `Amulets/${m}`, tierDisplay: 2 }));
+    const out = decodeWorkspace(encodeWorkspace({
+      ...ws, lab: { ...ws.lab, baseId: 'Amulets_p4s2', targets, fractured: new Set<string>(), pinned: new Set<string>(), spare: { prefixes: 0, suffixes: 2 } },
+    }), data)!;
+    expect(out.dropped).toEqual([]);
+    expect(out.workspace.lab).toMatchObject({ baseId: 'Amulets_p4s2', targets, spare: { prefixes: 0, suffixes: 2 } });
+  });
+
+  it('keeps five free places, as many as one side can leave unnamed', () => {
+    const ws = filled();
+    const out = decodeWorkspace(encodeWorkspace({ ...ws, lab: { ...ws.lab, spare: { prefixes: 0, suffixes: 5 } } }), data)!;
+    expect(out.workspace.lab.spare).toEqual({ prefixes: 0, suffixes: 5 });
+  });
+});

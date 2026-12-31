@@ -2,7 +2,7 @@
 // and its presentation/mapping helpers (engineMap.ts) share one vocabulary without a circular import.
 
 import type { PricePart } from '../../packages/optimizer/src/cost.ts';
-import type { CurrencyTier } from '../../packages/engine/src/types.ts';
+import type { CurrencyTier, ItemLimits } from '../../packages/engine/src/types.ts';
 import type { PlanStep } from '../../packages/engine/src/plan.ts';
 import type { PricedStep } from '../../packages/optimizer/src/cost.ts';
 import type { PolicyNode, RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
@@ -17,6 +17,8 @@ export interface EngineBase {
    * not published them for the patch. The base picker says so before any craft is computed.
    */
   readonly oddsEstimated?: boolean;
+  /** What an item on it holds, where its own text changes the game's three a side (a Dusk Amulet). Read by the picker and both tabs. */
+  readonly limits?: ItemLimits;
 }
 
 /** One selectable tier of a mod, presented best-first (`display` 1 = T1 = best). */

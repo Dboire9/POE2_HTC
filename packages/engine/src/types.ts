@@ -92,7 +92,18 @@ export interface ItemLimits {
   readonly prefixes: number;
   readonly suffixes: number;
   readonly crafted: number;
+  /**
+   * What the item adds to the game's own count, a side: a Dusk Amulet's "+1 Prefix Modifier allowed, -1 Suffix
+   * Modifier allowed", a socketed Serle's Triumph's "+1 Suffix". `prefixes` and `suffixes` above hold it already,
+   * for a Rare; it is kept because the game applies it at every rarity (`sideLimit`, item.ts). Absent: none.
+   */
+  readonly change?: SlotChange;
 }
+
+export interface SlotChange { readonly prefixes: number; readonly suffixes: number }
+
+/** Base names that share a row's modifiers but hold another number of them (`base_items.json`, `slotBases`). */
+export interface SlotBases { readonly names: readonly string[]; readonly change: SlotChange }
 
 export interface ItemBase {
   readonly id: string;

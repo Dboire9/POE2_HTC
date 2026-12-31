@@ -19,7 +19,6 @@ import { RUNE_BY_ID } from '../../packages/engine/src/runes.ts';
 import type { Spare } from '../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../packages/optimizer/src/slots.ts';
 import type { ItemModInput, TargetInput } from './engineTypes.ts';
-import { MAX_PER_SIDE } from './targetSlots.ts';
 import { PREFS_PREFIX } from './currencyPrefs';
 
 export interface LabState {
@@ -496,14 +495,13 @@ function decodeOrThrow(payload: string, data: PatchData): DecodeResult | null {
    *
    * A link is not a form: nothing stops `sp` carrying `[99, -1]`, `["a", {}]` or a fraction. Anything
    * out of range is read as zero rather than dropped-and-reported, because unlike a rune id this is not
-   * a feature the build lacks — it is a number that was never legal. Three a side is the game's cap and
-   * the most a free slot could ever be worth; `Serle's Triumph` raises it to four suffixes, and the
-   * clamp stays at the base cap because the solver treats an unusable free slot as inert either way.
+   * a feature the build lacks — it is a number that was never legal. Six is the most any side
+   * holds (a Tenebrous Ring with a Serle's Triumph); a free slot the item has no room for is inert in the solver.
    */
   const spareOf = (raw: unknown): Spare => {
     if (!Array.isArray(raw)) return NO_SPARE;
     const one = (v: unknown): number =>
-      (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_PER_SIDE ? v : 0);
+      (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 6 ? v : 0);
     return { prefixes: one((raw as unknown[])[0]), suffixes: one((raw as unknown[])[1]) };
   };
   const ids = (base: string, list: readonly string[] | undefined): Set<string> => {

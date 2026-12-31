@@ -166,10 +166,13 @@ export function limitsWithRunes(
     .map((id) => RUNE_BY_ID.get(id))
     .filter((r): r is Rune => r !== undefined && (r.categories.length === 0 || r.categories.includes(category)));
   if (fitted.length === 0) return base;
-  const limits = { ...base };
+  const limits: { -readonly [K in keyof ItemLimits]: ItemLimits[K] } = { ...base };
   for (const r of fitted) {
     if (r.effect.kind === 'crafted') limits.crafted += r.effect.plus;
-    else if (r.effect.kind === 'suffix') limits.suffixes += r.effect.plus;
+    else if (r.effect.kind === 'suffix') {
+      limits.suffixes += r.effect.plus;
+      limits.change = { prefixes: limits.change?.prefixes ?? 0, suffixes: (limits.change?.suffixes ?? 0) + r.effect.plus };
+    }
     // 'pool' and 'convert' runes raise no limit: a pool rune adds modifiers to what the base can roll
     // (merged here once those pools are in the data), and an Aldur rune rewrites finished ones.
   }

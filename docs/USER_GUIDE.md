@@ -158,7 +158,8 @@ pick another.
 - **Base**: the item type. The modifiers on offer change completely with the base.
 - **Variant**: shown only when a base splits. Armour splits by attribute (the Str/Dex/Int bases roll
   different modifiers). Wands and staves split by spell element: a Frigid Wand cannot roll fire spell
-  modifiers, so picking the wrong variant hides what you were looking for.
+  modifiers, so picking the wrong variant hides what you were looking for. Amulets and Rings split by how many
+  modifiers they hold: most take 3 prefixes and 3 suffixes, a Dusk Amulet 4 and 2.
 - **Item level**: of the white base you start from. A tier that needs item level 82 cannot roll on an
   item level 75 base.
 
@@ -228,7 +229,7 @@ whose content you do not care about: the craft is done with *anything* in it, an
   buy them.
 - **Search effort**: see [Search effort](#search-effort).
 - **Must end as a Rare**: shown only when everything you want fits on a Magic item (one prefix and one suffix
-  at most). Without it, the plan may stop on a Magic item.
+  at most, on most bases). Without it, the plan may stop on a Magic item.
 - **Runes** you have socketed (see [Runes](#runes)).
 - **Currency I don't have** (see [below](#currency-i-dont-have)).
 - **Copy link** and **Reset**.
@@ -1291,7 +1292,7 @@ route from an item holding only modifiers you want had no route at all.
 | **Fractured** | A modifier locked onto the item; can't be removed or rerolled |
 | **Desecrated** | A modifier a bone placed: one from the desecrated pool, or an ordinary one |
 | **Alloy** | A Runes of Aldur currency that forces a modifier onto a Rare, as a Perfect Essence does |
-| **Variant** | The sub-choice within a base category — attribute for armour, spell element for wands and staves |
+| **Variant** | The sub-choice within a base category — attribute for armour, spell element for wands and staves, the number of modifiers for amulets and rings |
 
 ---
 

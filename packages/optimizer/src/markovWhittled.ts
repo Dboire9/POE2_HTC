@@ -91,7 +91,7 @@ const greedy = (l: McLattice, valueOf: (a: CompiledAction) => number): Int32Arra
  * Undefined where there is nothing to gain at all, `cut` where the clock ran out first.
  */
 export function bestCase(p: McProblem, l: BuiltLattice, solved: McSolved, opts: MarkovOptions, fail: Refuse): BestCase | 'cut' | undefined {
-  const omened = whittles(p.prices, opts.policy);
+  const omened = whittles(p.prices, opts.policy, p.level);
   if (omened.length === 0) return undefined;
   const share = oddsPool();
   const refills = new Map<string, ReadonlyMap<number, number>>();
@@ -211,7 +211,7 @@ function levelsFor(p: McProblem, l: BuiltLattice, opts: WhittledOptions, held?: 
 }
 
 export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved, best: BestCase, opts: WhittledOptions, levels = levelsFor(p, l, opts)): Whittled | undefined {
-  const omened = whittles(p.prices, opts.policy);
+  const omened = whittles(p.prices, opts.policy, p.level);
   if (omened.length === 0) return undefined;
   const { data, list, siblings, classes, side, limits } = p;
   const n = list.length;
@@ -366,8 +366,8 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   };
   const groupsOf = (from: Node): readonly Removable[] => from.groups ??= levels.removable(from.x);
   const offAny = (from: Node): readonly { readonly left: Node; readonly p: number }[] => from.offs ??= without(from, levels.offAtRandom(from.x, undefined, groupsOf(from)));
-  const sideFull = (x: Banded, sd: Side): boolean => (sd === 'prefix' ? prefUsed(stateOf(x), side) >= perSideCap(x.rarity, limits.prefixes)
-    : sufUsed(stateOf(x), side) >= perSideCap(x.rarity, limits.suffixes));
+  const sideFull = (x: Banded, sd: Side): boolean => (sd === 'prefix' ? prefUsed(stateOf(x), side) >= perSideCap(x.rarity, 'prefix', limits)
+    : sufUsed(stateOf(x), side) >= perSideCap(x.rarity, 'suffix', limits));
   let alchemised: readonly (readonly [Node, number])[] | undefined;
 
   /**
@@ -480,7 +480,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
 
   const chaosDefs = omened.map((o): CompiledAction['def'] => ({ action: o.action, cost: o.cost }));
   const erasing = (['prefix', 'suffix'] as const).map((sd) => {
-    const sided = whittles(p.prices, opts.policy, sd);
+    const sided = whittles(p.prices, opts.policy, p.level, sd);
     return { side: sd, defs: omened.map((o) => sided.find((s) => s.floor === o.floor)).map((s) => s && { action: s.action, cost: s.cost }) };
   }).filter((e) => e.defs.some((d) => d !== undefined));
   /** Where the craft starts, and starts over: with its bands known, the start is a state of its own. */
@@ -622,7 +622,7 @@ export function whittledKeyOf(w: Whittled): (s: McState, item: ItemState) => Sta
 export type SecondPass = { readonly kind: 'none' | 'untried' } | { readonly kind: 'plan'; readonly w: Whittled; readonly solved: McSolved; readonly atBest: number };
 
 export function secondPass(p: McProblem, l: BuiltLattice, solved: McSolved, opts: MarkovOptions, fail: Refuse): SecondPass {
-  if (opts.whittling !== true || whittles(p.prices, opts.policy).length === 0) return { kind: 'none' };
+  if (opts.whittling !== true || whittles(p.prices, opts.policy, p.level).length === 0) return { kind: 'none' };
   const got = opts.solver === 'policy' && !opts.iterativeEval && solved.bound === 'exact' ? pass(p, l, solved, opts, fail) : { kind: 'none' as const };
   opts.onProgress?.({ phase: 'omen', done: 1000, total: 1000 });
   return got;

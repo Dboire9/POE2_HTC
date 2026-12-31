@@ -170,7 +170,7 @@ describe('readGear', () => {
     )) });
     expect(r.item.prefixes).toHaveLength(3);
     expect(r.omitted).toHaveLength(1);
-    expect(r.omitted[0]).toContain('4th prefix');
+    expect(r.omitted[0]).toContain('one prefix too many: this item holds 3');
   });
 
   it('refuses a Corrupted item, because no currency can modify it further', () => {

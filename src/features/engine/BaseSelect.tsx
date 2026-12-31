@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import type { EngineBase } from '../../lib/engine';
+import { DEFAULT_LIMITS } from '../../../packages/engine/src/item.ts';
 import notices from '../../../data/notice.json';
 import { Chip } from '../../components/ui/chip';
 
@@ -23,6 +24,16 @@ const NEW_CATEGORIES: ReadonlySet<string> = new Set(
 // "Body_Armours" -> "Body Armours"; "OneHand_Maces" -> "One Hand Maces".
 function categoryLabel(category: string): string {
   return category.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+}
+
+/** Whether the category splits by how many modifiers a base holds: an Amulet's or a Ring's own text can change it. */
+const slotSplit = (variants: readonly EngineBase[]): boolean => variants.some((b) => b.limits?.change !== undefined);
+
+/** "Dusk Amulet · 4 prefixes, 2 suffixes", the usual ones first and by their count alone. */
+function slotLabel(base: EngineBase): string {
+  const { prefixes, suffixes } = base.limits ?? DEFAULT_LIMITS;
+  const holds = `${prefixes} prefix${prefixes === 1 ? '' : 'es'}, ${suffixes} suffix${suffixes === 1 ? '' : 'es'}`;
+  return base.limits?.change ? `${base.name.replace(', ', ' or ')} · ${holds}` : `Most ${categoryLabel(base.category)} · ${holds}`;
 }
 
 // The attribute suffix of a base id, e.g. Helmets_str_int (category Helmets) -> "str_int" ("" if none).
@@ -71,6 +82,7 @@ export function baseWords(bases: readonly EngineBase[], value: string): string {
   const base = bases.find((b) => b.id === value);
   if (!base) return '';
   const variants = bases.filter((b) => b.category === base.category);
+  if (slotSplit(variants)) return base.limits?.change ? base.name.replace(', ', ' or ') : oneOf(base.category);
   const suffix = variantSuffix(base);
   const elementSplit = variants.some((b) => ELEMENT[variantSuffix(b)] !== undefined);
   const variant = variants.length < 2 ? ''
@@ -82,6 +94,7 @@ export function baseWords(bases: readonly EngineBase[], value: string): string {
 // "str_int" -> "Str/Int · Armour + ES" (defence hint helps players who think in defence type).
 // "cold"    -> "Cold · Frigid Wand".  "" in an element-split category -> "Any element · Acrid, … +6".
 function variantLabel(base: EngineBase, elementSplit: boolean): string {
+  if (base.limits?.change || (base.category === base.id && !elementSplit)) return slotLabel(base);
   const suffix = variantSuffix(base);
   if (elementSplit) {
     const head = suffix === '' ? 'Any element' : `${ELEMENT[suffix] ?? suffix} only`;
@@ -105,6 +118,12 @@ export const BaseSelect: React.FC<BaseSelectProps> = ({ bases, value, onChange }
     const m = new Map<string, EngineBase[]>();
     for (const b of bases) (m.get(b.category) ?? m.set(b.category, []).get(b.category)!).push(b);
     for (const list of m.values()) {
+      // The usual count first, then from the most prefixes to the fewest.
+      if (slotSplit(list)) {
+        const at = (b: EngineBase): number => (b.limits?.change ? 10 - b.limits.prefixes + b.limits.suffixes / 10 : 0);
+        list.sort((a, b) => at(a) - at(b));
+        continue;
+      }
       // A category splits on ONE axis — attributes or spell element, never both — so which ranking to
       // sort by is decided by which suffixes are actually present rather than by a list of categories
       // kept in step by hand.

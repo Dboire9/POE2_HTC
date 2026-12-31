@@ -26,7 +26,7 @@ export type { TierFit } from './tierFit.ts';
 export type { ParsedItem, ParsedMod, ModKind } from './parseItem.ts';
 export type { ResolvedLine, UnresolvedLine, ResolveResult, ResolveOptions } from './resolveMods.ts';
 export {
-  MAX_AFFIXES_PER_SIDE, DEFAULT_LIMITS, limitsOf,
+  MAX_AFFIXES_PER_SIDE, DEFAULT_LIMITS, limitsOf, sideLimit,
   whiteItem, prefixCount, suffixCount, prefixesFull, suffixesFull, withAffix,
 } from './item.ts';
 export {

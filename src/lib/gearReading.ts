@@ -1,4 +1,5 @@
-import type { PatchData } from '../../packages/engine/src/types.ts';
+import type { ItemLimits, PatchData } from '../../packages/engine/src/types.ts';
+import { limitsWithRunes } from '../../packages/engine/src/runes.ts';
 import { familiesOf } from '../../packages/engine/src/pool.ts';
 import { runeRoute } from '../../packages/engine/src/runeConvert.ts';
 import type { CraftGoal, ImportedItem, ItemModInput, TargetInput } from './engineTypes.ts';
@@ -124,9 +125,6 @@ export interface GearReading {
   readonly blocked?: string;
 }
 
-/** Same cap the game applies, and the reason over-full sides are reported rather than silently cut. */
-const SIDE_CAP = 3;
-
 interface Placed {
   readonly prefixes: ItemModInput[];
   readonly suffixes: ItemModInput[];
@@ -134,12 +132,12 @@ interface Placed {
 }
 
 /**
- * Lay modifiers onto an item, applying the two rules an item obeys, and say what would not fit.
+ * Lay modifiers onto an item, applying the two rules an item obeys (`limits`: its base's and its runes'), and say what would not fit.
  *
  * One walk, used twice — once for what the character holds and once for the goal — so the held item
  * and the craft that produces it can never disagree about what is legal.
  */
-function place(data: PatchData, mods: readonly { modId: string; tierDisplay: number; fractured?: boolean; desecrated?: boolean }[]): Placed {
+function place(data: PatchData, limits: ItemLimits, mods: readonly { modId: string; tierDisplay: number; fractured?: boolean; desecrated?: boolean }[]): Placed {
   const prefixes: ItemModInput[] = [];
   const suffixes: ItemModInput[] = [];
   const omitted: string[] = [];
@@ -166,8 +164,9 @@ function place(data: PatchData, mods: readonly { modId: string; tierDisplay: num
     }
 
     const into = mod.type === 'prefix' ? prefixes : suffixes;
-    if (into.length >= SIDE_CAP) {
-      omitted.push(`${label} — that is a ${SIDE_CAP + 1}th ${mod.type}, and an item holds ${SIDE_CAP}.`);
+    const cap = mod.type === 'prefix' ? limits.prefixes : limits.suffixes;
+    if (into.length >= cap) {
+      omitted.push(`${label} — one ${mod.type} too many: this item holds ${cap}.`);
       continue;
     }
     for (const f of families) seen.add(f);
@@ -184,7 +183,7 @@ function place(data: PatchData, mods: readonly { modId: string; tierDisplay: num
 /**
  * An item read as a GOAL rather than as a start: every modifier becomes a target.
  *
- * The item has already obeyed both rules a target list must (three a side, one per exclusion family),
+ * The item has already obeyed both rules a target list must (what its sides hold, one per exclusion family),
  * so this is a projection and not a second place those can be got wrong. The FRACTURED flag is
  * deliberately dropped: on a target list it would claim the base you buy already has it — a claim about
  * a base the player has not got. Planning to roll it is the conservative reading, and what "from
@@ -210,7 +209,9 @@ export const goalOf = (it: ImportedItem): CraftGoal => ({
  * rather than dropped — see `GearReading.goal`.
  */
 export function readGear(data: PatchData, it: StreamerItem): GearReading {
-  const held = place(data, it.mods);
+  const base = data.bases.get(it.baseId);
+  const limits = limitsWithRunes(base?.category ?? '', it.runes ?? [], base?.limits);
+  const held = place(data, limits, it.mods);
   const omitted = [...held.omitted];
   for (const u of it.unresolved) {
     omitted.push(`${u} — the gear reader could not match this line to a craftable modifier.`);
@@ -226,7 +227,6 @@ export function readGear(data: PatchData, it: StreamerItem): GearReading {
     : {};
 
   // ── The goal: the same item, reached the way it was really made ─────────────
-  const base = data.bases.get(it.baseId);
   const copies = new Map<string, number>();
   for (const m of it.mods) copies.set(m.modId, (copies.get(m.modId) ?? 0) + 1);
 
@@ -265,10 +265,10 @@ export function readGear(data: PatchData, it: StreamerItem): GearReading {
     candidatesOf.set(slot[0]!, slot);
     return { ...m, modId: slot[0]! };
   });
-  const goalPlaced = place(data, goalMods);
+  const goalPlaced = place(data, limits, goalMods);
   // Another candidate joins the slot only if the item still holds together with it standing there.
   const fits = (from: string, to: string): boolean =>
-    place(data, goalMods.map((m) => (m.modId === from ? { ...m, modId: to } : m))).omitted.length
+    place(data, limits, goalMods.map((m) => (m.modId === from ? { ...m, modId: to } : m))).omitted.length
       <= goalPlaced.omitted.length;
   const targets: TargetInput[] = [];
   let nextSlot = 0;

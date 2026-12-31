@@ -2,7 +2,7 @@ import type { AffixType, CurrencyTier, ForgemarkMaterial, ItemBase, ItemState, M
 import { CURRENCY_FLOOR, FORGEMARK_FLOOR, FORGEMARK_MAX_LEVEL, TABLET_CATEGORY } from './types.ts';
 import { CRAFTED_SOURCES, excluded, familiesOf, familyAvailable, itemFamilies, modTierWeight, poolTotalWeight, resolveMod } from './pool.ts';
 import { CATALYST_TIMES, taggedOf, takesCatalysts, type CatalystTag } from './catalyst.ts';
-import { limitsOf, prefixCount, prefixesFull, slotLimitsOf, suffixCount, suffixesFull, whiteItem } from './item.ts';
+import { limitsOf, prefixCount, prefixesFull, slotLimitsAt, slotLimitsOf, suffixCount, suffixesFull, whiteItem } from './item.ts';
 
 export interface AddAffixOptions {
   /** Currency-strength floor ilvl. Default 0 (base). */
@@ -21,7 +21,7 @@ export interface AddAffixOptions {
    * the only caller that needs it. Absent means the ITEM's own limits (`limitsOf`), which a socketed
    * rune may have raised on one side, so a Rare's cap is never written down here.
    */
-  slotLimit?: number;
+  slotLimits?: { readonly prefixes: number; readonly suffixes: number };
   /** A catalyst's tag (catalyst.ts): the modifiers carrying it weigh `CATALYST_TIMES` as much. */
   catalyst?: CatalystTag;
 }
@@ -72,10 +72,8 @@ function addAffixProbabilityFromPools(
   const totalSuffix = useSuffixes ? totalOf(suffixPool) : 0;
 
   // Per SIDE, since a rune can raise one of them (Serle's Triumph allows a fourth suffix). A given
-  // `slotLimit` still overrides both, which is how the Magic rung is enforced.
-  const limits = limitsOf(item.base);
-  const limP = opts.slotLimit ?? limits.prefixes;
-  const limS = opts.slotLimit ?? limits.suffixes;
+  // `slotLimits` still overrides both, which is how the Magic rung is enforced.
+  const { prefixes: limP, suffixes: limS } = opts.slotLimits ?? limitsOf(item.base);
   const pf = prefixCount(item);
   const sf = suffixCount(item);
   const hasPrefixes = usePrefixes && totalPrefix > 0;
@@ -144,16 +142,15 @@ export function addNormalAffixProbability(
   if (!pool.prefixes.includes(desiredModId) && !pool.suffixes.includes(desiredModId)) return 0;
   if (!familyAvailable(data, item, mod)) return 0;
   const magicResult = RESULT_RARITY[currency] === 'magic';
-  const limits = limitsOf(item.base);
-  const sideLimit = magicResult ? 1 : mod.type === 'prefix' ? limits.prefixes : limits.suffixes;
-  if (mod.type === 'prefix' && item.prefixes.length >= sideLimit) return 0;
-  if (mod.type === 'suffix' && item.suffixes.length >= sideLimit) return 0;
+  const limits = slotLimitsAt(RESULT_RARITY[currency], limitsOf(item.base));
+  if (mod.type === 'prefix' && item.prefixes.length >= limits.prefixes) return 0;
+  if (mod.type === 'suffix' && item.suffixes.length >= limits.suffixes) return 0;
 
   const addOpts: AddAffixOptions = {
     floor: CURRENCY_FLOOR[currency][opts.currencyTier ?? 'base'],
     occupiedFamilies: itemFamilies(data, item), // real-game family exclusion (D6)
     // The Magic rung is the override (D2); a Rare result lets the math read the item's own limits.
-    ...(magicResult ? { slotLimit: 1 } : {}),
+    ...(magicResult ? { slotLimits: limits } : {}),
   };
   if (opts.minTierIndex !== undefined) addOpts.minTierIndex = opts.minTierIndex;
   if (opts.constrainTo !== undefined) addOpts.constrainTo = opts.constrainTo;

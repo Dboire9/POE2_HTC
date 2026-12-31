@@ -13,6 +13,7 @@ import { backgroundLimits, limitsFor, setEffort, useEffort } from '../../lib/sea
 import { withSpare } from './FreeSlots';
 import type { Spare } from '../../../packages/optimizer/src/slots.ts';
 import { NO_SPARE } from '../../../packages/optimizer/src/slots.ts';
+import type { ItemLimits } from '../../../packages/engine/src/types.ts';
 import { limitsWithRunes } from '../../../packages/engine/src/runes.ts';
 import { getWorkspace, setWorkspace, shareUrl, useField } from '../../lib/workspace';
 import { toast } from 'sonner';
@@ -242,10 +243,11 @@ export function useLabCraft(engine: Engine | null) {
   const normalTargets = targets.filter((t) => isRollable(modById.get(t.modId)?.source)).length;
   // Via the facade's UI-shaped base list rather than the raw PatchData — same source the rest of
   // this component uses, so it can't disagree with what the picker is showing.
-  const category = bases.find((b) => b.id === baseId)?.category ?? '';
+  const base = bases.find((b) => b.id === baseId);
+  const category = base?.category ?? '';
   const bossTargetable = bossOmenAllowed(category);
   // What the item can hold once its runes are in — the same rule the planners read off the base.
-  const limits = useMemo(() => limitsWithRunes(category, runes), [category, runes]);
+  const limits = useMemo(() => limitsWithRunes(category, runes, base?.limits), [category, runes, base]);
   // From white the item is Normal, and a Desecration needs a RARE — reached via transmute → augment →
   // regal, three adds the from-white planner can only spend on mods you asked for (every PlanStep it
   // builds names a target mod; there is no filler concept). With fewer than three rollable targets
@@ -288,10 +290,14 @@ export function useLabCraft(engine: Engine | null) {
       : `This side is full (max ${side === 'prefix' ? limits.prefixes : limits.suffixes})`);
   const addSpare = (side: 'prefix' | 'suffix') => { setSpare(withSpare(spare, side, 1)); setAddingTo(null); };
 
+  const limitsIn = (c: Pick<CraftFields, 'baseId' | 'runes'>): ItemLimits => {
+    const on = bases.find((b) => b.id === c.baseId);
+    return limitsWithRunes(on?.category ?? '', c.runes, on?.limits);
+  };
   /** Places a craft leaves unnamed, on its own base: what "Other modifiers are fine" is about. */
   const unnamedIn = (c: Pick<CraftFields, 'baseId' | 'targets' | 'runes'>): Spare =>
     (data === null || c.targets.length === 0 ? NO_SPARE
-      : unnamedSlots(c.targets, data.mods, limitsWithRunes(bases.find((b) => b.id === c.baseId)?.category ?? '', c.runes)));
+      : unnamedSlots(c.targets, data.mods, limitsIn(c)));
   const unnamed = unnamedIn({ baseId, targets, runes });
   // A starter recipe comes with its own free places, and its card says what they are.
   const canAllowOthers = !basis.starter && unnamed.prefixes + unnamed.suffixes > 0;
@@ -514,7 +520,7 @@ export function useLabCraft(engine: Engine | null) {
       ...(c.spare.prefixes + c.spare.suffixes > 0 ? { spare: c.spare } : {}),
       // A finished Magic item counts, unless the player asked for a Rare. Not for a starter recipe: its cards
       // were cut, and their base counts worked out, on a weapon that ends Rare.
-      ...(!c.rareOnly && !fromItem && !on.starter && data !== null && fitsOnMagic(c.targets, data.mods) ? { magicCounts: true } : {}),
+      ...(!c.rareOnly && !fromItem && !on.starter && data !== null && fitsOnMagic(c.targets, data.mods, limitsIn(c)) ? { magicCounts: true } : {}),
       // The found sheet counts what drops: no price of the market, or of the player's, means anything there.
       ...(on.found ? { priceBasis: 'found' as const } : { uses: true, ...ownPrices }),
     };
@@ -625,7 +631,7 @@ export function useLabCraft(engine: Engine | null) {
     engine, data, bases, baseId, level, setLevel, changeBase, category, limits, runes, setRunes,
     budget, setBudget, baseCost, setBaseCost, targets, fractured, pinned, pinEffect, spare, setSpare, rareOnly, setRareOnly,
     /** Whether "Must end as a Rare" is a choice here: every modifier fits on a Magic item. */
-    canEndMagic: fractured.size === 0 && !basis.starter && targets.length > 0 && data !== null && fitsOnMagic(targets, data.mods),
+    canEndMagic: fractured.size === 0 && !basis.starter && targets.length > 0 && data !== null && fitsOnMagic(targets, data.mods, limits),
     freeSlots, offered, counts, slots, modById,
     addingTo, setAddingTo, blockFor, spareBlock, addSpare,
     addTarget, addAnyOf, startAlternative, removeTarget, patchTarget, toggleFractured, togglePinned,

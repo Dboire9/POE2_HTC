@@ -233,6 +233,7 @@ export function listBases(data: PatchData): EngineBase[] {
       id: b.id, name: b.name && b.name !== b.id ? b.name : prettyName(b.id), category: b.category,
       // Read from the data's own tags, the same as EstimatedOddsNote, so the two can never disagree.
       ...(assumedWeightsFor(data, b.id).poolAssumed ? { oddsEstimated: true } : {}),
+      ...(b.limits ? { limits: b.limits } : {}),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -430,7 +431,7 @@ const asGear = (state: ItemState, opts: MarkovOptions): MarkovOptions =>
 
 /** Whether a solve on this base ends with that second pass: the sheet prices the omen, and the player has not excluded it. */
 export const playsWhittling = (eng: Engine, baseId: string, policy: CurrencyPolicy | undefined): boolean =>
-  eng.data.bases.get(baseId)?.category !== TABLET_CATEGORY && whittles(eng.prices, policy).length > 0;
+  eng.data.bases.get(baseId)?.category !== TABLET_CATEGORY && whittles(eng.prices, policy, Infinity).length > 0;
 
 /** The stages of a method check, in order (`checkItemMethod`). */
 export type MethodPhase = 'rebuild' | 'bestPlan' | 'shorten' | 'check';

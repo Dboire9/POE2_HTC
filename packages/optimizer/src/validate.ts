@@ -7,17 +7,17 @@
 
 import type { ItemBase, ItemState, PatchData, PlanStep, Rarity } from '../../engine/src/index.ts';
 import { CURRENCY_FLOOR, excluded, itemFamilies, limitsOf, floorFor, resolveMod, whiteItem, withAffix } from '../../engine/src/index.ts';
+import { slotLimitsAt, type SideLimits } from '../../engine/src/item.ts';
 import { stepCost, type Prices } from './cost.ts';
 import { mulberry32 } from './simulate.ts';
 
 /** The rarity each add LEAVES the item at (D2) — the mirror of the engine's own `RESULT_RARITY`. A
- *  Magic result holds one per side; a Rare result holds whatever the ITEM's limits allow. */
+ *  Either holds what the ITEM allows at that rarity (`sideLimit`). */
 const RESULT_RARITY: Record<'transmute' | 'augment' | 'regal' | 'exalt', 'magic' | 'rare'> = {
   transmute: 'magic', augment: 'magic', regal: 'rare', exalt: 'rare',
 };
 
 /** Per-side caps, as they travel between `optsForStep` and `reachablePairs`. */
-interface SideLimits { readonly prefixes: number; readonly suffixes: number }
 
 interface Pair { readonly modId: string; readonly tierIndex: number; readonly weight: number; }
 
@@ -74,8 +74,7 @@ function optsForStep(
   }
   const floor = CURRENCY_FLOOR[step.currency][step.tier ?? 'base'];
   const side = step.currency === 'exalt' ? step.constrainTo : undefined;
-  // A Magic result is one per side whatever the item allows; a Rare result reads the item's own limits.
-  const slots: SideLimits = RESULT_RARITY[step.currency] === 'magic' ? { prefixes: 1, suffixes: 1 } : limits;
+  const slots = slotLimitsAt(RESULT_RARITY[step.currency], limits);
   const base = { limits: slots, floor, cap: level };
   return side ? { ...base, side } : base;
 }

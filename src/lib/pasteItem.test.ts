@@ -259,3 +259,18 @@ describe('what the text says outright', () => {
     expect(r.rows.map((x) => [x.modId, x.desecrated])).toEqual([['Rings/IncreasedMana', false], ['Rings/FireResistance', true]]);
   });
 });
+
+describe('a pasted item whose base holds another number of modifiers', () => {
+  const amulet = (base: string, mods: string): string => `Item Class: Amulets\nRarity: Rare\nDoom Locket\n${base}\n--------\nItem Level: 81\n--------\n${mods}`;
+  const FOUR = '+110 to maximum Life\n+150 to maximum Mana\n+45 to Spirit\n30% increased maximum Energy Shield\n+30% to Fire Resistance';
+
+  /** It was read as a plain Amulet, three and three, and its fourth prefix left out (2026-12-31). */
+  it('keeps the four prefixes of a Dusk Amulet, and a Gold one still holds three', () => {
+    const dusk = read(amulet('Dusk Amulet', `+1 Prefix Modifier allowed (implicit)\n-1 Suffix Modifier allowed (implicit)\n--------\n${FOUR}`))!;
+    expect(dusk.baseId).toBe('Amulets_p4s2');
+    expect(dusk.unresolved).toEqual([]);
+    const mods = itemModsFrom(dusk);
+    expect([mods.prefixes.length, mods.suffixes.length, mods.dropped]).toEqual([4, 1, 0]);
+    expect(itemModsFrom(read(amulet('Gold Amulet', FOUR))!)).toMatchObject({ dropped: 1 });
+  });
+});

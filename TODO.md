@@ -2033,10 +2033,11 @@ Gloves wanting the Greater Essence's Rarity with Greater Essences ruled out took
 tenth, and says which modifier and which currency (`noSource.ts`). The generic sentence stays for a craft where no one modifier is the cause: every orb that could finish it
 ruled out, say.
 
-## 50. A six-modifier Dagger gets no number from white at Standard — OPEN, found 2026-12-26
+## 50. A six-modifier Dagger gets no number from white at Standard — DONE, seen settled 2026-12-31
 
-Item level 75-81: the desecrated double Projectiles, flat Physical T1, Physical % T2, Critical Hit Chance T1, Critical Damage T1 and the Perfect Essence's Corrupted Blood. 20 s, then "the
-solver stopped before it could put a number on this craft". At Exhaustive it was still going when stopped after 560 s (2026-12-26). The player asked from an item they hold, which answered; what is missing there is only the from-scratch comparison.
+The desecrated double Projectiles, flat Physical T1, Physical % T2, Critical Hit Chance T1, Critical Damage T1 and the Perfect Essence's Corrupted Blood. On 2026-12-26 it stopped at 20 s with no number.
+Measured again at Standard on the shipped prices, with nothing done for it by itself: an exact 603,155 ex at item level 75, 645,651 at 78 and 697,727 at 81, about 41 s each with the three
+running at once. Which of the changes since did it was not looked for.
 
 ## 51. A cheap craft on a held item reads up to 4% low: its own unwanted modifiers are averaged — OPEN, found 2026-12-26, cause found 2026-12-27
 

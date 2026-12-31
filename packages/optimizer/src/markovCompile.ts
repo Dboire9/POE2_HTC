@@ -9,11 +9,14 @@
 //
 //  - A move's Map is dropped once it is compiled. Every Map of every state used to be held until the last one was built.
 //  - It has 119 different `def`s and 41,000 different sets of odds, so each is stored once and shared: never write to one.
+//  - What a move costs, whether it starts over and its own share of "nothing changed" are read off those two (`moveOf`): as
+//    fields of its own they were two thirds of it, and 4 million moves is what a held item with a seventh place has (2026-12-31).
 //  - `to` is a plain array. A typed array of five numbers takes about 200 bytes, a plain one 90, and it reads as fast.
 
 import type { ActionDef, McAction } from './markovActions.ts';
 import type { Hands } from './markovBone.ts';
 import type { StateKey } from './markovState.ts';
+import { MOVE_BYTES, STATE_BYTES, listBytes, oddsBytes } from './markovRoom.ts';
 
 /** One action, ready for the solver: its self-loop hoisted out and outcomes as parallel arrays. */
 export interface CompiledAction {
@@ -37,6 +40,67 @@ export interface CompiledAction {
   /** What throwing the whole offer back once costs — an Omen of Abyssal Echoes, spent only on the
    *  throw. Infinity for an offer with no reroll, and for every ordinary action. */
   readonly rerollCost: number;
+}
+
+/** What several moves share: where the outcomes go is their own, how likely each is seldom. */
+interface Odds { readonly prob: Float64Array; readonly selfProb: number; readonly selfAt: number }
+
+/** A move as it is kept, by the million: its own fields are the four that differ, the rest is read off what it shares. */
+class Move implements CompiledAction {
+  readonly def: CompiledAction['def'];
+  readonly odds: Odds;
+  readonly to: readonly number[];
+  readonly hands: Hands | undefined;
+  constructor(def: CompiledAction['def'], odds: Odds, to: readonly number[], hands: Hands | undefined) {
+    this.def = def;
+    this.odds = odds;
+    this.to = to;
+    this.hands = hands;
+  }
+  get cost(): number { return this.def.cost; }
+  get rerollCost(): number { return this.def.reroll?.cost ?? Infinity; }
+  get isRestart(): boolean { return this.def.action.currency === 'restart'; }
+  get prob(): Float64Array { return this.odds.prob; }
+  get selfProb(): number { return this.odds.selfProb; }
+  get selfAt(): number { return this.odds.selfAt; }
+}
+
+/** The shared part of a move, however it was made (the ladder's are plain objects). */
+const oddsOf = (a: CompiledAction): Odds => (a instanceof Move ? a.odds : a);
+
+/** …and one that says where else it could lead (`CompiledAction.others`). */
+class OpenMove extends Move {
+  readonly others: () => readonly number[];
+  constructor(a: CompiledAction, to: readonly number[], others: () => readonly number[]) {
+    super(a.def, oddsOf(a), to, a.hands);
+    this.others = others;
+  }
+}
+
+/** `a` leading to `to` at the same odds. Never spread a move: what it shares would not come along. */
+export const redirected = (a: CompiledAction, to: readonly number[], others?: () => readonly number[]): CompiledAction =>
+  (others ? new OpenMove(a, to, others) : new Move(a.def, oddsOf(a), to, a.hands));
+
+/** `a` as another action with the same outcomes. */
+export const renamed = (a: CompiledAction, def: CompiledAction['def']): CompiledAction => new Move(def, oddsOf(a), a.to, a.hands);
+
+/**
+ * Makes moves that share their odds: `n` numbers of `prob` are read, and may be written over afterwards. `took` is told the bytes
+ * each set of odds takes the first time it is met.
+ */
+export function movePool(took?: (bytes: number) => void) {
+  const share = oddsPool();
+  const known = new Map<Float64Array, Odds[]>();
+  return (
+    def: CompiledAction['def'], to: readonly number[], prob: Float64Array, n: number, selfProb: number, selfAt: number, hands?: Hands,
+  ): CompiledAction => {
+    const kept = share(prob, n);
+    let same = known.get(kept);
+    if (!same) { known.set(kept, same = []); took?.(oddsBytes(n)); }
+    let odds = same.find((o) => o.selfProb === selfProb && o.selfAt === selfAt);
+    if (!odds) same.push(odds = { prob: kept, selfProb, selfAt });
+    return new Move(def, odds, to, hands);
+  };
 }
 
 /** One stored copy of each set of odds: `share(p, n)` is the first array seen with exactly the first `n` numbers of `p`, in that order. */
@@ -80,10 +144,14 @@ function sameDef(a: CompiledAction['def'], b: CompiledAction['def']): boolean {
     && (a.aliases?.length ?? 0) === (b.aliases?.length ?? 0) && (a.aliases ?? []).every((x, i) => sameAction(x, b.aliases![i]!));
 }
 
+const NO_MOVES: CompiledAction[] = [];
+
 /** Compiles moves against `idxOfState`, which must number every state they lead to (`buildLattice` numbers them all first). */
 export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
   const compiled: CompiledAction[][] = [];
-  const share = oddsPool();
+  /** What the states and moves kept so far take (markovRoom.ts). */
+  let bytes = 0;
+  const moveOf = movePool((b) => { bytes += b; });
   const defs = new Map<number, CompiledAction['def'][]>(); // by cost
   // The move being compiled: written over by each.
   const keys: StateKey[] = [];
@@ -127,6 +195,7 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
         found[j] = toIdx;
       }
       near.push({ keys: keys.slice(0, n), to: to = found });
+      bytes += listBytes(n);
     }
     if (n > widestOffer && def.hands) widestOffer = n;
     // The cheapest thing the craft can do, restart excluded — it sets both the default tolerance and
@@ -137,16 +206,13 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
     if (!priced) defs.set(def.cost, priced = []);
     let kept = priced.find((d) => sameDef(d, def));
     if (!kept) { const { dist: _dist, hands: _hands, ...rest } = def; priced.push(kept = rest); }
-    return {
-      def: kept, cost: def.cost, selfProb, selfAt, hands: def.hands, rerollCost: def.reroll?.cost ?? Infinity, isRestart,
-      to, prob: share(odds, n),
-    };
+    return moveOf(kept, to, odds, n, selfProb, selfAt, def.hands);
   };
 
   return {
     /** The moves of state `i`, in this order. Says what is wrong if one leads to no state there is. */
     add(i: number, key: StateKey, defs: readonly ActionDef[]): string | undefined {
-      const out: CompiledAction[] = (compiled[i] = []);
+      const out: CompiledAction[] = [];
       near = [];
       for (const def of defs) {
         const c = compile(key, def);
@@ -165,6 +231,8 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
         if (typeof c === 'string') return `internal: ${def.action.currency} from ${key} leads to ${c}, which is not in the lattice`;
         out.push(c);
       }
+      compiled[i] = out.slice(); // no longer than it is: a list that grew keeps room to spare
+      bytes += STATE_BYTES + MOVE_BYTES * out.length;
       return undefined;
     },
     /** State `i`'s moves as another lattice of this craft has them, compiled there against the same numbers, before what `add` puts after. */
@@ -180,7 +248,8 @@ export function createCompiler(idxOfState: ReadonlyMap<StateKey, number>) {
     },
     movesOf: (i: number): readonly CompiledAction[] => compiled[i]!,
     /** State `i` is never met: no move is worked out for it. */
-    none(i: number): void { compiled[i] = []; },
+    none(i: number): void { compiled[i] = NO_MOVES; },
+    bytes: () => bytes,
     result: () => ({ compiled, cheapestAction, widestOffer }),
   };
 }

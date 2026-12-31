@@ -2121,10 +2121,11 @@ Three of nine reported items were in Portuguese, Russian and Japanese. The page 
 "use Essence of Hysteria to get the increased Damage with Bow Skills." On a Quiver that modifier can be rolled or come from the Perfect Essence. The planner swaps in a regular Essence by itself
 (`essenceTwins.ts`), never a Perfect one: the player has to pick the Essence's row. To check first: how many modifiers have both, and whether the plan gets cheaper.
 
-## 59. Exhaustive runs out of memory on the biggest held items — OPEN, found 2026-12-28
+## 59. ~~Exhaustive runs out of memory on the biggest held items~~ — DONE 2026-12-31
 
-Boots with six modifiers, a fourth suffix from Serle's Triumph and two choices for it, at Exhaustive: about 250,000 states, and the solver's process ran out of memory before it answered. At Standard the
-smaller crafts answer "at most" (`markovNarrowed.ts`). Exhaustive has to know the size beforehand and say so, or solve the smaller crafts first and use the full one only where it fits.
+The solver counts what it stores and stops before the browser closes the tab (`markovRoom.ts`, `src/lib/memoryRoom.ts`). Table: docs/validation.md, "Crafts too big for the browser".
+
+Left: Safari and Firefox do not say how much memory they give. The figures used there are guesses (`UNSAID`); an iPhone still has to be tried.
 
 ## 60. ~~Big crafts on a held Ring are slow, and some only get "at most"~~ — DONE 2026-12-30
 

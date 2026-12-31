@@ -11,6 +11,7 @@
 import type { SolveProgress, SolveRequest, SolveResult } from './solve.ts';
 import type { WorkerRequest, WorkerResponse } from './engine.worker.ts';
 import { loadedSheet } from './livePrices.ts';
+import { solverRoom } from './memoryRoom.ts';
 import { reportError } from './sentry.ts';
 import { blockedSentence } from './workerBlocked.ts';
 
@@ -220,7 +221,7 @@ export function solve(req: SolveRequest, onProgress?: (p: SolveProgress) => void
   const promise = new Promise<SolveResult>((resolve, reject) => { settle = { resolve, reject }; });
   inFlight = { id, ...settle!, ...(onProgress ? { onProgress } : {}) };
 
-  worker.postMessage({ id, req, sheet: loadedSheet() } satisfies WorkerRequest);
+  worker.postMessage({ id, req: { ...req, room: solverRoom() }, sheet: loadedSheet() } satisfies WorkerRequest);
   return { promise, cancel: cancelInFlight };
 }
 

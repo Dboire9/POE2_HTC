@@ -96,7 +96,7 @@ const CraftToSell: React.FC<{
           <Chip text="bound" tip="Why no verdict" tone="info">
             The cost above is only a bound, so this cannot say yet whether crafting it pays.
           </Chip>
-          <span>No verdict yet — raise Search effort to settle it.</span>
+          <span>{markov.outOfRoom ? 'No verdict for a craft this big.' : 'No verdict yet — raise Search effort to settle it.'}</span>
         </p>
       )}
       {settled && (

@@ -799,6 +799,7 @@ export function mapMarkov(
     ...(res.replay && !res.replay.ok ? { replayReason: res.replay.reason } : {}),
     ...(res.reason ? { reason: inModWords(data, res.reason) } : {}),
     ...(res.stoppedEarly ? { stoppedEarly: true as const } : {}),
+    ...(res.outOfRoom ? { outOfRoom: true as const } : {}),
     ...(res.tooMany ? { tooMany: true as const } : {}),
     ...(res.withoutBones ? { withoutBones: true as const } : {}),
     ...(res.omenUntried ? { omenUntried: true as const } : {}),

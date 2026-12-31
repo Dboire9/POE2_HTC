@@ -231,7 +231,7 @@ const CheckMyMethod: React.FC<{
           <div aria-live="polite">
             {shown && (
               <MethodResult
-                result={shown.result} first={markov.restartCost ?? 0} rates={rates} budget={budget} sale={sale} stale={stale}
+                result={shown.result} first={markov.restartCost ?? 0} outOfRoom={markov.outOfRoom} rates={rates} budget={budget} sale={sale} stale={stale}
               />
             )}
           </div>

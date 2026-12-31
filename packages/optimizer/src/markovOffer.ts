@@ -95,8 +95,9 @@ export function offerValuer(V: Float64Array, widestOffer: number): OfferValuer {
   const valueOf = (a: CompiledAction): number => {
     if (a.hands) return a.cost + keepWeights(a, scratch);
     if (a.selfProb >= 1 - 1e-12) return Infinity; // an action that only loops back can't make progress
+    const { to, prob } = a;
     let s = 0;
-    for (let j = 0; j < a.to.length; j++) s += a.prob[j]! * V[a.to[j]!]!;
+    for (let j = 0; j < to.length; j++) s += prob[j]! * V[to[j]!]!;
     return (a.cost + s) / (1 - a.selfProb);
   };
   return { keepWeights, valueOf, scratch, last };

@@ -92,6 +92,8 @@ interface ExcludingRequest {
     /** Phase-B solver. 'policy' ends on a proof of optimality rather than a residual tolerance. */
     readonly solver?: 'value' | 'policy';
   };
+  /** What this browser has room for (`solverRoom`, memoryRoom.ts), said by the page since the worker cannot ask. Absent ⇒ no limit. */
+  readonly room?: number;
 }
 
 export type SolveRequest =
@@ -456,7 +458,7 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
   const withClock = <T extends object>(o: T): T => (eff ? { ...o, maxMillis: eff.maxMillis } : o);
   const withNodeLimit = <T extends object>(o: T): T => (eff ? { ...o, maxNodes: eff.maxNodes } : o);
   /**
-   * The MDP's sweep cap — and it must reach BOTH the lab and item paths, which is why it is a helper
+   * The MDP's sweep cap, and the room it has — and they must reach BOTH the lab and item paths, which is why it is a helper
    * rather than a spread at each call site.
    *
    * On a craft that exhausts its sweeps the wall clock never binds, so without this the whole effort
@@ -468,6 +470,7 @@ export function runSolve(loaded: Engine, req: SolveRequest, onProgress?: (p: Sol
     ...o,
     ...(eff?.maxSweeps === undefined ? {} : { maxIters: eff.maxSweeps }),
     ...(eff?.solver === undefined ? {} : { solver: eff.solver }),
+    ...(req.room === undefined ? {} : { room: req.room }),
   });
   const started = Date.now();
   /**

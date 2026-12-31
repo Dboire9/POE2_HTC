@@ -9,6 +9,7 @@ import { ABYSSAL_MARK, desecratedChange } from '../../lib/stateWords';
 import { Chip } from '../../components/ui/chip';
 import { InfoTip } from '../../components/ui/info-tip';
 import { HeldItem } from './heldItem';
+import { OutOfRoom } from './OutOfRoom';
 import { TONE_PANEL } from '../../components/ui/tones';
 import { cn } from '../../lib/utils';
 
@@ -164,7 +165,7 @@ const RouteSteps: React.FC<{
   if (!result.nodes.some((n) => n.isGoal)) {
     return (
       <p className="flex flex-wrap items-center gap-x-1.5 rounded-md border border-bad/50 bg-bad/10 px-3 py-2 text-sm text-bad">
-        <span><strong>No steps to show yet.</strong> Raise <strong>Search effort</strong> and run it again.</span>
+        <span>{result.outOfRoom ? <><strong>No steps to show.</strong> <OutOfRoom /></> : <><strong>No steps to show yet.</strong> Raise <strong>Search effort</strong> and run it again.</>}</span>
         <InfoTip label="Why no steps">
           The solver stopped before its plan settled, and what it had worked out does not reach your target:
           every situation it looked at still needs more modifiers than it found a way to add. Those

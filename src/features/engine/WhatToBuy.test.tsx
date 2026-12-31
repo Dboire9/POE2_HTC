@@ -121,6 +121,12 @@ describe('what to look for when buying a base', () => {
     expect(screen.getByRole('note', { name: 'Why no table' })).toHaveTextContent(/only reached a floor/);
   });
 
+  it('does not point at Search effort where it was memory that ran out', () => {
+    render(<WhatToBuy markov={{ ...withHoldings(HOLDINGS, { bound: 'upper' }), outOfRoom: true }} />);
+    expect(screen.getByText(/needs a settled cost, and this craft is too big for one\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Search effort/)).toBeNull();
+  });
+
   it('draws nothing when the solver returned no lattice', () => {
     const { container } = render(<WhatToBuy markov={base} />);
     expect(container).toBeEmptyDOMElement();

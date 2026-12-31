@@ -70,6 +70,17 @@ describe('engineClient — the progress messages actually reach the caller', () 
     expect(res.kind).toBe('item');
   });
 
+  /** The worker cannot ask the browser how much memory there is: the page says it with each solve (memoryRoom.ts). */
+  it('tells the worker how much memory there is, so a craft too big for it stops', async () => {
+    Object.defineProperty(performance, 'memory', { value: { jsHeapSizeLimit: 1e4 }, configurable: true });
+    try {
+      const res = await solve({ kind: 'item', item, targets }).promise;
+      expect(res.kind === 'item' && res.markov?.outOfRoom).toBe(true);
+    } finally {
+      delete (performance as { memory?: unknown }).memory;
+    }
+  });
+
   it('rejects with a cancellation marker the UI can tell apart from a failure', async () => {
     const { promise, cancel } = solve({ kind: 'item', item, targets });
     cancel();

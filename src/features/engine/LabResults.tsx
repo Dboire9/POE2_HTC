@@ -21,6 +21,7 @@ import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
 import { Chip } from '../../components/ui/chip';
 import type { LabCraft } from './useLabCraft';
+import { OutOfRoom } from './OutOfRoom';
 
 /**
  * The sheet a starter recipe's result is planned on, as a switch: counted in what drops (the found sheet)
@@ -93,13 +94,13 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
   // preset on the ladder at all — it was Patient, and is now Exhaustive — so the app was telling
   // people to look for a setting that did not exist.
   const topLabel = EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!.label;
-  const tightenAdvice = topped
+  const tightenAdvice = markov?.outOfRoom ? <OutOfRoom /> : topped
     ? <>At <strong>{topLabel}</strong> this is as tight as the solver gets.</>
     : <>Raise <strong>Search effort</strong> to tighten it.</>;
-  const boneAdvice = topped
+  const boneAdvice = markov?.outOfRoom ? <>with it, the craft needs more memory than the browser gives a page.</> : topped
     ? <>at <strong>{topLabel}</strong> the solver cannot say how much cheaper.</>
     : <>raise <strong>Search effort</strong> to find out how much cheaper.</>;
-  const finishAdvice = topped
+  const finishAdvice = markov?.outOfRoom ? <OutOfRoom /> : topped
     ? <>This is <strong>{topLabel}</strong> already — the craft is beyond what the solver can settle.</>
     : <>Raise <strong>Search effort</strong> to let it finish.</>;
   // The card's chip says "at most" / "at least"; this is the one line on what to do about it.
@@ -213,7 +214,7 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
               The step lists below still give the chance and what one run costs.
             </p>
           )}
-          {market && markov.applicable && markov.stoppedEarly === true && (
+          {market && markov.applicable && markov.stoppedEarly === true && !markov.outOfRoom && (
             <ComputeAgain ranAt={markovEffort} computing={computing} recompute={compute} />
           )}
         </Card>
@@ -250,8 +251,8 @@ const LabResults: React.FC<{ lab: LabCraft }> = ({ lab }) => {
             // The solve with bones ran out even seeded from the plan without them, and this is that plan
             // (markovBoneFree.ts): one the player can follow, so a real upper limit — but a different plan.
             <>
-              Even starting from the best plan <strong>without Desecration</strong>, the solver ran out of
-              time before this craft settled with it. This is that plan’s exact cost, so the real cost is
+              Even starting from the best plan <strong>without Desecration</strong>, the solver
+              stopped before this craft settled with it. This is that plan’s exact cost, so the real cost is
               {' '}<strong>at most</strong> this: bones can only make the craft cheaper. The steps below use none.
             </>
           ) : markov.bound === 'upper' ? (

@@ -943,8 +943,9 @@ In rough order of likelihood:
 2. **A modifier can't roll on that base.** Check the list: if it isn't offered, it can't roll.
 3. **Two targets are in the same family.** PoE2 allows only one modifier per family; two targets from the
    same family are mutually exclusive.
-4. **You asked for more than 3 prefixes or 3 suffixes.**
+4. **You asked for more prefixes or suffixes than the base holds**: 3 and 3 on most.
 5. **The solve ran out of time.** Press **Compute again** where the panel offers it.
+   If it says the craft needs more memory than the browser gives a page, more time will not help: take out one modifier.
 6. **An exclusion closed the only route.** Clear **Currency I don't have** (under Options) and retry.
 7. **The planner genuinely doesn't model that route.** It has no concept of "roll filler and annul it
    off", so a few real routes are outside its search. The average cost may still find one.

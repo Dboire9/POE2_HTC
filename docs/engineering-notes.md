@@ -1437,6 +1437,17 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **What a big craft holds in memory is its moves, so each is stored once (2026-12-25, `markovCompile.ts`).** A six-modifier Amulet took 3 GB for 80 MB of numbers:
   every move kept a string-keyed table beside its arrays. Tables are dropped as each state is compiled, and `def` and `prob` are shared between all moves with the
   same ones, so **never write to them**. Every state is numbered before any move is compiled: a move into a state with no number yet had to keep its table.
+  **Never spread a move either** (`{ ...a }`, 2026-12-31): it is a small class now, whose price, odds and share of "nothing changed" are read off what it shares, and a spread leaves those behind.
+  `redirected` and `renamed` make one from another.
+
+- **A page out of memory is not a solve that fails: the browser closes the tab (2026-12-31, `markovRoom.ts`, `src/lib/memoryRoom.ts`).** Nothing catches it, and a worker of its own changes nothing: it
+  takes the page down with it. So the solver counts what its states and moves take and stops at `MarkovOptions.room`, marked `outOfRoom`, then falls back on what a solve out of time falls back on.
+  - **Only the page can ask how much there is** (`performance.memory.jsHeapSizeLimit`; the worker has no such thing), so `engineClient` sends it with each solve. Chromium's worker dies at about 85% of the
+    figure; a third of it goes to states and moves, the rest is the solver's own tables. Safari and Firefox say nothing: a phone is taken for a small Android one, a computer for 2 GB. **A guess, not measured.**
+  - **`outOfRoom` changes the advice**: "Raise Search effort" stops at the same place, so every spot that says it asks this first (`OutOfRoom.tsx`).
+  - No `room` means no limit: tests, scripts and the engine alone answer as before.
+- **The route is solved, not iterated (2026-12-31, `toGoal` in `policyPath.ts`).** It asked how often each state finishes by going round the plan until the numbers settled. A plan with a loop left once in a
+  million turns needs millions of rounds, on the page's own thread: 50 seconds frozen. `solveChain`, which the solver already had, answers directly, and `mainLine` keeps its answer per result.
 
 - **Building the moves is the solve now, so a roll is worked out once (2026-12-25, `markovRoll.ts`).** With each plan costed outright, about three quarters of a big craft's
   time goes to building its moves. Where a weighted roll lands depends on which positions are taken, the junk beside them and which sides have room; not on whether a

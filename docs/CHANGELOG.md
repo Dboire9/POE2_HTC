@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The page no longer freezes when a big craft's answer arrives.** Working out the route to show took up to 50 seconds on some, with every button dead. It is now worked out at once.
+- **A craft too big for the browser no longer closes the tab.** The browser shuts a page that runs out of memory. The app now counts what a craft takes and stops before that: you get an "at most" from
+  a smaller version of it, or a line saying it is too big, and no advice to look for longer. Big crafts also take less memory, so more of them fit. Not tried on an iPhone.
 - **Amulets and Rings that hold another number of modifiers.** A Dusk Amulet takes 4 prefixes and 2 suffixes, a Lament Amulet 2 and 3: thirteen bases have such a line, and the app planned them
   all as 3 and 3. Pick yours under **Variant**, or paste it. A pasted Dusk Amulet no longer loses its fourth prefix, and *Search trade* looks for that base by name.
 - **Serle's Triumph also adds its suffix to a Magic item,** so a Magic item with the rune can hold two. Costs with the rune move both ways. Opening *From an item I have* also no longer drops a

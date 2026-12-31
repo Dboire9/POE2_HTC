@@ -1017,6 +1017,20 @@ describe('a true cost that did not settle', () => {
     expect(screen.getByRole('note', { name: 'Why at least' }))
       .toHaveTextContent('The solver stopped before this number settled, so the real cost is at least this and can be several times it.');
   });
+
+  it('says the craft is too big where it was memory that ran out, and not to look for longer', async () => {
+    const user = userEvent.setup();
+    mocks.optimizeItemMarkov.mockReturnValue({ ...lowerBound, bound: 'upper' as const, outOfRoom: true });
+    mocks.optimizeItem.mockReturnValue(okFrontier);
+    render(<ItemActions />);
+    await user.click(await screen.findByRole('button', { name: /apply a test import/i }));
+    await user.click(await screen.findByRole('button', { name: 'Finish this item' }));
+    addTargetMod('Normal Prefix');
+    await user.click(screen.getByRole('button', { name: 'Find the cheapest craft' }));
+    await screen.findByRole('button', { name: 'Why at most' });
+    expect(document.querySelector('[data-note="ceiling"]')!.textContent).toBe(
+      'This craft needs more memory than the browser gives a page. With one modifier less it may settle.');
+  });
 });
 
 describe('ItemActions — playing the plan out', () => {

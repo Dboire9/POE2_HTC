@@ -27,12 +27,14 @@ const timesWords = (v: number): string => (v >= 1 ? formatCount(v) : Number(v.to
 const MethodResult: React.FC<{
   result: EngineMethodResult;
   first: number;
+  /** The plan is a bound for want of memory: more Search effort would not settle it. */
+  outOfRoom?: true | undefined;
   rates: Rates | undefined;
   budget?: number | undefined;
   sale?: number | undefined;
   /** The method was edited after this check: the result describes the rules as they were. */
   stale: boolean;
-}> = ({ result, first, rates, budget, sale, stale }) => {
+}> = ({ result, first, outOfRoom, rates, budget, sale, stale }) => {
   const staleLine = stale && (
     <p className="text-sm font-medium text-bad">
       Rules changed since this check — check again.
@@ -73,8 +75,8 @@ const MethodResult: React.FC<{
           {gap === undefined ? (
             <Chip text="bound · no difference" tip="Why no difference" tone="info">
               The plan here is only a bound ({formatBoundedCost(r.best.bound, r.best.cost, rates)}), so the difference
-              between the two cannot be measured. Raising <strong>Search effort</strong> and computing again may
-              settle the plan.
+              between the two cannot be measured.{!outOfRoom && <> Raising <strong>Search effort</strong> and computing again may
+              settle the plan.</>}
             </Chip>
           ) : same ? <strong className="text-good">none: your rules cost what the plan costs</strong> : (
             <strong className="tabular-nums text-bad">

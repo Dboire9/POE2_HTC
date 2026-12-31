@@ -460,12 +460,28 @@ describe('EngineLab — the true cost of a craft from scratch', () => {
       'Plan without Desecration — raise Search effort to find out how much cheaper.');
     await user.click(screen.getByRole('button', { name: 'Why at most' }));
     expect(screen.getByRole('note', { name: 'Why at most' })).toHaveTextContent(
-      'Even starting from the best plan without Desecration, the solver ran out of time before this craft '
+      'Even starting from the best plan without Desecration, the solver stopped before this craft '
       + 'settled with it. This is that plan’s exact cost, so the real cost is at most this: bones can only make the craft cheaper. '
       + 'The steps below use none.');
     expect(screen.queryByText(/stopped before this number settled/)).toBeNull();
     // The solve was asked to go without bones first, on a clock of its own.
     expect(mocks.optimizeItemMarkov.mock.calls.at(-1)![4]).toMatchObject({ maxMillis: expect.any(Number) });
+  });
+
+  /** More time would stop at the same place, so no line may send the player there (`outOfRoom`). */
+  it.each([
+    ['an upper bound', { feasible: true, bound: 'upper' as const }],
+    ['the plan without bones', { feasible: true, bound: 'upper' as const, withoutBones: true as const }],
+    ['no number', { feasible: false, bound: 'exact' as const, stoppedEarly: true as const, reason: 'this craft needs more memory than the browser gives a page' }],
+  ])('says the craft is too big for the browser, not to look for longer: %s', async (_name, over) => {
+    mocks.optimizeItemMarkov.mockReturnValue({ ...labMarkov, converged: false, ...over, outOfRoom: true });
+    const user = userEvent.setup();
+    await loaded();
+    await user.click(addButton('Normal Prefix'));
+    await user.click(screen.getByRole('button', { name: /Find the cheapest craft/i }));
+    expect((await screen.findAllByText(/needs more memory than the browser gives a page/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/raise search effort/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Compute again/ })).toBeNull();
   });
 
   it('renders an unfinished push-forward solve as a floor', async () => {

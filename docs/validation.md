@@ -6967,3 +6967,27 @@ With the rune an Augmentation can land on a second suffix, which is a miss when 
 
 The Dusk plan for two prefixes, played out 6,000 times on real items, costs what the page says to within 8% (`slotBases.test.ts`). The replay rolls its own dice but reads the same limits, so the rule
 oracle restates them on its own.
+
+## Crafts too big for the browser (2026-12-31)
+
+Chromium with its memory held down, the built app, Exhaustive, one run each. "Peak" is the page's whole process.
+
+| Craft | Memory given | Answer | Time | Peak |
+|---|---|---|---|---|
+| Boots, six modifiers and an "or" for a seventh | 512 MB | at most 3,967 chaos | 38 s | 900 MB |
+| | 1 GB | at most 3,278 chaos | 35 s | 1.1 GB |
+| | 2 GB | 2,393 chaos | 86 s | 2.7 GB |
+| Boots, six modifiers | 512 MB | 1,405 chaos | 21 s | 740 MB |
+| Ring, row 1 of "Big crafts on a held Ring" | 512 MB | at most 2,521 chaos | 41 s | 900 MB |
+| Ring, row 3 | 512 MB | at most 2,014 chaos | 56 s | 900 MB |
+| | 1 GB | at most 2,014 chaos | 67 s | 1.3 GB |
+| | as it comes | at most 2,013 chaos | 74 s | 2.9 GB |
+| Ring from white, with an "or" | 512 MB | at most 4,817 ex | 8 s | 380 MB |
+
+**Before**, at 512 MB: the browser closed the tab on all three tried, after 43 s (the Boots with an "or"), 22 s (without) and 29 s (Ring, row 3).
+
+The share (`ROOM_SHARE`) is a third. At 0.4 none crashed either, and two answers were better (3,278 for the Boots at 512 MB, and the white Ring exactly, 3,370 ex), but the peak was nearer the limit.
+A closed tab loses the player's work and a looser "at most" does not, so the careful one stands. **Safari and Firefox are not measured.**
+
+**Same answers:** 420 random crafts at Quick (white, white with Serle's Triumph, held at a low item level), before and after with no limit: identical to the last digit. **The route shown**, solved against
+iterated: the same on 403 of 406 random crafts.

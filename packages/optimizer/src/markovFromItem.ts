@@ -80,6 +80,11 @@ export interface MarkovResult {
    * about the target itself, and trying harder changes nothing.
    */
   readonly stoppedEarly?: true;
+  /**
+   * It was the room for it that ran out, not the time (`MarkovOptions.room`): more time would change nothing. On an answer with no
+   * number, beside `stoppedEarly`; on one with a number, that is what it is "at most" for.
+   */
+  readonly outOfRoom?: true;
   /** Set when there is no number because the craft names more modifiers than the solver takes — its limit, not the game's. */
   readonly tooMany?: true;
   /**
@@ -321,6 +326,11 @@ export interface MarkovOptions {
    */
   readonly buildMillis?: number;
   /**
+   * The most memory its states and moves may take, in bytes as markovRoom.ts counts them. Past it the solve gives up like one out
+   * of time (`stoppedEarly`), marked `outOfRoom`. Absent ⇒ no limit: only the app, which knows what the browser gives it, says one.
+   */
+  readonly room?: number;
+  /**
    * Called as the solve advances, so a UI can show progress and stay honest about a multi-second wait.
    * A plain callback — not I/O, not DOM — so this file stays pure.
    *
@@ -455,7 +465,10 @@ export function markovFromItem(
       : readOut(problem, plain(lattice), solved, opts, bones, refuse);
     if (!('answer' in bare)) {
       const best = reached && !('answer' in reached) && reached.expectedCost < bare.expectedCost ? reached : bare;
-      return { ...best, ...(free.plan.bound === 'exact' ? { underLockFree: true } : {}), ...(free.far() ? { outOfReach: true } : {}) };
+      return {
+        ...best, ...(free.plan.bound === 'exact' ? { underLockFree: true } : {}), ...(free.far() ? { outOfReach: true } : {}),
+        ...('answer' in lattice && lattice.answer.outOfRoom ? { outOfRoom: true } : {}),
+      };
     }
   }
   if ('answer' in lattice) return lattice.answer;
@@ -474,4 +487,4 @@ export function markovFromItem(
   return omen.kind === 'untried' ? { ...result, omenUntried: true } : result;
 }
 
-const plain = ({ landingsOf: _landingsOf, ...lattice }: BuiltLattice): McLattice => lattice;
+const plain = ({ landingsOf: _landingsOf, bytes: _bytes, ...lattice }: BuiltLattice): McLattice => lattice;

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionDef } from './markovActions.ts';
-import { createCompiler, forEachOutcome, oddsPool } from './markovCompile.ts';
+import { createCompiler, forEachOutcome, movePool, oddsPool, redirected, renamed } from './markovCompile.ts';
 import { loadShippedPatch } from '../../engine/src/loadPatch.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
 import { markovFromItem } from './markovFromItem.ts';
@@ -113,6 +113,33 @@ describe('what is stored once', () => {
     const many = Array.from({ length: 150_000 }, (_, i) => [i / 150_000, 1 - i / 150_000]);
     const kept = many.map((p) => share(p));
     expect(kept.every((k, i) => k[0] === many[i]![0] && k[1] === many[i]![1])).toBe(true);
+  });
+});
+
+describe('a move made from another', () => {
+  const taken: number[] = [];
+  const moveOf = movePool((b) => { taken.push(b); });
+  const odds = Float64Array.from([0.5, 0.2]);
+  const a = moveOf({ action: { currency: 'annul' }, cost: 2, reroll: { cost: 7 } } as never, [3, 4], odds, 2, 0.3, 1);
+
+  it('counts a set of odds once, and tells two apart by their own share of "nothing changed"', () => {
+    const b = moveOf(a.def, [5, 6], Float64Array.from([0.5, 0.2]), 2, 0.3, 1);
+    const c = moveOf(a.def, [5, 6], Float64Array.from([0.5, 0.2]), 2, 0.1, 0);
+    expect(b.prob).toBe(a.prob);
+    expect([b.selfProb, c.selfProb, b.selfAt, c.selfAt]).toEqual([0.3, 0.1, 1, 0]);
+    expect(taken).toHaveLength(1);
+  });
+
+  it('keeps its price, its odds and its reroll when it leads elsewhere, and says what else it could lead to', () => {
+    const b = redirected(a, [8, 9], () => [1]);
+    expect([b.cost, b.rerollCost, b.selfProb, b.selfAt, b.isRestart]).toEqual([2, 7, 0.3, 1, false]);
+    expect([[...b.to], b.prob, b.others!()]).toEqual([[8, 9], a.prob, [1]]);
+    expect(redirected(a, [8, 9]).others).toBeUndefined();
+  });
+
+  it('takes the other action’s price with its name', () => {
+    const b = renamed(a, { action: { currency: 'restart', cost: 11 }, cost: 11 });
+    expect([b.cost, b.rerollCost, b.isRestart, b.to, b.prob]).toEqual([11, Infinity, true, a.to, a.prob]);
   });
 });
 

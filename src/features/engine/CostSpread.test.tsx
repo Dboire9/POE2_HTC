@@ -170,6 +170,12 @@ describe('crafting to sell', () => {
     expect(spendLines({ ...settled, replay })!.map((l) => l.name)).not.toContain('The white base you start from');
   });
 
+  it('does not point at Search effort where it was memory that ran out', () => {
+    sell({ ...settled, restartCost: 1, converged: false, bound: 'upper', outOfRoom: true });
+    expect(screen.getByText('No verdict for a craft this big.')).toBeInTheDocument();
+    expect(screen.queryByText(/Search effort/)).toBeNull();
+  });
+
   it('gives no verdict against a cost that is only a bound', () => {
     sell({ ...settled, restartCost: 1, converged: false, bound: 'upper' });
     // A chip says it is a bound; the advice is the line beside it; why there is no verdict is behind the ⓘ.

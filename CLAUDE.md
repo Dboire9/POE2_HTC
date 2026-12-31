@@ -163,6 +163,7 @@ npm run lint && npm run type-check && npm run type-check:engine && npm run type-
   `bound === 'exact'`.
 - **Ask the engine, not a constant**: capacity `limitsOf(base)` (never 3/3/1), at one rarity `sideLimit` (never "Magic holds one"), the essence count
   `isEssenceMod`, exclusion `familiesOf`, a base's prices `pricesForBase`.
+- **A craft too big for the browser closes the tab, uncaught**: what grows with a craft counts against `room` (`markovRoom.ts`), and advice to raise Search effort checks `outOfRoom` first. Never spread a move.
 - **A share link (`?s=`) is untrusted input.** It decodes through `WireIn`, one `clamp*` per field; a bad
   link decodes to `null` and never throws.
 - **A Forgemark or Fracturing Orb that costs as much as the craft is never built** (`markovLockFree.ts`): exact, and most of the time of a small craft. Measuring what locks cost: take both off the sheet.

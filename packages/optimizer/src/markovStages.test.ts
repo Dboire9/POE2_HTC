@@ -4,6 +4,7 @@ import type { ItemState } from '../../engine/src/types.ts';
 import { solveChain } from './markovChain.ts';
 import type { Prices } from './cost.ts';
 import { loadFrozenPrices } from './frozenPrices.ts';
+import { renamed } from './markovCompile.ts';
 import { boneRole, markovFromItem, type MarkovOptions } from './markovFromItem.ts';
 import { buildLattice } from './markovLattice.ts';
 import { markovNarrowed } from './markovNarrowed.ts';
@@ -149,7 +150,7 @@ describe('the plan an only item starts from (markovSure.ts)', () => {
   // Improvement stops at a gain too small to see from a ceiling that high, and a free move's can be.
   it('gives no ceiling where a move is free, so the plan is costed outright', () => {
     const { l } = latticeOf(ring, wanted.slice(0, 3));
-    const compiled = l.compiled.map((acts) => acts.map((a) => (a.def.action.currency === 'chaos' ? { ...a, cost: 0 } : a)));
+    const compiled = l.compiled.map((acts) => acts.map((a) => (a.def.action.currency === 'chaos' ? renamed(a, { ...a.def, cost: 0 }) : a)));
     expect(surePlan(l).atMost).toBeDefined();
     expect(surePlan({ ...l, compiled }).atMost).toBeUndefined();
   });

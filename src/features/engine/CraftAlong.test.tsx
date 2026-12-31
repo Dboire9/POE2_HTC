@@ -126,7 +126,7 @@ describe('Craft along on a ceiling', () => {
     await user.click(screen.getByRole('button', { name: /Craft along/ }));
     expect(screen.getByText('without Desecration · costs: at most')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'About this plan' }));
-    expect(screen.getByRole('note', { name: 'About this plan' })).toHaveTextContent(/ran out of time before the craft settled with bones/);
+    expect(screen.getByRole('note', { name: 'About this plan' })).toHaveTextContent(/stopped before the craft settled with bones/);
   });
 
   it('says nothing of the kind on an exact plan', () => {

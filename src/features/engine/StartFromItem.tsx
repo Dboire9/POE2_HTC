@@ -12,6 +12,7 @@ import { cn } from '../../lib/utils';
 import { InfoTip } from '../../components/ui/info-tip';
 import PolicyGraph from './PolicyGraph';
 import { GearTradeLink } from './GearTradeLink';
+import { OutOfRoom } from './OutOfRoom';
 import { slotsOfHolding } from '../../lib/gearTrade';
 
 /**
@@ -47,9 +48,10 @@ const TOP_EFFORT = EFFORT_PRESETS[EFFORT_PRESETS.length - 1]!;
  * The one thing that settles an unfinished solve: compute it again at the next Search effort, or say there
  * is none left. Both the clock and the sweep cap rise with Search effort.
  */
-export const ComputeAgain: React.FC<{ ranAt: string; computing: boolean; recompute: (effortId: string) => void }> = ({
-  ranAt, computing, recompute,
+export const ComputeAgain: React.FC<{ ranAt: string; computing: boolean; recompute: (effortId: string) => void; outOfRoom?: true | undefined }> = ({
+  ranAt, computing, recompute, outOfRoom,
 }) => {
+  if (outOfRoom) return <p className="text-sm text-muted-foreground"><OutOfRoom /></p>;
   const next = nextEffort(ranAt);
   if (!next) {
     return (
@@ -133,7 +135,7 @@ const StartFromItem: React.FC<Props> = ({ markov, engine, rates, carved, ranAt, 
             Every item here is a cost from the solve above, so there is no list to trust until it settles.
           </InfoTip>
         </p>
-        <ComputeAgain ranAt={ranAt} computing={computing} recompute={recompute} />
+        <ComputeAgain ranAt={ranAt} computing={computing} recompute={recompute} outOfRoom={markov.outOfRoom} />
       </div>
     );
   }

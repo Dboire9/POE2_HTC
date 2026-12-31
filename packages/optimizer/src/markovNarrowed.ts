@@ -57,5 +57,5 @@ export function markovNarrowed(
     const known = best.feasible && best.bound !== 'lower';
     if (!known || r.expectedCost < best.expectedCost) best = { ...r, converged: false, bound: 'upper' };
   });
-  return best;
+  return best === res || !res.outOfRoom ? best : { ...best, outOfRoom: true };
 }

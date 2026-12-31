@@ -153,7 +153,7 @@ const TrueCostCard: React.FC<{
             )}
             {markov.omenUntried && (
               <Chip text="Whittling not tried" tip="About the Omen of Whittling" tone="info">
-                This craft is too big to also try the Omen of Whittling in the time there is. A plan that uses it could cost less.
+                This craft is too big to also try the Omen of Whittling in the time and memory there is. A plan that uses it could cost less.
               </Chip>
             )}
             {endsMagic && (

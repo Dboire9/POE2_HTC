@@ -19,6 +19,7 @@ import { InfoTip } from '../../components/ui/info-tip';
 import KeepOrStart from './KeepOrStart';
 import type { ItemCraft } from './useItemCraft';
 import type { WhiteCraft } from './useLabCraft';
+import { OutOfRoom } from './OutOfRoom';
 
 /** The Item tab's answers: the average cost of finishing your item and the step lists, as tabs. */
 const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) => void) | undefined }> = ({ it, onStartOver }) => {
@@ -180,7 +181,7 @@ const ItemResults: React.FC<{ it: ItemCraft; onStartOver?: ((craft: WhiteCraft) 
           {markov.bound !== 'exact' && (
             <p data-note={markov.bound === 'lower' ? 'floor' : 'ceiling'} className="text-sm text-info">
               {markov.bound === 'lower' && <span>The cost can be several times this. </span>}
-              <span>{finishAdvice}</span>
+              <span>{markov.outOfRoom ? <OutOfRoom /> : finishAdvice}</span>
             </p>
           )}
         </TrueCostCard>

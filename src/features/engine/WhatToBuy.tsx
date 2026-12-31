@@ -94,7 +94,7 @@ const WhatToBuy: React.FC<{
     return (
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
         <strong className="text-foreground">What to look for when you buy one</strong>
-        <span>· needs a settled cost: raise <strong>Search effort</strong> and compute again.</span>
+        <span>· needs a settled cost{markov.outOfRoom ? ', and this craft is too big for one.' : <>: raise <strong>Search effort</strong> and compute again.</>}</span>
         <InfoTip label="Why no table">
           The app works this out from a settled cost, and this craft only reached
           a {markov.bound === 'lower' ? 'floor' : 'ceiling'}. Asking for a lower tier on one modifier gets there faster.

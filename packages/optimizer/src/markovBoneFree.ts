@@ -130,5 +130,5 @@ export function markovBoneFreeFirst(
 export function lowerCeiling(withBones: MarkovResult, withoutBones: MarkovResult): MarkovResult {
   if (!withoutBones.feasible || withoutBones.bound !== 'exact') return withBones;
   if (withBones.feasible && withBones.expectedCost <= withoutBones.expectedCost) return withBones;
-  return { ...withoutBones, converged: false, bound: 'upper', withoutBones: true };
+  return { ...withoutBones, converged: false, bound: 'upper', withoutBones: true, ...(withBones.outOfRoom ? { outOfRoom: true } : {}) };
 }

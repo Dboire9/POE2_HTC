@@ -258,7 +258,7 @@ const CraftAlong: React.FC<{
               {found
                 ? <>The app stopped before it was sure this is the best plan. It is a plan that finishes.</>
                 : markov.withoutBones
-                ? <>This is the plan <strong>without Desecration</strong>: the solver ran out of time before the craft
+                ? <>This is the plan <strong>without Desecration</strong>: the solver stopped before the craft
                   settled with bones, which could only make it cheaper. The real cost to finish is at most what is shown here.</>
                 : <>The solver stopped before proving this plan the cheapest. It is a plan that finishes, and every
                   cost to finish here is at most what is shown.</>}

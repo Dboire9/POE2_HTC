@@ -21,7 +21,8 @@ import { cheapestEssenceLevel } from './cost.ts';
 import { alchemyDraws } from './markovAlchemy.ts';
 import type { McAction } from './markovActions.ts';
 import type { CompiledAction } from './markovCompile.ts';
-import { forEachOutcome, oddsPool } from './markovCompile.ts';
+import { forEachOutcome, movePool, redirected } from './markovCompile.ts';
+import { BANDED_BYTES, MOVE_BYTES, STATE_BYTES, listBytes, overRoom } from './markovRoom.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { BuiltLattice, McLattice } from './markovLattice.ts';
 import type { Banded, Held, Levels, Removable } from './markovLevels.ts';
@@ -42,16 +43,13 @@ type Side = 'prefix' | 'suffix';
 /** Where a move leads: each state once, in the order first met, and how likely. */
 interface Outcomes { forEach(visit: (q: number, state: number) => void): void }
 
-const compiledOf = (def: CompiledAction['def'], out: Outcomes, self: number, share: ReturnType<typeof oddsPool>): CompiledAction => {
+const compiledOf = (def: CompiledAction['def'], out: Outcomes, self: number, moveOf: ReturnType<typeof movePool>): CompiledAction => {
   let selfProb = 0;
   let selfAt = -1;
   const at: number[] = [];
   const prob: number[] = [];
   out.forEach((q, t) => { if (t === self) { selfProb = q; selfAt = at.length; } else { at.push(t); prob.push(q); } });
-  return {
-    def, cost: def.cost, selfProb, selfAt, hands: undefined, rerollCost: Infinity, isRestart: def.action.currency === 'restart',
-    to: at, prob: share(Float64Array.from(prob)),
-  };
+  return moveOf(def, at, Float64Array.from(prob), prob.length, selfProb, selfAt);
 };
 
 /** One move's outcomes added up at a time, in arrays it keeps: a table made for each of a million moves was a fifth of the building. */
@@ -88,19 +86,20 @@ const greedy = (l: McLattice, valueOf: (a: CompiledAction) => number): Int32Arra
 /**
  * The most the omen could ever save, state by state: the first pass's lattice with an omen whose removal the player NAMES,
  * any one unwanted modifier (`ceilingChoices`). No real omen beats it, so where it saves nothing no band is worth remembering.
- * Undefined where there is nothing to gain at all, `cut` where the clock ran out first.
+ * Undefined where there is nothing to gain at all, `cut` where the clock or the room ran out first.
  */
 export function bestCase(p: McProblem, l: BuiltLattice, solved: McSolved, opts: MarkovOptions, fail: Refuse): BestCase | 'cut' | undefined {
   const omened = whittles(p.prices, opts.policy, p.level);
   if (omened.length === 0) return undefined;
-  const share = oddsPool();
-  const refills = new Map<string, ReadonlyMap<number, number>>();
-  /** What a Chaos Orb puts on the item a removal left. */
-  const refill = (mid: StateKey, floor: number): ReadonlyMap<number, number> => {
+  let bytes = l.bytes;
+  const moveOf = movePool((b) => { bytes += b; });
+  /** What a Chaos Orb puts on the item a removal left: every state that removal leads from shares the one list. */
+  const refills = new Map<string, { readonly to: readonly number[]; readonly odds: Float64Array }>();
+  const refill = (mid: StateKey, floor: number) => {
     const name = `${mid}|${floor}`;
-    let out = refills.get(name) as Map<number, number> | undefined;
-    if (out) return out;
-    refills.set(name, out = new Map<number, number>());
+    let known = refills.get(name);
+    if (known) return known;
+    const out = new Map<number, number>();
     const s = decodeState(mid);
     for (const { as, i, p: q } of l.landingsOf(s, floor, undefined, s.rarity, undefined, true)) {
       const to = l.idxOfState.get(p.encode(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
@@ -108,20 +107,43 @@ export function bestCase(p: McProblem, l: BuiltLattice, solved: McSolved, opts: 
       out.set(to, (out.get(to) ?? 0) + q);
     }
     if (out.size === 0) out.set(l.idxOfState.get(mid)!, 1);
-    return out;
+    refills.set(name, known = { to: [...out.keys()], odds: Float64Array.from(out.values()) });
+    bytes += listBytes(out.size);
+    return known;
+  };
+  const defs = new Map<string, CompiledAction['def']>();
+  /** The omen on `choice`: one description for all the states it is played from. */
+  const defOf = (o: (typeof omened)[number], choice: ReturnType<typeof ceilingChoices>[number]['choice']): CompiledAction['def'] => {
+    const name = `${o.floor}|${JSON.stringify(choice)}`;
+    let def = defs.get(name);
+    if (!def) defs.set(name, def = { action: { ...o.action, named: choice } as McAction, cost: o.cost });
+    return def;
+  };
+  /** The move from state `i`, its "nothing changed" taken out of the list where the refill can bring the same item back. */
+  const named = (def: CompiledAction['def'], { to, odds }: ReturnType<typeof refill>, i: number): CompiledAction => {
+    const self = to.indexOf(i);
+    if (self < 0) return moveOf(def, to, odds, odds.length, 0, -1);
+    const others = to.filter((_, j) => j !== self);
+    bytes += listBytes(others.length);
+    return moveOf(def, others, odds.filter((_, j) => j !== self), others.length, odds[self]!, self);
   };
   // An object, so the closure's write is visible to the check below.
   const gains = { any: false };
   const { valueOf } = solved.offers;
   const compiled = l.compiled.map((acts, i) => {
+    if (overRoom(opts.room, bytes)) return acts;
     if (l.isGoalIdx[i] === 1 || l.canReach[i] !== 1 || !(solved.V[i]! > omened[0]!.cost)) return acts;
     const s = decodeState(l.allStates[i]!);
     if (s.rarity !== 'rare' || s.forge) return acts;
     const more = ceilingChoices(s, p.list, p.encode).flatMap(({ choice, mid }) => omened.map((o) =>
-      compiledOf({ action: { ...o.action, named: choice } as McAction, cost: o.cost }, refill(mid, o.floor), i, share)));
+      named(defOf(o, choice), refill(mid, o.floor), i)));
     gains.any ||= more.some((a) => valueOf(a) < solved.V[i]! * (1 - WORTH));
-    return more.length === 0 ? acts : [...acts, ...more];
+    if (more.length === 0) return acts;
+    bytes += STATE_BYTES + MOVE_BYTES * (acts.length + more.length);
+    return [...acts, ...more];
   });
+  if (overRoom(opts.room, bytes)) return 'cut';
+  refills.clear();
   if (!gains.any) return undefined;
   const lattice: McLattice = { ...l, compiled };
   const best = solveLattice(p, lattice, opts, fail, { moves: greedy(l, valueOf), costs: solved.V });
@@ -475,8 +497,8 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     });
   };
 
-  const share = oddsPool();
-  const build = (def: CompiledAction['def'], out: Outcomes, self: number): CompiledAction => compiledOf(def, out, self, share);
+  const moveOf = movePool();
+  const build = (def: CompiledAction['def'], out: Outcomes, self: number): CompiledAction => compiledOf(def, out, self, moveOf);
 
   const chaosDefs = omened.map((o): CompiledAction['def'] => ({ action: o.action, cost: o.cost }));
   const erasing = (['prefix', 'suffix'] as const).map((sd) => {
@@ -487,7 +509,7 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
   const s0 = readBands(levels.info, data, p.s0, p.start, p.idxOf, siblings.blocks);
   const from = l.idxOfState.get(p.restartKey)!;
   const start = s0 ? place(nodeOf(s0)) : from;
-  const redo = (a: CompiledAction): CompiledAction => (a.isRestart ? { ...a, to: a.to.map((t) => (t === from ? start : t)) } : a);
+  const redo = (a: CompiledAction): CompiledAction => (a.isRestart ? redirected(a, a.to.map((t) => (t === from ? start : t))) : a);
   const again: CompiledAction[][] = compiled.map((acts) => (start === from ? acts : acts.map(redo)));
 
   /** A whittle, with every way the bands say it could go: which one is played is settled between solves. */
@@ -498,15 +520,14 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
     const out = fresh();
     for (const { fill, p: q } of d.ways[way]!) fill.at.forEach((t, j) => { to(out, t, q * fill.p[j]!); });
     const a = build(d.def, out, d.i);
-    return d.ways.length < 2 ? a : { ...a, others: () => [...new Set(d.ways.flatMap((w) => w.flatMap(({ fill }) => fill.at)))].filter((t) => t !== d.i && !a.to.includes(t)) };
+    return d.ways.length < 2 ? a
+      : redirected(a, a.to, () => [...new Set(d.ways.flatMap((w) => w.flatMap(({ fill }) => fill.at)))].filter((t) => t !== d.i && !a.to.includes(t)));
   };
   /** A bone whose places leave a level open, the same way. */
   interface BoneDoubt { readonly i: number; readonly k: number; readonly ways: readonly (readonly number[])[]; readonly now: number[] }
   const boneDoubts: BoneDoubt[] = [];
-  const dealt = (a: CompiledAction, d: Pick<BoneDoubt, 'ways' | 'now'>): CompiledAction => ({
-    ...a, to: [...d.now],
-    ...(d.ways.some((w) => w.length > 1) ? { others: () => [...new Set(d.ways.flat())].filter((t) => !d.now.includes(t)) } : {}),
-  });
+  const dealt = (a: CompiledAction, d: Pick<BoneDoubt, 'ways' | 'now'>): CompiledAction => redirected(a, [...d.now],
+    d.ways.some((w) => w.length > 1) ? () => [...new Set(d.ways.flat())].filter((t) => !d.now.includes(t)) : undefined);
   const worst = (costs: Float64Array): number => {
     const known = new Map<Fill, number>();
     const costOf = (f: Fill): number => {
@@ -636,7 +657,9 @@ function pass(p: McProblem, l: BuiltLattice, solved: McSolved, opts: WhittledOpt
   if (best === 'cut' || l.N > MAX_FIRST) return { kind: 'untried' };
   const levels = levelsFor(p, l, opts);
   const byItem = levelsFor(p, l, opts, heldLevels(p));
-  const most = opts.most ?? MAX_BANDED;
+  // Beside the first pass's states, in what is left of the room.
+  const most = Math.min(opts.most ?? MAX_BANDED, opts.room === undefined ? Infinity : Math.floor((opts.room - l.bytes) / BANDED_BYTES));
+  if (most <= 0) return { kind: 'untried' };
   if (byItem.info.cuts.join() === levels.info.cuts.join()) return tried(p, l, solved, best, levels, opts, fail, { deadline, most, bar: [200, 1000] });
   // A held item whose own levels ask for another cut: both, and the cheaper of the two. The new cut tells more apart, so it
   // builds more states and needs longer. Neither cut is always the better one, so the usual one is never given up for it.

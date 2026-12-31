@@ -34,7 +34,7 @@ export interface Answer { readonly answer: MarkovResult }
 /** A refusal, carrying what every answer carries (`bones`) — built by the caller. */
 export type Refuse = (reason: string, why?: Why) => Answer;
 /** What kind of refusal it is, when it is not the target that is wrong — see the same names in `MarkovResult`. */
-export interface Why { readonly stoppedEarly?: true; readonly tooMany?: true }
+export interface Why { readonly stoppedEarly?: true; readonly outOfRoom?: true; readonly tooMany?: true }
 const answered = (answer: MarkovResult): Answer => ({ answer });
 
 /**

@@ -13,6 +13,7 @@ import type { CompiledAction } from './markovCompile.ts';
 import { createCompiler } from './markovCompile.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
+import { OUT_OF_ROOM, STATE_BYTES, overRoom } from './markovRoom.ts';
 
 /** How often the O(states) loops report. Frequent enough to animate, rare enough to cost nothing. */
 const PROGRESS_STRIDE = 64;
@@ -27,7 +28,7 @@ const WHOLE_BELOW = 20_000;
 const FORGING_SHARE = 0.1;
 
 /** The craft already built without locks (markovFromItem.ts): its moves are taken over, and `fits` says whether this many states are worth building. */
-export interface WithoutLocks { readonly lattice: McLattice; readonly fits: (states: number) => boolean }
+export interface WithoutLocks { readonly lattice: BuiltLattice; readonly fits: (states: number) => boolean }
 
 export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, free?: WithoutLocks) {
   const {
@@ -135,6 +136,10 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
   const giveUpAt = opts.buildMillis === undefined ? Infinity : Date.now() + opts.buildMillis;
   const late = (i: number): boolean => giveUpAt !== Infinity && i % PROGRESS_STRIDE === 0 && Date.now() > giveUpAt;
   const tooSlow = (): ReturnType<Refuse> => fail('the clock ran out before every move of this craft was worked out', { stoppedEarly: true });
+  const tooBig = (): ReturnType<Refuse> => fail(OUT_OF_ROOM, { stoppedEarly: true, outOfRoom: true });
+  /** The states alone, with not a move worked out: a craft with a seventh place can have a million. */
+  const crowded = (): boolean => overRoom(opts.room, allStates.length * STATE_BYTES);
+  if (crowded()) return tooBig();
   const idxOfState = new Map<StateKey, number>();
   for (let i = 0; i < unforgedCount; i++) idxOfState.set(allStates[i]!, i);
 
@@ -188,6 +193,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
     // restart, so the restart is the one move built there (2026-12-26: a sixth of the building on a big Ring). Its states
     // stay apart from the BRICK, so the plan still says what was locked.
     for (const tag of tags.values()) {
+      if (crowded()) return tooBig();
       const cls = forge.classOf(tag);
       const first = allStates.length;
       let finishes = false;
@@ -209,6 +215,9 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
 
   // The dominant cost of building: one full action set, with its outcome distribution, per state.
   const N = allStates.length;
+  // The moves taken over from the craft without locks are there already, and a locked state has fewer than one of those.
+  const taken: number = free?.lattice.bytes ?? 0;
+  if (free && overRoom(opts.room, taken, free.lattice.N, N)) return tooBig();
   if (free && !free.fits(N)) return tooSlow();
   const compiler = createCompiler(idxOfState);
   const found = forge ? FORGING_SHARE : 0;
@@ -223,6 +232,14 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
     return spent > JUDGED_AFTER && spent * (of / done) > opts.buildMillis! * 1.25;
   };
   const clock = { ranOut: false };
+  const memory = { ranOut: false };
+  /** Whether to stop here: out of time or of room, or sure to be. */
+  const stops = (done: number, of: number): boolean => {
+    clock.ranOut = clock.ranOut || late(done) || hopeless(done, of);
+    // What is taken over is counted whole from the start, so how far the building has come says nothing of what is left.
+    memory.ranOut = memory.ranOut || (free ? overRoom(opts.room, taken + compiler.bytes()) : overRoom(opts.room, compiler.bytes(), done, of));
+    return clock.ranOut || memory.ranOut;
+  };
   /** One state's moves, built and compiled. Says what is wrong with them, or nothing. */
   const buildOne = (i: number, movesOf: (s: McState, i: number) => ActionDef[]): string | undefined => {
     const key = allStates[i]!;
@@ -247,8 +264,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
     ];
     for (const { first, end, actionsOf: movesOf } of parts) {
       for (let i = first; i < end; i++) {
-        clock.ranOut = clock.ranOut || late(i) || hopeless(i, N);
-        if (clock.ranOut) return undefined;
+        if (stops(i, N)) return undefined;
         const wrong = i < unforgedCount && free ? takenOver(i, free.lattice) : buildOne(i, movesOf);
         if (wrong) return wrong;
         progress(i);
@@ -275,8 +291,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
     }
     let part = 0;
     for (let done = 0; done < queue.length; done++) {
-      clock.ranOut = clock.ranOut || late(done) || hopeless(done, queue.length);
-      if (clock.ranOut) return undefined;
+      if (stops(done, queue.length)) return undefined;
       const i = queue[done]!;
       if (i >= unforgedCount && !(i >= classes[part]!.first && i < classes[part]!.end)) part = classes.findIndex((c) => i >= c.first && i < c.end);
       const wrong = i >= unforgedCount ? buildOne(i, classes[part]!.actionsOf) : free ? takenOver(i, free.lattice) : buildOne(i, unforgedMoves);
@@ -289,6 +304,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
   };
   const wrong = restartOnly || N <= WHOLE_BELOW ? everything() : fromTheItem();
   if (wrong) return fail(wrong);
+  if (memory.ranOut) return tooBig();
   if (clock.ranOut) return tooSlow();
   const { compiled, cheapestAction, widestOffer } = compiler.result();
   report?.({ phase: 'actions', done: N, total: N });
@@ -324,7 +340,7 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
 
   return {
     rarities, allStates, goalKeys, goalKey, magicGoalKey, idxOfState, N, compiled, cheapestAction, widestOffer,
-    isGoalIdx, finishCost, canRestart, canReachPushForward, canReach, landingsOf,
+    isGoalIdx, finishCost, canRestart, canReachPushForward, canReach, landingsOf, bytes: taken + compiler.bytes(),
   };
 }
 
@@ -365,6 +381,6 @@ export function prob1(
   return inS;
 }
 
-/** …with where a roll lands, which only the build knows (markovWhittled.ts). */
+/** …with where a roll lands, which only the build knows (markovWhittled.ts), and what it all takes (markovRoom.ts). */
 export type BuiltLattice = Exclude<ReturnType<typeof buildLattice>, { answer: unknown }>;
-export type McLattice = Omit<BuiltLattice, 'landingsOf'>;
+export type McLattice = Omit<BuiltLattice, 'landingsOf' | 'bytes'>;

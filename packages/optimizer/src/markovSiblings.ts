@@ -23,6 +23,12 @@
 //     in no slot, never wanted, tracked like a target and conflicting with whatever it blocks.
 //     `isAccepting` treats one on the item as junk.
 //
+//   - Same side, but the target has TWO families and a different mod can hold each ("+Dexterity and Intelligence" beside a
+//     Dexterity and an Intelligence): `blocked` is one modifier in one slot, so with both on the item it saw a free place where
+//     there was none (random craft 67, 2026-12-31). Every sibling of such a target is an obstacle, where the positions that takes
+//     fit (`MAX_POSITIONS`); past that they are `blocked` as ever, and the cost may read a little low. Only the three carved
+//     pairs of attributes are like this on the shipped data.
+//
 // A third kind of obstacle is no sibling: the other attributes a wanted Perfect Essence of the Infinite can
 // give (`essenceRivals`, passed in as `rivals`). One of them on the item is a crafted mod in the way of the next
 // try, which plain junk could not say. A REGULAR Essence's wrong attribute needs none: that Essence is never
@@ -37,6 +43,9 @@ import { familiesOf, resolveMod } from '../../engine/src/pool.ts';
 import type { McTarget, ObstacleMasks } from './markovState.ts';
 import { bit, representative } from './markovState.ts';
 
+/** The most positions the MDP models: `resolveProblem` refuses past it. */
+export const MAX_POSITIONS = 9;
+
 export interface Siblings {
   /** The targets, then any obstacle positions — the list the lattice indexes. */
   readonly list: readonly McTarget[];
@@ -45,6 +54,17 @@ export interface Siblings {
   readonly sameSide: readonly (readonly Mod[])[];
   /** Mod id → the position a same-side sibling blocks, for reading a real item and a boss's draw. */
   readonly blocks: ReadonlyMap<string, number>;
+}
+
+/**
+ * Whether two of `others` can stand in the way of a target of families `fams` AT ONCE: one through each family, sharing none
+ * between them, and not both a bone's (an item takes one). "+Dexterity and Intelligence" beside a Dexterity and an Intelligence.
+ */
+function canBlockTwice(fams: readonly string[], others: readonly Mod[]): boolean {
+  if (fams.length < 2) return false;
+  const inTheWay = others.map((mod) => ({ mod, fams: familiesOf(mod) })).filter((o) => o.fams.some((f) => fams.includes(f)));
+  return inTheWay.some((a, k) => inTheWay.slice(k + 1).some((b) =>
+    !a.fams.some((f) => b.fams.includes(f)) && !(a.mod.source === 'desecrated' && b.mod.source === 'desecrated')));
 }
 
 /**
@@ -58,6 +78,8 @@ export function resolveSiblings(
   rivals: readonly Mod[] = [],
   /** Mods the item STARTS with that no pool can roll — crafted ones — and that may block a target all the same. */
   held: readonly Mod[] = [],
+  /** Track apart the mods that can block one target two at a time, where that fits. False counts the fewest positions a craft takes. */
+  apart = true,
 ): Siblings {
   const members = new Set([...targets.flatMap((t) => t.mods.map((m) => m.mod.id)), ...rivals.map((m) => m.id)]);
   const famsOf = targets.map((t) => familiesOf(representative(t)));
@@ -82,9 +104,10 @@ export function resolveSiblings(
     if (hit.some((i) => key(i) !== key(hit[0]!))) return -1;
     return hit.find((i) => representative(targets[i]!).source === 'normal') ?? hit[0]!;
   };
-  for (const mod of [...rollable.map((id) => resolveMod(data, id)), ...held]) {
+  const others = [...rollable.map((id) => resolveMod(data, id)), ...held].filter((mod) => !members.has(mod.id));
+  const twice = targets.map((t, i) => apart && canBlockTwice(famsOf[i]!, others.filter((m) => m.type === t.type)));
+  for (const mod of others) {
     const { id } = mod;
-    if (members.has(id)) continue;
     const fams = familiesOf(mod);
     const hit = famsOf.flatMap((f, i) => (f.some((x) => fams.includes(x)) ? [i] : []));
     if (hit.length === 0) {
@@ -94,7 +117,7 @@ export function resolveSiblings(
       continue;
     }
     const only = oneBlock(hit);
-    if (only >= 0 && mod.type === targets[only]!.type) {
+    if (only >= 0 && mod.type === targets[only]!.type && !twice[only]) {
       sameSide[only]!.push(mod);
       blocks.set(id, only);
       continue;
@@ -117,6 +140,7 @@ export function resolveSiblings(
     list.push({ mods: mods.map((mod) => ({ mod, minIndex: 0 })), type, fractured: false, obstacle: true });
     sameSide.push(over);
   }
+  if (list.length > MAX_POSITIONS && twice.some(Boolean)) return resolveSiblings(data, pools, targets, desecratable, rivals, held, false);
   const onPrefix = list.reduce((m, t, i) => (t.type === 'prefix' ? m | bit(i) : m), 0);
   return { list, obstacles: { prefix, suffix, onPrefix }, sameSide, blocks };
 }

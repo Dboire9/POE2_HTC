@@ -153,3 +153,62 @@ describe('family siblings — a different mod of the target’s family blocks it
     expect(isAccepting(state, [0b01], { prefixes: 0, suffixes: 1 }, obstacles)).toBe(true);
   });
 });
+
+// "+Dexterity and Intelligence" beside a Dexterity AND an Intelligence (random craft 67, 2026-12-31): the two were one `blocked`, so the
+// plan saw a free place where there was none and played an Exalt nothing could land.
+describe('a wanted modifier of two families, blocked through each at once', () => {
+  const DI: Mod = { ...fam('DI', 'suffix', ['X', 'Y'], 1), source: 'desecrated' };
+  const XZ: Mod = { ...fam('XZ', 'suffix', ['X', 'Z'], 1), source: 'desecrated' };
+  const world = (extra: Mod[] = []) => {
+    const w = synthetic([fam('A', 'prefix', ['P'], 1)], [fam('DX', 'suffix', ['X'], 2), fam('IN', 'suffix', ['Y'], 2), fam('B', 'suffix', ['G'], 1), ...extra]);
+    const base: ItemBase = { ...w.base, pools: { ...w.base.pools, desecrated: { prefixes: [], suffixes: ['DI', 'XZ'] } } };
+    return { base, data: { ...w.data, mods: new Map([...w.data.mods, ['DI', DI], ['XZ', XZ]]), bases: new Map([['B', base]]) } };
+  };
+  const listOf = (w: ReturnType<typeof world>, ids: readonly string[]) => ids.map((id) => {
+    const mod = w.data.mods.get(id)!;
+    return { mods: [{ mod, minIndex: 0 }], type: mod.type, fractured: false };
+  });
+  const ids = (s: ReturnType<typeof resolveSiblings>) => s.list.map((t) => t.mods[0]!.mod.id);
+
+  it('tracks each of them on its own', () => {
+    const w = world();
+    const s = resolveSiblings(w.data, w.base.pools, listOf(w, ['DI', 'B']), true);
+    expect(ids(s)).toEqual(['DI', 'B', 'DX', 'IN', 'XZ']);
+    expect(s.blocks.size).toBe(0);
+  });
+
+  it('leaves alone a target of two families nothing holds at once: one modifier in the way, or only a bone’s', () => {
+    const w = world();
+    const only = { ...w.base.pools, normal: { ...w.base.pools.normal, suffixes: ['DX', 'B'] } };
+    expect(ids(resolveSiblings(w.data, only, listOf(w, ['DI', 'B']), true))).toEqual(['DI', 'B']);
+    const YZ: Mod = { ...fam('YQ', 'suffix', ['Y', 'Q'], 1), source: 'desecrated' };
+    const boned = { ...w.data, mods: new Map([...w.data.mods, ['YQ', YZ]]) };
+    const pools = { ...w.base.pools, normal: { prefixes: ['A'], suffixes: ['B'] }, desecrated: { prefixes: [], suffixes: ['DI', 'XZ', 'YQ'] } };
+    expect(ids(resolveSiblings(boned, pools, listOf(w, ['DI', 'B']), true))).toEqual(['DI', 'B']);
+  });
+
+  it('is one `blocked` as before where the positions would not fit, so no craft is refused for it', () => {
+    const more = Array.from({ length: 5 }, (_, i) => fam(`M${i}`, 'suffix', [`FM${i}`], 1));
+    const w = world(more);
+    const wanted = ['DI', 'B', ...more.map((m) => m.id)];
+    const s = resolveSiblings(w.data, w.base.pools, listOf(w, wanted), true);
+    expect(ids(s)).toEqual(wanted);
+    expect([...s.blocks.keys()].sort()).toEqual(['DX', 'IN', 'XZ']);
+    expect(resolveSiblings(w.data, w.base.pools, listOf(w, wanted.slice(0, 6)), true).list).toHaveLength(9);
+  });
+
+  it('costs what playing the plan costs', () => {
+    const w = world();
+    const sheet: Prices = { ...orbs, currency: { ...orbs.currency, desecrate: 2 } };
+    const start: ItemState = {
+      base: w.base, level: 100, rarity: 'rare', prefixes: [{ modId: 'A', tierName: 'A1' }],
+      suffixes: [{ modId: 'DX', tierName: 'DX1' }, { modId: 'IN', tierName: 'IN1' }],
+    };
+    const r = markovFromItem(w.data, sheet, start, [{ modId: 'DI' }, { modId: 'B' }, { modId: 'A' }], {
+      tolerance: 1e-12, replay: { runs: 20_000, seed: 6 },
+    });
+    expect(r.nodes.find((n) => n.isStart)!.obstacles).toEqual([['DX'], ['IN']]);
+    const rp = replayed(r);
+    expect(Math.abs(rp.meanCost - r.expectedCost)).toBeLessThan(3 * rp.stdErr);
+  });
+});

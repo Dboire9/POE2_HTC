@@ -38,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   all as 3 and 3. Pick yours under **Variant**, or paste it. A pasted Dusk Amulet no longer loses its fourth prefix, and *Search trade* looks for that base by name.
 - **Serle's Triumph also adds its suffix to a Magic item,** so a Magic item with the rune can hold two. Costs with the rune move both ways. Opening *From an item I have* also no longer drops a
   Rare's fourth suffix.
+- **Crafts with a desecrated modifier no longer plan a step that can't work.** Wanting two attributes in one line, such as *+# to Dexterity and Intelligence*, the plan could play an Exalted Orb on a full item, and
+  an item you hold could get no cost at all. A Fracturing Orb could also lock an ordinary modifier standing where the desecrated one goes, and the plan did not count that. Costs move by less than half a percent.
+- **A Forgemark's chance is no longer read too high when unwanted modifiers stay on the item.** On two cheap Staffs, following the plan cost 5 and 6% more than shown. It is now 2 to 3%. Most crafts don't move.
 - **No Greater or Perfect Chaos Orb on an item below its level.** The game refuses a Greater one under item level 35 and a Perfect one under 50, yet with an Omen of Whittling a plan could use them there.
 - **An item you hold gets a cost where it got none.** When a big craft runs out of time, the app now solves smaller versions of it: each "or" choice alone, without Forgemarks. The cheapest shows
   as "at most". Boots with six modifiers and a seventh to add had no answer after a minute and a half, and now say at most 52,439 ex.

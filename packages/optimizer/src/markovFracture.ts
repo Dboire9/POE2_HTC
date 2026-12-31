@@ -28,18 +28,32 @@ export { FRACTURE_KEY };
 
 const ORB: McAction = { currency: 'fracture' };
 
+/**
+ * What the orb may lock on `s`: every modifier no bone placed — the wanted positions that landed, the blocked ones, and how many
+ * unwanted prefixes and suffixes.
+ *
+ * A wanted DESECRATED modifier is never lockable. What BLOCKS one is, unless the bone put it there (`flagged`): it is then an
+ * ordinary modifier of the same family, and leaving it out priced a lock on it at nothing (random craft 165, 2026-12-31).
+ */
+export function lockable(s: McState, list: readonly McTarget[]): {
+  readonly present: readonly number[]; readonly blocked: readonly number[]; readonly jp: number; readonly js: number;
+} {
+  const flaggedIdx = flaggedTarget(s.flagged);
+  const on = (mask: number): number[] => list.flatMap((_, i) => (has(mask, i) && i !== flaggedIdx ? [i] : []));
+  return {
+    present: on(s.present).filter((i) => representative(list[i]!).source !== 'desecrated'),
+    blocked: on(s.blocked),
+    jp: s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0),
+    js: s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0),
+  };
+}
+
 /** The Fracturing Orb from `s`, or none where the item cannot take one. */
 export function fractureActions(s: McState, list: readonly McTarget[], prices: Prices, canRestart: boolean): ActionDef[] {
   if (s.rarity !== 'rare' || s.forge !== undefined) return [];
   // Fractured already, by the essence that placed it (`Mod.fractures`).
   if (list.some((t, i) => t.fractured && has(s.present, i))) return [];
-  const flaggedIdx = flaggedTarget(s.flagged);
-  const lockable = (mask: number): number[] => list.flatMap((t, i) =>
-    (has(mask, i) && i !== flaggedIdx && representative(t).source !== 'desecrated' ? [i] : []));
-  const present = lockable(s.present);
-  const blocked = lockable(s.blocked);
-  const jp = s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0);
-  const js = s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0);
+  const { present, blocked, jp, js } = lockable(s, list);
   const n = present.length + blocked.length + jp + js;
   if (n < FRACTURE_MIN_MODS || (blocked.length > 0 && !canRestart)) return [];
   const dist: Dist = new Map();

@@ -22,6 +22,9 @@ export interface Junk {
   readonly holds: (side: 'prefix' | 'suffix', floor: number, held: number, looped: boolean) => readonly JunkHeld[];
 }
 
+/** On one side: the ordinary junk modifiers marked (all off by the first reveal), and the junk revealed there since. */
+export interface Revealed { readonly marked: number; readonly landed: number }
+
 export interface JunkRoll {
   readonly side: 'prefix' | 'suffix';
   /** The level floor of the roll whose odds are asked. */
@@ -36,6 +39,8 @@ export interface JunkRoll {
   readonly looped: boolean;
   /** A Chaos Orb's add, onto what its removal left: see `createJunk`. */
   readonly refill: boolean;
+  /** A Forgemark's reveal: what its marks took off this side and what it has put back: see `leftBy`. */
+  readonly reveal?: Revealed;
   /** A catalysed Exalt: modifiers with this tag are that many times likelier in the roll (`grand` counts them so). */
   readonly boost?: { readonly tag: string; readonly times: number };
 }
@@ -119,12 +124,63 @@ export function createJunk(
     return families;
   };
 
+  /**
+   * What a Forgemark's marks LEFT on a side, for its reveal to land beside: `held` junk modifiers, `landed` of them revealed since.
+   *
+   * Two left of three are not two fresh ones. Fresh, a pair holds the heavy families; one of three picked off at random leaves the
+   * light ones more often than that, so more of the pool stays and the wanted modifier is rarer. On a Staff, whose prefixes are
+   * eight families and one of them a third of the weight, a mark was read as landing it 17.5% of the time where the dice say 14.7%,
+   * and the craft 5% low (random crafts 172 and 7, 2026-12-31). So: every set the side held before the marks, by its own odds
+   * (fresh or looped, see above), less the marks, each as likely to be any ordinary one, and what was revealed drawn on top.
+   */
+  const left = new Map<string, readonly { readonly on: readonly number[]; readonly share: number }[]>();
+  const leftBy = (side: 'prefix' | 'suffix', floor: number, held: number, carved: boolean, looped: boolean, { marked, landed }: Revealed) => {
+    const key = `${side}:${floor}:${held}:${carved}:${looped}:${marked}:${landed}`;
+    const cached = left.get(key);
+    if (cached !== undefined) return cached;
+    const ordinary = familiesOn(side, floor, false);
+    // Sets as bits, with the bone's own family (or -1) beside them: it is never among the ordinary ones marked.
+    type Sets = Map<string, { readonly bone: number; readonly on: number; share: number }>;
+    const put = (to: Sets, bone: number, on: number, share: number): void => {
+      const known = to.get(`${bone}:${on}`);
+      if (known) known.share += share; else to.set(`${bone}:${on}`, { bone, on, share });
+    };
+    const add = (from: Sets, weights: readonly JunkFamily[], bone: boolean, fresh: boolean): Sets => {
+      const to: Sets = new Map();
+      for (const s of from.values()) {
+        const free = weights.reduce((sum, f, i) => (s.on & (1 << i) ? sum : sum + f.drawn), 0);
+        if (free <= 0) { put(to, s.bone, s.on, s.share); continue; }
+        weights.forEach((f, i) => {
+          if (!(s.on & (1 << i)) && f.drawn > 0) put(to, bone ? i : s.bone, s.on | (1 << i), s.share * (fresh ? f.drawn / free : f.drawn));
+        });
+      }
+      return to;
+    };
+    let sets: Sets = new Map([['', { bone: -1, on: 0, share: 1 }]]);
+    if (carved) sets = add(sets, familiesOn(side, floor, true), true, true);
+    for (let k = carved ? 1 : 0; k < held - landed + marked; k++) sets = add(sets, ordinary, false, !looped);
+    for (let k = 0; k < marked; k++) {
+      const to: Sets = new Map();
+      for (const s of sets.values()) {
+        const off: number[] = [];
+        for (let i = 0; i < 31; i++) if (s.on & (1 << i) && i !== s.bone) off.push(i);
+        if (off.length === 0) put(to, s.bone, s.on, s.share);
+        for (const i of off) put(to, s.bone, s.on & ~(1 << i), s.share / off.length);
+      }
+      sets = to;
+    }
+    for (let k = 0; k < landed; k++) sets = add(sets, ordinary, false, true);
+    const out = [...sets.values()].map(({ on, share }) => ({ on: Array.from({ length: 31 }, (_, i) => i).filter((i) => on & (1 << i)), share }));
+    left.set(key, out);
+    return out;
+  };
+
   const takenOut = new Map<string, number>();
   const takesOut = (roll: JunkRoll): number => {
-    const { side, floor, held, carved, grand, boost } = roll;
+    const { side, floor, held, carved, grand, boost, reveal } = roll;
     const looped = roll.looped && !carved;
     const refill = looped && roll.refill;
-    const key = `${side}:${floor}:${held}:${carved}:${grand}:${looped}:${refill}:${boost?.tag ?? ''}`;
+    const key = `${side}:${floor}:${held}:${carved}:${grand}:${looped}:${refill}:${boost?.tag ?? ''}:${reveal?.marked ?? 0}:${reveal?.landed ?? 0}`;
     const cached = takenOut.get(key);
     if (cached !== undefined) return cached;
     const ordinary = familiesOn(side, floor, false, boost);
@@ -160,7 +216,13 @@ export function createJunk(
         used.pop();
       }
     };
-    draw(held, 1, grand);
+    const pool = carved ? first : ordinary;
+    if (reveal !== undefined && reveal.marked > 0 && held > reveal.landed && pool.length < 31) {
+      for (const { on, share } of leftBy(side, floor, held, carved, looped, reveal)) {
+        const rest = on.reduce((sum, i) => sum - pool[i]!.rolls, grand);
+        if (rest > 0) { odds += share / rest; seen += share; }
+      }
+    } else draw(held, 1, grand);
     // Nothing averaged: the side has a single junk family, all of it on the item. The caller caps this at the
     // side's junk, which is that family.
     const out = odds > 0 ? grand - seen / odds : grand;

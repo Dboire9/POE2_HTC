@@ -595,6 +595,9 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **In the true cost only** (`markovFracture.ts`, 2026-12-25). It adds and removes nothing, so its outcomes are the forged classes one Forgemark
   already reaches (`ForgeTag`), built by `createForgemark`'s `classOf`. Same gates: priced, not excluded, nothing fractured, positions not
   interchangeable, and gear only: nothing read says it works on a Precursor Tablet, and there is no fallback for a new kind of base. Same brick rule: locking a modifier that blocks a wanted one is a start over, and a held item is never offered the risk.
+- **What stands in a wanted desecrated modifier's place can be locked** (`lockable`, 2026-12-31, random craft 165). A position is named after the modifier WANTED there, so asking "is it desecrated?" of the position
+  answered for the wrong one: with an ordinary modifier of the same family on the item, the orb was read as unable to touch it, on held items too, where that lock is the risk never offered. Only the bone's own mark
+  (`flagged`) says a blocker is desecrated.
 - **Not played**: the fixed step lists, Check my method (`specOf` → undefined), the Quick check, and marking before fracturing outside the true cost.
 - **On a marked item** (`markedOrb`, `markovForgemark.ts`, 2026-12-30; two players' videos). A fractured item takes no Forgemark, so the orb goes between the marks and the
   reveal, and up to three modifiers end locked. ONE move, the Forgemark action with `fracture: true`, for the reason a reveal is one: nothing is crafted in between, and no
@@ -1165,6 +1168,11 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   measures both: it plays the policy on real items. Crafts with no sibling stay byte-identical on the
   model they were recorded with (`junkFamilies: false`).
 
+  - **Two families, two blockers** (2026-12-31, `canBlockTwice`). "+Dexterity and Intelligence" shares one family with Dexterity and the other with Intelligence, and an item can hold both. As one `blocked` they
+    took one place: the plan saw a free place that was not there, played an Exalt nothing could land, and on a held Ring found no cost at all. Each sibling of such a target is an obstacle now. On the shipped
+    data that is the three carved pairs of attributes. It takes up to four of the nine positions, so where they do not fit the old reading stays (a cost up to 0.4% low beats a refusal), and an Essence's
+    alternative keeps its place first (`fitTwins` counts without them).
+
 - **A junk mod's family comes out of the next roll's pool ON AVERAGE** (2026-09-24, TODO 23,
   `createJunk` in markovJunk.ts; on unless `junkFamilies: false`). The lattice counts junk, not
   which junk, so each junk mod on a side takes out the family it holds on average — SIZE-BIASED, Σw²/Σw
@@ -1204,6 +1212,10 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   Weighing ALL junk at one level was tried in 2026-12-24 and turned down (above): only the bone's is known to have come from one kind of roll.
   (2) A Chaos Orb's add on a held item read the junk by the one-to-two-to-one loop. A Chaos never changes how many there are: what its removal left is the product of the weights times the weight still outside
   (`refill`). `junkFamilies.test.ts` plays the orbs out and gets the same number to twelve digits. From white nothing moves by (2): there junk is read as fresh.
+
+  (3) What a Forgemark's marks leave (2026-12-31, `leftBy`). Two left of three fresh ones are not two fresh ones: the light families stay more often, so more of the pool does. A Staff has eight prefix families, one
+  of them a third of the weight, and its mark was read as landing the wanted one 17.5% of the time for 14.7 on the dice. `leftBy` goes through every set there can have been before the marks. The reveal's own action space also
+  had no `restart`, so it read every item as a held one's (`looped`), from white too. `revealJunk.test.ts` counts every way there by hand and gets the same number to twelve digits.
 
 - **A Magic item can be the finished one** (`magicCounts`, 2026-12-22, the maintainer's call). A craft of one prefix and
   one suffix used to go on through a Regal and pay to clear what the Regal added, while its step route stopped at the
@@ -2660,6 +2672,9 @@ is under Data pipeline and what ships.
   with the whole suite green. The night draws 300 crafts from the shipped data (white bases and held items, a fractured
   modifier, Essences, a free slot, a base cost, ending Magic), solves each as the site does, plays the plan and
   compares. The seed is the date, so a flagged craft can be played again on the same commit.
+  - **It draws from what the TABS list, not from one list** (2026-12-31). One wanted modifier in ten was meant to be crafted, drawn from `listMods`, which has no Perfect Essence and no Alloy: the draw found nothing and
+    fell back on a rolled one, for eight days, in silence. Desecrated ones were never drawn at all. Now one in ten wanted is crafted, one in ten desecrated, a held item can carry a desecrated one nobody asked for, and
+    each base has its own number of places. The test asks which kinds came up, by tab: **a draw that can fall back needs one.**
   - **Two plays, judged on the second.** A gap past 3% and 3 standard errors, or a play too rough to say anything
     (standard error over 1.5% of the cost), earns a longer play on other dice. It is reported past 4.5% and 4 standard
     errors. Counting the first play would lean the verdict its way: it is what drew attention to the craft.

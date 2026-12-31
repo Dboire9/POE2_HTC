@@ -34,7 +34,7 @@ import {
 
 import type { CatalystTag } from './markovCatalyst.ts';
 import { usefulTags } from './markovCatalyst.ts';
-import type { Landing, Rolls } from './markovRoll.ts';
+import type { Landing, Roll, Rolls } from './markovRoll.ts';
 import { createRolls } from './markovRoll.ts';
 
 export type { ActionDef, ExaltStrength, McAction } from './markovActionTypes.ts';
@@ -47,6 +47,8 @@ export type LandingsOf = (
   s: McState, floor: number, constrainTo?: 'prefix' | 'suffix', into?: McRarity, catalyst?: CatalystTag,
   /** The add of a Chaos Orb, onto what its removal left (`JunkRoll.refill`). */
   refill?: boolean,
+  /** A Forgemark's reveal (`JunkRoll.reveal`). */
+  reveal?: Roll['reveal'],
 ) => readonly Landing[];
 
 /** Everything the distribution builders close over — resolved once per solve. */
@@ -132,7 +134,7 @@ export interface ActionSpaceParams {
 export function createActionSpace(params: ActionSpaceParams): {
   actionsOf: (s: McState) => ActionDef[];
   /** One weighted add at `floor`, both sides — the draw a Forgemark reveal repeats (markovForgemark.ts). */
-  addOutcomes: (s: McState, floor: number) => Dist;
+  addOutcomes: (s: McState, floor: number, reveal?: Roll['reveal']) => Dist;
   /** For another space's `rolls`. */
   rolls: Rolls;
   /** Where one add from a state can land. */
@@ -209,11 +211,13 @@ export function createActionSpace(params: ActionSpaceParams): {
     catalyst?: CatalystTag,
     /** A Chaos Orb's add. */
     refill = false,
+    /** A Forgemark's reveal. */
+    reveal?: Roll['reveal'],
   ): Dist => {
     const out: Dist = new Map();
     // Every add from one state lands on the same few items, only at other odds: each is spelt once.
     if (landing.from !== s || landing.into !== into) { landing.from = s; landing.into = into; landing.keys.fill(undefined); }
-    for (const { as, i, p } of landingsOf(s, floor, constrainTo, into, catalyst, refill)) {
+    for (const { as, i, p } of landingsOf(s, floor, constrainTo, into, catalyst, refill, reveal)) {
       const at = as === 'present' ? i : as === 'blocked' ? n + i : as === 'prefix' ? 2 * n : 2 * n + 1;
       addTo(out, landing.keys[at] ??= encodeState(as === 'present' ? s.present | bit(i) : s.present, as === 'blocked' ? s.blocked | bit(i) : s.blocked,
         as === 'prefix' ? s.jp + 1 : s.jp, as === 'suffix' ? s.js + 1 : s.js, s.flagged, into), p);
@@ -221,13 +225,13 @@ export function createActionSpace(params: ActionSpaceParams): {
     return out;
   };
   /** The same add as the places it can land, unspelt — what markovWhittled.ts splits by level band. */
-  const landingsOf: LandingsOf = (s, floor, constrainTo, into = s.rarity, catalyst, refill = false) => rolls({
+  const landingsOf: LandingsOf = (s, floor, constrainTo, into = s.rarity, catalyst, refill = false, reveal) => rolls({
     taken: s.present | s.blocked,
     junk: { prefix: s.jp + fixedJunk.prefix, suffix: s.js + fixedJunk.suffix },
     carved: s.flagged === FLAG_JUNK_PREFIX ? 'prefix' : s.flagged === FLAG_JUNK_SUFFIX ? 'suffix' : undefined,
     looped: looped(s), refill: refill && looped(s), floor,
     open: { prefix: constrainTo !== 'suffix' && prefixOpenIn(s, into), suffix: constrainTo !== 'prefix' && suffixOpenIn(s, into) },
-    catalyst,
+    catalyst, ...(reveal === undefined ? {} : { reveal }),
   });
   const landing: { from: McState | undefined; into: McRarity | undefined; readonly keys: (StateKey | undefined)[] } =
     { from: undefined, into: undefined, keys: new Array<StateKey | undefined>(2 * n + 2).fill(undefined) };
@@ -859,5 +863,5 @@ export function createActionSpace(params: ActionSpaceParams): {
     return acts;
   };
 
-  return { actionsOf, addOutcomes: (s, floor) => addOutcomes(s, floor, undefined, s.rarity), rolls, landingsOf };
+  return { actionsOf, addOutcomes: (s, floor, reveal) => addOutcomes(s, floor, undefined, s.rarity, undefined, false, reveal), rolls, landingsOf };
 }

@@ -132,6 +132,18 @@ describe('fitTwins — twins are dropped to fit the model, never a reason to ref
     expect(offered.expectedCost).toBe(asked.expectedCost);
   }, 120_000);
 
+  it('keeps the twin before tracking apart what can block one target twice', () => {
+    // A Ring's "+Dexterity and Intelligence" has four modifiers in its way, one position each where they fit. The Essence of the
+    // Fire Resistance is worth more than telling them apart, so the count that leaves it room is the one without them.
+    const b = base('Rings');
+    const pair = b.pools.desecrated.suffixes.find((id) => (resolveMod(data, id).families ?? []).join('+') === 'Dexterity+Intelligence')!;
+    const named = [t('Rings/FireResistance', 3), { modId: pair }, ...b.pools.normal.prefixes.slice(0, 3).map((id) => t(id, 3))];
+    const targets = withEssenceTwins(data, b, named, 82, 1);
+    const twins = (l: readonly TierTarget[]) => l.filter((x) => x.essenceTwin).map((x) => x.modId);
+    expect(twins(targets)).toContain('Rings/Essence_FireResistance');
+    expect(twins(fitTwins(data, b.pools, 82, targets, targets.map(cand), true).targets)).toContain('Rings/Essence_FireResistance');
+  });
+
   it('with room for some, keeps the twin on the RAREST roll — the target asked at the highest tier', () => {
     // A Belt asking its first three prefixes and suffixes offers four twins and has room for three. Every
     // tier weighs the same in this data, so a roll is rarer for accepting fewer tiers: Life at T3 lands

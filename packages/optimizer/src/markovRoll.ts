@@ -10,7 +10,7 @@ import type { ItemBase, Mod, PatchData } from '../../engine/src/types.ts';
 import { excluded, modTierWeight, poolTotalWeight } from '../../engine/src/pool.ts';
 import type { CatalystTag } from './markovCatalyst.ts';
 import { catalystWeights } from './markovCatalyst.ts';
-import type { JunkRoll } from './markovJunk.ts';
+import type { JunkRoll, Revealed } from './markovJunk.ts';
 import type { McTarget } from './markovState.ts';
 import { anyWeightOf, has, occupiedFamilies, representative, succWeightOf } from './markovState.ts';
 
@@ -32,6 +32,8 @@ export interface Roll {
   readonly looped: boolean;
   /** It is the add of a Chaos Orb (`JunkRoll.refill`). */
   readonly refill: boolean;
+  /** A Forgemark's reveal: what it took off each side and put back (`JunkRoll.reveal`). Absent on any other roll. */
+  readonly reveal?: { readonly prefix: Revealed; readonly suffix: Revealed };
   /** The level floor of the currency. */
   readonly floor: number;
   /** The sides it may land on: they have room, and no omen rules them out. */
@@ -62,7 +64,7 @@ export function createRolls({ data, pools, level, list, sameSide, junkTakesOut, 
   // poolTotalWeight's denominator, so counting it would let an Exalt conjure one.
   const rollable = (t: McTarget): boolean => representative(t).source === 'normal';
 
-  const workOut = ({ taken, junk, carved, looped, refill, floor, open, catalyst }: Roll): Landing[] => {
+  const workOut = ({ taken, junk, carved, looped, refill, reveal, floor, open, catalyst }: Roll): Landing[] => {
     const boost = catalyst === undefined ? undefined : boosts.get(catalyst);
     const occ = occupiedFamilies(taken, 0, list);
     // What each free position draws: filling it, landing in its family at any tier, and its siblings (`sib`), which an
@@ -96,7 +98,7 @@ export function createRolls({ data, pools, level, list, sameSide, junkTakesOut, 
       if (!junkTakesOut || junk[sd] === 0 || total === 0) return total;
       const loose = Math.max(0, total - positionWeight[sd] - positionExtra[sd]);
       return total - Math.min(loose, junkTakesOut({ side: sd, floor, held: junk[sd], carved: carved === sd, grand: total + other, looped, refill,
-        ...(catalyst === undefined ? {} : { boost: { tag: catalyst, times: catalysts!.times } }) }));
+        ...(reveal === undefined ? {} : { reveal: reveal[sd] }), ...(catalyst === undefined ? {} : { boost: { tag: catalyst, times: catalysts!.times } }) }));
     };
     const wholeSuffix = whole('suffix');
     const prefix = withoutJunk('prefix', whole('prefix'), wholeSuffix);
@@ -122,8 +124,9 @@ export function createRolls({ data, pools, level, list, sameSide, junkTakesOut, 
 
   const known = new Map<string, Map<number, readonly Landing[]>>();
   return (roll) => {
-    const { taken, junk, carved, looped, refill, floor, open, catalyst } = roll;
-    const kind = `${floor}|${catalyst ?? ''}|${refill}`;
+    const { taken, junk, carved, looped, refill, reveal, floor, open, catalyst } = roll;
+    const off = reveal === undefined ? '' : `|${reveal.prefix.marked}.${reveal.prefix.landed}.${reveal.suffix.marked}.${reveal.suffix.landed}`;
+    const kind = `${floor}|${catalyst ?? ''}|${refill}${off}`;
     let same = known.get(kind);
     if (same === undefined) known.set(kind, same = new Map<number, readonly Landing[]>());
     // A side holds at most seven mods here, so a count fits three bits. `taken` is multiplied: a shift would overflow.

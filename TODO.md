@@ -2155,11 +2155,26 @@ Left, if it comes up again:
 - On two big Rings the Whittling solve ends "at most" with time left (validation.md, "Exhaustive by default").
 - What is left of the Amulet's 29 s is mostly the Whittling pass, building and solving about evenly.
 
-## 64. The nightly random crafts never ask for a Perfect Essence's or an Alloy's modifier — OPEN, found 2026-12-30
+## 64. ~~The nightly random crafts never ask for a Perfect Essence's or an Alloy's modifier~~ — DONE 2026-12-31
 
-`randomCraft` draws one in ten wanted modifiers from `['perfect', 'alloy']`, but from `listMods`, which holds neither (they are in `listPerfectEssences`). So the draw finds nothing and falls back to a rolled one: 0 such crafts of
-320. Add that list for held items, then play a few hundred before trusting the nightly run: every craft of every seed changes.
+They do now, and for desecrated ones, which were never drawn either. The first 600 found two live mistakes on crafts wanting a desecrated modifier, both fixed (validation.md, "Random crafts that ask for everything"), and item 66.
 
 ## 65. Ancient bones, catalysts and Abyssal Echoes in the fixed step lists — DONE 2026-12-30
 
 All three, and a bone for an ordinary modifier, without which an Ancient one had no use (`boneAdds.ts`; engineering-notes, validation.md "Every omen a step can take"). Left out: catalysts in *Check my method* and *Odds of one orb*.
+
+## 66. A marked modifier and what a failed bone leaves: the Forgemark's draw, 1.5 points off — OPEN, found 2026-12-31
+
+A cheap white Staff plays 2 to 3% dearer than shown (random crafts 172 of seed 20261232 and 7 of 20261233), after the 5% and 6% of the day it was found: the Forgemark now reads what its marks leave (validation.md, "Random crafts that ask
+for everything"). What is left is on the mark that takes a bone's own modifier off: 18.2% planned, 16.7% on the dice (± 0.5). The two others on that side were there when the bone MISSED, and it misses more often beside light
+families than beside heavy ones. The plan does not record that, only how many there are. Item 51 is the same kind of gap.
+
+## 67. A bone's unwanted modifier is put at a desecrated one's level by the Whittling plan — OPEN, found 2026-12-31
+
+Random craft 99 of seed 20261234: Gloves of item level 61 with Cold and Lightning Resistance to keep, Critical Hit Chance T1 and flat Cold T5 to add. 50,577 ex shown, played 53,226 on average (+5.2% ± 0.5, six plays of about 7,000 crafts).
+
+**The cause:** a plan with the Omen of Whittling remembers the level band of each unwanted modifier, and spells one a bone left in the band of the desecrated ones only (`carvedBand`, markovLevels.ts). Under item level 65 or so no
+desecrated modifier lands, so what the bone leaves is always an ordinary, lower one. No state says that (`readBands`, `odd`): the play falls back on the plan without bands (about 13 moves a craft start or end on such a state), and the
+price does not know. At higher levels it happens too, on the ordinary share of what bones leave.
+
+**A way to do it:** give the bone's modifier a band of its own in the tag, from the levels a bone lands at. To weigh first: how many more states that makes.

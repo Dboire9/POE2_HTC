@@ -7008,3 +7008,37 @@ The big loops of its first solve, exact against quick: 8,623 states 2.4 s and 43
 140,481 to 121,239. One lost its Whittling plan to the clock (918,408 against 1,583,491); in another run it was the version before that lost it, and alone it answers 918,408 in 17 s. All 30: 431 s against 471.
 
 **The big Rings** of "Big crafts on a held Ring": the same costs, one lower (55,002 to 54,641), and the same times. Theirs goes into building.
+
+## Random crafts that ask for everything (2026-12-31)
+
+The nightly draw now takes from all the tabs list: Perfect Essences, Alloys and desecrated modifiers beside the rolled ones, and each base's own number of places. Each run on the code as it stood, seven or eight at once.
+
+| Seed | Crafts | Agree | Too long to play | Flagged | Average gap |
+|---|---|---|---|---|---|
+| 20261231 | 300 | 272 | 27 | #165 | +0.05% |
+| 20261232, first fix in | 300 | 255 | 43 | #67, #172 | -0.02% |
+| 20261233, second fix in | 98 | 91 | 6 | #7 | +0.02% |
+| 20261234, all three in | 300 | 267 | 32 | #99 | +0.03% |
+
+**#165**, a Fracturing Orb that locks what stands in a desecrated modifier's place: 18,551 to 18,552 ex, and the plan plays out.
+
+**#67**, two blockers on one wanted modifier. 35 crafts wanting a desecrated modifier, solved and played before and after both fixes: one had no finite cost (now 6,700 ex) and four broke when played. All 35 now play out. Of the 34 that
+had a cost, none moved by more than 0.4%. The 25 wanting a pair of attributes take longer: 268 s against 198 for all 35.
+
+**#172 and #7**, cheap white Staffs, on the Forgemark. Of three unwanted prefixes, one marked:
+
+| | Planned | On the dice |
+|---|---|---|
+| #7, before | 17.5% | 14.7% |
+| #172, before | 20.9% | 18.0% |
+
+| | Shown | Played |
+|---|---|---|
+| #7, before | 3,210 | 3,398 ± 19 (+5.9%) |
+| #7, after | 3,187 | 3,286 ± 37 (+3.1%) |
+| #172, before | 2,476 | 2,587 ± 11 (+4.5%) |
+| #172, after | 2,445 | 2,506 ± 22 (+2.5%) |
+
+What is left is TODO 66. **#99** is TODO 67, not fixed.
+
+**Everything else holds still:** of 140 random crafts (seed 4242) solved before and after the three fixes, one moved by more than 0.05%, a fire Staff, -1.3%.

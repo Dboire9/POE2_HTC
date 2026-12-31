@@ -44,7 +44,7 @@ import type { CurrencyPolicy, Prices } from './cost.ts';
 import { stepIsPriced } from './cost.ts';
 import type { ActionDef, ActionSpaceParams, ExaltStrength, McAction } from './markovActions.ts';
 import { actionCostOf, allowsAction, createActionSpace, pricedStepOf } from './markovActions.ts';
-import { FRACTURE_MIN_MODS } from './markovFracture.ts';
+import { FRACTURE_MIN_MODS, lockable } from './markovFracture.ts';
 import type { Dist, ForgeTag, McState, McTarget, SideIndex, StateKey } from './markovState.ts';
 import {
   BRICK_KEY, FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState, encodeState, flaggedTarget, forgedKey,
@@ -79,6 +79,9 @@ export const FORGEMARK_GRADES: readonly { readonly strength: ExaltStrength; read
   { strength: 'greater', key: 'forgemark_greater' },
   { strength: 'perfect', key: 'forgemark_perfect' },
 ];
+
+/** No mark on what a bone placed. */
+const NO_BONE = { prefix: 0, suffix: 0 } as const;
 
 type ForgemarkAction = Extract<McAction, { readonly currency: 'forgemark' }>;
 
@@ -117,7 +120,9 @@ export function createForgemark(params: ForgemarkParams): {
   // The reveal's draw is an Exalt's add, both sides, at the grade's floor — named raw, so the result can
   // be read back position by position. The canonicalising encoder may swap interchangeable positions,
   // and a forged class spells every state raw (its fractured positions are no longer interchangeable).
-  const raw = createActionSpace({ ...rest, list, side, limits, prices, ...(policy ? { policy } : {}), encode: encodeState });
+  // `restart` goes with it, though no move here uses it: without one, junk reads as what a held item's clean-up leaves
+  // (`looped`), and every reveal from white did until 2026-12-31.
+  const raw = createActionSpace({ ...rest, list, side, limits, prices, ...(policy ? { policy } : {}), ...(restart ? { restart } : {}), encode: encodeState });
 
   /** Blocked positions an ordinary roll occupies: a mark may take any. The bone-placed one is `markFlagged`'s. */
   const markableBlocked = (s: McState): number[] => {
@@ -133,9 +138,9 @@ export function createForgemark(params: ForgemarkParams): {
 
   /**
    * Where revealing `a` junk prefixes, `b` junk suffixes and the blocked positions `marks` lands, at `floor`:
-   * forged keys, and the BRICK mass. Null when the reveal cannot place every mark, or may lock junk where `noJunkOn` says not to.
+   * forged keys, and the BRICK mass. `bone`: how many of those junk marks are the bone's own modifier. Null when the reveal cannot place every mark, or may lock junk where `noJunkOn` says not to.
    */
-  const reveal = (s: McState, a: number, b: number, marks: number, floor: number): { dist: Dist; brick: number } | null => {
+  const reveal = (s: McState, a: number, b: number, marks: number, floor: number, bone: { readonly prefix: number; readonly suffix: number } = NO_BONE): { dist: Dist; brick: number } | null => {
     const k = a + b + popcount(marks);
     const pre: McState = { ...s, blocked: s.blocked & ~marks, jp: s.jp - a, js: s.js - b };
     let frontier: Dist = new Map([[encodeState(pre.present, pre.blocked, pre.jp, pre.js, pre.flagged, pre.rarity), 1]]);
@@ -148,7 +153,9 @@ export function createForgemark(params: ForgemarkParams): {
         // the draw is the plain add from the state without it — landing it at its tier is a hit, below a brick.
         const kept: [StateKey, McState, number][] = [];
         let mass = 0;
-        for (const [toKey, q] of raw.addOutcomes(st, floor)) {
+        for (const [toKey, q] of raw.addOutcomes(st, floor, {
+          prefix: { marked: a - bone.prefix, landed: st.jp - pre.jp }, suffix: { marked: b - bone.suffix, landed: st.js - pre.js },
+        })) {
           const to = decodeState(toKey);
           if ((noJunkOn?.prefix && to.jp > st.jp) || (noJunkOn?.suffix && to.js > st.js)) return null;
           kept.push([toKey, to, q]);
@@ -210,7 +217,7 @@ export function createForgemark(params: ForgemarkParams): {
               currency: 'forgemark', strength, markJp: a, markJs: b, markBlocked: marks, material, ...(flagged ? { markFlagged: true } : {}),
             };
             if (!allowsAction(policy, action) || !stepIsPriced(prices, pricedStepOf(action))) continue;
-            const r = reveal(from, a, b, marks, FORGEMARK_FLOOR[strength]);
+            const r = reveal(from, a, b, marks, FORGEMARK_FLOOR[strength], { prefix: minA, suffix: minB });
             if (!r || r.dist.size + (r.brick > 0 ? 1 : 0) === 0) continue;
             if (r.brick > 0) {
               if (!restart) continue; // the brick rule: never risk fracturing a target below its tier
@@ -231,13 +238,7 @@ export function createForgemark(params: ForgemarkParams): {
    * and no family.
    */
   const markedOrb = (s: McState, below: number): ActionDef[] => {
-    const flaggedIdx = flaggedTarget(s.flagged);
-    const lockable = (mask: number): number[] => list.flatMap((t, i) =>
-      (has(mask, i) && i !== flaggedIdx && representative(t).source !== 'desecrated' ? [i] : []));
-    const present = lockable(s.present);
-    const blocked = lockable(s.blocked);
-    const jp = s.jp - (s.flagged === FLAG_JUNK_PREFIX ? 1 : 0);
-    const js = s.js - (s.flagged === FLAG_JUNK_SUFFIX ? 1 : 0);
+    const { present, blocked, jp, js } = lockable(s, list);
     const open = present.length + blocked.length + jp + js;
     // With nothing wanted to lock, the orb only adds a price to what the marks do alone.
     if (open < FRACTURE_MIN_MODS || present.length === 0) return [];

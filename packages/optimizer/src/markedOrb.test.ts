@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { ItemBase, ItemState, Mod, PatchData } from '../../engine/src/index.ts';
 import type { Prices } from './cost.ts';
 import { FRACTURE_KEY, allowsStep, pricesForBase, stepCost, stepIsPriced, stepPriceParts } from './cost.ts';
+import type { McAction } from './markovActionTypes.ts';
 import { pricedStepOf } from './markovActionTypes.ts';
 import { MARKED_ORB_MAX_MARKS } from './markovForgemark.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
@@ -195,5 +196,46 @@ describe('the marked orb in the true cost', () => {
     expect(plays(r)).toBe(true);
     if (!r.replay?.ok) throw new Error('not replayed');
     expect(Math.abs(r.replay.meanCost - r.expectedCost) / r.expectedCost).toBeLessThan(0.05);
+  });
+});
+
+// D only a bone adds, and N is an ordinary modifier of its family: N blocks D, and an orb can lock N (random craft 165, 2026-12-31).
+describe('an ordinary modifier standing where a wanted desecrated one goes', () => {
+  const D: Mod = { ...mod('D', 'suffix', [['d', 1]]), family: 'DN', source: 'desecrated' };
+  const N: Mod = { ...mod('N', 'suffix', [['n', 6]]), family: 'DN' };
+  const own: ItemBase = {
+    ...base,
+    pools: { ...base.pools, normal: { ...base.pools.normal, suffixes: [...base.pools.normal.suffixes, 'N'] }, desecrated: { prefixes: [], suffixes: ['D'] } },
+  };
+  const world: PatchData = { patch: 't', bases: new Map([[own.id, own]]), mods: new Map([...data.mods, ['D', D], ['N', N]]) };
+  const start: ItemState = { ...white, base: own };
+  const targets: TierTarget[] = [{ modId: 'A', minTierIndex: 1 }, { modId: 'D' }];
+  const sheet: Prices = { ...prices, currency: { ...currency, annul: 20, desecrate: 2 } };
+  const opts: MarkovOptions = { restartCost: 50, tolerance: 1e-9, spare };
+
+  it('ends the attempt when the orb locks it, with a mark on the item or without', () => {
+    const fail = (reason: string) => ({ answer: { reason } as never });
+    const p = resolveProblem(world, sheet, start, targets, opts, boneRole(world, sheet, start, targets, opts.policy), fail);
+    if ('answer' in p) throw new Error('refused');
+    const l = buildLattice(p, opts, fail);
+    if ('answer' in l) throw new Error('no lattice');
+    const at = l.idxOfState.get(encodeState(0b01, 0b10, 1, 1, FLAG_NONE, 'rare'))!;
+    const brick = l.idxOfState.get(BRICK_KEY)!;
+    const onto = (pick: (a: McAction) => boolean) => {
+      const m = l.compiled[at]!.find((x) => pick(x.def.action))!;
+      return m.to.reduce((sum, t, k) => sum + (t === brick ? m.prob[k]! : 0), 0);
+    };
+    expect(onto((a) => a.currency === 'fracture')).toBeCloseTo(1 / 4, 12);
+    expect(onto((a) => a.currency === 'forgemark' && a.fracture === true && a.markJp === 1 && a.markJs === 0)).toBeGreaterThanOrEqual(1 / 4);
+  });
+
+  it('plays out at the cost shown', () => {
+    for (const s of [sheet, { ...sheet, forgemarks: {} }]) {
+      const r = markovFromItem(world, s, start, targets, { ...opts, replay: { runs: 6_000, seed: 7 } });
+      expect(r.bound).toBe('exact');
+      expect([...r.policy.values()].some((a) => a.currency === 'fracture' || (a.currency === 'forgemark' && a.fracture))).toBe(true);
+      expect(r.replay).toMatchObject({ ok: true });
+      if (r.replay?.ok) expect(Math.abs(r.replay.meanCost - r.expectedCost) / r.expectedCost).toBeLessThan(0.05);
+    }
   });
 });

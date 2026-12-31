@@ -7,9 +7,10 @@
 // A craft is a function of (seed, index) and the shipped data alone, so one flagged at night is the same craft
 // the next morning on the same commit.
 
+import { limitsOf } from '../../packages/engine/src/item.ts';
 import type { PatchData } from '../../packages/engine/src/types.ts';
 import { mulberry32 } from '../../packages/optimizer/src/simulate.ts';
-import { listBases, listMods, optimizeItemMarkov, type Engine } from '../lib/engine.ts';
+import { listBases, listDesecrated, listMods, listPerfectEssences, optimizeItemMarkov, type Engine } from '../lib/engine.ts';
 import type { EngineMod, ExistingItem, ItemModInput, TargetInput } from '../lib/engineTypes.ts';
 import { limitsFor } from '../lib/searchEffort.ts';
 import { runSolve, type SolveRequest } from '../lib/solve.ts';
@@ -22,6 +23,13 @@ type Rng = () => number;
 const below = (rng: Rng, n: number): number => Math.floor(rng() * n);
 const pickOne = <T>(rng: Rng, from: readonly T[]): T => from[below(rng, from.length)]!;
 const familiesOf = (m: EngineMod): readonly string[] => m.families ?? [m.family];
+
+/** How a modifier gets on an item: an item holds any number of rolled ones, one crafted and one a bone placed. */
+type Kind = 'normal' | 'crafted' | 'desecrated';
+const HELD_SOURCES: Record<Kind, readonly EngineMod['source'][]> = { normal: ['normal'], crafted: ['perfect', 'alloy'], desecrated: ['desecrated'] };
+const SOURCES: typeof HELD_SOURCES = { ...HELD_SOURCES, crafted: ['essence', 'perfect', 'alloy'] };
+const kindOf = (m: EngineMod): Kind => (m.source === 'desecrated' ? 'desecrated' : SOURCES.crafted.includes(m.source) ? 'crafted' : 'normal');
+const oneIn = (rng: Rng): Kind => { const r = rng(); return r < 0.1 ? 'crafted' : r < 0.2 ? 'desecrated' : 'normal'; };
 
 /** The tiers of a modifier an item of this level can roll, best first. */
 const rollable = (m: EngineMod, level: number): readonly EngineMod['tiers'][number][] =>
@@ -45,11 +53,14 @@ export function randomCraft(data: PatchData, seed: number, index: number): Rando
   const base = pickOne(rng, listBases(data));
   const level = rng() < 0.5 ? 82 : 60 + below(rng, 25);
   const mods = listMods(data, base.id);
+  // What each tab lists beside those: `listMods` holds none of it, so drawn from alone it never asked for one (until 2026-12-31).
+  const listed = [...mods.prefixes, ...mods.suffixes, ...listPerfectEssences(data, base.id), ...listDesecrated(data, base.id)];
   const taken = new Set<string>();
-  const room = { prefix: 3, suffix: 3 };
+  const limits = limitsOf(data.bases.get(base.id));
+  const room = { prefix: limits.prefixes, suffix: limits.suffixes };
   /** A modifier the item still has room for, at a tier its level can roll. */
   const draw = (sources: readonly EngineMod['source'][]): { mod: EngineMod; tiers: ReturnType<typeof rollable> } | undefined => {
-    const open = [...mods.prefixes, ...mods.suffixes].filter((m) => sources.includes(m.source) && room[m.type] > 0
+    const open = listed.filter((m) => sources.includes(m.source) && room[m.type] > 0
       && !familiesOf(m).some((f) => taken.has(f)) && rollable(m, level).length > 0);
     if (open.length === 0) return undefined;
     const mod = pickOne(rng, open);
@@ -60,9 +71,10 @@ export function randomCraft(data: PatchData, seed: number, index: number): Rando
 
   const wanted: { mod: EngineMod; tiers: ReturnType<typeof rollable>; tierDisplay: number }[] = [];
   for (let k = pickOne(rng, holds ? HELD_COUNTS : WHITE_COUNTS); k > 0; k--) {
-    // One in ten is a modifier only an Essence gives, one at most: an item holds one crafted modifier. A held item is Rare,
-    // where a regular Essence does not work.
-    const got = (rng() < 0.1 && wanted.every((w) => w.mod.source === 'normal') ? draw(holds ? ['perfect', 'alloy'] : ['essence', 'perfect', 'alloy']) : undefined) ?? draw(['normal']);
+    // One in ten is a modifier only an Essence or an Alloy gives, and one in ten a desecrated one. At most one of each: an item
+    // holds one crafted modifier and one a bone placed. A held item is Rare, where a regular Essence does not work.
+    const kind = oneIn(rng);
+    const got = (kind !== 'normal' && wanted.every((w) => kindOf(w.mod) !== kind) ? draw(holds ? HELD_SOURCES[kind] : SOURCES[kind]) : undefined) ?? draw(['normal']);
     if (got) wanted.push({ ...got, tierDisplay: pickOne(rng, got.tiers).display });
   }
   const targets: TargetInput[] = wanted.map((w) => ({ modId: w.mod.id, tierDisplay: w.tierDisplay }));
@@ -80,12 +92,14 @@ export function randomCraft(data: PatchData, seed: number, index: number): Rando
   // A held item: some of what is wanted is on it already, at the tier asked or better, among modifiers nobody asked for.
   const held: { mod: EngineMod; input: ItemModInput }[] = [];
   for (const w of wanted.slice(0, below(rng, wanted.length))) {
-    if (w.mod.source !== 'normal') continue;
     const good = w.tiers.filter((t) => t.display <= w.tierDisplay);
     held.push({ mod: w.mod, input: { modId: w.mod.id, tierDisplay: pickOne(rng, good).display } });
   }
   for (let k = below(rng, 4); k > 0; k--) {
-    const got = draw(['normal']);
+    // One in ten was placed by a bone, which no other can then join: an unwanted one is what an Omen of Light is for. Never a
+    // crafted one: beside a wanted one the solver refuses the item by name (`markovFromItem`).
+    const carved = rng() < 0.1 && [...wanted, ...held].every((m) => kindOf(m.mod) !== 'desecrated');
+    const got = (carved ? draw(['desecrated']) : undefined) ?? draw(['normal']);
     if (got) held.push({ mod: got.mod, input: { modId: got.mod.id, tierDisplay: pickOne(rng, got.tiers).display } });
   }
   // A fractured modifier stays for good, so it is one that is wanted or one a free slot can take.

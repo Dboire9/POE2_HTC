@@ -127,6 +127,19 @@ describe('what a Fracturing Orb does to an item', () => {
     expect(at(s)[0]!.dist.get(BRICK_KEY)).toBe(1 / 4);
     expect(at(s, false)).toEqual([]);
   });
+
+  // Random craft 165 (2026-12-31): the wanted desecrated modifier was read as locked out of the orb's reach whatever stood there.
+  it('may lock an ordinary modifier that blocks a wanted DESECRATED one, but not the one a bone put there', () => {
+    const l = [list[0]!, wanted('B', 'desecrated')];
+    const s = rare({ present: 0b01, blocked: 0b10, jp: 1, js: 1 });
+    expect(Object.fromEntries(at(s, true, l)[0]!.dist)).toEqual({
+      [key(s, 0b01, 0, 0)]: 1 / 4, [key(s, 0, 1, 0)]: 1 / 4, [key(s, 0, 0, 1)]: 1 / 4, [BRICK_KEY]: 1 / 4,
+    });
+    expect(at(s, false, l)).toEqual([]);
+    const boned = rare({ ...s, js: 2, flagged: flagTarget(1) });
+    expect(at(boned, true, l)[0]!.dist.get(BRICK_KEY)).toBeUndefined();
+    expect(at(boned, false, l)).toHaveLength(1);
+  });
 });
 
 describe('the Fracturing Orb in the true cost', () => {

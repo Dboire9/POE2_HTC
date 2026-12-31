@@ -22,13 +22,12 @@ import type { ItemBase, Mod, PatchData } from '../../engine/src/types.ts';
 import { resolveMod } from '../../engine/src/pool.ts';
 import { isEssenceMod } from '../../engine/src/probability.ts';
 import type { TierTarget } from './optimize.ts';
-import { resolveSiblings } from './markovSiblings.ts';
+import { MAX_POSITIONS, resolveSiblings } from './markovSiblings.ts';
 import type { ResolvedCandidate } from './markovSymmetry.ts';
 import { mergeSlots } from './markovSymmetry.ts';
 import { slotIndexGroups } from './slots.ts';
 
-/** The most positions the MDP models — the same limit `resolveProblem` refuses past. */
-export const MAX_POSITIONS = 9;
+export { MAX_POSITIONS };
 
 const sameRanges = (a: Mod['tiers'][number], b: Mod['tiers'][number]): boolean =>
   JSON.stringify(a.ranges) === JSON.stringify(b.ranges);
@@ -131,7 +130,7 @@ export function fitTwins(
   const namedTargets = named.map((i) => targets[i]!);
   const namedCands = named.map((i) => cands[i]!);
   const positions = resolveSiblings(
-    data, pools, mergeSlots(namedCands, slotIndexGroups(namedTargets)).targets, desecratable,
+    data, pools, mergeSlots(namedCands, slotIndexGroups(namedTargets)).targets, desecratable, [], [], false,
   ).list.length;
   const room = Math.max(0, Math.min(MAX_POSITIONS - positions, MAX_POSITIONS - namedCands.length));
   const groups = slotIndexGroups(targets);

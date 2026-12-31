@@ -12,6 +12,7 @@
 //
 // Pure and free of React so it can be unit-tested without jsdom (same reasoning as currency.ts).
 
+import { solveChain } from '../../packages/optimizer/src/markovChain.ts';
 import type { EngineMarkovResult, EnginePlace, EnginePolicyEdge, EnginePolicyNode, PolicyMod } from './engineTypes.ts';
 
 /** The label of the move that bins the item for a fresh base (engineMap's `actionLabel`). */
@@ -168,6 +169,14 @@ export interface MainLine {
  * instead of a line that stops mid-air.
  */
 export function mainLine(result: EngineMarkovResult): MainLine {
+  let line = drawn.get(result);
+  if (!line) drawn.set(result, line = lineOf(result));
+  return line;
+}
+/** Worked out once a result: the steps, the graph and the price unit each ask for it. */
+const drawn = new WeakMap<EngineMarkovResult, MainLine>();
+
+function lineOf(result: EngineMarkovResult): MainLine {
   const byKey = new Map(result.nodes.map((n) => [n.key, n]));
   const start = result.nodes.find((n) => n.isStart);
   if (!start || !result.nodes.some((n) => n.isGoal)) return { steps: [] };
@@ -328,34 +337,40 @@ const isRestart = (n: EnginePolicyNode, start: EnginePolicyNode): boolean =>
   n.isRestart === true || (n.key === start.key && start.rarity === 'normal');
 
 /**
- * The chance of finishing from each state without starting over: `g(goal) = 1`, `g(s) = Σ P(s→t)·g(t)`
- * over the outcomes that do not start over, a self-loop divided out. Gauss-Seidel, to 1e-12 or 1,000
- * sweeps — it only chooses between outcomes, and a route's chain is short.
+ * The chance of finishing from each state without starting over: `g(goal) = 1`, `g(s) = Σ P(s→t)·g(t)` over the outcomes that do
+ * not start over. Solved outright, as the solver costs a plan (markovChain.ts): sweeping it until it settled froze the page for
+ * 50 s when a six-modifier Amulet's answer came in (2026-12-31), its chain being thousands of items that lead back to each other.
  */
 function toGoal(
   result: EngineMarkovResult, byKey: ReadonlyMap<string, EnginePolicyNode>,
   out: ReadonlyMap<string, readonly EnginePolicyEdge[]>, start: EnginePolicyNode,
 ): Map<string, number> {
-  const g = new Map<string, number>(result.nodes.map((n) => [n.key, n.isGoal ? 1 : 0]));
-  for (let sweep = 0; sweep < 1000; sweep++) {
-    let delta = 0;
-    for (const n of result.nodes) {
-      if (n.isGoal) continue;
-      let self = 0;
-      let acc = 0;
-      for (const e of out.get(n.key) ?? []) {
-        const to = byKey.get(e.to);
-        if (!to || isRestart(to, start)) continue;
-        if (to.key === n.key) self += e.prob;
-        else acc += e.prob * g.get(to.key)!;
-      }
-      const next = self < 1 ? acc / (1 - self) : 0;
-      delta = Math.max(delta, Math.abs(next - g.get(n.key)!));
-      g.set(n.key, next);
+  const { nodes } = result;
+  const at = new Map(nodes.map((n, i) => [n.key, i]));
+  const lost = nodes.length; // one more state, for whatever does not go on to finish: a start over
+  const isTerm = new Uint8Array(lost + 1);
+  const q = new Float64Array(lost + 1);
+  isTerm[lost] = 1;
+  const to: number[][] = [];
+  const prob: Float64Array[] = [];
+  nodes.forEach((n, i) => {
+    const chances = new Map<number, number>();
+    for (const e of n.isGoal ? [] : out.get(n.key) ?? []) {
+      const next = byKey.get(e.to);
+      const j = !next || isRestart(next, start) ? lost : at.get(next.key)!;
+      chances.set(j, (chances.get(j) ?? 0) + e.prob);
     }
-    if (delta < 1e-12) break;
-  }
-  return g;
+    if (n.isGoal) q[i] = 1;
+    // A state only ever left for itself has no chance either.
+    if (n.isGoal || [...chances].every(([j, p]) => j === i || p <= 0)) isTerm[i] = 1;
+    to.push([...chances.keys()]);
+    prob.push(Float64Array.from(chances.values()));
+  });
+  to.push([]);
+  prob.push(new Float64Array(0));
+  const chain = { n: lost + 1, isTerm, to, prob, cost: new Float64Array(lost + 1) };
+  solveChain(chain, new Float64Array(lost + 1), q, { tol: 1e-12, sweeps: 1000, late: () => false });
+  return new Map(nodes.map((n, i) => [n.key, Number.isFinite(q[i]!) ? q[i]! : 0]));
 }
 
 /**

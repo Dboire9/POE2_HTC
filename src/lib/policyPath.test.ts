@@ -60,6 +60,19 @@ describe('mainLine', () => {
     expect(first.brick).toBeCloseTo(0.3);
   });
 
+  it('weighs a way through a loop left once in a million turns, at once', () => {
+    // From b the craft goes round b and c and gets out to the goal once in a million; from d it starts over nine times in ten.
+    // All of b's crafts finish, so the line goes there, though d is as likely. Going round by hand took 50 seconds on a big craft.
+    const r = result(
+      [node('a', 3, { isStart: true, rarity: 'normal' }), node('b', 2), node('c', 2), node('d', 1), node('g', 0, { isGoal: true })],
+      [edge('a', 'b', 0.5), edge('a', 'd', 0.5), edge('b', 'c', 1), edge('c', 'b', 1 - 1e-6), edge('c', 'g', 1e-6), edge('d', 'g', 0.1), edge('d', 'a', 0.9)],
+    );
+    const t = performance.now();
+    expect(mainLine(r).steps.map((s) => s.node.key)).toEqual(['a', 'b', 'c']);
+    expect(performance.now() - t).toBeLessThan(200);
+    expect(mainLine(r)).toBe(mainLine(r)); // worked out once a result
+  });
+
   it('terminates on a policy that can cycle, because equal depth is not progress', () => {
     // a ⇄ b at the SAME depth. Following "not a regress" would loop forever; requiring a strictly
     // smaller depth refuses the sideways edge and reports a stall instead of hanging.

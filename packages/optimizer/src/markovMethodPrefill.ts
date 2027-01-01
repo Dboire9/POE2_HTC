@@ -87,6 +87,7 @@ export function readingOrder(c: Condition): number {
     case 'junk': return c.side === 'prefix' ? 2 : c.side === 'suffix' ? 2.1 : 2.2;
     case 'open': return c.side === 'prefix' ? 3 : 3.1;
     case 'bone': return 4;
+    case 'fractured': return 5;
   }
 }
 
@@ -271,7 +272,7 @@ export function rarityFor(m: MoveSpec): McRarity | undefined {
   switch (m.currency) {
     case 'transmute': return 'normal';
     case 'augment': case 'regal': return 'magic';
-    case 'exalt': case 'chaos': case 'desecrate': case 'perfect-essence': return 'rare';
+    case 'exalt': case 'chaos': case 'desecrate': case 'perfect-essence': case 'fracture': case 'forgemark': return 'rare';
     default: return undefined;
   }
 }
@@ -315,6 +316,7 @@ export const testKey = (c: Condition): string => {
     case 'junk': case 'open': return `${c.kind}${c.side}${c.op}${c.n}`;
     case 'rarity': return `r${c.is}`;
     case 'bone': return `b${c.is}`;
+    case 'fractured': return `f${c.is}`;
   }
 };
 

@@ -4,8 +4,8 @@ import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import type { Method, MoveSpec, TargetInput } from './engineTypes.ts';
 import {
-  NOT_OWNED, bossOptions, defaultMove, emptyMethod, gradeOptions, isMethod, methodCraftInfo, methodRequest, methodSig,
-  moveKindOptions, omenOptions, readMethod, writeMethod, type LabRequest, type MethodCraftInfo,
+  NOT_OWNED, bossOptions, defaultMove, emptyMethod, gradeOptions, isMethod, markOptions, methodCraftInfo, methodRequest, methodSig,
+  moveKindOptions, omenOptions, orbOffered, readMethod, slotStates, subjectOptions, withOrb, writeMethod, type LabRequest, type MethodCraftInfo,
 } from './methodRules.ts';
 import { runSolve } from './solve.ts';
 
@@ -97,6 +97,52 @@ describe('what a rule can name on a craft', () => {
     const info = methodCraftInfo(data, req, lab.markov.routes);
     expect(bossOptions({ currency: 'desecrate' }, info).map((o) => o.value)).toEqual(['', 'blackblooded', 'liege', 'sovereign']);
     expect(bossOptions({ currency: 'desecrate' }, { ...info, boss: false })).toEqual([]);
+  });
+});
+
+describe('the currencies that fracture a modifier', () => {
+  const info = withExcluded([]);
+  const subjects = (i: MethodCraftInfo): string[] => subjectOptions(i).flatMap((g) => g.options.map((o) => o.value));
+
+  it('are offered on gear, by the names they are sold under, a basic Forgemark up to its item level', () => {
+    expect(options(moveKindOptions(info, { currency: 'chaos' }))).toEqual(expect.arrayContaining(['fracture', 'forgemark']));
+    expect(subjects(info)).toContain('fractured');
+    expect(slotStates(true).map((o) => o.value)).toContain('fractured');
+    expect(slotStates(false).map((o) => o.value)).not.toContain('fractured');
+    const m = defaultMove('forgemark', info);
+    expect(m).toEqual({ currency: 'forgemark', strength: 'greater', marks: ['prefix'] });
+    expect(gradeOptions(m, info).map((o) => o.label)).toEqual(['Sanguine Iron', 'Sovereign Iron']);
+    const low = methodCraftInfo(data, { ...req, from: { baseId: 'Wands', level: 64 } }, undefined);
+    expect(defaultMove('forgemark', low)).toMatchObject({ strength: 'base' });
+    expect(markOptions(info).map((o) => o.label)).toEqual(['a prefix you did not ask for', 'a suffix you did not ask for', 'the desecrated modifier',
+      ...info.slots.map((s) => `what blocks ${s.name}`)]);
+  });
+
+  it('not on a base that takes none, nor an item that comes with a fractured modifier', () => {
+    const tablet = [...data.bases.keys()].find((id) => /tablet/i.test(data.bases.get(id)!.category));
+    const on = (from: LabRequest['from']): MethodCraftInfo => methodCraftInfo(data, { ...req, from }, undefined);
+    const held = { baseId: 'Wands', level: 82, rarity: 'rare' as const, prefixes: [{ ...targets[0]!, fractured: true }], suffixes: [] };
+    for (const i of [...(tablet ? [on({ baseId: tablet, level: 82 })] : []), on({ item: held })]) {
+      expect(i.locks).toBeUndefined();
+      expect(options(moveKindOptions(i, { currency: 'chaos' }))).not.toEqual(expect.arrayContaining(['fracture']));
+      expect(subjects(i)).not.toContain('fractured');
+    }
+  });
+
+  it('follow what the player has; a second mark comes only with the orb', () => {
+    const without = withExcluded(['fracture', 'forgemark_greater']);
+    expect(options(moveKindOptions(without, { currency: 'chaos' }))).not.toContain('fracture');
+    const m = defaultMove('forgemark', without);
+    if (m.currency !== 'forgemark') throw new Error('not a Forgemark');
+    expect(m.strength).toBe('perfect');
+    expect(orbOffered(m, without)).toBe(false);
+    expect(orbOffered(m, info)).toBe(true);
+    const both = { ...withOrb(m, true), marks: ['prefix', 2] as const };
+    expect(isMethod({ rules: [], otherwise: both })).toBe(true);
+    expect(withOrb(both, false)).toEqual(m);
+    expect(isMethod({ rules: [], otherwise: { ...m, marks: ['prefix', 'suffix'] } })).toBe(false);
+    expect(isMethod({ rules: [], otherwise: { ...m, marks: [] } })).toBe(false);
+    expect(isMethod({ rules: [{ when: [{ kind: 'fractured', is: 'wanted' }, { kind: 'slot', slot: 0, is: 'fractured' }], move: { currency: 'fracture' } }], otherwise: m })).toBe(true);
   });
 });
 

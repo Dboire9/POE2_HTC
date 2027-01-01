@@ -75,6 +75,21 @@ describe('a method request, end to end', () => {
     expect(alone.best.cost / withTable.best.cost).toBeCloseTo(1, 9);
   });
 
+  it('a Fracturing Orb or a Forgemark that costs more than the whole craft: says it can never pay, or why it cannot be marked', () => {
+    // The frozen sheet has no price for the orb.
+    const priced = { ...eng, prices: { ...eng.prices, currency: { ...eng.prices.currency, fracture: 5_000 } } };
+    const { markov } = runSolve(priced, { kind: 'lab', from, targets, baseCost: 1 });
+    expect(markov.expectedCost).toBeLessThan(5_000);
+    const play = (otherwise: Method['otherwise']): string => {
+      const { method: m } = runSolve(priced, { kind: 'method', from, targets, baseCost: 1, method: { rules: expert.rules.slice(0, 1), otherwise },
+        best: { routes: markov.routes!, bound: markov.bound } });
+      if (!m) throw new Error('not checked');
+      return m.ok ? 'finished' : m.stop.message;
+    };
+    expect(play({ currency: 'fracture' })).toMatch(/^Otherwise says Fracturing Orb, but it costs at least as much as starting over and finishing the craft, so it can never pay here\. /);
+    expect(play({ currency: 'forgemark', strength: 'greater', marks: ['bone'] })).toMatch(/^Otherwise says a Forgemark, but there is nothing like that on the item to mark\. /);
+  });
+
   it('a move the item cannot take: the rule, the move, the reason and the item, in one sentence', () => {
     const regalOnRare: Method = {
       rules: [

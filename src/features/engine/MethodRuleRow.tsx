@@ -1,10 +1,11 @@
 import React from 'react';
 import type { Condition, MethodRule, MoveSpec } from '../../lib/engineTypes';
 import {
-  BONES, COMPARES, ECHOES_LABEL, RARITIES, SLOT_STATES, bossOptions, defaultCondition, defaultMove, echoesOffered,
-  gradeOptions, moveKindOf, moveKindOptions, omenOf, omenOptions, subjectOf, subjectOptions, withOmen,
+  COMPARES, ECHOES_LABEL, RARITIES, WHICH, bossOptions, defaultCondition, defaultMove, echoesOffered,
+  gradeOptions, markOf, markOptions, moveKindOf, moveKindOptions, omenOf, omenOptions, orbOffered, slotStates, subjectOf, subjectOptions, withOmen, withOrb,
   type MethodCraftInfo, type OptionGroup,
 } from '../../lib/methodRules';
+import { FRACTURING_ORB } from '../../lib/policyPath';
 import { cn } from '../../lib/utils';
 import { FOCUS_RING, selectCls } from './ui';
 
@@ -37,7 +38,7 @@ const ConditionEditor: React.FC<{
         return (
           <select className={sel} aria-label={`${name}: is it on the item`} value={c.is}
             onChange={(e) => onChange({ ...c, is: e.target.value as typeof c.is })}>
-            {SLOT_STATES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {slotStates(info.locks !== undefined || c.is === 'fractured').map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         );
       case 'junk': case 'open':
@@ -60,11 +61,11 @@ const ConditionEditor: React.FC<{
             {RARITIES.map((o) => <option key={o.value} value={o.value}>is {o.label}</option>)}
           </select>
         );
-      case 'bone':
+      case 'bone': case 'fractured':
         return (
           <select className={sel} aria-label={`${name}: which`} value={c.is}
             onChange={(e) => onChange({ ...c, is: e.target.value as typeof c.is })}>
-            {BONES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {WHICH.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         );
     }
@@ -76,6 +77,39 @@ const ConditionEditor: React.FC<{
         <Groups groups={subjectOptions(info)} />
       </select>
       {rest}
+    </>
+  );
+};
+
+/** What a Forgemark marks, and whether a Fracturing Orb comes before the reveal (then a second mark can pay). */
+const MarkEditor: React.FC<{
+  m: Extract<MoveSpec, { currency: 'forgemark' }>; info: MethodCraftInfo; name: string; onChange: (m: MoveSpec) => void;
+}> = ({ m, info, name, onChange }) => {
+  const options = markOptions(info);
+  const first = m.marks[0] ?? 'prefix';
+  return (
+    <>
+      <span className="text-muted-foreground">on</span>
+      <select className={sel} aria-label={`${name}: marks`} value={String(first)}
+        onChange={(e) => onChange({ ...m, marks: [markOf(e.target.value), ...m.marks.slice(1)] })}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      {m.fracture && (
+        <>
+          <span className="text-muted-foreground">and</span>
+          <select className={sel} aria-label={`${name}: also marks`} value={m.marks[1] === undefined ? '' : String(m.marks[1])}
+            onChange={(e) => onChange({ ...m, marks: e.target.value === '' ? [first] : [first, markOf(e.target.value)] })}>
+            <option value="">nothing else</option>
+            {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </>
+      )}
+      {orbOffered(m, info) && (
+        <label className="inline-flex items-center gap-1.5 text-xs">
+          <input type="checkbox" checked={m.fracture === true} onChange={(e) => onChange(withOrb(m, e.target.checked))} />
+          <span>with a {FRACTURING_ORB} before the reveal</span>
+        </label>
+      )}
     </>
   );
 };
@@ -121,6 +155,7 @@ export const MoveEditor: React.FC<{
           {bosses.map((o) => <option key={o.value} value={o.value}>{o.value === '' ? o.label : `with ${o.label}`}</option>)}
         </select>
       )}
+      {m.currency === 'forgemark' && <MarkEditor m={m} info={info} name={name} onChange={onChange} />}
       {m.currency === 'desecrate' && echoesOffered(m, info) && (
         <label className="inline-flex items-center gap-1.5 text-xs">
           <input

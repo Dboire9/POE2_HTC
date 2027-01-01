@@ -1774,8 +1774,8 @@ each to measure before building:
   Re-measure if Gold Forgemarks fall to about half their price of that day. The held-item routes (`fromItem.ts`)
   and the true cost from white both play Forgemarks.
 - **Three marks or more in one route step** (`FORGEMARK_ROUTE_MAX_MARKS = 2`).
-- **The method editor** (Check my method) names no Forgemark (`specOf` → undefined): a rule cannot ask for one yet.
-  Nor the essence-cycle remover (an Alloy played to take the desecrated mod off): "Start from the best plan"
+- **The method editor** (Check my method) names a Forgemark since 2027-01-01 (`markovMethodLocks.ts`).
+  Not the essence-cycle remover (an Alloy played to take the desecrated mod off): "Start from the best plan"
   stops at the states that play it. The editor is on the Plan tab only, where no measured plan plays the loop.
 - **The Mark of the Abyssal Lord.** A bone always replaces it with a desecrated modifier "of a higher tier" (poe2db);
   the average cost plays it since 2026-12-30, from a held item that carries it too (item 52). The reforging odds and the step routes
@@ -1976,7 +1976,6 @@ any; 8% for each of the other two (`bone.ts`, docs/validation.md "What a bone of
 The true cost plays it (`markovFracture.ts`; engineering-notes "The Fracturing Orb"; measured in docs/validation.md). Left out, to build if players ask:
 
 - **The fixed step lists** (`optimize.ts`, `fromItem.ts`): a list that counts on locking a named modifier has a one-in-four step in it.
-- **Check my method** names no Fracturing Orb.
 - **Odds of one orb** has no row for it. The answer is 1 in the number of modifiers it can lock.
 
 ## 45. Fluxes — OPEN, found missing 2026-12-25

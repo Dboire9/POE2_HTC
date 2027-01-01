@@ -376,4 +376,21 @@ describe('Check my method', () => {
     const omens = within(screen.getByRole('combobox', { name: 'Rule 1, use: omen' })).getAllByRole('option');
     expect(omens.map((o) => o.textContent)).toEqual(['no side omen', 'with Omen of Dextral Exaltation']);
   });
+
+  it('writes a Forgemark: its grade, what it marks, and a second mark once an orb comes before the reveal', async () => {
+    const user = userEvent.setup();
+    render(<CheckMyMethod {...props} />);
+    await user.click(screen.getByRole('button', { name: '+ Add a rule' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, When test 1: what it reads' }), 'fractured');
+    expect(screen.getByRole('combobox', { name: 'Rule 1, When test 1: which' })).toHaveValue('none');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, use' }), 'forgemark');
+    expect(screen.getByRole('combobox', { name: 'Rule 1, use: strength' })).toHaveDisplayValue('Sanguine Iron');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, use: marks' }), 'what blocks Intelligence');
+    expect(screen.queryByRole('combobox', { name: 'Rule 1, use: also marks' })).toBeNull();
+    await user.click(screen.getByRole('checkbox', { name: 'with a Fracturing Orb before the reveal' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, use: also marks' }), 'prefix');
+    expect(readMethod(methodSig(req))!.rules).toEqual([{
+      when: [{ kind: 'fractured', is: 'none' }], move: { currency: 'forgemark', strength: 'greater', marks: [2, 'prefix'], fracture: true },
+    }]);
+  });
 });

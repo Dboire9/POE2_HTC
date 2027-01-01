@@ -7233,3 +7233,16 @@ His 1 in 10 for 20 to 30% quality with Vaal Infusers is 1 in 15 by his own 5% st
 
 Quick's plan without Desecration ran out of its 2 s, and the building of the craft with it then had no limit: 200 s, for a solve with 2 s left to settle. It now stops after 60 s, or after the setting's own clock where that is longer.
 Six modifiers from white build in time and answer as before (at most 5,544 div, 38 s).
+
+## A method with a Fracturing Orb or a Forgemark (2027-01-01)
+
+Shipped sheet, item level 82, a 1 ex base, four or five top-tier modifiers with the smallest weights. The best plan plays both currencies on all four crafts.
+
+| Craft | Best plan | Start from the best plan | "Alchemy, fracture, start over on a miss, else Chaos" |
+|---|---|---|---|
+| Wand, two and two | 525,942 ex | first moves, 5.4 s | 3.3 billion ex |
+| Ring, two and two | 248,286 ex | first moves, 3.5 s | 762 million ex |
+| Two Hand Sword, two and two | 1,048,703 ex | first moves, 6.4 s | 13 billion ex |
+| Wand, three and two | 843,264 ex | first moves, 7.7 s | never finishes: Chaos on a full item only swaps |
+
+On small crafts the best plan written whole costs the best plan to 1e-9, and three methods with a lock agree with 800 crafts played out (within three standard errors; `markovMethodLocks.test.ts`).

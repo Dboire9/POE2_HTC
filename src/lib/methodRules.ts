@@ -14,7 +14,12 @@ import type { CurrencyPolicy } from '../../packages/optimizer/src/cost.ts';
 import { decodeState } from '../../packages/optimizer/src/markovState.ts';
 import { firstAlike, slotIndexGroups } from '../../packages/optimizer/src/slots.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
-import { bossOmenAllowed } from '../../packages/engine/src/probability.ts';
+import { bossOmenAllowed, forgemarkMaterialFor } from '../../packages/engine/src/probability.ts';
+import { FORGEMARK_MAX_LEVEL, type ForgemarkMaterial } from '../../packages/engine/src/types.ts';
+import { MARKED_ORB_MAX_MARKS } from '../../packages/optimizer/src/markovForgemark.ts';
+import type { Mark } from '../../packages/optimizer/src/markovMethodLocks.ts';
+import { forgemarkName } from './engineMap.ts';
+import { FRACTURING_ORB } from './policyPath.ts';
 import type { Condition, EngineMarkovResult, Method, MethodRule, MoveSpec } from './engineTypes.ts';
 import type { SolveRequest } from './solve.ts';
 import { PREFS_PREFIX } from './currencyPrefs.ts';
@@ -42,6 +47,8 @@ export interface MethodCraftInfo {
   readonly desecration: boolean;
   /** The base takes a boss omen (weapons and jewellery). */
   readonly boss: boolean;
+  /** The base takes a Fracturing Orb and Forgemarks: which material, and the grades its item level allows. */
+  readonly locks?: { readonly material: ForgemarkMaterial; readonly strengths: readonly Strength[] };
   /** "Start over" is a move: a craft from a white base. */
   readonly canRestart: boolean;
   /** The currencies the SOLVE ran without — the method is checked under the same rules. */
@@ -85,8 +92,15 @@ export function methodCraftInfo(data: PatchData, req: LabRequest, given: RouteTa
   const desecration = routes
     ? routes.keys.some((k) => decodeState(k).flagged !== 0)
     : targets.some((t) => sourceOf(t.modId) === 'desecrated');
+  const start = req.from;
+  const material = forgemarkMaterialFor(category);
+  // Nothing more can be locked on an item that comes with a fractured modifier.
+  const fractured = 'item' in start && [...start.item.prefixes ?? [], ...start.item.suffixes ?? []].some((m) => m.fractured);
+  const level = 'item' in start ? start.item.level : start.level;
   return {
     slots, desecration, boss: bossOmenAllowed(category),
+    ...(material && !fractured
+      ? { locks: { material, strengths: STRENGTHS.map((s) => s.value).filter((s) => level <= FORGEMARK_MAX_LEVEL[s]) } } : {}),
     canRestart: routes ? routes.canRestart : !('item' in req.from),
     policy: req.excluded && req.excluded.length > 0 ? { excluded: new Set(req.excluded) } : undefined,
   };
@@ -141,6 +155,13 @@ function asAction(m: MoveSpec, info: MethodCraftInfo, level = 'normal'): McActio
     return id ? { currency: 'perfect-essence', target: id, ...(m.side ? { side: m.side } : {}) } : undefined;
   }
   if (m.currency === 'restart') return { currency: 'restart', cost: 0 };
+  // What it marks is the item's to say; what it spends is the grade, and the orb where there is one.
+  if (m.currency === 'forgemark') {
+    return info.locks && {
+      currency: 'forgemark', strength: m.strength, markJp: m.marks.length, markJs: 0, markBlocked: 0, material: info.locks.material,
+      ...(m.fracture ? { fracture: true as const } : {}),
+    };
+  }
   return m;
 }
 
@@ -173,6 +194,12 @@ export function defaultMove(kind: MoveKind, info: MethodCraftInfo): MoveSpec {
     case 'annul': return { currency: 'annul' };
     case 'essence': return { currency: 'essence', slot };
     case 'perfect-essence': return { currency: 'perfect-essence', slot };
+    case 'fracture': return { currency: 'fracture' };
+    case 'forgemark': {
+      const of = (s: Strength): MoveSpec => ({ currency: 'forgemark', strength: s, marks: ['prefix'] });
+      const grades = info.locks?.strengths ?? [];
+      return of(grades.find((s) => moveAllowed(of(s), info)) ?? grades[0] ?? 'greater');
+    }
     case 'desecrate': return moveAllowed({ currency: 'desecrate' }, info) ? { currency: 'desecrate' } : { currency: 'desecrate', ancient: true };
     default: return { currency: 'restart' };
   }
@@ -218,6 +245,13 @@ export function moveKindOptions(info: MethodCraftInfo, current: MoveSpec): Optio
   if ((info.desecration && bones) || current.currency === 'desecrate') {
     groups.push({ label: 'Desecration (bones)', options: [{ value: 'desecrate', label: 'Desecration' }] });
   }
+  const locks: Option[] = [];
+  const orb: MoveSpec = { currency: 'fracture' };
+  if ((info.locks && moveAllowed(orb, info)) || current.currency === 'fracture') locks.push({ value: 'fracture', label: mark(orb, FRACTURING_ORB) });
+  if (info.locks?.strengths.some((s) => moveAllowed({ currency: 'forgemark', strength: s, marks: [] }, info)) || current.currency === 'forgemark') {
+    locks.push({ value: 'forgemark', label: 'Forgemark' });
+  }
+  if (locks.length > 0) groups.push({ label: 'Fracturing', options: locks });
   if (info.canRestart || current.currency === 'restart') {
     groups.push({ label: 'Start over', options: [{ value: 'restart', label: START_OVER }] });
   }
@@ -235,6 +269,14 @@ export function gradeOptions(m: MoveSpec, info: MethodCraftInfo): Option[] {
       .map((o) => ({ value: o.value, label: moveAllowed(o.spec, info) ? o.label : `${o.label}${NOT_OWNED}` }));
   }
   if (!('strength' in m)) return [];
+  // By the names they are sold under.
+  if (m.currency === 'forgemark') {
+    return STRENGTHS.filter((s) => s.value === m.strength || (info.locks?.strengths.includes(s.value) && moveAllowed({ ...m, strength: s.value }, info)))
+      .map((s) => {
+        const label = forgemarkName(info.locks?.material, s.value);
+        return { value: s.value, label: moveAllowed({ ...m, strength: s.value }, info) ? label : `${label}${NOT_OWNED}` };
+      });
+  }
   return STRENGTHS.filter((s) => moveAllowed({ ...m, strength: s.value }, info) || s.value === m.strength)
     .map((s) => ({ value: s.value, label: moveAllowed({ ...m, strength: s.value }, info) ? s.label : `${s.label}${NOT_OWNED}` }));
 }
@@ -282,6 +324,26 @@ export function echoesOffered(m: MoveSpec, info: MethodCraftInfo): boolean {
   return m.echoes === true || moveAllowed({ ...m, echoes: true }, info);
 }
 
+/** What a Forgemark can go on, each a mark as a select holds it ("3": what blocks the fourth slot). */
+export function markOptions(info: MethodCraftInfo): Option[] {
+  return [
+    { value: 'prefix', label: 'a prefix you did not ask for' },
+    { value: 'suffix', label: 'a suffix you did not ask for' },
+    ...(info.desecration ? [{ value: 'bone', label: 'the desecrated modifier' }] : []),
+    ...info.slots.map((s, i) => ({ value: String(i), label: `what blocks ${s.name}` })),
+  ];
+}
+export const markOf = (value: string): Mark => (value === 'prefix' || value === 'suffix' || value === 'bone' ? value : Number(value));
+
+type Forgemark = Extract<MoveSpec, { readonly currency: 'forgemark' }>;
+/** With the orb, two marks can pay; without it, one. */
+export function withOrb(m: Forgemark, on: boolean): Forgemark {
+  const { fracture: _f, ...plain } = m;
+  return on ? { ...plain, fracture: true } : { ...plain, marks: m.marks.slice(0, 1) };
+}
+/** Whether "with a Fracturing Orb" can be offered on this Forgemark (the player has it, or it is set). */
+export const orbOffered = (m: Forgemark, info: MethodCraftInfo): boolean => m.fracture === true || moveAllowed({ ...m, fracture: true }, info);
+
 // ── Conditions ────────────────────────────────────────────────────────────────────────────────────
 
 /** The condition picker's first select: what the rule tests. */
@@ -309,6 +371,7 @@ export function subjectOptions(info: MethodCraftInfo): OptionGroup[] {
         { value: 'open:suffix', label: 'Open suffixes' },
         { value: 'rarity', label: 'Rarity' },
         ...(info.desecration ? [{ value: 'bone', label: 'Desecrated modifier' }] : []),
+        ...(info.locks ? [{ value: 'fractured', label: 'Fractured modifier' }] : []),
       ],
     },
   ];
@@ -322,11 +385,14 @@ export function defaultCondition(subject: Subject): Condition {
     case 'junk': return { kind: 'junk', side: arg === 'prefix' || arg === 'suffix' ? arg : 'total', op: '>=', n: 1 };
     case 'open': return { kind: 'open', side: arg === 'suffix' ? 'suffix' : 'prefix', op: '>=', n: 1 };
     case 'bone': return { kind: 'bone', is: 'junk' };
+    case 'fractured': return { kind: 'fractured', is: 'none' };
     default: return { kind: 'rarity', is: 'rare' };
   }
 }
 
-export const SLOT_STATES: readonly Option[] = [
+/** `locks`: the craft can fracture a modifier, or this test already reads one. */
+export const slotStates = (locks: boolean): readonly Option[] => (locks ? [...SLOT_STATES, { value: 'fractured', label: 'is on the item and fractured' }] : SLOT_STATES);
+const SLOT_STATES: readonly Option[] = [
   { value: 'present', label: 'is on the item' },
   { value: 'missing', label: 'is missing' },
   { value: 'blocked', label: 'is blocked (below your tier, or its family taken)' },
@@ -337,7 +403,8 @@ export const COMPARES: readonly Option[] = [
 export const RARITIES: readonly Option[] = [
   { value: 'normal', label: 'Normal' }, { value: 'magic', label: 'Magic' }, { value: 'rare', label: 'Rare' },
 ];
-export const BONES: readonly Option[] = [
+/** Which one a test on the desecrated, or the fractured, modifier reads. */
+export const WHICH: readonly Option[] = [
   { value: 'none', label: 'none on the item' },
   { value: 'junk', label: 'one you did not ask for' },
   { value: 'wanted', label: 'one you asked for' },
@@ -400,11 +467,11 @@ function isCondition(v: unknown): v is Condition {
   if (typeof v !== 'object' || v === null) return false;
   const c = v as Record<string, unknown>;
   switch (c.kind) {
-    case 'slot': return isNum(c.slot) && (c.is === 'present' || c.is === 'missing' || c.is === 'blocked');
+    case 'slot': return isNum(c.slot) && (c.is === 'present' || c.is === 'missing' || c.is === 'blocked' || c.is === 'fractured');
     case 'junk': return (c.side === 'prefix' || c.side === 'suffix' || c.side === 'total') && isOp(c.op) && isNum(c.n);
     case 'open': return (c.side === 'prefix' || c.side === 'suffix') && isOp(c.op) && isNum(c.n);
     case 'rarity': return c.is === 'normal' || c.is === 'magic' || c.is === 'rare';
-    case 'bone': return c.is === 'none' || c.is === 'junk' || c.is === 'wanted';
+    case 'bone': case 'fractured': return c.is === 'none' || c.is === 'junk' || c.is === 'wanted';
     default: return false;
   }
 }
@@ -417,7 +484,11 @@ function isMove(v: unknown): v is MoveSpec {
     case 'transmute': case 'augment': case 'regal': return strength;
     case 'exalt': return strength && isSide(m.side);
     case 'chaos': return isSide(m.side);
-    case 'alchemy': case 'restart': return true;
+    case 'alchemy': case 'restart': case 'fracture': return true;
+    case 'forgemark':
+      return strength && (m.fracture === undefined || m.fracture === true) && Array.isArray(m.marks)
+        && m.marks.length >= 1 && m.marks.length <= (m.fracture ? MARKED_ORB_MAX_MARKS : 1)
+        && m.marks.every((k: unknown) => k === 'prefix' || k === 'suffix' || k === 'bone' || isNum(k));
     case 'annul': return isSide(m.side) && (m.light === undefined || m.light === true);
     case 'essence': return isNum(m.slot);
     case 'perfect-essence': return isNum(m.slot) && isSide(m.side);

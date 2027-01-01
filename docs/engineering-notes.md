@@ -603,7 +603,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **What stands in a wanted desecrated modifier's place can be locked** (`lockable`, 2026-12-31, random craft 165). A position is named after the modifier WANTED there, so asking "is it desecrated?" of the position
   answered for the wrong one: with an ordinary modifier of the same family on the item, the orb was read as unable to touch it, on held items too, where that lock is the risk never offered. Only the bone's own mark
   (`flagged`) says a blocker is desecrated.
-- **Not played**: the fixed step lists, Check my method (`specOf` → undefined), the Quick check, and marking before fracturing outside the true cost.
+- **Not played**: the fixed step lists, the Quick check, and marking before fracturing outside the true cost.
 - **On a marked item** (`markedOrb`, `markovForgemark.ts`, 2026-12-30; two players' videos). A fractured item takes no Forgemark, so the orb goes between the marks and the
   reveal, and up to three modifiers end locked. ONE move, the Forgemark action with `fracture: true`, for the reason a reveal is one: nothing is crafted in between, and no
   state for a marked item is needed. Its outcomes are the orb's even pick times the plain reveal's own draw, which a lock cannot change (it moves no slot and no family).
@@ -2365,6 +2365,14 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   in `markovSplit.test.ts` / `siblings.test.ts` (costs bit-identical) — the maintainer's call. Regression:
   markovMethod.test.ts, "a method that desecrates … costs what its replay does".
 
+- **A rule can fracture (2027-01-01, `markovMethodLocks.ts`).** A Fracturing Orb, a Forgemark, and the orb between mark and reveal. A rule says what to mark in words the
+  state can answer: an unwanted prefix or suffix, the desecrated modifier, what blocks a slot. Two marks without an orb (the essence loop's) stay unnamed.
+  - **A lock can leave an item nothing finishes** (the `BRICK`, or a class with no finished item). The solve builds one move there, starting over, so no rule is read: the method
+    starts over (`lostFor`) and the result says so (`MethodChecked.lost`). It is not a filled-in move: there is no other.
+  - **The solve leaves out a lock that cannot pay** (`lockCeiling`), so on most crafts the orb is not in the lattice at all. The check says why in the player's terms: it costs as
+    much as starting over and finishing (`never-pays`, compared with V* + the base), or the solve ran out of time with it (`without-locks`).
+  - **What a rule reads**: "fractured" beside "on the item" for a slot, and none / unwanted / wanted for the item. An unwanted modifier that got locked counts as unwanted, as the
+    player counts it; before, the count skipped it.
 - **"Check my method" answers in seconds on a five-target T1 craft: the shortening is incremental and on a
   clock, and a ceiling without bones is read off its own table (2026-11-26).** A maintainer pressed "Start
   from the best plan" on a white Wand, item level 82, five T1 targets (Chaos Damage, the Spell Damage +

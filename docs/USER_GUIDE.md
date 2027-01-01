@@ -414,15 +414,15 @@ Open it and write your method as **rules**, read top to bottom. A rule reads **W
 one or more tests on the item, then a move. The first rule whose tests all hold wins; the **Otherwise** row,
 always last, plays where no rule does. **+ Add a rule** adds one and **+ Add a test** adds to it. A test reads:
 
-- a **modifier you want** — on the item, missing, or blocked (rolled below your tier, or its family taken);
+- a **modifier you want** — on the item, missing, blocked (rolled below your tier, or its family taken), or on the item and fractured;
 - how many **prefixes / suffixes / modifiers you did not ask for**, or how many **open** prefixes or
   suffixes, **exactly**, **at least** or **at most** a number;
-- the **rarity**; and, on a craft with Desecration, whether a **Desecrated modifier** is on the item and
-  whether it is one you asked for.
+- the **rarity**; whether a **Fractured modifier** is on the item and whether it is one you asked for; and, on a craft
+  with Desecration, the same for a **Desecrated modifier**.
 
 A move is any orb the average cost plays — Transmutation, Augmentation, Regal and Exalted Orbs at each strength,
 an Orb of Alchemy, Exalts and Annulments with their side omens or the Omen of Light, Chaos, an Essence or Perfect Essence for a
-modifier you want, a Desecration with its omens — or **Start over with a new base**. Only what you have is
+modifier you want, a Desecration with its omens, a Fracturing Orb, a Forgemark on the modifier you name — or **Start over with a new base**. Only what you have is
 offered: anything ticked in [Currency I don't have](#currency-i-dont-have) is left out. Add rules, move them
 with ↑ ↓, remove them with ✕. Your rules are kept in this browser for that craft; another craft starts empty.
 
@@ -459,6 +459,11 @@ and unwanted modifiers only as a count: the average cost cannot tell them apart,
 Desecrates, it keeps the offered modifier the best plan would keep. It is on the Plan tab only, and on
 trade-market prices only — not on a starter recipe counted in what drops. When the best plan is shown as
 "at most", your method's cost is shown alone: the gap cannot be measured against a bound.
+
+**Fracturing Orbs and Forgemarks.** A Forgemark marks and reveals in one move: say what it goes on, such as *a prefix you did not ask for* or *what
+blocks Life*. Tick **with a Fracturing Orb before the reveal** to use the orb in between, and name a second mark if you like. When the wrong
+modifier gets fractured and the item can't be finished any more, your method starts over whatever its rules say, and the result tells you so. On a cheap craft the
+check answers that the orb can never pay: it costs as much as the whole craft.
 
 ### Every situation
 
@@ -1080,8 +1085,8 @@ time in four. The game asks for at least four modifiers, not counting a desecrat
 No source gives the odds of the pick, so the app takes every modifier as equally likely.
 
 It pays on expensive crafts with one very rare modifier: get that one, fill the item to four, use the orb, and start over on a miss. Once it is locked, no
-Chaos Orb or Annulment can take it. **Average cost** plays it where that is cheaper. The [fixed step lists](#fixed-step-lists),
-**Check my method** and **Odds of one orb** leave it out for now.
+Chaos Orb or Annulment can take it. **Average cost** plays it where that is cheaper, and a rule in [Check my method](#check-my-method) can use it.
+The [fixed step lists](#fixed-step-lists) and **Odds of one orb** leave it out for now.
 
 **With Forgemarks.** An item with a fractured modifier takes no Forgemark, so the order matters: mark first, use the orb, then reveal. The orb can still lock the
 modifier you want, and the marked ones come back as new fractured modifiers. **Average cost** plays it as one move, with one or two marks, where it is cheaper.

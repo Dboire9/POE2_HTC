@@ -44,6 +44,7 @@ import type { CompiledAction } from './markovCompile.ts';
 import { renamed } from './markovCompile.ts';
 import type { McLattice } from './markovLattice.ts';
 import { buildLattice } from './markovLattice.ts';
+import { isLock, lockAction, lockSpec, locksOf, lostFor, whyNoLock, type LockSpec, type LockWhy } from './markovMethodLocks.ts';
 import { offerValuer, type OfferValuer } from './markovOffer.ts';
 import type { McProblem, Why } from './markovProblem.ts';
 import { resolveProblem } from './markovProblem.ts';
@@ -68,11 +69,11 @@ export type Compare = '=' | '>=' | '<=';
  * appears (`slotIndexGroups` over the targets as asked — the Plan tab's rows), which is also the order of
  * `RouteTable.slotMasks`. Its three readings are exclusive: `present` when any of its alternatives is on
  * the item at the asked tier; else `blocked` when one is below that tier or another mod of its family
- * holds the place; else `missing`. JUNK counts the mods nobody asked for on a side, a sibling that blocks
- * a target included; OPEN counts the free places on a side at the item's rarity.
+ * holds the place; else `missing`. `fractured` holds beside `present`, where the one on the item is locked.
+ * JUNK counts the mods nobody asked for on a side, a sibling that blocks a target and a locked one included; OPEN counts the free places on a side at the item's rarity.
  */
 export type Condition =
-  | { readonly kind: 'slot'; readonly slot: number; readonly is: 'present' | 'missing' | 'blocked' }
+  | { readonly kind: 'slot'; readonly slot: number; readonly is: 'present' | 'missing' | 'blocked' | 'fractured' }
   | { readonly kind: 'junk'; readonly side: Side | 'total'; readonly op: Compare; readonly n: number }
   | { readonly kind: 'open'; readonly side: Side; readonly op: Compare; readonly n: number }
   | { readonly kind: 'rarity'; readonly is: McRarity }
@@ -80,7 +81,9 @@ export type Condition =
    * The modifier a Desecration placed (an item holds at most one): none on the item, a mod nobody asked
    * for (`junk` — "bone junk is on the item"), or one of the mods asked for (`wanted`).
    */
-  | { readonly kind: 'bone'; readonly is: 'none' | 'junk' | 'wanted' };
+  | { readonly kind: 'bone'; readonly is: 'none' | 'junk' | 'wanted' }
+  /** What a Fracturing Orb or a Forgemark locked: nothing, a mod nobody asked for, or one asked for. Both can be, and then both hold. */
+  | { readonly kind: 'fractured'; readonly is: 'none' | 'junk' | 'wanted' };
 
 /** A move, as the player names it — everything the true cost plays (no Whittling). */
 export type MoveSpec =
@@ -96,6 +99,7 @@ export type MoveSpec =
     readonly currency: 'desecrate'; readonly ancient?: true; readonly boss?: DesecrationBossOmen;
     readonly side?: Side; readonly echoes?: true;
   }
+  | LockSpec
   | { readonly currency: 'restart' };
 
 /** "If every condition holds, play this move" — an empty `when` always holds. */
@@ -117,7 +121,7 @@ export type RuleRef = number | 'otherwise';
 export type NotPossibleWhy =
   | 'excluded' | 'unpriced' | 'needs-normal' | 'needs-magic' | 'needs-below-rare' | 'needs-rare' | 'no-room' | 'nothing-to-remove'
   | 'no-desecrated-mod' | 'already-desecrated' | 'no-desecration' | 'boss-not-here' | 'boss-not-modelled'
-  | 'no-essence' | 'no-perfect-essence' | 'cannot-start-over' | 'no-effect'
+  | 'no-essence' | 'no-perfect-essence' | 'cannot-start-over' | 'no-effect' | LockWhy
   /** A Desecration, on a craft checked without bones: the best plan on screen is the one without them. */
   | 'without-desecration';
 
@@ -182,6 +186,8 @@ export interface MethodChecked {
   readonly keepsOffers: boolean;
   /** Moves the method plays that the solve folds into a cheaper spelling — each priced at its own price. */
   readonly folded: readonly McAction[];
+  /** It goes through an item a lock left with no way to finish, and starts over there whatever its rules say. */
+  readonly lost: boolean;
 }
 
 export type MethodCheck = MethodChecked | { readonly ok: false; readonly table: RouteTable; readonly stop: MethodStop };
@@ -194,6 +200,9 @@ export interface MethodFrame {
   readonly obstacles: ObstacleMasks;
   readonly side?: SideIndex;
   readonly limits?: SideLimits;
+  /** The craft can lock a modifier (`exactly` then says what is locked), and the positions fractured by what places them. */
+  readonly locks?: boolean;
+  readonly own?: number;
 }
 
 const compare = (op: Compare, a: number, b: number): boolean => (op === '=' ? a === b : op === '>=' ? a >= b : a <= b);
@@ -212,7 +221,10 @@ export function slotIs(st: McState, slotMasks: readonly number[], slot: number):
 
 /** Junk per side as the player counts it: the junk counters plus any sibling on the item that blocks a target. */
 export function junkOf(st: McState, obstacles: ObstacleMasks): { prefix: number; suffix: number } {
-  return { prefix: st.jp + popcount(st.present & obstacles.prefix), suffix: st.js + popcount(st.present & obstacles.suffix) };
+  return {
+    prefix: st.jp + popcount(st.present & obstacles.prefix) + (st.forge?.fjp ?? 0),
+    suffix: st.js + popcount(st.present & obstacles.suffix) + (st.forge?.fjs ?? 0),
+  };
 }
 
 /** Where the Desecration's mark sits — `flagFieldsOf`'s reading, so a marked sibling counts as junk as it reads. */
@@ -221,9 +233,13 @@ export function boneOf(st: McState, obstacles: ObstacleMasks): 'none' | 'junk' |
   return flagFieldsOf(st, [], obstacles).desecratedJunk !== undefined ? 'junk' : 'wanted';
 }
 
+/** Whether what fills this slot is locked. */
+export const slotLocked = (st: McState, f: MethodFrame, slot: number): boolean =>
+  popcount(locksOf(st, f.own).wanted & (f.slotMasks[slot] ?? 0)) > sameBefore(f.slotMasks, slot);
+
 export function holds(c: Condition, st: McState, f: MethodFrame): boolean {
   switch (c.kind) {
-    case 'slot': return slotIs(st, f.slotMasks, c.slot) === c.is;
+    case 'slot': return c.is === 'fractured' ? slotLocked(st, f, c.slot) : slotIs(st, f.slotMasks, c.slot) === c.is;
     case 'junk': {
       const j = junkOf(st, f.obstacles);
       return compare(c.op, c.side === 'total' ? j.prefix + j.suffix : j[c.side], c.n);
@@ -237,6 +253,10 @@ export function holds(c: Condition, st: McState, f: MethodFrame): boolean {
     }
     case 'rarity': return st.rarity === c.is;
     case 'bone': return boneOf(st, f.obstacles) === c.is;
+    case 'fractured': {
+      const { wanted, junk } = locksOf(st, f.own);
+      return c.is === 'none' ? wanted === 0 && !junk : c.is === 'junk' ? junk : wanted !== 0;
+    }
   }
 }
 
@@ -252,7 +272,8 @@ export function ruleFor(method: Method, st: McState, f: MethodFrame): { rule: Ru
 /** One spelling per move, whatever order its fields were written in. */
 export function actionId(a: McAction): string {
   const x = a as Partial<Record<string, unknown>>;
-  return ['currency', 'strength', 'side', 'light', 'whittling', 'boss', 'ancient', 'marked', 'echoes', 'target', 'tierIndex']
+  return ['currency', 'strength', 'side', 'light', 'whittling', 'boss', 'ancient', 'marked', 'echoes', 'target', 'tierIndex',
+    'markJp', 'markJs', 'markBlocked', 'markFlagged', 'fracture']
     .map((k) => (x[k] === undefined ? '' : JSON.stringify(x[k]))).join('|');
 }
 
@@ -344,7 +365,11 @@ export interface Resolved {
 export interface Unresolved { readonly spec: MoveSpec; readonly action?: McAction; readonly why: NotPossibleWhy }
 
 export function methodFrame(p: McProblem): MethodFrame {
-  return { slotMasks: p.slotMasks, obstacles: p.siblings.obstacles, side: p.side, limits: p.limits };
+  const own = p.list.reduce((m, t, i) => (t.fractured ? m | (1 << i) : m), 0);
+  return {
+    slotMasks: p.slotMasks, obstacles: p.siblings.obstacles, side: p.side, limits: p.limits, own,
+    locks: p.fracturing || p.forgemarkGrades.length > 0,
+  };
 }
 
 /**
@@ -370,11 +395,14 @@ export function methodPlayer(craft: MethodCraft, V: Float64Array): MethodPlayer 
   const valuer = offerValuer(V, l.widestOffer);
   const decoded = new Array<McState | undefined>(l.N);
   const state = (i: number): McState => (decoded[i] ??= decodeState(l.allStates[i]!));
+  const start = l.idxOfState.get(p.restartKey)!;
+  /** What starting over and finishing costs: a lock as dear never pays. */
+  const ceiling = craft.opts.restartCost === undefined ? undefined : V[start]! + craft.opts.restartCost;
   const work = (i: number, move: MoveSpec): Resolved | Unresolved => {
-    const action = toAction(p, craft.opts, policy, move);
-    if (action === undefined) return { spec: move, why: move.currency === 'essence' ? 'no-essence' : 'no-perfect-essence' };
+    const action = toAction(p, craft.opts, policy, move, state(i));
+    if ('why' in action) return { spec: move, why: action.why };
     const found = resolve(l.compiled[i]!, action, p.prices);
-    if (!found) return { spec: move, action, why: whyNot(p, l, policy, state(i), action, craft.withoutBones) };
+    if (!found) return { spec: move, action, why: whyNot(p, l, policy, state(i), action, ceiling, craft.withoutBones) };
     const { ca, cost: own, folded } = found;
     const to: number[] = [];
     const prob: number[] = [];
@@ -396,14 +424,22 @@ export function methodPlayer(craft: MethodCraft, V: Float64Array): MethodPlayer 
     return { action, cost, to, prob, q, folded, rerollAbove };
   };
   const cache = new WeakMap<MoveSpec, Map<number, Resolved | Unresolved>>();
+  const lost = new Map<number, Resolved>();
   const play = (i: number, move: MoveSpec): Resolved | Unresolved => {
+    const over = lostFor(state(i), l.compiled[i]!);
+    if (over) {
+      // Nothing to choose: one answer, whatever the rule.
+      let only = lost.get(i);
+      if (!only) { only = work(i, { currency: 'restart' }) as Resolved; lost.set(i, only); }
+      return only;
+    }
     let at = cache.get(move);
     if (!at) { at = new Map(); cache.set(move, at); }
     let got = at.get(i);
     if (got === undefined) { got = work(i, move); at.set(i, got); }
     return got;
   };
-  return { craft, V, frame: methodFrame(p), start: l.idxOfState.get(p.restartKey)!, valuer, state, play };
+  return { craft, V, frame: methodFrame(p), start, valuer, state, play };
 }
 
 /** A method walked over the lattice: the move and rule at every state it reaches (by index), in reach order. */
@@ -539,6 +575,7 @@ export function checkWith(
     for (const c of rr.when) if (c.kind === 'slot' && badSlot(c.slot)) return invalid(c.slot);
     const m = rr.move;
     if ((m.currency === 'essence' || m.currency === 'perfect-essence') && badSlot(m.slot)) return invalid(m.slot);
+    if (m.currency === 'forgemark') for (const k of m.marks) if (typeof k === 'number' && badSlot(k)) return invalid(k);
   }
 
   // ── Compile: the states the method reaches, stopping at the first move it cannot play. ──
@@ -560,6 +597,7 @@ export function checkWith(
   const losses: MethodLoss[] = [];
   const folded = new Map<string, McAction>();
   let keepsOffers = false;
+  let lost = false;
   for (const i of counted.order) {
     const v = visits[i]!;
     if (isGoalIdx[i] === 1) { cost += v * finishCost[i]!; continue; }
@@ -567,6 +605,7 @@ export function checkWith(
     cost += v * mv.cost;
     if (mv.folded) folded.set(actionId(mv.action), mv.action);
     if (mv.action.currency === 'desecrate') keepsOffers = true;
+    if (lostFor(pl.state(i), compiled[i]!)) lost = true;
     if (bound !== 'exact') continue;
     // Where the method plays the plan's own move this is ≤ 0 up to rounding: an exact V* is that plan's
     // value (policy iteration costs it in closed form; value iteration's phase B descends, T(V) ≤ V). That
@@ -586,26 +625,29 @@ export function checkWith(
   const replay = opts.replay ? replayMethod(pl, method, walk.moves, opts.replay) : undefined;
   return {
     ok: true, table, cost, bestCost, bound, ...(bound === 'exact' ? { gap: cost - bestCost } : {}),
-    losses, visits, ...(replay ? { replay } : {}), keepsOffers, folded: [...folded.values()],
+    losses, visits, ...(replay ? { replay } : {}), keepsOffers, folded: [...folded.values()], lost,
   };
 }
 
-/** The move a spec names in this craft — undefined for an Essence slot with no Essence modelled. */
-function toAction(p: McProblem, opts: MarkovOptions, policy: CurrencyPolicy | undefined, m: MoveSpec): McAction | undefined {
+/** The move a spec names on this item — or why it names none: an Essence slot with no Essence modelled, nothing to mark. */
+function toAction(
+  p: McProblem, opts: MarkovOptions, policy: CurrencyPolicy | undefined, m: MoveSpec, st: McState,
+): McAction | { readonly why: NotPossibleWhy } {
   switch (m.currency) {
     case 'restart': return { currency: 'restart', cost: opts.restartCost ?? 0 };
     case 'essence': {
       const i = p.list.findIndex((t, k) => (p.slotMasks[m.slot]! & (1 << k)) !== 0 && representative(t).source === 'essence');
-      if (i < 0) return undefined;
+      if (i < 0) return { why: 'no-essence' };
       const mod = representative(p.list[i]!);
       const tierIndex = cheapestEssenceLevel(p.prices, mod, p.list[i]!.mods[0]!.minIndex, p.level, policy);
       return { currency: 'essence', target: mod.id, tierIndex, level: essenceLevelOf(mod.tiers[tierIndex]?.name) };
     }
     case 'perfect-essence': {
       const i = p.list.findIndex((t, k) => (p.slotMasks[m.slot]! & (1 << k)) !== 0 && representative(t).source === 'perfect_essence');
-      if (i < 0) return undefined;
+      if (i < 0) return { why: 'no-perfect-essence' };
       return { currency: 'perfect-essence', target: representative(p.list[i]!).id, ...(m.side ? { side: m.side } : {}) };
     }
+    case 'fracture': case 'forgemark': return lockAction(p, st, m);
     default: return m;
   }
 }
@@ -638,12 +680,13 @@ function resolve(
 /** Why the action space has no such move at `st` — the first of its gates the move fails. */
 function whyNot(
   p: McProblem, l: McLattice, policy: CurrencyPolicy | undefined, st: McState, a: McAction,
-  withoutBones?: MethodCraft['withoutBones'],
+  ceiling: number | undefined, withoutBones?: MethodCraft['withoutBones'],
 ): NotPossibleWhy {
   if (a.currency === 'restart') return l.canRestart ? 'no-effect' : 'cannot-start-over';
   if (withoutBones && a.currency === 'desecrate' && allowsAction(withoutBones.asked, a)) return 'without-desecration';
   if (!allowsAction(policy, a)) return 'excluded';
   if (!stepIsPriced(p.prices, pricedStepOf(a))) return 'unpriced';
+  if (isLock(a)) return whyNoLock(p, st, a, ceiling);
   if (a.currency === 'alchemy') return st.rarity === 'rare' ? 'needs-below-rare' : 'no-effect';
   const needs: McRarity = a.currency === 'transmute' ? 'normal'
     : a.currency === 'augment' || a.currency === 'regal' || a.currency === 'essence' ? 'magic'
@@ -737,16 +780,19 @@ export function reachedFrom(t: RouteTable, root: number): number[] {
 
 /**
  * Tests that name state `st` as closely as a rule can: every slot's reading, the junk on each side, the
- * rarity, and — on a craft with bones — where the Desecration's mark sits.
+ * rarity, on a craft with bones where the Desecration's mark sits, and on one that can lock a modifier what is locked.
  */
 export function exactly(st: McState, f: MethodFrame, bones: boolean): Condition[] {
   const junk = junkOf(st, f.obstacles);
+  const locked = f.locks ? locksOf(st, f.own) : undefined;
   return [
     { kind: 'rarity', is: st.rarity },
-    ...f.slotMasks.map((_, slot): Condition => ({ kind: 'slot', slot, is: slotIs(st, f.slotMasks, slot) })),
+    ...f.slotMasks.map((_, slot): Condition => ({ kind: 'slot', slot, is: locked && slotLocked(st, f, slot) ? 'fractured' : slotIs(st, f.slotMasks, slot) })),
     { kind: 'junk', side: 'prefix', op: '=', n: junk.prefix },
     { kind: 'junk', side: 'suffix', op: '=', n: junk.suffix },
     ...(bones ? [{ kind: 'bone', is: boneOf(st, f.obstacles) } as const] : []),
+    // A wanted one is said by its slot.
+    ...(locked?.junk ? [{ kind: 'fractured', is: 'junk' } as const] : locked?.wanted === 0 ? [{ kind: 'fractured', is: 'none' } as const] : []),
   ];
 }
 
@@ -759,7 +805,7 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
   switch (a.currency) {
     case 'restart': return { currency: 'restart' };
     case 'chaos': return a.whittling ? undefined : { currency: 'chaos', ...(a.side ? { side: a.side } : {}) };
-    case 'forgemark': case 'fracture': return undefined; // no rule names either yet (v1)
+    case 'forgemark': case 'fracture': return lockSpec(a, t.slotMasks);
     case 'exalt': { // nor a catalysed Exalt
       if (a.catalyst !== undefined) return undefined;
       return { currency: 'exalt', strength: a.strength, ...(a.side ? { side: a.side } : {}) };
@@ -790,7 +836,7 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
  * there may not be possible — the check then says so, as it would for a rule the player wrote.
  */
 export function methodFromPlan(t: RouteTable, keys: readonly string[]): { readonly method: Method; readonly faithful: boolean } {
-  const frame: MethodFrame = { slotMasks: t.slotMasks, obstacles: t.obstacles };
+  const frame: MethodFrame = { slotMasks: t.slotMasks, obstacles: t.obstacles, locks: t.keys.some((k) => decodeState(k).forge !== undefined) };
   const at = new Map(t.keys.map((k, i) => [k as string, i]));
   const bones = t.keys.some((k) => decodeState(k).flagged !== 0);
   const rules: MethodRule[] = [];

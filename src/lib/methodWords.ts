@@ -8,6 +8,7 @@ import type { McAction } from '../../packages/optimizer/src/markovActions.ts';
 import type {
   MethodCheck, MoveSpec, NotPossibleWhy, RuleRef,
 } from '../../packages/optimizer/src/markovMethod.ts';
+import { FORGEMARK_MAX_LEVEL } from '../../packages/engine/src/types.ts';
 import { decodeState } from '../../packages/optimizer/src/markovState.ts';
 import type { EngineMethodResult, EngineMethodRow, EngineMethodStop, TargetInput } from './engineTypes.ts';
 import { actionLabel, mapReplay, tableNode } from './engineMap.ts';
@@ -27,6 +28,7 @@ const RARITY: Record<'normal' | 'magic' | 'rare', string> = { normal: 'Normal', 
 function specLabel(spec: MoveSpec): string {
   if (spec.currency === 'essence') return `the Essence for slot ${spec.slot + 1}`;
   if (spec.currency === 'perfect-essence') return `a Perfect Essence for slot ${spec.slot + 1}`;
+  if (spec.currency === 'forgemark') return 'a Forgemark';
   return spec.currency;
 }
 
@@ -55,6 +57,16 @@ export function whyWords(why: NotPossibleWhy, rarity: 'normal' | 'magic' | 'rare
     case 'no-essence': return 'no Essence gives that slot’s modifier in this craft';
     case 'no-perfect-essence': return 'no Perfect Essence gives that slot’s modifier in this craft';
     case 'cannot-start-over': return 'this craft starts from an item you hold, and the true cost never buys another';
+    case 'no-locks-here': return 'this base takes no Fracturing Orb and no Forgemark';
+    case 'mark-too-low': return `it works on items up to item level ${FORGEMARK_MAX_LEVEL.base}`;
+    case 'never-pays': return 'it costs at least as much as starting over and finishing the craft, so it can never pay here';
+    case 'without-locks':
+      return 'the best plan above was found without it (the solver ran out of time with it), so your method is checked without it too';
+    case 'already-fractured': return 'a modifier on the item is already fractured';
+    case 'needs-four': return 'the orb needs four modifiers that no Desecration placed';
+    case 'nothing-to-mark': return 'there is nothing like that on the item to mark';
+    case 'nothing-to-lock': return 'nothing you asked for is on the item for the orb to fracture';
+    case 'could-ruin-it': return 'it could fracture the wrong modifier for good, and this is the only item you have';
     case 'no-effect': return 'it cannot be played on this item';
   }
 }
@@ -121,6 +133,9 @@ export function mapMethod(data: PatchData, check: MethodCheck, targets: readonly
   const notes: string[] = [];
   if (check.keepsOffers) {
     notes.push('Where your method plays a Desecration, it is costed keeping the offered modifier the best plan would keep.');
+  }
+  if (check.lost) {
+    notes.push('Where a fracture leaves an item that can’t be finished, your method starts over, whatever its rules say.');
   }
   if (check.folded.length > 0) {
     const names = [...new Set(check.folded.map((a) => actionLabel(data, a)))].join(', ');

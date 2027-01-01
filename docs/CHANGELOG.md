@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and Rings. You no longer have to pick the Essence's own row. A Quiver with two good suffixes gets its Bow Damage for 315 ex on average, where the plan used to cost 9,331. A player asked for it.
 - **Paste an item from the game in your language:** French, German, Spanish, Portuguese, Russian, Japanese, Korean, Traditional Chinese or Thai. The app used to read English only. The modifiers show in English.
   Players reported items the app could not read.
+- **Check my method knows Fracturing Orbs and Forgemarks.** A rule can use either, or the orb between the marks and the reveal, and can test which modifier is fractured.
+  On a cheap craft it tells you the orb can never pay.
 
 ### Changed
 

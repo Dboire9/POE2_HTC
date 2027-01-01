@@ -1,15 +1,17 @@
 // A rule's tests read fast, for the prefill's shortening (markovMethodPrefill.ts), which asks "does this
 // rule hold here?" tens of millions of times on a big craft (2026-11-26).
 //
-// What a test reads of a state (`holds`, markovMethod.ts) is packed into two integers per state, once:
+// What a test reads of a state (`holds`, markovMethod.ts) is packed into three integers per state, once:
 //   A — the rarity, the Desecration's mark, and each slot's reading (2 bits each);
-//   B — the junk prefixes, suffixes and their total, and the open prefixes and suffixes.
+//   B — the junk prefixes, suffixes and their total, and the open prefixes and suffixes;
+//   C — what is locked: one bit per slot, one for an unwanted modifier, one for a wanted one.
 // A rule's tests compile to a mask and a value on each (every "=" test), plus the "≥ n" / "≤ n" counts
 // checked one by one. Same answers as `holds`; a craft whose readings do not fit (more slots, or counts,
 // than the fields hold) reads through `holds` itself.
 
 import type { Condition, MethodFrame, MethodPlayer } from './markovMethod.ts';
-import { boneOf, holds, junkOf, slotIs } from './markovMethod.ts';
+import { boneOf, holds, junkOf, slotIs, slotLocked } from './markovMethod.ts';
+import { locksOf } from './markovMethodLocks.ts';
 import { perSideCap, prefUsed, sufUsed } from './markovState.ts';
 
 /** Reads a list of tests at a state of the craft, by index. */
@@ -23,11 +25,14 @@ const MAX_SLOTS = 14;
 /** B's fields: shift and width. */
 const FIELD = { jp: [0, 4], js: [4, 4], total: [8, 5], op: [13, 4], os: [17, 4] } as const;
 type Field = keyof typeof FIELD;
+/** C's bits after the slots'. */
+const LOCKED = { junk: 1 << MAX_SLOTS, wanted: 2 << MAX_SLOTS } as const;
 
 interface Compiled {
   readonly never: boolean;
   readonly am: number; readonly av: number;
   readonly bm: number; readonly bv: number;
+  readonly cm: number; readonly cv: number;
   /** "≥ n" / "≤ n" counts: field, then n, then +1 for ≥ or −1 for ≤. */
   readonly ranges: readonly (readonly [Field, number, 1 | -1])[];
 }
@@ -46,6 +51,7 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
 
   const A = new Int32Array(N);
   const B = new Int32Array(N);
+  const C = new Int32Array(N);
   const done = new Uint8Array(N);
   let fits = true;
   const pack = (i: number): void => {
@@ -62,25 +68,37 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
       if (v < 0 || v >= 1 << FIELD[k][1]) fits = false;
       b |= v << FIELD[k][0];
     }
-    A[i] = a; B[i] = b; done[i] = 1;
+    const locked = locksOf(st, f.own);
+    let c = (locked.junk ? LOCKED.junk : 0) | (locked.wanted !== 0 ? LOCKED.wanted : 0);
+    f.slotMasks.forEach((_, s) => { if (slotLocked(st, f, s)) c |= 1 << s; });
+    A[i] = a; B[i] = b; C[i] = c; done[i] = 1;
   };
 
   const compiled = new WeakMap<readonly Condition[], Compiled>();
   const compile = (when: readonly Condition[]): Compiled => {
-    let am = 0, av = 0, bm = 0, bv = 0, never = false;
+    let am = 0, av = 0, bm = 0, bv = 0, cm = 0, cv = 0, never = false;
     const ranges: [Field, number, 1 | -1][] = [];
     const eqA = (shift: number, width: number, v: number): void => {
       const m = ((1 << width) - 1) << shift;
       if ((am & m) !== 0 && (av & m) !== (v << shift)) never = true;
       am |= m; av = (av & ~m) | (v << shift);
     };
+    const bitsC = (m: number, v: number): void => {
+      if ((cm & m & (cv ^ v)) !== 0) never = true;
+      cm |= m; cv = (cv & ~m) | v;
+    };
     for (const c of when) {
       switch (c.kind) {
         case 'rarity': eqA(0, 2, RARITY[c.is]); break;
         case 'bone': eqA(2, 2, BONE[c.is]); break;
+        case 'fractured':
+          if (c.is === 'none') bitsC(LOCKED.junk | LOCKED.wanted, 0);
+          else bitsC(LOCKED[c.is], LOCKED[c.is]);
+          break;
         case 'slot':
           // A slot the craft does not have reads as missing (`holds`: no mask, nothing on the item).
           if (!Number.isInteger(c.slot) || c.slot < 0 || c.slot >= f.slotMasks.length) { if (c.is !== 'missing') never = true; }
+          else if (c.is === 'fractured') bitsC(1 << c.slot, 1 << c.slot);
           else eqA(4 + 2 * c.slot, 2, SLOT[c.is]);
           break;
         case 'junk': case 'open': {
@@ -96,7 +114,7 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
         }
       }
     }
-    return { never, am, av, bm, bv, ranges };
+    return { never, am, av, bm, bv, cm, cv, ranges };
   };
 
   return (when, i) => {
@@ -104,7 +122,7 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
     if (!fits) return plain(when, i);
     let c = compiled.get(when);
     if (!c) { c = compile(when); compiled.set(when, c); }
-    if (c.never || (A[i]! & c.am) !== c.av || (B[i]! & c.bm) !== c.bv) return false;
+    if (c.never || (A[i]! & c.am) !== c.av || (B[i]! & c.bm) !== c.bv || (C[i]! & c.cm) !== c.cv) return false;
     for (const [k, n, dir] of c.ranges) {
       const v = get(B[i]!, k);
       if (dir === 1 ? v < n : v > n) return false;

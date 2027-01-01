@@ -54,7 +54,7 @@ code is two functions: `api/feedback.ts`, and `api/craft.ts` (counts which craft
 - `npm run test:engine` / `npm run test:optimizer` — scoped test runs.
 - `npm run craft-counts` — which crafts players looked for, as a page in the browser (`craftCountsPage.ts`; asks once for the store's address and
   read-only key, then keeps them in the desktop's keyring). Page and totals stay in `~/.local/share/poe2htc/`, never in the repo.
-- `npm run random-crafts -- --seed 20261224 --count 60` — random crafts solved, played out and compared; `--only 17`
+- `npm run random-crafts -- --seed 20261224 --count 60` — random crafts solved, played out and compared, their methods checked; `--only 17`
   runs one again. `random-crafts.yml` does 300 every night.
 
 ## Verify — every step, by exit code

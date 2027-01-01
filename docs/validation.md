@@ -7246,3 +7246,14 @@ Shipped sheet, item level 82, a 1 ex base, four or five top-tier modifiers with 
 | Wand, three and two | 843,264 ex | first moves, 7.7 s | never finishes: Chaos on a full item only swaps |
 
 On small crafts the best plan written whole costs the best plan to 1e-9, and three methods with a lock agree with 800 crafts played out (within three standard errors; `markovMethodLocks.test.ts`).
+
+## Random methods in Check my method (2027-01-01)
+
+Random crafts from white on the shipped sheet, Quick effort: the best plan as rules, then with one rule changed or added. Over 200 altered methods could be costed, and about 60 of them cost more than the best plan.
+
+- The rows added up to the gap on every one, and none cost less than the best plan.
+- Every best plan that could be written whole cost the best plan. On a little under half the crafts only its first moves could be written.
+- About 160 were played closely enough to compare, and none was off by the nightly limits (4.5% and four standard errors).
+- One craft was compared with 24,704 ex where the plan on screen costs 24,577. That is as designed: no rule can name the Omen of Whittling, and the chip beside it says so.
+
+Few of them used a catalyst (3) or a lock (about 6), so the nightly run does this from now on (engineering-notes, "Random crafts, every night").

@@ -1,4 +1,5 @@
-// Solve random crafts, play each plan out, and report any whose shown cost does not match (src/test/randomCrafts.ts).
+// Solve random crafts, play each plan out, and report any whose shown cost does not match (src/test/randomCrafts.ts) or whose
+// *Check my method* does not add up (src/test/randomMethods.ts).
 //
 //   npm run random-crafts -- --seed 20261224 --count 60            a quarter of a night, or any slice of one
 //   npm run random-crafts -- --seed 20261224 --only 17              one craft again, as a report names it
@@ -7,7 +8,8 @@
 import { appendFileSync } from 'node:fs';
 import { loadPatch, SHIPPED_PATCH_DIR } from '../packages/engine/src/loadPatch.ts';
 import { loadPrices } from '../packages/optimizer/src/loadPrices.ts';
-import { checkCraft, describeCraft, randomCraft, type Verdict } from '../src/test/randomCrafts.ts';
+import { describeCraft, randomCraft, type Verdict } from '../src/test/randomCrafts.ts';
+import { checkNight } from '../src/test/randomMethods.ts';
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(`--${name}`);
@@ -34,11 +36,12 @@ const say = (v: Verdict): string => (v.kind === 'agrees' || v.kind === 'off'
 const bad: string[] = [];
 const tally = new Map<string, number>();
 const gaps: number[] = [];
+let methods = 0;
 for (const i of picked) {
   const craft = randomCraft(eng.data, seed, i);
   const t0 = Date.now();
   let v: Verdict;
-  try { v = checkCraft(eng, craft); } catch (e) { v = { kind: 'broken', why: `threw: ${e instanceof Error ? e.message : String(e)}` }; }
+  try { v = checkNight(eng, craft, i, () => { methods++; }); } catch (e) { v = { kind: 'broken', why: `threw: ${e instanceof Error ? e.message : String(e)}` }; }
   const kind = v.kind === 'skipped' ? `skipped, ${v.why}` : v.kind;
   tally.set(kind, (tally.get(kind) ?? 0) + 1);
   if (v.kind === 'agrees' || v.kind === 'off') gaps.push(v.gap);
@@ -53,6 +56,7 @@ const report = [
   `### Random crafts, seed ${seed}${shards > 1 ? `, part ${shard} of ${shards}` : ''}`,
   '', ...[...tally].map(([k, n]) => `- ${k}: ${n}`),
   `- average gap over the ${compared} compared: ${(100 * mean).toFixed(2)}% (above 0: playing costs more than shown)`,
+  `- methods checked against the best plan: ${methods}`,
   ...(bad.length === 0 ? [] : [
     '', '**To look at** (gap = what playing costs against the cost shown):', '', ...bad.map((b) => `- ${b}`),
     '', `On this commit: \`npm run random-crafts -- --seed ${seed} --only N\``,

@@ -108,7 +108,7 @@ describe('checking a craft', () => {
 
   it('reports a cost shown 10% too low, after a second play on other dice', () => {
     skew = 0.9;
-    const v = checkCraft(eng, craft, { runs: 20_000, seed: 2 });
+    const v = checkCraft(eng, craft, { again: { runs: 20_000, seed: 2 } });
     expect(v).toMatchObject({ kind: 'off' });
     if (v.kind === 'off') expect(v.gap).toBeCloseTo(1 / 0.9 - 1, 1);
     expect(seeds.filter((s) => s !== undefined)).toEqual([1, 2]);

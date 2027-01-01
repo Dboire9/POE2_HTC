@@ -2723,6 +2723,10 @@ is under Data pipeline and what ships.
   - **What it cannot see**: a wrong game rule. The replay shares the engine's pool code, so both sides agree on it
     (`ruleOracle.test.ts` is the check for that). It also skips crafts with no plan, out of time or too long to play,
     and fails if fewer than a third could be compared, so a night that proves nothing is not green.
+  - ***Check my method* too, since 2027-01-01** (`src/test/randomMethods.ts`), on the crafts from white, the only ones that have it. The best plan is written as rules, then six altered ones: a detail left out of one of its
+    moves, or a random rule put in. Each is compared with the right best plan, costs no less, has rows that add up to the gap, and plays at its cost. An impossible move is no fault, except in the best plan's own rules.
+  - **A check is tried on the bug it is written for.** That one was the missing catalyst loss. Put back, it got past 48 altered methods on 15 Ring and Amulet crafts: a rule seldom plays a plain Exalt exactly where the best plan
+    uses a catalyst. What finds it is asking for the cause: no two different moves of a plan share a name (`sharedName`, on every craft). It costs nothing, and was red on two such crafts of nine.
   - It is no part of a push's checks: it takes minutes, and what it finds was wrong before that push. A scheduled
     workflow runs only from `main`.
 

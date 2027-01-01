@@ -11,7 +11,7 @@ import { limitsOf } from '../../packages/engine/src/item.ts';
 import type { PatchData } from '../../packages/engine/src/types.ts';
 import { mulberry32 } from '../../packages/optimizer/src/simulate.ts';
 import { listBases, listDesecrated, listMods, listPerfectEssences, optimizeItemMarkov, type Engine } from '../lib/engine.ts';
-import type { EngineMod, ExistingItem, ItemModInput, TargetInput } from '../lib/engineTypes.ts';
+import type { EngineMarkovResult, EngineMod, ExistingItem, ItemModInput, TargetInput } from '../lib/engineTypes.ts';
 import { limitsFor } from '../lib/searchEffort.ts';
 import { runSolve, type SolveRequest } from '../lib/solve.ts';
 import { fitsOnMagic } from '../lib/targetSlots.ts';
@@ -148,9 +148,12 @@ interface Dice { readonly runs: number; readonly seed: number; readonly maxMilli
 /** A second play on other dice, with a clock long enough to settle most crafts. */
 const SECOND: Dice = { runs: 400_000, seed: 2, maxMillis: 25_000 };
 
-/** Solve one craft as the site does and play it; play it again, longer and on other dice, before calling it off. */
-export function checkCraft(eng: Engine, craft: RandomCraft, again: Dice = SECOND): Verdict {
+/** Solve one craft as the site does and play it; play it again, longer and on other dice, before calling it off. `solved` is handed the solve. */
+export function checkCraft(
+  eng: Engine, craft: RandomCraft, { again = SECOND, solved }: { readonly again?: Dice; readonly solved?: (m: EngineMarkovResult) => void } = {},
+): Verdict {
   const m = runSolve(eng, craft).markov;
+  solved?.(m);
   if (m.reason?.startsWith('the true-cost model couldn’t handle')) return { kind: 'broken', why: m.reason };
   if (!m.applicable || !m.feasible) return { kind: 'skipped', why: 'no plan', ...(m.reason ? { detail: m.reason } : {}) };
   if (m.bound !== 'exact') return { kind: 'skipped', why: 'ran out of time' };

@@ -1931,8 +1931,8 @@ desecrated-bone counts (§15), which is now the only item left in the README's S
 
 **Built 2026-12-25** (`markovCatalyst.ts`; engineering-notes "Catalysts", validation "Catalysts in the true cost"): 20% quality and the omen as one move, ×4,
 marked as an estimate. **Still open:** a real count of the boost; whether it works on both modifiers of a Greater Exaltation (beside a side omen it does: the maintainer, 2026-12-28; planned since 2026-12-30); less than 20%, and 40%
-on a Breach Ring or with the "+20% to Maximum Quality" Essence, which players ask for; quality already on a held item; the step lists, Check my method and
-Odds of one orb. What was read before building:
+on a Breach Ring or with the "+20% to Maximum Quality" Essence, which players ask for; quality already on a held item; the step lists. Check my method
+has them since 2027-01-01; Odds of one orb leaves them out on purpose, its odds being exact. What was read before building:
 
 The omen makes the next Exalted Orb spend all of a Ring's or an Amulet's catalyst quality to make
 modifiers with the catalyst's tag likelier (its own text). A player's video builds a +4 Melee amulet on it.

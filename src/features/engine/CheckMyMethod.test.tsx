@@ -5,8 +5,9 @@ import { loadShippedPatch } from '../../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../../packages/optimizer/src/frozenPrices.ts';
 import { SolveCancelled } from '../../lib/engineClient';
 import type { EngineMarkovResult, EngineMethodResult, EngineWholePlan, Method, TargetInput } from '../../lib/engineTypes';
-import { methodRequest, methodSig, readMethod, type LabRequest } from '../../lib/methodRules';
+import { methodRequest, methodSig, readMethod, type LabRequest, type MethodCraftInfo } from '../../lib/methodRules';
 import { runSolve, type SolveProgress, type SolveRequest, type SolveResult } from '../../lib/solve';
+import { MoveEditor } from './MethodRuleRow';
 import CheckMyMethod, { FIRST_MOVES_NEXT, FIRST_MOVES_SAID } from './CheckMyMethod';
 
 // The panel against a real solve on the frozen sheet; only the worker is stood in for, so each test says
@@ -392,5 +393,19 @@ describe('Check my method', () => {
     expect(readMethod(methodSig(req))!.rules).toEqual([{
       when: [{ kind: 'fractured', is: 'none' }], move: { currency: 'forgemark', strength: 'greater', marks: [2, 'prefix'], fracture: true },
     }]);
+  });
+
+  it('puts catalysts on an Exalt where one helps, and takes them off', async () => {
+    const user = userEvent.setup();
+    const info: MethodCraftInfo = { slots: [{ name: 'Life' }], desecration: false, boss: false, canRestart: true, policy: undefined, catalysts: ['life'] };
+    const onChange = vi.fn();
+    const { rerender } = render(<MoveEditor m={{ currency: 'exalt', strength: 'greater' }} info={info} name="Use" onChange={onChange} />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Use: catalyst' }), 'with Flesh Catalysts');
+    expect(onChange).toHaveBeenLastCalledWith({ currency: 'exalt', strength: 'greater', catalyst: 'life' });
+    rerender(<MoveEditor m={{ currency: 'exalt', strength: 'greater', catalyst: 'life' }} info={info} name="Use" onChange={onChange} />);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Use: catalyst' }), 'no catalyst');
+    expect(onChange).toHaveBeenLastCalledWith({ currency: 'exalt', strength: 'greater' });
+    rerender(<MoveEditor m={{ currency: 'chaos' }} info={info} name="Use" onChange={onChange} />);
+    expect(screen.queryByRole('combobox', { name: 'Use: catalyst' })).toBeNull();
   });
 });

@@ -1,8 +1,8 @@
 import React from 'react';
 import type { Condition, MethodRule, MoveSpec } from '../../lib/engineTypes';
 import {
-  COMPARES, ECHOES_LABEL, RARITIES, WHICH, bossOptions, defaultCondition, defaultMove, echoesOffered,
-  gradeOptions, markOf, markOptions, moveKindOf, moveKindOptions, omenOf, omenOptions, orbOffered, slotStates, subjectOf, subjectOptions, withOmen, withOrb,
+  COMPARES, ECHOES_LABEL, RARITIES, WHICH, bossOptions, catalystOptions, defaultCondition, defaultMove, echoesOffered,
+  gradeOptions, markOf, markOptions, moveKindOf, moveKindOptions, omenOf, omenOptions, orbOffered, slotStates, subjectOf, subjectOptions, withCatalyst, withOmen, withOrb,
   type MethodCraftInfo, type OptionGroup,
 } from '../../lib/methodRules';
 import { FRACTURING_ORB } from '../../lib/policyPath';
@@ -121,6 +121,7 @@ export const MoveEditor: React.FC<{
   const grades = gradeOptions(m, info);
   const omens = omenOptions(m, info);
   const bosses = bossOptions(m, info);
+  const catalysts = catalystOptions(m, info);
   return (
     <>
       <select className={sel} aria-label={name} value={moveKindOf(m)} onChange={(e) => onChange(defaultMove(e.target.value, info))}>
@@ -153,6 +154,11 @@ export const MoveEditor: React.FC<{
             onChange(e.target.value === '' ? plain : { ...plain, boss: e.target.value as NonNullable<typeof m.boss> });
           }}>
           {bosses.map((o) => <option key={o.value} value={o.value}>{o.value === '' ? o.label : `with ${o.label}`}</option>)}
+        </select>
+      )}
+      {catalysts.length > 0 && (
+        <select className={sel} aria-label={`${name}: catalyst`} value={m.currency === 'exalt' ? m.catalyst ?? '' : ''} onChange={(e) => onChange(withCatalyst(m, e.target.value))}>
+          {catalysts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       )}
       {m.currency === 'forgemark' && <MarkEditor m={m} info={info} name={name} onChange={onChange} />}

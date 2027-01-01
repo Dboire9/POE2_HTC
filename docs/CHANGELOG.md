@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Players reported items the app could not read.
 - **Check my method knows Fracturing Orbs and Forgemarks.** A rule can use either, or the orb between the marks and the reveal, and can test which modifier is fractured.
   On a cheap craft it tells you the orb can never pay.
+- **Check my method can put catalysts on an Exalt**, on a Ring or an Amulet.
 
 ### Changed
 
@@ -42,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Check my method: a loss was missing from *Where it costs you*.** Where the best plan puts catalysts on before an Exalt and your rules did not, no line said so. Your cost and the
+  difference were right.
 - **Quick no longer works for minutes on a craft it cannot finish.** A seven-modifier Greatsword took 202 seconds to say it had no number. It now says so after 65, with the button to look for longer.
 - **A pasted item under level 72 keeps its Perfect Essence modifier.** The app read the line, then left it off for want of a tier.
 - **A pasted Crossbow with *+2 Cooldown Uses* for Grenade Skills** was read as the desecrated modifier. It is the best tier of the ordinary one.

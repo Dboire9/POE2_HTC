@@ -636,8 +636,9 @@ open was settled by the maintainer the same day. Every rule below has a row in `
 - **Not offered where it cannot help** (`usefulTags`, 2026-12-26): for a slot another choice already fills, or on a side with no room. It was a fifth of that Ring's moves.
 - **Beside a Sinistral or Dextral Exaltation since 2026-12-30** (the maintainer's ruling, 2026-12-28: the two work together). Offered only where both sides have room, else the side omen
   buys nothing, and only for a kind that helps a modifier wanted on that side. Both omens are charged (`stepOmenIds`). Before, one forum post of 0 hits in 3 had kept them apart. Not beside Greater Exaltation.
-- **Not played**: always 20%, never less; the 40% cap of a Breach Ring or of the "+20% to Maximum Quality" Essence; quality already on a held item; the step lists,
-  Check my method (`specOf` → undefined), the Quick check.
+- **Not played**: always 20%, never less; the 40% cap of a Breach Ring or of the "+20% to Maximum Quality" Essence; quality already on a held item; the step lists, the Quick check.
+- **In Check my method since 2027-01-01.** Until then `actionId` left the catalyst out, so a plain Exalt and a catalysed one had one spelling: where the best plan used catalysts and the
+  method did not, that loss was missing from "where it costs you" (15% of the gap on a small Amulet). A field added to `McAction` goes into `actionId` too.
 - **It pays less than the odds suggest.** From white, most wanted modifiers are rolled on a cheap Magic item, where no Exalt is used; on a held item a bone with an Omen of Light
   can be far cheaper (29,039 against 453,071 ex on one amulet), since a miss can be taken off for certain.
 
@@ -2022,7 +2023,7 @@ legality), `ladderLattice.ts` (forward search), `ladderReadout.ts` (rungs, the n
   - **An Echoes omen is spent only when the three are thrown back**, so a step has a price up front (`stepCost`) and one on average (`averageStepCost`, with `BoneReroll.spent` from `boneOdds`). The chance of finishing within a
     budget needs both ends of each bone, omen spent or not (`attemptBranches`), not the average.
   - Each step's options are worked out once per item, not once per order (`offerOn`, leverDp.ts): without it the lists from white took eight times as long. Its key once left out the side a throwaway is on, and a list lost half its chance.
-  - Not offered: catalysts on a throwaway (a side omen makes it certain), and catalysts in *Odds of one orb* and *Check my method*.
+  - Not offered: catalysts on a throwaway (a side omen makes it certain), and catalysts in *Odds of one orb*.
 - **Erasure in the average cost** (`side` on a Chaos Orb, markovActions.ts): not built where one side holds nothing to lose, as it is then the plain orb. Beside Whittling it takes the lowest of its side (a ruling, `ChaosOmen`), built in the
   second pass only where the other side could hold the lowest. The best case (`bestCase`) needs no sided choice: it already names what goes, for less.
 

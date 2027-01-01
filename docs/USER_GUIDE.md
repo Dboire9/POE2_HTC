@@ -421,7 +421,7 @@ always last, plays where no rule does. **+ Add a rule** adds one and **+ Add a t
   with Desecration, the same for a **Desecrated modifier**.
 
 A move is any orb the average cost plays — Transmutation, Augmentation, Regal and Exalted Orbs at each strength,
-an Orb of Alchemy, Exalts and Annulments with their side omens or the Omen of Light, Chaos, an Essence or Perfect Essence for a
+an Orb of Alchemy, Exalts and Annulments with their side omens or the Omen of Light, an Exalt with catalysts on a Ring or an Amulet, Chaos, an Essence or Perfect Essence for a
 modifier you want, a Desecration with its omens, a Fracturing Orb, a Forgemark on the modifier you name — or **Start over with a new base**. Only what you have is
 offered: anything ticked in [Currency I don't have](#currency-i-dont-have) is left out. Add rules, move them
 with ↑ ↓, remove them with ✕. Your rules are kept in this browser for that craft; another craft starts empty.
@@ -1106,7 +1106,7 @@ figures players report (4 and 5). Each catalyst adds 1% or 2%, so it counts abou
 rare. The [fixed step lists](#fixed-step-lists) play it too. The answer then says *odds assumed* or *odds estimated*. It can use an Omen of Sinistral or Dextral Exaltation on the same orb, to pick the side as
 well. The Exalted Orb can still add something else, and all the quality is gone either way.
 
-Some modifiers have no catalyst, such as Spirit and Rarity of Items found. **Check my method** and **Odds of one orb** leave catalysts out for now. To plan without them, tick *Catalysts* under *Currency I don't have*.
+Some modifiers have no catalyst, such as Spirit and Rarity of Items found. A rule in **Check my method** can put them on an Exalt; **Odds of one orb** leaves them out, since its odds are exact. To plan without them, tick *Catalysts* under *Currency I don't have*.
 
 ### Forgemarks
 

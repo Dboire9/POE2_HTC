@@ -4,8 +4,8 @@ import { loadPatch } from '../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../packages/optimizer/src/frozenPrices.ts';
 import type { Method, MoveSpec, TargetInput } from './engineTypes.ts';
 import {
-  NOT_OWNED, bossOptions, defaultMove, emptyMethod, gradeOptions, isMethod, markOptions, methodCraftInfo, methodRequest, methodSig,
-  moveKindOptions, omenOptions, orbOffered, readMethod, slotStates, subjectOptions, withOrb, writeMethod, type LabRequest, type MethodCraftInfo,
+  NOT_OWNED, bossOptions, defaultMove, emptyMethod, gradeOptions, isMethod, catalystOptions, markOptions, methodCraftInfo, methodRequest, methodSig,
+  moveKindOptions, omenOptions, orbOffered, readMethod, slotStates, subjectOptions, withCatalyst, withOrb, writeMethod, type LabRequest, type MethodCraftInfo,
 } from './methodRules.ts';
 import { runSolve } from './solve.ts';
 
@@ -97,6 +97,32 @@ describe('what a rule can name on a craft', () => {
     const info = methodCraftInfo(data, req, lab.markov.routes);
     expect(bossOptions({ currency: 'desecrate' }, info).map((o) => o.value)).toEqual(['', 'blackblooded', 'liege', 'sovereign']);
     expect(bossOptions({ currency: 'desecrate' }, { ...info, boss: false })).toEqual([]);
+  });
+});
+
+describe('catalysts on an Exalt', () => {
+  const ring: LabRequest = { ...req, from: { baseId: 'Rings', level: 82 }, targets: [any('Rings/IncreasedLife'), any('Rings/FireResistance')] };
+  const exalt: MoveSpec = { currency: 'exalt', strength: 'base', side: 'prefix' };
+  const named = (i: MethodCraftInfo, m: MoveSpec = exalt): string[] => catalystOptions(m, i).map((o) => o.label);
+
+  it('are offered for what is wanted on a Ring or an Amulet, by name, and only those the player has', () => {
+    const info = methodCraftInfo(data, ring, undefined);
+    expect(named(info)).toEqual(['no catalyst', 'with Flesh Catalysts', 'with Xoph’s Catalysts']);
+    expect(named(info, { currency: 'chaos' })).toEqual([]);
+    expect(named(withExcluded([]))).toEqual([]); // a Wand
+    const less = methodCraftInfo(data, { ...ring, excluded: ['catalyst_fire'] }, undefined);
+    expect(named(less)).toEqual(['no catalyst', 'with Flesh Catalysts']);
+    // A rule's own choice stays listed, marked.
+    expect(named(less, { ...exalt, catalyst: 'fire' })).toContain(`with Xoph’s Catalysts${NOT_OWNED}`);
+    expect(named(methodCraftInfo(data, { ...ring, excluded: ['OmenofCatalysingExaltation'] }, undefined))).toEqual([]);
+  });
+
+  it('keep the side omen, come off again, and are part of a stored rule', () => {
+    const on = withCatalyst(exalt, 'life');
+    expect(on).toEqual({ ...exalt, catalyst: 'life' });
+    expect(withCatalyst(on, '')).toEqual(exalt);
+    expect(isMethod({ rules: [], otherwise: on })).toBe(true);
+    expect(isMethod({ rules: [], otherwise: { ...on, catalyst: 'luck' } })).toBe(false);
   });
 });
 

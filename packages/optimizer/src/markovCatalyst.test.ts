@@ -6,7 +6,8 @@ import { createActionSpace } from './markovActions.ts';
 import { CATALYST_TAGS, CATALYST_TIMES, usefulTags } from './markovCatalyst.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import { boneRole, markovFromItem } from './markovFromItem.ts';
-import { specOf } from './markovMethod.ts';
+import { bestValues, checkWith, methodCraft, methodPlayer, specOf, type Method, type MoveSpec } from './markovMethod.ts';
+import { methodFromBest } from './markovMethodPrefill.ts';
 import { resolveProblem } from './markovProblem.ts';
 import { resolveSiblings } from './markovSiblings.ts';
 import { markovUses } from './markovUses.ts';
@@ -258,13 +259,66 @@ describe('the true cost with catalysts', () => {
   });
 });
 
-it('no rule of a player’s own method names one', () => {
+it('a rule names one by its catalyst', () => {
   const table = { positions: [['A'], ['B']], slotMasks: [1, 2] };
-  expect(specOf(table, { currency: 'exalt', strength: 'perfect', catalyst: 'life' })).toBeUndefined();
+  expect(specOf(table, { currency: 'exalt', strength: 'perfect', catalyst: 'life' })).toEqual({ currency: 'exalt', strength: 'perfect', catalyst: 'life' });
   expect(specOf(table, { currency: 'exalt', strength: 'perfect', side: 'prefix' })).toEqual({ currency: 'exalt', strength: 'perfect', side: 'prefix' });
 });
 
 it('covers all 13 catalysts, at the lower of the two reported boosts', () => {
   expect(new Set(CATALYST_TAGS).size).toBe(13);
   expect(CATALYST_TIMES).toBe(4);
+});
+
+describe('a player’s rules and catalysts', () => {
+  const opts: MarkovOptions = { tolerance: 1e-9, solver: 'policy', keepRoutes: true, restartCost: 5 };
+  const setup = (wanted: readonly TierTarget[], how: MarkovOptions) => {
+    const r = markovFromItem(data, prices, white, wanted, how);
+    const craft = methodCraft(data, prices, white, wanted, how);
+    if ('refused' in craft) throw new Error(craft.refused);
+    const best = bestValues(craft, { routes: r.routes!, bound: r.bound });
+    if ('refused' in best) throw new Error(best.refused);
+    return { r, pl: methodPlayer(craft, best.V) };
+  };
+  const { r, pl } = setup(targets, opts);
+  const plain: MoveSpec = { currency: 'exalt', strength: 'base' };
+  /** Up to Rare, `add` into every free place, and start over on a full item that misses. */
+  const adding = (add: MoveSpec): Method => ({
+    rules: [
+      { when: [{ kind: 'rarity', is: 'normal' }], move: { currency: 'transmute', strength: 'base' } },
+      { when: [{ kind: 'rarity', is: 'magic' }], move: { currency: 'regal', strength: 'base' } },
+      { when: [{ kind: 'slot', slot: 0, is: 'missing' }, { kind: 'open', side: 'prefix', op: '>=', n: 1 }], move: add },
+      { when: [{ kind: 'slot', slot: 0, is: 'present' }, { kind: 'open', side: 'suffix', op: '>=', n: 1 }], move: plain },
+    ],
+    otherwise: { currency: 'restart' },
+  });
+
+  it('a plain Exalt where the best plan puts catalysts on first is a loss like any other', () => {
+    expect([...r.routes!.actions].some((a) => a.currency === 'exalt' && a.catalyst !== undefined)).toBe(true);
+    const c = checkWith(pl, 'exact', adding(plain));
+    if (!c.ok) throw new Error(JSON.stringify(c.stop));
+    expect(c.losses.some((l) => l.best.currency === 'exalt' && l.best.catalyst !== undefined && l.move.currency === 'exalt')).toBe(true);
+    expect(c.losses.reduce((t, l) => t + l.loss, 0) / c.gap!).toBeCloseTo(1, 9);
+  });
+
+  it('can put them on: the best plan written whole costs the best plan, and a player’s own way costs what it plays out at', () => {
+    const pre = methodFromBest(pl);
+    expect(pre.faithful).toBe(true);
+    expect(pre.method.rules.some((x) => x.move.currency === 'exalt' && x.move.catalyst !== undefined)).toBe(true);
+    const whole = checkWith(pl, 'exact', pre.method);
+    expect(whole.ok && Math.abs(whole.cost - r.expectedCost) / r.expectedCost).toBeLessThan(1e-9);
+    // One modifier wanted and the rest free, so a craft is a few dozen moves.
+    const one = setup(targets.slice(0, 1), { ...opts, spare: { prefixes: 2, suffixes: 3 } });
+    const own = adding({ ...plain, catalyst: 'life' });
+    const c = checkWith(one.pl, 'exact', { ...own, rules: own.rules.slice(0, 3) }, { replay: { runs: 2_000, seed: 5 } });
+    if (!c.ok || !c.replay?.ok) throw new Error('not checked');
+    expect([...c.table.actions].some((a) => a.currency === 'exalt' && a.catalyst === 'life')).toBe(true);
+    expect(Math.abs(c.replay.meanCost - c.cost)).toBeLessThan(3 * c.replay.stdErr);
+    expect(c.replay.stdErr / c.cost).toBeLessThan(0.05);
+  });
+
+  it('are refused where they help nothing that is still wanted', () => {
+    const c = checkWith(pl, 'exact', { ...adding(plain), rules: adding(plain).rules.map((x, i) => (i === 3 ? { ...x, move: { ...plain, catalyst: 'life' } } : x)) });
+    expect(c).toMatchObject({ ok: false, stop: { kind: 'not-possible', rule: 3, why: 'catalyst-no-use' } });
+  });
 });

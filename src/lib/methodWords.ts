@@ -4,6 +4,7 @@
 // route use, so a state reads the same in all three places.
 
 import type { PatchData } from '../../packages/engine/src/types.ts';
+import { CATALYST_TIMES } from '../../packages/optimizer/src/markovCatalyst.ts';
 import type { McAction } from '../../packages/optimizer/src/markovActions.ts';
 import type {
   MethodCheck, MoveSpec, NotPossibleWhy, RuleRef,
@@ -57,6 +58,7 @@ export function whyWords(why: NotPossibleWhy, rarity: 'normal' | 'magic' | 'rare
     case 'no-essence': return 'no Essence gives that slot’s modifier in this craft';
     case 'no-perfect-essence': return 'no Perfect Essence gives that slot’s modifier in this craft';
     case 'cannot-start-over': return 'this craft starts from an item you hold, and the true cost never buys another';
+    case 'catalyst-no-use': return 'no modifier you still want has room here and is made likelier by that catalyst';
     case 'no-locks-here': return 'this base takes no Fracturing Orb and no Forgemark';
     case 'mark-too-low': return `it works on items up to item level ${FORGEMARK_MAX_LEVEL.base}`;
     case 'never-pays': return 'it costs at least as much as starting over and finishing the craft, so it can never pay here';
@@ -133,6 +135,9 @@ export function mapMethod(data: PatchData, check: MethodCheck, targets: readonly
   const notes: string[] = [];
   if (check.keepsOffers) {
     notes.push('Where your method plays a Desecration, it is costed keeping the offered modifier the best plan would keep.');
+  }
+  if (t.actions.some((a) => a.currency === 'exalt' && a.catalyst !== undefined)) {
+    notes.push(`How much a catalyst helps is an estimate: its modifiers are counted ${CATALYST_TIMES} times likelier.`);
   }
   if (check.lost) {
     notes.push('Where a fracture leaves an item that can’t be finished, your method starts over, whatever its rules say.');

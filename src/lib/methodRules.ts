@@ -18,6 +18,8 @@ import { bossOmenAllowed, forgemarkMaterialFor } from '../../packages/engine/src
 import { FORGEMARK_MAX_LEVEL, type ForgemarkMaterial } from '../../packages/engine/src/types.ts';
 import { MARKED_ORB_MAX_MARKS } from '../../packages/optimizer/src/markovForgemark.ts';
 import type { Mark } from '../../packages/optimizer/src/markovMethodLocks.ts';
+import { CATALYST_TAGS, takesCatalysts, type CatalystTag } from '../../packages/optimizer/src/markovCatalyst.ts';
+import { catalystName } from './catalysts.ts';
 import { forgemarkName } from './engineMap.ts';
 import { FRACTURING_ORB } from './policyPath.ts';
 import type { Condition, EngineMarkovResult, Method, MethodRule, MoveSpec } from './engineTypes.ts';
@@ -49,6 +51,8 @@ export interface MethodCraftInfo {
   readonly boss: boolean;
   /** The base takes a Fracturing Orb and Forgemarks: which material, and the grades its item level allows. */
   readonly locks?: { readonly material: ForgemarkMaterial; readonly strengths: readonly Strength[] };
+  /** The catalysts that help a modifier wanted here (a Ring or an Amulet). */
+  readonly catalysts?: readonly CatalystTag[];
   /** "Start over" is a move: a craft from a white base. */
   readonly canRestart: boolean;
   /** The currencies the SOLVE ran without — the method is checked under the same rules. */
@@ -96,9 +100,14 @@ export function methodCraftInfo(data: PatchData, req: LabRequest, given: RouteTa
   const material = forgemarkMaterialFor(category);
   // Nothing more can be locked on an item that comes with a fractured modifier.
   const fractured = 'item' in start && [...start.item.prefixes ?? [], ...start.item.suffixes ?? []].some((m) => m.fractured);
+  const mods = data.mods as PatchData['mods'] | undefined;
+  const catalysts = !takesCatalysts(category) ? [] : CATALYST_TAGS.filter((tag) => targets.some((t) => {
+    const m = mods?.get(t.modId);
+    return m?.source === 'normal' && m.tags.includes(tag);
+  }));
   const level = 'item' in start ? start.item.level : start.level;
   return {
-    slots, desecration, boss: bossOmenAllowed(category),
+    slots, desecration, boss: bossOmenAllowed(category), ...(catalysts.length > 0 ? { catalysts } : {}),
     ...(material && !fractured
       ? { locks: { material, strengths: STRENGTHS.map((s) => s.value).filter((s) => level <= FORGEMARK_MAX_LEVEL[s]) } } : {}),
     canRestart: routes ? routes.canRestart : !('item' in req.from),
@@ -324,6 +333,24 @@ export function echoesOffered(m: MoveSpec, info: MethodCraftInfo): boolean {
   return m.echoes === true || moveAllowed({ ...m, echoes: true }, info);
 }
 
+/** The catalysts an Exalt can be played with: '' for none. Empty where none helps, or the player has none of them. */
+export function catalystOptions(m: MoveSpec, info: MethodCraftInfo): Option[] {
+  if (m.currency !== 'exalt') return [];
+  const { catalyst: now, ...plain } = m;
+  const tags = CATALYST_TAGS.filter((tag) => tag === now || (info.catalysts?.includes(tag) && moveAllowed({ ...plain, catalyst: tag }, info)));
+  if (tags.length === 0) return [];
+  return [{ value: '', label: 'no catalyst' }, ...tags.map((tag) => {
+    const label = `with ${catalystName(tag)}s`;
+    return { value: tag, label: moveAllowed({ ...plain, catalyst: tag }, info) ? label : `${label}${NOT_OWNED}` };
+  })];
+}
+export function withCatalyst(m: MoveSpec, value: string): MoveSpec {
+  if (m.currency !== 'exalt') return m;
+  const { catalyst: _c, ...plain } = m;
+  const tag = CATALYST_TAGS.find((t) => t === value);
+  return tag ? { ...plain, catalyst: tag } : plain;
+}
+
 /** What a Forgemark can go on, each a mark as a select holds it ("3": what blocks the fourth slot). */
 export function markOptions(info: MethodCraftInfo): Option[] {
   return [
@@ -482,7 +509,7 @@ function isMove(v: unknown): v is MoveSpec {
   const strength = m.strength === 'base' || m.strength === 'greater' || m.strength === 'perfect';
   switch (m.currency) {
     case 'transmute': case 'augment': case 'regal': return strength;
-    case 'exalt': return strength && isSide(m.side);
+    case 'exalt': return strength && isSide(m.side) && (m.catalyst === undefined || CATALYST_TAGS.some((t) => t === m.catalyst));
     case 'chaos': return isSide(m.side);
     case 'alchemy': case 'restart': case 'fracture': return true;
     case 'forgemark':

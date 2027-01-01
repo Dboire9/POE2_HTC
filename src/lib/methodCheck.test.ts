@@ -90,6 +90,28 @@ describe('a method request, end to end', () => {
     expect(play({ currency: 'forgemark', strength: 'greater', marks: ['bone'] })).toMatch(/^Otherwise says a Forgemark, but there is nothing like that on the item to mark\. /);
   });
 
+  it('an Exalt with catalysts on a Ring: costed, and said to be an estimate', () => {
+    const { prices } = eng;
+    const priced = { ...eng, prices: {
+      ...prices, currency: { ...prices.currency, catalyst_life: 1 }, omens: { ...prices.omens, OmenofCatalysingExaltation: 5 },
+    } };
+    const craft = {
+      from: { baseId: 'Rings', level: 82 }, baseCost: 1, spare: { prefixes: 2, suffixes: 3 },
+      targets: [{ modId: 'Rings/IncreasedLife', tierDisplay: 3 }],
+    };
+    const { markov } = runSolve(priced, { kind: 'lab', ...craft });
+    const notes = (catalyst?: 'life') => okOf(runSolve(priced, {
+      kind: 'method', ...craft, best: { routes: markov.routes!, bound: markov.bound },
+      method: {
+        rules: [expert.rules[0]!, { when: [{ kind: 'rarity', is: 'magic' }], move: { currency: 'regal', strength: 'base' } },
+          { when: [{ kind: 'slot', slot: 0, is: 'missing' }, { kind: 'open', side: 'prefix', op: '>=', n: 1 }], move: { currency: 'exalt', strength: 'base', ...(catalyst ? { catalyst } : {}) } }],
+        otherwise: { currency: 'restart' },
+      },
+    }).method).notes;
+    expect(notes('life')).toContain('How much a catalyst helps is an estimate: its modifiers are counted 4 times likelier.');
+    expect(notes().join()).not.toMatch(/catalyst/);
+  });
+
   it('a move the item cannot take: the rule, the move, the reason and the item, in one sentence', () => {
     const regalOnRare: Method = {
       rules: [

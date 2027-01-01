@@ -36,6 +36,7 @@ import type { SideLimits } from '../../engine/src/item.ts';
 import { bossOmenAllowed, type DesecrationBossOmen } from '../../engine/src/probability.ts';
 import type { CurrencyPolicy, Prices } from './cost.ts';
 import { ECHOES_OMEN, cheapestEssenceLevel, essenceLevelOf, stepIsPriced } from './cost.ts';
+import type { CatalystTag } from './markovCatalyst.ts';
 import type { ExaltStrength, McAction } from './markovActions.ts';
 import { actionCostOf, allowsAction, pricedStepOf } from './markovActions.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
@@ -88,7 +89,8 @@ export type Condition =
 /** A move, as the player names it — everything the true cost plays (no Whittling). */
 export type MoveSpec =
   | { readonly currency: 'transmute' | 'augment' | 'regal'; readonly strength: ExaltStrength }
-  | { readonly currency: 'exalt'; readonly strength: ExaltStrength; readonly side?: Side }
+  /** With `catalyst`: 20% quality from that tag's catalysts first, and an Omen of Catalysing Exaltation (markovCatalyst.ts). */
+  | { readonly currency: 'exalt'; readonly strength: ExaltStrength; readonly side?: Side; readonly catalyst?: CatalystTag }
   | { readonly currency: 'alchemy' }
   | { readonly currency: 'chaos'; readonly side?: Side }
   | { readonly currency: 'annul'; readonly side?: Side; readonly light?: true }
@@ -123,7 +125,9 @@ export type NotPossibleWhy =
   | 'no-desecrated-mod' | 'already-desecrated' | 'no-desecration' | 'boss-not-here' | 'boss-not-modelled'
   | 'no-essence' | 'no-perfect-essence' | 'cannot-start-over' | 'no-effect' | LockWhy
   /** A Desecration, on a craft checked without bones: the best plan on screen is the one without them. */
-  | 'without-desecration';
+  | 'without-desecration'
+  /** Catalysts whose tag no modifier still to land carries. */
+  | 'catalyst-no-use';
 
 export type MethodStop =
   /** The rule's move is not one the item can take at `state` (an index into the table's `keys`). */
@@ -272,7 +276,7 @@ export function ruleFor(method: Method, st: McState, f: MethodFrame): { rule: Ru
 /** One spelling per move, whatever order its fields were written in. */
 export function actionId(a: McAction): string {
   const x = a as Partial<Record<string, unknown>>;
-  return ['currency', 'strength', 'side', 'light', 'whittling', 'boss', 'ancient', 'marked', 'echoes', 'target', 'tierIndex',
+  return ['currency', 'strength', 'catalyst', 'side', 'light', 'whittling', 'boss', 'ancient', 'marked', 'echoes', 'target', 'tierIndex',
     'markJp', 'markJs', 'markBlocked', 'markFlagged', 'fracture']
     .map((k) => (x[k] === undefined ? '' : JSON.stringify(x[k]))).join('|');
 }
@@ -697,7 +701,7 @@ function whyNot(
   const room = (sd?: Side): boolean => (sd ? used[sd] < cap[sd] : used.prefix < cap.prefix || used.suffix < cap.suffix);
   const held = (sd?: Side): boolean => (sd ? used[sd] > 0 : used.prefix + used.suffix > 0);
   switch (a.currency) {
-    case 'exalt': return room(a.side) ? 'no-effect' : 'no-room';
+    case 'exalt': return !room(a.side) ? 'no-room' : a.catalyst !== undefined ? 'catalyst-no-use' : 'no-effect';
     case 'augment': return room() ? 'no-effect' : 'no-room';
     case 'annul':
       if (a.light) return st.flagged === 0 ? 'no-desecrated-mod' : 'no-effect';
@@ -806,10 +810,8 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
     case 'restart': return { currency: 'restart' };
     case 'chaos': return a.whittling ? undefined : { currency: 'chaos', ...(a.side ? { side: a.side } : {}) };
     case 'forgemark': case 'fracture': return lockSpec(a, t.slotMasks);
-    case 'exalt': { // nor a catalysed Exalt
-      if (a.catalyst !== undefined) return undefined;
-      return { currency: 'exalt', strength: a.strength, ...(a.side ? { side: a.side } : {}) };
-    }
+    case 'exalt':
+      return { currency: 'exalt', strength: a.strength, ...(a.side ? { side: a.side } : {}), ...(a.catalyst ? { catalyst: a.catalyst } : {}) };
     case 'essence': { const slot = slotOfMod(a.target); return slot < 0 ? undefined : { currency: 'essence', slot }; }
     case 'perfect-essence': {
       const slot = slotOfMod(a.target);

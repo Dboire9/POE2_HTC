@@ -74,7 +74,7 @@ const QuickPick: React.FC<{ it: ItemCraft }> = ({ it }) => {
       </div>
       {itemMods.length > 0 && (
         <label className="flex min-w-0 flex-col gap-1">
-          <span className="text-sm font-medium">Modifier to remove (Chaos, Annulment, Forgemark)</span>
+          <span className="text-sm font-medium">Modifier to remove or fracture (Chaos, Annulment, Forgemark, Fracturing Orb)</span>
           <select
             className={`${selectCls} h-10 w-full min-w-0`} value={removeModId ?? ''}
             onChange={(e) => setRemovePick(e.target.value || null)}

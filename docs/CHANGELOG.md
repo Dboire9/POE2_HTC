@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Players reported items the app could not read.
 - **Check my method knows Fracturing Orbs and Forgemarks.** A rule can use either, or the orb between the marks and the reveal, and can test which modifier is fractured.
   On a cheap craft it tells you the orb can never pay.
+- **Odds of one orb has the Fracturing Orb.** Pick a modifier on your Rare item and see the chance the orb locks that one, or why it can't.
 - **Check my method can put catalysts on an Exalt**, on a Ring or an Amulet.
 - **Check my method knows the Essence of the Abyss** and its Mark, and an Essence that only fills a free place. *Start from the best plan* now fills in the whole plan on about 3 crafts in 4, where it was 1 in 2:
   the rest got a few first moves, and a wrong reason why.
@@ -99,8 +100,8 @@ Cheaper plans for high tiers with the Mark of the Abyssal Lord, better odds for 
 ### Added
 
 - **Plans can use the Mark of the Abyssal Lord.** An Essence of the Abyss swaps a modifier for the Mark, and the next bone replaces the Mark with higher modifiers. Good tiers get
-  cheaper: a Sceptre with Mana, two Spirit modifiers and a Perfect Essence's went from 28.6 to 16.0 div, a Ring with five modifiers from 18,354 to 12,401 ex, boots with Life and Movement Speed
-  from 373 to 322. How high the bone goes comes from five tests in game, so these costs say so. An item you hold that already carries the Mark is planned from there.
+  cheaper: a Sceptre with Mana, two Spirit modifiers and a Perfect Essence's went from 28.6 to 17.8 div, a Ring with five modifiers from 18,355 to 15,656 ex, boots with Life and Movement Speed
+  from 373 to 322. (Corrected 2027-01-01: this said 16.0 div and 12,401 ex, from plans that used the Essence where the game refuses it.) How high the bone goes comes from five tests in game, so these costs say so. An item you hold that already carries the Mark is planned from there.
 - **Choose your risk.** Under the average cost, pick how often you want to finish, 50%, 80% or 90%, and the page says how much to have ready. Or type what you have, in ex, chaos or
   div, and it says how often you finish. On both gear tabs. The median and the unluckiest 1 in 10 moved into *Show the spread*.
 - **Start over or keep going?** For an item you hold, the answer now opens with two costs side by side: keep this item, or start from a white base. The cheaper one is marked, by how

@@ -6808,7 +6808,7 @@ What is left is that the plan does not remember a catalyst put the junk there. I
 Essence of the Abyss, then a bone that leaves out modifiers under 40% of the item level (TODO 52 has the reveals behind the rule). The loop is worked out by hand in `abyssalMark.test.ts`: a craft
 whose only chance is the bone costs (essence + bone) / P, and the solver gives that to six decimals.
 
-Shipped prices of the day, item level 82, base free unless said, Standard:
+Shipped prices of the day, item level 82, base free unless said, Standard. **The "With" column is too low wherever the plan used the essence on a desecrated item**: see "The Mark's savings, measured again".
 
 | Craft | Without | With | Played against shown |
 |---|---|---|---|
@@ -7286,7 +7286,7 @@ The game refuses it (engineering-notes, "The Mark of the Abyssal Lord"), and the
 | 167 | 89 (53%) | 44 | 20 | 0 | 9% | 107% (an Amulet, 13,867 to 28,775 ex) |
 
 The plan still uses the essence on 104 of 158. Where the old one repeated essence and bone, the new one puts a Chaos Orb, an Annulment or a new base in between. Of 20 crafts played out on the new costs, 17 agreed, 3 were
-skipped and none was off. **The costs "with" in "The Mark of the Abyssal Lord (2026-12-30)", and those given with release 1.8.0, are too low for this reason** and were not measured again.
+skipped and none was off. **The costs "with" in "The Mark of the Abyssal Lord (2026-12-30)", and those given with release 1.8.0, are too low for this reason**; those of 1.8.0 are measured again below.
 
 ## The Mark's side first, and one crafted modifier counted before the removal (2027-01-01)
 
@@ -7301,3 +7301,18 @@ Two rules corrected from sources (engineering-notes, "The Mark of the Abyssal Lo
 
 None lost its cost. The two big ones come from the side: the Mark lands on the one suffix half the time even while that side is full, which the old order never allowed. Played out on two seeds: 43 of 47 crafts agreed, 4 were skipped, none was off.
 *Start from the best plan* still writes the plan whole on 41 of 56, against 42 of 57 before.
+
+## The Mark's savings, measured again (2027-01-01)
+
+The crafts quoted with release 1.8.0, on the same price sheet (2026-12-30), with the three rules corrected since: no essence on a desecrated item, none on a crafted one, and the Mark's side picked first. The crafts were not
+written down at the time; each was found again by its cost "without", which those rules don't touch.
+
+| Craft | Without | With, as published | With, now | Saves | Played against shown |
+|---|---|---|---|---|---|
+| Sceptre: Mana T1, Spirit % T4, Spirit + Mana T4, Socketed Augments; base 350 ex, 2 free suffixes | 10,845 ex | 6,087 ex | 6,762 ex (17.8 div) | 38% | +1.2% (0.8 SE) |
+| Ring: Life, Mana, Fire, Cold and Lightning Resistance, all T2 | 18,355 ex | 12,401 ex | 15,656 ex | 15% | too long to play |
+| Boots (Armour): Life T2, Movement Speed T1 | 373 ex | 322 ex | 322 ex | 14% | +0.7% (1.0 SE) |
+| Amulet: Spirit T1, Life T2 | 1,947 ex | 1,756 ex | 1,756 ex | 10% | too long to play |
+
+The other rows of the old table could not be matched to a craft, so their "With" stays unconfirmed. To switch the essence off in a measurement, price it out of reach: with its own price deleted it falls back to the generic Perfect
+Essence price, and "without" comes out cheaper than "with". The other planner's 20 div for that Sceptre is still dearer than ours.

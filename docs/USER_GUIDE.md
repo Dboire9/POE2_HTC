@@ -575,7 +575,7 @@ are counted as free until you type what one costs in **A white base costs**: a p
 ### Odds of one orb
 
 *"I'm holding this. What does one orb do?"* Pick the **Modifier to add** (**+ Prefix** or **+ Suffix**), the
-**Modifier to remove**, or both. **Odds with each orb** then lists every currency that could do it: the chance
+**Modifier to remove or fracture**, or both. **Odds with each orb** then lists every currency that could do it: the chance
 **one orb** does exactly that, as "about 1 in N" with the percentage, and the price of one orb.
 
 **Which currencies it checks**, exactly — this list is the whole list:
@@ -597,6 +597,7 @@ are counted as free until you type what one costs in **A white base costs**: a p
 | **Forgemark** (each grade the sheet prices) | Magic or Rare, you named both: it marks the one to remove, and the odds are that the reveal lands your add |
 | **Orb of Annulment** | you named a modifier to remove |
 | **Annulment + Omen of Light** | …and a bone placed that modifier |
+| **Fracturing Orb** | Rare, you named a modifier of yours: the odds it locks that one |
 | **Exalted, Chaos, Annulment or Desecration + its omens** (a side omen, Whittling, or both) | …where that is surer than the orb alone, and nothing as sure costs less |
 
 Every orb that adds a modifier also appears at **Greater** and **Perfect** strength, when the price sheet
@@ -1090,7 +1091,7 @@ No source gives the odds of the pick, so the app takes every modifier as equally
 
 It pays on expensive crafts with one very rare modifier: get that one, fill the item to four, use the orb, and start over on a miss. Once it is locked, no
 Chaos Orb or Annulment can take it. **Average cost** plays it where that is cheaper, and a rule in [Check my method](#check-my-method) can use it.
-The [fixed step lists](#fixed-step-lists) and **Odds of one orb** leave it out for now.
+**Odds of one orb** gives the chance it locks the one you pick. The [fixed step lists](#fixed-step-lists) leave it out for now.
 
 **With Forgemarks.** An item with a fractured modifier takes no Forgemark, so the order matters: mark first, use the orb, then reveal. The orb can still lock the
 modifier you want, and the marked ones come back as new fractured modifiers. **Average cost** plays it as one move, with one or two marks, where it is cheaper.

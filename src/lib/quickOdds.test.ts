@@ -168,3 +168,28 @@ describe('Quick odds — an orb with its omens', () => {
     expect(rows(held, { removeModId: 'P1' }, full)).toEqual([]);
   });
 });
+
+describe('Quick odds — a Fracturing Orb', () => {
+  const sheet: Prices = { ...full, currency: { ...full.currency, fracture: 1200 } };
+  const orb = (it_: ExistingItem, modId = 'P1') =>
+    currencyActions({ data, prices: sheet }, it_, { removeModId: modId }).find((r) => r.label === 'Fracturing Orb');
+
+  it('locks the one picked as often as any other: 1 in the number it can lock', () => {
+    expect(orb(item(['P1', 'P2'], ['S1', 'S2']))).toMatchObject({ prob: 1 / 4, cost: 1200, feasible: true });
+    expect(orb(item(['P1', 'P2', 'P3'], ['S1', 'S2']))!.prob).toBeCloseTo(1 / 5, 12);
+    expect(orb(item(['P1', 'P2'], ['S1', 'S2']))!.detail).toBe('locks one modifier at random, for good — odds it’s P1');
+  });
+
+  it('neither counts nor locks a desecrated modifier, and says so', () => {
+    expect(orb(item(['P1', 'P2', 'D'], ['S1', 'S2']))!.prob).toBeCloseTo(1 / 4, 12);
+    expect(orb(item(['P1', 'P2', 'D'], ['S1']))).toMatchObject({ prob: 0, reason: 'it needs 4 modifiers it can lock, and the item has 3' });
+    expect(orb(item(['P1', 'P2', 'D'], ['S1', 'S2']), 'D')).toMatchObject({ prob: 0, reason: 'it never locks a desecrated modifier' });
+  });
+
+  it('is refused once something is fractured, and is not listed for a Magic item', () => {
+    const held = item(['P1', 'P2'], ['S1', 'S2']);
+    const locked: ExistingItem = { ...held, suffixes: held.suffixes.map((m, i) => (i === 0 ? { ...m, fractured: true } : m)) };
+    expect(orb(locked)).toMatchObject({ prob: 0, reason: 'the item already holds a fractured mod' });
+    expect(orb({ ...item(['P1'], ['S1']), rarity: 'magic' })).toBeUndefined();
+  });
+});

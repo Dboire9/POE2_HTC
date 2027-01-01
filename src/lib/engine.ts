@@ -30,6 +30,8 @@ import {
 import { withOwnPrices, type OwnPrices } from '../../packages/optimizer/src/ownPrices.ts';
 import { atStrength } from '../../packages/optimizer/src/levers.ts';
 import { forgemarkRows } from './forgemarkRows.ts';
+import { fractureRow } from './fractureRow.ts';
+import { FRACTURING_ORB } from './policyPath.ts';
 import { omenRows } from './omenRows.ts';
 import { desecrationRows } from './desecrationRows.ts';
 import { stepProbability, type PlanStep } from '../../packages/engine/src/plan.ts';
@@ -632,6 +634,7 @@ export function locateItem(eng: Engine, markov: EngineMarkovResult, item: Existi
  *     orb-strength axis shipped, and a check that only knew base orbs disagreed with them on one screen.
  *   • **Forgemark** rows (Magic or Rare + add + removeModId, on a base that takes one): mark the sacrifice, the odds
  *     the reveal lands the add — one per grade the sheet prices (`forgemarkRows`).
+ *   • removeModId on a Rare → **Fracturing Orb** too: the odds it locks that one (`fractureRow`).
  *   • Exalted, Chaos and Annulment again with each **omen** worth buying there (`omenRows`).
  *   • An **Essence** row: Perfect (Rare — adds its mod for certain while eating one at random, with the
  *     Crystallisation omens that choose the side) and regular (Magic — the forced add, P=1).
@@ -787,6 +790,8 @@ export function currencyActions(
       push({ currency: 'annul', omen: 'light' }, 'Orb of Annulment + Omen of Light',
         `removes the desecrated ${text(removeModId)} for certain`, lp);
     }
+    const lock = fractureRow(data, state, removeModId);
+    if (lock) push({ currency: 'fracture' }, FRACTURING_ORB, lock.detail, lock.prob, lock.reason);
   }
   return actions;
 }

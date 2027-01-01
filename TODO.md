@@ -1976,7 +1976,7 @@ any; 8% for each of the other two (`bone.ts`, docs/validation.md "What a bone of
 The true cost plays it (`markovFracture.ts`; engineering-notes "The Fracturing Orb"; measured in docs/validation.md). Left out, to build if players ask:
 
 - **The fixed step lists** (`optimize.ts`, `fromItem.ts`): a list that counts on locking a named modifier has a one-in-four step in it.
-- **Odds of one orb** has no row for it. The answer is 1 in the number of modifiers it can lock.
+- ~~**Odds of one orb** has no row for it.~~ Done 2027-01-01 (`fracture.ts`, `fractureRow.ts`).
 
 ## 45. Fluxes — OPEN, found missing 2026-12-25
 
@@ -2050,8 +2050,8 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 
 **Built** 2026-12-30 (engineering-notes, "desecration and bones"; validation.md has the costs). That Sceptre went from 28.6 to 16.0 div.
 
-**Corrected** 2027-01-01: the essence is refused on an item that holds a desecrated modifier, and plans had repeated it there. That Sceptre's 16.0 div is too low (validation.md, "No Essence of the Abyss on a
-desecrated item").
+**Corrected** 2027-01-01: the essence is refused on an item that holds a desecrated modifier, and plans had repeated it there. That Sceptre costs 17.8 div, not 16.0 (validation.md, "The Mark's savings, measured
+again").
 
 **Open:** a test on an item of a low level (say 40); whether the three choices are on the side the Mark was on; whether the essence is refused beside a crafted modifier it would
 surely take off (either side equally often is settled by the wiki, 2027-01-01); an Ancient bone on the Mark, and the

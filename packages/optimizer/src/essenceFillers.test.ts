@@ -22,7 +22,7 @@ const run = (opts: MarkovOptions, targets = [GEM]) =>
   markovFromItem(data, prices, whiteItem(staves, 82), targets, { restartCost: 0, solver: 'policy', keepRoutes: true, ...opts });
 type Filler = Extract<McAction, { currency: 'essence' }>;
 const fillers = (r: ReturnType<typeof run>): Filler[] => [...r.routes!.actions]
-  .filter((a): a is Filler => a !== undefined && a !== null && a.currency === 'essence' && a.filler === true);
+  .filter((a): a is Filler => a !== undefined && a !== null && a.currency === 'essence' && a.filler !== undefined);
 
 describe('an Essence that only fills a free position', () => {
   const anyPrefix = { spare: { prefixes: 1, suffixes: 0 } } as const;

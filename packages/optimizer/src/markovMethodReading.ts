@@ -4,7 +4,7 @@
 // What a test reads of a state (`holds`, markovMethod.ts) is packed into three integers per state, once:
 //   A — the rarity, the Desecration's mark, and each slot's reading (2 bits each);
 //   B — the junk prefixes, suffixes and their total, and the open prefixes and suffixes;
-//   C — what is locked: one bit per slot, one for an unwanted modifier, one for a wanted one.
+//   C — what is locked: one bit per slot, one for an unwanted modifier, one for a wanted one; then the Mark's side.
 // A rule's tests compile to a mask and a value on each (every "=" test), plus the "≥ n" / "≤ n" counts
 // checked one by one. Same answers as `holds`; a craft whose readings do not fit (more slots, or counts,
 // than the fields hold) reads through `holds` itself.
@@ -18,7 +18,7 @@ import { perSideCap, prefUsed, sufUsed } from './markovState.ts';
 export type RuleReader = (when: readonly Condition[], i: number) => boolean;
 
 const RARITY = { normal: 0, magic: 1, rare: 2 } as const;
-const BONE = { none: 0, junk: 1, wanted: 2 } as const;
+const BONE = { none: 0, junk: 1, wanted: 2, 'mark-prefix': 3, 'mark-suffix': 3, mark: 3 } as const;
 const SLOT = { present: 1, missing: 2, blocked: 3 } as const;
 /** Slots that fit in A beside the rarity and the mark. */
 const MAX_SLOTS = 14;
@@ -27,6 +27,8 @@ const FIELD = { jp: [0, 4], js: [4, 4], total: [8, 5], op: [13, 4], os: [17, 4] 
 type Field = keyof typeof FIELD;
 /** C's bits after the slots'. */
 const LOCKED = { junk: 1 << MAX_SLOTS, wanted: 2 << MAX_SLOTS } as const;
+/** …and which side the Mark of the Abyssal Lord is on: A says only that it is there. */
+const MARKED = { 'mark-prefix': 4 << MAX_SLOTS, 'mark-suffix': 8 << MAX_SLOTS } as const;
 
 interface Compiled {
   readonly never: boolean;
@@ -56,7 +58,8 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
   let fits = true;
   const pack = (i: number): void => {
     const st = pl.state(i);
-    let a = RARITY[st.rarity] | (BONE[boneOf(st, f.obstacles)] << 2);
+    const bone = boneOf(st, f.obstacles);
+    let a = RARITY[st.rarity] | (BONE[bone] << 2);
     f.slotMasks.forEach((_, s) => { a |= SLOT[slotIs(st, f.slotMasks, s)] << (4 + 2 * s); });
     const j = junkOf(st, f.obstacles);
     const op = canOpen ? perSideCap(st.rarity, 'prefix', f.limits) - prefUsed(st, f.side) : 0;
@@ -69,7 +72,8 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
       b |= v << FIELD[k][0];
     }
     const locked = locksOf(st, f.own);
-    let c = (locked.junk ? LOCKED.junk : 0) | (locked.wanted !== 0 ? LOCKED.wanted : 0);
+    let c = (locked.junk ? LOCKED.junk : 0) | (locked.wanted !== 0 ? LOCKED.wanted : 0)
+      | (bone === 'mark-prefix' || bone === 'mark-suffix' ? MARKED[bone] : 0);
     f.slotMasks.forEach((_, s) => { if (slotLocked(st, f, s)) c |= 1 << s; });
     A[i] = a; B[i] = b; C[i] = c; done[i] = 1;
   };
@@ -90,7 +94,10 @@ export function ruleReader(pl: MethodPlayer): RuleReader {
     for (const c of when) {
       switch (c.kind) {
         case 'rarity': eqA(0, 2, RARITY[c.is]); break;
-        case 'bone': eqA(2, 2, BONE[c.is]); break;
+        case 'bone':
+          eqA(2, 2, BONE[c.is]);
+          if (c.is === 'mark-prefix' || c.is === 'mark-suffix') bitsC(MARKED['mark-prefix'] | MARKED['mark-suffix'], MARKED[c.is]);
+          break;
         case 'fractured':
           if (c.is === 'none') bitsC(LOCKED.junk | LOCKED.wanted, 0);
           else bitsC(LOCKED[c.is], LOCKED[c.is]);

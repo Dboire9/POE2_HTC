@@ -28,6 +28,7 @@ type Prefilled =
 /** Said beside the first moves: why only they were filled in, and what to do next. */
 export const FIRST_MOVES_SAID: Record<EngineFirstMoves['why'], string> = {
   long: 'The best plan for this craft is too intricate to write as a short list of rules.',
+  unnamed: 'The best plan for this craft uses a move that rules cannot name.',
   'in-part': 'The best plan for this craft cannot be written exactly as rules: some of its items read alike to every rule.',
 };
 export const FIRST_MOVES_NEXT = 'Its first moves only: add your own rules, then press Check my method.';

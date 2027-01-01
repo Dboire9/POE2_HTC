@@ -7257,3 +7257,22 @@ Random crafts from white on the shipped sheet, Quick effort: the best plan as ru
 - One craft was compared with 24,704 ex where the plan on screen costs 24,577. That is as designed: no rule can name the Omen of Whittling, and the chip beside it says so.
 
 Few of them used a catalyst (3) or a lock (about 6), so the nightly run does this from now on (engineering-notes, "Random crafts, every night").
+
+## The best plan as rules, with the Essence of the Abyss (2027-01-01)
+
+*Start from the best plan* on random crafts from white (shipped sheet, Quick effort). Before, 53 of 116 got first moves only "because some of its items read alike". The real causes:
+
+| Cause | Crafts |
+|---|---|
+| The plan plays the Essence of the Abyss, which no rule could name | 42 |
+| That, and items that read alike | 7 |
+| The plan fills a free place with an Essence, which no rule could name | 3 |
+| Items that read alike, and nothing else | 1 |
+
+| | Crafts | Whole plan | First moves: too long | First moves: read alike |
+|---|---|---|---|---|
+| Before | 116 | 61 (53%) | 2 | 53 |
+| Rules name both Essences | 95 | 67 (71%) | 8 | 20 |
+| A test also says which side the Mark is on | 92 | 68 (74%) | 10 | 14 |
+
+Every plan written whole cost the best plan, and played at that cost within the nightly limits. Most of the 14 left turn on whether a wanted modifier on the item came from an Essence (TODO 73).

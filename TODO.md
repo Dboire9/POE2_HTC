@@ -2188,3 +2188,9 @@ No planner knows it. What he shows:
 
 As a move it would be "the best of several outcomes, for the price of the Lock", which a solve can hold. To settle first, in game or from a source: which currencies share a result, and whether a second Lock on an unchanged item shows
 the same ones. Worth it only on crafts of thousands of div.
+
+## 73. A rule can't ask whether a wanted modifier came from an Essence — OPEN, found 2027-01-01
+
+An item holds one modifier an Essence gave. Once a wanted one did, the Essence of the Abyss and any other are out, so the best move changes, and *Check my method* has no test for it: a slot reads "on the item" either way. It is the
+main reason left why the best plan cannot be written whole (14 of 92 random crafts; validation.md, "The best plan as rules, with the Essence of the Abyss"). A test "Modifier from an Essence: none / on the item" would say it. Only a
+few of those plans (3 of the 14) are short enough to be filled in whole; for the others it would only make the first moves right.

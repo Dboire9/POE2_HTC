@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Condition, MethodRule, MoveSpec } from '../../lib/engineTypes';
 import {
-  COMPARES, ECHOES_LABEL, RARITIES, WHICH, bossOptions, catalystOptions, defaultCondition, defaultMove, echoesOffered,
+  COMPARES, ECHOES_LABEL, RARITIES, WHICH, boneStates, bossOptions, catalystOptions, defaultCondition, defaultMove, echoesOffered,
   gradeOptions, markOf, markOptions, moveKindOf, moveKindOptions, omenOf, omenOptions, orbOffered, slotStates, subjectOf, subjectOptions, withCatalyst, withOmen, withOrb,
   type MethodCraftInfo, type OptionGroup,
 } from '../../lib/methodRules';
@@ -64,8 +64,8 @@ const ConditionEditor: React.FC<{
       case 'bone': case 'fractured':
         return (
           <select className={sel} aria-label={`${name}: which`} value={c.is}
-            onChange={(e) => onChange({ ...c, is: e.target.value as typeof c.is })}>
-            {WHICH.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            onChange={(e) => onChange({ ...c, is: e.target.value } as typeof c)}>
+            {(c.kind === 'bone' ? boneStates(info.abyss !== undefined || c.is.startsWith('mark')) : WHICH).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         );
     }

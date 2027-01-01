@@ -290,7 +290,10 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   - The step list of an item you hold follows moves that come strictly closer, and putting the Mark on is a step sideways: the list vanished and the page showed the graph alone. A marked item
     now counts as half a step on (`depth` in `engineMap.ts`), and where no way only comes closer, `mainLine` takes the likeliest way through (`likeliestWeight`). Found by the graph's own tests, not by
     any cost check: a new move needs a look at a held item's page.
-  - Not played: an Ancient bone on the Mark (read to add nothing), the Mark in step routes, a rule for it in *Check my method*.
+  - Not played: an Ancient bone on the Mark (read to add nothing), the Mark in step routes.
+  - **Rules name it since 2027-01-01** (`markovMethodEssences.ts`). On the Mark the lattice has one bone, so a rule's plain Desecration is that one there (`toAction`), and the Mark is a fourth reading of the "Desecrated modifier" test,
+    with its side. Until then `specOf` had no name for the essence, and half the best plans came back as first moves, blamed on "items that read alike" without anyone counting. **A fallback gives the reason it had, not the one
+    it was written for**: `unnamed` is now told apart from `in-part`.
 
 ## Game mechanics: essences
 

@@ -45,6 +45,7 @@ import type { CompiledAction } from './markovCompile.ts';
 import { renamed } from './markovCompile.ts';
 import type { McLattice } from './markovLattice.ts';
 import { buildLattice } from './markovLattice.ts';
+import { oddEssenceAction, oddEssenceSpec, whyNoOddEssence, type OddEssenceSpec, type OddEssenceWhy } from './markovMethodEssences.ts';
 import { isLock, lockAction, lockSpec, locksOf, lostFor, whyNoLock, type LockSpec, type LockWhy } from './markovMethodLocks.ts';
 import { offerValuer, type OfferValuer } from './markovOffer.ts';
 import type { McProblem, Why } from './markovProblem.ts';
@@ -57,13 +58,16 @@ import { flagFieldsOf } from './markovRoute.ts';
 import { solveLattice } from './markovSolve.ts';
 import type { McRarity, McState, ObstacleMasks, SideIndex, StateKey } from './markovState.ts';
 import {
-  decodeState, hasDesecrated, perSideCap, popcount, sameBefore, prefUsed, representative, sufUsed,
+  decodeState, hasDesecrated, markSideOf, perSideCap, popcount, sameBefore, prefUsed, representative, sufUsed,
 } from './markovState.ts';
 import { markovVisits } from './markovUses.ts';
 import type { TierTarget } from './optimize.ts';
 
 type Side = 'prefix' | 'suffix';
 export type Compare = '=' | '>=' | '<=';
+
+/** What a Desecration placed, or the Mark of the Abyssal Lord and its side: a state has exactly one of these. */
+export type BoneReading = 'none' | 'junk' | 'wanted' | 'mark-prefix' | 'mark-suffix';
 
 /**
  * One test on the item. A SLOT is an index into the craft's slots in the order their first target
@@ -80,13 +84,14 @@ export type Condition =
   | { readonly kind: 'rarity'; readonly is: McRarity }
   /**
    * The modifier a Desecration placed (an item holds at most one): none on the item, a mod nobody asked
-   * for (`junk` — "bone junk is on the item"), or one of the mods asked for (`wanted`).
+   * for (`junk` — "bone junk is on the item"), or one of the mods asked for (`wanted`). Or the Mark of the Abyssal Lord is on
+   * it, for a bone to replace, on either side (`mark`) or on the one named: then it is none of the other three.
    */
-  | { readonly kind: 'bone'; readonly is: 'none' | 'junk' | 'wanted' }
+  | { readonly kind: 'bone'; readonly is: BoneReading | 'mark' }
   /** What a Fracturing Orb or a Forgemark locked: nothing, a mod nobody asked for, or one asked for. Both can be, and then both hold. */
   | { readonly kind: 'fractured'; readonly is: 'none' | 'junk' | 'wanted' };
 
-/** A move, as the player names it — everything the true cost plays (no Whittling). */
+/** A move, as the player names it — everything the true cost plays but Whittling and the essence cycle's Alloy. */
 export type MoveSpec =
   | { readonly currency: 'transmute' | 'augment' | 'regal'; readonly strength: ExaltStrength }
   /** With `catalyst`: 20% quality from that tag's catalysts first, and an Omen of Catalysing Exaltation (markovCatalyst.ts). */
@@ -101,6 +106,7 @@ export type MoveSpec =
     readonly currency: 'desecrate'; readonly ancient?: true; readonly boss?: DesecrationBossOmen;
     readonly side?: Side; readonly echoes?: true;
   }
+  | OddEssenceSpec
   | LockSpec
   | { readonly currency: 'restart' };
 
@@ -123,7 +129,7 @@ export type RuleRef = number | 'otherwise';
 export type NotPossibleWhy =
   | 'excluded' | 'unpriced' | 'needs-normal' | 'needs-magic' | 'needs-below-rare' | 'needs-rare' | 'no-room' | 'nothing-to-remove'
   | 'no-desecrated-mod' | 'already-desecrated' | 'no-desecration' | 'boss-not-here' | 'boss-not-modelled'
-  | 'no-essence' | 'no-perfect-essence' | 'cannot-start-over' | 'no-effect' | LockWhy
+  | 'no-essence' | 'no-perfect-essence' | 'cannot-start-over' | 'no-effect' | LockWhy | OddEssenceWhy
   /** A Desecration, on a craft checked without bones: the best plan on screen is the one without them. */
   | 'without-desecration'
   /** Catalysts whose tag no modifier still to land carries. */
@@ -231,8 +237,10 @@ export function junkOf(st: McState, obstacles: ObstacleMasks): { prefix: number;
   };
 }
 
-/** Where the Desecration's mark sits — `flagFieldsOf`'s reading, so a marked sibling counts as junk as it reads. */
-export function boneOf(st: McState, obstacles: ObstacleMasks): 'none' | 'junk' | 'wanted' {
+/** Where the Desecration's mark sits — `flagFieldsOf`'s reading, so a marked sibling counts as junk as it reads — or that the Mark is on. */
+export function boneOf(st: McState, obstacles: ObstacleMasks): BoneReading {
+  const mark = markSideOf(st);
+  if (mark !== undefined) return `mark-${mark}`;
   if (!hasDesecrated(st)) return 'none';
   return flagFieldsOf(st, [], obstacles).desecratedJunk !== undefined ? 'junk' : 'wanted';
 }
@@ -256,7 +264,7 @@ export function holds(c: Condition, st: McState, f: MethodFrame): boolean {
       return compare(c.op, open, c.n);
     }
     case 'rarity': return st.rarity === c.is;
-    case 'bone': return boneOf(st, f.obstacles) === c.is;
+    case 'bone': return c.is === 'mark' ? markSideOf(st) !== undefined : boneOf(st, f.obstacles) === c.is;
     case 'fractured': {
       const { wanted, junk } = locksOf(st, f.own);
       return c.is === 'none' ? wanted === 0 && !junk : c.is === 'junk' ? junk : wanted !== 0;
@@ -277,7 +285,7 @@ export function ruleFor(method: Method, st: McState, f: MethodFrame): { rule: Ru
 export function actionId(a: McAction): string {
   const x = a as Partial<Record<string, unknown>>;
   return ['currency', 'strength', 'catalyst', 'side', 'light', 'whittling', 'boss', 'ancient', 'marked', 'echoes', 'target', 'tierIndex',
-    'markJp', 'markJs', 'markBlocked', 'markFlagged', 'fracture']
+    'markJp', 'markJs', 'markBlocked', 'markFlagged', 'fracture', 'mark', 'remover', 'filler']
     .map((k) => (x[k] === undefined ? '' : JSON.stringify(x[k]))).join('|');
 }
 
@@ -652,6 +660,9 @@ function toAction(
       return { currency: 'perfect-essence', target: representative(p.list[i]!).id, ...(m.side ? { side: m.side } : {}) };
     }
     case 'fracture': case 'forgemark': return lockAction(p, st, m);
+    case 'abyss': case 'filler': return oddEssenceAction(p, m);
+    // On the Mark it is the bone that takes the Mark off. The solve has no Ancient one there and no side omen (`on-the-mark`).
+    case 'desecrate': return markSideOf(st) !== undefined ? { ...m, marked: true } : m;
     default: return m;
   }
 }
@@ -690,6 +701,7 @@ function whyNot(
   if (withoutBones && a.currency === 'desecrate' && allowsAction(withoutBones.asked, a)) return 'without-desecration';
   if (!allowsAction(policy, a)) return 'excluded';
   if (!stepIsPriced(p.prices, pricedStepOf(a))) return 'unpriced';
+  if (markSideOf(st) !== undefined) return 'on-the-mark';
   if (isLock(a)) return whyNoLock(p, st, a, ceiling);
   if (a.currency === 'alchemy') return st.rarity === 'rare' ? 'needs-below-rare' : 'no-effect';
   const needs: McRarity = a.currency === 'transmute' ? 'normal'
@@ -700,6 +712,8 @@ function whyNot(
   const cap = { prefix: perSideCap(st.rarity, 'prefix', p.limits), suffix: perSideCap(st.rarity, 'suffix', p.limits) };
   const room = (sd?: Side): boolean => (sd ? used[sd] < cap[sd] : used.prefix < cap.prefix || used.suffix < cap.suffix);
   const held = (sd?: Side): boolean => (sd ? used[sd] > 0 : used.prefix + used.suffix > 0);
+  const odd = whyNoOddEssence(p, st, a, held(a.currency === 'perfect-essence' ? a.side : undefined));
+  if (odd) return odd;
   switch (a.currency) {
     case 'exalt': return !room(a.side) ? 'no-room' : a.catalyst !== undefined ? 'catalyst-no-use' : 'no-effect';
     case 'augment': return room() ? 'no-effect' : 'no-room';
@@ -806,6 +820,8 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
     const pos = t.positions.findIndex((ids) => ids.includes(id));
     return t.slotMasks.findIndex((m) => pos >= 0 && (m & (1 << pos)) !== 0);
   };
+  const odd = oddEssenceSpec(a);
+  if (odd) return odd;
   switch (a.currency) {
     case 'restart': return { currency: 'restart' };
     case 'chaos': return a.whittling ? undefined : { currency: 'chaos', ...(a.side ? { side: a.side } : {}) };
@@ -817,7 +833,7 @@ export function specOf(t: Pick<RouteTable, 'positions' | 'slotMasks'>, a: McActi
       const slot = slotOfMod(a.target);
       return slot < 0 ? undefined : { currency: 'perfect-essence', slot, ...(a.side ? { side: a.side } : {}) };
     }
-    case 'desecrate': return a.marked ? undefined : a; // nor the essence before it: its modifier is no slot's
+    case 'desecrate': { const { marked: _marked, ...plain } = a; return plain; } // on the Mark, `toAction` says so again
     default: return a;
   }
 }

@@ -12,8 +12,8 @@ import type {
 import { FORGEMARK_MAX_LEVEL } from '../../packages/engine/src/types.ts';
 import { decodeState } from '../../packages/optimizer/src/markovState.ts';
 import type { EngineMethodResult, EngineMethodRow, EngineMethodStop, TargetInput } from './engineTypes.ts';
-import { actionLabel, mapReplay, tableNode } from './engineMap.ts';
-import { describeItem } from './stateWords.ts';
+import { ABYSS_ESSENCE, actionLabel, mapReplay, tableNode } from './engineMap.ts';
+import { ABYSSAL_MARK, describeItem } from './stateWords.ts';
 
 /** How many "where it costs you" rows a result carries; the rest are summed into `elsewhere`. */
 export const METHOD_ROWS = 5;
@@ -30,6 +30,8 @@ function specLabel(spec: MoveSpec): string {
   if (spec.currency === 'essence') return `the Essence for slot ${spec.slot + 1}`;
   if (spec.currency === 'perfect-essence') return `a Perfect Essence for slot ${spec.slot + 1}`;
   if (spec.currency === 'forgemark') return 'a Forgemark';
+  if (spec.currency === 'abyss') return `the ${ABYSS_ESSENCE}`;
+  if (spec.currency === 'filler') return `an Essence to fill a free ${spec.side}`;
   return spec.currency;
 }
 
@@ -69,6 +71,11 @@ export function whyWords(why: NotPossibleWhy, rarity: 'normal' | 'magic' | 'rare
     case 'nothing-to-mark': return 'there is nothing like that on the item to mark';
     case 'nothing-to-lock': return 'nothing you asked for is on the item for the orb to fracture';
     case 'could-ruin-it': return 'it could fracture the wrong modifier for good, and this is the only item you have';
+    case 'no-abyss': return `the ${ABYSS_ESSENCE} is not part of this craft’s plan`;
+    case 'on-the-mark': return `the item carries ${ABYSSAL_MARK}, and the true cost only plays a Preserved bone there, with no side omen`;
+    case 'already-crafted': return 'the item already carries a modifier an Essence gave, and it can hold only one';
+    case 'no-filler': return 'no Essence fills a free place on that side in this craft';
+    case 'filler-not-here': return 'here it would not finish the item, or something you did not ask for is on that side already';
     case 'no-effect': return 'it cannot be played on this item';
   }
 }

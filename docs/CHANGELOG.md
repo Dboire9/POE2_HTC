@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Check my method knows Fracturing Orbs and Forgemarks.** A rule can use either, or the orb between the marks and the reveal, and can test which modifier is fractured.
   On a cheap craft it tells you the orb can never pay.
 - **Check my method can put catalysts on an Exalt**, on a Ring or an Amulet.
+- **Check my method knows the Essence of the Abyss** and its Mark, and an Essence that only fills a free place. *Start from the best plan* now fills in the whole plan on about 3 crafts in 4, where it was 1 in 2:
+  the rest got a few first moves, and a wrong reason why.
 
 ### Changed
 

@@ -7,6 +7,8 @@ import { resolveProblem } from './markovProblem.ts';
 import { buildLattice } from './markovLattice.ts';
 import type { TierTarget } from './optimize.ts';
 import { loopSides } from './markovForgemark.ts';
+import { bestValues, methodCraft, methodPlayer } from './markovMethod.ts';
+import { prefillFromBest } from './markovMethodFirstMoves.ts';
 import type { McTarget } from './markovState.ts';
 
 // The essence-cycle loop (a player's video, 2026-12-21; the maintainer's rulings of that day): an Amulet with
@@ -269,5 +271,15 @@ describe('where the loop\'s moves are offered', () => {
     const from = { ...item([at('F1', locked), at('F2', locked), at('D1')], suffixes), base: marked.bases.get(base.id)! };
     const o = offered(from, targets, marked, { ...prices, currency: { ...prices.currency, 'essence:perfect:MK': 0.1 } });
     expect(o.remover?.mods.prefix).toBe('AL');
+  });
+});
+
+describe('the loop in Check my method', () => {
+  it('has no rule for the Alloy, and the best plan’s first moves say that is why', () => {
+    const craft = methodCraft(data, prices, start, targets, opts);
+    if ('refused' in craft) throw new Error(craft.refused);
+    const best = bestValues(craft);
+    if ('refused' in best) throw new Error(best.refused);
+    expect(prefillFromBest(methodPlayer(craft, best.V))).toMatchObject({ kind: 'first-moves', why: 'unnamed' });
   });
 });

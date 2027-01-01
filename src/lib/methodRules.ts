@@ -14,18 +14,19 @@ import type { CurrencyPolicy } from '../../packages/optimizer/src/cost.ts';
 import { decodeState } from '../../packages/optimizer/src/markovState.ts';
 import { firstAlike, slotIndexGroups } from '../../packages/optimizer/src/slots.ts';
 import type { RouteTable } from '../../packages/optimizer/src/markovRoute.ts';
+import { isAbyssalMark } from '../../packages/engine/src/bone.ts';
 import { bossOmenAllowed, forgemarkMaterialFor } from '../../packages/engine/src/probability.ts';
 import { FORGEMARK_MAX_LEVEL, type ForgemarkMaterial } from '../../packages/engine/src/types.ts';
 import { MARKED_ORB_MAX_MARKS } from '../../packages/optimizer/src/markovForgemark.ts';
 import type { Mark } from '../../packages/optimizer/src/markovMethodLocks.ts';
 import { CATALYST_TAGS, takesCatalysts, type CatalystTag } from '../../packages/optimizer/src/markovCatalyst.ts';
 import { catalystName } from './catalysts.ts';
-import { forgemarkName } from './engineMap.ts';
+import { ABYSS_ESSENCE, forgemarkName } from './engineMap.ts';
 import { FRACTURING_ORB } from './policyPath.ts';
 import type { Condition, EngineMarkovResult, Method, MethodRule, MoveSpec } from './engineTypes.ts';
 import type { SolveRequest } from './solve.ts';
 import { PREFS_PREFIX } from './currencyPrefs.ts';
-import { START_OVER } from './stateWords.ts';
+import { ABYSSAL_MARK, START_OVER } from './stateWords.ts';
 
 type Side = 'prefix' | 'suffix';
 type Strength = 'base' | 'greater' | 'perfect';
@@ -53,6 +54,10 @@ export interface MethodCraftInfo {
   readonly locks?: { readonly material: ForgemarkMaterial; readonly strengths: readonly Strength[] };
   /** The catalysts that help a modifier wanted here (a Ring or an Amulet). */
   readonly catalysts?: readonly CatalystTag[];
+  /** The Essence of the Abyss is in this craft's plan: the modifier it gives, the Mark of the Abyssal Lord. */
+  readonly abyss?: string;
+  /** By side, the Essence the best plan fills a free place with. */
+  readonly fillers?: Partial<Record<Side, McAction>>;
   /** "Start over" is a move: a craft from a white base. */
   readonly canRestart: boolean;
   /** The currencies the SOLVE ran without — the method is checked under the same rules. */
@@ -106,8 +111,12 @@ export function methodCraftInfo(data: PatchData, req: LabRequest, given: RouteTa
     return m?.source === 'normal' && m.tags.includes(tag);
   }));
   const level = 'item' in start ? start.item.level : start.level;
+  // The plan has the Mark in it exactly when its table says so, and then the base's own pool names it.
+  const abyss = routes?.locate?.marks !== true ? undefined
+    : (['prefixes', 'suffixes'] as const).flatMap((s) => data.bases.get(baseId)?.pools.essence[s] ?? []).find((id) => { const m = mods?.get(id); return m && isAbyssalMark(m); });
+  const fillers = Object.fromEntries((routes?.actions ?? []).flatMap((a) => (a.currency === 'essence' && a.filler ? [[a.filler, a]] : [])));
   return {
-    slots, desecration, boss: bossOmenAllowed(category), ...(catalysts.length > 0 ? { catalysts } : {}),
+    slots, desecration, ...(abyss ? { abyss } : {}), ...(Object.keys(fillers).length > 0 ? { fillers } : {}), boss: bossOmenAllowed(category), ...(catalysts.length > 0 ? { catalysts } : {}),
     ...(material && !fractured
       ? { locks: { material, strengths: STRENGTHS.map((s) => s.value).filter((s) => level <= FORGEMARK_MAX_LEVEL[s]) } } : {}),
     canRestart: routes ? routes.canRestart : !('item' in req.from),
@@ -150,6 +159,7 @@ export const ECHOES_LABEL = 'Omen of Abyssal Echoes';
 export const LIGHT_LABEL = 'Omen of Light';
 
 export function moveKindOf(m: MoveSpec): MoveKind {
+  if (m.currency === 'filler') return `filler:${m.side}`;
   return m.currency === 'essence' || m.currency === 'perfect-essence' ? `${m.currency}:${m.slot}` : m.currency;
 }
 
@@ -163,6 +173,8 @@ function asAction(m: MoveSpec, info: MethodCraftInfo, level = 'normal'): McActio
     const id = info.slots[m.slot]?.perfect;
     return id ? { currency: 'perfect-essence', target: id, ...(m.side ? { side: m.side } : {}) } : undefined;
   }
+  if (m.currency === 'abyss') return info.abyss ? { currency: 'perfect-essence', target: info.abyss, ...(m.side ? { side: m.side } : {}), mark: true } : undefined;
+  if (m.currency === 'filler') return info.fillers?.[m.side];
   if (m.currency === 'restart') return { currency: 'restart', cost: 0 };
   // What it marks is the item's to say; what it spends is the grade, and the orb where there is one.
   if (m.currency === 'forgemark') {
@@ -203,6 +215,8 @@ export function defaultMove(kind: MoveKind, info: MethodCraftInfo): MoveSpec {
     case 'annul': return { currency: 'annul' };
     case 'essence': return { currency: 'essence', slot };
     case 'perfect-essence': return { currency: 'perfect-essence', slot };
+    case 'abyss': return { currency: 'abyss' };
+    case 'filler': return { currency: 'filler', side: slotText === 'suffix' ? 'suffix' : 'prefix' };
     case 'fracture': return { currency: 'fracture' };
     case 'forgemark': {
       const of = (s: Strength): MoveSpec => ({ currency: 'forgemark', strength: s, marks: ['prefix'] });
@@ -248,6 +262,9 @@ export function moveKindOptions(info: MethodCraftInfo, current: MoveSpec): Optio
       essences.push({ value: moveKindOf(e), label: `Perfect Essence for ${s.name}` });
     }
   });
+  for (const e of [{ currency: 'abyss' }, { currency: 'filler', side: 'prefix' }, { currency: 'filler', side: 'suffix' }] as const) {
+    if (keep(e)) essences.push({ value: moveKindOf(e), label: mark(e, e.currency === 'abyss' ? ABYSS_ESSENCE : `Essence to fill a free ${e.side}`) });
+  }
   const groups: OptionGroup[] = [{ label: 'Orbs', options: orbs }];
   if (essences.length > 0) groups.push({ label: 'Essences', options: essences });
   const bones = moveAllowed({ currency: 'desecrate' }, info) || moveAllowed({ currency: 'desecrate', ancient: true }, info);
@@ -292,12 +309,12 @@ export function gradeOptions(m: MoveSpec, info: MethodCraftInfo): Option[] {
 
 /** The side omen (or Light) a move can take: '' for none. Empty when the move takes none. */
 export function omenOptions(m: MoveSpec, info: MethodCraftInfo): Option[] {
-  if (m.currency !== 'chaos' && m.currency !== 'exalt' && m.currency !== 'annul' && m.currency !== 'perfect-essence' && m.currency !== 'desecrate') return [];
+  if (m.currency !== 'chaos' && m.currency !== 'exalt' && m.currency !== 'annul' && m.currency !== 'perfect-essence' && m.currency !== 'abyss' && m.currency !== 'desecrate') return [];
   const now = omenOf(m);
   const base = withOmen(m, '');
   const all: { value: string; label: string; spec: MoveSpec }[] = [
     { value: '', label: 'no side omen', spec: base },
-    ...SIDE_OMENS[m.currency].map((o) => ({ value: o.value, label: o.label, spec: { ...base, side: o.value } as MoveSpec })),
+    ...SIDE_OMENS[m.currency === 'abyss' ? 'perfect-essence' : m.currency].map((o) => ({ value: o.value, label: o.label, spec: { ...base, side: o.value } as MoveSpec })),
     ...(m.currency === 'annul' ? [{ value: 'light', label: LIGHT_LABEL, spec: { ...base, light: true } as MoveSpec }] : []),
   ];
   return all.filter((o) => moveAllowed(o.spec, info) || o.value === now)
@@ -306,15 +323,16 @@ export function omenOptions(m: MoveSpec, info: MethodCraftInfo): Option[] {
 
 export function omenOf(m: MoveSpec): string {
   if (m.currency === 'annul' && m.light) return 'light';
-  return 'side' in m && m.side ? m.side : '';
+  return m.currency !== 'filler' && 'side' in m && m.side ? m.side : '';
 }
 
 /** The move with its side omen (or Light) set to `value`. */
 export function withOmen(m: MoveSpec, value: string): MoveSpec {
+  if (m.currency === 'filler') return m; // its side is no omen's
   const { side: _s, light: _l, ...rest } = m as MoveSpec & { side?: Side; light?: true };
   if (value === 'light') return { ...rest, light: true } as MoveSpec;
   if (value === 'prefix' || value === 'suffix') return { ...rest, side: value } as MoveSpec;
-  return rest;
+  return rest as MoveSpec;
 }
 
 /** The boss omens a Desecration can take here ('' for none), where the base takes one at all. */
@@ -437,6 +455,11 @@ export const WHICH: readonly Option[] = [
   { value: 'wanted', label: 'one you asked for' },
 ];
 
+/** …and on the desecrated one in a craft that plays the Mark of the Abyssal Lord, which is a reading of its own. */
+export const boneStates = (marks: boolean): readonly Option[] => (marks
+  ? [{ value: 'none', label: 'none on the item, nor the Mark' }, ...WHICH.slice(1), { value: 'mark', label: ABYSSAL_MARK },
+    { value: 'mark-prefix', label: 'the Mark, as a prefix' }, { value: 'mark-suffix', label: 'the Mark, as a suffix' }] : WHICH);
+
 /** A rule as first added: no condition yet, the first move the player has. */
 export function newRule(info: MethodCraftInfo): MethodRule {
   const first = moveKindOptions(info, { currency: 'exalt', strength: 'base' })[0]?.options[0]?.value ?? 'exalt';
@@ -498,7 +521,7 @@ function isCondition(v: unknown): v is Condition {
     case 'junk': return (c.side === 'prefix' || c.side === 'suffix' || c.side === 'total') && isOp(c.op) && isNum(c.n);
     case 'open': return (c.side === 'prefix' || c.side === 'suffix') && isOp(c.op) && isNum(c.n);
     case 'rarity': return c.is === 'normal' || c.is === 'magic' || c.is === 'rare';
-    case 'bone': case 'fractured': return c.is === 'none' || c.is === 'junk' || c.is === 'wanted';
+    case 'bone': case 'fractured': return c.is === 'none' || c.is === 'junk' || c.is === 'wanted' || (c.kind === 'bone' && (c.is === 'mark' || c.is === 'mark-prefix' || c.is === 'mark-suffix'));
     default: return false;
   }
 }
@@ -519,6 +542,8 @@ function isMove(v: unknown): v is MoveSpec {
     case 'annul': return isSide(m.side) && (m.light === undefined || m.light === true);
     case 'essence': return isNum(m.slot);
     case 'perfect-essence': return isNum(m.slot) && isSide(m.side);
+    case 'abyss': return isSide(m.side);
+    case 'filler': return m.side !== undefined && isSide(m.side);
     case 'desecrate':
       return isSide(m.side) && (m.ancient === undefined || m.ancient === true) && (m.echoes === undefined || m.echoes === true)
         && (m.boss === undefined || BOSS_OMENS.some((b) => b.value === m.boss));

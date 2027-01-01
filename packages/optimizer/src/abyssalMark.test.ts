@@ -170,10 +170,10 @@ describe('the moves around the Mark', () => {
     expect(offers(L, crafted)).toBe(false);
   });
 
-  it('has no rule of its own in Check my method', () => {
+  it('goes by the names a rule gives it in Check my method', () => {
     const table = { positions: [['SP']], slotMasks: [1] };
-    expect(specOf(table, { currency: 'desecrate', marked: true })).toBeUndefined();
-    expect(specOf(table, { currency: 'perfect-essence', target: 'MK', mark: true })).toBeUndefined();
+    expect(specOf(table, { currency: 'desecrate', marked: true })).toEqual({ currency: 'desecrate' });
+    expect(specOf(table, { currency: 'perfect-essence', target: 'MK', mark: true })).toEqual({ currency: 'abyss' });
   });
 
   it('starts at 40% of the item level', () => {

@@ -699,8 +699,8 @@ export interface EngineWholePlan {
 export interface EngineFirstMoves {
   readonly kind: 'first-moves';
   readonly method: Method;
-  /** 'long': the whole plan as rules runs over the cap; 'in-part': no rules say the whole plan exactly. */
-  readonly why: 'long' | 'in-part';
+  /** 'long': the whole plan as rules runs over the cap; 'unnamed': it plays a move no rule names; 'in-part': some of its items read alike. */
+  readonly why: 'long' | 'unnamed' | 'in-part';
   /** How many rules the whole plan took, shortened. */
   readonly wholeRules: number;
 }

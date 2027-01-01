@@ -4,10 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { loadShippedPatch } from '../../../packages/engine/src/loadPatch.ts';
 import { loadFrozenPrices } from '../../../packages/optimizer/src/frozenPrices.ts';
 import { SolveCancelled } from '../../lib/engineClient';
-import type { EngineMarkovResult, EngineMethodResult, EngineWholePlan, Method, TargetInput } from '../../lib/engineTypes';
+import type { EngineMarkovResult, EngineMethodResult, EngineWholePlan, Method, MethodRule, TargetInput } from '../../lib/engineTypes';
 import { methodRequest, methodSig, readMethod, type LabRequest, type MethodCraftInfo } from '../../lib/methodRules';
 import { runSolve, type SolveProgress, type SolveRequest, type SolveResult } from '../../lib/solve';
-import { MoveEditor } from './MethodRuleRow';
+import MethodRuleRow, { MoveEditor } from './MethodRuleRow';
 import CheckMyMethod, { FIRST_MOVES_NEXT, FIRST_MOVES_SAID } from './CheckMyMethod';
 
 // The panel against a real solve on the frozen sheet; only the worker is stood in for, so each test says
@@ -407,5 +407,21 @@ describe('Check my method', () => {
     expect(onChange).toHaveBeenLastCalledWith({ currency: 'exalt', strength: 'greater' });
     rerender(<MoveEditor m={{ currency: 'chaos' }} info={info} name="Use" onChange={onChange} />);
     expect(screen.queryByRole('combobox', { name: 'Use: catalyst' })).toBeNull();
+  });
+
+  it('names the Essence of the Abyss, its omen, and the side its Mark is on', async () => {
+    const user = userEvent.setup();
+    const info: MethodCraftInfo = { slots: [{ name: 'Life' }], desecration: true, boss: false, canRestart: true, policy: undefined, abyss: 'Rings/Mark' };
+    const onChange = vi.fn();
+    const rule = { when: [{ kind: 'bone', is: 'none' }], move: { currency: 'chaos' } } as const;
+    const row = (r: MethodRule) => <MethodRuleRow index={0} count={1} rule={r} info={info} flagged={false} onChange={onChange} onRemove={vi.fn()} onMove={vi.fn()} />;
+    const { rerender } = render(row(rule));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, use' }), 'Essence of the Abyss');
+    expect(onChange).toHaveBeenLastCalledWith({ ...rule, move: { currency: 'abyss' } });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, When test 1: which' }), 'the Mark, as a suffix');
+    expect(onChange).toHaveBeenLastCalledWith({ ...rule, when: [{ kind: 'bone', is: 'mark-suffix' }] });
+    rerender(row({ ...rule, move: { currency: 'abyss' } }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rule 1, use: omen' }), 'with Omen of Dextral Crystallisation');
+    expect(onChange).toHaveBeenLastCalledWith({ ...rule, move: { currency: 'abyss', side: 'suffix' } });
   });
 });

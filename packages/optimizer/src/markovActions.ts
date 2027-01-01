@@ -748,7 +748,7 @@ export function createActionSpace(params: ActionSpaceParams): {
       }
       for (const sd of ['prefix', 'suffix'] as const) {
         const e = fillers?.[sd];
-        if (e) push({ currency: 'essence', ...e, filler: true }, fillerOutcomes(s, sd));
+        if (e) push({ currency: 'essence', ...e, filler: sd }, fillerOutcomes(s, sd));
       }
       // An Annulment works on a Magic item too. It is nearly always the wrong move there — 158.7ex to
       // undo a 0.18ex Transmute — but the policy should reach that conclusion from the prices rather

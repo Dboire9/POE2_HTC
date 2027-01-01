@@ -418,11 +418,12 @@ always last, plays where no rule does. **+ Add a rule** adds one and **+ Add a t
 - how many **prefixes / suffixes / modifiers you did not ask for**, or how many **open** prefixes or
   suffixes, **exactly**, **at least** or **at most** a number;
 - the **rarity**; whether a **Fractured modifier** is on the item and whether it is one you asked for; and, on a craft
-  with Desecration, the same for a **Desecrated modifier**.
+  with Desecration, the same for a **Desecrated modifier**, or whether the **Mark of the Abyssal Lord** is there, and on which side.
 
 A move is any orb the average cost plays — Transmutation, Augmentation, Regal and Exalted Orbs at each strength,
 an Orb of Alchemy, Exalts and Annulments with their side omens or the Omen of Light, an Exalt with catalysts on a Ring or an Amulet, Chaos, an Essence or Perfect Essence for a
-modifier you want, a Desecration with its omens, a Fracturing Orb, a Forgemark on the modifier you name — or **Start over with a new base**. Only what you have is
+modifier you want, the **Essence of the Abyss** (on an item with its Mark, a rule's Desecration is the bone that replaces it), an Essence that only fills a free place,
+a Desecration with its omens, a Fracturing Orb, a Forgemark on the modifier you name — or **Start over with a new base**. Only what you have is
 offered: anything ticked in [Currency I don't have](#currency-i-dont-have) is left out. Add rules, move them
 with ↑ ↓, remove them with ✕. Your rules are kept in this browser for that craft; another craft starts empty.
 
@@ -430,8 +431,8 @@ Not sure where to begin? **Start from the best plan** fills in the best plan as 
 straight away — then change what you would do differently. Each rule keeps only the tests it needs, and
 together they cost exactly what the best plan costs. That is for a plan that fits in 20 rules or fewer:
 on a big craft the best plan can take hundreds (a five-modifier top-tier Wand took 457), which nobody
-can read. Then — and on the few crafts where no rules can say the plan exactly, because two of its items
-read alike to every rule (a test reads a slot, not which of its alternatives is on the item) — it fills in
+can read. Then — and on crafts where no rules can say the plan exactly, because two of its items
+read alike to every rule (a test reads a slot, not which of its alternatives is on the item), or because it plays a move no rule names — it fills in
 only the plan's **first moves**: up to six rules for the items the plan passes most often, the white base
 first. Wherever one of them applies on the way the best plan goes, it plays a move as good as the best
 plan's (where two items read alike, the move for the first of them). Everything else falls to Otherwise. It does not check them on its own — a few first moves rarely finish a

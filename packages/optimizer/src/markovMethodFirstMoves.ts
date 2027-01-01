@@ -52,8 +52,8 @@ export type Prefill =
   | {
       readonly kind: 'first-moves';
       readonly method: Method;
-      /** Why not the whole plan: 'long' — over the cap; 'in-part' — no rules say it exactly. */
-      readonly why: 'long' | 'in-part';
+      /** Why not the whole plan: 'long' — over the cap; 'unnamed' — it plays a move no rule names; 'in-part' — its items read alike. */
+      readonly why: 'long' | 'unnamed' | 'in-part';
       /** The whole plan as shortened rules, for the record. */
       readonly whole: MethodSize;
       /** At every item of the plan a rule applies to, it plays a move as good as the plan's. */
@@ -73,7 +73,8 @@ export function prefillFromBest(pl: MethodPlayer, opts: PrefillChoice = {}): Pre
   const whole = methodFromBest(pl, opts, plan);
   if (whole.faithful && whole.after.rules <= (opts.ruleCap ?? RULE_CAP)) return { kind: 'whole', ...whole };
   const first = firstMoves(pl, plan);
-  return { kind: 'first-moves', ...first, why: whole.faithful ? 'long' : 'in-part', whole: whole.after };
+  const unnamed = plan.reached.some((i) => pl.craft.lattice.isGoalIdx[i] !== 1 && plan.at(i) === null);
+  return { kind: 'first-moves', ...first, why: whole.faithful ? 'long' : unnamed ? 'unnamed' : 'in-part', whole: whole.after };
 }
 
 /** The best plan's expected visits per item over a whole craft, or undefined where they do not settle. */

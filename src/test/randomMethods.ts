@@ -13,8 +13,11 @@ import { defaultMove, methodCraftInfo, methodRequest, moveAllowed, moveKindOptio
 import { runSolve } from '../lib/solve.ts';
 import { REPORT, TOO_ROUGH, checkCraft, isOff, type RandomCraft, type Verdict } from './randomCrafts.ts';
 
-/** A share of the cost no rounding reaches: the sums are exact, whatever the craft costs. */
-const EXACT = 1e-6;
+/**
+ * A share of the cost the solver's rounding stays under: it settles a value to a thousandth of its cheapest move, and a craft passes an
+ * item many times. A Bow's best plan written as rules came out 8e-7 of its cost dearer (2027-01-01).
+ */
+const EXACT = 1e-4;
 
 /** What is wrong with a checked method, given what its craft's best plan costs; undefined where nothing is, or it cannot be played. */
 export function methodFault(r: EngineMethodResult, best: number, whole: boolean): string | undefined {

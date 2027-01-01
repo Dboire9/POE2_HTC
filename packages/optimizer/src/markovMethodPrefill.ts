@@ -267,12 +267,12 @@ export function methodFromBest(pl: MethodPlayer, opts: PrefillOptions = {}, plan
   return { method, faithful, before: sizeOf(before), after: sizeOf(method), complete };
 }
 
-/** The one rarity a move works on, where it has one (the action space's gates; an Essence works on two). */
+/** The one rarity a move works on, where it has one (the action space's gates). */
 export function rarityFor(m: MoveSpec): McRarity | undefined {
   switch (m.currency) {
     case 'transmute': return 'normal';
-    case 'augment': case 'regal': return 'magic';
-    case 'exalt': case 'chaos': case 'desecrate': case 'perfect-essence': case 'fracture': case 'forgemark': return 'rare';
+    case 'augment': case 'regal': case 'filler': return 'magic';
+    case 'exalt': case 'chaos': case 'desecrate': case 'perfect-essence': case 'abyss': case 'fracture': case 'forgemark': return 'rare';
     default: return undefined;
   }
 }
@@ -290,7 +290,7 @@ function used(rules: readonly MethodRule[], picks: Iterable<number | 'otherwise'
 
 /**
  * One step the shortening tries: rule `r` with other tests, or without rule `r`. `wider`: the new tests
- * hold wherever the old ones did (a test dropped, a junk pair as one total, "= n" as "≥ n").
+ * hold wherever the old ones did (a test dropped, a junk pair as one total, "= n" as "≥ n", the Mark on either side).
  */
 export type Step =
   | { readonly kind: 'replace'; readonly r: number; readonly when: readonly Condition[]; readonly wider: boolean }
@@ -580,6 +580,12 @@ export function shorten(
       for (const c of [...j.rules[r]!.when].sort((a, b) => dropOrder(a) - dropOrder(b))) {
         if (outOfTime()) break;
         if (j.attempt({ kind: 'replace', r, when: j.rules[r]!.when.filter((x) => x !== c), wider: true }, r + 1)) changed = true;
+      }
+      // The Mark of the Abyssal Lord on either side, where its side does not matter.
+      const marked = j.rules[r]!.when.find((c) => c.kind === 'bone' && (c.is === 'mark-prefix' || c.is === 'mark-suffix'));
+      if (marked && !outOfTime()) {
+        const when = j.rules[r]!.when.map((x): Condition => (x === marked ? { kind: 'bone', is: 'mark' } : x));
+        if (j.attempt({ kind: 'replace', r, when, wider: true }, r + 1)) changed = true;
       }
       // A count "= n" that can be "≥ n" — wider, so later rules may fall away.
       for (const c of j.rules[r]!.when) {

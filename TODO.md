@@ -1488,8 +1488,8 @@ Left, roughly in the order a player would miss them:
   validation.md, "Weights read off trade listings".)* Left there: recorded rolls of a Delirium or an Expedition Tablet would
   replace the weakest estimates (about 200 Rare ones each); the trade id of Expedition's "Surpassing chance
   to contain an additional Verisium Remnant".
-- **Erasure omens, Greater Exaltation** are not in the model (TODO 5d, 12b/12c; Alchemy is, since 2026-12-23). Both
-  would only make a tablet CHEAPER than quoted, so the number stays honest meanwhile.
+- ~~**Erasure omens, Greater Exaltation**~~ CLOSED 2027-01-01. Tablet plans have played the Erasure omens since 2026-12-30, where they pay (three or four rare modifiers). The Omen of Greater Exaltation is no use here: it puts two
+  modifiers on for 4.9 ex, where two Exalted Orbs do the same for 2. Nor are Greater and Perfect orbs: every tablet modifier has one tier, at level 1 (the maintainer).
 
 ## 26. Craft along — what it does not do yet — OPEN, 2026-09-24
 

@@ -16,7 +16,8 @@ import type { TierTarget } from './optimize.ts';
 // bone replaces the Mark with one of three modifiers, none under 40% of the item level.
 //
 // An Amulet with two fractured prefixes, three fractured wanted suffixes and one loose prefix, hunting Spirit at its better
-// tier. Only the loose prefix can ever come off, so every step has one outcome but the bone's, and the cost is worked out by hand.
+// tier. Only the loose prefix can ever come off, so every step has one outcome but the bone's. A miss leaves a desecrated modifier,
+// which the essence is refused on, so the craft begins again on another such item: the cost is worked out by hand.
 const mod = (id: string, type: 'prefix' | 'suffix', tiers: [string, number, number][], source: Mod['source'] = 'normal', family = id): Mod => ({
   id, source, type, family, tags: [], text: id,
   tiers: tiers.map(([name, ilvl, weight]) => ({ name, ilvl, weight, ranges: [] })),
@@ -53,7 +54,9 @@ const holding = (...loose: PlacedMod[]): ItemState => ({
 const L: PlacedMod = { modId: 'L', tierName: 'l1' };
 const MARK: PlacedMod = { modId: 'MK', tierName: 'mk1' };
 const targets: TierTarget[] = [{ modId: 'SP', minTierIndex: 1 }, { modId: 'A' }, { modId: 'B' }, { modId: 'C' }];
-const opts: MarkovOptions = { spare: { prefixes: 2, suffixes: 0 }, tolerance: 1e-9, abyssalMark: true };
+/** Another item like the one begun with. */
+const AGAIN = 30;
+const opts: MarkovOptions = { spare: { prefixes: 2, suffixes: 0 }, tolerance: 1e-9, abyssalMark: true, restartCost: AGAIN };
 const solve = (start: ItemState, over: MarkovOptions = {}, sheet = prices) => markovFromItem(data, sheet, start, targets, { ...opts, ...over });
 type Solved = ReturnType<typeof solve>;
 const plays = (r: Solved): boolean => r.nodes.some((n) => n.action?.currency === 'perfect-essence' && n.action.mark === true);
@@ -68,8 +71,8 @@ const seen = (spirit: number, others: readonly number[]): number => {
 const onMark = seen(400, [2000, 1000]);
 const plain = seen(1000, [2000, 1500]);
 const [ESSENCE, BONE] = [3, 10];
-/** After a miss: the essence takes the bone's modifier off, being the only one that can go, and the bone replaces the Mark. */
-const again = (ESSENCE + BONE) / onMark;
+/** What a try that hits with chance `p` comes to, each miss paying for another item. */
+const tries = (one: number, p: number): number => (one + (1 - p) * AGAIN) / p;
 
 function played(r: ReplayReport | undefined): ReplayResult {
   if (!r?.ok) throw new Error(`no replay: ${r ? r.reason : 'absent'}`);
@@ -77,29 +80,30 @@ function played(r: ReplayReport | undefined): ReplayResult {
 }
 
 describe('the Mark of the Abyssal Lord in the true cost', () => {
-  it('costs what the loop costs by hand, a first bone on the loose prefix included', () => {
+  it('costs what the craft costs by hand, and less than a bone on the loose prefix', () => {
     const r = solve(holding(L));
     expect(r.bound).toBe('exact');
     expect(plays(r)).toBe(true);
-    expect(r.expectedCost).toBeCloseTo(Math.min(BONE + (1 - plain) * again, again), 6);
+    expect(r.expectedCost).toBeCloseTo(tries(ESSENCE + BONE, onMark), 6);
     // The floor is what makes the Mark worth its essence.
+    expect(solve(holding(L), { abyssalMark: false }).expectedCost).toBeCloseTo(tries(BONE, plain), 6);
     expect(onMark).toBeGreaterThan(plain);
   });
 
   it('plans on from an item that carries it: the bone, for the bone’s price', () => {
     const r = solve(holding(MARK));
     expect(r.nodes.find((n) => n.isStart)).toMatchObject({ abyssalMark: 'prefix', junkPrefixes: 1, action: { currency: 'desecrate', marked: true } });
-    expect(r.expectedCost).toBeCloseTo(again - ESSENCE, 6);
+    expect(r.expectedCost).toBeCloseTo(tries(BONE, onMark), 6);
   });
 
   it('puts the three on the Mark’s own side, and the Mark on either: worked out by hand with room on both', () => {
-    // The Mark on the suffixes, one prefix open. The bone gives a suffix, never Spirit. From there on the essence takes the
-    // one loose modifier off, the Mark lands on either side as often, and only from the prefixes can the bone give Spirit.
-    const two = { ...holding(), suffixes: [locked('A'), locked('B'), MARK] };
+    // The essence takes the loose prefix, and the Mark lands on either side as often. From the prefixes the bone can give Spirit;
+    // from the suffixes it never does, so there the craft begins again and the bone is saved.
+    const two = { ...holding(L), suffixes: [locked('A'), locked('B')] };
     const o = { ...opts, spare: { prefixes: 2, suffixes: 1 } };
     const r = markovFromItem(data, prices, two, targets.slice(0, 3), { ...o, replay: { runs: 6_000, seed: 3 } });
     expect(r.bound).toBe('exact');
-    expect(r.expectedCost).toBeCloseTo(BONE + (2 * (ESSENCE + BONE)) / onMark, 6);
+    expect(r.expectedCost).toBeCloseTo(tries(ESSENCE + BONE / 2, onMark / 2), 6);
     expect(Math.abs(played(r.replay).meanCost - r.expectedCost) / r.expectedCost).toBeLessThan(0.05);
   });
 
@@ -150,15 +154,19 @@ describe('the moves around the Mark', () => {
     expect(sides.suffix).toBeCloseTo(0.5, 12);
   });
 
-  it('offers a marked item the bone alone, never an orb that would leave the Mark on', () => {
-    expect(at({ ...open, prefixes: [L, MARK] }).map((d) => d.action)).toEqual([{ currency: 'desecrate', marked: true }]);
+  it('offers a marked item the bone or starting over, never an orb that would leave the Mark on', () => {
+    expect(at({ ...open, prefixes: [L, MARK] }).map((d) => d.action)).toEqual([{ currency: 'desecrate', marked: true }, { currency: 'restart', cost: AGAIN }]);
   });
 
-  it('is never put on where a bone’s modifier could stay: the next bone would be refused', () => {
+  it('is never put on an item that holds a desecrated modifier, even one it would surely take off', () => {
     const carved: PlacedMod = { modId: 'D1', tierName: 'd1', desecrated: true };
-    // Two loose modifiers: the essence could take the other one.
-    expect(at({ ...open, prefixes: [L, carved] }).some((d) => d.action.currency === 'perfect-essence' && d.action.mark === true)).toBe(false);
-    expect(at({ ...open, prefixes: [carved] }).some((d) => d.action.currency === 'perfect-essence' && d.action.mark === true)).toBe(true);
+    const marks = (prefixes: PlacedMod[], omens = {}): boolean =>
+      at({ ...open, prefixes }, targets, { ...prices, omens: { ...prices.omens, ...omens } }).some((d) => d.action.currency === 'perfect-essence' && d.action.mark === true);
+    const crystallisation = { omen_dextral_crystallisation: 1, omen_sinistral_crystallisation: 1 };
+    expect(marks([L], crystallisation)).toBe(true);
+    expect(marks([L, carved], crystallisation)).toBe(false);
+    expect(marks([carved])).toBe(false);
+    expect(marks([carved], crystallisation)).toBe(false);
   });
 
   it('nor where a wanted crafted modifier could stay: an item holds one', () => {

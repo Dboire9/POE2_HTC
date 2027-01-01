@@ -7276,3 +7276,14 @@ Few of them used a catalyst (3) or a lock (about 6), so the nightly run does thi
 | A test also says which side the Mark is on | 92 | 68 (74%) | 10 | 14 |
 
 Every plan written whole cost the best plan, and played at that cost within the nightly limits. Most of the 14 left turn on whether a wanted modifier on the item came from an Essence (TODO 73).
+
+## No Essence of the Abyss on a desecrated item (2027-01-01)
+
+The game refuses it (engineering-notes, "The Mark of the Abyssal Lord"), and the solver played it. The same random crafts before and after, shipped sheet, Quick effort, exact on both sides:
+
+| Crafts | Cost goes up | By more than 10% | By more than 25% | Goes down | Middle rise, of those that rise | Largest |
+|---|---|---|---|---|---|---|
+| 167 | 89 (53%) | 44 | 20 | 0 | 9% | 107% (an Amulet, 13,867 to 28,775 ex) |
+
+The plan still uses the essence on 104 of 158. Where the old one repeated essence and bone, the new one puts a Chaos Orb, an Annulment or a new base in between. Of 20 crafts played out on the new costs, 17 agreed, 3 were
+skipped and none was off. **The costs "with" in "The Mark of the Abyssal Lord (2026-12-30)", and those given with release 1.8.0, are too low for this reason** and were not measured again.

@@ -661,7 +661,7 @@ removal on its own side is the maintainer's reading.
 
 **The Mark of the Abyssal Lord makes a bone better.** An *Essence of the Abyss* removes a random modifier and puts the Mark
 on, as a prefix or a suffix. The next bone always replaces the Mark, and its three offers leave out low modifiers: those under 40% of the item's
-level, so under level 33 on an item of level 82. The average cost plays the two together where that is cheaper. The app takes the Mark to land on either side equally often, and
+level, so under level 33 on an item of level 82. The game refuses the essence on an item that already has a desecrated modifier, so after a miss that modifier has to come off first. The average cost plays the two together where that is cheaper. The app takes the Mark to land on either side equally often, and
 the bone to offer modifiers of the side the Mark was on.
 
 Two rules it will tell you about rather than hide: an item holds **at most one desecrated modifier**, so

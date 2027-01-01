@@ -2050,6 +2050,9 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 
 **Built** 2026-12-30 (engineering-notes, "desecration and bones"; validation.md has the costs). That Sceptre went from 28.6 to 16.0 div.
 
+**Corrected** 2027-01-01: the essence is refused on an item that holds a desecrated modifier, and plans had repeated it there. That Sceptre's 16.0 div is too low (validation.md, "No Essence of the Abyss on a
+desecrated item").
+
 **Open:** a test on an item of a low level (say 40); whether the three choices are on the side the Mark was on; whether the Mark lands on either side equally often; an Ancient bone on the Mark, and the
 Mark in step routes.
 

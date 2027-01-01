@@ -284,7 +284,11 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   - *The Mark lands on either side with room, as often*: assumed, as for a bone. A Crystallisation omen picks the side the essence takes from.
   - *The bone's three are on the Mark's own side*: read from "replacing it" (poe2db), not confirmed.
   - The Mark is junk with a flag of its own (`FLAG_MARK_PREFIX`, `FLAG_MARK_SUFFIX`), so no state axis was added. From a marked item the only moves are the bone and starting over, and the essence is not
-    offered where a bone's modifier or another crafted one could stay: that bone would be refused, or the item would hold two crafted modifiers.
+    offered where another crafted modifier could stay: the item would hold two.
+  - *The essence is refused on an item that holds a desecrated modifier*, even where that is the one it would take off: the PoE2 wiki ("not possible to add this affix to an item that already has a desecrated
+    modifier", there since 2025-09-24), and a player who was told to do it (2027-01-01). Until then `markOutcomes` looked only at the item after the removal, an assumption nobody had sourced or tested, and plans
+    repeated essence and bone for as long as the bone missed. That made about half of all crafts look too cheap (validation.md). The replay could not catch it: it plays the same moves as the solve, so it
+    checks the arithmetic and never the rules. A rule of the game needs its source written here before the move ships.
   - A held item that carries the Mark must be read as marked before the lattice is built (`classifyStart` in `resolveProblem`). Read as plain junk, the plan annulled what a bone takes off for nothing.
   - The plan that remembers levels takes the Mark off before it writes down what the bone put on (`bonePlaces`). Left on, no such plan was ever cheaper and the craft lost the Omen of Whittling without a word.
   - The step list of an item you hold follows moves that come strictly closer, and putting the Mark on is a step sideways: the list vanished and the page showed the graph alone. A marked item

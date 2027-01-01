@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **No Essence of the Abyss on an item that already has a desecrated modifier.** The game refuses it, yet plans used it there to take off what a bone had just put on. It looked cheaper than it is, so many
+  costs go up: about half of 167 crafts we tried, by 9% for the typical one, and one doubled. The Mark is still worth it in about two plans in three, once the desecrated modifier is off. A player told us.
 - **Check my method: a loss was missing from *Where it costs you*.** Where the best plan puts catalysts on before an Exalt and your rules did not, no line said so. Your cost and the
   difference were right.
 - **Quick no longer works for minutes on a craft it cannot finish.** A seven-modifier Greatsword took 202 seconds to say it had no number. It now says so after 65, with the button to look for longer.

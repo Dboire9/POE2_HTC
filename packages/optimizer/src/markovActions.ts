@@ -450,10 +450,11 @@ export function createActionSpace(params: ActionSpaceParams): {
     || (removerSide === 'prefix' ? s.jp : removerSide === 'suffix' ? s.js : 0) > 0;
   const markOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
+    // The game refuses it on an item that holds a desecrated mod, even where that mod is the one it would take off (wiki; a player, 2027-01-01).
+    if (hasDesecrated(s)) return out;
     for (const [key, p] of removeOutcomes(s, constrainTo)) {
       const mid = decodeState(key);
-      // Worth nothing where the bone could not follow: one it placed is still on the item.
-      if (hasDesecrated(mid) || craftedOn(mid)) return new Map();
+      if (craftedOn(mid)) return new Map(); // an item holds one crafted mod, and the Mark is one
       const open = (['prefix', 'suffix'] as const).filter((sd) => (sd === 'prefix' ? prefixOpenIn(mid) : suffixOpenIn(mid)));
       for (const sd of open) { // either side with room, taken as even
         addTo(out, encodeState(mid.present, mid.blocked, mid.jp + (sd === 'prefix' ? 1 : 0), mid.js + (sd === 'suffix' ? 1 : 0),

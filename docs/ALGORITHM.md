@@ -81,7 +81,8 @@ one of them desecrated for certain where that side has a desecrated mod to give;
 best of the hand, not one draw. An item carries at most one bone-placed mod at a time.
 
 **The Mark of the Abyssal Lord** is two moves: the Essence of the Abyss takes a mod off and puts the Mark on either side with room, then the bone
-replaces it with a hand on that side whose ordinary mods start at 40% of the item level. A marked item takes nothing but the bone.
+replaces it with a hand on that side whose ordinary mods start at 40% of the item level. A marked item takes nothing but the bone, and the
+essence is refused on an item that holds a desecrated mod, even where that is the mod it would take off.
 
 ## Step routes: a fixed sequence, priced
 

@@ -233,7 +233,7 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
         check('essence', { currency: 'essence', add: id, essenceTier: k }, want);
         continue;
       }
-      // Perfect Essence / Alloy: removes one, then adds.
+      // Perfect Essence / Alloy: removes one, then adds. What the item holds BEFORE decides whether the game takes it.
       for (const omen of ['none', 'sinistral', 'dextral'] as const) {
         const addFull = !R.room(item, m.type);
         const pool = omen === 'sinistral' ? R.removable(item.prefixes) : omen === 'dextral' ? R.removable(item.suffixes)
@@ -241,9 +241,8 @@ function run(dir: string, items: number, startSeed: number): { misses: Map<strin
         const probs: number[] = [];
         for (const p of all) {
           const freed = R.without(item, p.modId);
-          const craftedAfter = R.held(freed).filter((q) => R.isCrafted(raw.mods.get(q.modId)!)).length;
           const ok = item.rarity === 'rare' && pool.includes(p) && m.tiers[0]!.ilvl <= item.level
-            && !R.fams(m).some((f) => occ.has(f)) && R.room(freed, m.type) && craftedAfter < item.limits.crafted;
+            && !R.fams(m).some((f) => occ.has(f)) && R.room(freed, m.type) && crafted < item.limits.crafted;
           probs.push(check(`perfect ${omen}`, { currency: 'perfect-essence', add: id, remove: p.modId, omen }, ok
             ? R.attributePick(raw, item, m, R.occupied(raw, R.held(freed))) / pool.length : 0));
         }

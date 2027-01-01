@@ -37,7 +37,7 @@ import { markBoneFloor } from '../../engine/src/bone.ts';
 import type { McState, StateKey } from './markovState.ts';
 import {
   FLAG_NONE, bit, decodeState, encodeState, has, perSideCap, popcount, prefUsed,
-  representative, seenKey, sufUsed, flagMarkSide, markSideOf,
+  representative, seenKey, sufUsed, flagMarkSide, markRemovals, markSideOf,
 } from './markovState.ts';
 
 type Side = 'prefix' | 'suffix';
@@ -446,11 +446,11 @@ export function whittledLattice(p: McProblem, l: BuiltLattice, solved: McSolved,
       case 'perfect-essence': {
         const mod = resolveMod(data, act.target);
         const mine = levels.bandOf(mod.tiers[0]?.ilvl ?? 0);
-        if (act.remover) { const left = levels.offFlagged(x); if (left) to(out, place(nodeOf(levels.onJunk(left, mod.type, mine))), 1); return out; }
+        if (act.remover) { const left = levels.offFlagged(x); if (left) to(out, place(nodeOf({ ...levels.onJunk(left, mod.type, mine), flagged: decodeState(allStates[a.to[0]!]!).flagged })), 1); return out; }
         if (act.mark) {
-          for (const { left, p: q } of named(levels.offAtRandom(x, act.side))) {
-            const open = (['prefix', 'suffix'] as const).filter((sd) => !sideFull(left.x, sd));
-            for (const sd of open) to(out, place(nodeOf({ ...levels.onJunk(left.x, sd, mine), flagged: flagMarkSide(sd), boned: undefined })), q / open.length);
+          const ways = markRemovals((sd) => !sideFull(x, sd), act.side).map((w) => ({ sd: w.sd, offs: named(levels.offAtRandom(x, w.from)) })).filter((w) => w.offs.length > 0);
+          for (const { sd, offs } of ways) for (const { left, p: q } of offs) {
+            to(out, place(nodeOf({ ...levels.onJunk(left.x, sd, mine), flagged: flagMarkSide(sd), boned: undefined })), q / ways.length);
           }
           return out;
         }

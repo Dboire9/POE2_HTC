@@ -661,8 +661,8 @@ removal on its own side is the maintainer's reading.
 
 **The Mark of the Abyssal Lord makes a bone better.** An *Essence of the Abyss* removes a random modifier and puts the Mark
 on, as a prefix or a suffix. The next bone always replaces the Mark, and its three offers leave out low modifiers: those under 40% of the item's
-level, so under level 33 on an item of level 82. The game refuses the essence on an item that already has a desecrated modifier, so after a miss that modifier has to come off first. The average cost plays the two together where that is cheaper. The app takes the Mark to land on either side equally often, and
-the bone to offer modifiers of the side the Mark was on.
+level, so under level 33 on an item of level 82. The game refuses the essence on an item that already has a desecrated modifier, so after a miss that modifier has to come off first. The average cost plays the two together where that is cheaper. The Mark lands on either side equally often; if that side is full, it
+takes one of its modifiers. The app takes the bone to offer modifiers of the side the Mark was on.
 
 Two rules it will tell you about rather than hide: an item holds **at most one desecrated modifier**, so
 the row is refused while a carved modifier is still on the item; and the boss omens read *"your next
@@ -1075,6 +1075,9 @@ are Alloys rather than Perfect Essences.
 > game's own item data files every Essence, Perfect Essence and Alloy modifier as *crafted*, so all
 > three count toward the same one. This paragraph used to say the Alloy half was unverified; it has
 > been verified, and the app's behaviour was right all along.
+>
+> The game looks at the item before it removes anything. So with a crafted modifier on, a second Essence or Alloy is
+> refused (players report it). We take that to hold even where it could only take the first one off, so plans remove that one before.
 >
 > **A socketed *Astrid's Creativity* allows a second** ([Runes](#runes)), which is how a real item
 > carries two Alloys at once. Tick it and the planner will aim at both.

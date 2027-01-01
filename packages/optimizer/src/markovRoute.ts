@@ -248,6 +248,8 @@ export interface LocateInfo {
   readonly own?: readonly OwnMod[];
   /** The plan can put the Mark of the Abyssal Lord on: read it as such, not as plain junk. */
   readonly marks?: true;
+  /** What the loop's Alloy leaves, told apart in a craft that can also buy the Mark (`FLAG_ALLOY_PREFIX`). */
+  readonly alloys?: readonly string[];
   /** The ceiling this craft's locks were left out by (`MarkovOptions.lockCeiling`): "Check my method" rebuilds the same craft with it. */
   readonly lockCeiling?: number;
 }

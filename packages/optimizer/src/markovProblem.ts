@@ -636,3 +636,6 @@ export function resolveProblem(
 
 /** What the later phases read: everything `resolveProblem` settled. */
 export type McProblem = Exclude<ReturnType<typeof resolveProblem>, Answer>;
+
+/** The mods the loop's remover leaves, where the craft has to tell them from other junk (`FLAG_ALLOY_PREFIX`). */
+export const alloysOf = (p: Pick<McProblem, 'mark' | 'remover'>): string[] => (p.mark?.buy ? Object.values(p.remover?.mods ?? {}) : []);

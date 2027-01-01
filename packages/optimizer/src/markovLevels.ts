@@ -16,7 +16,7 @@ import type { ItemBase, ItemState, Mod, PatchData } from '../../engine/src/types
 import { familiesOf, floorFor } from '../../engine/src/pool.ts';
 import { carvedInReach } from '../../engine/src/probability.ts';
 import type { McState, McTarget, SeenTag, StateKey } from './markovState.ts';
-import { bit, encodeState, flagJunkSide, flagTarget, flaggedTarget, has, markSideOf, occupiedFamilies, seenKey } from './markovState.ts';
+import { bit, encodeState, flagAlloySide, flagJunkSide, flagTarget, flaggedTarget, has, markSideOf, occupiedFamilies, seenKey } from './markovState.ts';
 import type { LevelDist } from './markovWhittling.ts';
 import { levelDistOf, presentLevels } from './markovWhittling.ts';
 
@@ -326,7 +326,7 @@ export function createLevels(ctx: LevelsContext) {
       (sd === 'prefix' ? x.jp : x.js).forEach((count, k) => {
         const flagged = marks(x, sd) && k === (x.boned ?? carvedBand) ? 1 : 0;
         if (flagged && count > 0) out.push({ side: sd, count: 1, band: k, dist: x.boned === undefined ? carved : junkAt[sd][k]!, left: offJunk(x, sd, k, true) });
-        if (count > flagged) out.push({ side: sd, count: count - flagged, band: k, dist: junkAt[sd][k]!, left: offJunk(x, sd, k, false) });
+        if (count > flagged) out.push({ side: sd, count: count - flagged, band: k, dist: junkAt[sd][k]!, left: offJunk(x, sd, k, x.flagged === flagAlloySide(sd)) });
       });
     }
     return out;

@@ -9,7 +9,8 @@ import { boneRole, markovFromItem } from './markovFromItem.ts';
 import { resolveProblem, type Refuse } from './markovProblem.ts';
 import { specOf } from './markovMethod.ts';
 import { buildLattice } from './markovLattice.ts';
-import { decodeState, markSideOf } from './markovState.ts';
+import type { StateKey } from './markovState.ts';
+import { decodeState, holdsAlloy, markSideOf } from './markovState.ts';
 import type { TierTarget } from './optimize.ts';
 
 // The Mark of the Abyssal Lord (bone.ts): the Essence of the Abyss takes a modifier off and puts the Mark on, and the next
@@ -132,13 +133,13 @@ describe('the Mark of the Abyssal Lord in the true cost', () => {
 
 describe('the moves around the Mark', () => {
   /** The compiled moves of one item, by what they do. */
-  const at = (start: ItemState, want = targets, sheet = prices) => {
+  const at = (start: ItemState, want = targets, sheet = prices, then?: (key: StateKey) => boolean) => {
     const fail: Refuse = (reason) => { throw new Error(reason); };
     const p = resolveProblem(data, sheet, start, want, opts, boneRole(data, sheet, start, want, undefined), fail);
     if ('answer' in p) throw new Error('refused');
     const l = buildLattice(p, opts, fail);
     if ('answer' in l) throw new Error('no lattice');
-    const i = l.idxOfState.get(p.restartKey)!;
+    const i = then ? l.allStates.findIndex(then) : l.idxOfState.get(p.restartKey)!;
     return l.compiled[i]!.map((c) => ({
       action: c.def.action,
       to: [...c.to.map((t, k) => [l.allStates[t]!, c.prob[k]!] as const), ...(c.selfProb > 0 ? [[l.allStates[i]!, c.selfProb] as const] : [])],
@@ -176,6 +177,47 @@ describe('the moves around the Mark', () => {
     const offers = (...prefixes: PlacedMod[]): boolean => at({ ...open, prefixes }, want, sheet).some((d) => d.action.currency === 'perfect-essence' && d.action.mark === true);
     expect(offers(L)).toBe(true);
     expect(offers(L, crafted)).toBe(false);
+    // Nor where it is the one that would surely go: the game looks at the item before anything comes off.
+    expect(offers(crafted)).toBe(false);
+  });
+
+  it('picks the Mark’s side before what comes off: a full side is as likely as the open one', () => {
+    // Three loose prefixes and one loose suffix. On the prefixes, one of those three goes; on the suffixes, any of the four.
+    const full: ItemState = { ...open, prefixes: [L, { modId: 'M', tierName: 'm1' }, { modId: 'F1', tierName: 'f1' }], suffixes: [{ modId: 'B', tierName: 'b1' }, locked('A')] };
+    const to = (side?: 'prefix' | 'suffix') => {
+      const sheet = { ...prices, omens: { OmenofSinistralCrystallisation: 1, OmenofDextralCrystallisation: 1 } };
+      const essence = at(full, [{ modId: 'SP', minTierIndex: 1 }, { modId: 'A' }], sheet).find((d) => d.action.currency === 'perfect-essence' && d.action.mark === true && d.action.side === side)!;
+      const sum = { prefix: 0, suffix: 0, kept: 0 };
+      for (const [key, p] of essence.to) {
+        const s = decodeState(key);
+        sum[markSideOf(s)!] += p;
+        if (markSideOf(s) === 'suffix' && s.jp === 3) sum.kept += p;
+      }
+      return sum;
+    };
+    expect(to()).toMatchObject({ prefix: expect.closeTo(0.5, 12), suffix: expect.closeTo(0.5, 12), kept: expect.closeTo(0.125, 12) });
+    // The omen for suffixes: with the prefixes full the game refuses the Mark there, and it lands on a suffix on another try.
+    expect(to('suffix')).toMatchObject({ prefix: 0, suffix: expect.closeTo(1, 12), kept: expect.closeTo(1, 12) });
+    // The omen for prefixes takes one of those, and the Mark lands on either side.
+    expect(to('prefix')).toMatchObject({ prefix: expect.closeTo(0.5, 12), suffix: expect.closeTo(0.5, 12), kept: 0 });
+  });
+
+  it('is refused on what an Alloy left, and not on a plain modifier in the same place', () => {
+    const sheet = { ...prices, currency: { ...prices.currency, 'essence:perfect:AL': 1 } };
+    const carved: PlacedMod = { modId: 'D1', tierName: 'd1', desecrated: true };
+    // Two prefixes locked and one suffix, so the loop plays on the prefixes.
+    const loop = (loose: PlacedMod): ItemState => ({ ...holding(loose), suffixes: [locked('A')] });
+    const want = targets.slice(0, 2);
+    const alloy = at(loop(carved), want, sheet).find((d) => d.action.currency === 'perfect-essence' && d.action.remover === true)!;
+    const [left] = alloy.to[0]!;
+    expect(holdsAlloy(decodeState(left))).toBe(true);
+    const moves = at(loop(carved), want, sheet, (k) => k === left).map((d) => d.action);
+    expect(moves.some((a) => a.currency === 'perfect-essence')).toBe(false);
+    expect(moves.some((a) => a.currency === 'annul')).toBe(true);
+    expect(at(loop(L), want, sheet).some((d) => d.action.currency === 'perfect-essence' && d.action.mark === true)).toBe(true);
+    // And once it is off, nothing of it is remembered.
+    const after = at(loop(carved), want, sheet, (k) => k === left).find((d) => d.action.currency === 'annul')!;
+    expect(after.to.every(([k]) => !holdsAlloy(decodeState(k)))).toBe(true);
   });
 
   it('goes by the names a rule gives it in Check my method', () => {

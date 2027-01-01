@@ -128,6 +128,15 @@ export const popcount = (m: number): number => { let c = 0; for (let x = m; x; x
  */
 export type FlagCode = number;
 
+/**
+ * Where the Mark of the Abyssal Lord can land, and where the modifier it replaces comes off. The game picks the Mark's side
+ * FIRST, as often either way, and then removes: from that side where it is full, from anywhere (or the Crystallisation omen's
+ * side) where it has room. A full side the omen does not point at is refused and picked again, so it is no way at all.
+ * Sources: engineering-notes, "The Mark of the Abyssal Lord".
+ */
+export const markRemovals = (open: (sd: 'prefix' | 'suffix') => boolean, omen?: 'prefix' | 'suffix'): { sd: 'prefix' | 'suffix'; from: 'prefix' | 'suffix' | undefined }[] =>
+  (['prefix', 'suffix'] as const).filter((sd) => open(sd) || omen === undefined || omen === sd).map((sd) => ({ sd, from: open(sd) ? omen : sd }));
+
 export const FLAG_NONE: FlagCode = 0;
 export const FLAG_JUNK_PREFIX: FlagCode = 1;
 export const FLAG_JUNK_SUFFIX: FlagCode = 2;
@@ -141,6 +150,15 @@ export const flagMarkSide = (side: 'prefix' | 'suffix'): FlagCode => (side === '
 /** Where the Mark sits, if the item carries it. */
 export const markSideOf = (s: { readonly flagged: FlagCode }): 'prefix' | 'suffix' | undefined =>
   (s.flagged === FLAG_MARK_PREFIX ? 'prefix' : s.flagged === FLAG_MARK_SUFFIX ? 'suffix' : undefined);
+/**
+ * The modifier the essence-cycle loop's Alloy left (`removerOutcomes`), in a craft that can also buy the Mark. It is a crafted one,
+ * and the game refuses an Essence of the Abyss beside it. Its side is full and it is the only loose modifier there, so it is the
+ * side's one junk. A bone goes on such an item only in its place, so this never meets a bone's own flag.
+ */
+export const FLAG_ALLOY_PREFIX: FlagCode = -3;
+export const FLAG_ALLOY_SUFFIX: FlagCode = -4;
+export const flagAlloySide = (side: 'prefix' | 'suffix'): FlagCode => (side === 'prefix' ? FLAG_ALLOY_PREFIX : FLAG_ALLOY_SUFFIX);
+export const holdsAlloy = (s: { readonly flagged: FlagCode }): boolean => s.flagged === FLAG_ALLOY_PREFIX || s.flagged === FLAG_ALLOY_SUFFIX;
 /** A flagged TARGET is `FLAG_TARGET + its index`, so the axis is 3 + n wide at its very widest. */
 export const FLAG_TARGET: FlagCode = 3;
 
@@ -383,6 +401,8 @@ export function enumerateStates(
   limits?: SideLimits,
   /** The craft can put the Mark of the Abyssal Lord on a Rare: junk on either side can be it. */
   marks = false,
+  /** In a craft that can also buy the Mark: the side the remover plays on, and the positions locked on (`FLAG_ALLOY_PREFIX`). */
+  alloys?: { readonly on: 'prefix' | 'suffix'; readonly locked: number },
 ): StateKey[] {
   const out: StateKey[] = [];
   for (const rarity of rarities) {
@@ -416,6 +436,8 @@ export function enumerateStates(
             if (marks && rarity === 'rare') {
               if (jp > 0) flags.push(FLAG_MARK_PREFIX);
               if (js > 0) flags.push(FLAG_MARK_SUFFIX);
+              if (alloys && (alloys.on === 'prefix' ? jp === 1 && jp + tp === capP : js === 1 && js + ts === capS)
+                && countSide(blocked | (present & ~alloys.locked), side[alloys.on]) === 0) flags.push(flagAlloySide(alloys.on));
             }
             for (const flagged of flags) out.push(encodeState(present, blocked, jp, js, flagged, rarity));
           }
@@ -531,6 +553,8 @@ export function classifyStart(
   forged = false,
   /** Read the Mark of the Abyssal Lord as such, in a craft that plays it; anywhere else it is plain junk. */
   marks = false,
+  /** What the loop's Alloy leaves (`FLAG_ALLOY_PREFIX`), in a craft that can also buy the Mark. */
+  alloys: readonly string[] = [],
 ): McState {
   let present = 0;
   let blocked = 0;
@@ -541,6 +565,7 @@ export function classifyStart(
   let fjp = 0;
   let fjs = 0;
   let bricks = 0;
+  let alloy: FlagCode = FLAG_NONE;
   const isMark = (id: string): boolean => { const m = data.mods.get(id); return m !== undefined && isAbyssalMark(m); };
   const place = (arr: ItemState['prefixes'], side: 'prefix' | 'suffix'): void => {
     for (const p of arr) {
@@ -569,6 +594,7 @@ export function classifyStart(
         else js++;
         if (fromDesecration && flagged === FLAG_NONE) flagged = flagJunkSide(side);
         else if (marks && flagged === FLAG_NONE && isMark(p.modId)) flagged = flagMarkSide(side);
+        else if (alloys.includes(p.modId)) alloy = flagAlloySide(side);
         continue;
       }
       // Judge the mod that is actually ON THE ITEM against ITS OWN floor. A merged position holds
@@ -584,7 +610,7 @@ export function classifyStart(
   };
   place(item.prefixes, 'prefix');
   place(item.suffixes, 'suffix');
-  const s: McState = { present, blocked, jp, js, flagged, rarity: item.rarity };
+  const s: McState = { present, blocked, jp, js, flagged: flagged === FLAG_NONE ? alloy : flagged, rarity: item.rarity };
   if (bricks > 0) return decodeState(BRICK_KEY);
   return fp === 0 && fjp === 0 && fjs === 0 ? s : { ...s, forge: { fp, fjp, fjs } };
 }

@@ -15,6 +15,7 @@ import { startCandidates } from './markovStarts.ts';
 import { replayPolicy } from './markovReplay.ts';
 import type { MarkovOptions, MarkovResult } from './markovFromItem.ts';
 import type { Answer, McProblem, Refuse } from './markovProblem.ts';
+import { alloysOf } from './markovProblem.ts';
 import type { CompiledAction } from './markovCompile.ts';
 import { forEachOutcome } from './markovCompile.ts';
 import type { McLattice } from './markovLattice.ts';
@@ -39,7 +40,7 @@ export function tableFrame(p: McProblem, l: McLattice): TableFrame {
       blocks: [...siblings.blocks],
       classes,
       locked: locked.map((lk) => lk.mod.id).sort(),
-      ...(mark ? { marks: true as const } : {}),
+      ...(mark ? { marks: true as const, alloys: alloysOf(p) } : {}),
       ...(lockCeiling === undefined ? {} : { lockCeiling }),
     },
   };
@@ -203,7 +204,7 @@ export function readOut(
         ((baseLimits.prefixes - item.prefixes.length) + (baseLimits.suffixes - item.suffixes.length)) * exaltPrice! } : {}),
       costOf: (a) => actionCostOf(prices, a),
       ...(banded ? { bandedKey: banded.keyOf } : {}),
-      ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}), ...(p.mark ? { marks: true } : {}),
+      ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}), ...(p.mark ? { marks: true, alloys: alloysOf(p) } : {}),
       // An omened Desecration rerolls where the plan does, at the line the table records.
       ...(prices.omens[ECHOES_OMEN] !== undefined ? { reroll: {
         cost: prices.omens[ECHOES_OMEN],

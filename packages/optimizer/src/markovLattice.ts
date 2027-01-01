@@ -6,13 +6,14 @@ import { bossOmenAllowed, forgemarkMaterialFor } from '../../engine/src/probabil
 import type { ActionDef } from './markovActions.ts';
 import { createActionSpace } from './markovActions.ts';
 import type { ForgeTag, McRarity, McState, StateKey } from './markovState.ts';
-import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, markSideOf, popcount } from './markovState.ts';
+import { BRICK_KEY, FLAG_NONE, bit, decodeState, enumerateStates, forgedKey, has, markSideOf, popcount } from './markovState.ts';
 import { createForgemark, loopSides } from './markovForgemark.ts';
 import { fractureActions } from './markovFracture.ts';
 import type { CompiledAction } from './markovCompile.ts';
 import { createCompiler } from './markovCompile.ts';
 import type { MarkovOptions } from './markovFromItem.ts';
 import type { McProblem, Refuse } from './markovProblem.ts';
+import { removerSideOf } from './removerPick.ts';
 import { OUT_OF_ROOM, STATE_BYTES, overRoom } from './markovRoom.ts';
 
 /** How often the O(states) loops report. Frequent enough to animate, rare enough to cost nothing. */
@@ -57,7 +58,15 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
   const rarities: McRarity[] = start.rarity === 'rare' ? ['rare']
     : start.rarity === 'magic' ? ['magic', 'rare']
     : ['normal', 'magic', 'rare'];
-  const allStates = enumerateStates(n, side, desecratable, rarities, conflicts, onlyCanonical, limits, mark !== undefined);
+  /** Where the loop's Alloy has to be told from other junk, with this locked in (`removerSideOf`, as the moves ask it). */
+  const alloysWith = (tag: ForgeTag, lim: typeof limits) => {
+    if (!mark?.buy || !remover || opts.fullSideRules === false) return undefined;
+    const locked = list.reduce((m, t, i) => (t.fractured ? m | bit(i) : m), tag.fp);
+    const on = removerSideOf(remover, lim, (sd) => list.filter((t, i) => t.type === sd && has(locked, i)).length);
+    return on && { on, locked };
+  };
+  const allStates = enumerateStates(n, side, desecratable, rarities, conflicts, onlyCanonical, limits, mark !== undefined,
+    alloysWith({ fp: 0, fjp: 0, fjs: 0 }, limits));
   const unforgedCount = allStates.length;
 
   /*
@@ -86,12 +95,13 @@ export function buildLattice(p: McProblem, opts: MarkovOptions, fail: Refuse, fr
   // moves no reachable value, and makes the game rule hold in the state space rather than on one path.
   const carvedMask = list.reduce((m, _, i) => (desecratedBit(i) ? m | bit(i) : m), 0);
   /** A forged class's states, unforged, as they are numbered. */
-  const statesOf = (tag: ForgeTag): StateKey[] =>
-    enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined,
-      { ...limits, prefixes: limits.prefixes - tag.fjp, suffixes: limits.suffixes - tag.fjs }, mark !== undefined).filter((base) => {
+  const statesOf = (tag: ForgeTag): StateKey[] => {
+    const left = { ...limits, prefixes: limits.prefixes - tag.fjp, suffixes: limits.suffixes - tag.fjs };
+    return enumerateStates(n, side, desecratable, ['rare'], conflicts, undefined, left, mark !== undefined, alloysWith(tag, left)).filter((base) => {
       const st = decodeState(base);
       return (st.present & tag.fp) === tag.fp && (st.blocked & tag.fp) === 0;
     });
+  };
   const finishedIn = (base: StateKey, tag: ForgeTag): boolean => {
     const s: McState = { ...decodeState(base), forge: tag };
     return popcount(s.present & carvedMask) <= 1 && isGoal(s);

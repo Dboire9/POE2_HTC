@@ -25,7 +25,7 @@ import { limitsOf, sideLimit } from '../../engine/src/item.ts';
 import type { McAction } from './markovActions.ts';
 import { FRACTURE_MIN_MODS } from './markovFracture.ts';
 import type { McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
-import { BRICK_KEY, bit, classifyStart, encodeState as encodeStateRaw, forgedKey, isBrick } from './markovState.ts';
+import { BRICK_KEY, bit, classifyStart, encodeState as encodeStateRaw, forgedKey, isBrick, markRemovals } from './markovState.ts';
 import { mulberry32 } from './simulate.ts';
 
 /**
@@ -162,6 +162,7 @@ export interface ReplayContext {
   readonly bandedKey?: (s: McState, item: ItemState) => StateKey | undefined;
   /** The craft plays the Mark of the Abyssal Lord: read as such on an item. */
   readonly marks?: boolean;
+  readonly alloys?: readonly string[];
   /** How many times likelier a catalysed Exalt makes its tag (markovCatalyst.ts), exactly as the solve had it. */
   readonly catalystTimes?: number;
   /**
@@ -172,7 +173,7 @@ export interface ReplayContext {
 }
 
 export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayReport {
-  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll, catalystTimes, bandedKey, marks = false } = ctx;
+  const { data, start, list, idxOf, blocks, encode, policy, isGoal, costOf, finishCost, valueOf, restartCost, reroll, catalystTimes, bandedKey, marks = false, alloys = [] } = ctx;
   const runs = Math.max(1, Math.floor(opts.runs));
   const rng = mulberry32(opts.seed ?? 1);
   const maxActions = opts.maxActions ?? 1_000_000;
@@ -192,7 +193,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
    * fractured, so a fractured mod is one of theirs: its state carries the tag, spelt raw as the forged classes are.
    */
   const forging = [...policy.values()].some((a) => a.currency === 'forgemark' || a.currency === 'fracture');
-  const stateOf = (item: ItemState): McState => classifyStart(data, item, list, idxOf, blocks, forging, marks);
+  const stateOf = (item: ItemState): McState => classifyStart(data, item, list, idxOf, blocks, forging, marks, alloys);
   const keyOf = (s: McState, item: ItemState): StateKey => bandedKey?.(s, item) ?? (s.forge === undefined
     ? encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity)
     : isBrick(s) ? BRICK_KEY : forgedKey(encodeStateRaw(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity), s.forge));
@@ -397,10 +398,13 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
         // remover's mod is no target's, so it lands at its one tier and the state reads it as junk.
         const mod = resolveMod(data, action.target);
         if (action.mark) {
-          // The Mark is a prefix or a suffix: either side with room, evenly (`markOutcomes`).
-          const left = remove(item, action.side);
-          const open = (['prefix', 'suffix'] as const).filter((sd) => !sideFull(left, sd));
-          return place(left, open[Math.floor(rng() * open.length)]!, { modId: mod.id, tierName: mod.tiers[0]!.name }, left.rarity);
+          // The Mark's side first, evenly among those it can land on; what comes off follows (`markRemovals`).
+          const loose = (sd?: 'prefix' | 'suffix'): boolean => [...(sd === 'suffix' ? [] : item.prefixes), ...(sd === 'prefix' ? [] : item.suffixes)].some((p) => p.fractured !== true);
+          const ways = markRemovals((sd) => !sideFull(item, sd), action.side).filter((w) => loose(w.from));
+          const way = ways[Math.floor(rng() * ways.length)];
+          if (!way) return undefined;
+          const left = remove(item, way.from);
+          return place(left, way.sd, { modId: mod.id, tierName: mod.tiers[0]!.name }, left.rarity);
         }
         const i = idxOf.get(action.target);
         const minIndex = i === undefined ? 0 : list[i]!.mods.find((m) => m.mod.id === mod.id)?.minIndex ?? 0;
@@ -455,7 +459,7 @@ export function replayPolicy(ctx: ReplayContext, opts: ReplayOptions): ReplayRep
   const replacement = opts.replaceCost ?? restartCost;
   const sellAt = opts.sell && valueOf && restartCost !== undefined ? opts.sell : undefined;
   const startOver = sellAt ? (() => {
-    const s0 = classifyStart(data, start, list, idxOf, blocks, false, marks);
+    const s0 = classifyStart(data, start, list, idxOf, blocks, false, marks, alloys);
     return replacement! + (valueOf!(encode(s0.present, s0.blocked, s0.jp, s0.js, s0.flagged, s0.rarity)) ?? Infinity);
   })() : Infinity;
   const sold = new Array<number>(watch.length).fill(0);

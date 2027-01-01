@@ -102,4 +102,15 @@ describe('Essence of the Infinite — the plans', () => {
     expect(moves['perfect-essence']).toBeGreaterThan(2.9);
     expect(moves['annul']).toBeGreaterThan(1);
   }, 300_000);
+
+  it('a wrong attribute comes off first, even where the essence would surely take it', () => {
+    // Full suffixes, two of them locked on: the essence could only remove the third. An item holds one crafted modifier and
+    // the game looks before it removes, so that works on a Fire Resistance there and not on a Strength.
+    const lock = (id: string): PlacedMod => ({ ...at(id), fractured: true });
+    const first = (third: string) => markovFromItem(data, { currency: { annul: 100, exalt: 50, [`essence:perfect:${PCT('Dexterity')}`]: 5 }, omens: {} },
+      item(base('Amulets'), 'rare', [at('Amulets/IncreasedLife', 5)], [lock('Amulets/ColdResistance'), lock('Amulets/LightningResistance'), at(third)]),
+      [{ modId: 'Amulets/IncreasedLife' }, { modId: PCT('Dexterity') }], { restartCost: 400, spare: { prefixes: 0, suffixes: 2 } }).nodes.find((n) => n.isStart)!.action!.currency;
+    expect(first('Amulets/FireResistance')).toBe('perfect-essence');
+    expect(first(PCT('Strength'))).toBe('annul');
+  });
 });

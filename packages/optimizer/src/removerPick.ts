@@ -47,3 +47,17 @@ export function cheapestRemover(
   }
   return best?.id;
 }
+
+/**
+ * The one side the remover plays on: the one with more slots locked on, where it has a mod. `limits` are the craft's own, what is
+ * locked outside it taken out (`baseLimits` are the item's), and `fractured` counts the positions locked on.
+ */
+export function removerSideOf(
+  r: { readonly mods: { readonly prefix?: string; readonly suffix?: string }; readonly baseLimits: { readonly prefixes: number; readonly suffixes: number } },
+  limits: { readonly prefixes: number; readonly suffixes: number }, fractured: (sd: AffixType) => number,
+): AffixType | undefined {
+  const lp = r.baseLimits.prefixes - limits.prefixes + fractured('prefix');
+  const ls = r.baseLimits.suffixes - limits.suffixes + fractured('suffix');
+  const sd = lp > ls ? 'prefix' : ls > lp ? 'suffix' : undefined;
+  return sd !== undefined && r.mods[sd] !== undefined ? sd : undefined;
+}

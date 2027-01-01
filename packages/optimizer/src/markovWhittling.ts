@@ -19,7 +19,7 @@ import { stepIsPriced } from './cost.ts';
 import type { McAction } from './markovActionTypes.ts';
 import { actionCostOf, allowsAction, pricedStepOf } from './markovActionTypes.ts';
 import type { FlagCode, McState, McTarget, StateEncoder, StateKey } from './markovState.ts';
-import { FLAG_NONE, bit, flagJunkSide, flaggedTarget, has, markSideOf, representative } from './markovState.ts';
+import { FLAG_NONE, bit, flagAlloySide, flagJunkSide, flaggedTarget, has, markSideOf, representative } from './markovState.ts';
 
 /** One mod's level as a distribution: distinct levels ascending, and the chance of each (summing to 1). */
 export interface LevelDist {
@@ -170,7 +170,7 @@ export function ceilingChoices(
     const js = side === 'suffix' ? s.js - 1 : s.js;
     const flagged = s.flagged === flagJunkSide(side);
     if (flagged) out.push({ choice: { junk: side, flagged: true }, mid: encode(s.present, s.blocked, jp, js, FLAG_NONE, s.rarity) });
-    if (!flagged || count > 1) out.push({ choice: { junk: side }, mid: encode(s.present, s.blocked, jp, js, s.flagged, s.rarity) });
+    if (!flagged || count > 1) out.push({ choice: { junk: side }, mid: encode(s.present, s.blocked, jp, js, s.flagged === flagAlloySide(side) ? FLAG_NONE : s.flagged, s.rarity) });
   }
   for (let i = 0; i < list.length; i++) {
     if (has(s.blocked, i)) {

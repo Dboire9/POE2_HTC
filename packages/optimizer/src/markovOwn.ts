@@ -28,7 +28,7 @@ import type { McSolved } from './markovSolve.ts';
 import { solveLattice } from './markovSolve.ts';
 import type { Dist, McState, StateKey } from './markovState.ts';
 import {
-  FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState, flagMarkSide, has, markSideOf, ownKey, prefUsed, sufUsed,
+  FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState, flagMarkSide, has, markRemovals, markSideOf, ownKey, prefUsed, sufUsed,
 } from './markovState.ts';
 
 /** A craft of more states than this is left as it is: they are dear ones, which leave their start behind. */
@@ -168,11 +168,9 @@ export function ownPass(p: McProblem, l: BuiltLattice, solved: McSolved, opts: M
     if (act.currency !== 'perfect-essence' || act.remover) return undefined;
     const room = (y: McState, sd: Side): boolean => (sd === 'prefix' ? prefUsed(y, side) < limits.prefixes : sufUsed(y, side) < limits.suffixes);
     if (act.mark) {
-      for (const o of removals(x, left, act.side)) {
-        const open = (['prefix', 'suffix'] as const).filter((sd) => room(o.y, sd));
-        for (const sd of open) {
-          addTo(out, keep({ ...o.y, jp: o.y.jp + (sd === 'prefix' ? 1 : 0), js: o.y.js + (sd === 'suffix' ? 1 : 0), flagged: flagMarkSide(sd) }, o.left), o.p / open.length);
-        }
+      const ways = markRemovals((sd) => room(x, sd), act.side).map((w) => ({ sd: w.sd, offs: removals(x, left, w.from) })).filter((w) => w.offs.length > 0);
+      for (const { sd, offs } of ways) for (const o of offs) {
+        addTo(out, keep({ ...o.y, jp: o.y.jp + (sd === 'prefix' ? 1 : 0), js: o.y.js + (sd === 'suffix' ? 1 : 0), flagged: flagMarkSide(sd) }, o.left), o.p / ways.length);
       }
       return out;
     }

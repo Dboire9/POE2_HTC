@@ -281,10 +281,14 @@ Enforced in `packages/engine` (mostly `probability.ts`).
 - **The Mark of the Abyssal Lord** (built 2026-12-30, `MarkovOptions.abyssalMark`: off in the optimizer, on for gear through `asGear`). Two moves: the Essence of the Abyss (`perfect-essence` with
   `mark`), then a bone (`desecrate` with `marked`). What rests on what:
   - *The floor, 40% of the item level* (`markBoneFloor`): the maintainer's rule, from five reveals of the maintainer's at item level 78 to 80. A lower item level is untested.
-  - *The Mark lands on either side with room, as often*: assumed, as for a bone. A Crystallisation omen picks the side the essence takes from.
+  - *The Mark's side is picked first, evenly, and then what comes off* (`markRemovals`, 2027-01-01): a prefix or a suffix as often "regardless of whether a prefix or suffix was removed" (PoE2 wiki). A side that is full
+    gives up one of its own; with room there, anything loose goes. A Crystallisation omen pointing away from a full side makes the game refuse that side, and players try again. Two other planners' notes report the same order, one
+    from Craft of Exile's code and one from forum players. Until then the removal came first, and the Mark only ever landed where that left room.
   - *The bone's three are on the Mark's own side*: read from "replacing it" (poe2db), not confirmed.
   - The Mark is junk with a flag of its own (`FLAG_MARK_PREFIX`, `FLAG_MARK_SUFFIX`), so no state axis was added. From a marked item the only moves are the bone and starting over, and the essence is not
-    offered where another crafted modifier could stay: the item would hold two.
+    offered on an item that holds a crafted modifier ("The game looks before it removes", below).
+  - What the loop's Alloy leaves is plain junk to the solve, yet crafted to the game. So it has a flag too (`FLAG_ALLOY_PREFIX`, `FLAG_ALLOY_SUFFIX`), only in a craft that can also buy the Mark. Refusing the Mark beside ANY junk an
+    Alloy might have left was tried first: 28% dearer on one craft, for nothing.
   - *The essence is refused on an item that holds a desecrated modifier*, even where that is the one it would take off: the PoE2 wiki ("not possible to add this affix to an item that already has a desecrated
     modifier", there since 2025-09-24), and a player who was told to do it (2027-01-01). Until then `markOutcomes` looked only at the item after the removal, an assumption nobody had sourced or tested, and plans
     repeated essence and bone for as long as the bone missed. That made about half of all crafts look too cheap (validation.md). The replay could not catch it: it plays the same moves as the solve, so it
@@ -309,7 +313,7 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   pick, each equally likely: poe2db publishes no weights, so the app says it is an estimate.
   In the true cost a wrong attribute from a REGULAR Essence is plain junk — that Essence is never played twice on
   an item. From a PERFECT one it is an obstacle position (`resolveSiblings`' `rivals`): it is the item's one
-  crafted mod, so the next try is offered only where the removal is sure to take it. Never the loop's remover: the
+  crafted mod, so the next try waits until something else has taken it off (until 2027-01-01 it was offered where the essence was sure to take it). Never the loop's remover: the
   bone after it replaces the mod by name. A held Magic item that may not start over gets one try, so no expected
   cost exists and the refusal says why.
 - **On a FULL side, a Perfect Essence or Alloy removes from that side only** (the maintainer's ruling,
@@ -410,6 +414,21 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   the cap is not enough: until 2026-12-21 `plan.ts`'s perfect-essence step never counted the crafted mods the
   item keeps, so a route put a second one beside a fractured first at 100%. The step itself refuses now.
 
+- **THE GAME LOOKS BEFORE IT REMOVES** (2027-01-01). A currency that takes one modifier off and puts one on is refused for what is on the item BEFORE, even where the thing in the way is what would go. Three cases, all for
+  Perfect Essences, Alloys and the Essence of the Abyss:
+  - *a desecrated modifier*, for the Essence of the Abyss: the PoE2 wiki, and a player;
+  - *the same family*: a player with the omen that would have removed it (forum thread 3902657);
+  - *a crafted modifier, at the item's limit*: "this item already has a crafted modifier" (forum thread 3960848), and "only have 1 crafted modifier at a time" (0.5.0 notes). **The weakest of the three**: neither says the crafted one was
+    sure to go, and one guide (poe2path) thinks a new one replaces the old, calling it "community analysis, not official". To undo it: `craftedFull` (markovActions.ts), the perfect-essence step in `plan.ts`, `craftedBlockedReason`.
+
+- **WHERE EACH MOVE'S RULES COME FROM** (read through 2027-01-01). The replay plays what the solve plays, so only a source can tell a wrong rule.
+  - *Game text or wiki, and we agree*: Transmutation, Augmentation, Regal, Alchemy (also on a Magic item, which keeps nothing), Exalted, Chaos, Annulment, the Erasure and Light omens, Fracturing Orb (four modifiers, a desecrated one not
+    counted), Forgemarks (not on a fractured item; what they reveal is no longer desecrated, so a bone works again), boss omens on Belts and without the bone's level floor.
+  - *Other planners do the same, nobody counted it in game*: a bone takes either side as often when both have room; on a full item one loose modifier goes, evenly, and the new one takes its side; with a Necromancy omen on a full
+    side, the one that goes is from that side.
+  - *Assumed by everyone*: an orb that removes picks evenly among the loose modifiers.
+  - *Sources differ from us*: catalysts (×5 at 20% quality on the wiki, ×4 here; "Game mechanics: catalysts"), and an Essence on an item below its modifier's level (TODO 71).
+
 - **A BASE'S OWN TEXT CAN CHANGE HOW MANY MODIFIERS IT HOLDS, at Magic as well as Rare** (2026-12-31). The game's glossary (`AllowedModCountChange`, RePoE `keywords.json`): *"Changes to the number of
   Prefixes or Suffixes allowed on an item are applied to the base limit imposed by the item's Rarity"*, with its examples: +1 suffix is 1 and 2 when Magic, 3 and 4 when Rare; -1 and -1 is none when
   Magic, 2 and 2 when Rare. Thirteen Amulets and Rings carry one, and every planner gave them 3 and 3, one a side when Magic. Serle's Triumph has the same tag, so it counts on a Magic item too.
@@ -481,8 +500,8 @@ Enforced in `packages/engine` (mostly `probability.ts`).
   2026-09-15 (0.5.0) that carried a rolled and a crafted resistance of one family. Trade-site searches of the 1.0 league
   found no item with both, and three player guides say an Essence fails on an item holding its family; no official source
   settles it, nor explains those three. If it has to be undone, undo it there: every exclusion is decided through that function.
-  - **What a Perfect Essence does when the modifier it would REMOVE is the one of its family is untraced.** Its odds are 0
-    on any item holding the family, checked before the removal: a plan never counts on it.
+  - **A Perfect Essence is refused where its family is on the item, even as the modifier it would remove.** Its odds are 0 there. Untraced until 2027-01-01: a player was refused ("already has a mod of this type") with a
+    Crystallisation omen that would have taken it off (official forum, thread 3902657).
   - **"Rolled, or the Essence's" in one slot is two positions of one family.** What takes the family is written on the
     rolled one (`oneBlock`, `resolveSiblings`), so a twin's position is never blocked and the lattice stays as small.
   - **Fire and Cold Damage are no longer interchangeable where their Essences are in play**: each excludes its own
@@ -631,6 +650,7 @@ open was settled by the maintainer the same day. Every rule below has a row in `
   Refined ones are for Jewels. The Omen of Catalysing Exaltation makes the next Exalted Orb spend all of it to make modifiers of that kind likelier.
 - **How much likelier is a judgement** (`CATALYST_TIMES` = 4 at 20%). No official number exists. A player's video counted ×4 over a few hundred rings; Craft of
   Exile's calculator is reported to use 1 + 0.2 × quality, ×5. The lower one is used, so a plan never looks cheaper than either says. A real count would replace it: one number.
+  The PoE2 wiki also gives ×5 at 20%, and ×7.5 at 40%, tested by the Prohibited Library in 0.4.0 (read 2027-01-01). The maintainer's to decide.
 - **About 13.6 catalysts to 20%** (`CATALYSTS_TO_FULL`): 1% or 2% each (the maintainer, 2026-12-24), taken as even odds.
 - **In the true cost** (`markovCatalyst.ts`, 2026-12-25) **and the step lists** (levers.ts, 2026-12-30), as ONE move: the catalysts, the omen and the Exalt. The omen spends all the quality, so an item with
   some on is never a state worth having. Offered for each kind a still-missing wanted modifier has, at each Exalt strength. The weights of that kind are multiplied in the

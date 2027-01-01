@@ -45,10 +45,11 @@ describe('an item holds one crafted modifier', () => {
   const alloy = (item: ExistingItem, sacrifice: string) =>
     currencyActions(eng, item, { addModId: ALLOY_PREFIX, removeModId: sacrifice }).find((a) => a.label === 'Perfect Essence')!;
 
-  it('Quick odds: a second one lands only by taking the first', () => {
+  it('Quick odds: no second one, not even by taking the first: the game looks at the item as it stands', () => {
     const held = wand(82, [any(FIRE)], [any(ALLOY_SUFFIX), any(INT)]);
     expect(alloy(held, INT)).toMatchObject({ feasible: false, reason: 'the item already holds a crafted mod' });
-    expect(alloy(held, ALLOY_SUFFIX).prob).toBeCloseTo(1 / 3, 12);
+    expect(alloy(held, ALLOY_SUFFIX)).toMatchObject({ feasible: false, reason: 'the item already holds a crafted mod' });
+    expect(alloy(wand(82, [any(FIRE)], [any(INT)]), INT).prob).toBeCloseTo(1 / 2, 12);
   });
 
   it('Astrid’s Creativity allows a second', () => {

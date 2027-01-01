@@ -7287,3 +7287,17 @@ The game refuses it (engineering-notes, "The Mark of the Abyssal Lord"), and the
 
 The plan still uses the essence on 104 of 158. Where the old one repeated essence and bone, the new one puts a Chaos Orb, an Annulment or a new base in between. Of 20 crafts played out on the new costs, 17 agreed, 3 were
 skipped and none was off. **The costs "with" in "The Mark of the Abyssal Lord (2026-12-30)", and those given with release 1.8.0, are too low for this reason** and were not measured again.
+
+## The Mark's side first, and one crafted modifier counted before the removal (2027-01-01)
+
+Two rules corrected from sources (engineering-notes, "The Mark of the Abyssal Lord" and "The game looks before it removes"). 97 random crafts, shipped sheet, Quick effort, exact before and after: 83 cost the same. The other 14:
+
+| Change | Crafts |
+|---|---|
+| Within 1% | 8 |
+| 1 to 3.2% dearer | 3 |
+| 2.1% cheaper | 1 |
+| 7.4% and 28.7% cheaper (a Ring and an Amulet that hold 5 prefixes and 1 suffix) | 2 |
+
+None lost its cost. The two big ones come from the side: the Mark lands on the one suffix half the time even while that side is full, which the old order never allowed. Played out on two seeds: 43 of 47 crafts agreed, 4 were skipped, none was off.
+*Start from the best plan* still writes the plan whole on 41 of 56, against 42 of 57 before.

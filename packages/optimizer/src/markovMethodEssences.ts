@@ -9,7 +9,7 @@ import { isEssenceMod } from '../../engine/src/probability.ts';
 import type { McAction } from './markovActions.ts';
 import type { McProblem } from './markovProblem.ts';
 import type { McState } from './markovState.ts';
-import { has, hasDesecrated, representative } from './markovState.ts';
+import { has, hasDesecrated, holdsAlloy, representative } from './markovState.ts';
 
 type Side = 'prefix' | 'suffix';
 
@@ -45,11 +45,14 @@ export function oddEssenceSpec(a: McAction): OddEssenceSpec | undefined {
   return a.currency === 'essence' && a.filler ? { currency: 'filler', side: a.filler } : undefined;
 }
 
-/** Why either Essence has no move on a Rare (the Abyss) or a Magic item (the filler) that does not carry the Mark. */
+/** Why an Essence has no move here, on an item that does not carry the Mark: undefined where no rule of its own says so. */
 export function whyNoOddEssence(p: McProblem, st: McState, a: McAction, held: boolean): OddEssenceWhy | 'already-desecrated' | 'nothing-to-remove' | 'no-effect' | undefined {
   if (a.currency === 'essence' && a.filler) return 'filler-not-here';
-  if (a.currency !== 'perfect-essence' || !a.mark) return undefined;
+  if (a.currency !== 'perfect-essence') return undefined;
+  const crafted = p.list.filter((t, i) => has(st.present, i) && isEssenceMod(representative(t))).length;
+  const full = holdsAlloy(st) || crafted >= p.limits.crafted;
+  if (!a.mark) return full ? 'already-crafted' : undefined;
   if (!held) return 'nothing-to-remove';
   if (hasDesecrated(st)) return 'already-desecrated';
-  return p.list.some((t, i) => has(st.present, i) && isEssenceMod(representative(t))) ? 'already-crafted' : 'no-effect';
+  return full ? 'already-crafted' : 'no-effect';
 }

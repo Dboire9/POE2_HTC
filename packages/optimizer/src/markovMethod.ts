@@ -49,7 +49,7 @@ import { oddEssenceAction, oddEssenceSpec, whyNoOddEssence, type OddEssenceSpec,
 import { isLock, lockAction, lockSpec, locksOf, lostFor, whyNoLock, type LockSpec, type LockWhy } from './markovMethodLocks.ts';
 import { offerValuer, type OfferValuer } from './markovOffer.ts';
 import type { McProblem, Why } from './markovProblem.ts';
-import { resolveProblem } from './markovProblem.ts';
+import { alloysOf, resolveProblem } from './markovProblem.ts';
 import { planTable, tableFrame } from './markovReadout.ts';
 import type { ReplayOptions, ReplayReport } from './markovReplay.ts';
 import { replayPolicy } from './markovReplay.ts';
@@ -774,7 +774,7 @@ function replayMethod(
     ...(mo.fillOnFinish ? { finishCost: (item: ItemState) =>
       ((p.baseLimits.prefixes - item.prefixes.length) + (p.baseLimits.suffixes - item.suffixes.length)) * p.exaltPrice! } : {}),
     costOf: (a) => actionCostOf(p.prices, a),
-    ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}), ...(p.mark ? { marks: true } : {}),
+    ...(p.catalysts ? { catalystTimes: p.catalysts.times } : {}), ...(p.mark ? { marks: true, alloys: alloysOf(p) } : {}),
     ...(echoes !== undefined ? { reroll: { cost: echoes, above: (key: StateKey, side: 'prefix' | 'suffix') => reroll.get(key)?.[side] } } : {}),
   }, opts);
 }

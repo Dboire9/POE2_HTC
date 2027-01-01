@@ -270,10 +270,11 @@ export function stepProbability(data: PatchData, state: ItemState, step: PlanSte
       const freesAddSide = addSide.some((p) => p.modId === step.remove);
       const sideLimit = added.type === 'prefix' ? limitsOf(state.base).prefixes : limitsOf(state.base).suffixes;
       if (addSide.length - (freesAddSide ? 1 : 0) >= sideLimit) return 0;
-      // It lands a crafted mod, and an item holds `limits.crafted` of them: the ones that stay count.
-      const craftedLeft = [...state.prefixes, ...state.suffixes].filter((p) =>
-        p.throwaway !== true && p.modId !== step.remove && isEssenceMod(resolveMod(data, p.modId))).length;
-      if (craftedLeft >= limitsOf(state.base).crafted) return 0;
+      // It lands a crafted mod, and an item holds `limits.crafted` of them. The one it would take off counts too: the game
+      // looks at the item as it stands (engineering-notes, "essences").
+      const crafted = [...state.prefixes, ...state.suffixes].filter((p) =>
+        p.throwaway !== true && isEssenceMod(resolveMod(data, p.modId))).length;
+      if (crafted >= limitsOf(state.base).crafted) return 0;
       // An Essence that picks an attribute picks it on the item the removal leaves.
       return perfectEssenceProbability(data, state, added.type, step.remove, step.omen ? { omen: step.omen } : {})
         * essencePickChance(data, removeMod(state, step.remove), added);

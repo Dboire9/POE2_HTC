@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **No Essence or Alloy on an item that already has a crafted modifier, even the one it would remove.** The game looks at the item first. Plans could count on the next Perfect Essence of the Infinite to remove a wrong attribute; they
+  now take it off first. *Odds of one orb* says so too.
+- **The Mark of the Abyssal Lord lands on a prefix or a suffix equally often, even when that side is full.** Of 97 crafts we tried, 14 move, most by less than 1%. An Amulet with room for five prefixes got 29% cheaper.
 - **No Essence of the Abyss on an item that already has a desecrated modifier.** The game refuses it, yet plans used it there to take off what a bone had just put on. It looked cheaper than it is, so many
   costs go up: about half of 167 crafts we tried, by 9% for the typical one, and one doubled. The Mark is still worth it in about two plans in three, once the desecrated modifier is off. A player told us.
 - **Check my method: a loss was missing from *Where it costs you*.** Where the best plan puts catalysts on before an Exalt and your rules did not, no line said so. Your cost and the

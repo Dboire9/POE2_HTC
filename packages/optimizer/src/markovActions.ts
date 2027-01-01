@@ -28,12 +28,14 @@ import type { Dist, FlagCode, McRarity, McState, McTarget, SideIndex, StateEncod
 import type { EssenceFillers } from './essenceFillers.ts';
 import {
   FLAG_JUNK_PREFIX, FLAG_JUNK_SUFFIX, FLAG_NONE, addTo, bit, decodeState,
-  encodeState as encodeStateRaw, flagJunkSide, flagMarkSide, flagTarget, flaggedTarget, has, hasDesecrated, markSideOf,
+  encodeState as encodeStateRaw, flagAlloySide, flagJunkSide, flagMarkSide, flagTarget, flaggedTarget, has, hasDesecrated, holdsAlloy,
+  markRemovals, markSideOf,
   occupiedFamilies, perSideCap, popcount, prefUsed, representative, sufUsed,
 } from './markovState.ts';
 
 import type { CatalystTag } from './markovCatalyst.ts';
 import { usefulTags } from './markovCatalyst.ts';
+import { removerSideOf } from './removerPick.ts';
 import type { Landing, Roll, Rolls } from './markovRoll.ts';
 import { createRolls } from './markovRoll.ts';
 
@@ -287,7 +289,7 @@ export function createActionSpace(params: ActionSpaceParams): {
       const jp = side === 'prefix' ? s.jp - 1 : s.jp;
       const js = side === 'suffix' ? s.js - 1 : s.js;
       const share = count / total;
-      if (s.flagged === flagJunkSide(side)) {
+      if (s.flagged === flagJunkSide(side) || s.flagged === flagAlloySide(side)) {
         addTo(out, encodeState(s.present, s.blocked, jp, js, FLAG_NONE, s.rarity), share / count);
         if (count > 1) addTo(out, encodeState(s.present, s.blocked, jp, js, s.flagged, s.rarity), share * (count - 1) / count);
         return;
@@ -309,7 +311,7 @@ export function createActionSpace(params: ActionSpaceParams): {
    */
   const lightOutcomes = (s: McState): Dist => {
     const out: Dist = new Map();
-    if (s.flagged === FLAG_NONE) return out;
+    if (!hasDesecrated(s)) return out;
     if (s.flagged === FLAG_JUNK_PREFIX) {
       addTo(out, encodeState(s.present, s.blocked, s.jp - 1, s.js, FLAG_NONE, s.rarity), 1);
       return out;
@@ -401,7 +403,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     if (!desecratable || hasDesecrated(s)) return undefined;
     const full = constrainTo === 'prefix' ? !prefixOpenIn(s)
       : constrainTo === 'suffix' ? !suffixOpenIn(s) : !prefixOpenIn(s) && !suffixOpenIn(s);
-    if (!full) return draw(s);
+    if (!full) return holdsAlloy(s) ? undefined : draw(s); // in the Alloy's place, or not at all: the flag holds one thing
     if (params.fullSideRules === false) return undefined;
     const removals = removeOutcomes(s, constrainTo);
     if (removals.size !== 1) return undefined;
@@ -417,17 +419,8 @@ export function createActionSpace(params: ActionSpaceParams): {
   // of Light's work for a few exalts. Offered only on the side with the most fractured slots, so a craft
   // never holds two crafted mods (one crafted at a time — the game's rule): `resolveProblem` builds it only
   // where no target and nothing held is crafted.
-  const removerSide = ((): 'prefix' | 'suffix' | undefined => {
-    const r = params.remover;
-    if (!r || params.fullSideRules === false) return undefined;
-    const lockedOn = (sd: 'prefix' | 'suffix'): number =>
-      (sd === 'prefix' ? r.baseLimits.prefixes - limits.prefixes : r.baseLimits.suffixes - limits.suffixes)
-      + list.filter((t) => t.fractured && t.type === sd).length;
-    const lp = lockedOn('prefix');
-    const ls = lockedOn('suffix');
-    const sd = lp > ls ? 'prefix' : ls > lp ? 'suffix' : undefined;
-    return sd !== undefined && r.mods[sd] !== undefined ? sd : undefined;
-  })();
+  const removerSide = params.fullSideRules === false || !params.remover ? undefined : removerSideOf(params.remover, limits,
+    (sd) => list.filter((t) => t.fractured && t.type === sd).length);
   const removerOutcomes = (s: McState, sd: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
     if (s.rarity !== 'rare' || !hasDesecrated(s)) return out;
@@ -437,7 +430,7 @@ export function createActionSpace(params: ActionSpaceParams): {
     const mid = decodeState([...removals.keys()][0]!);
     if (hasDesecrated(mid)) return out; // the one removable mod was not the desecrated one
     addTo(out, encodeState(mid.present, mid.blocked, mid.jp + (sd === 'prefix' ? 1 : 0), mid.js + (sd === 'suffix' ? 1 : 0),
-      FLAG_NONE, s.rarity), 1);
+      params.mark?.buy ? flagAlloySide(sd) : FLAG_NONE, s.rarity), 1);
     return out;
   };
 
@@ -445,20 +438,20 @@ export function createActionSpace(params: ActionSpaceParams): {
   // An Essence of the Abyss takes one mod off and puts the Mark on, a prefix or a suffix; the bone after it takes the Mark
   // off and offers three on that side, low ones left out (bone.ts). Two moves, because what the essence took is seen before
   // the bone is spent. From a marked item only the bone, or starting over, is offered: nobody pays for a Mark to craft around it.
-  const craftedOn = (s: McState): boolean => popcount(s.present & craftedPositions) >= (limits.crafted ?? 1)
-    // Junk that may be the remover's Alloy: the counts do not say, and an item holds one crafted mod.
-    || (removerSide === 'prefix' ? s.jp : removerSide === 'suffix' ? s.js : 0) > 0;
+  /** The item holds all the crafted mods it may, so the game refuses another Essence, whatever that one would take off. */
+  const craftedFull = (s: McState): boolean => holdsAlloy(s) || popcount(s.present & craftedPositions) >= (limits.crafted ?? 1);
   const markOutcomes = (s: McState, constrainTo?: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
-    // The game refuses it on an item that holds a desecrated mod, even where that mod is the one it would take off (wiki; a player, 2027-01-01).
-    if (hasDesecrated(s)) return out;
-    for (const [key, p] of removeOutcomes(s, constrainTo)) {
-      const mid = decodeState(key);
-      if (craftedOn(mid)) return new Map(); // an item holds one crafted mod, and the Mark is one
-      const open = (['prefix', 'suffix'] as const).filter((sd) => (sd === 'prefix' ? prefixOpenIn(mid) : suffixOpenIn(mid)));
-      for (const sd of open) { // either side with room, taken as even
+    // The game looks at the item as it stands, not at what the essence would leave: refused beside a desecrated mod or another
+    // crafted one, even where that is the mod it would take off.
+    if (hasDesecrated(s) || craftedFull(s)) return out;
+    const ways = markRemovals((sd) => (sd === 'prefix' ? prefixOpenIn(s) : suffixOpenIn(s)), constrainTo)
+      .map((w) => ({ sd: w.sd, removals: removeOutcomes(s, w.from) })).filter((w) => w.removals.size > 0);
+    for (const { sd, removals } of ways) {
+      for (const [key, p] of removals) {
+        const mid = decodeState(key);
         addTo(out, encodeState(mid.present, mid.blocked, mid.jp + (sd === 'prefix' ? 1 : 0), mid.js + (sd === 'suffix' ? 1 : 0),
-          flagMarkSide(sd), s.rarity), p / open.length);
+          flagMarkSide(sd), s.rarity), p / ways.length);
       }
     }
     return out;
@@ -488,7 +481,7 @@ export function createActionSpace(params: ActionSpaceParams): {
   const perfectEssenceOutcomes = (s: McState, i: number, constrainTo?: 'prefix' | 'suffix'): Dist => {
     const out: Dist = new Map();
     const t = list[i]!;
-    if (has(s.present, i) || has(s.blocked, i)) return out;
+    if (has(s.present, i) || has(s.blocked, i) || craftedFull(s)) return out;
     // …or another position holds its family (the rolled mod it is an alternative to).
     if (excluded(representative(t), occupiedFamilies(s.present, s.blocked, list))) return out;
     const sideOpen = t.type === 'prefix' ? prefixOpenIn(s) : suffixOpenIn(s);
@@ -504,10 +497,7 @@ export function createActionSpace(params: ActionSpaceParams): {
       for (const j of gives) addTo(out, encodeState(bit(j), 0, 0, 0, FLAG_NONE, s.rarity), 1 / gives.length);
       return out;
     }
-    // It lands a crafted mod, and the item holds `limits.crafted` of them (plan.ts). Offered only where every
-    // removal leaves room for it, so with one crafted mod allowed a wrong attribute has to come off first.
     const mids = [...removals].map(([k, p]) => ({ mid: decodeState(k), p }));
-    if (mids.some(({ mid }) => popcount(mid.present & craftedPositions) >= (limits.crafted ?? 1))) return new Map();
     // The essence's own mod is never flagged; the removal half may well have cleared a flag, which
     // `removeOutcomes` has already recorded in each mid-state.
     for (const { mid, p } of mids) {

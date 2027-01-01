@@ -64,7 +64,7 @@ import type {
   EnginePriceBasis, RuneChoice, EngineMethodBest, EngineMethodResult, EngineWholePlan, EngineFirstMoves,
 } from './engineTypes.ts';
 import {
-  prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason, removeBlockedReason, withoutMod,
+  prettyName, toEngineMod, toTierTargets, toAltTargets, buildItemState, addBlockedReason, craftedBlockedReason, removeBlockedReason, withoutMod,
   inModWords, mapFrontier, mapAlternatives, mapMarkov, mapRoute, rollLabel,
 } from './engineMap.ts';
 import { fetchLiveSheet, newerSheet, setLoadedSheet, withinGrace } from './livePrices.ts';
@@ -742,7 +742,8 @@ export function currencyActions(
             const step: PlanStep = { currency: 'perfect-essence', add: addModId, remove: removeModId, ...(omen ? { omen } : {}) };
             const prob = stepProbability(data, state, step);
             if (omen !== undefined && !(prob > 0)) continue; // an omen for the side the mod isn't on
-            const why = prob > 0 ? undefined : swapReason(removeModId);
+            // The crafted one on the item blocks it even as the sacrifice: the game looks before it removes.
+            const why = prob > 0 ? undefined : craftedBlockedReason(data, state) ?? swapReason(removeModId);
             push(step, label, `${essence} — ${aim} ${text(removeModId)}, ${note}`, prob,
               why === `the ${add.type} side is full` ? `${why} — pick a ${add.type} to remove` : why);
           }

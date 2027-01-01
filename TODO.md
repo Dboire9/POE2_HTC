@@ -1982,7 +1982,7 @@ The true cost plays it (`markovFracture.ts`; engineering-notes "The Fracturing O
 
 Blazing, Chilling, Crackling and Void Flux turn an item's resistances into Fire, Cold, Lightning or Chaos. Sources differ on whether Void Flux takes every elemental
 resistance or one, and poe2db has no page under those names. On a finished item any resistance would then do for the one wanted, so "Cold T1" could be asked as "any resistance
-T1" plus a Flux. Settle the text in game first.
+T1" plus a Flux. The PoE2 wiki (2026-12-16) says each turns ONE random resistance modifier, hybrid and maximum resistances included, never a fractured one and never into a type the item already has. That settles the text.
 
 ## 46. A six-modifier Amulet needed 3 GB — DONE 2026-12-25
 
@@ -2019,7 +2019,7 @@ play, now 301.2 and within 0.2%.
 **Left as it was:** a Forgemark, a Fracturing Orb and an Essence that picks at random still read average ones, a Magic item's own are not told apart, and with no place free nothing changes (96 crafts, 0.1% at most). What is newly rolled is
 still averaged on every craft: item 68.
 
-## 52. The Mark of the Abyssal Lord: Essence of the Abyss, then a bone — in the true cost since 2026-12-30; four points OPEN
+## 52. The Mark of the Abyssal Lord: Essence of the Abyss, then a bone — in the true cost since 2026-12-30; points OPEN
 
 The essence takes a modifier off and puts the Mark on; the next bone always takes the Mark off for an unrevealed desecrated modifier "of a higher tier" (poe2db). No planner plays it. Another
 planner does, and it looks like most of the gap on a Stoic Sceptre of item level 82 (Mana T1, Spirit % and Spirit + Mana at T4 or better, Effect of Socketed Augment Items; a new base at
@@ -2053,7 +2053,8 @@ top, a reroll with Abyssal Echoes keeps the effect (poe2fun.com). The wiki also 
 **Corrected** 2027-01-01: the essence is refused on an item that holds a desecrated modifier, and plans had repeated it there. That Sceptre's 16.0 div is too low (validation.md, "No Essence of the Abyss on a
 desecrated item").
 
-**Open:** a test on an item of a low level (say 40); whether the three choices are on the side the Mark was on; whether the Mark lands on either side equally often; an Ancient bone on the Mark, and the
+**Open:** a test on an item of a low level (say 40); whether the three choices are on the side the Mark was on; whether the essence is refused beside a crafted modifier it would
+surely take off (either side equally often is settled by the wiki, 2027-01-01); an Ancient bone on the Mark, and the
 Mark in step routes.
 
 ## 53. ~~Any elemental resistance, one or two~~ — DONE 2026-12-31
@@ -2179,7 +2180,7 @@ Taken out, with its part of the progress bar, the Tablets tab's `smallLattice` a
 ## 71. Does a Perfect Essence need the item's level? — OPEN, 2026-12-31
 
 The planners never offer one below its modifier's level (72 for most). A real level 71 Belt holds a level 72 one (Sidekick #1167, `pasteLanguage.fixtures.ts`). One item, perhaps of an older patch: try one in game on an item
-under 72. If it works, drop the gate in `plan.ts`, `essenceForcedProbability`, `markovProblem.ts`, `essenceTwins.ts` and `removerPick.ts`.
+under 72. A second sign: a Greater Essence of Abrasion on an Act 2 weapon gave it "a level 48 requirement", a level 60 modifier (official forum, thread 4020634). Two guides say otherwise. If it works, drop the gate in `plan.ts`, `essenceForcedProbability`, `markovProblem.ts`, `essenceTwins.ts` and `removerPick.ts`.
 
 ## 72. Hinekora's Lock — OPEN, from a video, 2027-01-01
 
@@ -2188,6 +2189,8 @@ No planner knows it. What he shows:
 
 - Each currency has one fixed result on a locked item, so he looks at many and plays the best: Annulment, Dextral Annulment, Chaos and Dextral Chaos gave different ones; Greater and Perfect Chaos took the same modifier off.
 - Nothing good among them: another currency is used and the item locked again.
+
+The wiki adds that tiers of one currency give different results, against the last point of the video for Greater and Perfect Chaos, and that any change to the item ends the Lock.
 
 As a move it would be "the best of several outcomes, for the price of the Lock", which a solve can hold. To settle first, in game or from a source: which currencies share a result, and whether a second Lock on an unchanged item shows
 the same ones. Worth it only on crafts of thousands of div.

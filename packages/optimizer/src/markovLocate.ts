@@ -8,7 +8,7 @@
 import type { ItemState, PatchData } from '../../engine/src/types.ts';
 import { bandedKey } from './markovLevels.ts';
 import type { OwnMod, RouteTable } from './markovRoute.ts';
-import type { McTarget, StateKey } from './markovState.ts';
+import type { McState, McTarget, StateKey } from './markovState.ts';
 import { bit, classifyStart, ownKey } from './markovState.ts';
 import { encoderFor } from './markovSymmetry.ts';
 
@@ -61,8 +61,14 @@ export function keyOfItem(table: RouteTable, data: PatchData, item: ItemState): 
     };
   }
 
-  const s = classifyStart(data, item, list, idxOf, new Map(at.blocks), false, at.marks === true);
-  const key = encoderFor(at.classes.map((c) => [...c]))(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity);
+  const encode = encoderFor(at.classes.map((c) => [...c]));
+  const read = (alloys: readonly string[] = []): { s: McState; key: StateKey } => {
+    const s = classifyStart(data, item, list, idxOf, new Map(at.blocks), false, at.marks === true, alloys);
+    return { s, key: encode(s.present, s.blocked, s.jp, s.js, s.flagged, s.rarity) };
+  };
+  // An Alloy's modifier on an item the loop never leaves one on is junk like any other.
+  const looped = read(at.alloys);
+  const { s, key } = table.keys.includes(looped.key) ? looped : read();
   // A plan that remembers level bands keeps the item under its own name where it holds that state.
   const banded = at.bands && bandedKey(at.bands, at.classes, data, s, item, idxOf, new Map(at.blocks));
   if (banded !== undefined) {

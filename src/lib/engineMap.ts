@@ -257,6 +257,13 @@ export function removeBlockedReason(data: PatchData, state: ItemState, modId: st
   return placed.fractured === true ? `${text} is fractured — nothing removes it` : undefined;
 }
 
+/** Why no Essence or Alloy goes on the item, or undefined when one can: it holds every crafted modifier it may. */
+export function craftedBlockedReason(data: PatchData, state: ItemState): string | undefined {
+  const { crafted } = limitsOf(state.base);
+  if ([...state.prefixes, ...state.suffixes].filter((p) => isEssenceMod(resolveMod(data, p.modId))).length < crafted) return undefined;
+  return `the item already holds ${crafted === 1 ? 'a crafted mod' : `${crafted} crafted mods`}`;
+}
+
 /**
  * Why an add of `mod` onto `state` is impossible (side full / family taken / off-pool). A currency that
  * removes first, or makes the item Rare, passes the state its add is made on (`withoutMod`, `rarity`).
@@ -269,10 +276,8 @@ export function addBlockedReason(data: PatchData, state: ItemState, mod: Mod): s
   if (!familyAvailable(data, state, mod)) return `its “${mod.family}” family is already on the item`;
   const needs = Math.min(...mod.tiers.map((t) => t.ilvl));
   if (needs > state.level) return `it needs item level ${needs}`;
-  if (isEssenceMod(mod) && [...state.prefixes, ...state.suffixes].filter((p) =>
-    isEssenceMod(resolveMod(data, p.modId))).length >= limits.crafted) {
-    return `the item already holds ${limits.crafted === 1 ? 'a crafted mod' : `${limits.crafted} crafted mods`}`;
-  }
+  const crafted = isEssenceMod(mod) ? craftedBlockedReason(data, state) : undefined;
+  if (crafted !== undefined) return crafted;
   // A carved or essence-only mod IS craftable on this base — just not by the orb being asked about.
   // The catch-all below said "it can’t roll on this base", which is false for these three and sends
   // the player looking for a different base instead of a different currency. Name the currency that

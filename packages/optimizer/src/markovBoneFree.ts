@@ -32,7 +32,7 @@ import { lockCeilingOf, markovLocksLast } from './markovLockFree.ts';
 
 export { BONE_KEYS };
 
-/** With a ceiling in hand, the building of the solve with bones may take at least this long, whatever the Search effort. */
+/** Where the building of the solve with bones has a limit, it may take at least this long, whatever the Search effort. */
 export const BUILD_MILLIS = 60_000;
 
 export interface BoneFreeOptions {
@@ -103,7 +103,14 @@ export function markovBoneFreeFirst(
       ...(opts.maxMillis === undefined ? {} : { whittlingMillis: opts.maxMillis }) } : {};
   // What the plan without bones costs also says which locks can pay in this one, where it finishes this craft.
   const lockCeiling = opts.lockCeiling ?? (craft.finishes ? lockCeilingOf(free, opts.restartCost) : undefined);
-  const given = lockCeiling === undefined ? opts : { ...opts, lockCeiling };
+  // The smaller craft ran out of the same clock: this one, about three times its size, hardly ever settles, so its building has an
+  // end too. Not where the smaller one settled but does not finish this craft: seeded from it, a long building still pays.
+  const ranOut = free.stoppedEarly === true || (free.feasible && free.bound !== 'exact');
+  const given: MarkovOptions = {
+    ...opts,
+    ...(lockCeiling === undefined ? {} : { lockCeiling }),
+    ...(ranOut && opts.maxMillis !== undefined && opts.buildMillis === undefined ? { buildMillis: Math.max(BUILD_MILLIS, opts.maxMillis) } : {}),
+  };
   const res = markovFromItem(data, prices, start, targets, seed ? { ...given, ...longer, seedFrom: seed } : given);
   if (!craft.finishes) return res;
   // Nothing, or a ceiling: what a solve that can start over leaves when it runs out.

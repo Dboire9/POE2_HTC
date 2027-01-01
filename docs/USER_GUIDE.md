@@ -922,10 +922,11 @@ reveals on sceptres of item level 78 to 80; lower levels are not tested. Every p
 
 Checking a player's video against the app is one of the best ways to find what the app gets wrong. These led to a fix or a new tool:
 
-- **[xthefarmerx](https://www.youtube.com/@XTheFarmerX_POE2)**, five videos. One showed that Greater and Perfect orbs
+- **[xthefarmerx](https://www.youtube.com/@XTheFarmerX_POE2)**, six videos. One showed that Greater and Perfect orbs
   gave odds that were too good. Another, on gloves with +2 to Level of all Projectile Skills, showed that modifiers
   from a rune were read at their worst tier and all counted as equally likely.
   Three more, on taking an item from nothing to a mirror's worth, are why plans can now use a [Fracturing Orb](#fracturing-orb).
+  The last, a seven-modifier Greatsword, rolled what our estimated sword odds say it should.
 - **[Vascor](https://www.youtube.com/@vasc0r)**, on tablets: what a missed tablet sells for changes how you should craft them.
 - **[CaptainLance9](https://www.youtube.com/@CaptainLance9)** and **[SaVeQ](https://www.youtube.com/@saveqm)**, on
   reforging one bought item after another: that is now "Another like it costs", and **Reforge odds**.

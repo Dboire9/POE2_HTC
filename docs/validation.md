@@ -7193,3 +7193,43 @@ the language, turned back into English and read; the reading (modifier, candidat
 Without a text in any language: "Mark of the Abyssal Lord" and "Allocates a random Notable Passive Skill". With the numbers swapped on purpose, 289 of 308 Korean cases differ.
 
 **Real items** (public bug reports of other tools, kept in `pasteLanguage.fixtures.ts`): eight, in Japanese, Korean, Traditional Chinese, Russian and French, all read whole. None was at hand in German, Portuguese or Thai, and the Spanish one found was cut short.
+
+## A seven-modifier Greatsword, filmed (2027-01-01)
+
+"How We Crafted The #1 ZERO FEE Mirror Tier Greatsword" (xthefarmerx, read from its transcript): a Two Hand Sword, T1 flat and % Physical, T1 hybrid, T1 Rage, T1 Attack Speed, +5 Melee and Thrud's Might's
+Physical magnitude. Shipped sheet of the day, item level 82.
+
+**The estimated sword weights hold.** poe2db has none yet, so ours come from other weapons (TODO 36). What he rolled is on real swords:
+
+| | Video | Ours |
+|---|---|---|
+| All prefixes, and from a Greater orb | 44,655; 18,355 (read off a mace) | 44,656; 18,356 |
+| T1 % Physical with a Greater Chaos Orb | "1 in 2k" | 1 in 1,958 |
+| Seen over 2,800 of them: % Physical T1, T2, T3, hybrid T1 | 1, 2, 9, 7 | 1.4, 2.9, 5.7, 5.7 expected |
+
+Nineteen seen for 15.7 expected (19 or more: 24% of the time). Spoken counts, some from memory: they fit, and could not show an error under about 1.5 times.
+
+**What the plans cost**, at Exhaustive (the default):
+
+| From | App | Video |
+|---|---|---|
+| Six modifiers, no rune's, from white | exact, 5,257 div | |
+| T1 flat Physical fractured, the two other prefixes | exact, 800 div (3,495 Chaos, 62 Whittling) | 2,800 Greater Chaos, 164 Whittling (taking other hits too) |
+| The same, all six others, both runes in | exact, 9,493 div | 3.5 to 4 mirrors he thinks, the base included; a little under 3 paid |
+| The same seven, from white | exact, 12,218 div | |
+| Only +5 Melee left, in the desecrated modifier's place | exact, 86.8 Omens of Light | 1 in 85; "around 100 lights" |
+
+The app's route is his: Chaos for % Physical, Whittling for the next, then an Ancient bone with Echoes, and Light each time it misses. What he has and the app does not is Hinekora's Lock (TODO 72).
+His 1 in 10 for 20 to 30% quality with Vaal Infusers is 1 in 15 by his own 5% steps.
+
+**Search effort on the seven from white** (other work was running on the machine, so the times are rough):
+
+| | Answer | Time |
+|---|---|---|
+| Exhaustive | exact, 12,218 div | 493 to 558 s |
+| Standard | at most 54,718 div, the plan without Desecration | 101 s |
+| Quick, before | no number | 202 s |
+| Quick, after | no number | 65 s |
+
+Quick's plan without Desecration ran out of its 2 s, and the building of the craft with it then had no limit: 200 s, for a solve with 2 s left to settle. It now stops after 60 s, or after the setting's own clock where that is longer.
+Six modifiers from white build in time and answer as before (at most 5,544 div, 38 s).

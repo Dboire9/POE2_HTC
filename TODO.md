@@ -1732,6 +1732,9 @@ Today's code on that sheet: exact at 1,136,737 ex in 13 s at Standard and 4 s at
 
 ## 36. Replace the inferred 1.0.0 weights when poe2db publishes the real ones — OPEN, 2026-12-13
 
+**Looked again 2026-12-31:** poe2db has Daggers now, and they ship. One and Two Hand Swords, Tower Shields, Targes and Crest Shields are still all at weight 1 there. The estimated sword weights fit a video's 2,800 Chaos Orbs
+(validation.md, "A seven-modifier Greatsword, filmed"). What follows is as of 2026-12-13.
+
 `data/patches/1.0.0/` ships weights poe2db had not published: 456 tiers on One Hand Swords, Two Hand Swords
 and Daggers (438 from other weapons, 18 from weights those weapons themselves inferred), 127 on rewritten mods
 (71 same slot, 56 that moved between prefix and suffix, from 0.5.0), 425 on Tower Shields, Targes and Crest
@@ -2175,3 +2178,14 @@ Taken out, with its part of the progress bar, the Tablets tab's `smallLattice` a
 
 The planners never offer one below its modifier's level (72 for most). A real level 71 Belt holds a level 72 one (Sidekick #1167, `pasteLanguage.fixtures.ts`). One item, perhaps of an older patch: try one in game on an item
 under 72. If it works, drop the gate in `plan.ts`, `essenceForcedProbability`, `markovProblem.ts`, `essenceTwins.ts` and `removerPick.ts`.
+
+## 72. Hinekora's Lock — OPEN, from a video, 2027-01-01
+
+It shows what the next currency will do to the item. A player's Greatsword (validation.md, "A seven-modifier Greatsword, filmed") used about five at 340 to 400 div each, to take one unwanted suffix off a six-modifier item without risk.
+No planner knows it. What he shows:
+
+- Each currency has one fixed result on a locked item, so he looks at many and plays the best: Annulment, Dextral Annulment, Chaos and Dextral Chaos gave different ones; Greater and Perfect Chaos took the same modifier off.
+- Nothing good among them: another currency is used and the item locked again.
+
+As a move it would be "the best of several outcomes, for the price of the Lock", which a solve can hold. To settle first, in game or from a source: which currencies share a result, and whether a second Lock on an unchanged item shows
+the same ones. Worth it only on crafts of thousands of div.

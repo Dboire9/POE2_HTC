@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Quick no longer works for minutes on a craft it cannot finish.** A seven-modifier Greatsword took 202 seconds to say it had no number. It now says so after 65, with the button to look for longer.
 - **A pasted item under level 72 keeps its Perfect Essence modifier.** The app read the line, then left it off for want of a tier.
 - **A pasted Crossbow with *+2 Cooldown Uses* for Grenade Skills** was read as the desecrated modifier. It is the best tier of the ordinary one.
 - **A modifier you ruled out the only currency for is named.** With Greater Essences marked as one you don't have, a craft that needs one said only "no route reaches this target". It now says which

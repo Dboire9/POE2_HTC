@@ -108,6 +108,25 @@ describe('a craft with bones, solved from the plan without them', () => {
       expect(built).toBe(false);
     });
 
+    it('stops the building where the craft without bones ran out of time, and only there', () => {
+      const building = (wanted: typeof targets, first: number | undefined, clock: { maxMillis?: number }) => {
+        let now = Date.now();
+        const jumps = vi.spyOn(Date, 'now').mockImplementation(() => (now += 900_000));
+        let built = false;
+        try {
+          const got = markovBoneFreeFirst(data, prices, white, wanted, { ...fromWhite, ...clock, onProgress: (p) => { built ||= p.done === p.total; } },
+            first === undefined ? {} : { maxMillis: first });
+          return { built, got };
+        } finally { jumps.mockRestore(); }
+      };
+      const late = building(targets, -1, { maxMillis: 2_000 });
+      expect(late.got).toMatchObject({ feasible: false, stoppedEarly: true });
+      expect(late.built).toBe(false);
+      // No clock asked for: none given. Settled, but without the carved modifier: its plan seeds, so the building is waited for.
+      expect(building(targets, -1, {}).got).toMatchObject({ feasible: true, bound: 'exact' });
+      expect(building([...targets.slice(0, 2), carvedTarget], undefined, { maxMillis: 2_000 }).built).toBe(true);
+    });
+
     it('never shortens the normal clock', () => {
       const got = markovBoneFreeFirst(data, prices, white, targets, { ...fromWhite, maxMillis: 120_000 }, { withBonesMillis: 1 });
       expect(got).toMatchObject({ feasible: true, bound: 'exact' });
